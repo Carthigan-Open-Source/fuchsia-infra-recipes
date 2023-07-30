@@ -18,7 +18,6 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/gitiles",
     "fuchsia/go",
     "fuchsia/goma",
     "fuchsia/gsutil",
@@ -172,23 +171,6 @@ def RunSteps(
             "chmod pkg/sysroot/meta.json",
             sdk_dir.join("pkg", "sysroot", "meta.json"),
             "0644",
-        )
-        # Generate artificial riscv64 sysroot since Fuchsia SDK doesn't contain one yet.
-        generate_sysroot = api.gitiles.fetch(
-            "fuchsia.googlesource.com",
-            "fuchsia",
-            "scripts/clang/generate_sysroot.py",
-            test_data=b"#!/usr/bin/env python3\n",
-        )
-        api.step(
-            "generate riscv64 sysroot",
-            cmd=[
-                "vpython3",
-                api.raw_io.input(generate_sysroot, ".py"),
-                f"--sdk-dir={sdk_dir}",
-                "--arch=riscv64",
-                f"--ifs-path={cipd_dir.join('bin', 'llvm-ifs')}",
-            ],
         )
 
     staging_dir = api.path["start_dir"]
