@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
-    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
@@ -84,23 +83,6 @@ def RunSteps(api, props):
             "chmod pkg/sysroot/meta.json",
             sdk_dir.join("pkg", "sysroot", "meta.json"),
             "0644",
-        )
-        # Generate artificial riscv64 sysroot since Fuchsia SDK doesn't contain one yet.
-        generate_sysroot = api.gitiles.fetch(
-            "fuchsia.googlesource.com",
-            "fuchsia",
-            "scripts/clang/generate_sysroot.py",
-            test_data=b"#!/usr/bin/env python3\n",
-        )
-        api.step(
-            "generate riscv64 sysroot",
-            cmd=[
-                "vpython3",
-                api.raw_io.input(generate_sysroot, ".py"),
-                f"--sdk-dir={sdk_dir}",
-                "--arch=riscv64",
-                f"--ifs-path={cipd_dir.join('bin', 'llvm-ifs')}",
-            ],
         )
 
     with api.context(cwd=rust_dir.join("src", "llvm-project")):
