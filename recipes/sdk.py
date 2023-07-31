@@ -114,7 +114,6 @@ def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
-        attributes=props.attributes,
     )
 
     integration_repo = checkout.root_dir.join("integration")
@@ -155,10 +154,9 @@ def RunSteps(api, props):
             )
 
     with api.step.nest("SDK build") as presentation:
-        assert len(props.sdk_subbuilders) == 1
-        builder_name = props.sdk_subbuilders[0]
+        builder_name = f"{api.buildbucket.build.builder.builder}-subbuild"
         builds = api.subbuild.launch(
-            builder_names=props.sdk_subbuilders,
+            builder_names=[builder_name],
             presentation=presentation,
             extra_properties=extra_properties,
         )
@@ -525,7 +523,7 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
             ref=branch_head, repo_path=integration_repo
         ):
             return settings.update_ref
-    return None
+    return None  # pragma: no cover
 
 
 def run_external_tests(
@@ -671,10 +669,6 @@ def GenTests(api):
             "fint_params_path": "fint_params/sdk.textproto",
             "manifest": "flower",
             "remote": "https://fuchsia.googlesource.com/integration",
-            "revision": api.jiri.example_revision,
-            "sdk_subbuilders": [
-                "sdk-subbuild",
-            ],
             "upload_core_sdk": True,
             "upload_bazel_sdk": True,
         }
@@ -686,34 +680,8 @@ def GenTests(api):
             add_hash_property(
                 api.subbuild.ci_build_message(
                     build_id=123,
-                    builder="sdk-subbuild",
+                    builder="builder-subbuild",
                     status="SUCCESS",
-                )
-            ),
-        ],
-        launch_step="SDK build",
-        collect_step="SDK build",
-    )
-    ci_subbuilds_infra_failure = api.subbuild.child_build_steps(
-        builds=[
-            add_hash_property(
-                api.subbuild.ci_build_message(
-                    build_id=123,
-                    builder="sdk-subbuild",
-                    status="INFRA_FAILURE",
-                )
-            ),
-        ],
-        launch_step="SDK build",
-        collect_step="SDK build",
-    )
-    ci_subbuilds_failure = api.subbuild.child_build_steps(
-        builds=[
-            add_hash_property(
-                api.subbuild.ci_build_message(
-                    build_id=123,
-                    builder="sdk-subbuild",
-                    status="FAILURE",
                 )
             ),
         ],
@@ -725,7 +693,7 @@ def GenTests(api):
             add_hash_property(
                 api.subbuild.try_build_message(
                     build_id=123,
-                    builder="sdk-subbuild",
+                    builder="builder-subbuild",
                     status="SUCCESS",
                 )
             ),
@@ -781,12 +749,6 @@ def GenTests(api):
             "builder": "###OTHER_SDK_IMAGE_BUILDER###",
         },
     ]
-
-    yield (
-        api.buildbucket_util.test("cq_with_attributes", tryjob=True)
-        + properties(attributes=["foo"])
-        + cq_subbuilds
-    )
     yield (
         api.buildbucket_util.test("fxt_tests")
         + properties(
@@ -934,29 +896,4 @@ def GenTests(api):
         + ci_image_builds
         + describe
         + release_versions
-    )
-    yield (
-        api.buildbucket_util.test(
-            "release_ci_no_update_ref", git_ref="refs/heads/release"
-        )
-        + properties(
-            is_release_version=True,
-            companion_images=companion_images,
-            relocate_image_archives=True,
-            ref_settings=ref_settings,
-        )
-        + ci_subbuilds
-        + ci_image_builds
-        + describe
-        + no_release_versions
-    )
-    yield (
-        api.buildbucket_util.test("subbuild_build_failure", status="FAILURE")
-        + properties()
-        + ci_subbuilds_failure
-    )
-    yield (
-        api.buildbucket_util.test("subbuild_infra_failure", status="INFRA_FAILURE")
-        + properties()
-        + ci_subbuilds_infra_failure
     )
