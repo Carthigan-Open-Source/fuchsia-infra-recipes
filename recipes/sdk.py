@@ -10,25 +10,26 @@
 Optionally trigger companion images, which are built alongside the SDK to give
 developers prebuilt images to test with.
 
-## Trigger SDK subbuilds
+## Trigger SDK subbuild
 
-Trigger x64 and arm64 subbuilds. We run them in parallel to speed up the build.
-See https://fuchsia.dev/fuchsia-src/development/sdk#recipes for more info.
+Trigger a subbuild to build the SDK which will upload an SDK archive to CAS upon
+a successful completion.
 
-## Collect SDK subbuilds and merge archives
+## Collect SDK subbuild
 
-Invoke an in-tree script to merge the SDK archives produced by each SDK
-subbuild, yielding the core SDK.
+Collect the SDK archive from CAS.
 
 ## Build the GN SDK
 
 Invoke an in-tree script to generate the GN SDK based on the core SDK.
 See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
+TODO(fxbug.dev/130226): Delete.
 
 ## Test the GN SDK
 
 Invoke an in-tree script to generate a GN workspace using the GN SDK, and
 invoke a script to run tests.
+TODO(fxbug.dev/130226): Delete.
 
 ## Collect companion image subbuilds
 
@@ -88,7 +89,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/futures",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -154,35 +154,38 @@ def RunSteps(api, props):
                 extra_properties=extra_properties,
             )
 
-    with api.step.nest("launch SDK subbuilds") as presentation:
-        sdk_builds = api.subbuild.launch(
+    with api.step.nest("SDK build") as presentation:
+        assert len(props.sdk_subbuilders) == 1
+        builder_name = props.sdk_subbuilders[0]
+        builds = api.subbuild.launch(
             builder_names=props.sdk_subbuilders,
             presentation=presentation,
             extra_properties=extra_properties,
         )
-
-    with api.step.nest("collect SDK subbuilds"):
-        sdk_builds = api.subbuild.collect(
-            build_ids=[b.build_id for b in sdk_builds.values()],
+        build_id = builds[builder_name].build_id
+        builds = api.subbuild.collect([build_id])
+        sdk_build = builds[build_id].build_proto
+        api.buildbucket_util.display_builds(
+            step_name="check SDK build status",
+            builds=[sdk_build],
+            raise_on_failure=True,
         )
 
-    sdk_build_protos = [b.build_proto for b in sdk_builds.values()]
-    # Display SDK builds status and show failures on UI, if any.
-    api.buildbucket_util.display_builds(
-        step_name="display SDK subbuilds",
-        builds=sdk_build_protos,
-        raise_on_failure=True,
-    )
-
-    # Download the individual SDK archives.
     if props.upload_core_sdk:
-        fetch_sdk_artifacts(
+        core_sdk_path = fetch_sdk_from_subbuild(
             api,
-            checkout.root_dir.join("archives"),
-            sdk_builds,
+            sdk_build,
             SDK_ARCHIVE_OUTPUT_KEY,
             "sdk",
         )
+        core_sdk_archive_paths = api.file.glob_paths(
+            "get core SDK path",
+            core_sdk_path,
+            "*.tar.gz",
+            test_data=["sdk.tar.gz"],
+        )
+        assert len(core_sdk_archive_paths) == 1
+        core_sdk_archive_path = core_sdk_archive_paths[0]
 
     with api.step.nest("gen") as presentation:
         # Run GN to get access to tool_paths.json for looking up paths to
@@ -222,11 +225,6 @@ def RunSteps(api, props):
             api.step(step_name, [python3] + cmd, **kwargs)
 
     if props.upload_core_sdk:
-        with api.step.nest("merge archives"):
-            full_archive_path = merge_archives(
-                api, checkout.root_dir, sdk_builds, run_python
-            )
-
         # The GN SDK can only be generated if the core SDK was also generated.
         # TODO(fxbug.dev/130226): Remove GN SDK entirely to remove this ugly
         # nested conditional.
@@ -246,7 +244,7 @@ def RunSteps(api, props):
                     [
                         generate_gn_path,
                         "--archive",
-                        full_archive_path,
+                        core_sdk_archive_path,
                         "--output",
                         gn_sdk_dir,
                         "--output-archive",
@@ -377,7 +375,7 @@ def RunSteps(api, props):
             gcs_archive_bucket=props.gcs_bucket,
             gcs_archive_path=gcs_archive_path,
             cipd_pkg_name=cipd_pkg_name,
-            archive_path=full_archive_path,
+            archive_path=core_sdk_archive_path,
             cipd_metadata=cipd_metadata,
             update_refs=update_refs,
             sdk_id=sdk_id,
@@ -413,14 +411,11 @@ def RunSteps(api, props):
                 )
 
     if props.upload_bazel_sdk:
-        # Download the Bazel SDK from CAS.
-        bazel_sdk_dir = checkout.root_dir.join("bazel_artifacts")
-        fetch_sdk_artifacts(
-            api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_OUTPUT_KEY, "bazel sdk"
-        )
-
-        merged_bazel_sdk = merge_bazel_sdk(
-            api, checkout.root_dir, bazel_sdk_dir, gn_results.tool("buildifier")
+        bazel_sdk_path = fetch_sdk_from_subbuild(
+            api,
+            sdk_build,
+            BAZEL_SDK_OUTPUT_KEY,
+            "bazel sdk",
         )
         with api.step.nest("publish bazel sdk"):
             cipd_pkg_name = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % (
@@ -429,14 +424,14 @@ def RunSteps(api, props):
             if props.is_release_version:
                 api.cipd_util.upload_package(
                     cipd_pkg_name,
-                    merged_bazel_sdk,
+                    bazel_sdk_path,
                     search_tag={"git_revision": revision},
                     repository=None,
                     refs=update_refs,
                     metadata=cipd_metadata,
                 )
             else:
-                package_overrides[cipd_pkg_name] = api.cas_util.upload(merged_bazel_sdk)
+                package_overrides[cipd_pkg_name] = api.cas_util.upload(bazel_sdk_path)
 
     if (
         props.external_testing.gerrit_host
@@ -467,19 +462,12 @@ def RunSteps(api, props):
         )
 
 
-def fetch_sdk_artifacts(api, output_path, builds, output_key, artifact_type):
+def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
     with api.step.nest(f"fetch {artifact_type} artifacts"):
-        for build_id, build in builds.items():
-            build_id = str(build_id)
-            with api.step.nest(build_id):
-                digest = api.subbuild.get_property(build.build_proto, output_key)
-                output_dir = output_path.join(build_id)
-                api.file.ensure_directory("makedirs", dest=output_dir)
-                api.cas_util.download(
-                    step_name=f"download {build_id} artifacts",
-                    digest=digest,
-                    output_dir=output_dir,
-                )
+        digest = api.subbuild.get_property(build_proto, output_key)
+        output_path = api.path["cleanup"].join(output_key)
+        api.cas_util.download(digest=digest, output_dir=output_path)
+        return output_path
 
 
 def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
@@ -591,84 +579,6 @@ def run_external_tests(
     )
 
 
-def merge_archives(api, checkout_dir, sdk_builds, run_python):
-    """Merge the SDK archives for each target into a single archive."""
-    merge_path = checkout_dir.join("scripts", "sdk", "merger", "merge.py")
-    full_archive_path = api.path["cleanup"].join("merged_sdk_archive.tar.gz")
-
-    sdk_archives_dir = checkout_dir.join("archives")
-    sdk_archives_paths = api.file.glob_paths(
-        "get sdk paths",
-        sdk_archives_dir,
-        "*/*.tar.gz",
-        test_data=[f"{b}/core.tar.gz" for b in sdk_builds],
-    )
-
-    def merge_pair(first, second):
-        output = api.path.mkstemp("merge")
-        run_python(
-            f"merge {api.path.basename(first)} and {api.path.basename(second)}",
-            [
-                merge_path,
-                "--first-archive",
-                first,
-                "--second-archive",
-                second,
-                "--output-archive",
-                output,
-            ],
-        )
-        return output
-
-    # Concurrently merge pairs of archives until we're left with a single
-    # archive.
-    stack = sdk_archives_paths
-    futures = []
-    while len(stack) > 1:
-        # Create Futures out of pairs in the stack.
-        while len(stack) > 1:
-            futures.append(api.futures.spawn(merge_pair, stack.pop(), stack.pop()))
-        # Perform merge pair operations and add results back to the stack as
-        # soon as the stack can grow to length-2, so that more Future(s) can be
-        # spawned.
-        done = api.futures.wait(futures, count=2 - len(stack))
-        for f in done:
-            futures.remove(f)
-            stack.append(f.result())
-
-    api.file.move(
-        "create merged_sdk_archive.tar.gz",
-        stack[0],
-        full_archive_path,
-    )
-
-    return full_archive_path
-
-
-def merge_bazel_sdk(api, checkout_dir, bazel_sdk_dir, buildifier):
-    """Merge the Bazel SDK subdirs for each target into one directory.
-
-    # TODO(fxbug.dev/126262): Delete in favor of pre-merged target.
-    """
-
-    merged_bazel_sdk = bazel_sdk_dir.join("bazel_sdk")
-
-    api.step(
-        "collect architecture-specific variants of bazel sdk to merged directory",
-        cmd=[
-            "python3",
-            checkout_dir.join("scripts", "sdk", "bazel", "merge_bazel_wrapper.py"),
-            "--source-dir",
-            bazel_sdk_dir,
-            "--dest-dir",
-            merged_bazel_sdk,
-            "--buildifier-path",
-            buildifier,
-        ],
-    )
-    return merged_bazel_sdk
-
-
 def upload_core(
     api,
     sdk_name,
@@ -763,8 +673,7 @@ def GenTests(api):
             "remote": "https://fuchsia.googlesource.com/integration",
             "revision": api.jiri.example_revision,
             "sdk_subbuilders": [
-                "builder-arm64-build_only",
-                "builder-x64-build_only",
+                "sdk-subbuild",
             ],
             "upload_core_sdk": True,
             "upload_bazel_sdk": True,
@@ -777,80 +686,52 @@ def GenTests(api):
             add_hash_property(
                 api.subbuild.ci_build_message(
                     build_id=123,
-                    builder="sdk-core-linux-arm64-build_only",
-                    status="SUCCESS",
-                )
-            ),
-            add_hash_property(
-                api.subbuild.ci_build_message(
-                    build_id=456,
-                    builder="sdk-core-linux-x64-build_only",
+                    builder="sdk-subbuild",
                     status="SUCCESS",
                 )
             ),
         ],
-        launch_step="launch SDK subbuilds",
-        collect_step="collect SDK subbuilds",
+        launch_step="SDK build",
+        collect_step="SDK build",
     )
     ci_subbuilds_infra_failure = api.subbuild.child_build_steps(
         builds=[
             add_hash_property(
                 api.subbuild.ci_build_message(
                     build_id=123,
-                    builder="sdk-core-linux-arm64-build_only",
-                    status="INFRA_FAILURE",
-                )
-            ),
-            add_hash_property(
-                api.subbuild.ci_build_message(
-                    build_id=456,
-                    builder="sdk-core-linux-x64-build_only",
+                    builder="sdk-subbuild",
                     status="INFRA_FAILURE",
                 )
             ),
         ],
-        launch_step="launch SDK subbuilds",
-        collect_step="collect SDK subbuilds",
+        launch_step="SDK build",
+        collect_step="SDK build",
     )
     ci_subbuilds_failure = api.subbuild.child_build_steps(
         builds=[
             add_hash_property(
                 api.subbuild.ci_build_message(
                     build_id=123,
-                    builder="sdk-core-linux-arm64-build_only",
+                    builder="sdk-subbuild",
                     status="FAILURE",
                 )
             ),
-            add_hash_property(
-                api.subbuild.ci_build_message(
-                    build_id=456,
-                    builder="sdk-core-linux-x64-build_only",
-                    status="FAILURE",
-                ),
-            ),
         ],
-        launch_step="launch SDK subbuilds",
-        collect_step="collect SDK subbuilds",
+        launch_step="SDK build",
+        collect_step="SDK build",
     )
     cq_subbuilds = api.subbuild.child_build_steps(
         builds=[
             add_hash_property(
                 api.subbuild.try_build_message(
                     build_id=123,
-                    builder="sdk-core-linux-arm64-build_only",
-                    status="SUCCESS",
-                )
-            ),
-            add_hash_property(
-                api.subbuild.try_build_message(
-                    build_id=456,
-                    builder="sdk-core-linux-x64-build_only",
+                    builder="sdk-subbuild",
                     status="SUCCESS",
                 )
             ),
         ],
-        launch_step="launch SDK subbuilds",
-        collect_step="collect SDK subbuilds",
+        launch_step="SDK build",
+        collect_step="SDK build",
     )
 
     image_build = api.subbuild.ci_build_message(
