@@ -150,44 +150,45 @@ def RunSteps(api, props):
     revision = api.buildbucket.build.input.gitiles_commit.id
     package_overrides = {}
 
-    if props.upload_core_sdk:
-        core_sdk_archive_path = run_core_sdk_steps(
+    core_sdk_archive_path = run_core_sdk_steps(
+        api,
+        props,
+        checkout,
+        sdk_build,
+        sdk_id,
+        revision,
+        sdk_gcs_path,
+        cipd_metadata,
+        update_refs,
+        package_overrides,
+    )
+
+    # TODO(fxbug.dev/130226): Delete.
+    if core_sdk_archive_path and not props.skip_gn_sdk:
+        run_gn_sdk_steps(
             api,
             props,
             checkout,
-            sdk_build,
+            core_sdk_archive_path,
+            sdk_gcs_prefix,
             sdk_id,
             revision,
-            sdk_gcs_path,
-            cipd_metadata,
             update_refs,
-            package_overrides,
+            cipd_metadata,
         )
 
-        # TODO(fxbug.dev/130226): Delete.
-        if not props.skip_gn_sdk:
-            run_gn_sdk_steps(
-                api,
-                props,
-                checkout,
-                core_sdk_archive_path,
-                sdk_gcs_prefix,
-                sdk_id,
-                revision,
-                update_refs,
-                cipd_metadata,
-            )
-
-    if props.upload_bazel_sdk:
-        run_bazel_sdk_steps(
-            api,
-            props,
-            sdk_build,
-            cipd_metadata,
-            update_refs,
-            revision,
-            package_overrides,
-        )
+    bazel_sdk_path = run_bazel_sdk_steps(
+        api,
+        props,
+        sdk_build,
+        cipd_metadata,
+        update_refs,
+        revision,
+        package_overrides,
+    )
+    assert (
+        core_sdk_archive_path or bazel_sdk_path
+    ), "neither a core nor Bazel SDK were built"
 
     pbv1_path = None
     pbv2_path = None
@@ -240,7 +241,10 @@ def RunSteps(api, props):
 
 def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
     with api.step.nest(f"fetch {artifact_type} artifacts"):
-        digest = api.subbuild.get_property(build_proto, output_key)
+        try:
+            digest = api.subbuild.get_property(build_proto, output_key)
+        except api.step.InfraFailure:
+            return None
         output_path = api.path["cleanup"].join(output_key)
         api.cas_util.download(digest=digest, output_dir=output_path)
         return output_path
@@ -264,6 +268,9 @@ def run_core_sdk_steps(
         SDK_ARCHIVE_OUTPUT_KEY,
         "sdk",
     )
+    if not core_sdk_path:
+        return None
+
     core_sdk_archive_paths = api.file.glob_paths(
         "get core SDK path",
         core_sdk_path,
@@ -447,6 +454,9 @@ def run_bazel_sdk_steps(
         BAZEL_SDK_OUTPUT_KEY,
         "bazel SDK",
     )
+    if not bazel_sdk_path:
+        return None
+
     with api.step.nest("upload bazel SDK"):
         cipd_pkg = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % props.cipd_root
         if props.is_release_version:
@@ -460,6 +470,8 @@ def run_bazel_sdk_steps(
             )
         else:
             package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
+
+    return bazel_sdk_path
 
 
 def run_companion_image_steps(
@@ -627,62 +639,43 @@ def run_external_tests(
 
 
 def GenTests(api):
-    def add_hash_property(build):
-        build.output.properties[SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
-        build.output.properties[BAZEL_SDK_OUTPUT_KEY] = "###HASH###"
-        return build
-
     def properties(**kwargs):
         props = {
             "gcs_bucket": "fuchsia",
             "sdk_name": "core",
             "cipd_root": "fuchsia",
-            "is_release_version": False,
-            "subbuild_collect_timeout_secs": 3600,
             "fint_params_path": "fint_params/sdk.textproto",
             "manifest": "flower",
             "remote": "https://fuchsia.googlesource.com/integration",
-            "upload_core_sdk": True,
-            "upload_bazel_sdk": True,
         }
         props.update(kwargs)
         return api.properties(**props)
 
-    ci_subbuilds = api.subbuild.child_build_steps(
-        builds=[
-            add_hash_property(
-                api.subbuild.ci_build_message(
-                    build_id=123,
-                    builder="builder-subbuild",
-                    status="SUCCESS",
-                )
-            ),
-        ],
-        launch_step="SDK build",
-        collect_step="SDK build",
-    )
-    cq_subbuilds = api.subbuild.child_build_steps(
-        builds=[
-            add_hash_property(
-                api.subbuild.try_build_message(
-                    build_id=123,
-                    builder="builder-subbuild",
-                    status="SUCCESS",
-                )
-            ),
-        ],
-        launch_step="SDK build",
-        collect_step="SDK build",
-    )
+    def sdk_subbuild(output_key):
+        b = api.subbuild.ci_build_message(
+            build_id=123,
+            builder="builder-subbuild",
+            status="SUCCESS",
+        )
+        b.output.properties[output_key] = "cas-digest"
+        return api.subbuild.child_build_steps(
+            builds=[b],
+            launch_step="SDK build",
+            collect_step="SDK build",
+        )
 
     image_build = api.subbuild.ci_build_message(
-        builder="###SDK_IMAGE_BUILDER###", status="SUCCESS", build_id=123456789
+        builder="###SDK_IMAGE_BUILDER###",
+        status="SUCCESS",
+        build_id=123456789,
     )
     image_build.output.properties["artifact_gcs_bucket"] = "fuchsia-artifacts"
     image_build.output.properties["gcs_bucket"] = "###BUCKET###"
     image_build.output.properties["cas_digests"] = {"fuchsia/tools/foo": "abc123/50"}
     other_image_build = api.subbuild.ci_build_message(
-        builder="###OTHER_SDK_IMAGE_BUILDER###", status="SUCCESS", build_id=9876543210
+        builder="###OTHER_SDK_IMAGE_BUILDER###",
+        status="SUCCESS",
+        build_id=9876543210,
     )
     other_image_build.output.properties["artifact_gcs_bucket"] = "fuchsia-artifacts"
     other_image_build.output.properties["gcs_bucket"] = "###BUCKET###"
@@ -706,9 +699,6 @@ def GenTests(api):
                 ]
             )
         ),
-    )
-    no_release_versions = api.step_data(
-        "get release versions on h3ll0", api.raw_io.stream_output_text("")
     )
 
     companion_images = [
@@ -734,7 +724,7 @@ def GenTests(api):
                 timeout_secs=60 * 60,
             ),
         )
-        + ci_subbuilds
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.fxt.orchestrate_fxt_tests()
     )
     yield (
@@ -752,18 +742,14 @@ def GenTests(api):
                 tryjobs_wait_secs=180,
             ),
         )
-        + ci_subbuilds
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.presubmit_util.create_cl(
             "run external tests.create CL",
         )
         + api.presubmit_util.collect_tryjobs(
-            "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
+            "run external tests.collect tryjobs",
+            builders=["chromium/try/fuchsia_x64"],
         )
-    )
-    yield (
-        api.buildbucket_util.test("skip_testing_and_gn_sdk")
-        + properties(skip_gn_sdk=True)
-        + ci_subbuilds
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
@@ -788,7 +774,7 @@ def GenTests(api):
                 tryjobs_wait_secs=180,
             ),
         )
-        + ci_subbuilds
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.presubmit_util.create_cl(
             "run external tests.create CL",
             test_data={
@@ -819,7 +805,7 @@ def GenTests(api):
             ),
             companion_images=companion_images,
         )
-        + ci_subbuilds
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + ci_image_builds
         + api.presubmit_util.trigger_tryjobs(
             "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
@@ -842,7 +828,7 @@ def GenTests(api):
                 tryjobs=["chromium/try/fuchsia_x64"],
             ),
         )
-        + ci_subbuilds
+        + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY)
         + ci_image_builds
         + api.presubmit_util.create_cl(
             "run external tests.create CL",
@@ -853,19 +839,36 @@ def GenTests(api):
             },
         )
         + api.presubmit_util.collect_tryjobs(
-            "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
+            "run external tests.collect tryjobs",
+            builders=["chromium/try/fuchsia_x64"],
         )
     )
     yield (
-        api.buildbucket_util.test("release_ci", git_ref="refs/heads/release")
+        api.buildbucket_util.test(
+            "release_with_companion_images",
+            git_ref="refs/heads/releases/foo",
+        )
         + properties(
             is_release_version=True,
             companion_images=companion_images,
             relocate_image_archives=True,
             ref_settings=ref_settings,
         )
-        + ci_subbuilds
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + ci_image_builds
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
+    )
+    yield (
+        api.buildbucket_util.test(
+            "bazel_release",
+            git_ref="refs/heads/releases/foo",
+        )
+        + properties(
+            is_release_version=True,
+            ref_settings=ref_settings,
+        )
+        + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY)
         + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + release_versions
     )
