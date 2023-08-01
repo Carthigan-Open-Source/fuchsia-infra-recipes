@@ -1,63 +1,34 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-""" sdk.py - Builds, tests, and publishes Fuchsia SDKs.
+""" sdk.py - Builds, tests, and uploads SDKs and companion images.
 
 # Execution overview
 
 ## Trigger companion image subbuilds
 
-Optionally trigger companion images, which are built alongside the SDK to give
-developers prebuilt images to test with.
+Optionally trigger companion images for go/fuchsia-sdk-companion-images.
 
-## Trigger SDK subbuild
+## Trigger core or Bazel SDK subbuild, collect, & upload
 
-Trigger a subbuild to build the SDK which will upload an SDK archive to CAS upon
-a successful completion.
+Trigger a subbuild to build the core or Bazel SDK, which will upload to CAS upon
+a successful completion. Then, collect the artifacts from CAS and upload to GCS,
+CAS, and/or CIPD.
 
-## Collect SDK subbuild
+## Generate, test, & upload GN SDK
 
-Collect the SDK archive from CAS.
-
-## Build the GN SDK
-
-Invoke an in-tree script to generate the GN SDK based on the core SDK.
+TODO(fxbug.dev/130226): Delete.
 See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
-TODO(fxbug.dev/130226): Delete.
 
-## Test the GN SDK
+## Collect companion image subbuilds & upload
 
-Invoke an in-tree script to generate a GN workspace using the GN SDK, and
-invoke a script to run tests.
-TODO(fxbug.dev/130226): Delete.
+Collect any companion images, upload PBv1 and PBv2 metadata, and optionally
+upload the companion images to GCS.
 
-## Collect companion image subbuilds
+## Orchestrate external presubmit and/or FXT tests
 
-Collect companion images, if they were requested to be built.
-
-## Publish
-
-Publish the core and GN SDKs, and the optional companion images and associated
-packages to GCS. Also publish the core and GN SDKs to CIPD. For official
-releases, also apply refs e.g. "latest" to these uploads.
-
-## Trigger external tests
-
-Optionally trigger tests against an external CQ to test that the new SDK is
-compatible.
-
-## Collect external tests
-
-If external tests were triggered, wait on CQ to complete, and report success or
-fail.
-
-## Trigger Fxt tests
-
-Optionally trigger tests against Fxt to test that the new SDK is compatible.
-
-## Collect Fxt tests
-
-If Fxt tests were triggered, wait on Fxt to complete and report success or fail.
+Optionally orchestrate tests against external presubmit(s) to test that the new
+SDK (and possibly companion images) are compatible.
 """
 
 import datetime
