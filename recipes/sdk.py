@@ -169,6 +169,15 @@ def RunSteps(api, props):
             raise_on_failure=True,
         )
 
+    sdk_id_gcs_prefix = f"development/{sdk_id}"
+    sdk_gcs_prefix = f"{sdk_id_gcs_prefix}/sdk"
+    cipd_pkg_name = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
+    cipd_metadata = [
+        ("jiri_snapshot", sdk_id),
+        ("version", sdk_id),
+    ]
+    revision = api.buildbucket.build.input.gitiles_commit.id
+
     if props.upload_core_sdk:
         core_sdk_path = fetch_sdk_from_subbuild(
             api,
@@ -185,84 +194,21 @@ def RunSteps(api, props):
         assert len(core_sdk_archive_paths) == 1
         core_sdk_archive_path = core_sdk_archive_paths[0]
 
-    with api.step.nest("gen") as presentation:
-        # Run GN to get access to tool_paths.json for looking up paths to
-        # prebuilt tools.
-        gn_results = api.build.gen(
-            checkout=checkout,
-            fint_params_path=props.fint_params_path,
-            presentation=presentation,
-        )
-
-        # Create a `python` executable that will be available in $PATH as an
-        # alias for `python3`, since there's no `python` executable in the
-        # checkout.
-        python3 = gn_results.tool("python3")
-        python_dir = api.path.mkdtemp("python")
-        api.file.symlink(
-            "symlink python3 to python", python3, python_dir.join("python")
-        )
-        # As per RFC-0129, "Python scripts intended to be directly invoked MUST
-        # contain a shebang which ultimately references the vendored Python".
-        # This applies to all Python GN build scripts, some of which are
-        # triggered in the SDK tests. To unblock Python build script migration
-        # to "fuchsia-vendored-python", we need to provide it as a runtime
-        # executable in this checkout accordingly.
-        api.file.symlink(
-            "symlink python3 to fuchsia-vendored-python",
-            python3,
-            python_dir.join("fuchsia-vendored-python"),
-        )
-
-    def run_python(step_name, cmd, **kwargs):
-        # Override $PATH to make sure that the script only uses the prebuilt
-        # Python from the checkout, and doesn't fall back to whatever is
-        # ambiently installed.
-        path_prefix = [python_dir, api.path.dirname(python3)]
-        with api.context(env_prefixes={"PATH": path_prefix}):
-            api.step(step_name, [python3] + cmd, **kwargs)
-
-    if props.upload_core_sdk:
-        # The GN SDK can only be generated if the core SDK was also generated.
-        # TODO(fxbug.dev/130226): Remove GN SDK entirely to remove this ugly
-        # nested conditional.
+        # TODO(fxbug.dev/130226): Delete.
         if not props.skip_gn_sdk:
-            with api.step.nest("generate gn sdk"):
-                # Generate a GN workspace along with its tests.
-                # These tests are being run for every SDK flavor.
-                generate_gn_path = checkout.root_dir.join(
-                    "scripts", "sdk", "gn", "generate.py"
-                )
-                gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
-                gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
-                test_workspace_dir = api.path["cleanup"].join("tests")
-
-                run_python(
-                    "create gn sdk",
-                    [
-                        generate_gn_path,
-                        "--archive",
-                        core_sdk_archive_path,
-                        "--output",
-                        gn_sdk_dir,
-                        "--output-archive",
-                        gn_sdk_archive,
-                        "--tests",
-                        test_workspace_dir,
-                    ],
-                )
-            with api.step.nest("test gn sdk"):
-                run_python(
-                    "run gn tests",
-                    [test_workspace_dir.join("run.py")],
-                    timeout=datetime.timedelta(hours=1),
-                )
-
-    sdk_id_gcs_prefix = f"development/{sdk_id}"
-    sdk_gcs_prefix = f"{sdk_id_gcs_prefix}/sdk"
+            run_gn_sdk_steps(
+                api,
+                props,
+                checkout,
+                core_sdk_archive_path,
+                sdk_gcs_prefix,
+                sdk_id,
+                revision,
+                update_refs,
+                cipd_metadata,
+            )
 
     package_overrides = {}
-
     product_bundles_v1_path = None
     product_bundles_v2_path = None
     if image_builds:
@@ -358,12 +304,6 @@ def RunSteps(api, props):
     gcs_archive_path = (
         f"{sdk_gcs_prefix}/{api.platform.name}-amd64/{props.sdk_name}.tar.gz"
     )
-    cipd_pkg_name = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
-    cipd_metadata = [
-        ("jiri_snapshot", sdk_id),
-        ("version", sdk_id),
-    ]
-    revision = api.buildbucket.build.input.gitiles_commit.id
     if props.upload_core_sdk:
         # The return value will be a CAS digest if we've uploaded to CAS,
         # otherwise it will be None.
@@ -382,31 +322,6 @@ def RunSteps(api, props):
             checkout_root=checkout.root_dir,
         )
         package_overrides[cipd_pkg_name] = cas_digest
-
-    # Publish GN SDK.
-    if props.upload_core_sdk and not props.skip_gn_sdk:
-        with api.step.nest("publish gn sdk"):
-            # Upload SDK dir to CIPD and tarball to GCS.
-            gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/gn.tar.gz"
-            api.gsutil.upload(
-                bucket=props.gcs_bucket,
-                src=gn_sdk_archive,
-                dst=gcs_path,
-                name=f"upload gn fuchsia-sdk {sdk_id}",
-                # Publicly available.
-                unauthenticated_url=True,
-            )
-
-            # Upload GN SDK CIPD.
-            if props.is_release_version:
-                api.cipd_util.upload_package(
-                    "%s/sdk/gn/${platform}" % props.cipd_root,
-                    gn_sdk_dir,
-                    search_tag={"git_revision": revision},
-                    repository=None,
-                    refs=update_refs,
-                    metadata=cipd_metadata,
-                )
 
     if props.upload_bazel_sdk:
         bazel_sdk_path = fetch_sdk_from_subbuild(
@@ -504,6 +419,104 @@ def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
                     src_path=f"builds/{build.id}/packages.tar.gz",
                     dst_path=f"development/{sdk_id}/packages/{image_name}.tar.gz",
                 )
+
+
+# TODO(fxbug.dev/130226): Delete.
+def run_gn_sdk_steps(
+    api,
+    props,
+    checkout,
+    core_sdk_archive_path,
+    sdk_gcs_prefix,
+    sdk_id,
+    revision,
+    update_refs,
+    cipd_metadata,
+):
+    with api.step.nest("gen") as presentation:
+        # Run GN to get access to tool_paths.json for looking up paths to
+        # prebuilt tools.
+        gn_results = api.build.gen(
+            checkout=checkout,
+            fint_params_path=props.fint_params_path,
+            presentation=presentation,
+        )
+
+        # Create a `python` executable that will be available in $PATH as an
+        # alias for `python3`, since there's no `python` executable in the
+        # checkout.
+        python3 = gn_results.tool("python3")
+        python_dir = api.path.mkdtemp("python")
+        api.file.symlink(
+            "symlink python3 to python", python3, python_dir.join("python")
+        )
+        # As per RFC-0129, "Python scripts intended to be directly invoked MUST
+        # contain a shebang which ultimately references the vendored Python".
+        # This applies to all Python GN build scripts, some of which are
+        # triggered in the SDK tests. To unblock Python build script migration
+        # to "fuchsia-vendored-python", we need to provide it as a runtime
+        # executable in this checkout accordingly.
+        api.file.symlink(
+            "symlink python3 to fuchsia-vendored-python",
+            python3,
+            python_dir.join("fuchsia-vendored-python"),
+        )
+
+    def run_python(step_name, cmd, **kwargs):
+        # Override $PATH to make sure that the script only uses the prebuilt
+        # Python from the checkout, and doesn't fall back to whatever is
+        # ambiently installed.
+        path_prefix = [python_dir, api.path.dirname(python3)]
+        with api.context(env_prefixes={"PATH": path_prefix}):
+            api.step(step_name, [python3] + cmd, **kwargs)
+
+    with api.step.nest("generate gn sdk"):
+        # Generate a GN workspace along with its tests.
+        # These tests are being run for every SDK flavor.
+        generate_gn_path = checkout.root_dir.join("scripts", "sdk", "gn", "generate.py")
+        gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
+        gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
+        test_workspace_dir = api.path["cleanup"].join("tests")
+
+        run_python(
+            "create gn sdk",
+            [
+                generate_gn_path,
+                "--archive",
+                core_sdk_archive_path,
+                "--output",
+                gn_sdk_dir,
+                "--output-archive",
+                gn_sdk_archive,
+                "--tests",
+                test_workspace_dir,
+            ],
+        )
+    with api.step.nest("test gn sdk"):
+        run_python(
+            "run gn tests",
+            [test_workspace_dir.join("run.py")],
+            timeout=datetime.timedelta(hours=1),
+        )
+
+    with api.step.nest("publish gn sdk"):
+        gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/gn.tar.gz"
+        api.gsutil.upload(
+            bucket=props.gcs_bucket,
+            src=gn_sdk_archive,
+            dst=gcs_path,
+            name=f"upload gn fuchsia-sdk {sdk_id}",
+            unauthenticated_url=True,
+        )
+        if props.is_release_version:
+            api.cipd_util.upload_package(
+                "%s/sdk/gn/${platform}" % props.cipd_root,
+                gn_sdk_dir,
+                search_tag={"git_revision": revision},
+                repository=None,
+                refs=update_refs,
+                metadata=cipd_metadata,
+            )
 
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
