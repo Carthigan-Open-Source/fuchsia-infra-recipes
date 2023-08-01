@@ -1190,9 +1190,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     # Filter out empty strings.
                     lambda s: s,
                     [
-                        context.clang_toolchain_dir,
-                        context.gcc_toolchain_dir,
-                        context.rust_toolchain_dir,
                         str(context_path),
                         str(fint_path),
                         "/dev/zero",
