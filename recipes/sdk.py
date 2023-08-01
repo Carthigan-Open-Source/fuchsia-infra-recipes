@@ -171,28 +171,27 @@ def RunSteps(api, props):
 
     sdk_id_gcs_prefix = f"development/{sdk_id}"
     sdk_gcs_prefix = f"{sdk_id_gcs_prefix}/sdk"
-    cipd_pkg_name = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
+    sdk_gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/{props.sdk_name}.tar.gz"
     cipd_metadata = [
         ("jiri_snapshot", sdk_id),
         ("version", sdk_id),
     ]
     revision = api.buildbucket.build.input.gitiles_commit.id
+    package_overrides = {}
 
     if props.upload_core_sdk:
-        core_sdk_path = fetch_sdk_from_subbuild(
+        core_sdk_archive_path = run_core_sdk_steps(
             api,
+            props,
+            checkout,
             sdk_build,
-            SDK_ARCHIVE_OUTPUT_KEY,
-            "sdk",
+            sdk_id,
+            revision,
+            sdk_gcs_path,
+            cipd_metadata,
+            update_refs,
+            package_overrides,
         )
-        core_sdk_archive_paths = api.file.glob_paths(
-            "get core SDK path",
-            core_sdk_path,
-            "*.tar.gz",
-            test_data=["sdk.tar.gz"],
-        )
-        assert len(core_sdk_archive_paths) == 1
-        core_sdk_archive_path = core_sdk_archive_paths[0]
 
         # TODO(fxbug.dev/130226): Delete.
         if not props.skip_gn_sdk:
@@ -208,7 +207,6 @@ def RunSteps(api, props):
                 cipd_metadata,
             )
 
-    package_overrides = {}
     product_bundles_v1_path = None
     product_bundles_v2_path = None
     if image_builds:
@@ -286,43 +284,6 @@ def RunSteps(api, props):
                 props.gcs_bucket,
             )
 
-    # Publish the core and GN SDK.
-    #
-    # GCS publishing paths:
-    # gs://fuchsia/development/${sdk_id}/sdk/${platform}
-    # |-- core.tar.gz
-    # `-- gn.tar.gz
-    #
-    # CIPD publishing paths (versioning is built into CIPD):
-    # https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/
-    # |-- core
-    # |   `-- ${platform}
-    # `-- gn
-    #     `-- ${platform}
-
-    # Publish core.
-    gcs_archive_path = (
-        f"{sdk_gcs_prefix}/{api.platform.name}-amd64/{props.sdk_name}.tar.gz"
-    )
-    if props.upload_core_sdk:
-        # The return value will be a CAS digest if we've uploaded to CAS,
-        # otherwise it will be None.
-        cas_digest = upload_core(
-            api,
-            sdk_name=props.sdk_name,
-            gcs_archive_bucket=props.gcs_bucket,
-            gcs_archive_path=gcs_archive_path,
-            cipd_pkg_name=cipd_pkg_name,
-            archive_path=core_sdk_archive_path,
-            cipd_metadata=cipd_metadata,
-            update_refs=update_refs,
-            sdk_id=sdk_id,
-            revision=revision,
-            is_release_version=props.is_release_version,
-            checkout_root=checkout.root_dir,
-        )
-        package_overrides[cipd_pkg_name] = cas_digest
-
     if props.upload_bazel_sdk:
         bazel_sdk_path = fetch_sdk_from_subbuild(
             api,
@@ -356,7 +317,7 @@ def RunSteps(api, props):
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
-                gcs_archive_path=gcs_archive_path,
+                sdk_gcs_path=sdk_gcs_path,
                 product_bundles_v1_path=product_bundles_v1_path,
                 product_bundles_v2_path=product_bundles_v2_path,
                 package_overrides=package_overrides,
@@ -419,6 +380,94 @@ def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
                     src_path=f"builds/{build.id}/packages.tar.gz",
                     dst_path=f"development/{sdk_id}/packages/{image_name}.tar.gz",
                 )
+
+
+def run_core_sdk_steps(
+    api,
+    props,
+    checkout,
+    sdk_build,
+    sdk_id,
+    revision,
+    sdk_gcs_path,
+    cipd_metadata,
+    update_refs,
+    package_overrides,
+):
+    core_sdk_path = fetch_sdk_from_subbuild(
+        api,
+        sdk_build,
+        SDK_ARCHIVE_OUTPUT_KEY,
+        "sdk",
+    )
+    core_sdk_archive_paths = api.file.glob_paths(
+        "get core SDK path",
+        core_sdk_path,
+        "*.tar.gz",
+        test_data=["sdk.tar.gz"],
+    )
+    assert len(core_sdk_archive_paths) == 1
+    core_sdk_archive_path = core_sdk_archive_paths[0]
+
+    with api.step.nest("upload"):
+        api.gsutil.upload(
+            bucket=props.gcs_bucket,
+            src=core_sdk_archive_path,
+            dst=sdk_gcs_path,
+            link_name="archive",
+            unauthenticated_url=True,
+        )
+
+        # Note that this will upload the snapshot to a location different from the
+        # path that api.fuchsia copied it to. This uses a path based on the hash of
+        # the SDK artifact, not based on the hash of the snapshot itself. Clients
+        # can use this to find the snapshot used to build a specific SDK artifact.
+        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
+        with api.context(cwd=checkout.root_dir):
+            api.jiri.snapshot(snapshot_file)
+        api.gsutil.upload(
+            bucket="fuchsia-snapshots",
+            src=snapshot_file,
+            dst=sdk_id,
+            link_name="jiri.snapshot",
+            name="upload jiri.snapshot",
+        )
+
+        for update_ref in update_refs:
+            upper_update_ref = update_ref.upper()
+            api.gsutil.upload(
+                bucket=props.gcs_bucket,
+                src=api.raw_io.input(sdk_id),
+                dst=f"development/{upper_update_ref}_{api.platform.name.upper()}",
+                link_name=upper_update_ref,
+                name=f"upload {update_ref} sdk_id",
+            )
+
+        # Extract archive to a directory for CIPD processing.
+        cipd_staging_dir = api.path["cleanup"].join(props.sdk_name)
+        api.file.ensure_directory("create SDK dir", cipd_staging_dir)
+        api.archive.extract(
+            step_name="unpack SDK archive",
+            archive_file=core_sdk_archive_path,
+            output=cipd_staging_dir,
+        )
+        cipd_pkg = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
+        if props.is_release_version:
+            api.cipd_util.upload_package(
+                cipd_pkg,
+                cipd_staging_dir,
+                search_tag={"git_revision": revision},
+                repository=None,
+                refs=update_refs,
+                metadata=cipd_metadata,
+                # The default timeout (5 mins) is sometime not sufficient. See
+                # crbug.com/1404130 for more details.
+                verification_timeout="10m",
+            )
+        else:
+            package_overrides[cipd_pkg] = api.cas_util.upload(cipd_staging_dir)
+
+    return core_sdk_archive_path
 
 
 # TODO(fxbug.dev/130226): Delete.
@@ -544,7 +593,7 @@ def run_external_tests(
     sdk_id,
     bucket,
     sdk_gcs_prefix,
-    gcs_archive_path,
+    sdk_gcs_path,
     product_bundles_v1_path,
     product_bundles_v2_path,
     package_overrides,
@@ -561,7 +610,7 @@ def run_external_tests(
     elif sdk_override_configs.use_gclient_variables:
         gclient_variables = {
             "download_fuchsia_sdk": True,
-            "fuchsia_sdk_path": gcs_archive_path,
+            "fuchsia_sdk_path": sdk_gcs_path,
         }
         if product_bundles_v1_path is not None:
             # Avoid changing existing gclient var name (i.e. omit "_v1").
@@ -588,82 +637,6 @@ def run_external_tests(
         package_overrides=final_package_overrides,
         gclient_variables=gclient_variables,
     )
-
-
-def upload_core(
-    api,
-    sdk_name,
-    gcs_archive_bucket,
-    gcs_archive_path,
-    cipd_pkg_name,
-    archive_path,
-    cipd_metadata,
-    update_refs,
-    revision,
-    sdk_id,
-    is_release_version,
-    checkout_root,
-):
-    with api.step.nest(f"upload {sdk_name}"):
-        # Extract the archive to a directory for CIPD processing.
-        sdk_dir = api.path["cleanup"].join(sdk_name)
-        api.file.ensure_directory("create sdk dir", sdk_dir)
-        api.archive.extract(
-            step_name="unpack sdk archive",
-            archive_file=archive_path,
-            output=sdk_dir,
-        )
-        api.gsutil.upload(
-            bucket=gcs_archive_bucket,
-            src=archive_path,
-            dst=gcs_archive_path,
-            link_name="archive",
-            name=f"upload {sdk_name} fuchsia-sdk {sdk_id}",
-            # Publicly available.
-            unauthenticated_url=True,
-        )
-
-        # Note that this will upload the snapshot to a location different from the
-        # path that api.fuchsia copied it to. This uses a path based on the hash of
-        # the SDK artifact, not based on the hash of the snapshot itself. Clients
-        # can use this to find the snapshot used to build a specific SDK artifact.
-        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
-        with api.context(cwd=checkout_root):
-            api.jiri.snapshot(snapshot_file)
-        api.gsutil.upload(
-            bucket="fuchsia-snapshots",
-            src=snapshot_file,
-            dst=sdk_id,
-            link_name="jiri.snapshot",
-            name="upload jiri.snapshot",
-        )
-
-        for update_ref in update_refs:
-            upper_update_ref = update_ref.upper()
-            api.gsutil.upload(
-                bucket=gcs_archive_bucket,
-                src=api.raw_io.input(sdk_id),
-                dst=f"development/{upper_update_ref}_{api.platform.name.upper()}",
-                link_name=upper_update_ref,
-                name=f"upload {update_ref} sdk_id",
-            )
-
-        # Upload to CIPD for releases, otherwise upload to CAS such that it may
-        # be used by downstream presubmits.
-        if is_release_version:
-            api.cipd_util.upload_package(
-                cipd_pkg_name,
-                sdk_dir,
-                search_tag={"git_revision": revision},
-                repository=None,
-                refs=update_refs,
-                metadata=cipd_metadata,
-                # The default timeout (5 mins) is sometime not sufficient. See
-                # crbug.com/1404130 for more details.
-                verification_timeout="10m",
-            )
-            return None
-        return api.cas_util.upload(sdk_dir)
 
 
 def GenTests(api):
