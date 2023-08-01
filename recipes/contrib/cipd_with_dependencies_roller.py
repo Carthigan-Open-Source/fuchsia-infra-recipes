@@ -70,7 +70,7 @@ def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
         cipd_description = api.cipd.describe(props.package, ref)
 
         # Is there a new version to roll?
-        if cipd_description.tags[0].tag == deps_info.json.output[0]["version"]:
+        if cipd_description.tags[0].tag == deps_info[0]["version"]:
             api.step.empty("manifest up-to-date; nothing to roll")
             return
 

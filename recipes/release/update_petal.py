@@ -142,7 +142,7 @@ def RunSteps(api, props):
     # update lockfiles.
     else:
         with api.step.nest("update packages"), api.context(cwd=integration_root):
-            package_info = api.jiri.package(packages=list(props.packages)).json.output
+            package_info = api.jiri.package(packages=list(props.packages))
             found_packages = []
             for package in package_info:
                 # Only record latest or non-latest packages depending on

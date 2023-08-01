@@ -55,8 +55,8 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
         if is_package:
             deps_info = self.m.jiri.package(package_dependencies.keys())
         else:
-            deps_info = self.m.jiri.project(package_dependencies.keys())
-        deps_to_dict = {d["name"]: d[version_key] for d in deps_info.json.output}
+            deps_info = self.m.jiri.project(package_dependencies.keys()).json.output
+        deps_to_dict = {d["name"]: d[version_key] for d in deps_info}
         summary = []
         for package_name, key in sorted(package_dependencies.items()):
             expected_version = (

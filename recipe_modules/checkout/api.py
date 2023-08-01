@@ -894,7 +894,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             or {}
         )
         for package, cas_digest in package_overrides.items():
-            package_entries = self.m.jiri.package([package]).json.output
+            package_entries = self.m.jiri.package([package])
             # The package may appear more than once across the checkout.
             for package_entry in package_entries:
                 # Download the CAS tree at the path that the package would be

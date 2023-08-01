@@ -34,7 +34,7 @@ class EmuApi(recipe_api.RecipeApi):
 
     def _add_to_ensure_file(self, ensure_file, package, checkout, subdir=None):
         with self.m.context(cwd=checkout):
-            emu_version = self.m.jiri.package([package]).json.output[0]["version"]
+            emu_version = self.m.jiri.package([package])[0]["version"]
         ensure_file.add_package(package, emu_version, subdir=subdir)
 
     def get_memory_for_variant(self, build_results):

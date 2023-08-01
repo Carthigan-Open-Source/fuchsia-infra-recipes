@@ -186,7 +186,7 @@ class JiriApi(recipe_api.RecipeApi):
             step.presentation.status = self.m.step.INFRA_FAILURE
             self.m.step.raise_on_failure(step)
 
-        return step
+        return step.json.output
 
     def reset(self):
         """Checkout JIRI_HEAD in all repos."""

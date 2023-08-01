@@ -139,7 +139,7 @@ def RunSteps(api, props):
                     "version": "git_revision:f52666985d7011b539f26f54e09a5c89b62dad56",
                 }
             ],
-        ).json.output
+        )
         assert len(package_data) == 1
         clang_version = package_data[0]["version"].split(":", 1)[1]
 

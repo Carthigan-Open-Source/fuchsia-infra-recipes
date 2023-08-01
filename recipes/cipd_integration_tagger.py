@@ -30,7 +30,7 @@ def RunSteps(api, props):
     )
 
     with api.context(cwd=checkout.root_dir):
-        package_data = api.jiri.package(props.packages).json.output
+        package_data = api.jiri.package(props.packages)
 
         for package in package_data:
             platforms = package.get("platforms", None)

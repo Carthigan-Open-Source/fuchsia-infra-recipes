@@ -93,7 +93,7 @@ def RunSteps(api, props):
     cipd_description = api.cipd.describe(
         props.orchestrator_package, props.orchestrator_ref or "latest"
     )
-    orchestrator_current_version = deps_info.json.output[0]["version"]
+    orchestrator_current_version = deps_info[0]["version"]
     # Is there a new version to roll?
     orchestrator_expected_version = cipd_description.tags[0].tag
     if orchestrator_expected_version == orchestrator_current_version:
@@ -112,7 +112,7 @@ def RunSteps(api, props):
     # Use version of the validation package to decide whether a roll is needed or
     # not.
     validation_info = api.jiri.package([props.validate_against_package.package])
-    local_version = validation_info.json.output[0]["version"]
+    local_version = validation_info[0]["version"]
     expected_version = f"git_revision:{orchestrator_version_dict[props.validate_against_package.version_tag]}"
     if local_version == expected_version:
         msg = f"Expected version [{expected_version}] == local fuchsia tree version [{local_version}]"
