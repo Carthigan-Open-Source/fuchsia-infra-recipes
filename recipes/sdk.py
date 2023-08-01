@@ -97,12 +97,12 @@ DEPS = [
 ]
 
 # The name of the output file from bundle_fetcher describing the product bundles
-# which should be uploaded with the sdk.
+# which should be uploaded with the SDK.
 PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
-# These represent the locations of the CAS digest for the sdk archives and
-# bazel_sdk archives in the output of fuchsia/build.py. Needs to be kept in sync
-# with fuchsia/build.py.
+# These represent the locations of the CAS digest for the SDK archives and Bazel
+# SDK archives in the output of fuchsia/build.py. Needs to be kept in sync with
+# fuchsia/build.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
 
@@ -139,10 +139,10 @@ def RunSteps(api, props):
         preserving_proto_field_name=True,
     )
 
-    image_builds = {}
+    companion_image_builds = {}
     if props.companion_images:
-        with api.step.nest("launch image subbuilds") as presentation:
-            image_builds = api.subbuild.launch(
+        with api.step.nest("launch companion image subbuilds") as presentation:
+            companion_image_builds = api.subbuild.launch(
                 builder_names=[i.builder for i in props.companion_images],
                 presentation=presentation,
                 # TODO(olivernewman): Swarming currently breaks if many builds
@@ -218,104 +218,47 @@ def RunSteps(api, props):
             package_overrides,
         )
 
-    product_bundles_v1_path = None
-    product_bundles_v2_path = None
-    if image_builds:
-        with api.step.nest("collect image subbuilds"):
-            image_builds = api.subbuild.collect(
-                build_ids=[b.build_id for b in image_builds.values()],
+    pbv1_path = None
+    pbv2_path = None
+
+    if props.companion_images:
+        with api.step.nest("collect companion image subbuilds"):
+            companion_image_builds = api.subbuild.collect(
+                build_ids=[b.build_id for b in companion_image_builds.values()],
             )
-        # Display SDK builds status and show failures on UI, if any.
-        api.buildbucket_util.display_builds(
-            step_name="display image subbuilds",
-            builds=[b.build_proto for b in image_builds.values()],
-            raise_on_failure=True,
-        )
-
-        for b in image_builds.values():
-            try:
-                cas_digests = api.subbuild.get_property(b.build_proto, "cas_digests")
-            except Exception:
-                continue
-            for package, digest in cas_digests.items():
-                assert (
-                    package not in package_overrides
-                ), f"duplicate overridden package {package}"
-                package_overrides[package] = digest
-
-        artifact_gcs_buckets = list(
-            set(
-                api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
-                for b in image_builds.values()
+            api.buildbucket_util.display_builds(
+                step_name="check companion image subbuilds",
+                builds=[b.build_proto for b in companion_image_builds.values()],
+                raise_on_failure=True,
             )
+        pbv1_path, pbv2_path = run_companion_image_steps(
+            api,
+            props,
+            companion_image_builds,
+            sdk_id_gcs_prefix,
+            sdk_gcs_prefix,
+            sdk_id,
+            package_overrides,
         )
-        assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
-        bundle_dir = api.path.mkdtemp("bundle_v1")
-        api.bundle_fetcher.download(
-            build_ids=[b.build_id for b in image_builds.values()],
-            gcs_bucket=artifact_gcs_buckets[0],
-            out_dir=bundle_dir,
-        )
-        product_bundles_v1_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
-        api.gsutil.upload(
-            bucket=props.gcs_bucket,
-            src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst=product_bundles_v1_path,
-            name=f"upload {PRODUCT_BUNDLES_JSON} v1",
-            # Publicly available.
-            unauthenticated_url=True,
-        )
-
-        bundle_dir = api.path.mkdtemp("bundle_v2")
-        api.bundle_fetcher.product_list(
-            build_ids=[b.build_id for b in image_builds.values()],
-            gcs_bucket=artifact_gcs_buckets[0],
-            out_dir=bundle_dir,
-        )
-        product_bundles_v2_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
-        api.gsutil.upload(
-            bucket=props.gcs_bucket,
-            src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst=product_bundles_v2_path,
-            name=f"upload {PRODUCT_BUNDLES_JSON} v2",
-            # Publicly available.
-            unauthenticated_url=True,
-        )
-
-        if props.relocate_image_archives:
-            # Relocate the image archives into a well-known layout based on
-            # SDK ID. Requires that the (deprecated) archives are published to
-            # GCS. Unfortunately they are still required by some downstream
-            # users.
-            relocate_artifacts(
-                api,
-                [b.build_proto for b in image_builds.values()],
-                props.companion_images,
-                sdk_id,
-                props.gcs_bucket,
-            )
 
     if (
         props.external_testing.gerrit_host
         or props.sdk_override_configs.use_gclient_variables
     ):
-        with api.step.nest("run external tests") as presentation:
+        with api.step.nest("run external tests"):
             run_external_tests(
                 api,
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 sdk_gcs_path=sdk_gcs_path,
-                product_bundles_v1_path=product_bundles_v1_path,
-                product_bundles_v2_path=product_bundles_v2_path,
+                product_bundles_v1_path=pbv1_path,
+                product_bundles_v2_path=pbv2_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
             )
-    # TODO(atyfto): Currently we trigger and collect Gerrit-based external tests
-    # and TAP tests serially, which is not efficient if both are specified by
-    # the proto. If we ever have builders which want to run both, we should
-    # frontload both triggers ahead of their respective collects.
+
     if props.fxt_options.tap_projects or props.fxt_options.guitar_config:
         api.fxt.orchestrate_fxt_tests(
             bucket=props.gcs_bucket,
@@ -330,44 +273,6 @@ def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
         output_path = api.path["cleanup"].join(output_key)
         api.cas_util.download(digest=digest, output_dir=output_path)
         return output_path
-
-
-def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
-    def relocate_artifact(api, src_bucket, dst_bucket, src_path, dst_path):
-        api.gsutil.copy(
-            src_bucket=src_bucket,
-            src=src_path,
-            dst_bucket=dst_bucket,
-            dst=dst_path,
-            link_name="gsutil.copy",
-            unauthenticated_url=False,
-        )
-
-    with api.step.nest("relocate sdk image(s)"):
-        for build in builds:
-            image_name = next(
-                image.name
-                for image in companion_images
-                if image.builder == build.builder.builder
-            )
-            with api.step.nest(image_name):
-                build_gcs_bucket = build.output.properties["gcs_bucket"].strip('"')
-                # build-archive.tgz
-                relocate_artifact(
-                    api=api,
-                    src_bucket=build_gcs_bucket,
-                    dst_bucket=gcs_bucket,
-                    src_path=f"builds/{build.id}/build-archive.tgz",
-                    dst_path=f"development/{sdk_id}/images/{image_name}.tgz",
-                )
-                # packages.tar.gz
-                relocate_artifact(
-                    api=api,
-                    src_bucket=build_gcs_bucket,
-                    dst_bucket=gcs_bucket,
-                    src_path=f"builds/{build.id}/packages.tar.gz",
-                    dst_path=f"development/{sdk_id}/packages/{image_name}.tar.gz",
-                )
 
 
 def run_core_sdk_steps(
@@ -586,6 +491,99 @@ def run_bazel_sdk_steps(
             package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
 
 
+def run_companion_image_steps(
+    api,
+    props,
+    companion_image_builds,
+    sdk_id_gcs_prefix,
+    sdk_gcs_prefix,
+    sdk_id,
+    package_overrides,
+):
+    for b in companion_image_builds.values():
+        try:
+            cas_digests = api.subbuild.get_property(
+                b.build_proto,
+                "cas_digests",
+            )
+        except api.step.InfraFailure:
+            continue
+        for package, digest in cas_digests.items():
+            assert (
+                package not in package_overrides
+            ), f"duplicate overridden package {package}"
+            package_overrides[package] = digest
+
+    artifact_gcs_buckets = list(
+        set(
+            api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
+            for b in companion_image_builds.values()
+        )
+    )
+    assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
+    artifact_gcs_bucket = artifact_gcs_buckets[0]
+
+    pbv1_dir = api.path.mkdtemp("pbv1")
+    api.bundle_fetcher.download(
+        build_ids=[b.build_id for b in companion_image_builds.values()],
+        gcs_bucket=artifact_gcs_bucket,
+        out_dir=pbv1_dir,
+    )
+    pbv1_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+    api.gsutil.upload(
+        bucket=props.gcs_bucket,
+        src=pbv1_dir.join(PRODUCT_BUNDLES_JSON),
+        dst=pbv1_path,
+        name=f"upload {PRODUCT_BUNDLES_JSON} v1",
+        unauthenticated_url=True,
+    )
+
+    pbv2_dir = api.path.mkdtemp("pbv2")
+    api.bundle_fetcher.product_list(
+        build_ids=[b.build_id for b in companion_image_builds.values()],
+        gcs_bucket=artifact_gcs_bucket,
+        out_dir=pbv2_dir,
+    )
+    pbv2_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+    api.gsutil.upload(
+        bucket=props.gcs_bucket,
+        src=pbv2_dir.join(PRODUCT_BUNDLES_JSON),
+        dst=pbv2_path,
+        name=f"upload {PRODUCT_BUNDLES_JSON} v2",
+        unauthenticated_url=True,
+    )
+
+    if props.relocate_image_archives:
+        # Relocate the image archives into a well-known layout based on the
+        # SDK ID. Requires that the (deprecated) archives are published to GCS.
+        # TODO(fxbug.dev/127210): Remove once all users are migrated to PBv2.
+        with api.step.nest("relocate companion image archives"):
+            for b in companion_image_builds.values():
+                image_name = next(
+                    image.name
+                    for image in props.companion_images
+                    if image.builder == b.build_proto.builder.builder
+                )
+                src_bucket = api.subbuild.get_property(b.build_proto, "gcs_bucket")
+                src_bucket = src_bucket.strip('"')
+                api.gsutil.copy(
+                    src_bucket=src_bucket,
+                    src=f"builds/{b.build_proto.id}/build-archive.tgz",
+                    dst_bucket=props.gcs_bucket,
+                    dst=f"development/{sdk_id}/images/{image_name}.tgz",
+                    link_name=f"{image_name} build-archive",
+                )
+                api.gsutil.copy(
+                    src_bucket=src_bucket,
+                    src=f"builds/{b.build_proto.id}/packages.tar.gz",
+                    dst_bucket=props.gcs_bucket,
+                    dst=f"development/{sdk_id}/packages/{image_name}.tar.gz",
+                    link_name=f"{image_name} packages",
+                )
+
+    return pbv1_path, pbv2_path
+
+
 def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
     """Resolve which ref to update.
 
@@ -720,11 +718,10 @@ def GenTests(api):
 
     ci_image_builds = api.subbuild.child_build_steps(
         builds=[image_build, other_image_build],
-        launch_step="launch image subbuilds",
-        collect_step="collect image subbuilds",
+        launch_step="launch companion image subbuilds",
+        collect_step="collect companion image subbuilds",
     )
 
-    describe = api.release.ref_to_release_version("releases/0.20191018.0.1")
     ref_settings = [
         {"branch": "refs/heads/main", "update_ref": "latest"},
     ]
@@ -898,6 +895,6 @@ def GenTests(api):
         )
         + ci_subbuilds
         + ci_image_builds
-        + describe
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + release_versions
     )

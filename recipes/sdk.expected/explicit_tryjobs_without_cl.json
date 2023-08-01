@@ -593,7 +593,7 @@
   },
   {
     "cmd": [],
-    "name": "launch image subbuilds",
+    "name": "launch companion image subbuilds",
     "~followup_annotations": [
       "@@@STEP_LINK@###SDK_IMAGE_BUILDER###@https://ci.chromium.org/b/123456789@@@",
       "@@@STEP_LINK@###OTHER_SDK_IMAGE_BUILDER###@https://ci.chromium.org/b/9876543210@@@"
@@ -619,7 +619,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch image subbuilds.schedule",
+    "name": "launch companion image subbuilds.schedule",
     "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"###SDK_IMAGE_BUILDER###\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"###OTHER_SDK_IMAGE_BUILDER###\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1901,11 +1901,11 @@
   },
   {
     "cmd": [],
-    "name": "collect image subbuilds"
+    "name": "collect companion image subbuilds"
   },
   {
     "cmd": [],
-    "name": "collect image subbuilds.collect",
+    "name": "collect companion image subbuilds.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1934,7 +1934,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect image subbuilds.collect.wait",
+    "name": "collect companion image subbuilds.collect.wait",
     "timeout": 86400.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1960,7 +1960,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect image subbuilds.collect.get",
+    "name": "collect companion image subbuilds.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,infra.swarming.taskId,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"123456789\"}}, {\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,infra.swarming.taskId,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"9876543210\"}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -2067,21 +2067,24 @@
   },
   {
     "cmd": [],
-    "name": "display image subbuilds"
+    "name": "collect companion image subbuilds.check companion image subbuilds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "display image subbuilds.###OTHER_SDK_IMAGE_BUILDER###",
+    "name": "collect companion image subbuilds.check companion image subbuilds.###OTHER_SDK_IMAGE_BUILDER###",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@9876543210@https://cr-buildbucket.appspot.com/build/9876543210@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "display image subbuilds.###SDK_IMAGE_BUILDER###",
+    "name": "collect companion image subbuilds.check companion image subbuilds.###SDK_IMAGE_BUILDER###",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@123456789@https://cr-buildbucket.appspot.com/build/123456789@@@"
     ]
   },
@@ -2211,7 +2214,7 @@
       "-bucket",
       "fuchsia-artifacts",
       "-out_dir",
-      "[CLEANUP]/bundle_v1_tmp_1"
+      "[CLEANUP]/pbv1_tmp_1"
     ],
     "luci_context": {
       "realm": {
@@ -2235,7 +2238,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/bundle_v1_tmp_1/product_bundles.json",
+      "[CLEANUP]/pbv1_tmp_1/product_bundles.json",
       "gs://fuchsia/development/8945511751514863184/sdk/product_bundles.json"
     ],
     "infra_step": true,
@@ -2265,7 +2268,7 @@
       "-bucket",
       "fuchsia-artifacts",
       "-out_dir",
-      "[CLEANUP]/bundle_v2_tmp_1"
+      "[CLEANUP]/pbv2_tmp_1"
     ],
     "luci_context": {
       "realm": {
@@ -2289,7 +2292,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/bundle_v2_tmp_1/product_bundles.json",
+      "[CLEANUP]/pbv2_tmp_1/product_bundles.json",
       "gs://fuchsia/development/8945511751514863184/product_bundles.json"
     ],
     "infra_step": true,
