@@ -4,7 +4,6 @@
 
 import attr
 import hashlib
-import os.path
 
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
@@ -92,18 +91,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # checkout root directory instead. However, since the paths in the test
         # manifest are relative to the build directory, we use the relative
         # build directory as the relative cwd of the swarming task.
-        #
-        # Additionally, toolchains under test may be located outside the
-        # checkout entirely, in which case we must use the common ancestor
-        # directory of the checkout directory and any toolchain directories as
-        # the root.
-        root_dir_descendants = [
-            build_results.checkout.root_dir,
-            self.m.build.clang_toolchain_dir,
-            self.m.build.gcc_toolchain_dir,
-            self.m.build.rust_toolchain_dir,
-        ]
-        root_dir = os.path.commonpath([str(d) for d in root_dir_descendants if d])
+        root_dir = build_results.checkout.root_dir
         relative_cwd = self.m.path.relpath(build_results.build_dir, root_dir)
 
         upload_paths = []
