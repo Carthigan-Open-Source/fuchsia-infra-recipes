@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/goma",
     "fuchsia/gsutil",
+    "fuchsia/jiri",
     "fuchsia/macos_sdk",
     "fuchsia/nsjail",
     "fuchsia/rbe",
