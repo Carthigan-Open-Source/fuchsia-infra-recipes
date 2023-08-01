@@ -95,17 +95,22 @@ def main():
     files_to_fix = [f for f in files_with_deps if f.diff]
     for f in files_to_fix:
         if args.check:
-            script_relpath = os.path.relpath(__file__, cwd)
-            print(
-                f"Some recipe files' DEPS are malformatted.\nRun ./{script_relpath} to fix:\n"
-            )
-            print(f.diff)
+            if not args.json_output:
+                script_relpath = os.path.relpath(__file__, cwd)
+                print(
+                    f"Some recipe files' DEPS are malformatted.\nRun ./{script_relpath} to fix:\n"
+                )
+                print(f.diff)
         else:
             f.rewrite()
 
     if args.json_output:
-        with open(args.json_output, "w") as outfile:
-            json.dump([os.path.relpath(f.path, cwd) for f in files_to_fix], outfile)
+        j = [os.path.relpath(f.path, cwd) for f in files_to_fix]
+        if args.json_output == "-":
+            print(json.dumps(j))
+        else:
+            with open(args.json_output, "w") as outfile:
+                json.dump(j, outfile)
 
     if args.check and files_to_fix:
         sys.exit(os.EX_DATAERR)

@@ -72,6 +72,27 @@ def _install_tools(ctx):
     ], allow_network = True).wait()
     return install_dir
 
+def check_deps(ctx):
+    res = ctx.os.exec(
+        [
+            "python3",
+            "scripts/cleanup_deps.py",
+            "--check",
+            "--json-output",
+            "-",
+        ],
+        ok_retcodes = [0, 65],
+    ).wait()
+    if res.retcode == 65:
+        for file in json.decode(res.stdout):
+            # TODO(olivernewman): Parse the diff so fixes can be applied with
+            # `shac fix`.
+            ctx.emit.finding(
+                filepath = file,
+                message = "DEPS are malformatted. Run ./scripts/cleanup_deps.py to fix.",
+                level = "error",
+            )
+
 def recipe_style_guide(ctx):
     """Enforces http://go/fuchsia-recipe-docs#style-guide."""
     procs = []
@@ -101,4 +122,6 @@ def recipe_style_guide(ctx):
 
 shac.register_check(shac.check(black, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
+
+shac.register_check(check_deps)
 shac.register_check(recipe_style_guide)

@@ -10,8 +10,6 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/recipe_testing",
     "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -39,10 +37,6 @@ def RunSteps(api, props):
     """Run tests for recipes."""
     recipes_path, _ = api.git_checkout(props.remote)
 
-    if props.check_deps:
-        with api.context(cwd=recipes_path):
-            run_check_deps(api, recipes_path)
-
     with api.step.defer_results():
         # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
         # gcc_toolchain.
@@ -58,30 +52,6 @@ def RunSteps(api, props):
         )
 
 
-def run_check_deps(api, recipes_path):
-    step = api.step(
-        "check deps",
-        [
-            recipes_path.join("scripts", "cleanup_deps.py"),
-            "--check",
-            "--json-output",
-            api.json.output(),
-        ],
-        ok_ret=(0, 65),
-        step_test_data=lambda: api.json.test_api.output([]),
-    )
-    if not step.retcode:
-        return
-
-    step.presentation.status = api.step.FAILURE
-    bad_files = step.json.output
-    summary = (
-        "Files with malformatted DEPS (run ./scripts/cleanup_deps.py to fix):\n\n"
-        + "\n".join([f"- `{path}`" for path in bad_files])
-    )
-    raise api.step.StepFailure(summary)
-
-
 def GenTests(api):  # pylint: disable=invalid-name
     def test(name, status="SUCCESS", run_tests=True, projects=(), **props):
         ret = (
@@ -93,7 +63,6 @@ def GenTests(api):  # pylint: disable=invalid-name
             + api.properties(
                 manifest="manifest/minimal",
                 remote="https://fuchsia.googlesource.com/infra/recipes",
-                check_deps=True,
                 **props,
             )
         )
@@ -139,9 +108,4 @@ def GenTests(api):  # pylint: disable=invalid-name
             ),
         )
         + api.recipe_testing.build_data("fuchsia/try/secret-tryjob", "docs", skip=True)
-    )
-
-    yield (
-        test("check_deps_fails", run_tests=False, status="FAILURE")
-        + api.step_data("check deps", api.json.output(["recipes/foo.py"]), retcode=65)
     )

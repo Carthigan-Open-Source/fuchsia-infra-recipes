@@ -19,5 +19,6 @@ message InputProperties {
   recipe_modules.fuchsia.recipe_testing.Options recipe_testing_options = 3;
 
   // Whether to check for out-of-order and unused recipe deps.
+  // TODO(olivernewman): Delete once no longer set.
   bool check_deps = 4;
 }

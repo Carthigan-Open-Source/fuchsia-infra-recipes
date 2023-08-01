@@ -16,7 +16,3 @@ if command -v shac > /dev/null; then
         exit 1
     fi
 fi
-
-# Check that recipe DEPS are properly formatted.
-cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-./scripts/cleanup_deps.py --check
