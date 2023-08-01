@@ -207,6 +207,17 @@ def RunSteps(api, props):
                 cipd_metadata,
             )
 
+    if props.upload_bazel_sdk:
+        run_bazel_sdk_steps(
+            api,
+            props,
+            sdk_build,
+            cipd_metadata,
+            update_refs,
+            revision,
+            package_overrides,
+        )
+
     product_bundles_v1_path = None
     product_bundles_v2_path = None
     if image_builds:
@@ -283,29 +294,6 @@ def RunSteps(api, props):
                 sdk_id,
                 props.gcs_bucket,
             )
-
-    if props.upload_bazel_sdk:
-        bazel_sdk_path = fetch_sdk_from_subbuild(
-            api,
-            sdk_build,
-            BAZEL_SDK_OUTPUT_KEY,
-            "bazel sdk",
-        )
-        with api.step.nest("publish bazel sdk"):
-            cipd_pkg_name = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % (
-                props.cipd_root,
-            )
-            if props.is_release_version:
-                api.cipd_util.upload_package(
-                    cipd_pkg_name,
-                    bazel_sdk_path,
-                    search_tag={"git_revision": revision},
-                    repository=None,
-                    refs=update_refs,
-                    metadata=cipd_metadata,
-                )
-            else:
-                package_overrides[cipd_pkg_name] = api.cas_util.upload(bazel_sdk_path)
 
     if (
         props.external_testing.gerrit_host
@@ -566,6 +554,36 @@ def run_gn_sdk_steps(
                 refs=update_refs,
                 metadata=cipd_metadata,
             )
+
+
+def run_bazel_sdk_steps(
+    api,
+    props,
+    sdk_build,
+    cipd_metadata,
+    update_refs,
+    revision,
+    package_overrides,
+):
+    bazel_sdk_path = fetch_sdk_from_subbuild(
+        api,
+        sdk_build,
+        BAZEL_SDK_OUTPUT_KEY,
+        "bazel SDK",
+    )
+    with api.step.nest("upload bazel SDK"):
+        cipd_pkg = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % props.cipd_root
+        if props.is_release_version:
+            api.cipd_util.upload_package(
+                cipd_pkg,
+                bazel_sdk_path,
+                search_tag={"git_revision": revision},
+                repository=None,
+                refs=update_refs,
+                metadata=cipd_metadata,
+            )
+        else:
+            package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
 
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
