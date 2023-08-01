@@ -56,7 +56,6 @@ def proto_format(ctx):
         if res.retcode == 100:
             ctx.emit.finding(
                 filepath = p,
-                message = "File not formatted",
                 level = "error",
                 replacements = [res.stdout],
             )
