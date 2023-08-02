@@ -75,20 +75,22 @@ class NsjailCmdBuilder:
         for m in self._ro_mounts:
             is_writable[m] = False
         for m in self._rw_mounts:
+            assert (
+                m not in is_writable
+            ), f"path cannot be both read-only and read-write: {m}"
             is_writable[m] = True
 
-        for m in sorted(is_writable.keys()):
-            if is_writable[m]:
+        for m, writable in sorted(is_writable.items()):
+            if writable:
                 cmd.extend(["--bindmount", m])
             else:
                 cmd.extend(["--bindmount_ro", m])
 
         # We sort the dictionaries to maintain stable ordering.
-        for k in sorted(self._symlinks.keys()):
-            cmd.extend(["--symlink", f"{k}:{self._symlinks[k]}"])
+        for k, v in sorted(self._symlinks.items()):
+            cmd.extend(["--symlink", f"{k}:{v}"])
 
-        for k in sorted(self._env.keys()):
-            v = self._env[k]
+        for k, v in sorted(self._env.items()):
             v = v.replace("$tmpdir", "/tmp")
             cmd.extend(["--env", f"{k}={v}"])
 
