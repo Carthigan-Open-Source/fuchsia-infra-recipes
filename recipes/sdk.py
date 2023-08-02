@@ -9,11 +9,10 @@
 
 Optionally trigger companion images for go/fuchsia-sdk-companion-images.
 
-## Trigger core or Bazel SDK subbuild, collect, & upload
+## Trigger core or Bazel SDK subbuild & collect
 
 Trigger a subbuild to build the core or Bazel SDK, which will upload to CAS upon
-a successful completion. Then, collect the artifacts from CAS and upload to GCS,
-CAS, and/or CIPD.
+a successful completion. Collect from CAS.
 
 ## Generate, test, & upload GN SDK
 
@@ -24,6 +23,12 @@ See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
 
 Collect any companion images, upload PBv1 and PBv2 metadata, and optionally
 upload the companion images to GCS.
+
+## Upload core or Bazel SDK
+
+Upload the core or Bazel SDK to GCS, CAS, and/or CIPD with the appropriate
+metadata. This signals availability for downstream use, including any uploaded
+companion images from the previous step.
 
 ## Orchestrate external presubmit and/or FXT tests
 
@@ -140,6 +145,8 @@ def RunSteps(api, props):
             raise_on_failure=True,
         )
 
+    core_sdk_archive_path = run_core_sdk_steps(api, sdk_build)
+
     sdk_id_gcs_prefix = f"development/{sdk_id}"
     sdk_gcs_prefix = f"{sdk_id_gcs_prefix}/sdk"
     sdk_gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/{props.sdk_name}.tar.gz"
@@ -148,21 +155,6 @@ def RunSteps(api, props):
         ("version", sdk_id),
     ]
     revision = api.buildbucket.build.input.gitiles_commit.id
-    package_overrides = {}
-
-    core_sdk_archive_path = run_core_sdk_steps(
-        api,
-        props,
-        checkout,
-        sdk_build,
-        sdk_id,
-        revision,
-        sdk_gcs_path,
-        cipd_metadata,
-        update_refs,
-        package_overrides,
-    )
-
     # TODO(fxbug.dev/130226): Delete.
     if core_sdk_archive_path and not props.skip_gn_sdk:
         run_gn_sdk_steps(
@@ -177,21 +169,15 @@ def RunSteps(api, props):
             cipd_metadata,
         )
 
-    bazel_sdk_path = run_bazel_sdk_steps(
-        api,
-        props,
-        sdk_build,
-        cipd_metadata,
-        update_refs,
-        revision,
-        package_overrides,
-    )
+    bazel_sdk_path = run_bazel_sdk_steps(api, sdk_build)
+
     assert (
         core_sdk_archive_path or bazel_sdk_path
     ), "neither a core nor Bazel SDK were built"
 
     pbv1_path = None
     pbv2_path = None
+    package_overrides = {}
 
     if props.companion_images:
         with api.step.nest("collect companion image subbuilds"):
@@ -212,6 +198,20 @@ def RunSteps(api, props):
             sdk_id,
             package_overrides,
         )
+
+    run_upload_steps(
+        api,
+        props,
+        core_sdk_archive_path,
+        bazel_sdk_path,
+        checkout,
+        sdk_id,
+        revision,
+        sdk_gcs_path,
+        cipd_metadata,
+        update_refs,
+        package_overrides,
+    )
 
     if (
         props.external_testing.gerrit_host
@@ -250,18 +250,7 @@ def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
         return output_path
 
 
-def run_core_sdk_steps(
-    api,
-    props,
-    checkout,
-    sdk_build,
-    sdk_id,
-    revision,
-    sdk_gcs_path,
-    cipd_metadata,
-    update_refs,
-    package_overrides,
-):
+def run_core_sdk_steps(api, sdk_build):
     core_sdk_path = fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -278,67 +267,7 @@ def run_core_sdk_steps(
         test_data=["sdk.tar.gz"],
     )
     assert len(core_sdk_archive_paths) == 1
-    core_sdk_archive_path = core_sdk_archive_paths[0]
-
-    with api.step.nest("upload"):
-        api.gsutil.upload(
-            bucket=props.gcs_bucket,
-            src=core_sdk_archive_path,
-            dst=sdk_gcs_path,
-            link_name="archive",
-            unauthenticated_url=True,
-        )
-
-        # Note that this will upload the snapshot to a location different from the
-        # path that api.fuchsia copied it to. This uses a path based on the hash of
-        # the SDK artifact, not based on the hash of the snapshot itself. Clients
-        # can use this to find the snapshot used to build a specific SDK artifact.
-        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
-        with api.context(cwd=checkout.root_dir):
-            api.jiri.snapshot(snapshot_file)
-        api.gsutil.upload(
-            bucket="fuchsia-snapshots",
-            src=snapshot_file,
-            dst=sdk_id,
-            link_name="jiri.snapshot",
-            name="upload jiri.snapshot",
-        )
-
-        for update_ref in update_refs:
-            upper_update_ref = update_ref.upper()
-            api.gsutil.upload(
-                bucket=props.gcs_bucket,
-                src=api.raw_io.input(sdk_id),
-                dst=f"development/{upper_update_ref}_{api.platform.name.upper()}",
-                link_name=upper_update_ref,
-                name=f"upload {update_ref} sdk_id",
-            )
-
-        # Extract archive to a directory for CIPD processing.
-        cipd_staging_dir = api.path["cleanup"].join(props.sdk_name)
-        api.file.ensure_directory("create SDK dir", cipd_staging_dir)
-        api.archive.extract(
-            step_name="unpack SDK archive",
-            archive_file=core_sdk_archive_path,
-            output=cipd_staging_dir,
-        )
-        cipd_pkg = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
-        if props.is_release_version:
-            api.cipd_util.upload_package(
-                cipd_pkg,
-                cipd_staging_dir,
-                search_tag={"git_revision": revision},
-                repository=None,
-                refs=update_refs,
-                metadata=cipd_metadata,
-                # The default timeout (5 mins) is sometime not sufficient. See
-                # crbug.com/1404130 for more details.
-                verification_timeout="10m",
-            )
-        else:
-            package_overrides[cipd_pkg] = api.cas_util.upload(cipd_staging_dir)
-
-    return core_sdk_archive_path
+    return core_sdk_archive_paths[0]
 
 
 # TODO(fxbug.dev/130226): Delete.
@@ -439,39 +368,13 @@ def run_gn_sdk_steps(
             )
 
 
-def run_bazel_sdk_steps(
-    api,
-    props,
-    sdk_build,
-    cipd_metadata,
-    update_refs,
-    revision,
-    package_overrides,
-):
-    bazel_sdk_path = fetch_sdk_from_subbuild(
+def run_bazel_sdk_steps(api, sdk_build):
+    return fetch_sdk_from_subbuild(
         api,
         sdk_build,
         BAZEL_SDK_OUTPUT_KEY,
         "bazel SDK",
     )
-    if not bazel_sdk_path:
-        return None
-
-    with api.step.nest("upload bazel SDK"):
-        cipd_pkg = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % props.cipd_root
-        if props.is_release_version:
-            api.cipd_util.upload_package(
-                cipd_pkg,
-                bazel_sdk_path,
-                search_tag={"git_revision": revision},
-                repository=None,
-                refs=update_refs,
-                metadata=cipd_metadata,
-            )
-        else:
-            package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
-
-    return bazel_sdk_path
 
 
 def run_companion_image_steps(
@@ -565,6 +468,93 @@ def run_companion_image_steps(
                 )
 
     return pbv1_path, pbv2_path
+
+
+def run_upload_steps(
+    api,
+    props,
+    core_sdk_archive_path,
+    bazel_sdk_path,
+    checkout,
+    sdk_id,
+    revision,
+    sdk_gcs_path,
+    cipd_metadata,
+    update_refs,
+    package_overrides,
+):
+    if core_sdk_archive_path:
+        with api.step.nest("upload core SDK"):
+            api.gsutil.upload(
+                bucket=props.gcs_bucket,
+                src=core_sdk_archive_path,
+                dst=sdk_gcs_path,
+                link_name="core SDK archive",
+                unauthenticated_url=True,
+            )
+
+            # Note that this will upload the snapshot to a location different from the
+            # path that api.fuchsia copied it to. This uses a path based on the hash of
+            # the SDK artifact, not based on the hash of the snapshot itself. Clients
+            # can use this to find the snapshot used to build a specific SDK artifact.
+            snapshot_file = api.path["cleanup"].join("jiri.snapshot")
+            with api.context(cwd=checkout.root_dir):
+                api.jiri.snapshot(snapshot_file)
+            api.gsutil.upload(
+                bucket="fuchsia-snapshots",
+                src=snapshot_file,
+                dst=sdk_id,
+                link_name="jiri.snapshot",
+                name="upload jiri.snapshot",
+            )
+
+            for update_ref in update_refs:
+                upper_update_ref = update_ref.upper()
+                api.gsutil.upload(
+                    bucket=props.gcs_bucket,
+                    src=api.raw_io.input(sdk_id),
+                    dst=f"development/{upper_update_ref}_{api.platform.name.upper()}",
+                    link_name=upper_update_ref,
+                    name=f"upload {update_ref} sdk_id",
+                )
+
+            # Extract archive to a directory for CIPD processing.
+            cipd_staging_dir = api.path["cleanup"].join(props.sdk_name)
+            api.file.ensure_directory("create SDK dir", cipd_staging_dir)
+            api.archive.extract(
+                step_name="unpack SDK archive",
+                archive_file=core_sdk_archive_path,
+                output=cipd_staging_dir,
+            )
+            cipd_pkg = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
+            if props.is_release_version:
+                api.cipd_util.upload_package(
+                    cipd_pkg,
+                    cipd_staging_dir,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                    # The default timeout (5 mins) is sometime not sufficient. See
+                    # crbug.com/1404130 for more details.
+                    verification_timeout="10m",
+                )
+            else:
+                package_overrides[cipd_pkg] = api.cas_util.upload(cipd_staging_dir)
+    if bazel_sdk_path:
+        with api.step.nest("upload bazel SDK"):
+            cipd_pkg = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % props.cipd_root
+            if props.is_release_version:
+                api.cipd_util.upload_package(
+                    cipd_pkg,
+                    bazel_sdk_path,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                )
+            else:
+                package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
 
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
