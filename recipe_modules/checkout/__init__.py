@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/sso",
+    "fuchsia/submodule_update",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
