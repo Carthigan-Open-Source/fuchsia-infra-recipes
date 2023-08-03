@@ -1448,8 +1448,77 @@
     "name": "bundle_fetcher"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
+      "product-list",
+      "-build_ids",
+      "9876543210,123456789",
+      "-bucket",
+      "fuchsia-artifacts",
+      "-out_dir",
+      "[CLEANUP]/pbv2_tmp_1"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "bundle_fetcher (2)"
+  },
+  {
     "cmd": [],
-    "name": "ensure gsutil"
+    "name": "upload bazel SDK"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/bazel_sdk_cas_digest\", \".\"]]",
+      "-log-level",
+      "debug"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload bazel SDK.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload PBv1 metadata"
+  },
+  {
+    "cmd": [],
+    "name": "upload PBv1 metadata.ensure gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1475,9 +1544,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gsutil.read manifest",
+    "name": "upload PBv1 metadata.ensure gsutil.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gsutil\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -1487,9 +1556,9 @@
   },
   {
     "cmd": [],
-    "name": "ensure gsutil.install path/to/gsutil",
+    "name": "upload PBv1 metadata.ensure gsutil.install path/to/gsutil",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1517,9 +1586,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gsutil.install path/to/gsutil.ensure package directory",
+    "name": "upload PBv1 metadata.ensure gsutil.install path/to/gsutil.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1548,9 +1617,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gsutil.install path/to/gsutil.ensure_installed",
+    "name": "upload PBv1 metadata.ensure gsutil.install path/to/gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1588,22 +1657,26 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload product_bundles.json v1",
+    "name": "upload PBv1 metadata.upload product_bundles.json v1",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/product_bundles.json@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
-      "product-list",
-      "-build_ids",
-      "9876543210,123456789",
-      "-bucket",
-      "fuchsia-artifacts",
-      "-out_dir",
-      "[CLEANUP]/pbv2_tmp_1"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/pbv1_tmp_1/product_bundles.json\", \".\"]]",
+      "-log-level",
+      "debug"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1616,7 +1689,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "bundle_fetcher (2)"
+    "name": "upload PBv1 metadata.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload PBv2 metadata"
   },
   {
     "cmd": [
@@ -1642,14 +1724,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload product_bundles.json v2",
+    "name": "upload PBv2 metadata.upload product_bundles.json v2",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/product_bundles.json@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "upload bazel SDK"
   },
   {
     "cmd": [
@@ -1660,7 +1739,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/bazel_sdk_cas_digest\", \".\"]]",
+      "[[\"[CLEANUP]/pbv2_tmp_1/product_bundles.json\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -1677,7 +1756,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload bazel SDK.archive",
+    "name": "upload PBv2 metadata.archive",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

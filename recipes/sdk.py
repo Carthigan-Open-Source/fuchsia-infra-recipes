@@ -193,21 +193,23 @@ def RunSteps(api, props):
             api,
             props,
             companion_image_builds,
-            sdk_id_gcs_prefix,
-            sdk_gcs_prefix,
             sdk_id,
             package_overrides,
         )
 
-    run_upload_steps(
+    pbv1_gcs_path, pbv2_gcs_path = run_upload_steps(
         api,
         props,
         core_sdk_archive_path,
         bazel_sdk_path,
+        pbv1_path,
+        pbv2_path,
         checkout,
         sdk_id,
         revision,
         sdk_gcs_path,
+        sdk_id_gcs_prefix,
+        sdk_gcs_prefix,
         cipd_metadata,
         update_refs,
         package_overrides,
@@ -224,8 +226,8 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 sdk_gcs_path=sdk_gcs_path,
-                product_bundles_v1_path=pbv1_path,
-                product_bundles_v2_path=pbv2_path,
+                pbv1_gcs_path=pbv1_gcs_path,
+                pbv2_gcs_path=pbv2_gcs_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
@@ -381,8 +383,6 @@ def run_companion_image_steps(
     api,
     props,
     companion_image_builds,
-    sdk_id_gcs_prefix,
-    sdk_gcs_prefix,
     sdk_id,
     package_overrides,
 ):
@@ -409,35 +409,21 @@ def run_companion_image_steps(
     assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
     artifact_gcs_bucket = artifact_gcs_buckets[0]
 
+    # TODO(chandarren): Delete once everyone is migrated off of PBv1.
     pbv1_dir = api.path.mkdtemp("pbv1")
     api.bundle_fetcher.download(
         build_ids=[b.build_id for b in companion_image_builds.values()],
         gcs_bucket=artifact_gcs_bucket,
         out_dir=pbv1_dir,
     )
-    pbv1_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
-    api.gsutil.upload(
-        bucket=props.gcs_bucket,
-        src=pbv1_dir.join(PRODUCT_BUNDLES_JSON),
-        dst=pbv1_path,
-        name=f"upload {PRODUCT_BUNDLES_JSON} v1",
-        unauthenticated_url=True,
-    )
-
+    pbv1_path = pbv1_dir.join(PRODUCT_BUNDLES_JSON)
     pbv2_dir = api.path.mkdtemp("pbv2")
     api.bundle_fetcher.product_list(
         build_ids=[b.build_id for b in companion_image_builds.values()],
         gcs_bucket=artifact_gcs_bucket,
         out_dir=pbv2_dir,
     )
-    pbv2_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
-    api.gsutil.upload(
-        bucket=props.gcs_bucket,
-        src=pbv2_dir.join(PRODUCT_BUNDLES_JSON),
-        dst=pbv2_path,
-        name=f"upload {PRODUCT_BUNDLES_JSON} v2",
-        unauthenticated_url=True,
-    )
+    pbv2_path = pbv2_dir.join(PRODUCT_BUNDLES_JSON)
 
     if props.relocate_image_archives:
         # Relocate the image archives into a well-known layout based on the
@@ -475,10 +461,14 @@ def run_upload_steps(
     props,
     core_sdk_archive_path,
     bazel_sdk_path,
+    pbv1_path,
+    pbv2_path,
     checkout,
     sdk_id,
     revision,
     sdk_gcs_path,
+    sdk_id_gcs_prefix,
+    sdk_gcs_prefix,
     cipd_metadata,
     update_refs,
     package_overrides,
@@ -556,6 +546,57 @@ def run_upload_steps(
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
 
+    pbv1_gcs_path = None
+    pbv2_gcs_path = None
+    # TODO(chandarren): Delete once everyone is migrated off of PBv1.
+    if pbv1_path:
+        with api.step.nest("upload PBv1 metadata"):
+            pbv1_gcs_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+            api.gsutil.upload(
+                bucket=props.gcs_bucket,
+                src=pbv1_path,
+                dst=pbv1_gcs_path,
+                name=f"upload {PRODUCT_BUNDLES_JSON} v1",
+                unauthenticated_url=True,
+            )
+            if props.is_release_version:
+                cipd_pkg = f"{props.cipd_root}/development/product_bundles/v1"
+                api.cipd_util.upload_package(
+                    cipd_pkg,
+                    pbv1_path,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                )
+            else:
+                package_overrides[cipd_pkg] = api.cas_util.upload(pbv1_path)
+
+    if pbv2_path:
+        with api.step.nest("upload PBv2 metadata"):
+            pbv2_gcs_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+            api.gsutil.upload(
+                bucket=props.gcs_bucket,
+                src=pbv2_path,
+                dst=pbv2_gcs_path,
+                name=f"upload {PRODUCT_BUNDLES_JSON} v2",
+                unauthenticated_url=True,
+            )
+            if props.is_release_version:
+                cipd_pkg = f"{props.cipd_root}/development/product_bundles/v2"
+                api.cipd_util.upload_package(
+                    cipd_pkg,
+                    pbv2_path,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                )
+            else:
+                package_overrides[cipd_pkg] = api.cas_util.upload(pbv2_path)
+
+    return pbv1_gcs_path, pbv2_gcs_path
+
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
     """Resolve which ref to update.
@@ -583,8 +624,8 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     sdk_gcs_path,
-    product_bundles_v1_path,
-    product_bundles_v2_path,
+    pbv1_gcs_path,
+    pbv2_gcs_path,
     package_overrides,
     sdk_override_configs,
     external_testing,
@@ -601,11 +642,12 @@ def run_external_tests(
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": sdk_gcs_path,
         }
-        if product_bundles_v1_path is not None:
+        # TODO(chandarren): Delete since Flutter has migrated?
+        if pbv1_gcs_path is not None:
             # Avoid changing existing gclient var name (i.e. omit "_v1").
-            gclient_variables["product_bundles_path"] = product_bundles_v1_path
-        if product_bundles_v2_path is not None:
-            gclient_variables["product_bundles_v2_path"] = product_bundles_v2_path
+            gclient_variables["product_bundles_path"] = pbv1_gcs_path
+        if pbv2_gcs_path is not None:
+            gclient_variables["product_bundles_v2_path"] = pbv2_gcs_path
     elif sdk_override_configs.override_config_file:
         file_edits = [
             (
