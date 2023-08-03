@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/toolchain",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -25,15 +26,23 @@ PROPERTIES = InputProperties
 # we need clang for some package's buildscripts
 CLANG_PKG = ("fuchsia/third_party/clang/${platform}", "integration")
 # TODO(fxbug.dev/73442) use `integration` instead of `latest` for the rust package
-RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
+RUST_HOST_PKG = ("fuchsia/third_party/rust/host/${platform}", "latest")
 
 
 def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
-        for pkg in [CLANG_PKG, RUST_PKG]:
+        for pkg in [CLANG_PKG, RUST_HOST_PKG]:
             pkgs.add_package(*pkg)
+
+        # Add the Rust target package based on the current host
+        host_platform = api.cipd_util.platform_name
+        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+            "arm64-apple-darwin", "aarch64-apple-darwin"
+        )
+        pkgs.add_package(f"fuchsia/third_party/rust/target/{host_triple}", "latest")
+
         api.cipd.ensure(cipd_dir, pkgs)
 
     src_dir, revision = api.git_checkout(props.remote)

@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/linux_sdk",
     "fuchsia/platform_util",
+    "fuchsia/toolchain",
     "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -34,7 +35,7 @@ CIPD_DEPENDENCIES = (
     ("fuchsia/third_party/clang/${platform}", "integration"),
     ("fuchsia/third_party/make/${platform}", "latest"),
     ("fuchsia/third_party/ninja/${platform}", "integration"),
-    ("fuchsia/third_party/rust/${platform}", "latest"),
+    ("fuchsia/third_party/rust/host/${platform}", "latest"),
 )
 
 PROPERTIES = InputProperties
@@ -46,6 +47,14 @@ def RunSteps(api, props):
         pkgs = api.cipd.EnsureFile()
         for pkg in CIPD_DEPENDENCIES:
             pkgs.add_package(*pkg)
+
+        # Add the Rust target package based on the current host
+        host_platform = api.cipd_util.platform_name
+        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+            "arm64-apple-darwin", "aarch64-apple-darwin"
+        )
+        pkgs.add_package(f"fuchsia/third_party/rust/target/{host_triple}", "latest")
+
         api.cipd.ensure(cipd_dir, pkgs)
 
     # Force-install the linux sysroot so the installation step doesn't
