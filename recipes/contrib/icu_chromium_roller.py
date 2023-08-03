@@ -25,8 +25,11 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "recipe_engine/cipd",
     "recipe_engine/context",
+    "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -91,6 +94,54 @@ def RunSteps(api, props):
         api.step.empty("ICU commit IDs are identical: nothing to roll")
         return api.auto_roller.nothing_to_roll()
 
+    cipd_packages_with_icu = props.cipd_packages_with_icu
+    if len(cipd_packages_with_icu) > 1:
+        start_dir_path = api.path["start_dir"]
+        with api.step.nest("Checking CIPD packages with ICU"):
+            pkgs = api.cipd.EnsureFile()
+            # Ensuring the "sdk" package might last a while.
+            pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+            # Download all packages named in the properties.
+            for pkg_and_name in cipd_packages_with_icu:
+                dir_name = "dir_{}".format(pkg_and_name.fuchsia_far_name)
+                pkgs.add_package(pkg_and_name.cipd_package_path, "latest", dir_name)
+            api.cipd.ensure(start_dir_path, pkgs)
+        sdk_dir_path = start_dir_path.join("sdk")
+        far_tool_path = sdk_dir_path.join("tools", "far")
+        last_icudtl_blob_id = None
+        # Descend into each package
+        for pkg_and_name in cipd_packages_with_icu:
+            fuchsia_far_name = pkg_and_name.fuchsia_far_name
+            package_dir_path = start_dir_path.join("dir_{}".format(fuchsia_far_name))
+            with api.context(cwd=package_dir_path):
+                api.step(
+                    "Extracting meta.far from {}".format(fuchsia_far_name),
+                    [
+                        far_tool_path,
+                        "extract-file",
+                        "--archive={}".format(pkg_and_name.fuchsia_far_name),
+                        "--file=meta.far",
+                        # Just leave the file in this directory, it should not interfere with anything.
+                        "--output=meta.far",
+                    ],
+                )
+                output = api.step(
+                    "examining meta far contents for {}".format(fuchsia_far_name),
+                    [
+                        far_tool_path,
+                        "cat",
+                        "--archive=meta.far",
+                        "--file=meta/contents",
+                    ],
+                    stdout=api.raw_io.output_text(),
+                ).stdout
+                blob_id = icudtl_blob_id_from_meta_contents(api, output)
+                if not last_icudtl_blob_id:
+                    last_icudtl_blob_id = blob_id
+                if last_icudtl_blob_id != blob_id:
+                    api.step.empty("petals not yet rolled: will wait")
+                    return api.auto_roller.nothing_to_roll()
+
     # If there is something to roll, update the manifest with the new commit ID,
     # and commit that change.
     with api.context(cwd=manifest_repo):
@@ -112,6 +163,37 @@ def RunSteps(api, props):
     )
 
     return api.auto_roller.raw_result(change)
+
+
+# The content marker in meta/contents denoting a line item containing the
+# blob ID for the file icudtl.dat, which contains the ICU data. The line
+# should look like:
+# "some_optional_prefix/icudtl.dat=deadbeeffeeddeed"
+ICUDTL_STR = "icudtl.dat="
+
+
+def icudtl_blob_id_from_meta_contents(api, meta_contents):
+    """Extracts the blob ID associated with icudtl.dat from meta_contents
+
+    Args:
+      api (RecipeApi): Recipe API object
+      meta_contents (string): The meta/contents file represented as a string.
+
+    Returns:
+      string: the found blob ID.
+    """
+    lines = meta_contents.split("\n")
+    icudtl_lines = [line for line in lines if ICUDTL_STR in line]
+    if not icudtl_lines:
+        raise api.step.InfraFailure("no matching lines: {}".format(icudtl_lines))
+    if len(icudtl_lines) > 1:
+        raise api.step.InfraFailure("found more than one icudtl.dat in meta/contents")
+    icudtl_line = icudtl_lines[0]
+    # Splits into [ 'some_optional_prefix/', 'icudtl.dat=', 'deadbeeffeeddeed' ]
+    blob_id = icudtl_line.partition(ICUDTL_STR)[2].strip()
+    if len(blob_id) != 64:
+        raise api.step.InfraFailure("blob ID malformed: '{}'".format(blob_id))
+    return blob_id
 
 
 def extract_revision_from_deps(api, contents):
@@ -211,6 +293,9 @@ def GenTests(api):
             test_output=fuchsia_icu_commit_id(commit_id),
         )
 
+    def meta_far_contents(name, contents):
+        return api.step_data(name, stdout=api.raw_io.output_text(contents))
+
     one_commit_id = "a" * 40
 
     another_commit_id = "b" * 40
@@ -251,4 +336,151 @@ def GenTests(api):
         )
         + test_setup()
         + fetch_chromium_with_commit_id("not-well-formed-ID")
+    )
+
+    one_blob_id = "a" * 64
+
+    another_blob_id = "b" * 64
+
+    yield (
+        api.test("blob_id_comparison_no_content_1", status="INFRA_FAILURE")
+        + test_setup(
+            cipd_packages_with_icu=[
+                {
+                    "cipd_package_path": "dir1/a",
+                    "fuchsia_far_name": "archive_1far",
+                },
+                {
+                    "cipd_package_path": "dir2/b",
+                    "fuchsia_far_name": "archive_2far",
+                },
+            ]
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + meta_far_contents("examining meta far contents for archive_1far", "nothing\n")
+    )
+
+    yield (
+        api.test("blob_id_comparison_no_content_2", status="INFRA_FAILURE")
+        + test_setup(
+            cipd_packages_with_icu=[
+                {
+                    "cipd_package_path": "dir1/a",
+                    "fuchsia_far_name": "archive_1far",
+                },
+                {
+                    "cipd_package_path": "dir2/b",
+                    "fuchsia_far_name": "archive_2far",
+                },
+            ]
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + meta_far_contents(
+            "examining meta far contents for archive_1far",
+            "prefix/icudtl.dat={}\n".format(one_blob_id),
+        )
+        + meta_far_contents("examining meta far contents for archive_2far", "nothing\n")
+    )
+
+    yield (
+        api.test("blob_id_comparison_mismatching_content")
+        + test_setup(
+            cipd_packages_with_icu=[
+                {
+                    "cipd_package_path": "dir1/a",
+                    "fuchsia_far_name": "archive_1far",
+                },
+                {
+                    "cipd_package_path": "dir2/b",
+                    "fuchsia_far_name": "archive_2far",
+                },
+            ]
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + meta_far_contents(
+            "examining meta far contents for archive_1far",
+            "prefix/icudtl.dat={}\n".format(one_blob_id),
+        )
+        + meta_far_contents(
+            "examining meta far contents for archive_2far",
+            "prefix2/icudtl.dat={}\n".format(another_blob_id),
+        )
+    )
+
+    yield (
+        api.test("blob_id_comparison_too_much_content", status="INFRA_FAILURE")
+        + test_setup(
+            cipd_packages_with_icu=[
+                {
+                    "cipd_package_path": "dir1/a",
+                    "fuchsia_far_name": "archive_1far",
+                },
+                {
+                    "cipd_package_path": "dir2/b",
+                    "fuchsia_far_name": "archive_2far",
+                },
+            ]
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + meta_far_contents(
+            "examining meta far contents for archive_1far",
+            "prefix/icudtl.dat={}\nprefix2/icudtl.dat={}\n".format(
+                one_blob_id, another_blob_id
+            ),
+        )
+    )
+
+    yield (
+        api.test("blob_id_comparison_malformed_blob_id", status="INFRA_FAILURE")
+        + test_setup(
+            cipd_packages_with_icu=[
+                {
+                    "cipd_package_path": "dir1/a",
+                    "fuchsia_far_name": "archive_1far",
+                },
+                {
+                    "cipd_package_path": "dir2/b",
+                    "fuchsia_far_name": "archive_2far",
+                },
+            ]
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + meta_far_contents(
+            "examining meta far contents for archive_1far",
+            "prefix/icudtl.dat=malformed_blob_id\n",
+        )
+    )
+
+    yield (
+        api.test("blob_id_comparison_matching_content")
+        + test_setup(
+            cipd_packages_with_icu=[
+                {
+                    "cipd_package_path": "dir1/a",
+                    "fuchsia_far_name": "archive_1far",
+                },
+                {
+                    "cipd_package_path": "dir2/b",
+                    "fuchsia_far_name": "archive_2far",
+                },
+            ]
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + meta_far_contents(
+            "examining meta far contents for archive_1far",
+            "prefix/icudtl.dat={}\n".format(one_blob_id),
+        )
+        + meta_far_contents(
+            "examining meta far contents for archive_2far",
+            "prefix2/icudtl.dat={}\n".format(one_blob_id),
+        )
+        + fetch_chromium_with_commit_id(another_commit_id)
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + api.auto_roller.success()
     )

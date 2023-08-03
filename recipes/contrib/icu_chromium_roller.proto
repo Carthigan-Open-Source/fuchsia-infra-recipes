@@ -8,6 +8,16 @@ package recipes.fuchsia.contrib.icu_chromium_roller;
 
 import "recipe_modules/fuchsia/auto_roller/options.proto";
 
+message PathAndName {
+  // The CIPD package path to download.
+  // Example: "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
+  string cipd_package_path = 1;
+
+  // The fuchsia FAR archive name in the CIPD package specified above.
+  // Example: "web_engine.far"
+  string fuchsia_far_name = 2;
+}
+
 // Parameters for the recipe defined in icu_chromium_roller.py
 // recipe. All examples given below are values that were current
 // or meaningful at the time this file was created.  While we think
@@ -48,4 +58,15 @@ message InputProperties {
   // - roll_options.remote is required.
   //   Example: "sso://turquoise-internal/integration"
   recipe_modules.fuchsia.auto_roller.Options roll_options = 7;
+
+  // A list of CIPD package names that contain the ICU data to check.
+  // A roll will continue if they all match. This includes the trivial
+  // match case where no such packages are defined.
+  //
+  // If any of the lookups result in an error, the roll is failed.
+  //
+  // Example:
+  //  "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
+  //  "integration/internal/third_party/chromium/nest_sd"
+  repeated PathAndName cipd_packages_with_icu = 8;
 }
