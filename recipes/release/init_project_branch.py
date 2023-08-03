@@ -19,8 +19,10 @@ from PB.recipes.fuchsia.release.init_project_branch import InputProperties
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
+    "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/release",
+    "fuchsia/sso",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -37,10 +39,15 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
 
+    revision = api.git.get_remote_branch_head(
+        step_name="get target branch HEAD",
+        url=api.sso.sso_to_https(props.remote),
+        branch=props.target_branch,
+    )
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(
             gitiles_commit=common_pb2.GitilesCommit(
-                ref=f"refs/heads/{props.target_branch}",
+                id=revision,
                 project=props.project,
             ),
         ),
