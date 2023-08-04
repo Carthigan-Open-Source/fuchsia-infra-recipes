@@ -50,197 +50,11 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.clang_toolchain.ensure jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.clang_toolchain.ensure jiri.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.clang_toolchain.ensure jiri.install path/to/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.clang_toolchain.ensure jiri.install path/to/jiri.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
-      "-ensure-file",
-      "path/to/jiri version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.clang_toolchain.ensure jiri.install path/to/jiri.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "package",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/clang/${platform}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.clang_toolchain.jiri package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/clang/${platform}/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/clang/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[START_DIR]/path/to/fuchsia/third_party/clang/${platform}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.clang_toolchain.delete [START_DIR]/path/to/fuchsia/third_party/clang/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/path/to/fuchsia/third_party/clang/${platform}",
+      "[START_DIR]/prebuilt/third_party/clang/custom",
       "-ensure-file",
       "fuchsia/third_party/clang/${platform} 40-chars-fake-of-the-package-instance_id",
       "-max-threads",
@@ -286,76 +100,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "package",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/gcc/${platform}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.gcc_toolchain.jiri package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/gcc/${platform}/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/gcc/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.gcc_toolchain.delete [START_DIR]/path/to/fuchsia/third_party/gcc/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}",
+      "[START_DIR]/prebuilt/third_party/gcc/custom",
       "-ensure-file",
       "fuchsia/third_party/gcc/${platform} 40-chars-fake-of-the-package-instance_id",
       "-max-threads",
@@ -397,72 +145,6 @@
     "name": "build.rust_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "package",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/rust/host/${platform}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.rust_toolchain.jiri package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/rust/host/${platform}/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/rust/host/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.rust_toolchain.delete [START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -584,7 +266,7 @@
       "-digest",
       "abc123",
       "-dir",
-      "[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}"
+      "[START_DIR]/prebuilt/third_party/rust/custom"
     ],
     "infra_step": true,
     "luci_context": {
@@ -635,7 +317,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"\ngcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"\nrust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/prebuilt/third_party/clang/custom\"\ngcc_toolchain_dir: \"[START_DIR]/prebuilt/third_party/gcc/custom\"\nrust_toolchain_dir: \"[START_DIR]/prebuilt/third_party/rust/custom\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
@@ -1181,9 +863,9 @@
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/prebuilt/third_party/clang/custom\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[START_DIR]/prebuilt/third_party/gcc/custom\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/prebuilt/third_party/rust/custom\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
@@ -1322,7 +1004,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"\ngcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"\nrust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/prebuilt/third_party/clang/custom\"\ngcc_toolchain_dir: \"[START_DIR]/prebuilt/third_party/gcc/custom\"\nrust_toolchain_dir: \"[START_DIR]/prebuilt/third_party/rust/custom\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,
@@ -1839,9 +1521,9 @@
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${platform}\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/prebuilt/third_party/clang/custom\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[START_DIR]/prebuilt/third_party/gcc/custom\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/prebuilt/third_party/rust/custom\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
@@ -2211,6 +1893,126 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia_ninja_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/###fuchsia-build###/builds/namespace/fuchsia_ninja_trace.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure jiri.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure jiri.install path/to/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure jiri.install path/to/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/jiri version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure jiri.install path/to/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

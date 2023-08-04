@@ -1348,19 +1348,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             else:
                 pkg_name = f"fuchsia/third_party/{name}/${{platform}}"
 
-            with self.m.context(checkout.root_dir):
-                package_data = self.m.jiri.package([pkg_name])
-
-            # https://cs.opensource.google/fuchsia/fuchsia/+/main:build/rbe/fuchsia.py
-            # currently makes the assumption that toolchain is in this
-            # location so we have to use it for custom toolchain as well.
-            assert len(package_data) == 1
-            root_dir = self.m.path.abs_to_path(package_data[0]["path"])
-
-            # TODO: Ideally we would avoid fetching the integration toolchain altogether
-            # rather than fetching and deleting it later, but that would likely require
-            # new Jiri feature(s).
-            self.m.file.rmtree("delete %s" % root_dir, root_dir)
+            root_dir = checkout.root_dir.join("prebuilt", "third_party", name, "custom")
             if toolchain.source == "cipd":
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package(
