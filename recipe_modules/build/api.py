@@ -1338,14 +1338,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         toolchain was downloaded.
         """
         with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
+            if name == "rust":
+                # TODO(olivernewman): The Rust toolchain is split into two CIPD
+                # packages, both installed at the same location. Update the rust
+                # toolchain code to explicitly override both CIPD packages so we
+                # can delete this special case, as it currently overrides both
+                # toolchains with a single CAS archive.
+                pkg_name = "fuchsia/third_party/rust/host/${{platform}}"
+            else:
+                pkg_name = f"fuchsia/third_party/{name}/${{platform}}"
+
+            with self.m.context(checkout.root_dir):
+                package_data = self.m.jiri.package([pkg_name])
+
             # https://cs.opensource.google/fuchsia/fuchsia/+/main:build/rbe/fuchsia.py
-            # currently makes the assumption that toolchain is in this location
-            # so we have to use it for custom toolchain as well.
-            package_data = self.m.jiri.package(
-                [f"fuchsia/third_party/{name}/${{platform}}"]
-            )
+            # currently makes the assumption that toolchain is in this
+            # location so we have to use it for custom toolchain as well.
             assert len(package_data) == 1
             root_dir = self.m.path.abs_to_path(package_data[0]["path"])
+
             # TODO: Ideally we would avoid fetching the integration toolchain altogether
             # rather than fetching and deleting it later, but that would likely require
             # new Jiri feature(s).

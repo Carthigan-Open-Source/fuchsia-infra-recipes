@@ -408,7 +408,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "fuchsia/third_party/rust/${platform}"
+      "fuchsia/third_party/rust/host/${{platform}}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -428,9 +428,9 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/rust/${platform}/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/rust/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/rust/${platform}\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/rust/host/${{platform}}/manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/rust/host/${{platform}}\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -445,7 +445,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/path/to/fuchsia/third_party/rust/${platform}"
+      "[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -460,7 +460,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.rust_toolchain.delete [START_DIR]/path/to/fuchsia/third_party/rust/${platform}",
+    "name": "build.rust_toolchain.delete [START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -584,7 +584,7 @@
       "-digest",
       "abc123",
       "-dir",
-      "[START_DIR]/path/to/fuchsia/third_party/rust/${platform}"
+      "[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -635,7 +635,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"\ngcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"\nrust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/${platform}\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"\ngcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"\nrust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
@@ -1183,7 +1183,7 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/${platform}\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
@@ -1322,7 +1322,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"\ngcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"\nrust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/${platform}\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"\ngcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"\nrust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,
@@ -1841,7 +1841,7 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/clang/${platform}\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/gcc/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/${platform}\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[START_DIR]/path/to/fuchsia/third_party/rust/host/${{platform}}\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
