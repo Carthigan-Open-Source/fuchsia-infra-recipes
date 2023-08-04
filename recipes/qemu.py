@@ -324,7 +324,9 @@ def configure(
     )
 
 
-def meson(api, cipd_dir, platform, host):
+def meson(
+    api, cipd_dir, platform, _host, _optimize, cflags=(), cxxflags=(), ldflags=()
+):
     cross_file = api.path["start_dir"].join("%s.txt" % platform.triple)
     api.file.write_text(
         "write cross-file",
@@ -333,14 +335,13 @@ def meson(api, cipd_dir, platform, host):
 [constants]
 sysroot = '--sysroot=' + '{str(platform_sysroot(api, platform)).replace("%", "%%")}'
 target = '--target={platform.triple}'
-common_flags = [sysroot, target]
 
 [built-in options]
 buildtype = 'release'
-c_args = common_flags
-cpp_args = c_args
-c_link_args = c_args
-cpp_link_args = cpp_args
+c_args = [sysroot, target] + [{", ".join("'%s'" % f for f in cflags)}]
+cpp_args = [sysroot, target] + [{", ".join("'%s'" % f for f in cxxflags)}]
+c_link_args = c_args + [{", ".join("'%s'" % f for f in ldflags)}]
+cpp_link_args = cpp_args + [{", ".join("'%s'" % f for f in ldflags)}]
 default_library = 'static'
 includedir = 'include'
 libdir = 'lib'
@@ -361,7 +362,7 @@ pkgconfig = '{str(cipd_dir.join("bin", "pkg-config"))}'
 
 [host_machine]
 system = '{platform.os.replace('mac', 'darwin')}'
-cpu_family = '{platform.triple.split('-')[0]}'
+cpu_family = '{platform.arch.replace('amd64', 'x86_64').replace('arm64', 'aarch64')}'
 cpu = cpu_family
 endian = 'little'
 """,
@@ -450,7 +451,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         cwd=src_dir, env=environment(api, cipd_dir, platform, host, False)
     ):
         try:
-            cross_file = meson(api, cipd_dir, platform, host)
+            cross_file = meson(api, cipd_dir, platform, host, optimize)
             api.step(
                 "setup",
                 [
@@ -619,7 +620,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         ),
     ):
         try:
-            cross_file = meson(api, cipd_dir, platform, host)
+            cross_file = meson(api, cipd_dir, platform, host, optimize)
             api.step(
                 "setup",
                 [
@@ -661,7 +662,7 @@ def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         cwd=src_dir, env=environment(api, cipd_dir, platform, host, optimize)
     ):
         try:
-            cross_file = meson(api, cipd_dir, platform, host)
+            cross_file = meson(api, cipd_dir, platform, host, optimize)
             api.step(
                 "setup",
                 [
@@ -727,44 +728,8 @@ def build_qemu(
     # is a bug.
     includes = ["-I%s" % pkg_dir.join("include")]
     opt = []
-    if optimize:
-        opt.append("-O3")
-        # TODO: Enable LTO for Mac targets.
-        if target_platform.is_linux:
-            opt.extend(["-flto", "-fwhole-program-vtables"])
-    extra_options = {
-        "linux": [
-            f"--build={host_platform.triple}",
-            f"--host={target}",
-            f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
-            f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
-            # Suppress warning about the unused arguments because QEMU ignores
-            # --disable-werror at configure time which triggers an error because
-            # -static-libstdc++ is unused when linking C code.
-            f"--extra-ldflags={' '.join(sysroot + target + opt + ['-ldl -static-libstdc++ -Qunused-arguments'])}",
-            "--disable-gtk",
-            "--enable-sdl",
-            "--enable-kvm",
-        ],
-        "mac": [
-            f"--objcc={cipd_dir.join('bin', 'clang')}",
-            "--enable-cocoa",
-            f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
-            f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
-            f"--extra-objcflags={' '.join(sysroot + opt + target + includes)}",
-            "--extra-ldflags=%s"
-            % " ".join(
-                sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
-            ),
-            "--enable-hvf",
-        ],
-    }[target_platform.platform.split("-")[0]]
-
-    if target_platform.platform != host_platform.platform:
-        extra_options.append("--cross-prefix=")
-
-    # NOTE: We don't want to pass --static to configure since we still link libc
-    # as a shared library, but we want everything else to use static linking.
+    if target_platform.arch == "amd64":
+        opt.append("-mcx16")
     variables = {
         "AR": cipd_dir.join("bin", "llvm-ar"),
         "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
@@ -775,6 +740,7 @@ def build_qemu(
         "CFLAGS": " ".join(sysroot + opt + target + includes),
         "CXXFLAGS": " ".join(sysroot + opt + target + includes),
         "OBJCFLAGS": " ".join(sysroot + opt + target + includes),
+        "NINJA": str(api.ninja.path).replace("%", "%%"),
     }
     if target_platform.is_linux:
         variables["LDFLAGS"] = " ".join(
@@ -783,6 +749,53 @@ def build_qemu(
     if target_platform.is_mac:
         variables["LDFLAGS"] = " ".join(
             sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
+        )
+
+    # NOTE: We don't want to pass --static to configure since we still link libc
+    # as a shared library, but we want everything else to use static linking.
+    configure_options = []
+    meson_options = []
+    if target_platform.is_linux:
+        configure_options.extend(
+            [
+                f"--build={host_platform.triple}",
+                f"--host={target_platform.triple}",
+                f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
+                f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
+                # Suppress warning about the unused arguments because QEMU ignores
+                # --disable-werror at configure time which triggers an error because
+                # -static-libstdc++ is unused when linking C code.
+                f"--extra-ldflags={' '.join(sysroot + target + opt + ['-ldl -static-libstdc++ -Qunused-arguments'])}",
+            ]
+        )
+        meson_options.extend(
+            [
+                "-Dkvm=enabled",
+                "-Dgtk=disabled",
+                "-Dsdl=enabled",
+            ]
+        )
+    if target_platform.is_mac:
+        configure_options.extend(
+            [
+                f"--objcc={cipd_dir.join('bin', 'clang')}",
+                "--enable-cocoa",
+                f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
+                f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
+                f"--extra-objcflags={' '.join(sysroot + opt + target + includes)}",
+                "--extra-ldflags=%s"
+                % " ".join(
+                    sysroot
+                    + target
+                    + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
+                ),
+            ]
+        )
+        meson_options.extend(
+            [
+                "-Dcocoa=enabled",
+                "-Dhvf=enabled",
+            ]
         )
 
     # TODO: Use `meson subprojects` to download all subprojects and override their URL
@@ -797,60 +810,125 @@ def build_qemu(
                     f"--cc={cipd_dir.join('bin', 'clang')}",
                     # See function docstring for justification and associated bug.
                     f"--cxx={wrap_clang(api, cipd_dir.join('bin', 'clang++'))}",
-                    "--disable-attr",
-                    "--disable-auth-pam",
-                    "--disable-bochs",
-                    "--disable-brlapi",
-                    "--disable-bzip2",
-                    "--disable-cap-ng",
-                    "--disable-cloop",
-                    "--disable-curl",
-                    "--disable-debug-info",
-                    "--disable-debug-tcg",
-                    "--disable-dmg",
-                    "--disable-docs",
-                    "--disable-gcrypt",
-                    "--disable-glusterfs",
-                    "--disable-gnutls",
-                    "--disable-guest-agent",
-                    "--disable-iconv",
-                    "--disable-libiscsi",
-                    "--disable-libnfs",
-                    "--disable-libpmem",
-                    "--disable-libusb",
-                    "--disable-linux-aio",
-                    "--disable-lzo",
-                    "--disable-nettle",
-                    "--disable-opengl",
-                    "--disable-parallels",
-                    "--disable-plugins",
-                    "--disable-qcow1",
-                    "--disable-qed",
-                    "--disable-qom-cast-debug",
-                    "--disable-rbd",
-                    "--disable-rdma",
-                    "--disable-sdl-image",
-                    "--disable-seccomp",
-                    "--disable-smartcard",
-                    "--disable-snappy",
-                    "--disable-spice",
-                    "--disable-tcg-interpreter",
-                    "--disable-usb-redir",
-                    "--disable-vdi",
-                    "--disable-vhost-user",
-                    "--disable-virtfs",
-                    "--disable-vnc-jpeg",
-                    "--disable-vnc-sasl",
-                    "--disable-vte",
-                    "--disable-werror",
-                    "--disable-xen",
-                    "--enable-fdt=internal",
-                    "--enable-vvfat",  # For EFI support.
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
                     "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
+                    "--skip-meson",
                 ]
-                + extra_options,
+                + configure_options,
+            )
+        finally:
+            try:
+                api.file.read_text(
+                    "config.log",
+                    build_dir.join("config.log"),
+                    test_data="# QEMU configure log",
+                )
+            except api.step.StepFailure:  # pragma: no cover
+                pass
+
+    with api.context(cwd=checkout_dir, env=variables):
+        try:
+            cross_file = meson(
+                api,
+                cipd_dir,
+                target_platform,
+                host_platform,
+                optimize,
+                cflags=opt,
+                cxxflags=opt,
+            )
+            api.step(
+                "setup",
+                [
+                    pkg_dir.join("bin", "meson.pyz"),
+                    "setup",
+                    "--default-library=static",
+                    "--prefix=%s" % install_dir,
+                    "--includedir=include",
+                    "--libdir=lib",
+                    "--buildtype=release",
+                    "--wrap-mode=nofallback",
+                    "--cross-file=%s" % cross_file,
+                    "-Dattr=disabled",
+                    "-Dauth_pam=disabled",
+                    "-Dbochs=disabled",
+                    "-Dbrlapi=disabled",
+                    "-Dbzip2=disabled",
+                    "-Dcap_ng=disabled",
+                    "-Dcapstone=disabled",
+                    "-Dcloop=disabled",
+                    "-Dcrypto_afalg=disabled",
+                    "-Dcurl=disabled",
+                    "-Dcurses=disabled",
+                    "-Ddebug_graph_lock=false",
+                    "-Ddebug_mutex=false",
+                    "-Ddebug_stack_usage=false",
+                    "-Ddmg=disabled",
+                    "-Ddocs=disabled",
+                    "-Dfdt=internal",
+                    "-Dgcrypt=disabled",
+                    "-Dglusterfs=disabled",
+                    "-Dgnutls=disabled",
+                    "-Dguest_agent=disabled",
+                    "-Dhax=disabled",
+                    "-Diconv=disabled",
+                    "-Dlibdaxctl=disabled",
+                    "-Dlibiscsi=disabled",
+                    "-Dlibnfs=disabled",
+                    "-Dlibpmem=disabled",
+                    "-Dlibssh=disabled",
+                    "-Dlibudev=disabled",
+                    "-Dlibusb=disabled",
+                    "-Dlinux_aio=disabled",
+                    "-Dlinux_io_uring=disabled",
+                    "-Dlive_block_migration=disabled",
+                    "-Dlzfse=disabled",
+                    "-Dlzo=disabled",
+                    "-Dmalloc_trim=enabled",
+                    "-Dmodules=disabled",
+                    "-Dmpath=disabled",
+                    "-Dmultiprocess=disabled",
+                    "-Dnetmap=disabled",
+                    "-Dnettle=disabled",
+                    "-Dnuma=disabled",
+                    "-Dnvmm=disabled",
+                    "-Dopengl=disabled",
+                    "-Dparallels=disabled",
+                    "-Dpvrdma=disabled",
+                    "-Dqcow1=disabled",
+                    "-Dqed=disabled",
+                    "-Dqga_vss=disabled",
+                    "-Dqom_cast_debug=false",
+                    "-Drbd=disabled",
+                    "-Drdma=disabled",
+                    "-Dreplication=disabled",
+                    "-Dsdl_image=disabled",
+                    "-Dseccomp=disabled",
+                    "-Dsmartcard=disabled",
+                    "-Dsnappy=disabled",
+                    "-Dsparse=disabled",
+                    "-Dspice=disabled",
+                    "-Dtcg=enabled",
+                    "-Dtcg_interpreter=false",
+                    "-Dtpm=disabled",
+                    "-Dusb_redir=disabled",
+                    "-Dvde=disabled",
+                    "-Dvdi=disabled",
+                    "-Dvirglrenderer=disabled",
+                    "-Dvirtfs=disabled",
+                    "-Dvnc=disabled",
+                    "-Dvte=disabled",
+                    "-Dvvfat=enabled",
+                    "-Dwhpx=disabled",
+                    "-Dxen=disabled",
+                    "-Dxkbcommon=disabled",
+                ]
+                + meson_options
+                + (["-Db_lto=true"] if optimize else [])
+                + [
+                    build_dir,
+                ],
             )
         finally:
             try:
@@ -880,12 +958,27 @@ def build_qemu(
                 config.replace("#define CONFIG_GETAUXVAL", "#undef CONFIG_GETAUXVAL"),
             )
 
-        api.step("build", ["make", f"-j{int(api.platform.cpu_count)}"])
-        api.step("install", ["make", "install"])
+        api.step(
+            "compile",
+            [
+                pkg_dir.join("bin", "meson.pyz"),
+                "compile",
+                "-C",
+                build_dir,
+            ],
+        )
+        api.step(
+            "install",
+            [
+                pkg_dir.join("bin", "meson.pyz"),
+                "install",
+                "-C",
+                build_dir,
+                "--skip-subprojects",
+            ],
+        )
 
-        # TODO(fxbug.dev/106763): Re-enable when passing again.
-        # Use V=1, DEBUG=1 for more informative test output.
-        # api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
+        # TODO(fxbug.dev/106763): Re-enable tests when passing again.
 
     return install_dir
 
