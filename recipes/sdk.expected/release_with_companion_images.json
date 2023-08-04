@@ -2688,6 +2688,35 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/pbv1_tmp_1/product_bundles.json",
+      "[CLEANUP]/pbv1_staging_tmp_1"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload PBv1 metadata.stage manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload PBv1 metadata.cipd",
     "~followup_annotations": [
@@ -2702,7 +2731,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/product_bundles.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/development/product_bundles/v1\", \"root\": \"[CLEANUP]/pbv1_tmp_1/product_bundles.json\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/product_bundles.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/development/product_bundles/v1\", \"root\": \"[CLEANUP]/pbv1_staging_tmp_1\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_3/product_bundles.pkg",
       "-hash-algo",
@@ -2847,6 +2876,35 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/pbv2_tmp_1/product_bundles.json",
+      "[CLEANUP]/pbv2_staging_tmp_1"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload PBv2 metadata.stage manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload PBv2 metadata.cipd",
     "~followup_annotations": [
@@ -2861,7 +2919,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/product_bundles.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/development/product_bundles/v2\", \"root\": \"[CLEANUP]/pbv2_tmp_1/product_bundles.json\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/product_bundles.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/development/product_bundles/v2\", \"root\": \"[CLEANUP]/pbv2_staging_tmp_1\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_4/product_bundles.pkg",
       "-hash-algo",
