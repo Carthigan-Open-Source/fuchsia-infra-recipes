@@ -226,7 +226,6 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 sdk_gcs_path=sdk_gcs_path,
-                pbv1_gcs_path=pbv1_gcs_path,
                 pbv2_gcs_path=pbv2_gcs_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
@@ -628,7 +627,6 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     sdk_gcs_path,
-    pbv1_gcs_path,
     pbv2_gcs_path,
     package_overrides,
     sdk_override_configs,
@@ -646,11 +644,7 @@ def run_external_tests(
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": sdk_gcs_path,
         }
-        # TODO(chandarren): Delete since Flutter has migrated?
-        if pbv1_gcs_path is not None:
-            # Avoid changing existing gclient var name (i.e. omit "_v1").
-            gclient_variables["product_bundles_path"] = pbv1_gcs_path
-        if pbv2_gcs_path is not None:
+        if pbv2_gcs_path:
             gclient_variables["product_bundles_v2_path"] = pbv2_gcs_path
     elif sdk_override_configs.override_config_file:
         file_edits = [

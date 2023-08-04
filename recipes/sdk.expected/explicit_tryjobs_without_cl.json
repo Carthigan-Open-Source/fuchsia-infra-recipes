@@ -2415,7 +2415,7 @@
       }
     },
     "name": "run external tests.trigger tryjobs.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"properties\": {\"gclient_variables\": {\"download_fuchsia_sdk\": true, \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\", \"product_bundles_path\": \"development/8945511751514863184/sdk/product_bundles.json\", \"product_bundles_v2_path\": \"development/8945511751514863184/product_bundles.json\"}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"properties\": {\"gclient_variables\": {\"download_fuchsia_sdk\": true, \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\", \"product_bundles_v2_path\": \"development/8945511751514863184/product_bundles.json\"}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2476,7 +2476,6 @@
       "@@@STEP_LOG_LINE@request@          \"gclient_variables\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"download_fuchsia_sdk\": true,@@@",
       "@@@STEP_LOG_LINE@request@            \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\",@@@",
-      "@@@STEP_LOG_LINE@request@            \"product_bundles_path\": \"development/8945511751514863184/sdk/product_bundles.json\",@@@",
       "@@@STEP_LOG_LINE@request@            \"product_bundles_v2_path\": \"development/8945511751514863184/product_bundles.json\"@@@",
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
