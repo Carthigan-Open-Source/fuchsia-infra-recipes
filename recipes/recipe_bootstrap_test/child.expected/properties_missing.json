@@ -1,9 +1,0 @@
-[
-  {
-    "failure": {
-      "failure": {},
-      "humanReason": "checks failed: recipe_bootstrap didn't forward the expected properties"
-    },
-    "name": "$result"
-  }
-]
