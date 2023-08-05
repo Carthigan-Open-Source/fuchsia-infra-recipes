@@ -886,7 +886,6 @@ def build_qemu(
                     "-Dlive_block_migration=disabled",
                     "-Dlzfse=disabled",
                     "-Dlzo=disabled",
-                    "-Dmalloc_trim=enabled",
                     "-Dmpath=disabled",
                     "-Dmultiprocess=disabled",
                     "-Dnetmap=disabled",
