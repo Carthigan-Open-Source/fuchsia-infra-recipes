@@ -408,21 +408,22 @@ def run_companion_image_steps(
     assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
     artifact_gcs_bucket = artifact_gcs_buckets[0]
 
-    # TODO(chandarren): Delete once everyone is migrated off of PBv1.
-    pbv1_dir = api.path.mkdtemp("pbv1")
-    api.bundle_fetcher.download(
-        build_ids=[b.build_id for b in companion_image_builds.values()],
-        gcs_bucket=artifact_gcs_bucket,
-        out_dir=pbv1_dir,
-    )
-    pbv1_path = pbv1_dir.join(PRODUCT_BUNDLES_JSON)
-    pbv2_dir = api.path.mkdtemp("pbv2")
-    api.bundle_fetcher.product_list(
-        build_ids=[b.build_id for b in companion_image_builds.values()],
-        gcs_bucket=artifact_gcs_bucket,
-        out_dir=pbv2_dir,
-    )
-    pbv2_path = pbv2_dir.join(PRODUCT_BUNDLES_JSON)
+    with api.step.nest("resolve PB metadata"):
+        # TODO(chandarren): Delete once everyone is migrated off of PBv1.
+        pbv1_dir = api.path.mkdtemp("pbv1")
+        api.bundle_fetcher.download(
+            build_ids=[b.build_id for b in companion_image_builds.values()],
+            gcs_bucket=artifact_gcs_bucket,
+            out_dir=pbv1_dir,
+        )
+        pbv1_path = pbv1_dir.join(PRODUCT_BUNDLES_JSON)
+        pbv2_dir = api.path.mkdtemp("pbv2")
+        api.bundle_fetcher.product_list(
+            build_ids=[b.build_id for b in companion_image_builds.values()],
+            gcs_bucket=artifact_gcs_bucket,
+            out_dir=pbv2_dir,
+        )
+        pbv2_path = pbv2_dir.join(PRODUCT_BUNDLES_JSON)
 
     if props.relocate_image_archives:
         # Relocate the image archives into a well-known layout based on the

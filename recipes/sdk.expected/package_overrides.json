@@ -1307,7 +1307,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure bundle_fetcher"
+    "name": "resolve PB metadata"
+  },
+  {
+    "cmd": [],
+    "name": "resolve PB metadata.ensure bundle_fetcher",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1333,9 +1340,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure bundle_fetcher.read manifest",
+    "name": "resolve PB metadata.ensure bundle_fetcher.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bundle_fetcher\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -1345,9 +1352,9 @@
   },
   {
     "cmd": [],
-    "name": "ensure bundle_fetcher.install path/to/bundle_fetcher",
+    "name": "resolve PB metadata.ensure bundle_fetcher.install path/to/bundle_fetcher",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1375,9 +1382,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure bundle_fetcher.install path/to/bundle_fetcher.ensure package directory",
+    "name": "resolve PB metadata.ensure bundle_fetcher.install path/to/bundle_fetcher.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1406,9 +1413,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure bundle_fetcher.install path/to/bundle_fetcher.ensure_installed",
+    "name": "resolve PB metadata.ensure bundle_fetcher.install path/to/bundle_fetcher.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1445,7 +1452,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "bundle_fetcher"
+    "name": "resolve PB metadata.bundle_fetcher",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1470,7 +1480,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "bundle_fetcher (2)"
+    "name": "resolve PB metadata.bundle_fetcher (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
