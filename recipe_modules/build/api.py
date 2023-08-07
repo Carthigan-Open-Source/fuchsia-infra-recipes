@@ -781,7 +781,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_path,
                 checkout.root_dir.join(fint_params_path),
                 context,
-                use_sandboxing=(use_sandboxing and not self.m.platform.is_mac),
+                use_sandboxing=use_sandboxing,
             )
 
             prepared_step = self.m.reported_step.prepare_step("gn_gen", step)
@@ -916,7 +916,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     #    uses RBE directly, which we do run inside a sandbox.
                     use_sandboxing
                     and not gn_results.fint_set_artifacts.use_goma
-                    and not self.m.platform.is_mac
                 ),
                 use_buildproxywrap=True,
             )
@@ -1169,13 +1168,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             bpw_socket_dir = str(self.m.path.mkdtemp("buildproxy_socket_dir"))
             bpw_env = self.m.buildproxywrap.env(bpw_socket_dir)
             env.update(bpw_env)
-        if use_sandboxing:
+        # Never sandbox on macOS, because nsjail is Linux-specific.
+        if use_sandboxing and not self.m.platform.is_mac:
             self.m.file.ensure_directory(
                 "ensure build directory exists", context.build_dir
             )
             for env_var in xdg_env_vars:
                 env[env_var] = "$tmpdir"
-            sandboxed_cmd = self.m.nsjail.sandboxed_cmd(
+            fint_cmd = self.m.nsjail.sandboxed_cmd(
                 fint_cmd,
                 env=env,
                 symlinks={
@@ -1219,11 +1219,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 use_linux_tools=True,
                 use_luci_git=True,
             )
+            ctx = contextlib.nullcontext()
+        else:
+            for env_var in xdg_env_vars:
+                env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
+            ctx = self.m.context(env=env)
 
+        with ctx:
             if use_buildproxywrap:
                 step = self.m.buildproxywrap.proxied_step(
                     step_name,
-                    inner_cmd=sandboxed_cmd,
+                    inner_cmd=fint_cmd,
                     socket_dir=bpw_socket_dir,
                     ok_ret="any",
                     timeout=timeout,
@@ -1231,29 +1237,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
             else:
                 step = self.m.step(
-                    step_name, sandboxed_cmd, ok_ret="any", timeout=timeout, **kwargs
+                    step_name,
+                    fint_cmd,
+                    ok_ret="any",
+                    timeout=timeout,
+                    **kwargs,
                 )
-        else:
-            for env_var in xdg_env_vars:
-                env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
-            with self.m.context(env=env):
-                if use_buildproxywrap:
-                    step = self.m.buildproxywrap.proxied_step(
-                        step_name,
-                        inner_cmd=fint_cmd,
-                        socket_dir=bpw_socket_dir,
-                        ok_ret="any",
-                        timeout=timeout,
-                        **kwargs,
-                    )
-                else:
-                    step = self.m.step(
-                        step_name,
-                        fint_cmd,
-                        ok_ret="any",
-                        timeout=timeout,
-                        **kwargs,
-                    )
 
         if step.retcode or step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE
