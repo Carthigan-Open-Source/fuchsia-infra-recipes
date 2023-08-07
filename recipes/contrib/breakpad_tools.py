@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/platform_util",
     "fuchsia/toolchain",
     "fuchsia/zlib",
+    "fuchsia/zstd",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -107,6 +108,17 @@ def RunSteps(api, props):
             # static library.
             api.file.rmglob("remove libz.so*", zlib_lib, "libz.so*")
 
+        with api.step.nest("zstd"):
+            zstd_path = api.path["start_dir"].join("zstd")
+            api.zstd.build(
+                cmake_extra_args=[
+                    "-DCMAKE_INSTALL_PREFIX=%s" % zstd_path,
+                    "-DZSTD_BUILD_SHARED=OFF",
+                ],
+            )
+            zstd_include = zstd_path.join("include")
+            zstd_lib = zstd_path.join("lib")
+
     # Build the two required tools, dump_syms and sym_upload using configure and
     # `make`. `make` targets must be relative paths.
     build_dir_relpath = ["src", "tools", api.platform.name]
@@ -123,6 +135,7 @@ def RunSteps(api, props):
             f"--sysroot={sysroot_dir}",
             "-O3",
             f"-I{str(zlib_include)}",
+            f"-I{str(zstd_include)}",
             f"-I{str(rustc_demangle_include)}",
         ]
         additional_defines = [
@@ -131,10 +144,13 @@ def RunSteps(api, props):
             # Fuchsia linux sysroot is sufficiently old that it does not contain these.
             "-DEM_RISCV=243",
             "-DSHF_COMPRESSED=2048",
+            "-DELFCOMPRESS_ZLIB=1",
+            "-DELFCOMPRESS_ZSTD=2",
         ]
         additional_ldflags = [
             f"-L{str(rustc_demangle_lib)}",
             f"-L{str(zlib_lib)}",
+            f"-L{str(zstd_lib)}",
             "-l:librustc_demangle.a",
             "-lpthread",
             "-ldl",
@@ -159,6 +175,7 @@ def RunSteps(api, props):
                 "--disable-dependency-tracking",
                 "--disable-shared",
                 "--enable-all-static",
+                "--enable-zstd",
             ]
             + sorted([f"{k}={v}" for k, v in configure_variables.items()]),
         )

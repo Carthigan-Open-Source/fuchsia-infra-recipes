@@ -2493,18 +2493,804 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "zstd"
+  },
+  {
+    "cmd": [],
+    "name": "zstd.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia-third_party-zstd"
+    ],
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/third_party/zstd"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/zstd"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.remote set-url",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.replace fetch configs",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects\n",
+      "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "63779c798237346c2b245c546c40b72a5a5913fe"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.git rev-parse",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zstd.checkout.submodule.git submodule update",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
+      "-B",
+      "[CLEANUP]/build_tmp_2",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/zstd",
+      "-DZSTD_BUILD_SHARED=OFF"
+    ],
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "zstd.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/build_tmp_2",
+      "-j8"
+    ],
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "zstd.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/build_tmp_2",
+      "install"
+    ],
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "zstd.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "./configure",
       "--disable-dependency-tracking",
       "--disable-shared",
       "--enable-all-static",
+      "--enable-zstd",
       "AR=llvm-ar",
       "CC=clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
       "CXX=clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -L[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/target/x86_64-unknown-linux-gnu/release -L[START_DIR]/zlib/usr/local/lib -l:librustc_demangle.a -lpthread -ldl",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -L[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/target/x86_64-unknown-linux-gnu/release -L[START_DIR]/zlib/usr/local/lib -L[START_DIR]/zstd/lib -l:librustc_demangle.a -lpthread -ldl",
       "NM=llvm-nm",
       "OBJCOPY=llvm-objcopy",
       "RANLIB=llvm-ranlib",
