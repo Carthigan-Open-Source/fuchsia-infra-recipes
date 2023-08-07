@@ -320,7 +320,8 @@ def find_usages(tree: ast.AST):
     # TODO(olivernewman): Using `ast.dump()` is a hacky way to check for AST
     # equality. Use `ast.unparse()` instead once Python 3.9 is everywhere.
     api_refs = [
-        ast.dump(ast.parse(r).body[0].value) for r in ("self._api", "self.m", "api")
+        ast.dump(ast.parse(r).body[0].value)
+        for r in ("self.api", "self._api", "self.m", "api")
     ]
     # RecipeApi attributes that should be ignored because they are methods
     # provided by the recipe engine internals, rather than imported modules.
