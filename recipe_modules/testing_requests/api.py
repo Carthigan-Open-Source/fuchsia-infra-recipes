@@ -446,17 +446,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         cmd.extend(flags)
 
         if shard:
-            for dep in shard.deps:
-                # Use abspath() to collapse ".." elements in the dep path.
-                dep_abspath = self.m.path.abs_to_path(
+            upload_paths.extend(
+                self.m.path.abs_to_path(
+                    # Use abspath() to collapse ".." elements in the dep path.
                     self.m.path.abspath(build_results.build_dir.join(dep))
                 )
-                self.m.path.mock_add_paths(dep_abspath)
-                if not self.m.path.exists(dep_abspath):  # pragma: no cover
-                    raise self.m.step.StepFailure(
-                        f"Dependency for shard {shard.name} was not built: {dep}"
-                    )
-                upload_paths.append(dep_abspath)
+                for dep in shard.deps
+            )
 
         env_prefixes = {}
         if not shard.os or shard.os.lower() != "mac":
