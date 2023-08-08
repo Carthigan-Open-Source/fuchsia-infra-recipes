@@ -695,7 +695,8 @@
     "cmd": [],
     "name": "SDK build",
     "~followup_annotations": [
-      "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/123@@@"
+      "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/123@@@",
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"manifest\": \"foo\"}@@@"
     ]
   },
   {
@@ -881,7 +882,10 @@
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@            \"bazel_sdk_cas_digest\": \"cas-digest\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"bazel_sdk_cas_digest\": \"cas-digest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"checkout_info\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"manifest\": \"foo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\"@@@",

@@ -38,7 +38,7 @@ SDK (and possibly companion images) are compatible.
 
 import datetime
 
-from google.protobuf import json_format as jsonpb
+from google.protobuf import json_format
 from google.protobuf import struct_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -110,7 +110,7 @@ def RunSteps(api, props):
         if update_ref:
             update_refs.append(update_ref)
 
-    extra_properties = jsonpb.MessageToDict(
+    extra_properties = json_format.MessageToDict(
         SubbuildProperties(sdk_id=sdk_id),
         preserving_proto_field_name=True,
     )
@@ -144,6 +144,17 @@ def RunSteps(api, props):
             builds=[sdk_build],
             raise_on_failure=True,
         )
+        # Copy various output properties from the child build to the parent so
+        # that tools don't need to look up the child build in order to get these
+        # values.
+        output_props = json_format.MessageToDict(sdk_build.output.properties)
+        for prop in (
+            api.build.FINT_PARAMS_PATH_PROPERTY,
+            api.checkout.CHECKOUT_INFO_PROPERTY,
+            api.checkout.CACHED_REVISION_PROPERTY,
+        ):
+            if prop in output_props:
+                presentation.properties[prop] = output_props[prop]
 
     core_sdk_archive_path = run_core_sdk_steps(api, sdk_build)
 
@@ -686,6 +697,9 @@ def GenTests(api):
         b = api.subbuild.ci_build_message(
             build_id=123,
             builder="builder-subbuild",
+            output_props={
+                "checkout_info": {"manifest": "foo"},
+            },
             status="SUCCESS",
         )
         b.output.properties[output_key] = "cas-digest"
@@ -748,7 +762,7 @@ def GenTests(api):
             fxt_options=api.fxt.Options(
                 sdk_mode=True,
                 tap_projects=["foo"],
-                guitar_config=jsonpb.ParseDict(
+                guitar_config=json_format.ParseDict(
                     {"projectfoo": "bar"}, struct_pb2.Struct()
                 ),
                 use_staging_host=False,
