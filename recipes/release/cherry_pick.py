@@ -154,13 +154,6 @@ def RunSteps(api, props):
                 test_data=api.json.test_api.output(
                     {
                         "current_revision": "foo",
-                        "labels": {
-                            "Code-Review": {
-                                "approved": {
-                                    "email": "approver@google.com",
-                                }
-                            },
-                        },
                     }
                 ),
             ).json.output
@@ -168,21 +161,6 @@ def RunSteps(api, props):
             change_info.change_url = (
                 f"{gerrit_host}/c/{props.target_project}/+/{change_info.change_id}"
             )
-            # TODO(atyfto): Restrict this further by checking for whether the
-            # change is submittable. We do not yet want to enforce this because
-            # it will disallow cherry-picking already-merged CLs e.g. from main.
-            if (
-                not change_details.get("labels", {})
-                .get("Code-Review", {})
-                .get("approved")
-            ):
-                return RawResult(
-                    summary_markdown=(
-                        f"{change_info.change_url} does not have Code-Review "
-                        f"approval"
-                    ),
-                    status=common_pb2.FAILURE,
-                )
             if change_info.revision != change_revision:
                 return RawResult(
                     summary_markdown=(
@@ -324,10 +302,6 @@ def GenTests(api):
         },
         nesting="get project info",
     )
-    no_code_review = api.step_data(
-        "get project info.get change details",
-        api.json.output({"current_revision": "foo"}),
-    )
     project_branch_does_not_exist = api.step_data(
         "apply 1 cherry-pick.check project branch exists", empty_output
     )
@@ -414,24 +388,6 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
-    )
-
-    yield (
-        api.test("no_code_review", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
-        + branch_version
-        + version_does_not_exist
-        + project_info
-        + no_code_review
     )
 
     yield (
