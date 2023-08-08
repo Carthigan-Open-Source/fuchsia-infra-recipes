@@ -57,7 +57,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 "is:open",
                 "-is:wip",
                 "-(label:Commit-Queue+1 OR label:Commit-Queue+2)",
-                f"label:{auto_submit_label}+1",
+                # Release-Approval+1 and Release-Approval=ok are not equivalent.
+                # We add an extra check to make sure we have all eligible CLs.
+                f"(label:{auto_submit_label}+1 OR label:{auto_submit_label}=ok)",
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to ensure
                 # that we can recover missed CLs in case the auto-submit builder
