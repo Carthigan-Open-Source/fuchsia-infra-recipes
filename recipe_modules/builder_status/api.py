@@ -30,11 +30,11 @@ class BuilderStatusApi(recipe_api.RecipeApi):
 
     def _does_builder_exist(
         self,
-        project: Optional[str] = None,
-        bucket: Optional[str] = None,
-        builder: Optional[str] = None,
+        project: str,
+        bucket: str,
+        builder: str,
     ):
-        if project and project != self.m.buildbucket.build.builder.project:
+        if project != self.m.buildbucket.build.builder.project:
             raise Exception("only the current project is supported")  # pragma: no cover
 
         # Most test cases won't hinge on whether a builder exists, so if no buckets
@@ -56,6 +56,11 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         n: int = 10,
     ) -> BuilderStatus:
+        this_builder = self.m.buildbucket.build.builder
+        project = project or this_builder.project
+        bucket = bucket or this_builder.bucket
+        builder = builder or this_builder.builder
+
         exists = self._does_builder_exist(project, bucket, builder)
 
         builds = ()
