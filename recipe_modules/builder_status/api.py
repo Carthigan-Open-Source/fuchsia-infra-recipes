@@ -20,6 +20,13 @@ class BuilderStatus:
     exists: bool
     builds: tuple
 
+    @property
+    def link(self):
+        return (
+            f"https://ci.chromium.org/ui/p/{self.project}/builders/"
+            f"{self.bucket}/{self.builder}"
+        )
+
 
 class BuilderStatusApi(recipe_api.RecipeApi):
     """Check the status of builders."""

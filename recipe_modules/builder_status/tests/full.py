@@ -32,6 +32,9 @@ def RunSteps(api):
     if api.builder_status.has_recently_passed(builder):
         api.step("has recently passed", [])
 
+    with api.step.nest("link") as pres:
+        pres.links["link"] = builder.link
+
 
 def GenTests(api):  # pylint: disable=invalid-name
     def assert_exists():
