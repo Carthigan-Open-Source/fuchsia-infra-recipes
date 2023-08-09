@@ -32,22 +32,18 @@ message InputProperties {
   // Name of branch to cherry-pick to. Must start with "releases/".
   string target_branch = 4;
 
-  // Branch preparation mode: whether to short-circuit after ensuring
-  // `target_project` branch exists.
-  bool prepare_branch = 5;
-
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 6;
+  bool dryrun = 5;
 
   // Integration project name.
-  string project = 7;
+  string project = 6;
 
   // Remote integration manifest name.
-  string manifest = 8;
+  string manifest = 7;
 
   // Remote integration manifest repository.
-  string remote = 9;
+  string remote = 8;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 10;
+  repeated string downstream_builders = 9;
 }

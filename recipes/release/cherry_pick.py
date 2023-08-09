@@ -177,29 +177,6 @@ def RunSteps(api, props):
         f"apply {pluralize('cherry-pick', len(props.changes))}"
     ), api.context(cwd=api.path.abs_to_path(project_info["path"])):
         commit_msgs = []
-        # If the project branch doesn't already exist, initialize it. This
-        # ensures that even if the cherry-pick has a merge conflict, the
-        # "cherry-pick" feature in Gerrit will not fail due to the branch not
-        # yet existing.
-        if not api.git.get_remote_branch_head(
-            step_name="check project branch exists",
-            url=api.sso.sso_to_https(project_info["remote"]),
-            branch=props.target_branch,
-        ):
-            api.git.push(
-                step_name="initialize project branch",
-                refs=[f"HEAD:refs/heads/{props.target_branch}"],
-                dryrun=props.dryrun,
-            )
-        # This option may be used to short-circuit execution when we only want
-        # to initialize the project branch without attempting to cherry-pick.
-        # This provides the base branch for contributors to author new changes
-        # on.
-        if props.prepare_branch:
-            return RawResult(
-                summary_markdown=f"{props.target_project} branch {props.target_branch} ready to accept changes",
-                status=common_pb2.SUCCESS,
-            )
         for change_info in props.changes:
             with api.step.nest(str(change_info.change_id)):
                 base_revision = api.git.get_hash()
@@ -302,9 +279,6 @@ def GenTests(api):
         },
         nesting="get project info",
     )
-    project_branch_does_not_exist = api.step_data(
-        "apply 1 cherry-pick.check project branch exists", empty_output
-    )
     merge_conflict = api.step_data(
         "apply 1 cherry-pick.Ia123b.git cherry-pick", retcode=1
     )
@@ -391,24 +365,6 @@ def GenTests(api):
     )
 
     yield (
-        api.test("prepare_branch")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            prepare_branch=True,
-        )
-        + branch_version
-        + version_does_not_exist
-        + project_info
-    )
-
-    yield (
         api.test("cherry_pick")
         + api.properties(
             changes=default_changes,
@@ -441,6 +397,5 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
-        + project_branch_does_not_exist
         + merge_conflict
     )

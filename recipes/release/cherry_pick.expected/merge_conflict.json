@@ -571,37 +571,6 @@
     ]
   },
   {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/test-project",
-      "releases/targetbranch"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration/test-project",
-    "name": "apply 1 cherry-pick.check project branch exists",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "push",
-      "origin",
-      "HEAD:refs/heads/releases/targetbranch"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration/test-project",
-    "name": "apply 1 cherry-pick.initialize project branch",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "apply 1 cherry-pick.Ia123b",
     "~followup_annotations": [
