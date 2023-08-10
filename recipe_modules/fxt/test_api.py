@@ -21,6 +21,7 @@ class FxtTestApi(recipe_test_api.RecipeTestApi):
             "guitar_project_request_ids": guitar_project_request_ids,
             "workspace": "test-ws",
             "change_num": 12345,
+            "presubmit_token": "",
         }
         return self.step_data(
             "run external tests.launch", self.m.json.output(launch_test_data)

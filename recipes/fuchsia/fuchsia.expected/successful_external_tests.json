@@ -476,6 +476,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"presubmit_token\": \"\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
