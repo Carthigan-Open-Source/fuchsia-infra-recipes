@@ -14,10 +14,11 @@ DEPS = [
 
 PROPERTIES = {
     "sdk_mode": Property(default=False),
+    "piper_presubmit": Property(default=False),
 }
 
 
-def RunSteps(api, sdk_mode):
+def RunSteps(api, sdk_mode, piper_presubmit):
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",
@@ -29,6 +30,7 @@ def RunSteps(api, sdk_mode):
                 {"projectfoo": "bar"}, struct_pb2.Struct()
             ),
             sdk_mode=sdk_mode,
+            piper_presubmit=piper_presubmit,
         ),
         guitar_test_filter_exprs=["deps(//baz)"],
     )
@@ -40,4 +42,14 @@ def GenTests(api):
         api.test("failed_tests_sdk_mode", status="FAILURE")
         + api.properties(sdk_mode=True)
         + api.fxt.orchestrate_fxt_tests(success=False)
+    )
+    yield (
+        api.test("piper_presubmit_success")
+        + api.properties(sdk_mode=True, piper_presubmit=True)
+        + api.fxt.orchestrate_fxt_tests(piper_presubmit=True)
+    )
+    yield (
+        api.test("piper_presubmit_failure", status="FAILURE")
+        + api.properties(sdk_mode=True, piper_presubmit=True)
+        + api.fxt.orchestrate_fxt_tests(piper_presubmit=True, success=False)
     )

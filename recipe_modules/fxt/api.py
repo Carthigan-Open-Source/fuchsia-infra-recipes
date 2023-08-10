@@ -27,6 +27,9 @@ class FxtApi(recipe_api.RecipeApi):
             try:
                 self._monitor(
                     "monitor",
+                    workspace=resp["workspace"],
+                    change_num=resp["change_num"],
+                    presubmit_token=resp["presubmit_token"],
                     tap_request_id=resp["tap_request_id"],
                     guitar_project_request_ids=resp["guitar_project_request_ids"],
                     options=options,
@@ -63,6 +66,8 @@ class FxtApi(recipe_api.RecipeApi):
             guitar_project_request_ids (list(str)): List of Guitar Project request identifiers to launch.
             change_num (int): Launch request changelist number.
             workspace (str): Launch request workspace name.
+            presubmit_token (str): Token used to check Piper presubmit status. Empty if
+                piper_presubmit was not requested.
         """
         args = [
             "launch",
@@ -89,6 +94,8 @@ class FxtApi(recipe_api.RecipeApi):
             args += ["-guitar-config-json", self.m.json.input(options.guitar_config)]
             for expr in guitar_test_filter_exprs:
                 args += ["-guitar-test-filter-expr", expr]
+        if options.piper_presubmit:
+            args += ["-presubmit"]
 
         step = self._run(step_name, args, options)
         resp = step.json.output
@@ -117,16 +124,22 @@ class FxtApi(recipe_api.RecipeApi):
     def _monitor(
         self,
         step_name,
+        workspace,
+        change_num,
         tap_request_id=None,
         guitar_project_request_ids=(),
+        presubmit_token="",
         options=None,
     ):
         """Monitor external tests.
 
         Args:
           step_name (str): Name of the step.
+          workspace (str): Launch request workspace name.
+          change_num (int): Launch request changelist number.
           tap_request_id (str): Launch tap request identifier.
           guitar_project_request_ids (seq(str)): Seq of guitar project request identifiers to launch.
+          presubmit_token (str): Token for checking Piper presubmit status.
           options (fxt.Options): Configuration.
         """
         args = [
@@ -138,6 +151,8 @@ class FxtApi(recipe_api.RecipeApi):
             args += ["-tap-request-id", tap_request_id]
         for request_id in guitar_project_request_ids:
             args += ["-guitar-project-request-id", request_id]
+        if presubmit_token:
+            args += ["-presubmit-token", presubmit_token, "-workspace", workspace]
         try:
             self._run(step_name, args, options)
         except self.m.step.StepFailure:
@@ -146,6 +161,8 @@ class FxtApi(recipe_api.RecipeApi):
                 error_msg += f"\n\nsee [Tap tests UI](http://test/{tap_request_id})"
             for request_id in guitar_project_request_ids:
                 error_msg += f"\n\nsee [Guitar tests UI](http://fusion2/{request_id})"
+            if presubmit_token:
+                error_msg += f"\n\nsee [Critique UI](http://cl/{change_num}/analysis)"
             raise self.m.step.StepFailure(error_msg)
 
     def _cleanup(self, step_name, workspace, options):

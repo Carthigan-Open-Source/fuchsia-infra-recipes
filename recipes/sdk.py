@@ -243,7 +243,15 @@ def RunSteps(api, props):
                 external_testing=props.external_testing,
             )
 
-    if props.fxt_options.tap_projects or props.fxt_options.guitar_config:
+    run_fxt_tests = any(
+        [
+            props.fxt_options.tap_projects,
+            props.fxt_options.guitar_config,
+            props.fxt_options.piper_presubmit,
+        ]
+    )
+
+    if run_fxt_tests:
         api.fxt.orchestrate_fxt_tests(
             bucket=props.gcs_bucket,
             namespace=sdk_id,
@@ -765,12 +773,13 @@ def GenTests(api):
                 guitar_config=json_format.ParseDict(
                     {"projectfoo": "bar"}, struct_pb2.Struct()
                 ),
+                piper_presubmit=True,
                 use_staging_host=False,
                 timeout_secs=60 * 60,
             ),
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
-        + api.fxt.orchestrate_fxt_tests()
+        + api.fxt.orchestrate_fxt_tests(piper_presubmit=True)
     )
     yield (
         api.buildbucket_util.test("external_testing")

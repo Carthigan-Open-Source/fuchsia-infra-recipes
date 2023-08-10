@@ -1829,7 +1829,8 @@
       "-tap-project",
       "foo",
       "-guitar-config-json",
-      "{\"projectfoo\": \"bar\"}"
+      "{\"projectfoo\": \"bar\"}",
+      "-presubmit"
     ],
     "luci_context": {
       "realm": {
@@ -1852,7 +1853,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"presubmit_token\": \"\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"presubmit_token\": \"abcd1234\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1874,7 +1875,11 @@
       "-guitar-project-request-id",
       "guitar-project-id1",
       "-guitar-project-request-id",
-      "guitar-project-id2"
+      "guitar-project-id2",
+      "-presubmit-token",
+      "abcd1234",
+      "-workspace",
+      "test-ws"
     ],
     "luci_context": {
       "realm": {

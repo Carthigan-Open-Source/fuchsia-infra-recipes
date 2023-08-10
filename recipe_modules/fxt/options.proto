@@ -25,4 +25,7 @@ message Options {
 
   // Config to run Guitar tests.
   google.protobuf.Struct guitar_config = 6;
+
+  // Whether to trigger a Piper presubmit on CLs created by fxt.
+  bool piper_presubmit = 7;
 }

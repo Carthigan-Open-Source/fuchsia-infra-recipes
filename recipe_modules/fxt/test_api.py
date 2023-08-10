@@ -14,6 +14,7 @@ class FxtTestApi(recipe_test_api.RecipeTestApi):
         self,
         tap_request_id="tap-id",
         guitar_project_request_ids=("guitar-project-id1", "guitar-project-id2"),
+        piper_presubmit=False,
         success=True,
     ):
         launch_test_data = {
@@ -21,7 +22,7 @@ class FxtTestApi(recipe_test_api.RecipeTestApi):
             "guitar_project_request_ids": guitar_project_request_ids,
             "workspace": "test-ws",
             "change_num": 12345,
-            "presubmit_token": "",
+            "presubmit_token": "abcd1234" if piper_presubmit else "",
         }
         return self.step_data(
             "run external tests.launch", self.m.json.output(launch_test_data)

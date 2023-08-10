@@ -76,8 +76,12 @@ def RunSteps(api, props):
 
     orchestrator_id = api.buildbucket_util.id
 
-    run_fxt_tests = bool(
-        props.fxt_options.tap_projects or props.fxt_options.guitar_config
+    run_fxt_tests = any(
+        [
+            props.fxt_options.tap_projects,
+            props.fxt_options.guitar_config,
+            props.fxt_options.piper_presubmit,
+        ]
     )
 
     if not spec.build.run_tests and not run_fxt_tests:
@@ -110,30 +114,25 @@ def RunSteps(api, props):
             ),
         )
 
-        if spec.build.run_tests or run_fxt_tests:
-            skipped_because_unaffected = bool(
-                child_props.get("skipped_because_unaffected")
+        skipped_because_unaffected = bool(child_props.get("skipped_because_unaffected"))
+        affected_tests_no_work = bool(child_props.get("affected_tests_no_work"))
+        if (
+            skipped_because_unaffected
+            or affected_tests_no_work
+            and not api.recipe_testing.enabled
+        ):
+            # TODO(fxbug.dev/119485): Point to fuchsia.dev instead.
+            message = (
+                "Testing skipped because the change did not affect the build graph. "
+                "To run all tests in spite of affected test analysis, see "
+                "http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis."
             )
-            affected_tests_no_work = bool(child_props.get("affected_tests_no_work"))
-            if (
-                skipped_because_unaffected
-                or affected_tests_no_work
-                and not api.recipe_testing.enabled
-            ):
-                # TODO(fxbug.dev/119485): Point to fuchsia.dev instead.
-                message = (
-                    "Testing skipped because the change did not affect the build graph. "
-                    "To run all tests in spite of affected test analysis, see "
-                    "http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis."
-                )
-                presentation.step_text = message
-                presentation.properties[
-                    "skipped_because_unaffected"
-                ] = skipped_because_unaffected
-                presentation.properties[
-                    "affected_tests_no_work"
-                ] = affected_tests_no_work
-                return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
+            presentation.step_text = message
+            presentation.properties[
+                "skipped_because_unaffected"
+            ] = skipped_because_unaffected
+            presentation.properties["affected_tests_no_work"] = affected_tests_no_work
+            return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
         # Present the link to the build artifacts uploaded by the child build.
         if api.artifacts.gcs_bucket:
@@ -501,6 +500,7 @@ def GenTests(api):
         retry_task_on_test_failure=False,
         tap_projects=(),
         guitar_config=None,
+        piper_presubmit=False,
         **kwargs,
     ):
         test_spec = None
@@ -520,6 +520,7 @@ def GenTests(api):
                 image_name="core-x64",
                 tap_projects=tap_projects,
                 guitar_config=guitar_config,
+                piper_presubmit=piper_presubmit,
                 timeout_secs=60 * 60,
             )
             kwargs["guitar_test_filter_exprs"] = ["deps(//foo)"]
@@ -945,6 +946,18 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.fxt.orchestrate_fxt_tests(tap_request_id="")
+    )
+
+    yield (
+        api.buildbucket_util.test("successful_external_tests_presubmit_only")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            run_tests=False,
+            run_fxt_tests=True,
+            piper_presubmit=True,
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.fxt.orchestrate_fxt_tests(piper_presubmit=True)
     )
 
     yield (
