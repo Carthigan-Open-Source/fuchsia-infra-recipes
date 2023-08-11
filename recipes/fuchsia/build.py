@@ -587,6 +587,7 @@ def GenTests(api):
             parent_id=parent_id,
             spec=Fuchsia(
                 checkout=Fuchsia.Checkout(
+                    project="integration",
                     manifest="minimal",
                     remote="https://fuchsia.googlesource.com/manifest",
                     is_release_version=is_release_version,

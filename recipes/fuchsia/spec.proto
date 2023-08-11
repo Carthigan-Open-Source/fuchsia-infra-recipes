@@ -41,7 +41,7 @@ message Fuchsia {
     // skipped unless one or more of the attribute values are specified here.
     repeated string attributes = 1;
 
-    // The name of the integration project. Defaults to "integration".
+    // The name of the integration project.
     string project = 2;
 
     // The name of the manifest to import from the integration repository.

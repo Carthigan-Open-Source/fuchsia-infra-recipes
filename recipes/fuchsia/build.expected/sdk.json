@@ -16,6 +16,7 @@
       "@@@STEP_LOG_LINE@properties@  \"sdk_id\": \"sdk-id\",@@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
+      "@@@STEP_LOG_LINE@properties@      \"project\": \"integration\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"minimal\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"remote\": \"https://fuchsia.googlesource.com/manifest\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"is_release_version\": true@@@",

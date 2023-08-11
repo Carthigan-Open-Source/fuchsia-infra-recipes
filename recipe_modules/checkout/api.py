@@ -295,9 +295,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             **kwargs (dict): Passed through to fuchsia_with_options().
         """
         return self.fuchsia_with_options(
-            # TODO(atyfto): Remove the conditional logic after "project" is
-            # set unconditionally.
-            project=checkout_spec.project or "integration",
+            project=checkout_spec.project,
             manifest=checkout_spec.manifest,
             remote=checkout_spec.remote,
             attributes=checkout_spec.attributes,
