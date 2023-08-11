@@ -88,17 +88,16 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     sdk_id = api.buildbucket_util.id
     checkout = api.checkout.fuchsia_with_options(
-        # TODO(atyfto): Remove conditional once set by configs.
-        project=props.project or "integration",
+        project=props.project,
         manifest=props.manifest,
         remote=props.remote,
     )
 
-    integration_repo = checkout.root_dir.join("integration")
+    integration_root = checkout.project_path(props.project)
     # Resolve the incoming release version and update refs.
     update_refs = []
     if props.is_release_version:
-        release_version = api.release.get_current_release_version(integration_repo)
+        release_version = api.release.get_current_release_version(integration_root)
         assert release_version, "failed to resolve release version"
         # Override SDK ID with release version.
         sdk_id = str(release_version)
@@ -106,7 +105,7 @@ def RunSteps(api, props):
             api=api,
             ref_settings=props.ref_settings,
             remote=props.remote,
-            integration_repo=integration_repo,
+            integration_root=integration_root,
             release_version=release_version,
         )
         if update_ref:
@@ -623,7 +622,7 @@ def run_upload_steps(
     return pbv1_gcs_path, pbv2_gcs_path
 
 
-def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
+def resolve_ref_to_update(api, ref_settings, remote, integration_root, release_version):
     """Resolve which ref to update.
 
     Ref settings order is respected i.e. the first branch which contains
@@ -634,10 +633,10 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
         branch_head = api.git.get_remote_branch_head(
             api.sso.sso_to_https(remote), settings.branch
         )
-        with api.context(cwd=integration_repo):
+        with api.context(cwd=integration_root):
             api.git.fetch("origin", refspec=branch_head)
         if release_version in api.release.get_release_versions(
-            ref=branch_head, repo_path=integration_repo
+            ref=branch_head, repo_path=integration_root
         ):
             return settings.update_ref
     return None  # pragma: no cover
@@ -693,12 +692,13 @@ def run_external_tests(
 def GenTests(api):
     def properties(**kwargs):
         props = {
+            "project": "integration",
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
             "gcs_bucket": "fuchsia",
             "sdk_name": "core",
             "cipd_root": "fuchsia",
             "fint_params_path": "fint_params/sdk.textproto",
-            "manifest": "flower",
-            "remote": "https://fuchsia.googlesource.com/integration",
         }
         props.update(kwargs)
         return api.properties(**props)
