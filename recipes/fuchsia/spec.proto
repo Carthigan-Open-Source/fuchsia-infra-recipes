@@ -134,45 +134,53 @@ message Fuchsia {
     // swarming task if there's no output being produced
     int32 swarming_io_timeout_secs = 4;
 
+    // How long to wait until sending SIGKILL to a killed Swarming task,
+    // allowing the task to perform clean-up operations.
+    int32 swarming_grace_period_secs = 5;
+
+    // How long to wait after timeout_secs to allow botanist to handle the
+    // timeout itself.
+    int32 botanist_grace_period_secs = 6;
+
     // How long to wait until timing out on tests.
-    int32 timeout_secs = 5;
+    int32 timeout_secs = 7;
 
     // Target number of tests in a given testing swarming task ("max" name is a
     // historical artifact).
     // Deprecated in favor of target_shard_duration_secs
-    int32 max_shard_size = 6;
+    int32 max_shard_size = 8;
 
     // Maximum number of attempts to make for each individual shard.
     // 1 means that shards will not be retried if they fail.
     //
     // If this protobuf field is 0 (the default for this field), the recipe
     // will use a non-zero default for the maximum number of attempts.
-    int32 max_attempts = 7;
+    int32 max_attempts = 9;
 
     // A default service account to attach to test tasks; used for shards that
     // do not specify one themselves.
-    string default_service_account = 8;
+    string default_service_account = 10;
 
     // Any test that executes for longer than this will be considered failed.
     // 0 means no timeout.
-    uint32 per_test_timeout_secs = 9;
+    uint32 per_test_timeout_secs = 11;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
-    bool upload_results = 10;
+    bool upload_results = 12;
 
     // Whether the test task needs to require a device with serial, QEMU
     // conventionally always having 'serial' enabled.
-    bool targets_serial = 11;
+    bool targets_serial = 13;
 
     // If >0, will distribute tests into shards that are each expected to take
     // approximately this duration.
-    uint32 target_shard_duration_secs = 12;
+    uint32 target_shard_duration_secs = 14;
 
     // Maximum number of shards allowed per test environment. If 0, will not
     // pass a max to testsharder (so testsharder will use the hardcoded default
     // max). If <0, testsharder will not set a max at all.
-    int32 max_shards_per_env = 13;
+    int32 max_shards_per_env = 15;
 
     // These two fields specify the names the builder should use when
     // uploading performance test results to the Catapult performance
@@ -182,25 +190,25 @@ message Fuchsia {
     // These correspond to the "masters" and "bots" fields described here:
     // https://fuchsia.googlesource.com/fuchsia/+/main/src/testing/catapult_converter/README.md
     // https://chromium.googlesource.com/catapult/+/main/docs/how-to-write-metrics.md
-    string catapult_dashboard_master = 14;
-    string catapult_dashboard_bot = 15;
+    string catapult_dashboard_master = 16;
+    string catapult_dashboard_bot = 17;
 
     // Kernel command-line arguments to pass on boot.
-    repeated string zircon_args = 16;
+    repeated string zircon_args = 18;
 
     // Maximum number of attempts for running each individual test within a
     // Swarming task (shard). A value of 0 is treated as 1.
     //
     // Setting this to 0 or 1 disables retries within tasks, but retries of
     // whole tasks may still be enabled via retry_task_on_test_failure.
-    int32 max_attempts_per_test = 17;
+    int32 max_attempts_per_test = 19;
 
     // Whether to enable task-level retries for test failures.
-    bool retry_task_on_test_failure = 18;
+    bool retry_task_on_test_failure = 20;
 
     // If >0, and the number of affected tests is <= this threshold, then
     // the recipe will tell testsharder to multiply the affected tests.
-    uint32 affected_tests_multiply_threshold = 19;
+    uint32 affected_tests_multiply_threshold = 21;
 
     // Describes how to interact with the GCE Mediator to test Fuchsia on GCE.
     message GCEMediator {
@@ -211,43 +219,43 @@ message Fuchsia {
       // TODO(https://fxbug.dev/82640): Move this to test specs.
       string machine_shape = 3;
     }
-    GCEMediator gce_mediator = 20;
+    GCEMediator gce_mediator = 22;
 
     // Whether to enable using ffx in infra.
-    bool use_ffx = 21;
+    bool use_ffx = 23;
 
     // The level of experimental ffx features to enable in infra.
-    int32 ffx_experiment_level = 22;
+    int32 ffx_experiment_level = 24;
 
     // Whether to use CAS to transfer test artifacts.
-    bool use_cas = 23;
+    bool use_cas = 25;
 
     // Whether to use CAS to transfer images.
-    bool use_cas_for_images = 24;
+    bool use_cas_for_images = 26;
 
     // A list of device types to NOT run tests on.
     // This should only be used to avoid running on physical devices where
     // there are capacity concerns.
-    repeated string disabled_device_types = 25;
+    repeated string disabled_device_types = 27;
 
     // Whether to upload GCE images and run tests on GCE (by default, any shards
     // with device_type=GCE will be skipped).
     // TODO(https://fxbug.dev/9127): Remove when it's the default.
-    bool test_on_gce = 26;
+    bool test_on_gce = 28;
 
     // Whether to skip running unaffected tests.
-    bool skip_unaffected_tests = 27;
+    bool skip_unaffected_tests = 29;
 
     // Whether to generate per-shard package repositories to serve artifacts.
-    bool per_shard_package_repos = 28;
+    bool per_shard_package_repos = 30;
 
     // Whether to cache test packages locally in each shard.
-    bool cache_test_packages = 29;
+    bool cache_test_packages = 31;
 
     // Whether to enable sandboxing for host tests.
-    bool enable_sandboxing = 30;
+    bool enable_sandboxing = 32;
 
     // Whether to run emulators using TCG.
-    bool use_tcg = 31;
+    bool use_tcg = 33;
   }
 }
