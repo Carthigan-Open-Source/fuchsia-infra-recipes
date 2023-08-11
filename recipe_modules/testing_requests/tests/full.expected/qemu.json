@@ -86,7 +86,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/rdb/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -103,6 +103,74 @@
       }
     },
     "name": "shard NAME.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/luci-auth/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME.read manifest (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME.read manifest (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -691,9 +759,14 @@
       "@@@STEP_LOG_LINE@requests@          \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"latest\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@requests@              },@@@",
+      "@@@STEP_LOG_LINE@requests@              {@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/nsjail\",@@@",
@@ -713,6 +786,11 @@
       "@@@STEP_LOG_LINE@requests@            ]@@@",
       "@@@STEP_LOG_LINE@requests@          },@@@",
       "@@@STEP_LOG_LINE@requests@          \"command\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            \"./rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"stream\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-var\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"builder:builder\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"--\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"./luci-auth\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"context\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-scopes\",@@@",
@@ -899,9 +977,14 @@
       "@@@STEP_LOG_LINE@requests@          \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"latest\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@requests@              },@@@",
+      "@@@STEP_LOG_LINE@requests@              {@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/nsjail\",@@@",
@@ -911,6 +994,11 @@
       "@@@STEP_LOG_LINE@requests@            ]@@@",
       "@@@STEP_LOG_LINE@requests@          },@@@",
       "@@@STEP_LOG_LINE@requests@          \"command\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            \"./rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"stream\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-var\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"builder:builder\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"--\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"./luci-auth\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"context\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-scopes\",@@@",

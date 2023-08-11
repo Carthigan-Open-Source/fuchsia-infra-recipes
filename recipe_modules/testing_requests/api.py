@@ -168,8 +168,25 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         flags.append(self.m.path.relpath(test_manifest, start=build_results.build_dir))
 
         cmd = []
-        outputs = []
         ensure_file = self.m.cipd.EnsureFile()
+
+        rdb_tool_metadata = self.m.ensure_tool.get_tool_metadata(
+            "rdb", self.resource("rdb/tool_manifest.json")
+        )
+        ensure_file.add_package(
+            rdb_tool_metadata.path, rdb_tool_metadata.version, subdir=relative_cwd
+        )
+        cmd.extend(
+            [
+                "./rdb",
+                "stream",
+                "-var",
+                f"builder:{buildbucket_build.builder.builder}",
+                "--",
+            ]
+        )
+
+        outputs = []
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
         # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
@@ -193,11 +210,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # like $GCE_METADATA_HOST, which LUCI emulates.
         service_account = shard.service_account or test_spec.default_service_account
         if service_account:
-            # TODO(fxbug.dev/37142): Find a way to use the version that LUCI is
-            # currently using, instead of 'latest'.
-            ensure_file.add_package(
-                "infra/tools/luci-auth/${platform}", "latest", subdir=relative_cwd
-            )
             # We specify -scopes in order to append "https://www.googleapis.com/auth/nest-account".
             # Default Scopes when using 'luci-auth context':
             # https://source.chromium.org/chromium/infra/infra/+/main:go/src/go.chromium.org/luci/auth/client/authcli/authcli.go;l=229;drc=8e944005719b0d612a63263176ec2a75ee78a850
@@ -208,7 +220,23 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 "https://www.googleapis.com/auth/userinfo.email",
                 "https://www.googleapis.com/auth/nest-account",
             ]
-            cmd.extend(["./luci-auth", "context", "-scopes", " ".join(scopes), "--"])
+            luci_auth_tool_metadata = self.m.ensure_tool.get_tool_metadata(
+                "rdb", self.resource("luci-auth/tool_manifest.json")
+            )
+            ensure_file.add_package(
+                luci_auth_tool_metadata.path,
+                luci_auth_tool_metadata.version,
+                subdir=relative_cwd,
+            )
+            cmd.extend(
+                [
+                    "./luci-auth",
+                    "context",
+                    "-scopes",
+                    " ".join(scopes),
+                    "--",
+                ]
+            )
 
         if is_emu_type:
             dimensions.update(os="Debian")

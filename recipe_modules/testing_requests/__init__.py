@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/cas_util",
     "fuchsia/emu",
+    "fuchsia/ensure_tool",
     "fuchsia/gce",
     "fuchsia/nsjail",
     "recipe_engine/buildbucket",

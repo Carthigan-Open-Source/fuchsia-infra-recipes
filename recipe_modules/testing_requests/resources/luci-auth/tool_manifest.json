@@ -1,0 +1,4 @@
+{
+    "path": "infra/tools/luci-auth/${platform}",
+    "version": "git_revision:4951b00d01e44e51c287b1c5c8c13ed2ec2408d7"
+}

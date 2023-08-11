@@ -1,0 +1,4 @@
+{
+    "path": "infra/tools/rdb/${platform}",
+    "version": "git_revision:cfba30f16478f247a84c780bfb2f7311258bfa23"
+}
