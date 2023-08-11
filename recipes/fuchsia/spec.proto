@@ -41,24 +41,27 @@ message Fuchsia {
     // skipped unless one or more of the attribute values are specified here.
     repeated string attributes = 1;
 
+    // The name of the integration project. Defaults to "integration".
+    string project = 2;
+
     // The name of the manifest to import from the integration repository.
-    string manifest = 2;
+    string manifest = 3;
 
     // The remote integration manifest repository.
-    string remote = 3;
+    string remote = 4;
 
     // Whether or not checkout is a release version.
-    bool is_release_version = 4;
+    bool is_release_version = 5;
 
     // Whether to ignore patch failures resulting from the affected project not
     // existing in the checkout. This is generally not desirable since such a
     // failure often indicates a configuration bug that should be fixed, but if
     // such a failure it happens in a subbuild that's using a different checkout
     // from the parent, it may be safe to ignore.
-    bool allow_skipping_patch = 5;
+    bool allow_skipping_patch = 6;
 
     // Whether to enable submodules in jiri checkout.
-    bool enable_submodules = 6;
+    bool enable_submodules = 7;
   }
 
   // Describes how to build Fuchsia.
