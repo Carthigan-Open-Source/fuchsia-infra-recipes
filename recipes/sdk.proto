@@ -11,27 +11,30 @@ import "recipe_modules/fuchsia/presubmit_util/options.proto";
 
 // Sdk fully describes how to execute an SDK task.
 message InputProperties {
+  // Remote manifest project to checkout.
+  string project = 1;
+
   // Manifest to checkout.
-  string manifest = 1;
+  string manifest = 2;
 
   // The remote integration manifest repository.
-  string remote = 2;
+  string remote = 3;
 
   // GCS bucket to upload the SDK to.
-  string gcs_bucket = 3;
+  string gcs_bucket = 4;
 
   // Name to assign to the base SDK, e.g. "core".
-  string sdk_name = 4;
+  string sdk_name = 5;
 
   // CIPD package root to upload the SDK to.
-  string cipd_root = 5;
+  string cipd_root = 6;
 
   // Whether to skip creating the GN SDK.
   // TODO(crbug.com/1432399): Delete once we delete the GN SDK.
-  bool skip_gn_sdk = 6;
+  bool skip_gn_sdk = 7;
 
   // Images to accompany the SDK.
-  repeated CompanionImage companion_images = 7;
+  repeated CompanionImage companion_images = 8;
 
   message CompanionImage {
     // Name of the image when referred to in the SDK.
@@ -42,10 +45,10 @@ message InputProperties {
   }
 
   // If true, overwrite the SDK version to match the input release version.
-  bool is_release_version = 8;
+  bool is_release_version = 9;
 
   // Branch and ref settings for the SDK.
-  repeated RefSetting ref_settings = 9;
+  repeated RefSetting ref_settings = 10;
 
   message RefSetting {
     // Update refs and stamps if input release version is reachable on this
@@ -57,7 +60,7 @@ message InputProperties {
   }
 
   // Presubmit options for testing in external infrastructures.
-  recipe_modules.fuchsia.presubmit_util.Options external_testing = 10;
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 11;
 
   message SDKOverrideConfigs {
     // Whether to use package_overrides.json to override the SDK.
@@ -71,19 +74,19 @@ message InputProperties {
   }
 
   // Configurations for overriding the SDK in external infrastructures.
-  SDKOverrideConfigs sdk_override_configs = 11;
+  SDKOverrideConfigs sdk_override_configs = 12;
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
   // TODO(crbug.com/1432399): Delete once we delete the GN SDK and no longer
   // need GN to locate Python in the checkout.
-  string fint_params_path = 12;
+  string fint_params_path = 13;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 13;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 14;
 
   // Whether to relocate image archives.
   // TODO(fxbug.dev/127210): Delete after archives are no longer necessary to
   // build and distribute.
-  bool relocate_image_archives = 14;
+  bool relocate_image_archives = 15;
 }

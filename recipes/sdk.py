@@ -88,6 +88,8 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     sdk_id = api.buildbucket_util.id
     checkout = api.checkout.fuchsia_with_options(
+        # TODO(atyfto): Remove conditional once set by configs.
+        project=props.project or "integration",
         manifest=props.manifest,
         remote=props.remote,
     )
