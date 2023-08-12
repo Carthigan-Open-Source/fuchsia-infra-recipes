@@ -37,6 +37,7 @@ class _CheckoutResults:
         self,
         api,
         root_dir,
+        project,
         snapshot_file,
         release_branch,
         release_version,
@@ -44,6 +45,7 @@ class _CheckoutResults:
     ):
         self._api = api
         self._root_dir = root_dir
+        self._project = project
         self._snapshot_file = snapshot_file
         self._release_branch = release_branch
         self._release_version = release_version
@@ -89,7 +91,7 @@ class _CheckoutResults:
         if self.contains_integration_patch:
             return self._api.buildbucket.build.input.gitiles_commit.id
         # Otherwise just use the revision that we actually checked out.
-        return [repo for repo in self.source_info if repo["name"] == "integration"][0][
+        return [repo for repo in self.source_info if repo["name"] == self._project][0][
             "revision"
         ]
 
@@ -97,7 +99,7 @@ class _CheckoutResults:
     def contains_integration_patch(self):
         """Returns whether we're testing an integration change."""
         changes = self._api.buildbucket.build.input.gerrit_changes
-        return changes and changes[0].project == "integration"
+        return changes and changes[0].project == self._project
 
     def _upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
@@ -387,6 +389,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         checkout_result = self.CheckoutResults(
             root_dir=path,
+            project=project,
             snapshot_file=snapshot_file,
             release_branch=release_branch,
             release_version=release_version,

@@ -68,6 +68,7 @@ def RunSteps(
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
         root_dir=checkout_root,
+        project="integration",
         snapshot_file=checkout_root.join("snapshot"),
         release_branch=release_branch,
         release_version=release_version,

@@ -100,6 +100,7 @@ def RunSteps(
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
         checkout_root,
+        project="integration",
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_branch=None,
         release_version="0.20200531.0.1",
