@@ -73,9 +73,9 @@ def RunSteps(api, props):
 
     upload_namespace = api.buildbucket_util.id
 
-    # TODO(fxbug.dev/101594): These should be configured higher in the
-    # stack in one of {swarming_bot, bbagent, recipe_bootstrap}. Set them
-    # here for now to unblock isolation work (b/234060366).
+    # TODO(fxbug.dev/101594): These should be configured higher in the stack in
+    # one of {swarming_bot, bbagent, recipe_wrapper}. Set them here for now to
+    # unblock isolation work (b/234060366).
     xdg_env_vars = [
         "HOME",
         "XDG_CACHE_HOME",

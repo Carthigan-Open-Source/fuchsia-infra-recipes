@@ -320,10 +320,10 @@ def run_build_steps(
             buildbucket_build = api.buildbucket.get(int(props.parent_id))
             # If it's a try build, the parent build will not have its
             # gitiles_commit populated (it's populated at runtime by
-            # recipe_bootstrap, but that doesn't change the input values stored
-            # in Buildbucket). But the commit will have been passed through to
-            # the subbuild via the Buildbucket ScheduleBuild API, so we can get
-            # it from the current build.
+            # recipe_wrapper, but that doesn't change the input values stored in
+            # Buildbucket). But the commit will have been passed through to the
+            # subbuild via the Buildbucket ScheduleBuild API, so we can get it
+            # from the current build.
             buildbucket_build.input.gitiles_commit.CopyFrom(bb_input.gitiles_commit)
         else:
             # When the parent was launched by led, it's not possible to retrieve

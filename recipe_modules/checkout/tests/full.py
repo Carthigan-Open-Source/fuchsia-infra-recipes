@@ -398,7 +398,7 @@ def GenTests(api):
     )
 
     # We want to be able to run tryjobs on integration CLs to test property
-    # changes, which take effect via recipe_bootstrap even when the integration
+    # changes, which take effect via recipe_wrapper even when the integration
     # repo isn't included in the checkout.
     yield (
         api.buildbucket_util.test(

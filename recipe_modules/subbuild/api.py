@@ -29,20 +29,20 @@ PASS_THROUGH_PROPERTIES = {
     "$fuchsia/build",
     # Used by toolchain recipes to pass commit info.
     "$fuchsia/checkout",
-    # recipe_bootstrap may pass some properties to subbuilds via this field.
-    "$fuchsia/recipe_bootstrap",
+    # recipe_wrapper may pass some properties to subbuilds via this field.
+    "$fuchsia/recipe_wrapper",
     # If a parent build is running under recipe testing, then the
     # subbuild is as well, and it should be made aware of that.
     "$fuchsia/recipe_testing",
     # Needed for subbuilds to determine how the parent was invoked in CQ
     # (e.g. whether it's a dry run or full run).
     "$recipe_engine/cq",
-    # Set by recipe_bootstrap. A subbuild should inherit the same
-    # integration base revision as its parent so the two builds use the same
-    # version of recipes and properties.
+    # Set by recipe_wrapper. A subbuild should inherit the same integration base
+    # revision as its parent so the two builds use the same version of recipes
+    # and properties.
     "integration_base_revision",
     # Set by `led edit-recipe-bundle -property-only` to point to the uploaded
-    # recipe bundle. It's then up to recipe_bootstrap to download the recipe
+    # recipe bundle. It's then up to recipe_wrapper to download the recipe
     # bundle and execute it. A led subbuild should use the same recipe bundle
     # version as its parent.
     "led_cas_recipe_bundle",

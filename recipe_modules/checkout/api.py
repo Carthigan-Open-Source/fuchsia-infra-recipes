@@ -86,7 +86,7 @@ class _CheckoutResults:
 
     @property
     def integration_revision(self):
-        # If triggered by integration CQ, then recipe_bootstrap will ensure the
+        # If triggered by integration CQ, then recipe_wrapper will ensure the
         # input gitiles_commit is what we want.
         if self.contains_integration_patch:
             return self._api.buildbucket.build.input.gitiles_commit.id
@@ -501,15 +501,15 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             change_details, current_revision = self._get_change_details(gerrit_change)
             # Re-resolve HEAD rather than using the base commit resolved by
-            # recipe_bootstrap, even for integration patches, because we want to
+            # recipe_wrapper, even for integration patches, because we want to
             # wait as late as possible to choose a base commit for the checkout.
             # This will make it more likely that we'll catch merge conflicts and
             # other types of collisions between changes.
             #
             # The most notable risk of doing this is that the properties already
-            # resolved by recipe_bootstrap might come from a different version
-            # of the integration repo than the version included in this
-            # checkout, which could cause issues if the properties are not
+            # resolved by recipe_wrapper might come from a different version of
+            # the integration repo than the version included in this checkout,
+            # which could cause issues if the properties are not
             # forwards-compatible with newer versions of the integration repo
             # (e.g. it references a jiri project that is deleted from the
             # manifests). However, this is extremely rare in practice because
