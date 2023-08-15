@@ -83,4 +83,8 @@ message Options {
 
   // Treat "recommended" votes on labels_to_wait_on as "approved" votes.
   bool permit_recommended = 19;
+
+  // Wait for CL to be merged without considering the state of any Gerrit labels. May
+  // be used for submission processes which do not involve Gerrit labels.
+  bool wait_for_merge = 20;
 }

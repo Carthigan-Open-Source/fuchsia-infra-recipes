@@ -900,6 +900,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if details["status"] == "MERGED":
             return CQResult.SUCCESS
 
+        # Ignore the state of other gerrit labels when wait_for_merge is set.
+        if opts.wait_for_merge and details["status"] != "MERGED":
+            return None
+
         success_status = {"approved"}
         if opts.permit_recommended:
             success_status = {"approved", "recommended"}

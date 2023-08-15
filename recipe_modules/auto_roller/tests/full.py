@@ -75,6 +75,7 @@ def GenTests(api):
         add_gitwatcher_ignore=False,
         reviewer_emails=None,
         permit_recommended=False,
+        wait_for_merge=False,
         **kwargs,
     ):
         remote = "https://fuchsia.googlesource.com/integration"
@@ -99,6 +100,7 @@ def GenTests(api):
                 reviewer_emails=reviewer_emails,
                 poll_interval_secs=10,
                 permit_recommended=permit_recommended,
+                wait_for_merge=wait_for_merge,
             ),
         }
         props.update(kwargs)
@@ -505,4 +507,34 @@ def GenTests(api):
             include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
         )
         + api.auto_roller.dry_run_success()
+    )
+
+    # Set wait_for_merge to wait for CL with "MERGED" status, ignoring other Gerrit labels.
+    yield (
+        test("wait_for_merge")
+        + properties(
+            labels_to_set={"Commit-Queue": 0},
+            wait_for_merge=True,
+        )
+        + api.step_data(
+            "check for completion.check if done (0)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.step_data(
+            "check for completion.check if done (1)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "status": "MERGED",
+                }
+            ),
+        )
+        + api.auto_roller.success(iteration=1)
     )
