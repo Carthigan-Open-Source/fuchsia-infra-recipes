@@ -650,7 +650,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stage0.json@{@@@",
       "@@@STEP_LOG_LINE@stage0.json@  \"compiler\": {@@@",
-      "@@@STEP_LOG_LINE@stage0.json@    \"date\": \"01-01-1970\"@@@",
+      "@@@STEP_LOG_LINE@stage0.json@    \"date\": \"01-01-1970\",@@@",
+      "@@@STEP_LOG_LINE@stage0.json@    \"version\": \"beta\"@@@",
       "@@@STEP_LOG_LINE@stage0.json@  }@@@",
       "@@@STEP_LOG_LINE@stage0.json@}@@@",
       "@@@STEP_LOG_END@stage0.json@@@"

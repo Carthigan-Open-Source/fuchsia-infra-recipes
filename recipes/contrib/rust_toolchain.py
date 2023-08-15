@@ -329,14 +329,16 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
                     "fuchsia/third_party/sysroot/linux", "integration", "linux"
                 )
 
-                beta_date = api.file.read_json(
+                beta_compiler = api.file.read_json(
                     "read stage0 version info",
                     rust_dir.join("src").join("stage0.json"),
-                    test_data={"compiler": {"date": "01-01-1970"}},
-                )["compiler"]["date"]
+                    test_data={"compiler": {"date": "01-01-1970", "version": "beta"}},
+                )["compiler"]
+                beta_date = beta_compiler["date"]
+                beta_version = beta_compiler["version"]
 
                 api.url.get_file(
-                    f"https://static.rust-lang.org/dist/{beta_date}/channel-rust-beta.toml",
+                    f"https://static.rust-lang.org/dist/{beta_date}/channel-rust-{beta_version}.toml",
                     "beta.toml",
                     "download corresponding rust manifest",
                 )
