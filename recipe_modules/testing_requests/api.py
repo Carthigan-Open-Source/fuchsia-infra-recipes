@@ -542,13 +542,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             .with_dimensions(**dimensions)
             .with_expiration_secs(test_spec.swarming_expiration_timeout_secs)
             .with_io_timeout_secs(test_spec.swarming_io_timeout_secs)
-            .with_execution_timeout_secs(shard_timeout_secs + 60)
-            # TODO(sbalana): Replace the above line with the commented lines below once
-            # swarming_grace_period_secs and botanist_grace_period_secs are set by
-            # spec.star.
-            #
-            # .with_grace_period_secs(test_spec.swarming_grace_period_secs)
-            # .with_execution_timeout_secs(shard_timeout_secs + test_spec.botanist_grace_period_secs)
+            .with_grace_period_secs(test_spec.swarming_grace_period_secs)
+            .with_execution_timeout_secs(
+                shard_timeout_secs + test_spec.botanist_grace_period_secs
+            )
             .with_outputs(outputs)
             .with_cipd_ensure_file(ensure_file)
             .with_env_vars(**env_vars)

@@ -137,7 +137,12 @@ def RunSteps(
             shards,
             build_results,
             api.buildbucket.build,
-            Fuchsia.Test(pool="PLACEHOLDER.POOL", pave=True),
+            Fuchsia.Test(
+                pool="PLACEHOLDER.POOL",
+                pave=True,
+                swarming_grace_period_secs=30,
+                botanist_grace_period_secs=60,
+            ),
         )
         test_orchestration_inputs = (
             api.build.test_orchestration_inputs_from_build_results(

@@ -80,6 +80,8 @@ def RunSteps(
         pool="fuchsia.tests",
         default_service_account="default_service_account",
         max_attempts=max_attempts,
+        swarming_grace_period_secs=30,
+        botanist_grace_period_secs=60,
     )
     spec = Fuchsia(test=test_spec)
 

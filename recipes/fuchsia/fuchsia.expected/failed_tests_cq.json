@@ -18,6 +18,8 @@
       "@@@STEP_LOG_LINE@properties@      \"pool\": \"fuchsia.tests\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_expiration_timeout_secs\": 600,@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_io_timeout_secs\": 300,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"swarming_grace_period_secs\": 30,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"botanist_grace_period_secs\": 60,@@@",
       "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 1800,@@@",
       "@@@STEP_LOG_LINE@properties@      \"max_attempts\": 1,@@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",

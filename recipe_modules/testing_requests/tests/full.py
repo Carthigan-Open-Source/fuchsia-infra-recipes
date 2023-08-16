@@ -146,6 +146,8 @@ def RunSteps(
         pave=pave,
         pool=pool,
         timeout_secs=task_timeout_secs,
+        swarming_grace_period_secs=30,
+        botanist_grace_period_secs=60,
         default_service_account="default_service_account",
         targets_serial=True,
         zircon_args=zircon_args,

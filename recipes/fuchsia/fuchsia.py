@@ -511,6 +511,8 @@ def GenTests(api):
                 pool="fuchsia.tests",
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
+                swarming_grace_period_secs=30,
+                botanist_grace_period_secs=60,
                 upload_results=bool(artifact_gcs_bucket),
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
