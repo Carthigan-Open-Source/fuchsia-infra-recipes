@@ -41,7 +41,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 SNAP_MESSAGE = "{prefix} Snap to {revision}"
-PETALS_TEST_DATA_TEMPLATE = [
+PROJECTS_TEST_DATA_TEMPLATE = [
     {
         "name": "foo",
         "path": "{start_dir}/local/path/to/foo",
@@ -250,28 +250,35 @@ def RunSteps(api, props):
             push=False,
         )
 
-    with api.step.nest("snap petals"), api.context(infra_steps=True):
-        petal_paths = snap_petals(
-            api=api,
-            target_branch=props.target_branch,
-            checkout_root=checkout.root_dir,
-            integration_project=props.project,
-        )
-        for petal_path in petal_paths:
-            with api.context(cwd=petal_path):
-                api.git.push(
-                    step_name="push commit",
-                    refs=f"HEAD:refs/heads/{props.target_branch}",
-                    dryrun=props.dryrun,
-                )
+    snapped_project_paths = []
+    if props.snap_projects:
+        with api.step.nest("snap projects"), api.context(infra_steps=True):
+            snapped_project_paths = snap_projects(
+                api=api,
+                target_branch=props.target_branch,
+                checkout_root=checkout.root_dir,
+                integration_project=props.project,
+            )
+            for path in snapped_project_paths:
+                with api.context(cwd=path):
+                    api.git.push(
+                        step_name="push commit",
+                        refs=f"HEAD:refs/heads/{props.target_branch}",
+                        dryrun=props.dryrun,
+                    )
 
     with api.context(cwd=integration_root, infra_steps=True), api.step.nest(
         "push integration"
     ) as presentation:
-        # Squash integration snap and petal syncs together.
-        if petal_paths:
-            api.git.add(step_name="add petal syncs", add_all=True)
-            api.git.commit(step_name="squash petal syncs", amend=True, no_edit=True)
+        # Squash integration snap and project snaps together.
+        if snapped_project_paths:
+            api.git.add(step_name="add project snaps", add_all=True)
+            api.git.commit(
+                step_name="squash project snaps",
+                amend=True,
+                no_edit=True,
+            )
+
         release_revision = api.git.get_hash()
         # Tag the snap commit.
         api.git.tag(release_version.tag_name, step_name="tag release")
@@ -300,78 +307,74 @@ def RunSteps(api, props):
         )
 
 
-def snap_petals(api, target_branch, checkout_root, integration_project):
-    """Snap any existing petal branches to their global integration revisions.
+def snap_projects(api, target_branch, checkout_root, integration_project):
+    """Snap any existing project branches to their global integration revisions.
     Sync manifest revisions in global integration to their new snap revisions
     created by the snaps.
 
     Args:
         target_branch (str): Branch to snap to.
-        checkout_root (Path): Path including all petal checkouts.
+        checkout_root (Path): Path including all project checkouts.
 
     Returns:
-      list(str): Local petal git directories.
-
-    TODO(fxbug.dev/89996): Deprecate the term "petal" since this only applies to
-    the Fuchsia flower model but not projects generically.
+        list(Path): Paths of snapped project directories.
     """
     with api.context(cwd=checkout_root):
         # Format test data with start directory.
         start_dir = api.path["start_dir"]
-        for petal in PETALS_TEST_DATA_TEMPLATE:
-            petal["path"] = petal["path"].format(start_dir=start_dir)
-
-        # Grab petal branch info.
-        petals = api.jiri.project(
+        for project in PROJECTS_TEST_DATA_TEMPLATE:
+            project["path"] = project["path"].format(start_dir=start_dir)
+        projects = api.jiri.project(
             list_remote=True,
-            test_data=PETALS_TEST_DATA_TEMPLATE,
+            test_data=PROJECTS_TEST_DATA_TEMPLATE,
         ).json.output
 
-    # Maintain list of snapped petal local git directories.
-    petal_paths = []
-
-    # Snap any petal branches which exist.
-    for petal in petals:
-        if petal["name"] == integration_project:
+    project_paths = []
+    for project in projects:
+        if project["name"] == integration_project:
             continue
-        petal_remote = api.sso.sso_to_https(petal["remote"])
-        petal_branch_revision = api.git.get_remote_branch_head(
-            step_name=f"get {petal['name']} branch HEAD",
-            url=petal_remote,
+        project_remote = api.sso.sso_to_https(project["remote"])
+        project_branch_revision = api.git.get_remote_branch_head(
+            step_name=f"get {project['name']} branch HEAD",
+            url=project_remote,
             branch=target_branch,
         )
-        if petal_branch_revision:
-            petal_path = api.path.abs_to_path(petal["path"])
+        if project_branch_revision:
+            project_path = api.path.abs_to_path(project["path"])
             snap_message = SNAP_MESSAGE.format(
                 prefix=api.release._COMMIT_MESSAGE_PREFIX,
-                revision=api.release.shorten_revision(petal["revision"]),
+                revision=api.release.shorten_revision(project["revision"]),
             )
-            # Snap to target petal revision.
+            # Snap to target project revision.
             api.git.snap_branch(
-                step_name=f"snap {petal['name']}",
-                snap_ref=petal["revision"],
+                step_name=f"snap {project['name']}",
+                snap_ref=project["revision"],
                 branch=target_branch,
                 message=snap_message,
-                path=petal_path,
+                path=project_path,
                 push=False,
             )
 
-            with api.context(cwd=petal_path):
-                new_petal_revision = api.git.get_hash()
-                # Skip if the snap revision, target petal revision, and remote
-                # revision are all equal. This means that the petal branch is
+            with api.context(cwd=project_path):
+                new_project_revision = api.git.get_hash()
+                # Skip if the snap revision, target project revision, and remote
+                # revision are all equal. This means that the project branch is
                 # already consistent with integration.
-                if new_petal_revision == petal["revision"] == petal_branch_revision:
+                if (
+                    new_project_revision
+                    == project["revision"]
+                    == project_branch_revision
+                ):
                     continue
-            # For snapped petal, sync its manifest revision to the new revision
+            # For snapped project, sync its manifest revision to the new revision
             # created by the snap.
             with api.context(cwd=checkout_root):
                 api.jiri.edit_manifest(
-                    manifest=petal["manifest"],
-                    projects=[(petal["name"], new_petal_revision)],
+                    manifest=project["manifest"],
+                    projects=[(project["name"], new_project_revision)],
                 )
-            petal_paths.append(petal_path)
-    return petal_paths
+            project_paths.append(project_path)
+    return project_paths
 
 
 def GenTests(api):
@@ -448,6 +451,7 @@ def GenTests(api):
         + branch_does_not_exist
     )
 
+    # TODO(atyfto): Reduce duplication of properties across test cases.
     yield (
         api.test("release_version_conflict", status="FAILURE")
         + api.properties(
@@ -469,12 +473,13 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
+            snap_projects=True,
         )
         + revision_has_no_release_history
         + version_does_not_exist
         + no_matching_source_version
         + api.step_data(
-            "snap petals.get bar branch HEAD",
+            "snap projects.get bar branch HEAD",
             api.raw_io.stream_output_text("deadbeef\trefs/heads/branch"),
         )
     )
@@ -488,6 +493,7 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
+            snap_projects=True,
         )
         + source_version
         + rollback_branch_version
@@ -505,6 +511,7 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
+            snap_projects=True,
         )
         + source_version
         + invalid_rollback_branch_version
@@ -518,6 +525,7 @@ def GenTests(api):
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
+            snap_projects=True,
         )
         + revision_has_no_release_history
         + version_does_not_exist
@@ -532,6 +540,7 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
             must_match_milestone=True,
+            snap_projects=True,
         )
         + revision_has_no_release_history
         + version_does_not_exist

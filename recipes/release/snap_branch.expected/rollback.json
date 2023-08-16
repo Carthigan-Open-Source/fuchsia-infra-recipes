@@ -562,7 +562,7 @@
   },
   {
     "cmd": [],
-    "name": "snap petals"
+    "name": "snap projects"
   },
   {
     "cmd": [
@@ -577,7 +577,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "snap petals.jiri project",
+    "name": "snap projects.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -615,7 +615,7 @@
       "releases/targetbranch"
     ],
     "infra_step": true,
-    "name": "snap petals.get foo branch HEAD",
+    "name": "snap projects.get foo branch HEAD",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -625,7 +625,7 @@
   },
   {
     "cmd": [],
-    "name": "snap petals.snap foo",
+    "name": "snap projects.snap foo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -641,7 +641,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.git fetch",
+    "name": "snap projects.snap foo.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -655,7 +655,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.git checkout",
+    "name": "snap projects.snap foo.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -669,7 +669,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.git rev-parse",
+    "name": "snap projects.snap foo.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -685,7 +685,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.git checkout (2)",
+    "name": "snap projects.snap foo.git checkout (2)",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -700,7 +700,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.git reset",
+    "name": "snap projects.snap foo.git reset",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -718,7 +718,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.git merge",
+    "name": "snap projects.snap foo.git merge",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -732,7 +732,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.git rev-parse",
+    "name": "snap projects.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -753,7 +753,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "snap petals.jiri edit",
+    "name": "snap projects.jiri edit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -780,7 +780,7 @@
       "releases/targetbranch"
     ],
     "infra_step": true,
-    "name": "snap petals.get bar branch HEAD",
+    "name": "snap projects.get bar branch HEAD",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -790,7 +790,7 @@
   },
   {
     "cmd": [],
-    "name": "snap petals.snap bar",
+    "name": "snap projects.snap bar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -806,7 +806,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap bar.git fetch",
+    "name": "snap projects.snap bar.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -820,7 +820,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap bar.git checkout",
+    "name": "snap projects.snap bar.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -834,7 +834,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap bar.git rev-parse",
+    "name": "snap projects.snap bar.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -848,7 +848,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.git rev-parse (2)",
+    "name": "snap projects.git rev-parse (2)",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -869,7 +869,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "snap petals.jiri edit (2)",
+    "name": "snap projects.jiri edit (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -896,7 +896,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.push commit",
+    "name": "snap projects.push commit",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -911,7 +911,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.push commit (2)",
+    "name": "snap projects.push commit (2)",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -934,7 +934,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "push integration.add petal syncs",
+    "name": "push integration.add project snaps",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -949,7 +949,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "push integration.squash petal syncs",
+    "name": "push integration.squash project snaps",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
