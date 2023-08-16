@@ -127,6 +127,7 @@ class GerritApi(recipe_api.RecipeApi):
         notify=None,
         tag=None,
         patchset_level_comment=None,
+        robot_comments=None,
         ignore_automatic_attention_set_rules=None,
         **kwargs,
     ):
@@ -155,6 +156,9 @@ class GerritApi(recipe_api.RecipeApi):
           patchset_level_comment (dict): A dict in this format
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-input
             to add as a comment to the entire patchset.
+          robot_comments (dict): Robot comments to send. Should be a mapping
+            from file path to list of dicts of this format:
+            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#robot-comment-input
           ignore_automatic_attention_set_rules (bool): Don't automatically add
             anybody to the attention set.
           **kwargs: Passed through to __call__().
@@ -190,6 +194,8 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"]["comments"] = {
                 "/PATCHSET_LEVEL": [patchset_level_comment]
             }
+        if robot_comments:
+            input_json["input"]["robot_comments"] = robot_comments
 
         if ignore_automatic_attention_set_rules:
             input_json["input"][

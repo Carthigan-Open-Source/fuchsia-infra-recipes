@@ -63,6 +63,9 @@ def RunSteps(api):
             "message": "test comment",
             "unresolved": True,
         },
+        robot_comments={
+            "src/foo.py": [{"message": "I am a robot"}],
+        },
         ignore_automatic_attention_set_rules=True,
     )
 
