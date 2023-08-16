@@ -49,7 +49,8 @@ PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 LLVM_PROJECT_GIT = "https://llvm.googlesource.com/llvm-project"
 
 # The components to build & distribute. This contains all the dependencies of zxdb, i.e.
-# LLVMAArch64Disassembler, LLVMX86Disassembler, LLVMDebugInfoDWARF and their recursive dependencies.
+# LLVMAArch64Disassembler, LLVMX86Disassembler, LLVMRISCVDisassembler, LLVMDebugInfoDWARF,
+# and their recursive dependencies.
 DEFAULT_COMPONENTS = [
     "llvm-headers",
     "LLVMAArch64Desc",
@@ -62,21 +63,19 @@ DEFAULT_COMPONENTS = [
     "LLVMBitstreamReader",
     "LLVMCodeGenTypes",
     "LLVMCore",
-    "LLVMDebugInfoBTF",
     "LLVMDebugInfoCodeView",
-    "LLVMDebugInfoMSF",
     "LLVMDebugInfoDWARF",
-    "LLVMDebugInfoPDB",
     "LLVMDemangle",
     "LLVMIRReader",
     "LLVMMC",
     "LLVMMCDisassembler",
     "LLVMMCParser",
     "LLVMObject",
-    "LLVMProfileData",
     "LLVMRemarks",
+    "LLVMRISCVDesc",
+    "LLVMRISCVDisassembler",
+    "LLVMRISCVInfo",
     "LLVMSupport",
-    "LLVMSymbolize",
     "LLVMTargetParser",
     "LLVMTextAPI",
     "LLVMX86Desc",
@@ -262,7 +261,6 @@ def RunSteps(api, props):
                     f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
                 ]
 
-            # TODO(jruthe): Enable -DLLVM_ENABLE_ZSTD=ON when fxbug.dev/123467 is complete.
             with api.step.nest(triple):
                 api.cmake.build_with_ninja(
                     src_dir=llvm_dir.join("llvm"),
@@ -270,7 +268,7 @@ def RunSteps(api, props):
                     extra_args=[
                         "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                         f"-DLLVM_HOST_TRIPLE={triple}",
-                        "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
+                        "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
                         "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
                         "-DLLVM_BUILD_LLVM_DYLIB=ON",
                         "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
