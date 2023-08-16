@@ -7,7 +7,7 @@ import functools
 from recipe_engine import recipe_api
 
 GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
-GO_CIPD_VERSION = "version:2@1.21.0.chromium1"
+GO_CIPD_VERSION = "version:2@1.20"
 
 # Clang is needed for cgo.
 CLANG_CIPD_PACKAGE = "fuchsia/third_party/clang/${platform}"
