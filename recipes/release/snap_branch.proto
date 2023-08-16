@@ -48,8 +48,11 @@ message InputProperties {
   // does not match the milestone number at HEAD.
   bool must_match_milestone = 12;
 
-  // Projects to skip snapping. This is to circumvent snapping projects which
-  // are primarily downstream but are mirrored back into upstream for developer
-  // convenience.
-  repeated string skip_snap_projects = 13;
+  // Whether to snap projects. This should generally be true by default, but may
+  // be set to false for integration repositories with projects that are
+  // mirrored and not the source-of-truth.
+  // TODO(fxbug.dev/132016): Make this an allowlist rather than a blanket bool
+  // to enable integration repositories with a mix of mirror and source-of-truth
+  // projects -- or find a more elegant way to express this in Jiri metadata.
+  bool snap_projects = 13;
 }

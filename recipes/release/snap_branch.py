@@ -256,7 +256,6 @@ def RunSteps(api, props):
             target_branch=props.target_branch,
             checkout_root=checkout.root_dir,
             integration_project=props.project,
-            skip_snap_projects=props.skip_snap_projects,
         )
         for petal_path in petal_paths:
             with api.context(cwd=petal_path):
@@ -301,9 +300,7 @@ def RunSteps(api, props):
         )
 
 
-def snap_petals(
-    api, target_branch, checkout_root, integration_project, skip_snap_projects
-):
+def snap_petals(api, target_branch, checkout_root, integration_project):
     """Snap any existing petal branches to their global integration revisions.
     Sync manifest revisions in global integration to their new snap revisions
     created by the snaps.
@@ -318,7 +315,6 @@ def snap_petals(
     TODO(fxbug.dev/89996): Deprecate the term "petal" since this only applies to
     the Fuchsia flower model but not projects generically.
     """
-    skip_snap_projects = set(skip_snap_projects or [])
     with api.context(cwd=checkout_root):
         # Format test data with start directory.
         start_dir = api.path["start_dir"]
@@ -336,7 +332,7 @@ def snap_petals(
 
     # Snap any petal branches which exist.
     for petal in petals:
-        if petal["name"] in skip_snap_projects or petal["name"] == integration_project:
+        if petal["name"] == integration_project:
             continue
         petal_remote = api.sso.sso_to_https(petal["remote"])
         petal_branch_revision = api.git.get_remote_branch_head(
@@ -527,22 +523,6 @@ def GenTests(api):
         + version_does_not_exist
         + matching_source_version
     )
-
-    yield (
-        api.test("lkgr_from_main")
-        + api.properties(
-            lkg_builders=["project/bucket/builder"],
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            skip_snap_projects=["foo"],
-        )
-        + revision_has_no_release_history
-        + version_does_not_exist
-        + no_matching_source_version
-    )
-
     yield (
         api.test("mismatched_milestones")
         + api.properties(
