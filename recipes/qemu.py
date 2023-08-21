@@ -424,11 +424,23 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     api.file.ensure_directory("bzip2", build_dir)
 
     with api.context(cwd=src_dir):
+        # First build for host.
+        env = environment(api, cipd_dir, host, host, optimize)
+        var = ["%s=%s" % (k, v) for k, v in env.items()]
+        api.step(
+            "build (host)",
+            ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={pkg_dir}", *var],
+        )
+        api.step("clean", ["make", "clean"])
+        # Second build for target.
         env = environment(api, cipd_dir, platform, host, optimize)
         var = ["%s=%s" % (k, v) for k, v in env.items()]
         api.step(
-            "build",
-            ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={pkg_dir}", *var],
+            "build (target)",
+            ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={build_dir}", *var],
+        )
+        api.file.copy(
+            "copy libbz2.a", build_dir.join("lib", "libbz2.a"), pkg_dir.join("lib")
         )
 
 
@@ -724,7 +736,11 @@ def build_qemu(
     # TODO: QEMU builds fails to find zlib headers without an explicit -I which
     # is a bug.
     includes = ["-I%s" % pkg_dir.join("include")]
-    opt = []
+    opt = [
+        # TODO: Remove these once we upgrade the host Linux sysroot.
+        "-DHWCAP_ATOMICS=256",
+        "-DHWCAP_USCAT=33554432",
+    ]
     if target_platform.arch == "amd64":
         opt.append("-mcx16")
     variables = {
@@ -851,7 +867,6 @@ def build_qemu(
                     "-Dauth_pam=disabled",
                     "-Dbochs=disabled",
                     "-Dbrlapi=disabled",
-                    "-Dbzip2=disabled",
                     "-Dcap_ng=disabled",
                     "-Dcapstone=disabled",
                     "-Dcloop=disabled",

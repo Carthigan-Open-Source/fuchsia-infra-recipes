@@ -3486,7 +3486,97 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "bzip2.build",
+    "name": "bzip2.build (host)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "clean"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig:[START_DIR]/pkgconfig/lib64/pkgconfig",
+      "PKG_CONFIG_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "bzip2.clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j80",
+      "install",
+      "PREFIX=[START_DIR]/bzip2",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -flto -fwhole-program-vtables",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -flto -fwhole-program-vtables",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "NINJA=[START_DIR]/cipd_tool/path/to/ninja/version%%3Apinned-version/ninja"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig:[START_DIR]/pkgconfig/lib64/pkgconfig",
+      "PKG_CONFIG_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "bzip2.build (target)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/bzip2/lib/libbz2.a",
+      "[START_DIR]/pkgconfig/lib"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig:[START_DIR]/pkgconfig/lib64/pkgconfig",
+      "PKG_CONFIG_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "bzip2.copy libbz2.a",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -7490,12 +7580,12 @@
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7531,12 +7621,12 @@
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7568,19 +7658,19 @@
       "--skip-meson",
       "--build=x86_64-linux-gnu",
       "--host=x86_64-linux-gnu",
-      "--extra-cflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "--extra-cxxflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "--extra-ldflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments"
+      "--extra-cflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "--extra-cxxflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "--extra-ldflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7615,12 +7705,12 @@
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7652,18 +7742,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'\ntarget = '--target=x86_64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + ['-mcx16']\ncpp_args = [sysroot, target] + ['-mcx16']\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'x86_64'\ncpu = cpu_family\nendian = 'little'\n",
+      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'\ntarget = '--target=x86_64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432', '-mcx16']\ncpp_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432', '-mcx16']\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'x86_64'\ncpu = cpu_family\nendian = 'little'\n",
       "[START_DIR]/x86_64-linux-gnu.txt"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7690,8 +7780,8 @@
       "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@[built-in options]@@@",
       "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@buildtype = 'release'@@@",
-      "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@c_args = [sysroot, target] + ['-mcx16']@@@",
-      "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@cpp_args = [sysroot, target] + ['-mcx16']@@@",
+      "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@c_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432', '-mcx16']@@@",
+      "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@cpp_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432', '-mcx16']@@@",
       "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@c_link_args = c_args + []@@@",
       "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@cpp_link_args = cpp_args + []@@@",
       "@@@STEP_LOG_LINE@x86_64-linux-gnu.txt@default_library = 'static'@@@",
@@ -7735,7 +7825,6 @@
       "-Dauth_pam=disabled",
       "-Dbochs=disabled",
       "-Dbrlapi=disabled",
-      "-Dbzip2=disabled",
       "-Dcap_ng=disabled",
       "-Dcapstone=disabled",
       "-Dcloop=disabled",
@@ -7818,12 +7907,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7858,12 +7947,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7902,12 +7991,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7947,12 +8036,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7988,12 +8077,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -8025,12 +8114,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -ldl -static-libstdc++ -Qunused-arguments",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -mcx16 -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
