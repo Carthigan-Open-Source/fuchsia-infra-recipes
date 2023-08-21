@@ -34,9 +34,10 @@ PASS_THROUGH_PROPERTIES = {
     # If a parent build is running under recipe testing, then the
     # subbuild is as well, and it should be made aware of that.
     "$fuchsia/recipe_testing",
-    # Needed for subbuilds to determine how the parent was invoked in CQ
+    # Needed for subbuilds to determine how the parent was invoked in CV
     # (e.g. whether it's a dry run or full run).
     "$recipe_engine/cq",
+    "$recipe_engine/cv",
     # Set by recipe_wrapper. A subbuild should inherit the same integration base
     # revision as its parent so the two builds use the same version of recipes
     # and properties.
@@ -307,8 +308,8 @@ class SubbuildApi(recipe_api.RecipeApi):
             #
             # That is actually working as intended. However, it's confusing for
             # a subbuild to be marked as killed when the recipe actually exited
-            # normally; "killed" usually only happens for CQ builds, when a
-            # build is canceled by CQ because a new patchset of the triggering
+            # normally; "killed" usually only happens for CV builds, when a
+            # build is canceled by CV because a new patchset of the triggering
             # CL is uploaded. So it's convenient to have dashboards and queries
             # ignore "killed" tasks. We use this workaround to ensure that
             # failed subbuilds with long post-processing steps have time to
