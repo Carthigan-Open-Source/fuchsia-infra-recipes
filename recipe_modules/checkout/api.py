@@ -180,6 +180,7 @@ class _CheckoutResults:
         if not bb_input.gerrit_changes:
             return []
 
+        kwargs.setdefault("base", self.release_branch or "origin/main")
         cache_key = tuple(kwargs.items())
         if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
             with self._api.step.nest("get changed files"):

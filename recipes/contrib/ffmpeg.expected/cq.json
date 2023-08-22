@@ -1005,9 +1005,13 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=rd",
       "-r",
       "-z",
-      "HEAD"
+      "--ignore-submodules=all",
+      "HEAD",
+      "origin/main"
     ],
     "cwd": "[START_DIR]/fuchsia/third_party/ffmpeg",
     "luci_context": {

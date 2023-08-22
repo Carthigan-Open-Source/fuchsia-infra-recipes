@@ -1282,9 +1282,13 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=rd",
       "-r",
       "-z",
-      "HEAD"
+      "--ignore-submodules=all",
+      "HEAD",
+      "origin/main"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
     "luci_context": {
@@ -4142,9 +4146,10 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=rd",
       "-r",
       "-z",
-      "--diff-filter=d",
       "--ignore-submodules=all",
       "HEAD"
     ],

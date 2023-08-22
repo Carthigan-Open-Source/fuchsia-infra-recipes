@@ -126,11 +126,13 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=rd",
       "-r",
       "-z",
-      "--diff-filter=d",
       "--ignore-submodules=all",
-      "HEAD"
+      "HEAD",
+      "origin/main"
     ],
     "cwd": "[START_DIR]/foo",
     "name": "git diff-tree",

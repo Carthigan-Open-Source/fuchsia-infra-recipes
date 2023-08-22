@@ -96,8 +96,8 @@ def check_gn_formatting(api, checkout, gn_tool):
         # files.
         if api.buildbucket_util.is_tryjob and not checkout.contains_integration_patch:
             files = checkout.changed_files(
+                base=None,
                 test_data=["bar/BUILD.gn", "foo.cc", "third_party/foo/BUILD.gn"],
-                deleted=False,
             )
         else:
             files = checkout.list_files(
@@ -185,7 +185,7 @@ def check_metadata(api, checkout):
     """
     with api.step.nest("check metadata validity"):
         if api.buildbucket_util.is_tryjob:
-            files = checkout.changed_files(deleted=False)
+            files = checkout.changed_files(base=None)
         else:
             files = checkout.list_files(
                 file="*METADATA.textproto*",

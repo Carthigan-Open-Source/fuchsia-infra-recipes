@@ -1060,9 +1060,10 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=rd",
       "-r",
       "-z",
-      "--diff-filter=d",
       "--ignore-submodules=all",
       "HEAD"
     ],

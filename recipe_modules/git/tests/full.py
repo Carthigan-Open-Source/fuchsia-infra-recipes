@@ -69,7 +69,8 @@ def RunSteps(
         api.git.get_commit_message()
         api.git.get_commit_message(oneline=True)
         api.git.get_changed_files(
-            test_data=["foo.bar", "bar.foo"], deleted=False, ignore_submodules=True
+            test_data=["foo.bar", "bar.foo"],
+            base="origin/main",
         )
         api.git.config_replace_all("foo", "bar", r".*")
         api.git.clean(force=True, recursive=True, ignore_rules=True)

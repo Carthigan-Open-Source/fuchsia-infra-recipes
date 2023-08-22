@@ -1022,9 +1022,8 @@ class GitApi(recipe_api.RecipeApi):
     def get_changed_files(
         self,
         step_name="git diff-tree",
+        base=None,
         commit="HEAD",
-        deleted=True,
-        ignore_submodules=False,
         test_data=("foo/bar/baz", "foo/baz"),
         **kwargs,
     ):
@@ -1032,11 +1031,8 @@ class GitApi(recipe_api.RecipeApi):
 
         Args:
             step_name (str): Name of the step.
+            base (str): Git ref to diff against.
             commit (str): Git ref to get the files for.
-            deleted (bool): Whether to include deleted files.
-            ignore_submodules (bool): Whether to include submodule paths. If
-                True, the list may contain paths to submodule directories, but
-                not paths to changed files within submodules.
             test_data (seq of str): Mock list of changed files.
             **kwargs (dict): Passed through to __call__().
         """
@@ -1044,16 +1040,26 @@ class GitApi(recipe_api.RecipeApi):
             "diff-tree",
             "--no-commit-id",
             "--name-only",
+            # Consider a file as a rename if it is an exact copy.
+            "--find-renames=100%",
+            # Filter (exact) renames as they are unchanged.
+            # Filter deleted files as they are not in the repo anymore
+            # and we cannot run static analysis on them. If they were relevant
+            # to affected test computation the build would have failed before
+            # we got here.
+            "--diff-filter=rd",
             "-r",  # Recurse into subrepos.
             # Separate results with nuls - otherwise git will do really ugly
             # escaping of non-ASCII characters in file names.
             "-z",
+            # We do not expand submodules yet. There is no useful analysis to be
+            # done on the existence of a roll unless we can see what changed in
+            # it.
+            "--ignore-submodules=all",
         ]
-        if not deleted:
-            args.append("--diff-filter=d")
-        if ignore_submodules:
-            args.append("--ignore-submodules=all")
         args.append(commit)
+        if base:
+            args.append(base)
 
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         step = self(
