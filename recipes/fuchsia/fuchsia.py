@@ -251,6 +251,8 @@ def run_build_steps(
         api.checkout.GOT_REVISION_PROPERTY,
         api.checkout.REVISION_COUNT_PROPERTY,
         api.checkout.CACHED_REVISION_PROPERTY,
+        # Used for fxbug.dev/132256.
+        "rpl_files",
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]
@@ -570,6 +572,7 @@ def GenTests(api):
             "integration-revision-count": 1,
             "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
+            "rpl_files": ["log.rrpl"],
         },
         status="FAILURE",
     )

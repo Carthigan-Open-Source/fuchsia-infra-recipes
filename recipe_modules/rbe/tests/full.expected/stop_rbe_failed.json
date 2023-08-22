@@ -154,6 +154,7 @@
     "cmd": [],
     "name": "teardown remote execution",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },

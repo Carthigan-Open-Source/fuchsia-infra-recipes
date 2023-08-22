@@ -68,6 +68,7 @@
       "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@",
       "@@@SET_BUILD_PROPERTY@got_revision@\"abcdef\"@@@",
       "@@@SET_BUILD_PROPERTY@integration-revision-count@1.0@@@",
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"log.rrpl\"]@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -256,6 +257,9 @@
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"got_revision\": \"abcdef\",@@@",
       "@@@STEP_LOG_LINE@json.output@            \"integration-revision-count\": 1,@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"rpl_files\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"log.rrpl\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            ],@@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",

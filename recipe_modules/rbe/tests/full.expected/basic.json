@@ -224,7 +224,10 @@
   },
   {
     "cmd": [],
-    "name": "teardown remote execution"
+    "name": "teardown remote execution",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+    ]
   },
   {
     "cmd": [
@@ -1338,7 +1341,10 @@
   },
   {
     "cmd": [],
-    "name": "teardown remote execution (2)"
+    "name": "teardown remote execution (2)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+    ]
   },
   {
     "cmd": [
@@ -2126,7 +2132,10 @@
   },
   {
     "cmd": [],
-    "name": "teardown remote execution (3)"
+    "name": "teardown remote execution (3)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+    ]
   },
   {
     "cmd": [
@@ -2914,7 +2923,10 @@
   },
   {
     "cmd": [],
-    "name": "teardown remote execution (4)"
+    "name": "teardown remote execution (4)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+    ]
   },
   {
     "cmd": [
@@ -3620,7 +3632,10 @@
   },
   {
     "cmd": [],
-    "name": "teardown remote execution (5)"
+    "name": "teardown remote execution (5)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+    ]
   },
   {
     "cmd": [

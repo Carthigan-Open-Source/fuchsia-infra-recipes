@@ -2254,7 +2254,8 @@
     "cmd": [],
     "name": "build 1.build.teardown remote execution",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
     ]
   },
   {
@@ -4211,7 +4212,8 @@
     "cmd": [],
     "name": "build 2.build.teardown remote execution",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
     ]
   },
   {

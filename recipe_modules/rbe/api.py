@@ -333,7 +333,7 @@ exec {wrapped_command} "$@\"
 
     def _stop(self, working_dir, config_path):
         """Stop reproxy."""
-        with self.m.step.nest("teardown remote execution"):
+        with self.m.step.nest("teardown remote execution") as pres:
             cmd = [self._bootstrap_path, "--shutdown"]
             if config_path:
                 cmd += [f"--cfg={config_path}"]
@@ -403,12 +403,15 @@ exec {wrapped_command} "$@\"
 
                 # More than 1 rpl file is likely a bug but we can punt until
                 # that breaks someone.
+                rpl_filenames = []
                 for p in rpl_paths:
                     self.m.path.mock_add_paths(p)
                     # Not all builds use rbe, so it might not exist.
                     if self.m.path.exists(p):
                         # Read the log so it shows up in Milo for debugging.
                         self.m.file.read_text(f"read {self.m.path.basename(p)}", p)
+                        rpl_filenames.append(self.m.path.basename(p))
+                pres.properties["rpl_files"] = rpl_filenames
 
                 self._upload_metrics(working_dir=working_dir)
                 try:
