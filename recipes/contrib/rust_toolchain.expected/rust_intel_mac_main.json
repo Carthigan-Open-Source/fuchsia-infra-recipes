@@ -2022,7 +2022,9 @@
       "--readelf",
       "[START_DIR]/cipd/bin/llvm-readelf",
       "--objcopy",
-      "[START_DIR]/cipd/bin/llvm-objcopy"
+      "[START_DIR]/cipd/bin/llvm-objcopy",
+      "--dist",
+      "dist"
     ],
     "luci_context": {
       "realm": {

@@ -1816,7 +1816,9 @@
       "--dump_syms",
       "[START_DIR]/cipd/breakpad/dump_syms/dump_syms",
       "--objcopy",
-      "[START_DIR]/cipd/bin/llvm-objcopy"
+      "[START_DIR]/cipd/bin/llvm-objcopy",
+      "--dist",
+      "dist"
     ],
     "luci_context": {
       "realm": {

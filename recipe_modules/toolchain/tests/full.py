@@ -60,6 +60,7 @@ def RunSteps(api):
         readelf=cipd_dir.join("bin", "llvm-readelf"),
         objcopy=cipd_dir.join("bin", "llvm-objcopy"),
         dump_syms=cipd_dir.join("breakpad", "dump_syms", "dump_syms"),
+        dist="dist",
     )
 
     api.toolchain.trigger_build(

@@ -237,6 +237,7 @@ def RunSteps(api, props):
                 if use_breakpad
                 else None
             ),
+            dist="dist",
         )
 
         # Rust & Clang disagree on the triple for M1 Macs, do a replacement

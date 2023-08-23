@@ -108,7 +108,7 @@ def read_soname_and_build_id(readelf, filename):
     return soname, build_id
 
 
-def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
+def strip_and_populate_build_id(build_id_path, runtime, debug_file, dist_path, objcopy):
     # If objcopy was supplied, assume the library still needs to be
     # stripped and build-id entries need to be created.
     if os.path.exists(build_id_path):
@@ -119,23 +119,30 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
         except AttributeError:
             shutil.copyfile(build_id_path, runtime)
         return
-    try:
-        # TODO(tmandry): try/except can be replaced with exist_ok=True once we
-        # switch to Python 3.
-        os.makedirs(os.path.dirname(build_id_path))
-    except OSError as e:
-        # Don't error if two build ids share the same 2-digit prefix.
-        if e.errno != errno.EEXIST:
-            raise
+
+    os.makedirs(os.path.dirname(build_id_path), exist_ok=True)
     subprocess.check_call([objcopy, "--strip-all", runtime, build_id_path])
     os.rename(runtime, debug_file)
-    try:
-        os.link(build_id_path, runtime)
-    except AttributeError:
-        shutil.copyfile(build_id_path, runtime)
+
+    if dist_path:
+        os.makedirs(os.path.dirname(dist_path), exist_ok=True)
+        # The binary we distribute must match the one in .build-id
+        os.link(build_id_path, dist_path)
+        # The binary we build against needs its .rustc section preserved or
+        # rustc will prefer to statically link our runtime binaries instead of
+        # dynamically linking them. Note that the binary we distribute is still
+        # completely stripped.
+        subprocess.check_call(
+            [objcopy, "--strip-all", "--keep-section=.rustc", debug_file, runtime]
+        )
+    else:
+        try:
+            os.link(build_id_path, runtime)
+        except AttributeError:
+            shutil.copyfile(build_id_path, runtime)
 
 
-def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
+def finalize_entry(dirname, build_id_repo, dist, readelf, dump_syms, objcopy, entry):
     pattern = entry["dist"]
     filenames = glob.glob(os.path.join(dirname, pattern))
     if len(filenames) != 1:
@@ -154,6 +161,10 @@ def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
         entry["soname"] = soname
 
     build_id_path = build_id_repo + "/%s/%s" % (build_id[0:2], build_id[2:])
+    dist_path = None
+    if dist:
+        entry["dist"] = os.path.join(dist, filename)
+        dist_path = full_path(entry["dist"])
     debug_file = build_id_path + ".debug"
     entry["debug"] = build_id_path + ".debug"
     if objcopy:
@@ -161,6 +172,7 @@ def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
             full_path(build_id_path),
             full_path(filename),
             full_path(debug_file),
+            dist_path,
             objcopy,
         )
     if dump_syms:
@@ -183,6 +195,10 @@ def main():
         default=".build-id",
         help="build-id repo path, relative to runtime.json directory",
     )
+    parser.add_argument(
+        "--dist",
+        help="dist path, relative to runtime.json directory",
+    )
     parser.add_argument("--readelf", required=True, help="path to readelf utility")
     parser.add_argument(
         "--objcopy",
@@ -202,6 +218,7 @@ def main():
             runtime = finalize_entry(
                 args.dir,
                 args.build_id_repo,
+                args.dist,
                 args.readelf,
                 dump_syms,
                 args.objcopy,

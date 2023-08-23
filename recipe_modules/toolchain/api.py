@@ -25,7 +25,15 @@ class ToolchainApi(recipe_api.RecipeApi):
     }
 
     def strip_runtimes(
-        self, name, spec, path, build_id_subpath, readelf, dump_syms=None, objcopy=None
+        self,
+        name,
+        spec,
+        path,
+        build_id_subpath,
+        readelf,
+        dump_syms=None,
+        objcopy=None,
+        dist=None,
     ):
         """Prepares runtimes for deployment and generates a runtime.json file.
 
@@ -54,6 +62,9 @@ class ToolchainApi(recipe_api.RecipeApi):
             objcopy (Path or None): An optional path to llvm-objcopy for
                 stripping the supplied runtimes. The .build-id repo is
                 populated for you if this is supplied.
+            dist (Path or None): An optional subpath relative to path where
+                fully-stripped binaries will be generated. If not specified,
+                the binaries will be fully-stripped in-place.
         """
         runtimes_args = [
             "--dir",
@@ -67,6 +78,8 @@ class ToolchainApi(recipe_api.RecipeApi):
             runtimes_args += ["--dump_syms", dump_syms]
         if objcopy:
             runtimes_args += ["--objcopy", objcopy]
+        if dist:
+            runtimes_args += ["--dist", dist]
         self.m.step(
             name,
             cmd=[
