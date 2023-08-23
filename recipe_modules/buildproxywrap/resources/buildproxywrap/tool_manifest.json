@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/buildproxywrap/${platform}",
-  "version": "git_revision:3478f6755c959cde2671a284631e03ba4717c5ba"
+  "version": "git_revision:577912b3bf8b1df097c01fd278e23b20a49d26f5"
 }
