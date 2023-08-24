@@ -3,34 +3,13 @@
 # found in the LICENSE file.
 """Recipe for rolling packages and projects to versions based on data in CIPD.
 
-Packages that depend on flutter need to get rolled based on the version
-dependencies of another fuchsia prebuilt. In this recipe we are
-calling the fuchsia prebuilt dictating the dependencies "orchestrator".
+Packages that depend on opal need to get rolled based on the version
+dependencies of another fuchsia prebuilt (opal). In this recipe we are
+calling the prebuilt dictating the dependencies "orchestrator".
 
-The orchestrator cipd package contains a json file with the dependencies
-it was built with. The following is an example of the json file:
-
-{
- "flutter_version": "flutter_version_xyz",
- "engine_version": "engine_version_xyz",
- "skia_version": "skia_version_xyz",
- "dart_version": "dart_version_xyz"
-}
-
-This recipe checks if there is a new version of the orchestrator and
-if it requires different versions of the dependencies from the ones in
-the source tree. If both conditions are true then it proceeds to roll
-new versions of projects and packages as described in the
-rolling_packages_projects parameter and using the versions from the
-orchestrator dependencies json file.
-
-Warning: If this recipe runs in dry mode it will still roll changes into
-fuchsia dart 3p repository but the fuchsia tree won't pin to the latest
-version. This is safe as the fuchsia dart 3p hash will be bumped only on a
-successful roll of all the other dependencies.
-
-TODO(msteen@google.com): This contains a lot of legacy logic for rolling flutter
-itself. This is confusing and should probably get cleaned up.
+This recipe checks if there is a new version of the orchestrator.
+If there is then it proceeds to roll new versions of projects and packages as
+described in the rolling_packages_projects parameter.
 """
 
 from google.protobuf import json_format as jsonpb
@@ -40,15 +19,10 @@ from PB.recipes.fuchsia.contrib.cipd_with_versions_roller import InputProperties
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
-    "fuchsia/cipd_dependencies",
-    "fuchsia/debug_symbols",
-    "fuchsia/git",
     "fuchsia/jiri",
-    "fuchsia/python3",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -101,23 +75,6 @@ def RunSteps(api, props):
         api.step.empty("manifest up-to-date; nothing to roll", step_text=msg)
         return api.auto_roller.nothing_to_roll()
 
-    # Read main package versions file.
-    orchestrator_version_dict = api.cipd_dependencies.get_dependencies(
-        "read versions",
-        props.orchestrator_package,
-        cipd_description.pin.instance_id,
-        props.versions_file,
-    )
-
-    # Use version of the validation package to decide whether a roll is needed or
-    # not.
-    validation_info = api.jiri.package([props.validate_against_package.package])
-    local_version = validation_info[0]["version"]
-    expected_version = f"git_revision:{orchestrator_version_dict[props.validate_against_package.version_tag]}"
-    if local_version == expected_version:
-        msg = f"Expected version [{expected_version}] == local fuchsia tree version [{local_version}]"
-        api.step.empty("validation summary", step_text=msg)
-        return api.auto_roller.nothing_to_roll()
     # Start rolling orchestrator
     props.rolling_packages_projects.append(
         InputProperties.ToRoll(
@@ -127,84 +84,34 @@ def RunSteps(api, props):
             import_in=props.orchestrator_import_in,
         )
     )
+    orchestrator_version_dict = {}
     orchestrator_version_dict[
         props.orchestrator_package
     ] = orchestrator_expected_version
     # Roll all the dependencies
     package_msgs = []
-    flutter_fuchsia_version = None
     package_msg_template = "%s %s rolled from %s to %s"
     with api.step.nest("edit jiri manifests"):
         for package_project in props.rolling_packages_projects:
             package_msg = ""
-            if package_project.type == "package":
-                if (
-                    package_project.name == props.orchestrator_package
-                    or package_project.version_tag == "orchestrator_version"
-                ):
-                    expected_version = orchestrator_version_dict[
-                        props.orchestrator_package
-                    ]
-                else:
-                    expected_version = f"git_revision:{orchestrator_version_dict[package_project.version_tag]}"
-                # Save flutter/fuchsia version, as it is the coordinating version
-                # for debug symbol uploads.
-                if package_project.name == "flutter/fuchsia":
-                    flutter_fuchsia_version = expected_version
-                changes = api.jiri.edit_manifest(
-                    package_project.import_in,
-                    packages=[(package_project.name, expected_version)],
-                    name=package_project.name,
+            expected_version = orchestrator_version_dict[props.orchestrator_package]
+            changes = api.jiri.edit_manifest(
+                package_project.import_in,
+                packages=[(package_project.name, expected_version)],
+                name=package_project.name,
+            )
+            # Sometimes only a subset of packages are updated. In those cases
+            # the changes list is empty.
+            if changes["packages"]:
+                old_version = changes["packages"][0]["old_version"]
+                package_msg = package_msg_template % (
+                    "package",
+                    package_project.name,
+                    old_version,
+                    expected_version,
                 )
-                # Sometimes only a subset of packages are updated. In those cases
-                # the changes list is empty.
-                if changes["packages"]:
-                    old_version = changes["packages"][0]["old_version"]
-                    package_msg = package_msg_template % (
-                        "package",
-                        package_project.name,
-                        old_version,
-                        expected_version,
-                    )
-            else:
-                expected_version = orchestrator_version_dict[
-                    package_project.version_tag
-                ]
-                changes = api.jiri.edit_manifest(
-                    package_project.import_in,
-                    name=package_project.name,
-                    projects=[(package_project.name, expected_version)],
-                )
-                # Sometimes only a subset of projects are updated. In those cases
-                # the changes list is empty.
-                if changes["projects"]:
-                    old_version = changes["projects"][0]["old_revision"]
-                    package_msg = package_msg_template % (
-                        "project",
-                        package_project.name,
-                        old_version,
-                        expected_version,
-                    )
             if package_msg:
                 package_msgs.append(package_msg)
-
-    # Update fuchsia's third-party dart packages (including flutter dependencies),
-    # only if we are rolling a new version of dart-sdk.
-    rolling_package_names = [p.name for p in props.rolling_packages_projects]
-    if "fuchsia/dart-sdk/${platform}" in rolling_package_names:
-        with api.step.nest("third-party dart packages") as presentation:
-            checkout_root = api.path["start_dir"]
-            rolled_hash = update_3p_packages(
-                api=api,
-                presentation=presentation,
-                checkout_root=checkout_root,
-                flutter_revision=orchestrator_version_dict["flutter_version"],
-            )
-            changes = api.jiri.edit_manifest(
-                props.dart_pkg_manifest,
-                name="third_party/dart-pkg",
-                projects=[("third_party/dart-pkg", rolled_hash)],
-            )
 
     # Update lock files
     with api.step.nest("update jiri lock files"):
@@ -251,73 +158,7 @@ def RunSteps(api, props):
         )
         rolled = change and change.success
 
-    # Skip building and pushing Flutter debug symbols if a new version is not
-    # provided or running in dry run mode. For dry run mode, dependencies won't
-    # be available in the tree.
-    if (
-        rolled
-        and props.debug_symbol_gcs_buckets
-        and flutter_fuchsia_version is not None
-        and props.debug_symbol_packages
-        and not props.dry_run
-    ):
-        api.debug_symbols.fetch_and_upload(
-            packages=props.debug_symbol_packages,
-            version=flutter_fuchsia_version,
-            buckets=props.debug_symbol_gcs_buckets,
-        )
-
     return api.auto_roller.raw_result(change)
-
-
-def update_3p_packages(
-    api, checkout_root, presentation, flutter_revision=None, dry_run=False
-):
-    """Updates fuchsia's third-party dart packages.
-
-    Args:
-        presentation (StepPresentation): A presentation to attach logs, etc. to.
-        checkout_root (Path): Root path to checkouts.
-        flutter_revision (Optional): A git hash within the flutter repo.
-        dry_run (bool): Whether the roll will be allowed to complete or not.
-
-    Returns:
-        A string with third_party/dart-pkg/pub latest commit hash.
-    """
-    commit_msg = "[roll] Update third-party dart packages\n"
-    packages_root = checkout_root.join("third_party", "dart-pkg", "pub")
-    with api.context(cwd=packages_root):
-        # Make sure third_party/dart-pkg is at origin/main before running the
-        # update script to catch any manual commits that extend past the revision at
-        # integration's HEAD.
-        api.git("git fetch", "fetch", "origin")
-        api.git("git checkout", "checkout", "origin/main")
-        flutter_flags = (
-            ["--flutter-revision", flutter_revision] if flutter_revision else []
-        )
-        api.python3(
-            "update dart 3p packages",
-            [
-                checkout_root.join("scripts", "dart", "update_3p_packages.py"),
-                "--debug",
-            ]
-            + flutter_flags,
-        )
-        change = api.auto_roller.attempt_roll(
-            api.auto_roller.Options(
-                remote="fuchsia.googlesource.com/third_party/dart-pkg",
-                commit_untracked=True,
-                dry_run=dry_run,
-            ),
-            repo_dir=packages_root,
-            commit_message=commit_msg,
-        )
-        # If we rolled changes, the final hash of the merged CL should
-        # correspond to the remote HEAD. Otherwise, we can assume that local
-        # HEAD is up to date with remote HEAD.
-        current_hash = change.revision if change else api.git.get_hash()
-        presentation.step_text = current_hash
-    return current_hash
 
 
 def GenTests(api):
@@ -341,52 +182,42 @@ def GenTests(api):
             "locks": [{"manifest": "a/b", "file": "a/b/jiri.lock"}],
             "orchestrator_package": "fuchsia/orchestrator",
             "orchestrator_import_in": "fuchsia/prebuilts",
-            "validate_against_package": {
-                "package": "flutter/fuchsia",
-                "version_tag": "flutter_version",
-            },
             "rolling_packages_projects": [
                 {
-                    "name": "dart/sdk",
-                    "type": "project",
+                    "name": "foo",
                     "import_in": "fuchsia/prebuilts",
-                    "version_tag": "dart_version",
                 },
                 {
-                    "name": "skia",
-                    "type": "project",
+                    "name": "bar",
                     "import_in": "fuchsia/prebuilts",
-                    "version_tag": "skia_version",
                 },
                 {
-                    "name": "flutter/fuchsia",
-                    "type": "package",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "engine_version",
-                },
-                {
+                    "name": "baz-sdk/${platform}",
                     "import_in": "integration/fuchsia/prebuilts",
-                    "name": "fuchsia/dart-sdk/${platform}",
-                    "type": "package",
-                    "version_tag": "dart_version",
                 },
             ],
-            "versions_file": "flutter/versions.json",
             "owners": ["abc@gmail.com"],
             "dry_run": True,
-            "debug_symbol_packages": ["flutter/fuchsia-debug-symbols-x64"],
+            "debug_symbol_packages": ["foo/fuchsia-debug-symbols-x64"],
             "debug_symbol_gcs_buckets": ["fuchsia-debug-symbols-shortlived"],
-            "dart_pkg_manifest": "manifest/dart",
         }
         props.update(kwargs)
         return api.properties(**props)
 
-    package_no_match_test_data = api.step_data(
+    package_match_test_data = api.step_data(
         "cipd describe fuchsia/orchestrator",
         api.cipd.example_describe(
             package_name="fuchsia/orchestrator",
             version="version_abc",
             test_data_tags=["git_revision:revision_abc"],
+        ),
+    )
+    package_no_match_test_data = api.step_data(
+        "cipd describe fuchsia/orchestrator",
+        api.cipd.example_describe(
+            package_name="fuchsia/orchestrator",
+            version="version_abc",
+            test_data_tags=["git_revision:revision_jkl"],
         ),
     )
     jiri_package_test_data = [
@@ -403,233 +234,32 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("nothing_to_roll")
         + properties()
-        + package_no_match_test_data
-        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-    )
-
-    # Version of the cipd orchestrator package is different from the one
-    # in the tree and ready to get rolled but flutter version is the same as the
-    # one in the tree.
-    package_match_test_data = api.step_data(
-        "cipd describe fuchsia/orchestrator",
-        api.cipd.example_describe(
-            package_name="fuchsia/orchestrator",
-            version="version_abc",
-            test_data_tags=["git_revision:revision_jkl"],
-        ),
-    )
-    package_versions = {
-        "flutter_version": "flutter_version_xyz",
-        "engine_version": "engine_version_xyz",
-        "skia_version": "skia_version_xyz",
-        "dart_version": "dart_version_xyz",
-    }
-    jiri_flutter_package_test_data = [
-        {
-            "name": "flutter/fuchsia",
-            "path": "flutter/fuchsia",
-            "version": "git_revision:flutter_version_xyz",
-            "manifest": "manifest1",
-        },
-    ]
-    yield (
-        api.buildbucket_util.test("orchestrator_dep_version_same_as_tree")
-        + properties()
-        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + package_match_test_data
-        + api.step_data(
-            "jiri package (2)", api.jiri.package(jiri_flutter_package_test_data)
-        )
-    )
-
-    # Version of the validation cipd package is different from the one in the tree
-    # and ready to get rolled along its dependencies.
-    jiri_flutter_package_test_data_no_match = [
-        {
-            "name": "flutter/fuchsia",
-            "path": "flutter/fuchsia",
-            "version": "git_revision:flutter_version_xyz1",
-            "manifest": "manifest1",
-        },
-    ]
-    yield (
-        api.buildbucket_util.test(
-            "orchestrator_dep_version_different_from_tree_dry_run",
-            status="FAILURE",
-            builder="flutter-dependents-roller",
-        )
-        + properties()
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + api.step_data(
-            "jiri package (2)",
-            api.jiri.package(jiri_flutter_package_test_data_no_match),
-        )
-        + api.auto_roller.dry_run_success(
-            name="third-party dart packages.check for completion.check if done ({})"
-        )
     )
 
-    # Validate the build and upload debug symbols path.
+    # Validate the build and upload path.
     yield (
         api.buildbucket_util.test(
             "orchestrator_dep_version_different_from_tree",
-            builder="flutter-dependents-roller",
+            builder="orchestrator-dependents-roller",
         )
         + properties(dry_run=False)
-        + package_match_test_data
+        + package_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + api.step_data(
-            "jiri package (2)",
-            api.jiri.package(jiri_flutter_package_test_data_no_match),
-        )
-        + api.auto_roller.success()
-        + api.auto_roller.success(
-            name="third-party dart packages.check for completion.check if done (0)"
-        )
-    )
-
-    # Validate the dart-sdk plugins steps is not executed when dart-sdk is not
-    # being rolled.
-    yield (
-        api.buildbucket_util.test(
-            "do_not_roll_plugins_if_dart_not_rolled",
-            builder="flutter-dependents-roller",
-        )
-        + properties(
-            dry_run=False,
-            rolling_packages_projects=[
-                {
-                    "name": "dart/sdk",
-                    "type": "project",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "dart_version",
-                },
-                {
-                    "name": "skia",
-                    "type": "project",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "skia_version",
-                },
-                {
-                    "name": "flutter/fuchsia",
-                    "type": "package",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "engine_version",
-                },
-            ],
-        )
-        + package_match_test_data
-        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + api.step_data(
-            "jiri package (2)",
-            api.jiri.package(jiri_flutter_package_test_data_no_match),
-        )
-        + api.auto_roller.success()
-    )
-
-    # Validate that uploading debug symbols is skipped when the flutter/fuchsia
-    # package is not rolled.
-    yield (
-        api.buildbucket_util.test(
-            "do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled",
-            builder="flutter-dependents-roller",
-        )
-        + properties(
-            dry_run=False,
-            rolling_packages_projects=[
-                {
-                    "name": "dart/sdk",
-                    "type": "project",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "dart_version",
-                },
-                {
-                    "name": "skia",
-                    "type": "project",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "skia_version",
-                },
-            ],
-        )
-        + package_match_test_data
-        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + api.step_data(
-            "jiri package (2)",
-            api.jiri.package(jiri_flutter_package_test_data_no_match),
-        )
-        + api.auto_roller.success()
-    )
-
-    # Validate that rolling_packages can use the orchestrator version_tag.
-    yield (
-        api.buildbucket_util.test(
-            "rolling_packages_can_use_orchestrator_version_tag",
-            builder="flutter-dependents-roller",
-        )
-        + properties(
-            dry_run=False,
-            rolling_packages_projects=[
-                {
-                    "name": "flutter/fuchsia",
-                    "type": "package",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "orchestrator_version",
-                },
-            ],
-        )
-        + package_match_test_data
-        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + api.step_data(
-            "jiri package (2)",
-            api.jiri.package(jiri_flutter_package_test_data_no_match),
-        )
         + api.auto_roller.success()
     )
 
     # Validate that test multiplier works.
     yield (
         api.buildbucket_util.test(
-            "rolling_packages_multiplied", builder="flutter-dependents-roller"
+            "rolling_packages_multiplied", builder="orchestrator-dependents-roller"
         )
         + properties(
             dry_run=False,
             test_multipliers=[{"name": "test1", "total_runs": 5}],
-            rolling_packages_projects=[
-                {
-                    "name": "flutter/fuchsia",
-                    "type": "package",
-                    "import_in": "fuchsia/prebuilts",
-                    "version_tag": "orchestrator_version",
-                },
-            ],
         )
-        + package_match_test_data
+        + package_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
-        + api.step_data(
-            "jiri package (2)",
-            api.jiri.package(jiri_flutter_package_test_data_no_match),
-        )
         + api.auto_roller.success()
     )
