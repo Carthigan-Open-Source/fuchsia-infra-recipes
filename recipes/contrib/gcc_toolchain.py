@@ -48,6 +48,10 @@ BINUTILS_PREREQS = {
     pkg: version for pkg, version in GCC_PREREQS.items() if pkg in ["gmp", "mpfr"]
 }
 
+GCC_PATCHES = [
+    "0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch",
+]
+
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
@@ -81,6 +85,12 @@ def RunSteps(api, props):
         repo=GCC_GIT, path=gcc_dir, step_name="gcc", fallback_ref=GCC_REF
     )
     gcc_pkgversion = f"{GCC_GIT} {gcc_revision}"
+
+    for patch in [api.resource(patch) for patch in GCC_PATCHES]:
+        api.step(
+            f"apply {api.path.basename(patch)}",
+            ["patch", "-d", gcc_dir, "-i", patch, "-p1"],
+        )
 
     with api.step.nest("ensure source prerequisites"):
         with api.context(infra_steps=True):

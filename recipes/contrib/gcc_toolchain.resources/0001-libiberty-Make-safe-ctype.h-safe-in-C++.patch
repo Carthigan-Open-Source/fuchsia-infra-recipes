@@ -1,0 +1,40 @@
+From 0f158a9a09d7bcd089870e64c484783d1739a0b1 Mon Sep 17 00:00:00 2001
+From: Roland McGrath <mcgrathr@google.com>
+Date: Thu, 24 Aug 2023 09:39:11 -0700
+Subject: [PATCH] libiberty: Make safe-ctype.h safe in C++
+
+The safe-ctype.h header intentionally breaks the standard C API
+for <ctype.h>.  However, standard C++ headers such as <locale>
+may depend on the standard C API for their declarations to work.
+Such headers can always be included indirectly and which ones
+will be is an implementation details of the standard C++ library
+that differs between GNU libstdc++ and LLVM libc++ and between
+different versions of each.  So far, <locale> has been the header
+affected by <ctype.h> API breakage from safe-ctype.h and also
+somehow reached by GCC translation units that use safe-ctype.h.
+---
+ include/safe-ctype.h | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/include/safe-ctype.h b/include/safe-ctype.h
+index a3cb1858efc..f70f5b00fd2 100644
+--- a/include/safe-ctype.h
++++ b/include/safe-ctype.h
+@@ -35,6 +35,14 @@ Boston, MA 02110-1301, USA.  */
+ #ifndef SAFE_CTYPE_H
+ #define SAFE_CTYPE_H
+ 
++#ifdef __cplusplus
++// This standard C++ header may be included later, but its implementation
++// may rely on the standard C ctype symbol names not having been poisoned.
++// So include it first so its declarations are valid before the definitions
++// below break the standard C API it may rely on.
++#include <locale>
++#endif
++
+ /* Determine host character set.  */
+ #define HOST_CHARSET_UNKNOWN 0
+ #define HOST_CHARSET_ASCII   1
+-- 
+2.42.0.rc1.204.g551eb34607-goog
+

@@ -1202,6 +1202,29 @@
     ]
   },
   {
+    "cmd": [
+      "patch",
+      "-d",
+      "[START_DIR]/gcc",
+      "-i",
+      "RECIPE[fuchsia::contrib/gcc_toolchain].resources/0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch",
+      "-p1"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply 0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch"
+  },
+  {
     "cmd": [],
     "name": "ensure source prerequisites"
   },
