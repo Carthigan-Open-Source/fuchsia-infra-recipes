@@ -1203,12 +1203,12 @@
   },
   {
     "cmd": [
-      "patch",
-      "-d",
+      "git",
+      "-C",
       "[START_DIR]/gcc",
-      "-i",
-      "RECIPE[fuchsia::contrib/gcc_toolchain].resources/0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch",
-      "-p1"
+      "apply",
+      "--verbose",
+      "RECIPE[fuchsia::contrib/gcc_toolchain].resources/0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch"
     ],
     "luci_context": {
       "realm": {
@@ -1222,7 +1222,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply 0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch"
+    "name": "apply 0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch",
+    "timeout": 600.0
   },
   {
     "cmd": [],

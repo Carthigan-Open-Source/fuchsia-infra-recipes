@@ -87,9 +87,13 @@ def RunSteps(api, props):
     gcc_pkgversion = f"{GCC_GIT} {gcc_revision}"
 
     for patch in [api.resource(patch) for patch in GCC_PATCHES]:
-        api.step(
+        api.git(
             f"apply {api.path.basename(patch)}",
-            ["patch", "-d", gcc_dir, "-i", patch, "-p1"],
+            "-C",
+            gcc_dir,
+            "apply",
+            "--verbose",
+            patch,
         )
 
     with api.step.nest("ensure source prerequisites"):
