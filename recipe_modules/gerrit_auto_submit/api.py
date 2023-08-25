@@ -174,8 +174,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         if not change_state:
             return True
         elif tree_status and not tree_status.open:
-            # Don't retry CQ if the tree is closed, to avoid overwhelming CQ during
-            # widespread breakages.
+            # Don't retry CQ if the tree is closed, to avoid pointlessly wasting
+            # resources by repeatedly retrying broken builders.
+            #
+            # Note that it's important to do an initial CQ attempt even when the
+            # tree is closed; otherwise there would be a surge of CQ runs when
+            # the tree reopens, which would risk overwhelming infrastructure
+            # resources. Doing an initial attempt produces reusable results for
+            # all tryjobs that succeed, so they will not need to be rerun when
+            # the tree reopens, limiting the magnitude of the surge that happens
+            # when the tree reopens.
             return False
 
         # Check if we attempted to submit too recently.
