@@ -456,6 +456,8 @@ def upload_targets(api, pkg_dir, product, pkg_info: PackageInfo):
             # Fuchsia targets need metadata and separate debuginfo for runtime libraries.
             extra_files.append(pkg_dir.join("lib", "debug", ".build-id"))
             extra_files.append(pkg_dir.join("lib", "runtime.json"))
+            # Targets include fully-stripped binaries in lib/dist
+            extra_files.append(pkg_dir.join("lib", "dist"))
 
         version_name = f"target_{target_name}"
         step_name = f"generate target manifest file paths for {target_name}"
