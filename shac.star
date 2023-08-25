@@ -65,6 +65,8 @@ def _install_tools(ctx):
     ctx.os.exec([
         "cipd",
         "ensure",
+        "-log-level",
+        "error",
         "-ensure-file",
         "shac.ensure",
         "-root",
