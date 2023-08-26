@@ -15,6 +15,9 @@ message InputProperties {
   // Which product to build: "rust" or "rust_newllvm".
   string product = 9;
 
+  // Which channel to build; usually "nightly" or "beta".
+  string channel = 12;
+
   // LLVM git repository URL; only used if product=rust_newllvm.
   string llvm_repository = 10;
 

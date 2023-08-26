@@ -1081,7 +1081,9 @@
       "--prefix",
       "[START_DIR]\\staging\\rust",
       "--host-sysroot",
-      "[CACHE]\\windows_sdk"
+      "[CACHE]\\windows_sdk",
+      "--channel",
+      "nightly"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"

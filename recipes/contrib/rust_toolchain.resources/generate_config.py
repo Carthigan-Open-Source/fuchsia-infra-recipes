@@ -83,7 +83,7 @@ sysconfdir = "etc"
 [rust]
 optimize = true
 codegen-units-std = 1
-channel = "nightly"
+channel = "{channel}"
 lld = false
 llvm-libunwind = "in-tree"
 jemalloc = {jemalloc}
@@ -178,6 +178,7 @@ def generate_config_toml(args):
         llvm_thinlto=str(args.thinlto).lower(),
         rust_thinlto='lto = "thin"' if args.thinlto else "",
         target=string_list(targets),
+        channel=args.channel,
         tools=string_list(tools),
         # For windows specify that host is msvc not mingw
         host_triple='build = "x86_64-pc-windows-msvc"' if args.is_win else "",
@@ -404,6 +405,11 @@ def main():
         default=not (is_mac or is_win),
         action="store_true",
         help="enable thinlto",
+    )
+    parser_config.add_argument(
+        "--channel",
+        help="what compiler channel to build: dev, nightly, beta, or stable",
+        default="nightly",
     )
     parser_config.add_argument(
         "--tools",

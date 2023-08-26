@@ -147,6 +147,8 @@ def RunSteps(api, props):
                 pkg_dir,
                 "--host-sysroot",
                 host_sysroot,
+                "--channel",
+                props.channel or "nightly",
             ]
             + ([] if use_upstream_beta else ["--beta", beta_dir])
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
@@ -698,7 +700,10 @@ def GenTests(api):
                     )
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
-                    + properties(use_upstream_beta=False)
+                    + properties(
+                        use_upstream_beta=False,
+                        channel="beta" if "beta" in branch else None,
+                    )
                     + api.step_data(
                         "get LLVM repository",
                         stdout=api.raw_io.output_text(
