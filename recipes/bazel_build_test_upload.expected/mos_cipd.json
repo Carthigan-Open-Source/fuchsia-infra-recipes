@@ -645,6 +645,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -681,6 +682,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -717,6 +719,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -756,6 +759,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -800,6 +804,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -864,6 +869,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -908,6 +914,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
@@ -955,6 +962,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",

@@ -645,6 +645,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -680,6 +681,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -715,6 +717,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -753,6 +756,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -796,6 +800,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -858,6 +863,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -906,6 +912,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -946,6 +953,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -997,6 +1005,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -1072,6 +1081,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -1112,6 +1122,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -1161,6 +1172,7 @@
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -1303,6 +1315,7 @@
     },
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
+      "BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN": "1",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",

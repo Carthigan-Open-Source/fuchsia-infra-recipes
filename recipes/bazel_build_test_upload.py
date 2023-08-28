@@ -95,6 +95,11 @@ def RunSteps(api, props):
     ):
         env["RELEASE_VERSION"] = release_version
 
+    # We need to tell bazel not to attempt to find a local cc toolchain. If
+    # we don't it will try to configure one based off of the local gcc. We
+    # do not have gcc on our bots so this will fail.
+    env["BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN"] = "1"
+
     build_dir = api.path.mkdtemp("build")
     output_user_root_dir = build_dir.join("user_root")
     with api.context(cwd=checkout_dir, env=env):
