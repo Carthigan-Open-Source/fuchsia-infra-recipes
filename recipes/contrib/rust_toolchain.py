@@ -176,6 +176,7 @@ def RunSteps(api, props):
                 "--linux-arm64-sysroot",
                 cipd_dir.join("linux"),
             ]
+            + ([] if use_upstream_beta else ["--beta", beta_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
             + (["--win-sysroot", host_sysroot] if api.platform.is_win else []),
             stdout=api.raw_io.output_text(name="environment", add_output_log=True),

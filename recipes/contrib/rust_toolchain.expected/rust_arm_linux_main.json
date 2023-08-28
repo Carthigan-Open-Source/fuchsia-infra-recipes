@@ -1117,7 +1117,9 @@
       "--linux-amd64-sysroot",
       "[START_DIR]/cipd/linux",
       "--linux-arm64-sysroot",
-      "[START_DIR]/cipd/linux"
+      "[START_DIR]/cipd/linux",
+      "--beta",
+      "[START_DIR]/cipd/beta"
     ],
     "luci_context": {
       "realm": {

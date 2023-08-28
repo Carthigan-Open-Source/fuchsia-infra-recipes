@@ -132,9 +132,16 @@ def clang_tool(args, tool, flags=None):
     tool_binary = path.join(args.clang_prefix, "bin", tool) + (
         ".exe" if args.is_win else ""
     )
+
     # Create a wrapper script to include necessary args (e.g. --sysroot) as
     # Cargo does not properly select RUSTFLAGS when `--target` is passed.
-    if flags:
+    #
+    # On Linux this ONLY works when bootstrapping with our own beta; upstream
+    # betas will attempt to link libraries like libgcc_s that do not appear in
+    # our Linux sysroot. To handle those we instead use
+    # -Ztarget-applies-to-host, below, and require some system packages that
+    # probably aren't installed in our infra.
+    if flags and (args.beta or not args.is_linux):
         fd, name = tempfile.mkstemp()
         with os.fdopen(fd, "w") as f:
             f.write(TOOL_WRAPPER_SCRIPT.format(linker=tool_binary, flags=flags))
@@ -226,6 +233,13 @@ def generate_env(args):
 
     if args.revision:
         env["CFG_VERSION"] = args.revision
+
+    if not args.beta:
+        # This flag is unstable but we need it when bootstrapping with an
+        # upstream compiler; see https://fxbug.dev/108610 and the above note in
+        # clang_tool for details.
+        env["CARGOFLAGS"] = "-Ztarget-applies-to-host"
+        env["RUSTC_BOOTSTRAP"] = 1
 
     # Configure Fuchsia targets.
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
@@ -378,6 +392,10 @@ def main():
 
     for subcommand in [parser_config, parser_env]:
         subcommand.add_argument(
+            "--beta",
+            help="path to beta toolchain, will download from upstream by default",
+        )
+        subcommand.add_argument(
             "--targets",
             default=",".join(default_targets),
             help="comma-separated list of targets to build for, in addition to Fuchsia",
@@ -397,9 +415,6 @@ def main():
         required=False,
     )
     parser_config.add_argument("--goma-dir", help="path to goma", required=False)
-    parser_config.add_argument(
-        "--beta", help="path to beta toolchain, will download from upstream by default"
-    )
     parser_config.add_argument(
         "--thinlto",
         default=not (is_mac or is_win),
