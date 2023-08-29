@@ -1143,13 +1143,15 @@
       "--disable-dependency-tracking",
       "--enable-static",
       "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
-      "M4=[START_DIR]/cipd/bin/m4"
+      "M4=[START_DIR]/cipd/bin/m4",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib"
     ],
     "cwd": "[START_DIR]/gmp",
     "env_prefixes": {
@@ -1397,6 +1399,7 @@
       "--disable-dependency-tracking",
       "--enable-static",
       "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
@@ -1404,6 +1407,7 @@
       "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--with-gmp=[START_DIR]/libs"
     ],
     "cwd": "[START_DIR]/mpfr",
@@ -1652,13 +1656,15 @@
       "--disable-dependency-tracking",
       "--enable-static",
       "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
-      "M4=[START_DIR]/cipd/bin/m4"
+      "M4=[START_DIR]/cipd/bin/m4",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib"
     ],
     "cwd": "[START_DIR]/expat",
     "env_prefixes": {
@@ -1906,6 +1912,7 @@
       "--disable-dependency-tracking",
       "--enable-static",
       "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
@@ -1913,6 +1920,7 @@
       "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--enable-pc-files",
       "--enable-sigwinch",
       "--enable-widec",
@@ -2106,13 +2114,15 @@
       "--disable-nls",
       "--with-included-gettext",
       "--disable-unit-tests",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
-      "M4=[START_DIR]/cipd/bin/m4"
+      "M4=[START_DIR]/cipd/bin/m4",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib"
     ],
     "cwd": "[START_DIR]/staging/build_dir",
     "env_prefixes": {

@@ -177,6 +177,8 @@ exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroo
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cxxflags,
             "CPPFLAGS": f"-I{lib_install_dir.join('include')} -I{lib_install_dir.join('include', 'ncursesw')}",
+            "AR": cipd_dir.join("bin", "llvm-ar"),
+            "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
             "LDFLAGS": f"-L{lib_install_dir.join('lib')}",
             "M4": f"{cipd_dir.join('bin', 'm4')}",
         }
