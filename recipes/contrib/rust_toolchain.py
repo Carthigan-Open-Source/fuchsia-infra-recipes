@@ -190,6 +190,21 @@ def RunSteps(api, props):
                 )
             ),
         )
+
+        # Create symlinks for `ar` and `strip`. The LLVM buildlooks for `strip`
+        # on PATH and the rustc wrappers provide no standard way to configure
+        # where to look. `ar` is used by the `jemalloc-sys` crate and is found
+        # via a PATH lookup.
+        tool_symlink_dir = api.path.mkdtemp()
+        if not api.platform.is_win:
+            with api.step.nest("create tool symlinks"):
+                for tool in ["ar", "strip"]:
+                    api.file.symlink(
+                        f"create {tool}".format(tool),
+                        cipd_dir.join("bin", f"llvm-{tool}".format(tool)),
+                        tool_symlink_dir.join(tool),
+                    )
+
         env = {
             "TEST_TOOLCHAIN_TMP_DIR": api.path.mkdtemp(),
         }
@@ -197,7 +212,7 @@ def RunSteps(api, props):
             key, value = line.split("=", 1)
             env[key] = value
 
-        env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin")]}
+        env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin"), tool_symlink_dir]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
             api.python3(
                 "rust install",

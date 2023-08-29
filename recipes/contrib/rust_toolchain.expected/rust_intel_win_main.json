@@ -1168,13 +1168,14 @@
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_1",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]\\cipd",
         "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1233,13 +1234,14 @@
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_1",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]\\cipd",
         "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1298,13 +1300,14 @@
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_1",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]\\cipd",
         "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },

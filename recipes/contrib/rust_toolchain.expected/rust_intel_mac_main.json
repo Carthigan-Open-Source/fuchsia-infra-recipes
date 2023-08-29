@@ -1450,6 +1450,76 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "create tool symlinks"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/cipd/bin/llvm-ar",
+      "[CLEANUP]/tmp_tmp_1/ar"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create tool symlinks.create ar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/cipd/bin/llvm-strip",
+      "[CLEANUP]/tmp_tmp_1/strip"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create tool symlinks.create strip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
@@ -1464,12 +1534,13 @@
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
       ]
     },
     "luci_context": {
@@ -1529,12 +1600,13 @@
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
       ]
     },
     "luci_context": {
@@ -1594,12 +1666,13 @@
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
       ]
     },
     "luci_context": {
