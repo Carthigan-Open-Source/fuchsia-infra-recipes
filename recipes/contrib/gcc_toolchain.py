@@ -209,6 +209,8 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "CXX": f"{cxx_path}",
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cflags,
+            "AR": cipd_dir.join("bin", "llvm-ar"),
+            "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
             "M4": f"{cipd_dir.join('bin', 'm4')}",
         }
 
