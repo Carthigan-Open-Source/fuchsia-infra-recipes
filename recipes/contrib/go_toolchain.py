@@ -11,8 +11,11 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/macos_sdk",
+    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/path",
+    "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -54,12 +57,51 @@ def RunSteps(api, props):
         repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
     )
 
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        cipd_dir = api.path["start_dir"].join("cipd")
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package(
+            "fuchsia/third_party/clang/${platform}",
+            "integration",
+        )
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    # Create a symlink for `ar` on PATH. Despite Go accepting the environment
+    # variable `AR`, it appears some code paths hardcode `ar` and do PATH
+    # lookups and do not find `llvm-ar`.
+    tool_symlink_dir = api.path.mkdtemp()
+    if not api.platform.is_win:
+        with api.step.nest("create tool symlinks"):
+            for tool in ["ar"]:
+                api.file.symlink(
+                    f"create {tool}".format(tool),
+                    cipd_dir.join("bin", f"llvm-{tool}".format(tool)),
+                    tool_symlink_dir.join(tool),
+                )
+
     cipd_os, cipd_cpu = target_platform.split("-")
     goos = cipd_os.replace("mac", "darwin")
     goarch = cipd_cpu.replace("armv6", "arm")
-    env = {"GOOS": goos, "GOARCH": goarch, "GOROOT_BOOTSTRAP": api.go.go_root}
 
-    with api.macos_sdk(), api.context(cwd=go_dir.join("src"), env=env):
+    # Set CGO_ENABLED=0 as it is not necessary for builds of the Go toolchain
+    # post-1.20 and we do not have `gcc` installed for it to find. However,
+    # some tests appear to ignore CGO_ENABLED=0 and attempt to run compiles
+    # with a cgo toolchain, so feed it `CC` and `AR` to make those happy. Also
+    # see additional comments about `ar` above.
+    env = {
+        "AR": cipd_dir.join("bin", "llvm-ar"),
+        "CC": cipd_dir.join("bin", "clang"),
+        "CGO_ENABLED": 0,
+        "GOOS": goos,
+        "GOARCH": goarch,
+        "GOROOT_BOOTSTRAP": api.go.go_root,
+    }
+
+    with api.macos_sdk(), api.context(
+        cwd=go_dir.join("src"),
+        env=env,
+        env_prefixes={"PATH": [cipd_dir.join("bin"), tool_symlink_dir]},
+    ):
         with api.step.nest("pre-build file removal"):
             for filename in PREBUILD_CLEAN_FILES:
                 api.file.remove(filename, go_dir.join(filename))
@@ -70,8 +112,12 @@ def RunSteps(api, props):
 
         if host_platform == target_platform:
             with api.context(env_prefixes={"PATH": [go_dir.join("bin")]}):
-                run_bash = go_dir.join("src", "run.bash")
-                api.step("test", [run_bash, "--no-rebuild"])
+                api.step(
+                    "test",
+                    [
+                        go_dir.join("src", "run.bash"),
+                    ],
+                )
 
     # Remove after testing, as some tests may rely on the contents.
     with api.step.nest("post-build file removal"):
