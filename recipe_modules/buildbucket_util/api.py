@@ -39,7 +39,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def is_tryjob(self):
         """Whether the current build is running as a tryjob."""
         bucket_name = self.m.buildbucket.build.builder.bucket
-        return bucket_name.endswith("try")
+        return bucket_name.endswith(("try", "try.shadow"))
 
     @property
     def is_dev_or_try(self):
