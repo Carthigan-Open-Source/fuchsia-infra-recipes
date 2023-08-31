@@ -74,19 +74,28 @@ class ShacApi(recipe_api.RecipeApi):
                         )
                 else:
                     path = "/PATCHSET_LEVEL"
+                # TODO(olivernewman): Filter out comments from unaffected files.
                 comment["path"] = path
                 comments[path].append(comment)
 
         bb_input = self.m.buildbucket.build.input
         if comments and self.m.buildbucket_util.is_tryjob and bb_input.gerrit_changes:
-            gerrit_change = bb_input.gerrit_changes[0]
-            self.m.gerrit.set_review(
-                "send robot comments",
-                change_id=str(gerrit_change.change),
-                revision=str(gerrit_change.patchset),
-                host=gerrit_change.host,
-                robot_comments=comments,
-            )
+            with self.m.context(cwd=root):
+                changed_files = set(self.m.git.get_changed_files("list affected files"))
+
+            # Filter out comments from unchanged files.
+            comments = {
+                path: c for path, c in comments.items() if path in changed_files
+            }
+            if comments:
+                gerrit_change = bb_input.gerrit_changes[0]
+                self.m.gerrit.set_review(
+                    "send robot comments",
+                    change_id=str(gerrit_change.change),
+                    revision=str(gerrit_change.patchset),
+                    host=gerrit_change.host,
+                    robot_comments=comments,
+                )
 
         if step.retcode:
             msg = "Checks failed"
@@ -113,13 +122,25 @@ class ShacApi(recipe_api.RecipeApi):
                 end_line=len(lines),
                 end_column=len(lines[-1]) + 1,
             )
+
+        end_line = region.end_line
+        if end_line == 0:
+            # SARIF output may omit `end_line` if equal to `start_line`, but
+            # Gerrit requires it.
+            end_line = region.start_line
+        if region.end_column == 0:
+            # end_col==0 indicates that the region goes to the end of a line,
+            # but Gerrit requires that the region specify up to the start of the
+            # next line.
+            end_line += 1
+
         # SARIF uses 1-based line and column numbers, whereas Gerrit comment ranges
         # use 1-based line numbers but 0-based column numbers. Both use an exclusive
         # end column number.
         # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-range
         return {
             "start_line": region.start_line,
-            "start_character": region.start_column - 1,
-            "end_line": region.end_line,
-            "end_character": region.end_column - 1,
+            "start_character": max(region.start_column - 1, 0),
+            "end_line": end_line,
+            "end_character": max(region.end_column - 1, 0),
         }

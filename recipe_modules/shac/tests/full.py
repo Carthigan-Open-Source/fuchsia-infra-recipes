@@ -6,6 +6,7 @@ from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/git",
     "fuchsia/shac",
     "recipe_engine/path",
     "recipe_engine/proto",
@@ -23,6 +24,10 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("fail", tryjob=True, status="FAILURE")
+        + api.git.get_changed_files(
+            "list affected files",
+            ["src/script.py"],
+        )
         + api.step_data(
             "shac check",
             api.proto.output(
@@ -66,8 +71,6 @@ def GenTests(api):
                                                             deleted_region=sarif_pb2.Region(
                                                                 start_line=10,
                                                                 start_column=4,
-                                                                end_line=10,
-                                                                end_column=8,
                                                             ),
                                                             inserted_content=sarif_pb2.ArtifactContent(
                                                                 text="replacement text"
