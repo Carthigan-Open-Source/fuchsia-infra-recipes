@@ -145,8 +145,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".hh": [self._ClangFormat, self._ClangTidy],
             ".hpp": [self._ClangFormat, self._ClangTidy],
             ".fidl": [self._FidlFormat, self._FidlLint],
-            ".gn": [self._GNFormat],
-            ".gni": [self._GNFormat],
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
             ".py": [self._Yapf],
@@ -494,11 +492,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if not self.gofmt:
                     self.gofmt = self.build_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
-
-    def _GNFormat(self, filename):
-        with self._diff_format("GNFormat", filename):
-            with self.m.step.nest("gn format"):
-                self.m.step("run", [self.build_results.tool("gn"), "format", filename])
 
     def _RustFmt(self, filename):
         assert self.checkout

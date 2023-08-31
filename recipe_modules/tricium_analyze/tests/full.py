@@ -388,17 +388,6 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("gn_format")
-        + try_build
-        + api.properties(enabled_analyzers=["GNFormat"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.gn")
-        + formatted_diff_data("path/to/file.gn")
-    )
-
-    yield (
         api.test("rustfmt")
         + try_build
         + api.properties(enabled_analyzers=["RustFmt"])

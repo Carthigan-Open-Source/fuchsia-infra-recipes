@@ -187,13 +187,10 @@ index e684c1e..a76a10e 100644
     yield (
         api.buildbucket_util.test("default", tryjob=True)
         + properties(
-            analyses=["ClangFormat", "GNFormat"],
+            analyses=["ClangTidy"],
             luci_analyzers=["Spellchecker"],
             incremental_build=True,
         )
-        + changed_files_data(["BUILD.gn", "hello.go"])
-        + change_diff_data("BUILD.gn")
-        + formatted_diff_data("BUILD.gn")
     )
 
     yield (
@@ -215,7 +212,7 @@ index e684c1e..a76a10e 100644
 
     yield (
         api.buildbucket_util.test("attribute_disable", tryjob=True)
-        + properties(analyses=["ClangFormat", "GNFormat"])
+        + properties(analyses=["ClangFormat"])
         + changed_files_data(["BUILD.gn", "hello.go"])
         + api.step_data(
             "filter tricium-disabled files.check git attributes for files 0-2",
@@ -229,11 +226,8 @@ index e684c1e..a76a10e 100644
     # analyses and write their results before failing the build.
     yield (
         api.buildbucket_util.test("one_analysis_fails", tryjob=True, status="FAILURE")
-        + properties(analyses=["GNFormat", "GoFmt"])
-        + changed_files_data(["hello.go", "BUILD.gn"])
-        + change_diff_data("BUILD.gn")
-        + formatted_diff_data("BUILD.gn")
-        + change_diff_data("hello.go")
-        + api.step_data("analyze hello.go.gofmt.run", retcode=1)
+        + properties(analyses=["ClangTidy"])
+        + changed_files_data(["hello.cc"])
+        + api.step_data("analyze hello.cc.clang-tidy.clang-tidy-diff.py", retcode=2)
         + api.post_process(MustRun, "write results")
     )

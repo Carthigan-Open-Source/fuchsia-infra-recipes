@@ -4171,8 +4171,8 @@
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@[@@@",
-      "@@@STEP_LOG_LINE@files@  \"BUILD.gn\",@@@",
-      "@@@STEP_LOG_LINE@files@  \"hello.go\"@@@",
+      "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
+      "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",
       "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
     ]
@@ -4188,8 +4188,8 @@
       "-z",
       "tricium",
       "--",
-      "BUILD.gn",
-      "hello.go"
+      "foo/bar/baz",
+      "foo/baz"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
     "luci_context": {
@@ -4210,12 +4210,12 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@file attributes@[@@@",
       "@@@STEP_LOG_LINE@file attributes@  [@@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"BUILD.gn\",@@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"foo/bar/baz\",@@@",
       "@@@STEP_LOG_LINE@file attributes@    \"tricium\",@@@",
       "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
       "@@@STEP_LOG_LINE@file attributes@  ],@@@",
       "@@@STEP_LOG_LINE@file attributes@  [@@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"hello.go\",@@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"foo/baz\",@@@",
       "@@@STEP_LOG_LINE@file attributes@    \"tricium\",@@@",
       "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
       "@@@STEP_LOG_LINE@file attributes@  ]@@@",
@@ -4235,7 +4235,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/incremental/fuchsia/BUILD.gn",
+      "[CACHE]/incremental/fuchsia/foo/bar/baz",
       "/path/to/tmp/"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
@@ -4252,7 +4252,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.read BUILD.gn",
+    "name": "check for inclusivity.read foo/bar/baz",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4266,7 +4266,7 @@
       "-U0",
       "HEAD",
       "--",
-      "BUILD.gn"
+      "foo/bar/baz"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
     "luci_context": {
@@ -4281,7 +4281,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.get change diff for BUILD.gn",
+    "name": "check for inclusivity.get change diff for foo/bar/baz",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -4295,7 +4295,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/incremental/fuchsia/hello.go",
+      "[CACHE]/incremental/fuchsia/foo/baz",
       "/path/to/tmp/"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
@@ -4312,7 +4312,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.read hello.go",
+    "name": "check for inclusivity.read foo/baz",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4326,7 +4326,7 @@
       "-U0",
       "HEAD",
       "--",
-      "hello.go"
+      "foo/baz"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
     "luci_context": {
@@ -4341,7 +4341,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.get change diff for hello.go",
+    "name": "check for inclusivity.get change diff for foo/baz",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -4390,7 +4390,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"BUILD.gn\"\n    },\n    {\n      \"path\": \"hello.go\"\n    }\n  ]\n}",
+      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"foo/bar/baz\"\n    },\n    {\n      \"path\": \"foo/baz\"\n    }\n  ]\n}",
       "[CACHE]/incremental/fuchsia/tricium/data/files.json"
     ],
     "cwd": "[CACHE]/incremental/fuchsia",
@@ -4414,10 +4414,10 @@
       "@@@STEP_LOG_LINE@files.json@  \"commitMessage\": \"[foo] Add tests\",@@@",
       "@@@STEP_LOG_LINE@files.json@  \"files\": [@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
-      "@@@STEP_LOG_LINE@files.json@      \"path\": \"BUILD.gn\"@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"foo/bar/baz\"@@@",
       "@@@STEP_LOG_LINE@files.json@    },@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
-      "@@@STEP_LOG_LINE@files.json@      \"path\": \"hello.go\"@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"foo/baz\"@@@",
       "@@@STEP_LOG_LINE@files.json@    }@@@",
       "@@@STEP_LOG_LINE@files.json@  ]@@@",
       "@@@STEP_LOG_LINE@files.json@}@@@",
@@ -4598,134 +4598,9 @@
   },
   {
     "cmd": [],
-    "name": "analyze BUILD.gn"
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--diff-filter=d",
-      "-U0",
-      "HEAD",
-      "--",
-      "BUILD.gn"
-    ],
-    "cwd": "[CACHE]/incremental/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "analyze BUILD.gn.get change diff",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=1, end=5)]@@@",
-      "@@@STEP_LOG_END@change_line_ranges@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "analyze BUILD.gn.gn format",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/incremental/out/not-default/linux_x64/gn",
-      "format",
-      "BUILD.gn"
-    ],
-    "cwd": "[CACHE]/incremental/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "analyze BUILD.gn.gn format.run",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-index",
-      "--no-commit-id",
-      "--diff-filter=d",
-      "-U0",
-      "HEAD",
-      "--",
-      "BUILD.gn"
-    ],
-    "cwd": "[CACHE]/incremental/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "analyze BUILD.gn.get formatted diff",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=1, end=3)]@@@",
-      "@@@STEP_LOG_END@formatted_line_ranges@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "reset",
-      "--hard",
-      "HEAD"
-    ],
-    "cwd": "[CACHE]/incremental/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "analyze BUILD.gn.reset",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Format/GNFormat\\\",\\n\\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=BUILD.gn\\\",\\n\\\"path\\\": \\\"BUILD.gn\\\"\\n}\\n]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{}\"@@@"
     ]
   },
   {
