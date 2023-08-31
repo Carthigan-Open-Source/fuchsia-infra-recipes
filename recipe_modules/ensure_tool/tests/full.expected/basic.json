@@ -102,6 +102,27 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/roller_metadata.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "read roller metadata",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@roller_metadata.json@{@@@",
+      "@@@STEP_LOG_LINE@roller_metadata.json@  \"ref\": \"latest\",@@@",
+      "@@@STEP_LOG_LINE@roller_metadata.json@  \"tag\": \"version\"@@@",
+      "@@@STEP_LOG_LINE@roller_metadata.json@}@@@",
+      "@@@STEP_LOG_END@roller_metadata.json@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

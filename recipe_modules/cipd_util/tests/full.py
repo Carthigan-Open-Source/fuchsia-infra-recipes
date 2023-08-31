@@ -34,6 +34,7 @@ def RunSteps(api):
         repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
     )
+    api.cipd_util.get_packages("get packages", ensure_file=ensure_file)
     api.cipd_util.get_platforms("get platforms", ensure_file=ensure_file)
 
     api.cipd_util.hardlink_tree(source_dir)
@@ -49,6 +50,10 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
+        + api.cipd_util.get_packages(
+            "get packages",
+            packages=["fuchsia/foo"],
+        )
         + api.cipd_util.get_platforms(
             "get platforms",
             platforms=[],

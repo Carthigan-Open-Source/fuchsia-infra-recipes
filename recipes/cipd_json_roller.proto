@@ -23,6 +23,10 @@ message InputProperties {
   // should be rolled.
   repeated string manifest_globs = 4;
 
+  // Globs (relative to the checkout directory) matching ensure files that
+  // should be rolled.
+  repeated string ensure_file_globs = 5;
+
   message Command {
     // Path to the executable to run, relative to the checkout root.
     string path = 1;
@@ -32,8 +36,8 @@ message InputProperties {
   // Optional commands to run after the pins have been updated but before
   // committing the changes. The commands can make changes to other files that
   // will then be included in the commit.
-  repeated Command postprocess_commands = 5;
+  repeated Command postprocess_commands = 6;
 
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 6;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 7;
 }

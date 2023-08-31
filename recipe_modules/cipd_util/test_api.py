@@ -6,6 +6,14 @@ from recipe_engine import recipe_test_api
 
 
 class CIPDUtilTestApi(recipe_test_api.RecipeTestApi):
+    def get_packages(self, step_name, packages):
+        return self.step_data(
+            f"{step_name}.read ensure file",
+            self.m.file.read_text(
+                "\n".join((f"{p} version:pinned-version" for p in packages))
+            ),
+        )
+
     def get_platforms(self, step_name, platforms):
         return self.step_data(
             f"{step_name}.read ensure file",

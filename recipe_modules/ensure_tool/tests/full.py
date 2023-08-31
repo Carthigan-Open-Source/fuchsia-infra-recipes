@@ -15,6 +15,9 @@ def RunSteps(api):
     tool_metadata.version = "version:10"
     api.ensure_tool.write_tool_metadata(tool_manifest_path, tool_metadata)
 
+    roller_metadata_path = api.path["start_dir"].join("roller_metadata.json")
+    api.ensure_tool.get_roller_metadata(roller_metadata_path)
+
 
 def GenTests(api):
     yield api.test("basic")

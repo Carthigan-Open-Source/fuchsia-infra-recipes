@@ -37,6 +37,27 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         ][self.m.platform.bits]
         return f"{os}-{arch}"
 
+    def get_packages(self, step_name, ensure_file):
+        """Get packages in a CIPD ensure file.
+
+        Args:
+            step_name (str): Name of the step.
+            ensure_file (Path): Path to ensure file.
+
+        Returns:
+            list(str): List of packages.
+        """
+        packages = []
+        with self.m.step.nest(step_name):
+            lines = self.m.file.read_text("read ensure file", ensure_file).split("\n")
+        for line in lines:
+            # A valid package line is a non-empty line that starts with an
+            # alphabetic character.
+            if line[:1].isalpha():
+                # Extract the package name only, ignore the version.
+                packages.append(line.split(" ")[0])
+        return packages
+
     def get_platforms(self, step_name, ensure_file):
         """Get platforms specified in a CIPD ensure file.
 

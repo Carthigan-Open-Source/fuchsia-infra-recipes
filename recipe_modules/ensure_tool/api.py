@@ -6,6 +6,7 @@ import functools
 
 from recipe_engine import recipe_api
 
+from PB.infra.roller_metadata import RollerMetadata
 from PB.infra.tool_metadata import ToolMetadata
 
 
@@ -57,6 +58,30 @@ class EnsureToolApi(recipe_api.RecipeApi):
             manifest_path,
             tool_metadata,
             "JSONPB",
+        )
+
+    @functools.lru_cache(maxsize=None)
+    def get_roller_metadata(self, manifest_path):
+        """
+        Read a roller metadata file and return its contents.
+
+        Args:
+            manifest_path (Path): Path to roller metadata jsonpb which can be
+                parsed into a RollerMetadata proto message.
+
+        Returns:
+            RollerMetadata: Tool metadata from manifest.
+        """
+        return self.m.file.read_proto(
+            "read roller metadata",
+            manifest_path,
+            RollerMetadata,
+            "JSONPB",
+            test_proto=RollerMetadata(
+                ref="latest",
+                do_not_autoroll=False,
+                tag="version",
+            ),
         )
 
     def __call__(self, tool_name, manifest_path, executable_path=None):
