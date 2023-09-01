@@ -3879,9 +3879,7 @@
       "[START_DIR]/fuchsia/new_config",
       "--config_dir",
       "[START_DIR]/fuchsia/cobalt-registry",
-      "--allow_empty_output",
-      "--privacy_encoding_params_file",
-      "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
+      "--allow_empty_output"
     ],
     "luci_context": {
       "realm": {
@@ -3926,8 +3924,6 @@
       "--config_dir",
       "[START_DIR]/fuchsia/cobalt-registry",
       "--allow_empty_output",
-      "--privacy_encoding_params_file",
-      "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params",
       "--skip_validation"
     ],
     "luci_context": {
@@ -4018,9 +4014,7 @@
       "[START_DIR]/fuchsia/new_config",
       "--config_dir",
       "[START_DIR]/fuchsia/other/cobalt-registry",
-      "--allow_empty_output",
-      "--privacy_encoding_params_file",
-      "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
+      "--allow_empty_output"
     ],
     "luci_context": {
       "realm": {
@@ -4065,8 +4059,6 @@
       "--config_dir",
       "[START_DIR]/fuchsia/other/cobalt-registry",
       "--allow_empty_output",
-      "--privacy_encoding_params_file",
-      "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params",
       "--skip_validation"
     ],
     "luci_context": {
