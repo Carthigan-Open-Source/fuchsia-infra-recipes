@@ -7,6 +7,8 @@
 $VerifiedPlatform linux-amd64
 $VerifiedPlatform mac-amd64
 
+$ResolvedVersions cipd.resolved
+
 $ParanoidMode CheckPresence
 
 fuchsia/shac/${platform} git_revision:d59a7dbb51268a336eb1df47eaaa683d9ec8a7f9
