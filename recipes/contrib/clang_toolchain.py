@@ -156,6 +156,13 @@ def RunSteps(
                 )
             if build_lldb:
                 pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+            if api.platform.is_linux:
+                # TODO: Remove this once we update compiler-rt to no longer assume binutils.
+                pkgs.add_package(
+                    "fuchsia/third_party/binutils-gdb/${platform}",
+                    "git_revision:9030a82d6f700e03ab143f0d002e9f21ae2fd52f",
+                    "binutils-gdb",
+                )
 
             ensured = api.cipd.ensure(cipd_dir, pkgs)
             for subdir, pins in ensured.items():
@@ -870,9 +877,16 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
+        if api.platform.is_linux:
+            env_prefixes = {"PATH": [cipd_dir.join("binutils-gdb", "bin")]}
+        else:
+            env_prefixes = {}
+
         def maybe_run_tests(step_name, projects):
             if host_platform == target_platform:
-                with api.context(env=env), resultdb_context(api, build_dir):
+                with api.context(env=env, env_prefixes=env_prefixes), resultdb_context(
+                    api, build_dir
+                ):
                     api.ninja(
                         step_name,
                         [f"-j{int(api.goma.jobs)}", "-k0"]

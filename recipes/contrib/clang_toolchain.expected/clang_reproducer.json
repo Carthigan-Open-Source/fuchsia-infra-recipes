@@ -52,7 +52,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir model\nfuchsia/model/inlining/linux-amd64 git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d\n@Subdir ninjatrace\nfuchsia/tools/ninjatrace/${platform} latest\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir binutils-gdb\nfuchsia/third_party/binutils-gdb/${platform} git_revision:9030a82d6f700e03ab143f0d002e9f21ae2fd52f\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir model\nfuchsia/model/inlining/linux-amd64 git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d\n@Subdir ninjatrace\nfuchsia/tools/ninjatrace/${platform} latest\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -84,6 +84,12 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"binutils-gdb\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:903\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/binutils-gdb/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"breakpad\": [@@@",
@@ -9472,7 +9478,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/make/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:4.3-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/breakpad\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/breakpad/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/ninjatrace\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/ninjatrace/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cpp-httplib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/cpp-httplib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libedit/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/libedit\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2_target/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/ncurses/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/ncurses\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/make/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:4.3-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/binutils-gdb\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/binutils-gdb/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:903\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/breakpad\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/breakpad/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/ninjatrace\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/ninjatrace/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cpp-httplib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/cpp-httplib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libedit/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/libedit\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2_target/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/ncurses/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/ncurses\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]/llvm_install/source_manifest.json"
     ],
     "env": {
@@ -9514,6 +9520,14 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/make/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:4.3-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd/binutils-gdb\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/binutils-gdb/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-git_revision:903\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
@@ -10934,6 +10948,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/binutils-gdb/bin",
         "[START_DIR]/cipd/bin"
       ]
     },
@@ -10971,6 +10986,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/binutils-gdb/bin",
         "[START_DIR]/cipd/bin"
       ]
     },
@@ -11020,6 +11036,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/binutils-gdb/bin",
         "[START_DIR]/cipd/bin"
       ]
     },
@@ -11294,6 +11311,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/binutils-gdb/bin",
         "[START_DIR]/cipd/bin"
       ]
     },
@@ -11331,6 +11349,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/binutils-gdb/bin",
         "[START_DIR]/cipd/bin"
       ]
     },
@@ -11380,6 +11399,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/binutils-gdb/bin",
         "[START_DIR]/cipd/bin"
       ]
     },
