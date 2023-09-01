@@ -20,6 +20,8 @@ class BuilderStatus:
     exists: bool
     builds: tuple
 
+    incomplete_included: bool
+
     @property
     def link(self):
         return (
@@ -62,6 +64,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         bucket: Optional[str] = None,
         builder: Optional[str] = None,
         n: int = 10,
+        include_incomplete: bool = True,
     ) -> BuilderStatus:
         this_builder = self.m.buildbucket.build.builder
         project = project or this_builder.project
@@ -72,11 +75,14 @@ class BuilderStatusApi(recipe_api.RecipeApi):
 
         builds = ()
         if exists:
+            status = None if include_incomplete else common_pb2.ENDED_MASK
+
             builds = tuple(
                 self.m.buildbucket_util.last_n_builds(
                     project=project,
                     bucket=bucket,
                     builder=builder,
+                    status=status,
                     n=n,
                     fields=("status",),
                 )
@@ -88,10 +94,15 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             builder=builder,
             exists=exists,
             builds=builds,
+            incomplete_included=include_incomplete,
         )
 
     def is_incomplete(self, status: BuilderStatus) -> bool:
         """Is a build running or scheduled?"""
+        # This method doesn't make sense if incomplete builds weren't included
+        # in the search.
+        assert status.incomplete_included
+
         for build in status.builds:
             if build.status in (common_pb2.SCHEDULED, common_pb2.STARTED):
                 return True

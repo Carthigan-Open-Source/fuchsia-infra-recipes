@@ -4,17 +4,26 @@
 """Full test of builder_status module."""
 
 from recipe_engine import post_process
+from PB.recipe_modules.fuchsia.builder_status.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/builder_status",
     "recipe_engine/buildbucket",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
+PROPERTIES = InputProperties
 
-def RunSteps(api):
-    builder = api.builder_status.retrieve(bucket="ci", builder="test", n=10)
+
+def RunSteps(api, props):
+    builder = api.builder_status.retrieve(
+        bucket="ci",
+        builder="test",
+        n=10,
+        include_incomplete=props.include_incomplete,
+    )
     with api.step.nest("builder") as pres:
         pres.step_summary_text = repr(builder)
 
@@ -23,8 +32,11 @@ def RunSteps(api):
     else:
         api.step("does not exist", [])
 
-    if api.builder_status.is_incomplete(builder):
-        api.step("is incomplete", [])
+    if builder.incomplete_included:
+        if api.builder_status.is_incomplete(builder):
+            api.step("is incomplete", [])
+    else:
+        api.step("skipping incomplete", [])
 
     if api.builder_status.is_passing(builder):
         api.step("is passing", [])
@@ -37,6 +49,9 @@ def RunSteps(api):
 
 
 def GenTests(api):  # pylint: disable=invalid-name
+    def props(include_incomplete=True):
+        return api.properties(include_incomplete=include_incomplete)
+
     def assert_exists():
         return api.post_process(post_process.MustRun, "exists") + api.post_process(
             post_process.DoesNotRun, "does not exist"
@@ -47,10 +62,13 @@ def GenTests(api):  # pylint: disable=invalid-name
             post_process.MustRun, "does not exist"
         )
 
-    def assert_running():
+    def assert_skipped_incomplete():
+        return api.post_process(post_process.MustRun, "skipping incomplete")
+
+    def assert_incomplete():
         return api.post_process(post_process.MustRun, "is incomplete")
 
-    def assert_not_running():
+    def assert_not_incomplete():
         return api.post_process(post_process.DoesNotRun, "is incomplete")
 
     def assert_passing():
@@ -72,12 +90,14 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("no_buildbucket_config")
+        + props()
         + assert_exists()
         + drop_expectations_must_be_last()
     )
 
     yield (
         api.buildbucket_util.test("bucket_does_not_exist")
+        + props()
         + api.builder_status.buildbucket_config(foo=("bar", "baz"))
         + assert_does_not_exist()
         + drop_expectations_must_be_last()
@@ -85,6 +105,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("builder_does_not_exist")
+        + props()
         + api.builder_status.buildbucket_config(ci=("bar", "baz"))
         + assert_does_not_exist()
         + drop_expectations_must_be_last()
@@ -92,10 +113,11 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("none")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([])
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_not_passing()
         + assert_recently_passed()
         + drop_expectations_must_be_last()
@@ -103,17 +125,19 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("one_pass")
+        + props(include_incomplete=False)
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.passed()])
         + assert_exists()
-        + assert_not_running()
+        + assert_skipped_incomplete()
         + assert_passing()
         + assert_recently_passed()
         + drop_expectations_must_be_last()
     )
 
     yield (
-        api.buildbucket_util.test("one_scheduled_one_running_one_pass")
+        api.buildbucket_util.test("one_scheduled_one_incomplete_one_pass")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [
@@ -123,7 +147,7 @@ def GenTests(api):  # pylint: disable=invalid-name
             ]
         )
         + assert_exists()
-        + assert_running()
+        + assert_incomplete()
         + assert_passing()
         + assert_recently_passed()
         + drop_expectations_must_be_last()
@@ -131,17 +155,19 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("one_fail")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.failure()])
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
         + drop_expectations_must_be_last()
     )
 
     yield (
-        api.buildbucket_util.test("one_scheduled_one_running_one_fail")
+        api.buildbucket_util.test("one_scheduled_one_incomplete_one_fail")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [
@@ -151,7 +177,7 @@ def GenTests(api):  # pylint: disable=invalid-name
             ]
         )
         + assert_exists()
-        + assert_running()
+        + assert_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
         + drop_expectations_must_be_last()
@@ -159,12 +185,13 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("one_pass_one_fail")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [api.builder_status.passed(), api.builder_status.failure()]
         )
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_passing()
         + assert_recently_passed()
         + drop_expectations_must_be_last()
@@ -172,12 +199,13 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("one_fail_one_pass")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [api.builder_status.failure(), api.builder_status.passed()]
         )
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_not_passing()
         + assert_recently_passed()
         + drop_expectations_must_be_last()
@@ -185,10 +213,11 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("many_passes")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.passed()] * 10)
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_passing()
         + assert_recently_passed()
         + drop_expectations_must_be_last()
@@ -196,10 +225,11 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("many_failures")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.failure()] * 10)
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
         + drop_expectations_must_be_last()
@@ -207,10 +237,11 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("one_infra")
+        + props()
         + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.infra_failure()])
         + assert_exists()
-        + assert_not_running()
+        + assert_not_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
         + drop_expectations_must_be_last()
