@@ -1,0 +1,14 @@
+# Copyright 2023 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
+
+$VerifiedPlatform linux-amd64
+$VerifiedPlatform mac-amd64
+
+$ResolvedVersions cipd.resolved
+
+$ParanoidMode CheckPresence
+
+infra/tools/bqupload/${platform} git_revision:05fe195bf77656743f3daa99d463a794260b429b
