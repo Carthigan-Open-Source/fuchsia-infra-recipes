@@ -1,5 +1,4 @@
 {
   "path": "fuchsia/third_party/sysroot/linux",
-  "version": "integration",
-  "do_not_autoroll": true
+  "version": "git_revision:cede89b9b24e19445e55f0409292618aaef2d24b"
 }

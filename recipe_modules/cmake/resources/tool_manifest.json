@@ -1,5 +1,4 @@
 {
   "path": "fuchsia/third_party/cmake/${platform}",
-  "version": "integration",
-  "do_not_autoroll": true
+  "version": "git_revision:7a989a581c8da2fe9822096ee00b288c376b6117"
 }

@@ -11,4 +11,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/sysroot/linux integration
+fuchsia/third_party/sysroot/linux git_revision:cede89b9b24e19445e55f0409292618aaef2d24b
