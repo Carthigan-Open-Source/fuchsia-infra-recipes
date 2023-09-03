@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/third_party/cmake/${platform}",
-  "version": "git_revision:31f58c5d80aa6d0dbbcf2dc825183d46aeeec172"
+  "version": "git_revision:eb5174a90c39ccf5788a5335b0fefce488d5adb0"
 }
