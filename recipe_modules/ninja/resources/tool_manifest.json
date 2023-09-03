@@ -1,4 +1,5 @@
 {
   "path": "fuchsia/third_party/ninja/${platform}",
-  "version": "git_revision:dff096acae2ae991d7eba324983c9455fe68dd87"
+  "version": "integration",
+  "do_not_autoroll": true
 }
