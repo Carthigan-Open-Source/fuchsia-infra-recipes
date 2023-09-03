@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/third_party/ninja/${platform}",
-  "version": "git_revision:340a4bc4a27274d5c78b2ee564290a22b8974987"
+  "version": "git_revision:dff096acae2ae991d7eba324983c9455fe68dd87"
 }
