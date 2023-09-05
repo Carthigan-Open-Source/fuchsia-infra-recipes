@@ -5,7 +5,7 @@
 Recipe to roll base/source_images for Packer.
 """
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.salt_packer_base_image_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -21,16 +21,11 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "repo": Property(kind=str, help="Salt repository to checkout."),
-    "dry_run": Property(
-        kind=bool, help="Exit early instead of committing a change.", default=True
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, repo, dry_run):
-    salt_path, revision = api.git_checkout(repo)
+def RunSteps(api, props):
+    salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):
@@ -80,8 +75,8 @@ def RunSteps(api, repo, dry_run):
 
     api.auto_roller.attempt_roll(
         api.auto_roller.Options(
-            remote=repo,
-            dry_run=dry_run,
+            remote=props.repo,
+            dry_run=props.dry_run,
         ),
         repo_dir=salt_path,
         commit_message=commit_message,
@@ -92,7 +87,7 @@ def GenTests(api):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("update", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(repo=repo)
         + api.step_data(
             "load packer source image json",
             api.file.read_json(
@@ -109,7 +104,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("get_latest_failure", status="FAILURE", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(repo=repo)
         + api.step_data(
             "load packer source image json",
             api.file.read_json(
