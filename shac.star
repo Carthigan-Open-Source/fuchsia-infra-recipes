@@ -62,16 +62,10 @@ def proto_format(ctx):
 
 def _install_tools(ctx):
     install_dir = ctx.scm.root + "/.tools"
-    ctx.os.exec([
-        "cipd",
-        "ensure",
-        "-log-level",
-        "error",
-        "-ensure-file",
-        "shac.ensure",
-        "-root",
-        install_dir,
-    ], allow_network = True).wait()
+    ctx.os.exec(
+        ["scripts/install-shac-tools.sh", install_dir],
+        allow_network = True,
+    ).wait()
     return install_dir
 
 def check_deps(ctx):
