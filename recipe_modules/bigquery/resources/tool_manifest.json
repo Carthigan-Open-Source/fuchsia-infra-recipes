@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/bigquery/${platform}",
-  "version": "git_revision:3478f6755c959cde2671a284631e03ba4717c5ba"
+  "version": "git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a"
 }
