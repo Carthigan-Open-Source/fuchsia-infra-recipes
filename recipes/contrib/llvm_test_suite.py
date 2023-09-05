@@ -3,8 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and running LLVM test-suite."""
 
-from recipe_engine.config import ConfigGroup, Enum, Single
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.llvm_test_suite import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -22,23 +21,11 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "repository": Property(
-        kind=str,
-        help="Git repository URL",
-        default="https://fuchsia.googlesource.com/third_party/llvm-test-suite",
-    ),
-    "platform": Property(kind=str, help="CIPD platform for the target", default=None),
-    "clang_toolchain": Property(
-        kind=ConfigGroup(type=Enum("cipd", "isolated"), instance=Single(str)),
-        help="clang toolchain used to build the test-suite",
-        default={},
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, repository, platform, clang_toolchain):
-    target_platform = platform or api.cipd_util.platform_name
+def RunSteps(api, props):
+    target_platform = props.platform or api.cipd_util.platform_name
 
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")
@@ -51,19 +38,22 @@ def RunSteps(api, repository, platform, clang_toolchain):
 
     # Get the toolchain.
     with api.step.nest("toolchain"), api.context(infra_steps=True):
-        clang_instance = clang_toolchain["instance"]
+        clang_instance = props.clang_toolchain.instance
         clang_dir = api.path.mkdtemp("clang")
 
-        if clang_toolchain["type"] == "cipd":
+        if props.clang_toolchain.type == "cipd":
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", clang_instance)
             api.cipd.ensure(clang_dir, pkgs)
-        elif clang_toolchain["type"] == "isolated":
+        elif props.clang_toolchain.type == "isolated":
             api.cas_util.download(digest=clang_instance, output_dir=clang_dir)
         else:  # pragma: no cover
             assert False, "unsupported clang_toolchain package type"
 
-    test_suite_dir, _ = api.git_checkout(repository)
+    test_suite_dir, _ = api.git_checkout(
+        props.repository
+        or "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
+    )
 
     build_dir = api.path["start_dir"].join("test-suite-build")
     api.file.ensure_directory("create test-suite-build dir", build_dir)
