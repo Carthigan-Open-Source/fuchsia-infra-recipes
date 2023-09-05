@@ -5,7 +5,10 @@
 # Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
 
 $VerifiedPlatform linux-amd64
+$VerifiedPlatform linux-arm64
 $VerifiedPlatform mac-amd64
+$VerifiedPlatform mac-arm64
+$VerifiedPlatform windows-amd64
 
 $ResolvedVersions cipd.resolved
 
