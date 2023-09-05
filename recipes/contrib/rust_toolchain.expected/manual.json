@@ -367,6 +367,18 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "fetch",
+      "--jobs",
+      "4",
+      "https://fuchsia.googlesource.com/third_party/rust"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
+    "name": "git fetch",
+    "timeout": 1200.0
+  },
+  {
     "cmd": [],
     "name": "ensure_packages"
   },
