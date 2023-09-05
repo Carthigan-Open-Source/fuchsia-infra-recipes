@@ -100,7 +100,6 @@ def check_recipe_function_ordering(tree: ast.AST):
 # this allowlist.
 DICT_PROPERTIES_ALLOWLIST = [
     "recipes/contrib/dart_toolchain.py",
-    "recipes/contrib/flutter_with_dependents_roller.py",
     "recipes/contrib/goma_client.py",
     "recipes/contrib/goma_gcp_configurator.py",
     "recipes/contrib/goma_gcp_deployer.py",
