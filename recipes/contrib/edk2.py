@@ -22,10 +22,13 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "5"
+RECIPE_SALT = "6"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
+
+LIBUUID_REPO = "https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux"
+LIBUUID_REF = "refs/tags/v2.39.2"
 
 #
 # Build flags, as they are spelled by the project.
@@ -97,30 +100,91 @@ def RunSteps(api):
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
+
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux", "integration", "sysroot"
             )
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/gcc/${platform}", "integration")
+
+            # autopoint is needed to build libuuid.
+            pkgs.add_package(
+                "fuchsia/third_party/source/gettext",
+                "version:0.19.8.1",
+                "source/gettext",
+            )
+
+            #
+            # The usual GNU tools for building gettext and libuuid.
+            #
+            pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
+            pkgs.add_package(
+                "fuchsia/third_party/automake/${platform}", "version:1.16.2"
+            )
+            pkgs.add_package("fuchsia/third_party/bison/${platform}", "version:3.7")
+            pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
+            pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
             pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+            pkgs.add_package(
+                "fuchsia/third_party/pkg-config/${platform}", "version:0.29.2"
+            )
+
             api.cipd.ensure(cipd_dir, pkgs)
 
     bin_dir = cipd_dir.join("bin")
     sysroot = cipd_dir.join("sysroot")
 
-    # BaseTools is needed to build anything else.
-    base_tools_dir = checkout_dir.join("BaseTools")
+    #
+    # We need to build BaseTools before building the firmware.
+    #
+
+    pkg_dir = api.path["start_dir"].join("pkgconfig")
+    api.file.ensure_directory("create pkg directory", pkg_dir)
     with api.context(
-        cwd=base_tools_dir,
         env={
-            "CXX": "llvm",
-            "CLANG_BIN": f"{bin_dir}/",
-            "EXTRA_OPTFLAGS": "-Wno-register -Wno-deprecated-non-prototype",
-            "BUILD_OPTFLAGS": f"--sysroot={sysroot}",
+            "PKG_CONFIG_PATH": "",
+            "PKG_CONFIG_SYSROOT_DIR": sysroot,
+            "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
+            "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
+            "PKG_CONFIG_LIBDIR": ":".join(
+                [
+                    str(pkg_dir.join("share", "pkgconfig")),
+                    str(pkg_dir.join("lib", "pkgconfig")),
+                    str(pkg_dir.join("lib64", "pkgconfig")),
+                ]
+            ),
+            # TODO(fxbug.dev/58251): remove environment variable when possible.
+            "M4": bin_dir.join("m4"),
         },
-        env_prefixes={"PATH": [bin_dir]},
+        env_prefixes={"PATH": [bin_dir, pkg_dir.join("bin")]},
     ):
-        api.step("build BaseTools", ["make"])
+        # The BaseTools build requires libuuid, and the uuid build requires
+        # autopoint.
+        BuildGettext(api, cipd_dir.join("source/gettext"), pkg_dir, sysroot)
+        BuildUuid(api, pkg_dir, sysroot)
+
+        base_tools_dir = checkout_dir.join("BaseTools")
+        optflags = [
+            f"--sysroot={sysroot}",
+            f"-I{pkg_dir.join('include')}",
+            "-Wno-register",
+            "-Wno-deprecated-non-prototype",
+        ]
+        ldflags = [
+            f"--sysroot={sysroot}",
+            f"-L{pkg_dir.join('lib')}",
+        ]
+        with api.context(
+            cwd=base_tools_dir,
+            env={
+                "CXX": "llvm",
+                "CLANG_BIN": f"{bin_dir}/",
+                "EXTRA_OPTFLAGS": " ".join(optflags),
+                "EXTRA_LDFLAGS": " ".join(ldflags),
+                "PYTHON_COMMAND": "vpython3",
+            },
+        ):
+            api.step("build BaseTools", ["make"])
 
     # https://edk2-docs.gitbook.io/edk-ii-build-specification/4_edk_ii_build_process_overview/43_pre-build_stage_overview
     #
@@ -248,6 +312,116 @@ def Packages(checkout_dir):
             ],
         ),
     ]
+
+
+def BuildGettext(api, src_dir, pkg_dir, sysroot):
+    with api.step.nest("build gettext"):
+        ConfigureAndMake(
+            api,
+            src_dir.join("gettext-tools"),
+            pkg_dir,
+            sysroot,
+            configure_flags=[
+                "--disable-curses",
+                "--disable-dependency-tracking",
+                "--disable-silent-rules",
+                "--disable-debug",
+                "--disable-shared",
+                "--disable-java",
+                "--disable-csharp",
+                "--disable-c++",
+                "--disable-openmp",
+                "--enable-static",
+                "--with-pic",
+                "--with-included-gettext",
+                "--with-included-glib",
+                "--with-included-libcroco",
+                "--with-included-libunistring",
+                "--with-included-libxml",
+                "--without-git",
+                "--without-cvs",
+                "--without-xz",
+            ],
+            ldflags=["-lm"],
+        )
+
+
+def BuildUuid(api, pkg_dir, sysroot):
+    with api.step.nest("build uuid"):
+        src_dir, _ = api.git_checkout(
+            LIBUUID_REPO,
+            fallback_ref=LIBUUID_REF,
+            submodules=True,
+            recursive=True,
+        )
+
+        with api.context(cwd=src_dir):
+            api.step("autogen", ["./autogen.sh"])
+
+        ConfigureAndMake(
+            api,
+            src_dir,
+            pkg_dir,
+            sysroot,
+            configure_flags=[
+                "--disable-shared",
+                "--enable-static",
+                "--disable-all-programs",
+                "--enable-libuuid",
+                "--enable-libuuid-force-uuidd",
+            ],
+        )
+
+
+# Invokes the configure script for the given source and installs it in the
+# given package directory.
+#
+# Assumes that any needed tool is already available in $PATH.
+#
+# The configure flag `--prefix` is set by this function (to the package
+# directory) and should not be supplied.
+def ConfigureAndMake(
+    api,
+    src_dir,
+    pkg_dir,
+    sysroot,
+    configure_flags,
+    ldflags=[],
+):
+    clang_flags = [f"--sysroot={sysroot}"]
+    variables = {
+        "CC": "clang",
+        "CXX": "clang++",
+        "CFLAGS": " ".join(clang_flags),
+        "CPPFLAGS": " ".join(clang_flags),
+        "CXXFLAGS": " ".join(clang_flags),
+        "LD": "clang",
+        "LDFLAGS": " ".join(clang_flags + ldflags),
+        "AR": "llvm-ar",
+        "RANLIB": "llvm-ranlib",
+        "NM": "llvm-nm",
+        "STRIP": "llvm-strip",
+        "OBJCOPY": "llvm-objcopy",
+    }
+    with api.context(cwd=pkg_dir):
+        try:
+            api.step(
+                "configure",
+                [
+                    src_dir.join("configure"),
+                    f"--prefix={pkg_dir}",
+                ]
+                + configure_flags
+                + sorted([f"{k}={v}" for k, v in variables.items()]),
+            )
+        finally:
+            api.file.read_text(
+                "config.log",
+                pkg_dir.join("config.log"),
+                test_data="error",
+            )
+        api.step("make", ["make", f"-j{int(api.platform.cpu_count)}"])
+        api.step("make install", ["make", "install"])
 
 
 def GenTests(api):
