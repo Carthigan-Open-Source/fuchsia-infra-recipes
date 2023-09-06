@@ -592,6 +592,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             enable_submodules=enable_submodules,
             use_lock_file=use_lock_file,
         )
+
+        self.m.file.read_text("read jiri config", path.join(".jiri_root", "config"))
+
         self.m.jiri.import_manifest(
             manifest,
             remote,
