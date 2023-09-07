@@ -9,7 +9,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://fuchsia.googlesource.com/fuchsia/+/main/build/config/fuchsia/platform_version.json?format=TEXT",
+      "https://fuchsia.googlesource.com/fuchsia/+/main/sdk/version_history.json?format=TEXT",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
@@ -395,22 +395,22 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/integration/config/platform_version.json",
+      "[START_DIR]/fuchsia/integration/config/version_history.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "resolve current API levels",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@platform_version.json@[@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@  {@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@    \"in_development_api_level\": 3,@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@    \"supported_fuchsia_api_levels\": [@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@      1,@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@      2@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@    ]@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@  }@@@",
-      "@@@STEP_LOG_LINE@platform_version.json@]@@@",
-      "@@@STEP_LOG_END@platform_version.json@@@"
+      "@@@STEP_LOG_LINE@version_history.json@[@@@",
+      "@@@STEP_LOG_LINE@version_history.json@  {@@@",
+      "@@@STEP_LOG_LINE@version_history.json@    \"in_development_api_level\": 3,@@@",
+      "@@@STEP_LOG_LINE@version_history.json@    \"supported_fuchsia_api_levels\": [@@@",
+      "@@@STEP_LOG_LINE@version_history.json@      1,@@@",
+      "@@@STEP_LOG_LINE@version_history.json@      2@@@",
+      "@@@STEP_LOG_LINE@version_history.json@    ]@@@",
+      "@@@STEP_LOG_LINE@version_history.json@  }@@@",
+      "@@@STEP_LOG_LINE@version_history.json@]@@@",
+      "@@@STEP_LOG_END@version_history.json@@@"
     ]
   },
   {

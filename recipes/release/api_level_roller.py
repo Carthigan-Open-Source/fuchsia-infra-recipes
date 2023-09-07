@@ -26,7 +26,7 @@ def RunSteps(api, props):
         file_content = api.gitiles.fetch(
             "fuchsia.googlesource.com",
             "fuchsia",
-            "build/config/fuchsia/platform_version.json",
+            "sdk/version_history.json",
         ).decode()
         target_platform_version = api.json.loads(file_content)
 
@@ -77,7 +77,7 @@ def GenTests(api):
         project="integration",
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/integration",
-        platform_version_path="config/platform_version.json",
+        platform_version_path="config/version_history.json",
         config_generator_path="config/generator.sh",
         roll_options=api.auto_roller.Options(
             remote="https://fuchsia.googlesource.com/integration",

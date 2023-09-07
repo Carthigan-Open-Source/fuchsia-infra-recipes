@@ -45,9 +45,13 @@ def RunSteps(api, props):
         file_content = api.gitiles.fetch(
             "fuchsia.googlesource.com",
             "fuchsia",
-            "build/config/fuchsia/platform_version.json",
+            "sdk/version_history.json",
         ).decode()
-        current_platform_version = json.loads(file_content)["in_development_api_level"]
+        api_levels = json.loads(file_content)["data"]["api_levels"]
+        for version, info in api_levels.items():
+            if info["status"] == "in-development":
+                current_platform_version = int(version)
+                break
 
     # If running the recipe in dry_run mode, artificially bump the target platform
     # version for testing purposes. The CL won't be submitted.
@@ -131,39 +135,131 @@ def GenTests(api):
         props.update(**kwargs)
         return api.properties(**props)
 
-    yield api.test("no_branches", status="FAILURE") + api.gitiles.fetch(
-        "resolve current platform version.fetch",
-        b'{"in_development_api_level": 2}',
-    ) + properties()
+    yield (
+        api.test("no_branches", status="FAILURE")
+        + api.gitiles.fetch(
+            "resolve current platform version.fetch",
+            b"""
+    {
+        "data": {
+            "name": "Platform version map",
+            "type": "version_history",
+            "api_levels": {
+                "2": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                }
+            }
+        },
+        "schema_id": "https://fuchsia.dev/schema/version_history-22rnd667.json"
+    }
+            """,
+        )
+        + properties()
+    )
 
-    yield api.test("roll") + api.release.get_branches(
-        ["releases/foo", "releases/f1", "releases/f2"],
-        nesting="resolve target platform version",
-    ) + api.auto_roller.success() + api.gitiles.fetch(
-        "resolve current platform version.fetch",
-        b'{"in_development_api_level": 2}',
-    ) + properties()
+    yield (
+        api.test("roll")
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1", "releases/f2"],
+            nesting="resolve target platform version",
+        )
+        + api.auto_roller.success()
+        + api.gitiles.fetch(
+            "resolve current platform version.fetch",
+            b"""
+    {
+        "data": {
+            "name": "Platform version map",
+            "type": "version_history",
+            "api_levels": {
+                "2": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                }
+            }
+        },
+        "schema_id": "https://fuchsia.dev/schema/version_history-22rnd667.json"
+    }
+            """,
+        )
+        + properties()
+    )
 
-    yield api.test("nothing_to_roll") + api.release.get_branches(
-        ["releases/foo", "releases/f1"],
-        nesting="resolve target platform version",
-    ) + api.gitiles.fetch(
-        "resolve current platform version.fetch", b'{"in_development_api_level": 2}'
-    ) + properties()
+    yield (
+        api.test("nothing_to_roll")
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1"],
+            nesting="resolve target platform version",
+        )
+        + api.gitiles.fetch(
+            "resolve current platform version.fetch",
+            b"""
+    {
+        "data": {
+            "name": "Platform version map",
+            "type": "version_history",
+            "api_levels": {
+                "2": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                }
+            }
+        },
+        "schema_id": "https://fuchsia.dev/schema/version_history-22rnd667.json"
+    }
+            """,
+        )
+        + properties()
+    )
 
-    yield api.test(
-        "invalid_platform_version", status="INFRA_FAILURE"
-    ) + api.release.get_branches(
-        ["releases/foo", "releases/f1"],
-        nesting="resolve target platform version",
-    ) + api.gitiles.fetch(
-        "resolve current platform version.fetch",
-        b'{"in_development_api_level": 5}',
-    ) + properties()
+    yield (
+        api.test("invalid_platform_version", status="INFRA_FAILURE")
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1"],
+            nesting="resolve target platform version",
+        )
+        + api.gitiles.fetch(
+            "resolve current platform version.fetch",
+            b"""
+    {
+        "data": {
+            "name": "Platform version map",
+            "type": "version_history",
+            "api_levels": {
+                "5": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                }
+            }
+        },
+        "schema_id": "https://fuchsia.dev/schema/version_history-22rnd667.json"
+    }
+            """,
+        )
+        + properties()
+    )
 
-    yield api.test("dry_run") + properties(
-        roll_options={"dry_run": True},
-    ) + api.gitiles.fetch(
-        "resolve current platform version.fetch",
-        b'{"in_development_api_level": 2}',
-    ) + api.auto_roller.dry_run_success()
+    yield (
+        api.test("dry_run")
+        + properties(roll_options={"dry_run": True})
+        + api.gitiles.fetch(
+            "resolve current platform version.fetch",
+            b"""
+    {
+        "data": {
+            "name": "Platform version map",
+            "type": "version_history",
+            "api_levels": {
+                "2": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                }
+            }
+        },
+        "schema_id": "https://fuchsia.dev/schema/version_history-22rnd667.json"
+    }
+            """,
+        )
+        + api.auto_roller.dry_run_success()
+    )
