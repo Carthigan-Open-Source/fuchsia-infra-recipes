@@ -143,6 +143,7 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-lockfile=true",
+      "-enable-submodules=false",
       "[START_DIR]/turquoise-internal-integration"
     ],
     "cwd": "[START_DIR]/turquoise-internal-integration",

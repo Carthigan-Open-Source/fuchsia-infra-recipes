@@ -23,7 +23,16 @@ PROPERTIES = {
 
 
 def RunSteps(api, override):
-    # Setup a new jiri root.
+    # Setup jiri root with no submodules.
+    api.jiri.init(
+        "dir",
+        enable_submodules=False,
+        use_lock_file=True,
+        attributes=["a", "b"],
+        dissociate=True,
+    )
+
+    # Setup a new jiri root with submodules enabled.
     api.jiri.init(
         "dir",
         enable_submodules=True,

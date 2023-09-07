@@ -475,6 +475,7 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-dissociate=true",
+      "-enable-submodules=false",
       "[CACHE]/incremental"
     ],
     "cwd": "[CACHE]/incremental",

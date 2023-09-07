@@ -172,6 +172,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=attr1,attr2",
+      "-enable-submodules=false",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",

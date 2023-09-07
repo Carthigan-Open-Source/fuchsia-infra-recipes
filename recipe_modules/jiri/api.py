@@ -74,6 +74,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-enable-lockfile=true")
         if enable_submodules:
             cmd.append("-enable-submodules=true")
+        else:
+            cmd.append("-enable-submodules=false")
         if directory:
             cmd.append(directory)
 

@@ -94,10 +94,29 @@
       "-fetch-optional=a,b",
       "-dissociate=true",
       "-enable-lockfile=true",
-      "-enable-submodules=true",
+      "-enable-submodules=false",
       "dir"
     ],
     "name": "jiri init"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-fetch-optional=a,b",
+      "-dissociate=true",
+      "-enable-lockfile=true",
+      "-enable-submodules=true",
+      "dir"
+    ],
+    "name": "jiri init (2)"
   },
   {
     "cmd": [

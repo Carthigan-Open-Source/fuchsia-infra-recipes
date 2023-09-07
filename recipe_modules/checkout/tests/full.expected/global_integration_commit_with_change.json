@@ -354,6 +354,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
+      "-enable-submodules=false",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",

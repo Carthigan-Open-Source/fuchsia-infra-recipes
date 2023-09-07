@@ -384,6 +384,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
+      "-enable-submodules=false",
       "[START_DIR]/checkout"
     ],
     "cwd": "[START_DIR]/checkout",
