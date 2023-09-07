@@ -4343,6 +4343,12 @@
       "8",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
+      "-affected-tests",
+      "\n",
+      "-affected-tests-max-attempts",
+      "2",
+      "-affected-tests-multiply-threshold",
+      "0",
       "-pave"
     ],
     "luci_context": {
@@ -4387,7 +4393,9 @@
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": -1@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@  }@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@]@@@",
-      "@@@STEP_LOG_END@test_modifiers.json@@@"
+      "@@@STEP_LOG_END@test_modifiers.json@@@",
+      "@@@STEP_LOG_LINE@affected_tests.txt@@@@",
+      "@@@STEP_LOG_END@affected_tests.txt@@@"
     ]
   },
   {

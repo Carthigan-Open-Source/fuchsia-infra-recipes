@@ -216,21 +216,6 @@ def run_build_steps(
                 spec.test.max_attempts or api.swarming_retry.DEFAULT_MAX_ATTEMPTS
             )
         affected_tests_max_attempts = max_attempts_per_test
-        # Add modifiers to specify that these tests are affected.
-        if (
-            not spec.test.affected_tests_multiply_threshold
-            and use_affected_tests
-            and affected_tests
-        ):
-            modifiers.extend(
-                api.testsharder.affected_test_modifiers(
-                    affected_tests, affected_tests_max_attempts
-                )
-            )
-            # Set max_attempts for unaffected tests from the spec.
-            max_attempts_per_test = (
-                spec.test.max_attempts_per_test or max_attempts_per_test
-            )
         if use_affected_tests or not spec.test.retry_task_on_test_failure:
             # Add a default modifier to set max attempts for any other tests.
             modifiers.append(
@@ -349,10 +334,7 @@ def run_build_steps(
             max_shards_per_env=spec.test.max_shards_per_env,
             modifiers=modifiers,
             tags=spec.build.environment_tags,
-            # TODO(fxbug.dev/50301): Remove "and" once rolled out.
-            use_affected_tests=(
-                use_affected_tests and spec.test.affected_tests_multiply_threshold
-            ),
+            use_affected_tests=use_affected_tests,
             affected_tests=affected_tests,
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
