@@ -30,6 +30,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return str(self.m.buildbucket.build.id)
 
     @property
+    def bucket(self):
+        if self.m.led.shadowed_bucket:
+            return self.m.led.shadowed_bucket
+        return self.m.buildbucket.build.builder.bucket
+
+    @property
     def is_dev_environment(self):
         """Whether the current build is running in dev environment."""
         bucket_name = self.m.buildbucket.build.builder.bucket

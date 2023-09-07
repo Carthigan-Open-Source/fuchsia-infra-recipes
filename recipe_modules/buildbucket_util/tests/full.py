@@ -79,6 +79,7 @@ def RunSteps(api):
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.id
     api.buildbucket_util.build_url
+    api.buildbucket_util.bucket
     # pylint: enable=pointless-statement
 
 
@@ -94,6 +95,11 @@ def GenTests(api):
         + api.properties(
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("led_real_build")
+        + api.properties(**{"$recipe_engine/led": {"shadowed_bucket": "shade"}})
     )
 
     yield api.test("empty_build_input")
