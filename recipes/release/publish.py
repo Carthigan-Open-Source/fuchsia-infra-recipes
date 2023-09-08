@@ -131,7 +131,7 @@ def RunSteps(api, props):
             urgent_update=props.urgent_update,
             stop_rollout=props.stop_rollout,
             switch_channel=channel_info.switch_channel,
-            ok_ret=(0, 1),
+            ok_ret="any",
             stderr=api.raw_io.output_text(),
         )
         if step.retcode:
