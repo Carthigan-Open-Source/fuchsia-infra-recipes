@@ -18,8 +18,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-PACKAGE = "fuchsia/third_party/sysroot/linux"
-
 
 def RunSteps(api, props):
     bb_build = api.buildbucket.build
@@ -33,20 +31,20 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    packages_lockfile = checkout.root_dir.join(
-        "tools", "debroot", "cmd", "packages.lock"
+    lockfile = checkout.root_dir.join(
+        "tools", "debroot", "cmd", f"{props.release or 'packages'}.lock"
     )
     sysroot_dir = api.path.mkdtemp("sysroot")
     debroot = build_results.tool("debroot")
     api.step(
         "generate sysroot",
-        [debroot, "install", "-out", sysroot_dir, packages_lockfile],
+        [debroot, "install", "-out", sysroot_dir, lockfile],
     )
 
     commit = bb_build.input.gitiles_commit
     repository = f"https://{commit.host}/{commit.project}"
     api.cipd_util.upload_package(
-        PACKAGE,
+        f"fuchsia/third_party/sysroot/{props.release or 'linux'}",
         sysroot_dir,
         search_tag={"git_revision": commit.id},
         repository=repository,

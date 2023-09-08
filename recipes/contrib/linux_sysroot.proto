@@ -15,4 +15,7 @@ message InputProperties {
 
   // Path to a fint params file.
   string fint_params_path = 3;
+
+  // Release name.
+  string release = 4;
 }
