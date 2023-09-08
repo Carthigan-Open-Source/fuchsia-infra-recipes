@@ -165,7 +165,7 @@ class GerritApi(recipe_api.RecipeApi):
         """
         input_json = {
             "change_id": str(change_id),
-            "revision_id": revision,
+            "revision_id": str(revision),
             "input": {},
         }
         if labels:
@@ -355,6 +355,31 @@ class GerritApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
+    def list_robot_comments(self, name, change_id, revision_id="", **kwargs):
+        """List comments on a change.
+
+        Returns a list of comments on the given change.
+        See the Gerrit documentation for supported query params:
+
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the
+            host.
+          revision_id (str): An ID that uniquely identifies the patchset in the
+          change. If omitted, comments from all patchsets will be returned.
+          **kwargs: Passed through to __call__().
+
+        Returns:
+          A `StepData` with the results in its `json.output`.
+        """
+        input_json = {
+            "change_id": str(change_id),
+            "revision_id": str(revision_id),
+        }
+        return self._run(
+            name=name, subcmd="list-robot-comments", input_json=input_json, **kwargs
+        )
+
     def list_change_comments(self, name, change_id, **kwargs):
         """List comments on a change.
 
@@ -489,12 +514,20 @@ class GerritApi(recipe_api.RecipeApi):
                 self.m.time.sleep(sleep)
                 sleep *= 2
             finally:
-                self.m.step.active_result.presentation.logs[
-                    "json.input"
-                ] = self.m.json.dumps(input_json, indent=2).splitlines()
+                try:
+                    step = self.m.step.active_result
+                except ValueError:  # pragma: no cover
+                    # Trying to access `api.step.active_result` may raise a
+                    # ValueError if the expected step did not get run, e.g.
+                    # because another exception occurred first.
+                    pass
+                else:
+                    step.presentation.logs["json.input"] = self.m.json.dumps(
+                        input_json, indent=2
+                    ).splitlines()
 
-                # If this call operates on a single change id, link to it.
-                if "change_id" in input_json:
-                    self.m.step.active_result.presentation.links[
-                        "gerrit link"
-                    ] = f"https://{host}/q/{input_json['change_id']}"
+                    # If this call operates on a single change id, link to it.
+                    if "change_id" in input_json:
+                        step.presentation.links[
+                            "gerrit link"
+                        ] = f"https://{host}/q/{input_json['change_id']}"

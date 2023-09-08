@@ -31,6 +31,42 @@
       "@@@STEP_LOG_LINE@proto.output@    {@@@",
       "@@@STEP_LOG_LINE@proto.output@      \"results\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@        {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"level\": \"error\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@            {@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"physical_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"uri\": \"src/script.py\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@                },@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"region\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"end_column\": 7,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"end_line\": 11,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"start_column\": 5,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"start_line\": 10@@@",
+      "@@@STEP_LOG_LINE@proto.output@                }@@@",
+      "@@@STEP_LOG_LINE@proto.output@              }@@@",
+      "@@@STEP_LOG_LINE@proto.output@            }@@@",
+      "@@@STEP_LOG_LINE@proto.output@          ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"message\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"text\": \"preexisting comment\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@          }@@@",
+      "@@@STEP_LOG_LINE@proto.output@        },@@@",
+      "@@@STEP_LOG_LINE@proto.output@        {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"level\": \"error\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@            {@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"physical_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"uri\": \"src/script.py\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@                }@@@",
+      "@@@STEP_LOG_LINE@proto.output@              }@@@",
+      "@@@STEP_LOG_LINE@proto.output@            }@@@",
+      "@@@STEP_LOG_LINE@proto.output@          ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"message\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"text\": \"preexisting file-level comment\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@          }@@@",
+      "@@@STEP_LOG_LINE@proto.output@        },@@@",
+      "@@@STEP_LOG_LINE@proto.output@        {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"fixes\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@            {@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"artifact_changes\": [@@@",
@@ -293,6 +329,61 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
+      "list-robot-comments",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"123456\", \"revision_id\": \"7\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get previous robot comments",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"src/script.py\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"message\": \"preexisting comment\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"range\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"end_character\": 6,@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"end_line\": 11,@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"start_character\": 4,@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"start_line\": 10@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"robot_id\": \"foo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    },@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"message\": \"preexisting file-level comment\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"range\": {},@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"robot_id\": \"foo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"7\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "set-review",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -376,7 +467,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Checks failed:\n\n- foo"
+      "humanReason": "Checks failed:\n\n- foo\n"
     },
     "name": "$result"
   }

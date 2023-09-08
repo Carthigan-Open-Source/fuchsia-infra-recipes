@@ -49,6 +49,8 @@ def RunSteps(api):
 
     api.gerrit.list_change_comments("list change comments", change_id)
 
+    api.gerrit.list_robot_comments("list robot comments", change_id)
+
     api.gerrit.set_review(
         "-1",
         change_id,

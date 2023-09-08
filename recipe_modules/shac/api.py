@@ -89,13 +89,51 @@ class ShacApi(recipe_api.RecipeApi):
             }
             if comments:
                 gerrit_change = bb_input.gerrit_changes[0]
-                self.m.gerrit.set_review(
-                    "send robot comments",
-                    change_id=str(gerrit_change.change),
-                    revision=str(gerrit_change.patchset),
-                    host=gerrit_change.host,
-                    robot_comments=comments,
-                )
+
+                # List the comments that have already been added by previous
+                # shac runs to avoid emitting duplicate comments. This isn't
+                # perfect: if two runs of the same builder run in sync, they may
+                # race and both end up emitting comments. But that should be
+                # rare, and it's not the end of the world if it does happen.
+                existing = self.m.gerrit.list_robot_comments(
+                    "get previous robot comments",
+                    change_id=gerrit_change.change,
+                    revision_id=gerrit_change.patchset,
+                    max_attempts=3,
+                    test_data=self.m.json.test_api.output({}),
+                ).json.output
+
+                # Only some fields are relevant for determining whether a new
+                # comment is identical to an existing comment.
+                filter_fields = ("message", "robot_id", "range")
+
+                def is_dupe(path, comment):
+                    for other in existing.get(path, []):
+                        if all(
+                            # Coerce falsy values to None because they're
+                            # functionally the same.
+                            (comment.get(f) or None) == (other.get(f) or None)
+                            for f in filter_fields
+                        ):
+                            return True
+                    return False
+
+                # Filter out comments that have already been added on the
+                # current patchset.
+                new_comments = {}
+                for path, path_comments in comments.items():
+                    new = [c for c in path_comments if not is_dupe(path, c)]
+                    if new:
+                        new_comments[path] = new
+
+                if new_comments:
+                    self.m.gerrit.set_review(
+                        "send robot comments",
+                        change_id=gerrit_change.change,
+                        revision=gerrit_change.patchset,
+                        host=gerrit_change.host,
+                        robot_comments=new_comments,
+                    )
 
         if step.retcode:
             msg = "Checks failed"
@@ -105,7 +143,7 @@ class ShacApi(recipe_api.RecipeApi):
                     c["robot_id"] for cmts in comments.values() for c in cmts
                 )
                 for check in sorted(failed_checks):
-                    msg += f"- {check}"
+                    msg += f"- {check}\n"
             raise self.m.step.StepFailure(msg)
 
     def _sarif_region_to_gerrit_range(self, region, path):

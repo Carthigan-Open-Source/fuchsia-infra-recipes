@@ -9,6 +9,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/proto",
     "recipe_engine/resultdb",
     "recipe_engine/step",

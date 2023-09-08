@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/shac",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/proto",
 ]
@@ -29,6 +30,30 @@ def GenTests(api):
             ["src/script.py"],
         )
         + api.step_data(
+            "get previous robot comments",
+            api.json.output(
+                {
+                    "src/script.py": [
+                        {
+                            "message": "preexisting comment",
+                            "robot_id": "foo",
+                            "range": {
+                                "start_line": 10,
+                                "start_character": 4,
+                                "end_line": 11,
+                                "end_character": 6,
+                            },
+                        },
+                        {
+                            "message": "preexisting file-level comment",
+                            "robot_id": "foo",
+                            "range": {},
+                        },
+                    ]
+                }
+            ),
+        )
+        + api.step_data(
             "shac check",
             api.proto.output(
                 sarif_pb2.Document(
@@ -38,6 +63,42 @@ def GenTests(api):
                                 driver=sarif_pb2.ToolComponent(name="foo")
                             ),
                             results=[
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(
+                                        text="preexisting comment"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="src/script.py",
+                                                ),
+                                                region=sarif_pb2.Region(
+                                                    start_line=10,
+                                                    start_column=5,
+                                                    end_line=11,
+                                                    end_column=7,
+                                                ),
+                                            )
+                                        )
+                                    ],
+                                ),
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(
+                                        text="preexisting file-level comment"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="src/script.py",
+                                                ),
+                                            )
+                                        )
+                                    ],
+                                ),
                                 sarif_pb2.Result(
                                     level="error",
                                     message=sarif_pb2.Message(text="found an issue"),
