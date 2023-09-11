@@ -151,6 +151,9 @@ def clang_tool(args, tool, flags=None):
 
 
 def generate_config_toml(args):
+    if args.thinlto is None:
+        args.thinlto = args.is_linux and args.channel in ["nightly", "dev"]
+
     targets = args.targets.split(",")
     if args.is_win:
         # don't build fuchsia targets on windows
@@ -417,9 +420,8 @@ def main():
     parser_config.add_argument("--goma-dir", help="path to goma", required=False)
     parser_config.add_argument(
         "--thinlto",
-        default=not (is_mac or is_win),
         action="store_true",
-        help="enable thinlto",
+        help="enable thinlto (enabled by default on linux nightly builds)",
     )
     parser_config.add_argument(
         "--channel",
