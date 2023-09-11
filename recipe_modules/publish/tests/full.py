@@ -16,6 +16,7 @@ def RunSteps(api):
         "channel",
         publish_host="publish.googleapis.com",
         rollout_pct=100,
+        no_gi_build=True,
         urgent_update=True,
         switch_channel="switch-channel",
     )

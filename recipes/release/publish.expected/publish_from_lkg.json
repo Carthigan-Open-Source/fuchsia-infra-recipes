@@ -384,7 +384,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "propose release for product 0.0.0.1 to channel",
+    "name": "propose release for product GI build 0.0.0.1 to channel",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"proposal\": \"http://releases/proposal\"@@@",

@@ -275,7 +275,7 @@
       "publish.googleapis.com",
       "-stop-rollout"
     ],
-    "name": "stop rollout for product 1.20210101.0.1 to channel",
+    "name": "stop rollout for product GI build 1.20210101.0.1 to channel",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"proposal\": \"http://releases/proposal\"@@@",

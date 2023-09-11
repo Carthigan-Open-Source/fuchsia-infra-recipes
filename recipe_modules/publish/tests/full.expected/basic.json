@@ -96,6 +96,7 @@
       "publish.googleapis.com",
       "-rollout-pct",
       "100",
+      "-no-gi-build",
       "-urgent-update",
       "-switch-channel",
       "switch-channel"

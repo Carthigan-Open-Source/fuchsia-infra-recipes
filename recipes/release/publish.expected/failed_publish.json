@@ -272,7 +272,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "propose release for product 1.20210101.0.1 to old-channel",
+    "name": "propose release for product GI build 1.20210101.0.1 to old-channel",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -295,7 +295,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "propose release for product 1.20210101.0.1 to new-channel",
+    "name": "propose release for product GI build 1.20210101.0.1 to new-channel",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"proposal\": \"http://releases/proposal\"@@@",

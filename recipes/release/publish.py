@@ -119,8 +119,9 @@ def RunSteps(api, props):
     unsuccessful_channels = []
     error_logs = []
     step_msg = "stop rollout" if props.stop_rollout else "propose release"
+    build_type_msg = "non GI" if props.no_gi_build else "GI"
     for channel_info in props.channels:
-        step_name = f"{step_msg} for {channel_info.product_shortname} {release_version} to {channel_info.channel}"
+        step_name = f"{step_msg} for {channel_info.product_shortname} {build_type_msg} build {release_version} to {channel_info.channel}"
         step = api.publish.release(
             step_name,
             channel_info.product_shortname,
@@ -128,6 +129,7 @@ def RunSteps(api, props):
             channel_info.channel,
             publish_host=props.publish_host,
             rollout_pct=props.rollout_pct,
+            no_gi_build=props.no_gi_build,
             urgent_update=props.urgent_update,
             stop_rollout=props.stop_rollout,
             switch_channel=channel_info.switch_channel,
@@ -287,7 +289,7 @@ def GenTests(api):
             nesting="resolve release version",
         )
         + api.step_data(
-            "propose release for product 1.20210101.0.1 to channel",
+            "propose release for product GI build 1.20210101.0.1 to channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
     )
@@ -308,7 +310,7 @@ def GenTests(api):
             api.raw_io.stream_output_text("1"),
         )
         + api.step_data(
-            "propose release for product 0.0.0.1 to channel",
+            "propose release for product GI build 0.0.0.1 to channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
     )
@@ -327,7 +329,7 @@ def GenTests(api):
             urgent_update=True,
         )
         + api.step_data(
-            "propose release for product 1.20210101.0.1 to channel",
+            "propose release for product GI build 1.20210101.0.1 to channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
     )
@@ -340,7 +342,20 @@ def GenTests(api):
             stop_rollout=True,
         )
         + api.step_data(
-            "stop rollout for product 1.20210101.0.1 to channel",
+            "stop rollout for product GI build 1.20210101.0.1 to channel",
+            api.json.output({"proposal": "http://releases/proposal"}),
+        )
+    )
+    yield (
+        api.test("non_gi_build")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel"}],
+            release_version="1.20210101.0.1",
+            publish_host="publish.googleapis.com",
+            no_gi_build=True,
+        )
+        + api.step_data(
+            "propose release for product non GI build 1.20210101.0.1 to channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
     )
@@ -354,12 +369,12 @@ def GenTests(api):
             release_version="1.20210101.0.1",
         )
         + api.step_data(
-            "propose release for product 1.20210101.0.1 to old-channel",
+            "propose release for product GI build 1.20210101.0.1 to old-channel",
             stderr=api.raw_io.output_text("old-channel not found"),
             retcode=1,
         )
         + api.step_data(
-            "propose release for product 1.20210101.0.1 to new-channel",
+            "propose release for product GI build 1.20210101.0.1 to new-channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
         + api.step_data(

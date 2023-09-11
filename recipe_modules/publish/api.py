@@ -16,6 +16,7 @@ class PublishApi(recipe_api.RecipeApi):
         channel,
         publish_host=None,
         rollout_pct=None,
+        no_gi_build=False,
         urgent_update=False,
         stop_rollout=False,
         switch_channel=None,
@@ -52,6 +53,8 @@ class PublishApi(recipe_api.RecipeApi):
             args += ["-host", publish_host]
         if rollout_pct:
             args += ["-rollout-pct", rollout_pct]
+        if no_gi_build:
+            args.append("-no-gi-build")
         if urgent_update:
             args.append("-urgent-update")
         if stop_rollout:
