@@ -141,7 +141,7 @@ def roll_ensure_files(api, checkout_root, props):
                 "get platforms",
                 ensure_file,
             )
-            packages = api.cipd_util.expand_packages_by_platforms(
+            expanded_packages = api.cipd_util.expand_packages_by_platforms(
                 packages=packages,
                 platforms=platforms,
             )
@@ -151,14 +151,13 @@ def roll_ensure_files(api, checkout_root, props):
                 # prefix of the packages in the ensure file, and remove `tag`
                 # from the roller metadata.
                 tag_name=metadata.tag,
-                packages=packages,
+                packages=expanded_packages,
             )
-            version = candidate_versions[0]
             api.cipd_util.update_packages(
                 f"update {ensure_file_relpath}",
                 ensure_file=ensure_file,
                 packages=packages,
-                version=version,
+                version=candidate_versions[0],
             )
             api.cipd.ensure_file_resolve(ensure_file)
             # TODO(fxbug.dev/130779): Only append updated packages.
