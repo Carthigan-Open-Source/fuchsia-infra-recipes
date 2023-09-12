@@ -16,6 +16,9 @@ message PathAndName {
   // The fuchsia FAR archive name in the CIPD package specified above.
   // Example: "web_engine.far"
   string fuchsia_far_name = 2;
+
+  // The CIPD ref to download (e.g. 'latest' or 'stable').
+  string ref = 3;
 }
 
 // Parameters for the recipe defined in icu_chromium_roller.py

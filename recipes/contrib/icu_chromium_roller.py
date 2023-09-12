@@ -61,14 +61,17 @@ def RunSteps(api, props):
     )
     manifest_path = manifest_repo.join(*props.web_engine_manifest_path.split("/"))
 
+    # Save chromium_ref here.
+    chromium_ref = None
     # The version tag you get is of the form 'version:100.1222.33.4'. So
     # we need to parse the Chromium tag out.
     with api.context(cwd=manifest_repo):
-        chromium_branch = api.jiri.read_manifest_element(
+        chromium_ref = api.jiri.read_manifest_element(
             manifest=manifest_path,
             element_type="package",
             element_name=props.web_engine_element_name,
-        )["version"][len("version:") :]
+        )["version"]
+        chromium_branch = chromium_ref[len("version:") :]
 
     with api.step.nest("find ICU commit ID in chromium"):
         deps_contents = api.gitiles.fetch(
@@ -104,7 +107,11 @@ def RunSteps(api, props):
             # Download all packages named in the properties.
             for pkg_and_name in cipd_packages_with_icu:
                 dir_name = "dir_{}".format(pkg_and_name.fuchsia_far_name)
-                pkgs.add_package(pkg_and_name.cipd_package_path, "latest", dir_name)
+                pkgs.add_package(
+                    pkg_and_name.cipd_package_path,
+                    pkg_and_name.ref or chromium_ref,
+                    dir_name,
+                )
             api.cipd.ensure(start_dir_path, pkgs)
         sdk_dir_path = start_dir_path.join("sdk")
         far_tool_path = sdk_dir_path.join("tools", "far")
@@ -368,10 +375,12 @@ def GenTests(api):
                 {
                     "cipd_package_path": "dir1/a",
                     "fuchsia_far_name": "archive_1far",
+                    "ref": "stable",
                 },
                 {
                     "cipd_package_path": "dir2/b",
                     "fuchsia_far_name": "archive_2far",
+                    "ref": "latest",
                 },
             ]
         )
@@ -395,6 +404,7 @@ def GenTests(api):
                 {
                     "cipd_package_path": "dir2/b",
                     "fuchsia_far_name": "archive_2far",
+                    "ref": "latest",
                 },
             ]
         )
@@ -417,10 +427,12 @@ def GenTests(api):
                 {
                     "cipd_package_path": "dir1/a",
                     "fuchsia_far_name": "archive_1far",
+                    "ref": "stable",
                 },
                 {
                     "cipd_package_path": "dir2/b",
                     "fuchsia_far_name": "archive_2far",
+                    "ref": "stable",
                 },
             ]
         )
@@ -441,10 +453,12 @@ def GenTests(api):
                 {
                     "cipd_package_path": "dir1/a",
                     "fuchsia_far_name": "archive_1far",
+                    "ref": "stable",
                 },
                 {
                     "cipd_package_path": "dir2/b",
                     "fuchsia_far_name": "archive_2far",
+                    "ref": "stable",
                 },
             ]
         )
@@ -463,10 +477,12 @@ def GenTests(api):
                 {
                     "cipd_package_path": "dir1/a",
                     "fuchsia_far_name": "archive_1far",
+                    "ref": "stable",
                 },
                 {
                     "cipd_package_path": "dir2/b",
                     "fuchsia_far_name": "archive_2far",
+                    "ref": "stable",
                 },
             ]
         )
