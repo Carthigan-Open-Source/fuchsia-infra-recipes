@@ -270,6 +270,7 @@ def environment(
     variables = {
         "CC": cipd_dir.join("bin", "clang"),
         "CXX": cipd_dir.join("bin", "clang++"),
+        "LD": cipd_dir.join("bin", "ld.lld"),
         "CFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CPPFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CXXFLAGS": " ".join(sysroot + target + opt + list(cxxflags)),
@@ -370,7 +371,7 @@ endian = 'little'
 
 def build_meson(api, pkg_dir):
     MESON_GIT = "https://qemu.googlesource.com/meson"
-    src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.2.0rc3")
+    src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.2.1")
 
     bin_dir = pkg_dir.join("bin")
     api.file.ensure_directory("bin", bin_dir)
@@ -505,28 +506,41 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     with api.context(cwd=src_dir, env={"M4": cipd_dir.join("bin", "m4")}):
         api.step("autogen", [src_dir.join("autogen.sh")])
     with api.context(cwd=build_dir):
-        configure(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            host,
-            optimize,
-            [
-                "--disable-debug",
-                "--disable-dependency-tracking",
-                "--disable-docs",
-                "--disable-shared",
-                "--enable-static",
-                "--prefix=%s" % pkg_dir,
-                "--target=%s"
-                # config.sub used by libffi doesn't yet recognize arm64-apple-darwin which
-                # is used by Clang, so replace it with aarch64-apple-darwin to make the
-                # script not fail.
-                % platform.triple.replace("arm64-apple-darwin", "aarch64-apple-darwin"),
-                "--with-pic",
-            ],
-        )
+        try:
+            configure(
+                api,
+                cipd_dir,
+                src_dir,
+                platform,
+                host,
+                optimize,
+                [
+                    "--disable-debug",
+                    "--disable-dependency-tracking",
+                    "--disable-docs",
+                    "--disable-shared",
+                    "--enable-static",
+                    "--prefix=%s" % pkg_dir,
+                    "--target=%s"
+                    # config.sub used by libffi doesn't yet recognize arm64-apple-darwin which
+                    # is used by Clang, so replace it with aarch64-apple-darwin to make the
+                    # script not fail.
+                    % platform.triple.replace(
+                        "arm64-apple-darwin", "aarch64-apple-darwin"
+                    ),
+                    "--with-pic",
+                ],
+            )
+        finally:
+            try:
+                api.file.read_text(
+                    "config.log",
+                    build_dir.join("config.log"),
+                    test_data="# libffi configure log",
+                )
+            except api.step.StepFailure:  # pragma: no cover
+                pass
+
         api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
         api.step("install", ["make", "install"])  # , f"DESTDIR={pkg_dir}"])
 
@@ -884,7 +898,6 @@ def build_qemu(
                     "-Dglusterfs=disabled",
                     "-Dgnutls=disabled",
                     "-Dguest_agent=disabled",
-                    "-Dhax=disabled",
                     "-Diconv=disabled",
                     "-Dlibdaxctl=disabled",
                     "-Dlibiscsi=disabled",

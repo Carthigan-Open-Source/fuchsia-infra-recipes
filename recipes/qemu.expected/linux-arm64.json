@@ -994,7 +994,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/1.2.0rc3"
+      "refs/tags/1.2.1"
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
@@ -3462,6 +3462,7 @@
       "PREFIX=[START_DIR]/pkgconfig",
       "CC=[START_DIR]/cipd/bin/clang",
       "CXX=[START_DIR]/cipd/bin/clang++",
+      "LD=[START_DIR]/cipd/bin/ld.lld",
       "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
       "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
       "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
@@ -3522,6 +3523,7 @@
       "PREFIX=[START_DIR]/bzip2",
       "CC=[START_DIR]/cipd/bin/clang",
       "CXX=[START_DIR]/cipd/bin/clang++",
+      "LD=[START_DIR]/cipd/bin/ld.lld",
       "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
       "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
       "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
@@ -4222,6 +4224,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -4301,6 +4304,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -4342,6 +4346,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -4384,6 +4389,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
@@ -5072,6 +5078,7 @@
       "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "LD=[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA=[START_DIR]/cipd_tool/path/to/ninja/version%%3Apinned-version/ninja",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
@@ -5095,6 +5102,38 @@
     "name": "libffi.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/libffi/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/libffi",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig:[START_DIR]/pkgconfig/lib64/pkgconfig",
+      "PKG_CONFIG_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "libffi.config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@config.log@# libffi configure log@@@",
+      "@@@STEP_LOG_END@config.log@@@"
     ]
   },
   {
@@ -6494,6 +6533,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -6572,6 +6612,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -6613,6 +6654,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -6654,6 +6696,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
@@ -7319,6 +7362,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -7398,6 +7442,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -7439,6 +7484,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
@@ -7480,6 +7526,7 @@
       "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
       "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
@@ -7843,7 +7890,6 @@
       "-Dglusterfs=disabled",
       "-Dgnutls=disabled",
       "-Dguest_agent=disabled",
-      "-Dhax=disabled",
       "-Diconv=disabled",
       "-Dlibdaxctl=disabled",
       "-Dlibiscsi=disabled",
