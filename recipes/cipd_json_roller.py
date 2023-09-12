@@ -153,17 +153,13 @@ def roll_ensure_files(api, checkout_root, props):
                 tag_name=metadata.tag,
                 packages=expanded_packages,
             )
-            api.cipd_util.update_packages(
+            updated_packages += api.cipd_util.update_packages(
                 f"update {ensure_file_relpath}",
                 ensure_file=ensure_file,
                 packages=packages,
                 version=candidate_versions[0],
             )
             api.cipd.ensure_file_resolve(ensure_file)
-            # TODO(fxbug.dev/130779): Only append updated packages.
-            # api.cipd_util.update_packages() doesn't know which packages were
-            # updated yet.
-            updated_packages += packages
 
     return updated_packages
 

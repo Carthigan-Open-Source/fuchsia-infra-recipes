@@ -168,10 +168,14 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             ensure_file (Path): Path to ensure file.
             packages (seq(str)): Packages to update.
             version (str): Target version to update to.
+
+        Returns:
+            list(str): The packages that were updated.
         """
         with self.m.step.nest(step_name):
             lines = self.m.file.read_text("read ensure file", ensure_file).split("\n")
             modified_lines = []
+            updated_packages = []
 
             for line in lines:
                 for package in packages:
@@ -182,14 +186,16 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     # Look for the terminating space character to ensure that we
                     # don't accidentally touch a package whose name is a prefix
                     # of another package.
-                    if line.startswith(f"{package} "):
+                    if line.startswith(f"{package} ") and not line.endswith(version):
                         line = f"{package} {version}"
+                        updated_packages += package
                         break
                 modified_lines.append(line)
 
             self.m.file.write_text(
                 "write ensure file", ensure_file, "\n".join(modified_lines)
             )
+            return updated_packages
 
     def upload_package(
         self,
