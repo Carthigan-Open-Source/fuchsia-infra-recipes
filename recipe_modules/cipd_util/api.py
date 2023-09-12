@@ -188,7 +188,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     # of another package.
                     if line.startswith(f"{package} ") and not line.endswith(version):
                         line = f"{package} {version}"
-                        updated_packages += package
+                        updated_packages.append(package)
                         break
                 modified_lines.append(line)
 
