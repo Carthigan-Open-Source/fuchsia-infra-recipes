@@ -148,7 +148,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
             ".py": [self._Yapf],
-            ".rs": [self._RustFmt],
             ".star": [self._Yapf],
             ".ts": [self._ClangFormat],
             ".triage": [self._Json5Format],
@@ -492,21 +491,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if not self.gofmt:
                     self.gofmt = self.build_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
-
-    def _RustFmt(self, filename):
-        assert self.checkout
-        with self._diff_format("RustFmt", filename):
-            with self.m.step.nest("rustfmt"):
-                self.m.step(
-                    "run",
-                    [
-                        self.build_results.tool("rustfmt"),
-                        f"--config-path={self.checkout.root_dir.join('rustfmt.toml')}",
-                        "--unstable-features",
-                        "--skip-children",
-                        filename,
-                    ],
-                )
 
     def _Yapf(self, filename):
         cmd_format = "fx format-code --files=%s"

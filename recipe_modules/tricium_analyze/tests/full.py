@@ -388,17 +388,6 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("rustfmt")
-        + try_build
-        + api.properties(enabled_analyzers=["RustFmt"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.rs")
-        + formatted_diff_data("path/to/file.rs")
-    )
-
-    yield (
         api.test("yapf")
         + try_build
         + api.properties(enabled_analyzers=["Yapf"])
