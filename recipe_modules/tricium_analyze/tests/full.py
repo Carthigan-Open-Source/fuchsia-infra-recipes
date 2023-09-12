@@ -388,28 +388,6 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("yapf")
-        + try_build
-        + api.properties(enabled_analyzers=["Yapf"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.py")
-        + formatted_diff_data("path/to/file.py")
-    )
-
-    yield (
-        api.test("yapf_no_fx")
-        + try_build
-        + api.properties(enabled_analyzers=["Yapf"], suggest_fx=False)
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.py")
-        + formatted_diff_data("path/to/file.py")
-    )
-
-    yield (
         api.test("dart_format")
         + try_build
         + api.properties(enabled_analyzers=["DartFmt"])

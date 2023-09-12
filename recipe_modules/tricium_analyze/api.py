@@ -147,8 +147,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".fidl": [self._FidlFormat, self._FidlLint],
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
-            ".py": [self._Yapf],
-            ".star": [self._Yapf],
             ".ts": [self._ClangFormat],
             ".triage": [self._Json5Format],
         }
@@ -166,7 +164,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # The paths to these tools may be set directly by the recipe.
         self.go = None
         self.gofmt = None
-        self.yapf = None
 
         self.checkout = None
         self.build_results = None
@@ -491,16 +488,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if not self.gofmt:
                     self.gofmt = self.build_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
-
-    def _Yapf(self, filename):
-        cmd_format = "fx format-code --files=%s"
-        if not self.suggest_fx:
-            cmd_format = "yapf --in-place %s"
-        with self._diff_format("YAPF", filename, cmd_format):
-            with self.m.step.nest("yapf"):
-                if not self.yapf:
-                    self.yapf = self.build_results.tool("yapf")
-                self.m.step("run", [self.yapf, "--in-place", filename])
 
     def _DartFmt(self, filename):
         with self._diff_format("DartFmt", filename):

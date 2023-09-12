@@ -74,7 +74,6 @@ def RunSteps(api, props):
                 api.tricium_analyze.gofmt = cipd_dir.join(
                     "go", platform, "bin", "gofmt"
                 )
-                api.tricium_analyze.yapf = cipd_dir.join("yapf")
 
     project_dir = api.path.abs_to_path(checkout.project(project_name)["path"])
 
