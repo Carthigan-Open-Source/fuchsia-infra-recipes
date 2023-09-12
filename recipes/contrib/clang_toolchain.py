@@ -136,6 +136,11 @@ def RunSteps(
                 "integration",
                 "linux",
             )
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/focal",
+                "git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd",
+                "focal",
+            )
             if not target_platform in [
                 "linux-arm64",
                 "mac-arm64",
@@ -795,6 +800,8 @@ def RunSteps(
                 "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_riscv64-unknown-linux-gnu_SYSROOT=%s"
+                % cipd_dir.join("focal"),
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
                 "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v" % RESULTDB_JSON,
