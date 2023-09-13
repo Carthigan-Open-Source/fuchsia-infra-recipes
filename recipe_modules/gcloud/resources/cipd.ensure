@@ -11,4 +11,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/3pp/tools/gcloud/${platform} version:2@444.0.0.chromium.3
+infra/3pp/tools/gcloud/${platform} version:2@446.0.0.chromium.3
