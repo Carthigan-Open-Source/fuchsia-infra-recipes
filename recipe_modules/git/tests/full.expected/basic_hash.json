@@ -761,7 +761,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git rev-list --count",
-    "timeout": 60.0
+    "timeout": 120.0
   },
   {
     "cmd": [
@@ -772,7 +772,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git rev-list --count (2)",
-    "timeout": 60.0
+    "timeout": 120.0
   },
   {
     "cmd": [],

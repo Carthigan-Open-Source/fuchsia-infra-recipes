@@ -298,7 +298,7 @@ class GitApi(recipe_api.RecipeApi):
             "rev-list",
             "--count",
             rev_string,
-            timeout=self.LOCAL_OPERATION_TIMEOUT,
+            timeout=self.LOCAL_OPERATION_TIMEOUT * 2,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()

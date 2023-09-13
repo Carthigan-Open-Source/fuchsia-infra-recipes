@@ -1470,7 +1470,7 @@
       }
     },
     "name": "git rev-list --count",
-    "timeout": 60.0
+    "timeout": 120.0
   },
   {
     "cmd": [
@@ -1493,7 +1493,7 @@
       }
     },
     "name": "git rev-list --count (2)",
-    "timeout": 60.0
+    "timeout": 120.0
   },
   {
     "cmd": [],
