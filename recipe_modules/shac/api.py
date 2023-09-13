@@ -19,7 +19,7 @@ class ShacApi(recipe_api.RecipeApi):
             # Starlark files or any scripts/tools that shac interfaces with, so it
             # can't be assumed that new findings can only show up in affected files.
             "--all",
-            "--root",
+            "-C",
             root,
             "--json-output",
             self.m.proto.output(sarif_pb2.Document, "JSONPB"),

@@ -7,7 +7,7 @@
       "[CLEANUP]/checkout_tmp_1/shac",
       "check",
       "--all",
-      "--root",
+      "-C",
       "[CLEANUP]/checkout_tmp_1",
       "--json-output",
       "/path/to/tmp/json"
