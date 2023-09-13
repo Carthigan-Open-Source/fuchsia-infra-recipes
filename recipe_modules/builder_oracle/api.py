@@ -43,4 +43,7 @@ class BuilderOracleApi(recipe_api.RecipeApi):
 
     @property
     def _builder_oracle_tool(self):
-        return self.m.ensure_tool("builder_oracle", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/builder_oracle/${platform}",
+        )

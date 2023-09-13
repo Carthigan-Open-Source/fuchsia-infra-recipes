@@ -57,8 +57,9 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
 
     @property
     def _submodule_update_tool(self):
-        return self.m.ensure_tool(
-            "submodule_update", self.resource("tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/submodule_update/${platform}",
         )
 
     def _run(self, step_name, args):

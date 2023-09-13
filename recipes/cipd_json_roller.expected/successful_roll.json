@@ -618,445 +618,6 @@
   },
   {
     "cmd": [],
-    "name": "search for tool manifests"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[START_DIR]/example-foo",
-      "subdir1/**/manifest.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "search for tool manifests.glob `subdir1/**/manifest.json`",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/example-foo/subdir1/a/manifest.json@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/example-foo/subdir1/b/manifest.json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[START_DIR]/example-foo",
-      "subdir2/**/manifest.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "search for tool manifests.glob `subdir2/**/manifest.json`",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/example-foo/subdir2/c/manifest.json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "read subdir1/a/manifest"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/example-foo/subdir1/a/manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read subdir1/a/manifest.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"path\": \"path/to/tool\",@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@manifest.json@}@@@",
-      "@@@STEP_LOG_END@manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure subdir1/a/manifest is latest"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "describe",
-      "path/to/tool",
-      "-version",
-      "version:pinned-version",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure subdir1/a/manifest is latest.cipd describe path/to/tool",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/tool\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ref\": \"latest\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "describe",
-      "path/to/tool",
-      "-version",
-      "latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure subdir1/a/manifest is latest.cipd describe path/to/tool (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/tool\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ref\": \"latest\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "read subdir1/b/manifest"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/example-foo/subdir1/b/manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read subdir1/b/manifest.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"path\": \"path/to/tool\",@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@manifest.json@}@@@",
-      "@@@STEP_LOG_END@manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure subdir1/b/manifest is latest"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "describe",
-      "path/to/tool",
-      "-version",
-      "version:pinned-version",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure subdir1/b/manifest is latest.cipd describe path/to/tool",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/tool\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ref\": \"latest\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "describe",
-      "path/to/tool",
-      "-version",
-      "latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure subdir1/b/manifest is latest.cipd describe path/to/tool (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version:new-vers\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/tool\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ref\": \"latest\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:new-version-to-pin\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\n  \"path\": \"path/to/tool\",\n  \"version\": \"version:new-version-to-pin\"\n}",
-      "[START_DIR]/example-foo/subdir1/b/manifest.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure subdir1/b/manifest is latest.write manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"path\": \"path/to/tool\",@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"version\": \"version:new-version-to-pin\"@@@",
-      "@@@STEP_LOG_LINE@manifest.json@}@@@",
-      "@@@STEP_LOG_END@manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "read subdir2/c/manifest",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@autoroll disabled by manifest@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/example-foo/subdir2/c/manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read subdir2/c/manifest.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"do_not_autoroll\": true,@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"path\": \"path/to/foo\",@@@",
-      "@@@STEP_LOG_LINE@manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@manifest.json@}@@@",
-      "@@@STEP_LOG_END@manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "search for ensure files"
   },
   {
@@ -1241,9 +802,16 @@
   },
   {
     "cmd": [],
-    "name": "ensure subdir1/a/cipd is latest.ensure cipd-resolver",
+    "name": "ensure subdir1/a/cipd is latest.ensure fuchsia/infra/cipd-resolver/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure subdir1/a/cipd is latest.ensure fuchsia/infra/cipd-resolver/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1254,8 +822,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cipd_resolver]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::cipd_resolver]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1270,19 +838,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/a/cipd is latest.ensure cipd-resolver.read manifest",
+    "name": "ensure subdir1/a/cipd is latest.ensure fuchsia/infra/cipd-resolver/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cipd-resolver\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/cipd-resolver/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure subdir1/a/cipd is latest.ensure cipd-resolver.install path/to/cipd-resolver",
+    "name": "ensure subdir1/a/cipd is latest.ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1297,7 +862,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1312,7 +877,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/a/cipd is latest.ensure cipd-resolver.install path/to/cipd-resolver.ensure package directory",
+    "name": "ensure subdir1/a/cipd is latest.ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1322,9 +887,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cipd-resolver version:pinned-version",
+      "fuchsia/infra/cipd-resolver/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1343,7 +908,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/a/cipd is latest.ensure cipd-resolver.install path/to/cipd-resolver.ensure_installed",
+    "name": "ensure subdir1/a/cipd is latest.ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1351,7 +916,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cipd-resolver\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/cipd-resolver/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1361,7 +926,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version/cipd-resolver",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version/cipd-resolver",
       "resolve",
       "-json-output",
       "/path/to/tmp/json",
@@ -1396,7 +961,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure subdir1/a/cipd is latest.update subdir1/a/cipd",
+    "name": "ensure subdir1/a/cipd is latest.update packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1425,7 +990,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/a/cipd is latest.update subdir1/a/cipd.read ensure file",
+    "name": "ensure subdir1/a/cipd is latest.update packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
@@ -1455,7 +1020,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/a/cipd is latest.update subdir1/a/cipd.write ensure file",
+    "name": "ensure subdir1/a/cipd is latest.update packages.write ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
@@ -1567,7 +1132,7 @@
     "name": "ensure subdir1/b/cipd is latest.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@path/to/tool version:pinned-version@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@path/to/tool version:old@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
@@ -1610,7 +1175,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version/cipd-resolver",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version/cipd-resolver",
       "resolve",
       "-json-output",
       "/path/to/tmp/json",
@@ -1645,7 +1210,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure subdir1/b/cipd is latest.update subdir1/b/cipd",
+    "name": "ensure subdir1/b/cipd is latest.update packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1674,9 +1239,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/b/cipd is latest.update subdir1/b/cipd.read ensure file",
+    "name": "ensure subdir1/b/cipd is latest.update packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@path/to/tool version:old@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
@@ -1688,7 +1254,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "",
+      "path/to/tool version:new-version-to-pin",
       "[START_DIR]/example-foo/subdir1/b/cipd.ensure"
     ],
     "infra_step": true,
@@ -1704,9 +1270,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/b/cipd is latest.update subdir1/b/cipd.write ensure file",
+    "name": "ensure subdir1/b/cipd is latest.update packages.write ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@path/to/tool version:new-version-to-pin@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
@@ -1952,7 +1519,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure gerrit"
+    "name": "ensure infra/tools/luci/gerrit/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1962,8 +1536,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/example-foo",
     "infra_step": true,
@@ -1979,19 +1553,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gerrit.read manifest",
+    "name": "ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gerrit\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure gerrit.install path/to/gerrit",
+    "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2006,7 +1577,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/example-foo",
     "infra_step": true,
@@ -2022,7 +1593,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gerrit.install path/to/gerrit.ensure package directory",
+    "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2032,9 +1603,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gerrit version:pinned-version",
+      "infra/tools/luci/gerrit/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2054,7 +1625,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gerrit.install path/to/gerrit.ensure_installed",
+    "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2062,7 +1633,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gerrit\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2072,7 +1643,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version/gerrit",
       "change-query",
       "-host",
       "https://example-review.googlesource.com",
@@ -2176,7 +1747,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://example-review.googlesource.com",

@@ -700,9 +700,16 @@
   },
   {
     "cmd": [],
-    "name": "build gomatools.ensure go.ensure sysroot",
+    "name": "build gomatools.ensure go.ensure fuchsia/third_party/sysroot/linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build gomatools.ensure go.ensure fuchsia/third_party/sysroot/linux.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -713,8 +720,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::linux_sdk]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::linux_sdk]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
@@ -737,19 +744,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build gomatools.ensure go.ensure sysroot.read manifest",
+    "name": "build gomatools.ensure go.ensure fuchsia/third_party/sysroot/linux.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/sysroot\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/sysroot/linux version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build gomatools.ensure go.ensure sysroot.install path/to/sysroot",
+    "name": "build gomatools.ensure go.ensure fuchsia/third_party/sysroot/linux.install fuchsia/third_party/sysroot/linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -764,7 +768,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
@@ -787,7 +791,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build gomatools.ensure go.ensure sysroot.install path/to/sysroot.ensure package directory",
+    "name": "build gomatools.ensure go.ensure fuchsia/third_party/sysroot/linux.install fuchsia/third_party/sysroot/linux.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -797,9 +801,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "-ensure-file",
-      "path/to/sysroot version:pinned-version",
+      "fuchsia/third_party/sysroot/linux version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -826,7 +830,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build gomatools.ensure go.ensure sysroot.install path/to/sysroot.ensure_installed",
+    "name": "build gomatools.ensure go.ensure fuchsia/third_party/sysroot/linux.install fuchsia/third_party/sysroot/linux.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -834,7 +838,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/sysroot\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -907,8 +911,8 @@
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
-      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
-      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "GO111MODULE": "on",
       "GOARCH": "amd64",
       "GOCACHE": "[START_DIR]/go/.cache/go-build",
@@ -942,8 +946,8 @@
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
-      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
-      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "GO111MODULE": "on",
       "GOARCH": "amd64",
       "GOCACHE": "[START_DIR]/go/.cache/go-build",

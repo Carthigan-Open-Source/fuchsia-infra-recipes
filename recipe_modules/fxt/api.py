@@ -182,4 +182,7 @@ class FxtApi(recipe_api.RecipeApi):
 
     @property
     def _fxt_client(self):
-        return self.m.ensure_tool("fxt", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia_internal/infra/fxt/${platform}",
+        )

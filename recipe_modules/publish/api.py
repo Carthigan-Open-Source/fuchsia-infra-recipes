@@ -66,7 +66,10 @@ class PublishApi(recipe_api.RecipeApi):
 
     @property
     def _publish_tool(self):
-        return self.m.ensure_tool("publish", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "turquoise_internal/infra/publish/${platform}",
+        )
 
     def _run(self, step_name, args, **kwargs):
         return self.m.step(step_name, [self._publish_tool] + args, **kwargs)

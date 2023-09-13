@@ -1,4 +1,0 @@
-{
-  "path": "infra/3pp/tools/nsjail/${platform}",
-  "version": "version:2@3.3.chromium.2"
-}

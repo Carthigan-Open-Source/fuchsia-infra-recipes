@@ -30,6 +30,8 @@ class Python3Api(recipe_api.RecipeApi):
         exe_name = "bin/python3"
         if self.m.platform.is_win:
             exe_name += ".exe"
-        return self.m.ensure_tool(
-            "cpython3", self.resource("tool_manifest.json"), executable_path=exe_name
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/3pp/tools/cpython3/${platform}",
+            executable_path=exe_name,
         )

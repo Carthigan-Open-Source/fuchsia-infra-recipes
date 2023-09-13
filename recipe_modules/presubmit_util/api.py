@@ -379,4 +379,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     @property
     def _presubmit_util_tool(self):
-        return self.m.ensure_tool("cl-util", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/cl-util/${platform}",
+        )

@@ -53,7 +53,10 @@ class GerritApi(recipe_api.RecipeApi):
 
     @property
     def _gerrit_path(self):
-        return self.m.ensure_tool("gerrit", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/tools/luci/gerrit/${platform}",
+        )
 
     @functools.cached_property
     def host(self):

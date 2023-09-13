@@ -170,12 +170,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         cmd = []
         ensure_file = self.m.cipd.EnsureFile()
 
-        rdb_tool_metadata = self.m.ensure_tool.get_tool_metadata(
-            "rdb", self.resource("rdb/tool_manifest.json")
-        )
-        ensure_file.add_package(
-            rdb_tool_metadata.path, rdb_tool_metadata.version, subdir=relative_cwd
-        )
+        rdb_package = "infra/tools/rdb/${platform}"
+        rdb_version = self.m.cipd_ensure.get_packages(
+            "read rdb package",
+            self.resource("rdb/cipd.ensure"),
+            test_data=f"{rdb_package} version:pinned-version",
+        )[rdb_package]
+        ensure_file.add_package(rdb_package, rdb_version, subdir=relative_cwd)
         cmd.extend(
             [
                 "./rdb",
@@ -220,12 +221,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 "https://www.googleapis.com/auth/userinfo.email",
                 "https://www.googleapis.com/auth/nest-account",
             ]
-            luci_auth_tool_metadata = self.m.ensure_tool.get_tool_metadata(
-                "rdb", self.resource("luci-auth/tool_manifest.json")
-            )
+            luci_auth_package = "infra/tools/luci-auth/${platform}"
+            luci_auth_version = self.m.cipd_ensure.get_packages(
+                "read luci-auth package",
+                self.resource("luci-auth/cipd.ensure"),
+                test_data=f"{luci_auth_package} version:pinned-version",
+            )[luci_auth_package]
             ensure_file.add_package(
-                luci_auth_tool_metadata.path,
-                luci_auth_tool_metadata.version,
+                luci_auth_package,
+                luci_auth_version,
                 subdir=relative_cwd,
             )
             cmd.extend(
@@ -259,8 +263,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         if is_linux and not is_gce_type and test_bot_cpu == "x64":
             if test_spec.enable_sandboxing:
                 ensure_file.add_package(
-                    self.m.nsjail.tool_metadata.path,
-                    self.m.nsjail.tool_metadata.version,
+                    *self.m.nsjail.tool_metadata,
                     subdir=relative_cwd,
                 )
             if not test_spec.use_tcg:

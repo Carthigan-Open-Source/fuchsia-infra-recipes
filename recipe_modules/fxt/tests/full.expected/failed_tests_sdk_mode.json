@@ -11,9 +11,16 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fxt",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -24,23 +31,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::fxt]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::fxt]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "run external tests.ensure fxt.read manifest",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/fxt\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia_internal/infra/fxt/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fxt.install path/to/fxt",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.install fuchsia_internal/infra/fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -55,10 +59,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "run external tests.ensure fxt.install path/to/fxt.ensure package directory",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.install fuchsia_internal/infra/fxt.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -68,16 +72,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version",
       "-ensure-file",
-      "path/to/fxt version:pinned-version",
+      "fuchsia_internal/infra/fxt/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "run external tests.ensure fxt.install path/to/fxt.ensure_installed",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.install fuchsia_internal/infra/fxt.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -85,7 +89,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/fxt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -95,7 +99,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
       "launch",
       "-gcs-bucket",
       "foo-bucket",
@@ -136,7 +140,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
       "monitor",
       "-timeout",
       "2400",
@@ -156,7 +160,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
       "cleanup",
       "-workspace",
       "test-ws",

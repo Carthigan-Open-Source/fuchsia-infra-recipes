@@ -107,14 +107,16 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
 
     @property
     def _android_downloader_tool(self):
-        return self.m.ensure_tool(
-            "aemu", self.resource("android_downloader/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("android_downloader/cipd.ensure"),
+            "turquoise_internal/infra/aemu/${platform}",
         )
 
     @property
     def _luci_auth(self):
-        return self.m.ensure_tool(
-            "luci-auth", self.resource("luci_auth/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("luci_auth/cipd.ensure"),
+            "infra/tools/luci-auth/${platform}",
         )
 
     def _run(self, step_name, args, **kwargs):

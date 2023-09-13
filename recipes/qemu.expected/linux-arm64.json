@@ -487,7 +487,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure sysroot"
+    "name": "ensure fuchsia/third_party/sysroot/linux"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/sysroot/linux.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -497,23 +504,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::linux_sdk]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::linux_sdk]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure sysroot.read manifest",
+    "name": "ensure fuchsia/third_party/sysroot/linux.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/sysroot\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/sysroot/linux version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure sysroot.install path/to/sysroot",
+    "name": "ensure fuchsia/third_party/sysroot/linux.install fuchsia/third_party/sysroot/linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -528,10 +532,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure sysroot.install path/to/sysroot.ensure package directory",
+    "name": "ensure fuchsia/third_party/sysroot/linux.install fuchsia/third_party/sysroot/linux.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -541,16 +545,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "-ensure-file",
-      "path/to/sysroot version:pinned-version",
+      "fuchsia/third_party/sysroot/linux version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure sysroot.install path/to/sysroot.ensure_installed",
+    "name": "ensure fuchsia/third_party/sysroot/linux.install fuchsia/third_party/sysroot/linux.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -558,7 +562,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/sysroot\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1811,9 +1815,16 @@
   },
   {
     "cmd": [],
-    "name": "sdl.ensure ninja",
+    "name": "sdl.ensure fuchsia/third_party/ninja/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "sdl.ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1824,8 +1835,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::ninja]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -1840,19 +1851,16 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.ensure ninja.read manifest",
+    "name": "sdl.ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/ninja\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "sdl.ensure ninja.install path/to/ninja",
+    "name": "sdl.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1867,7 +1875,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -1882,7 +1890,7 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.ensure ninja.install path/to/ninja.ensure package directory",
+    "name": "sdl.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1892,9 +1900,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version",
       "-ensure-file",
-      "path/to/ninja version:pinned-version",
+      "fuchsia/third_party/ninja/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1913,7 +1921,7 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.ensure ninja.install path/to/ninja.ensure_installed",
+    "name": "sdl.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1921,7 +1929,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/ninja\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1931,9 +1939,16 @@
   },
   {
     "cmd": [],
-    "name": "sdl.ensure cmake",
+    "name": "sdl.ensure fuchsia/third_party/cmake/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "sdl.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1944,8 +1959,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cmake]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::cmake]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -1960,19 +1975,16 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.ensure cmake.read manifest",
+    "name": "sdl.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cmake\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "sdl.ensure cmake.install path/to/cmake",
+    "name": "sdl.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1987,7 +1999,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -2002,7 +2014,7 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.ensure cmake.install path/to/cmake.ensure package directory",
+    "name": "sdl.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2012,9 +2024,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cmake version:pinned-version",
+      "fuchsia/third_party/cmake/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2033,7 +2045,7 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.ensure cmake.install path/to/cmake.ensure_installed",
+    "name": "sdl.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2041,7 +2053,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cmake\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2051,19 +2063,19 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/fuchsia-third_party-sdl",
       "-B",
       "[CLEANUP]/build_tmp_1",
       "-G",
       "Ninja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",
@@ -2097,7 +2109,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[CLEANUP]/build_tmp_1",
       "-j8"
@@ -2122,7 +2134,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[CLEANUP]/build_tmp_1",
       "install"
@@ -2740,7 +2752,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
@@ -2748,12 +2760,12 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",
@@ -2783,7 +2795,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[CLEANUP]/build_tmp_2",
       "-j8"
@@ -2808,7 +2820,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[CLEANUP]/build_tmp_2",
       "install"
@@ -3463,16 +3475,16 @@
       "CC=[START_DIR]/cipd/bin/clang",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "LD=[START_DIR]/cipd/bin/ld.lld",
-      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "NINJA=[START_DIR]/cipd_tool/path/to/ninja/version%%3Apinned-version/ninja"
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
@@ -3524,16 +3536,16 @@
       "CC=[START_DIR]/cipd/bin/clang",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "LD=[START_DIR]/cipd/bin/ld.lld",
-      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "NINJA=[START_DIR]/cipd_tool/path/to/ninja/version%%3Apinned-version/ninja"
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
@@ -4213,20 +4225,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + []\ncpp_args = [sysroot, target] + []\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
+      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + []\ncpp_args = [sysroot, target] + []\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
       "[START_DIR]/aarch64-linux-gnu.txt"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -4248,7 +4260,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[constants]@@@",
-      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'@@@",
+      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@target = '--target=aarch64-linux-gnu'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[built-in options]@@@",
@@ -4300,13 +4312,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -4342,13 +4354,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -4375,7 +4387,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/pixman",
       "install",
@@ -4385,13 +4397,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -5074,13 +5086,13 @@
       "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
       "LD=[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA=[START_DIR]/cipd_tool/path/to/ninja/version%%3Apinned-version/ninja",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -5777,19 +5789,19 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/github-PCRE2Project-pcre2",
       "-B",
       "[CLEANUP]/build_tmp_3",
       "-G",
       "Ninja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",
@@ -5819,7 +5831,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[CLEANUP]/build_tmp_3",
       "-j8"
@@ -5844,7 +5856,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[CLEANUP]/build_tmp_3",
       "install"
@@ -6522,20 +6534,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + []\ncpp_args = [sysroot, target] + []\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
+      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + []\ncpp_args = [sysroot, target] + []\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
       "[START_DIR]/aarch64-linux-gnu.txt"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-glib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -6557,7 +6569,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[constants]@@@",
-      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'@@@",
+      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@target = '--target=aarch64-linux-gnu'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[built-in options]@@@",
@@ -6608,13 +6620,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -6650,13 +6662,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -6683,7 +6695,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/glib",
       "install"
@@ -6692,13 +6704,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -L[START_DIR]/pkgconfig/lib",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7351,20 +7363,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + []\ncpp_args = [sysroot, target] + []\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
+      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + []\ncpp_args = [sysroot, target] + []\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
       "[START_DIR]/aarch64-linux-gnu.txt"
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -7386,7 +7398,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[constants]@@@",
-      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'@@@",
+      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@target = '--target=aarch64-linux-gnu'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[built-in options]@@@",
@@ -7438,13 +7450,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -7480,13 +7492,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -7513,7 +7525,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/libslirp",
       "install"
@@ -7522,13 +7534,13 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7628,12 +7640,12 @@
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7669,12 +7681,12 @@
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7700,25 +7712,25 @@
       "[START_DIR]/fuchsia-third_party-qemu/configure",
       "--cc=[START_DIR]/cipd/bin/clang",
       "--cxx=[TMP_BASE]/clang-wrapper.sh",
-      "--ninja=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "--ninja=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "--prefix=[START_DIR]/qemu/install",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--skip-meson",
       "--build=x86_64-linux-gnu",
       "--host=aarch64-linux-gnu",
-      "--extra-cflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "--extra-cxxflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "--extra-ldflags=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments"
+      "--extra-cflags=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "--extra-cxxflags=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "--extra-ldflags=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7753,12 +7765,12 @@
     "cwd": "[START_DIR]/qemu/build",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7790,18 +7802,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432']\ncpp_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432']\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
+      "\n[constants]\nsysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'\ntarget = '--target=aarch64-linux-gnu'\n\n[built-in options]\nbuildtype = 'release'\nc_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432']\ncpp_args = [sysroot, target] + ['-DHWCAP_ATOMICS=256', '-DHWCAP_USCAT=33554432']\nc_link_args = c_args + []\ncpp_link_args = cpp_args + []\ndefault_library = 'static'\nincludedir = 'include'\nlibdir = 'lib'\n# sys_root = /some/path\n# pkg_config_libdir = /some/path\n\n[binaries]\nc = '[START_DIR]/cipd/bin/clang'\nc_ld = 'lld'\nobjc = '[START_DIR]/cipd/bin/clang'\nobjc_ld = 'lld'\ncpp = '[START_DIR]/cipd/bin/clang++'\ncpp_ld = 'lld'\nar = '[START_DIR]/cipd/bin/llvm-ar'\nstrip = '[START_DIR]/cipd/bin/llvm-strip'\npkgconfig = '[START_DIR]/cipd/bin/pkg-config'\n# exe_wrapper = 'qemu-aarch64'\n\n[host_machine]\nsystem = 'linux'\ncpu_family = 'aarch64'\ncpu = cpu_family\nendian = 'little'\n",
       "[START_DIR]/aarch64-linux-gnu.txt"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7823,7 +7835,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[constants]@@@",
-      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version'@@@",
+      "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@sysroot = '--sysroot=' + '[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%%3Apinned-version'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@target = '--target=aarch64-linux-gnu'@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@@@@",
       "@@@STEP_LOG_LINE@aarch64-linux-gnu.txt@[built-in options]@@@",
@@ -7953,12 +7965,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -7993,12 +8005,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -8037,12 +8049,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -8082,12 +8094,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -8123,12 +8135,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -8160,12 +8172,12 @@
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
-      "NINJA": "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version --target=aarch64-linux-gnu -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -ldl -static-libstdc++ -Qunused-arguments",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "OBJCFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",

@@ -935,9 +935,16 @@
   },
   {
     "cmd": [],
-    "name": "setup goma.ensure cpython3",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -948,8 +955,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::python3]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -976,19 +983,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure cpython3.read manifest",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cpython3\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "setup goma.ensure cpython3.install path/to/cpython3",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1003,7 +1007,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -1030,7 +1034,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure cpython3.install path/to/cpython3.ensure package directory",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1040,9 +1044,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cpython3 version:pinned-version",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1073,7 +1077,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure cpython3.install path/to/cpython3.ensure_installed",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1081,7 +1085,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cpython3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1091,7 +1095,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -1127,7 +1131,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--clang-prefix",
@@ -1162,7 +1166,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "environment",
       "--source",
@@ -1274,7 +1278,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "install",
       "--config",
@@ -1312,7 +1316,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "tests/ui",
@@ -1378,7 +1382,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "tests/ui",
@@ -1448,7 +1452,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "/path/to/tmp/json"
@@ -1489,7 +1493,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -1525,7 +1529,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],
@@ -1638,9 +1642,16 @@
   },
   {
     "cmd": [],
-    "name": "teardown goma.ensure bqupload",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1651,8 +1662,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::bqupload]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1671,19 +1682,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown goma.ensure bqupload.read manifest",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bqupload\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/bqupload/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "teardown goma.ensure bqupload.install path/to/bqupload",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1698,7 +1706,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1717,7 +1725,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown goma.ensure bqupload.install path/to/bqupload.ensure package directory",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1727,9 +1735,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
       "-ensure-file",
-      "path/to/bqupload version:pinned-version",
+      "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1752,7 +1760,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown goma.ensure bqupload.install path/to/bqupload.ensure_installed",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1760,7 +1768,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bqupload\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1770,7 +1778,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],
@@ -1798,7 +1806,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
     ],
@@ -2152,7 +2160,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2321,7 +2329,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2490,7 +2498,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2659,7 +2667,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2828,7 +2836,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2997,7 +3005,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -3166,7 +3174,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -3335,7 +3343,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",

@@ -79,37 +79,10 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::testing_requests]/resources/rdb/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.read manifest",
+    "cmd": [],
+    "name": "shard NAME.read rdb package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/rdb\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -120,8 +93,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::testing_requests]/resources/luci-auth/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/rdb/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -136,14 +109,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard NAME.read manifest (2)",
+    "name": "shard NAME.read rdb package.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/rdb\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/rdb/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard NAME.read luci-auth package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -154,8 +131,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/luci-auth/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -170,14 +147,49 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard NAME.read manifest (3)",
+    "name": "shard NAME.read luci-auth package.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/nsjail\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci-auth/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard NAME.read nsjail package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME.read nsjail package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
@@ -251,6 +263,82 @@
       "@@@STEP_LOG_LINE@NAME2_tests.json@  }@@@",
       "@@@STEP_LOG_LINE@NAME2_tests.json@]@@@",
       "@@@STEP_LOG_END@NAME2_tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard NAME2.read rdb package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/rdb/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME2.read rdb package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/rdb/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard NAME2.read luci-auth package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/luci-auth/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME2.read luci-auth package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci-auth/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
@@ -494,17 +582,17 @@
       "@@@STEP_LOG_LINE@requests@          \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/rdb/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/nsjail\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",
@@ -685,17 +773,17 @@
       "@@@STEP_LOG_LINE@requests@          \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/rdb/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/nsjail\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",

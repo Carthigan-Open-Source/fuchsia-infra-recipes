@@ -195,7 +195,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure publish"
+    "name": "ensure turquoise_internal/infra/publish/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure turquoise_internal/infra/publish/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -205,23 +212,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::publish]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::publish]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure publish.read manifest",
+    "name": "ensure turquoise_internal/infra/publish/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/publish\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@turquoise_internal/infra/publish/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure publish.install path/to/publish",
+    "name": "ensure turquoise_internal/infra/publish/${platform}.install turquoise_internal/infra/publish",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -236,10 +240,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/publish/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure publish.install path/to/publish.ensure package directory",
+    "name": "ensure turquoise_internal/infra/publish/${platform}.install turquoise_internal/infra/publish.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -249,16 +253,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/publish/version%3Apinned-version",
       "-ensure-file",
-      "path/to/publish version:pinned-version",
+      "turquoise_internal/infra/publish/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure publish.install path/to/publish.ensure_installed",
+    "name": "ensure turquoise_internal/infra/publish/${platform}.install turquoise_internal/infra/publish.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -266,7 +270,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/publish\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"turquoise_internal/infra/publish/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -276,7 +280,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version/publish",
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/publish/version%3Apinned-version/publish",
       "release",
       "-product-shortname",
       "product",

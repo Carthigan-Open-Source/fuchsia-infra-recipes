@@ -26,7 +26,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure buildproxywrap"
+    "name": "ensure fuchsia/infra/buildproxywrap/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/buildproxywrap/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -36,23 +43,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure buildproxywrap.read manifest",
+    "name": "ensure fuchsia/infra/buildproxywrap/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/buildproxywrap\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/buildproxywrap/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure buildproxywrap.install path/to/buildproxywrap",
+    "name": "ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -67,10 +71,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure buildproxywrap.install path/to/buildproxywrap.ensure package directory",
+    "name": "ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -80,16 +84,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/version%3Apinned-version",
       "-ensure-file",
-      "path/to/buildproxywrap version:pinned-version",
+      "fuchsia/infra/buildproxywrap/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure buildproxywrap.install path/to/buildproxywrap.ensure_installed",
+    "name": "ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -97,7 +101,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/buildproxywrap\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildproxywrap/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -107,7 +111,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure socat"
+    "name": "ensure fuchsia/third_party/socat/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/socat/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -117,23 +128,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure socat.read manifest",
+    "name": "ensure fuchsia/third_party/socat/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/socat\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/socat/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure socat.install path/to/socat",
+    "name": "ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -148,10 +156,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure socat.install path/to/socat.ensure package directory",
+    "name": "ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -161,16 +169,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/version%3Apinned-version",
       "-ensure-file",
-      "path/to/socat version:pinned-version",
+      "fuchsia/third_party/socat/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure socat.install path/to/socat.ensure_installed",
+    "name": "ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -178,7 +186,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/socat\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/socat/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -188,9 +196,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version/buildproxywrap",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/version%3Apinned-version/buildproxywrap",
       "-socat",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version/bin/socat",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/version%3Apinned-version/bin/socat",
       "-socket_dir",
       "[CLEANUP]/socket_dir_tmp_1",
       "-cfg",

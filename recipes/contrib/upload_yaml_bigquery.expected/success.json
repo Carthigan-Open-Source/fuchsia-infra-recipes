@@ -667,7 +667,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure bqupload"
+    "name": "ensure infra/tools/bqupload/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/tools/bqupload/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -677,8 +684,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::bqupload]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -693,19 +700,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure bqupload.read manifest",
+    "name": "ensure infra/tools/bqupload/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bqupload\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/bqupload/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure bqupload.install path/to/bqupload",
+    "name": "ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -720,7 +724,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -735,7 +739,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure bqupload.install path/to/bqupload.ensure package directory",
+    "name": "ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -745,9 +749,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
       "-ensure-file",
-      "path/to/bqupload version:pinned-version",
+      "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -766,7 +770,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure bqupload.install path/to/bqupload.ensure_installed",
+    "name": "ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -774,7 +778,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bqupload\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -784,7 +788,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra-monitoring-dev.salt_master_monitoring.crimson",
       "{\"data\": \"{\\n  \\\"foo\\\": \\\"bar\\\"\\n}\", \"revision\": \"deadbeef\", \"timestamp\": \"\"}"
     ],

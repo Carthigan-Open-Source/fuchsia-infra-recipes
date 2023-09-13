@@ -55,7 +55,10 @@ class GitilesApi(recipe_api.RecipeApi):
 
     @property
     def _gitiles_path(self):
-        return self.m.ensure_tool("gitiles", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/tools/luci/gitiles/${platform}",
+        )
 
     def _run(self, step_name, cmd, test_data=None, **kwargs):
         full_cmd = [self._gitiles_path]

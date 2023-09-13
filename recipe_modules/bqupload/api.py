@@ -10,7 +10,10 @@ class BquploadApi(recipe_api.RecipeApi):
 
     @property
     def _bqupload_tool(self):
-        return self.m.ensure_tool("bqupload", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/tools/bqupload/${platform}",
+        )
 
     def insert(
         self, step_name, project, dataset, table, rows, alert_emails=(), **kwargs

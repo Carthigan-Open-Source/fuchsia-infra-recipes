@@ -390,7 +390,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure cipd-resolver"
+    "name": "ensure fuchsia/infra/cipd-resolver/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/cipd-resolver/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -400,23 +407,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cipd_resolver]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::cipd_resolver]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure cipd-resolver.read manifest",
+    "name": "ensure fuchsia/infra/cipd-resolver/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cipd-resolver\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/cipd-resolver/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure cipd-resolver.install path/to/cipd-resolver",
+    "name": "ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -431,10 +435,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure cipd-resolver.install path/to/cipd-resolver.ensure package directory",
+    "name": "ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -444,16 +448,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cipd-resolver version:pinned-version",
+      "fuchsia/infra/cipd-resolver/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure cipd-resolver.install path/to/cipd-resolver.ensure_installed",
+    "name": "ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -461,7 +465,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cipd-resolver\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/cipd-resolver/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -471,7 +475,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version/cipd-resolver",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version/cipd-resolver",
       "resolve",
       "-json-output",
       "/path/to/tmp/json",
@@ -648,7 +652,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure monorail"
+    "name": "ensure fuchsia/infra/monorail/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/monorail/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -658,23 +669,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::monorail]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::monorail]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure monorail.read manifest",
+    "name": "ensure fuchsia/infra/monorail/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/monorail\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/monorail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure monorail.install path/to/monorail",
+    "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -689,10 +697,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure monorail.install path/to/monorail.ensure package directory",
+    "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -702,16 +710,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version",
       "-ensure-file",
-      "path/to/monorail version:pinned-version",
+      "fuchsia/infra/monorail/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure monorail.install path/to/monorail.ensure_installed",
+    "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -719,7 +727,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/monorail\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/monorail/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -729,7 +737,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version/monorail",
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version/monorail",
       "new-issue",
       "-summary",
       "action required: publish time zone update, version 2022b",

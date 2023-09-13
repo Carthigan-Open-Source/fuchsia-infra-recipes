@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/cipd_util",
+    "fuchsia/cipd_ensure",
 ]
 
 
@@ -89,7 +89,7 @@ def RunSteps(api):
         ],
     ]
     for packages, platforms, expected_packages in test_cases:
-        expanded_packages = api.cipd_util.expand_packages_by_platforms(
+        expanded_packages = api.cipd_ensure.expand_packages_by_platforms(
             packages=packages,
             platforms=platforms,
         )

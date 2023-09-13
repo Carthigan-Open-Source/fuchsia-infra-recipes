@@ -37,4 +37,7 @@ class AutogardenerApi(recipe_api.RecipeApi):
 
     @property
     def _autogardener_tool(self):
-        return self.m.ensure_tool("autogardener", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/autogardener/${platform}",
+        )

@@ -11,16 +11,17 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
     @property
     def _buildproxywrap_tool(self):
         """Fetch and provision buildproxywrap from CIPD."""
-        return self.m.ensure_tool(
-            "buildproxywrap", self.resource("buildproxywrap/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("buildproxywrap/cipd.ensure"),
+            "fuchsia/infra/buildproxywrap/${platform}",
         )
 
     @property
     def _socat_tool(self):
         """Fetch and provision socat from CIPD."""
-        return self.m.ensure_tool(
-            "socat",
-            self.resource("socat/tool_manifest.json"),
+        return self.m.cipd_ensure(
+            self.resource("socat/cipd.ensure"),
+            "fuchsia/third_party/socat/${platform}",
             executable_path="bin/socat",
         )
 

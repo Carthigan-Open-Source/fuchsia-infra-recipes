@@ -34,9 +34,16 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.ensure update_test_durations",
+    "name": "fuchsia.ensure fuchsia/infra/update_test_durations/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.ensure fuchsia/infra/update_test_durations/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -47,23 +54,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE[fuchsia::update_test_durations].resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE[fuchsia::update_test_durations].resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia.ensure update_test_durations.read manifest",
+    "name": "fuchsia.ensure fuchsia/infra/update_test_durations/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/update_test_durations\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/update_test_durations/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia.ensure update_test_durations.install path/to/update_test_durations",
+    "name": "fuchsia.ensure fuchsia/infra/update_test_durations/${platform}.install fuchsia/infra/update_test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -78,10 +82,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/update_test_durations/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/update_test_durations/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "fuchsia.ensure update_test_durations.install path/to/update_test_durations.ensure package directory",
+    "name": "fuchsia.ensure fuchsia/infra/update_test_durations/${platform}.install fuchsia/infra/update_test_durations.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -91,16 +95,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/update_test_durations/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/update_test_durations/version%3Apinned-version",
       "-ensure-file",
-      "path/to/update_test_durations version:pinned-version",
+      "fuchsia/infra/update_test_durations/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "fuchsia.ensure update_test_durations.install path/to/update_test_durations.ensure_installed",
+    "name": "fuchsia.ensure fuchsia/infra/update_test_durations/${platform}.install fuchsia/infra/update_test_durations.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -108,7 +112,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/update_test_durations\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/update_test_durations/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -118,7 +122,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/update_test_durations/version%3Apinned-version/update_test_durations",
+      "[START_DIR]/cipd_tool/fuchsia/infra/update_test_durations/version%3Apinned-version/update_test_durations",
       "run",
       "-previous-version-dir",
       "[CLEANUP]/fuchsia_tmp_1",
@@ -262,7 +266,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/update_test_durations/version%3Apinned-version/update_test_durations",
+      "[START_DIR]/cipd_tool/fuchsia/infra/update_test_durations/version%3Apinned-version/update_test_durations",
       "run",
       "-previous-version-dir",
       "[CLEANUP]/fuchsia-internal_tmp_1",

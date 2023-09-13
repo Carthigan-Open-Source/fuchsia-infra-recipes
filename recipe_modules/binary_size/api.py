@@ -125,8 +125,9 @@ class BinarySizeApi(recipe_api.RecipeApi):
 
     @property
     def _size_check_tool(self):
-        return self.m.ensure_tool(
-            "size_check", self.resource("size_check/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("size_check/cipd.ensure"),
+            "fuchsia/infra/size_check/${platform}",
         )
 
     def _run_size_check(self, step_name, args, **kwargs):
@@ -134,8 +135,9 @@ class BinarySizeApi(recipe_api.RecipeApi):
 
     @property
     def _size_diff_tool(self):
-        return self.m.ensure_tool(
-            "size_diff", self.resource("size_diff/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("size_diff/cipd.ensure"),
+            "fuchsia/infra/size_diff/${platform}",
         )
 
     def _run_size_diff(self, step_name, args, **kwargs):

@@ -18,7 +18,10 @@ class BundleFetcherApi(recipe_api.RecipeApi):
     def _bundle_fetcher_path(self):
         # Built as "tools/bundle_fetcher:host" via the host_prebuilts-x64-foo
         # builders.
-        return self.m.ensure_tool("bundle_fetcher", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/tools/bundle_fetcher/${platform}",
+        )
 
     def download(self, build_ids, gcs_bucket, out_dir):
         """Downloads and updates product manifests to contain the absolute URIs

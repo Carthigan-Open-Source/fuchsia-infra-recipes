@@ -182,12 +182,14 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
     @property
     def _blobfs_compression_tool(self):
-        return self.m.ensure_tool(
-            "blobfs-compression", self.resource("blobfs_compression/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("blobfs_compression/cipd.ensure"),
+            "fuchsia/tools/blobfs-compression/${platform}",
         )
 
     @property
     def _gcs_util_tool(self):
-        return self.m.ensure_tool(
-            "gcs-util", self.resource("gcs_util/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("gcs_util/cipd.ensure"),
+            "fuchsia/infra/gcs-util/${platform}",
         )

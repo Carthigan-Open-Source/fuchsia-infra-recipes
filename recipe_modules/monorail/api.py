@@ -42,4 +42,7 @@ class MonorailApi(recipe_api.RecipeApi):
 
     @property
     def _monorail_tool(self):
-        return self.m.ensure_tool("monorail", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/monorail/${platform}",
+        )

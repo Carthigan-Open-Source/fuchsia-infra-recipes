@@ -1069,9 +1069,16 @@
   },
   {
     "cmd": [],
-    "name": "setup goma.ensure cpython3",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1082,8 +1089,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::python3]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -1110,19 +1117,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure cpython3.read manifest",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cpython3\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "setup goma.ensure cpython3.install path/to/cpython3",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1137,7 +1141,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -1164,7 +1168,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure cpython3.install path/to/cpython3.ensure package directory",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1174,9 +1178,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cpython3 version:pinned-version",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1207,7 +1211,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure cpython3.install path/to/cpython3.ensure_installed",
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1215,7 +1219,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cpython3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1225,7 +1229,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -1261,7 +1265,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure ninja"
+    "name": "ensure fuchsia/third_party/ninja/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1271,8 +1282,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::ninja]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1296,19 +1307,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure ninja.read manifest",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/ninja\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure ninja.install path/to/ninja",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1323,7 +1331,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1347,7 +1355,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure ninja.install path/to/ninja.ensure package directory",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1357,9 +1365,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version",
       "-ensure-file",
-      "path/to/ninja version:pinned-version",
+      "fuchsia/third_party/ninja/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1387,7 +1395,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure ninja.install path/to/ninja.ensure_installed",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1395,7 +1403,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/ninja\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2256,9 +2264,16 @@
   },
   {
     "cmd": [],
-    "name": "zlib.ensure cmake",
+    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2269,8 +2284,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cmake]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::cmake]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2294,19 +2309,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.ensure cmake.read manifest",
+    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cmake\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zlib.ensure cmake.install path/to/cmake",
+    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2321,7 +2333,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2345,7 +2357,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.ensure cmake.install path/to/cmake.ensure package directory",
+    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2355,9 +2367,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cmake version:pinned-version",
+      "fuchsia/third_party/cmake/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2385,7 +2397,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.ensure cmake.install path/to/cmake.ensure_installed",
+    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2393,7 +2405,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cmake\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2403,7 +2415,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
@@ -2412,7 +2424,7 @@
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -2462,7 +2474,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/zlib_build_target",
       "-j80"
@@ -2496,7 +2508,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/zlib_build_target",
       "install"
@@ -3379,7 +3391,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
@@ -3388,7 +3400,7 @@
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -3439,7 +3451,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/zstd_build",
       "-j80"
@@ -3473,7 +3485,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/zstd_build",
       "install"
@@ -4359,7 +4371,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/libxml2_target/src",
       "-B",
@@ -4368,7 +4380,7 @@
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/libxml2_install_target",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -4427,7 +4439,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/libxml2_target/build",
       "-j80"
@@ -4461,7 +4473,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/libxml2_target/build",
       "install"
@@ -5409,7 +5421,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/boringssl/src",
       "-B",
@@ -5418,7 +5430,7 @@
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -5468,7 +5480,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/boringssl/build",
       "-j80"
@@ -5502,7 +5514,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/boringssl/build",
       "install"
@@ -6388,7 +6400,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/curl/src",
       "-B",
@@ -6397,7 +6409,7 @@
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -6452,7 +6464,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/curl/build",
       "-j80"
@@ -6486,7 +6498,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/curl/build",
       "install"
@@ -7372,7 +7384,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/cpp-httplib/src",
       "-B",
@@ -7381,7 +7393,7 @@
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/cpp_httplib_install",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -7436,7 +7448,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/cpp-httplib/build",
       "install"
@@ -7664,7 +7676,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
       "-S",
       "[START_DIR]/llvm-llvm-project/llvm",
       "-B",
@@ -7672,7 +7684,7 @@
       "-G",
       "Ninja",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -7792,7 +7804,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/llvm_build",
       "-j80",
@@ -7836,7 +7848,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
       "--dir",
       "[START_DIR]/llvm_build",
@@ -7962,9 +7974,16 @@
   },
   {
     "cmd": [],
-    "name": "clang.ninja log and traces.upload traces.ensure gsutil",
+    "name": "clang.ninja log and traces.upload traces.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clang.ninja log and traces.upload traces.ensure infra/3pp/tools/gsutil.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7975,8 +7994,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
@@ -8002,19 +8021,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.ninja log and traces.upload traces.ensure gsutil.read manifest",
+    "name": "clang.ninja log and traces.upload traces.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gsutil\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "clang.ninja log and traces.upload traces.ensure gsutil.install path/to/gsutil",
+    "name": "clang.ninja log and traces.upload traces.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -8029,7 +8045,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
@@ -8055,7 +8071,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.ninja log and traces.upload traces.ensure gsutil.install path/to/gsutil.ensure package directory",
+    "name": "clang.ninja log and traces.upload traces.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -8065,9 +8081,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gsutil version:pinned-version",
+      "infra/3pp/tools/gsutil version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -8097,7 +8113,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.ninja log and traces.upload traces.ensure gsutil.install path/to/gsutil.ensure_installed",
+    "name": "clang.ninja log and traces.upload traces.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -8105,7 +8121,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -8115,7 +8131,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
       "-o",
@@ -8158,7 +8174,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
@@ -8201,7 +8217,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/llvm_build",
       "install-toolchain-distribution"
@@ -8581,7 +8597,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/llvm_build",
       "-j80",
@@ -8622,7 +8638,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
       "--dir",
       "[START_DIR]/llvm_build",
@@ -8828,7 +8844,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "/path/to/tmp/json"
@@ -8869,7 +8885,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -8905,7 +8921,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],
@@ -9018,9 +9034,16 @@
   },
   {
     "cmd": [],
-    "name": "teardown goma.ensure bqupload",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -9031,8 +9054,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::bqupload]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -9051,19 +9074,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown goma.ensure bqupload.read manifest",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bqupload\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/bqupload/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "teardown goma.ensure bqupload.install path/to/bqupload",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -9078,7 +9098,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -9097,7 +9117,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown goma.ensure bqupload.install path/to/bqupload.ensure package directory",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -9107,9 +9127,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
       "-ensure-file",
-      "path/to/bqupload version:pinned-version",
+      "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -9132,7 +9152,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown goma.ensure bqupload.install path/to/bqupload.ensure_installed",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -9140,7 +9160,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bqupload\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -9150,7 +9170,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:26\", \"time_stamp_int\": 1337000007500}}"
     ],

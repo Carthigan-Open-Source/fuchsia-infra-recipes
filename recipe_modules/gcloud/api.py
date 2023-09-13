@@ -14,9 +14,9 @@ class GCloudApi(recipe_api.RecipeApi):
 
     @property
     def _gcloud_executable(self):
-        gcloud_path = self.m.ensure_tool(
-            "gcloud",
-            self.resource("tool_manifest.json"),
+        gcloud_path = self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/3pp/tools/gcloud/${platform}",
             executable_path="bin/gcloud",
         )
         return gcloud_path

@@ -8,15 +8,13 @@ files.
 """
 
 from PB.infra.roller_metadata import RollerMetadata
-from PB.infra.tool_metadata import ToolMetadata
 from PB.recipes.fuchsia.cipd_json_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
-    "fuchsia/cipd_util",
-    "fuchsia/ensure_tool",
     "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/file",
@@ -31,10 +29,7 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     checkout_root, _ = api.git_checkout(repo=props.remote)
-
-    updated_packages = []
-    updated_packages += roll_tool_manifests(api, checkout_root, props)
-    updated_packages += roll_ensure_files(api, checkout_root, props)
+    updated_packages = roll_ensure_files(api, checkout_root, props)
 
     for cmd in props.postprocess_commands:
         api.step(
@@ -54,52 +49,6 @@ def RunSteps(api, props):
         commit_message=commit_message,
     )
     return api.auto_roller.raw_result(change)
-
-
-# TODO(fxbug.dev/130779): Retire in favor of ensure files.
-def roll_tool_manifests(api, checkout_root, props):
-    manifest_paths = []
-    with api.step.nest("search for tool manifests"):
-        for glob in props.manifest_globs:
-            manifest_paths += api.file.glob_paths(f"glob `{glob}`", checkout_root, glob)
-
-    updated_packages = []
-    # Ensure all manifests match their target ref.
-    for manifest_path in manifest_paths:
-        # Get relpath with a stripped extension for a unique and valid step
-        # name.
-        manifest_relpath = api.path.relpath(
-            api.path.splitext(manifest_path)[0],
-            checkout_root,
-        )
-        with api.step.nest(f"read {manifest_relpath}") as presentation:
-            metadata = api.ensure_tool.get_tool_metadata("tool", manifest_path)
-            if metadata.do_not_autoroll:
-                presentation.step_text = "autoroll disabled by manifest"
-                continue
-        target_ref = metadata.target_ref or "latest"
-        with api.step.nest(f"ensure {manifest_relpath} is {target_ref}"):
-            # Use the tag prefix which is currently in the manifest.
-            tag_prefix = metadata.version.split(":", 1)[0]
-            current = api.cipd.describe(metadata.path, metadata.version)
-            target = api.cipd.describe(metadata.path, target_ref)
-            if current.pin.instance_id == target.pin.instance_id:
-                # This package is already pinned to the latest available instance,
-                # so no need to update it.
-                continue
-            # Update the manifest to the oldest tag which starts with the tag
-            # prefix. Using the oldest tag ensures that consecutive attempts to
-            # roll a package to a given instance will yield the same diff even
-            # if newer tags are added to the instance between attempts.
-            tags = [t for t in target.tags if t.tag.startswith(tag_prefix)]
-            oldest_tag = min(tags, key=lambda t: t.registered_ts)
-
-            metadata.version = oldest_tag.tag
-            api.ensure_tool.write_tool_metadata(manifest_path, metadata)
-
-            updated_packages.append(metadata.path)
-
-    return updated_packages
 
 
 def roll_ensure_files(api, checkout_root, props):
@@ -128,20 +77,20 @@ def roll_ensure_files(api, checkout_root, props):
             api.path.mock_add_paths(metadata_path)
             if not api.path.exists(metadata_path):  # pragma: no cover
                 continue
-            metadata = api.ensure_tool.get_roller_metadata(metadata_path)
+            metadata = api.cipd_ensure.get_roller_metadata(metadata_path)
             if metadata.do_not_autoroll:
                 presentation.step_text = "autoroll disabled by roller metadata"
                 continue
         with api.step.nest(f"ensure {ensure_file_relpath} is {metadata.ref}"):
-            packages = api.cipd_util.get_packages(
+            packages = api.cipd_ensure.get_packages(
                 "get packages",
                 ensure_file,
             )
-            platforms = api.cipd_util.get_platforms(
+            platforms = api.cipd_ensure.get_platforms(
                 "get platforms",
                 ensure_file,
             )
-            expanded_packages = api.cipd_util.expand_packages_by_platforms(
+            expanded_packages = api.cipd_ensure.expand_packages_by_platforms(
                 packages=packages,
                 platforms=platforms,
             )
@@ -153,8 +102,8 @@ def roll_ensure_files(api, checkout_root, props):
                 tag_name=metadata.tag,
                 packages=expanded_packages,
             )
-            updated_packages += api.cipd_util.update_packages(
-                f"update {ensure_file_relpath}",
+            updated_packages += api.cipd_ensure.update_packages(
+                "update packages",
                 ensure_file=ensure_file,
                 packages=packages,
                 version=candidate_versions[0],
@@ -176,10 +125,6 @@ def GenTests(api):
         + api.properties(
             remote="https://example.googlesource.com/foo",
             commit_message="[roll] Update pinned packages",
-            manifest_globs=[
-                "subdir1/**/manifest.json",
-                "subdir2/**/manifest.json",
-            ],
             ensure_file_globs=[
                 "subdir1/**/cipd.ensure",
                 "subdir2/**/cipd.ensure",
@@ -192,23 +137,6 @@ def GenTests(api):
             ],
             roll_options=api.auto_roller.Options(
                 remote="https://example.googlesource.com/foo",
-            ),
-        )
-        + api.step_data(
-            "search for tool manifests.glob `subdir1/**/manifest.json`",
-            api.file.glob_paths(
-                [
-                    "subdir1/a/manifest.json",
-                    "subdir1/b/manifest.json",
-                ]
-            ),
-        )
-        + api.step_data(
-            "search for tool manifests.glob `subdir2/**/manifest.json`",
-            api.file.glob_paths(
-                [
-                    "subdir2/c/manifest.json",
-                ]
             ),
         )
         + api.step_data(
@@ -228,66 +156,25 @@ def GenTests(api):
                 ]
             ),
         )
-        # Packages in subdir1/a/manifest should *not* roll.
-        + api.step_data(
-            "ensure subdir1/a/manifest is latest.cipd describe path/to/tool",
-            api.cipd.example_describe(
-                package_name="path/to/tool",
-                version="version:pinned-version",
-                test_data_tags=["version:pinned-version"],
-            ),
-        )
-        + api.step_data(
-            "ensure subdir1/a/manifest is latest.cipd describe path/to/tool (2)",
-            api.cipd.example_describe(
-                package_name="path/to/tool",
-                version="version:pinned-version",
-                test_data_tags=["version:pinned-version"],
-            ),
-        )
-        + api.cipd_util.get_packages(
+        + api.cipd_ensure.get_packages(
             "ensure subdir1/a/cipd is latest.get packages",
-            ["path/to/tool"],
+            {"path/to/tool": "version:pinned-version"},
         )
         + resolved_tags(
             "ensure subdir1/a/cipd is latest",
             ["version:pinned-version"],
         )
-        # Packages in subdir1/b/manifest *should* roll.
-        + api.step_data(
-            "ensure subdir1/b/manifest is latest.cipd describe path/to/tool",
-            api.cipd.example_describe(
-                package_name="path/to/tool",
-                version="version:pinned-version",
-                test_data_tags=["version:pinned-version"],
-            ),
-        )
-        + api.step_data(
-            "ensure subdir1/b/manifest is latest.cipd describe path/to/tool (2)",
-            api.cipd.example_describe(
-                package_name="path/to/tool",
-                version="version:new-version-to-pin",
-                test_data_tags=["version:new-version-to-pin"],
-            ),
-        )
-        + api.cipd_util.get_packages(
+        + api.cipd_ensure.get_packages(
             "ensure subdir1/b/cipd is latest.get packages",
-            ["path/to/tool"],
+            {"path/to/tool": "version:old"},
         )
         + resolved_tags(
             "ensure subdir1/b/cipd is latest",
             ["version:new-version-to-pin"],
         )
-        # Rolling is disabled for the package in subdir2/c/manifest.
-        + api.step_data(
-            "read subdir2/c/manifest.read manifest",
-            api.file.read_proto(
-                ToolMetadata(
-                    path="path/to/foo",
-                    version="version:pinned-version",
-                    do_not_autoroll=True,
-                ),
-            ),
+        + api.cipd_ensure.update_packages(
+            "ensure subdir1/b/cipd is latest.update packages",
+            ["path/to/tool"],
         )
         + api.step_data(
             "read subdir2/c/cipd.read roller metadata",

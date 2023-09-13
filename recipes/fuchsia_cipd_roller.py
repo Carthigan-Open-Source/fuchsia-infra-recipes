@@ -14,8 +14,8 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
-    "fuchsia/cipd_util",
     "fuchsia/debug_symbols",
     "fuchsia/jiri",
     "recipe_engine/cipd",
@@ -270,7 +270,7 @@ def get_platform_specific_packages(api, manifest, package):
         "platforms"
     ) % package
 
-    return api.cipd_util.expand_packages_by_platforms(
+    return api.cipd_ensure.expand_packages_by_platforms(
         packages=[package],
         platforms=platforms,
     )

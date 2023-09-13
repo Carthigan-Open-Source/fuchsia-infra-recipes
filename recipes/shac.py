@@ -10,7 +10,7 @@ from PB.recipes.fuchsia.shac import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/ensure_tool",
+    "fuchsia/cipd_ensure",
     "fuchsia/git_checkout",
     "fuchsia/shac",
     "recipe_engine/properties",
@@ -22,7 +22,10 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     checkout_dir, revision = api.git_checkout(repo=props.remote)
 
-    shac_path = api.ensure_tool("shac", api.resource("tool_manifest.json"))
+    shac_path = api.cipd_ensure(
+        api.resource("cipd.ensure"),
+        "fuchsia/shac/${platform}",
+    )
     api.shac.check(root=checkout_dir, shac_path=shac_path, revision=revision)
 
 

@@ -45,7 +45,10 @@ class CipdResolverApi(recipe_api.RecipeApi):
 
     @property
     def _cipd_resolver_tool(self):
-        return self.m.ensure_tool("cipd-resolver", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/cipd-resolver/${platform}",
+        )
 
     def _run(self, step_name, args, **kwargs):
         return self.m.step(step_name, [self._cipd_resolver_tool] + args, **kwargs)

@@ -30,9 +30,9 @@ class LinuxSDKApi(recipe_api.RecipeApi):
             return
 
         try:
-            self._sysroot = self.m.ensure_tool(
-                "sysroot",
-                self.resource("tool_manifest.json"),
+            self._sysroot = self.m.cipd_ensure(
+                self.resource("cipd.ensure"),
+                "fuchsia/third_party/sysroot/linux",
                 executable_path="",
             )
             yield

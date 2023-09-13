@@ -36,7 +36,10 @@ class BigQueryApi(recipe_api.RecipeApi):
 
     @property
     def _bigquery_tool(self):
-        return self.m.ensure_tool("bigquery", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/bigquery/${platform}",
+        )
 
     def _run(self, step_name, args):
         return self.m.step(step_name, [self._bigquery_tool] + args)

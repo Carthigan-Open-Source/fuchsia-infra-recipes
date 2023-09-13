@@ -39,9 +39,16 @@
   },
   {
     "cmd": [],
-    "name": "upload debug symbols.ensure debugsyms",
+    "name": "upload debug symbols.ensure fuchsia/tools/debugsyms/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload debug symbols.ensure fuchsia/tools/debugsyms/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -52,23 +59,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::debug_symbols]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::debug_symbols]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "upload debug symbols.ensure debugsyms.read manifest",
+    "name": "upload debug symbols.ensure fuchsia/tools/debugsyms/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/debugsyms\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/debugsyms/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload debug symbols.ensure debugsyms.install path/to/debugsyms",
+    "name": "upload debug symbols.ensure fuchsia/tools/debugsyms/${platform}.install fuchsia/tools/debugsyms",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -83,10 +87,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/debugsyms/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "upload debug symbols.ensure debugsyms.install path/to/debugsyms.ensure package directory",
+    "name": "upload debug symbols.ensure fuchsia/tools/debugsyms/${platform}.install fuchsia/tools/debugsyms.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -96,16 +100,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/debugsyms/version%3Apinned-version",
       "-ensure-file",
-      "path/to/debugsyms version:pinned-version",
+      "fuchsia/tools/debugsyms/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload debug symbols.ensure debugsyms.install path/to/debugsyms.ensure_installed",
+    "name": "upload debug symbols.ensure fuchsia/tools/debugsyms/${platform}.install fuchsia/tools/debugsyms.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -113,7 +117,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/debugsyms\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/debugsyms/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -123,7 +127,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version/debugsyms",
+      "[START_DIR]/cipd_tool/fuchsia/tools/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "foo",
@@ -137,7 +141,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version/debugsyms",
+      "[START_DIR]/cipd_tool/fuchsia/tools/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "bar",

@@ -148,9 +148,16 @@
   },
   {
     "cmd": [],
-    "name": "ensure goma base images.ensure gcloud",
+    "name": "ensure goma base images.ensure infra/3pp/tools/gcloud/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure goma base images.ensure infra/3pp/tools/gcloud/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -161,8 +168,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gcloud]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gcloud]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -177,19 +184,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure goma base images.ensure gcloud.read manifest",
+    "name": "ensure goma base images.ensure infra/3pp/tools/gcloud/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcloud\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gcloud/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure goma base images.ensure gcloud.install path/to/gcloud",
+    "name": "ensure goma base images.ensure infra/3pp/tools/gcloud/${platform}.install infra/3pp/tools/gcloud",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -204,7 +208,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -219,7 +223,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure goma base images.ensure gcloud.install path/to/gcloud.ensure package directory",
+    "name": "ensure goma base images.ensure infra/3pp/tools/gcloud/${platform}.install infra/3pp/tools/gcloud.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -229,9 +233,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gcloud version:pinned-version",
+      "infra/3pp/tools/gcloud/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -250,7 +254,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure goma base images.ensure gcloud.install path/to/gcloud.ensure_installed",
+    "name": "ensure goma base images.ensure infra/3pp/tools/gcloud/${platform}.install infra/3pp/tools/gcloud.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -258,7 +262,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gcloud\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gcloud/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -268,7 +272,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -293,7 +297,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -365,7 +369,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -940,9 +944,16 @@
   },
   {
     "cmd": [],
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure infra/3pp/tools/gsutil.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -953,8 +964,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
@@ -970,19 +981,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.read manifest",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gsutil\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -997,7 +1005,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version"
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
@@ -1013,7 +1021,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil.ensure package directory",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -1023,9 +1031,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gsutil version:pinned-version",
+      "infra/3pp/tools/gsutil version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1045,7 +1053,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil.ensure_installed",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1053,7 +1061,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1063,7 +1071,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
@@ -1096,7 +1104,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
@@ -1190,7 +1198,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",

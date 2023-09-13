@@ -80,7 +80,10 @@ class RepoApi(recipe_api.RecipeApi):
 
     @property
     def _repo_tool(self):
-        return self.m.ensure_tool("repo", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/repo",
+        )
 
     def _run(self, step_name, args, **kwargs):
         return self.m.step(

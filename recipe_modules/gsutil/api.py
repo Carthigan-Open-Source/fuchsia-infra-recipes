@@ -260,7 +260,10 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     @property
     def _gsutil_tool(self):
-        return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/3pp/tools/gsutil",
+        )
 
     def _run(self, *args, **kwargs):
         """Return a step to run arbitrary gsutil command."""

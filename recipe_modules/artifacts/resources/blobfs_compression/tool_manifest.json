@@ -1,5 +1,0 @@
-{
-  "path": "fuchsia/tools/blobfs-compression/${platform}",
-  "version": "git_revision:7b2a2a4422df00eef48312d31b0beb7fe9726028",
-  "do_not_autoroll": true
-}

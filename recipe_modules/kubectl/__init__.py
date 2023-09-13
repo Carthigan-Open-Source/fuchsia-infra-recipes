@@ -5,7 +5,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    "fuchsia/ensure_tool",
+    "fuchsia/cipd_ensure",
     "fuchsia/gcloud",
     "recipe_engine/raw_io",
     "recipe_engine/step",

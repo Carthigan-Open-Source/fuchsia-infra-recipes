@@ -829,7 +829,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure gcs-util"
+    "name": "ensure fuchsia/infra/gcs-util/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -839,8 +846,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -865,19 +872,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gcs-util.read manifest",
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcs-util\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/gcs-util/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure gcs-util.install path/to/gcs-util",
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -892,7 +896,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -917,7 +921,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gcs-util.install path/to/gcs-util.ensure package directory",
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -927,9 +931,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gcs-util version:pinned-version",
+      "fuchsia/infra/gcs-util/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -958,7 +962,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gcs-util.install path/to/gcs-util.ensure_installed",
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -966,7 +970,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gcs-util\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/gcs-util/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -976,7 +980,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version/gcs-util",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version/gcs-util",
       "up",
       "-bucket",
       "foo-artifacts",
@@ -1022,9 +1026,16 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fxt",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1035,8 +1046,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::fxt]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::fxt]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1051,19 +1062,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.ensure fxt.read manifest",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/fxt\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia_internal/infra/fxt/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fxt.install path/to/fxt",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.install fuchsia_internal/infra/fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1078,7 +1086,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1093,7 +1101,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.ensure fxt.install path/to/fxt.ensure package directory",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.install fuchsia_internal/infra/fxt.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1103,9 +1111,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version",
       "-ensure-file",
-      "path/to/fxt version:pinned-version",
+      "fuchsia_internal/infra/fxt/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1124,7 +1132,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.ensure fxt.install path/to/fxt.ensure_installed",
+    "name": "run external tests.ensure fuchsia_internal/infra/fxt/${platform}.install fuchsia_internal/infra/fxt.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1132,7 +1140,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/fxt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1142,7 +1150,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
       "launch",
       "-gcs-bucket",
       "foo-artifacts",
@@ -1184,7 +1192,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
       "monitor",
       "-timeout",
       "2400",
@@ -1214,7 +1222,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
       "cleanup",
       "-workspace",
       "test-ws"

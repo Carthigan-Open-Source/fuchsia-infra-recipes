@@ -4,7 +4,7 @@
 
 DEPS = [
     "fuchsia/cache",
-    "fuchsia/ensure_tool",
+    "fuchsia/cipd_ensure",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/path",

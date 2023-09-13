@@ -130,9 +130,16 @@
   },
   {
     "cmd": [],
-    "name": "checkout.ensure gerrit",
+    "name": "checkout.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -143,8 +150,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -160,19 +167,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure gerrit.read manifest",
+    "name": "checkout.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gerrit\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.ensure gerrit.install path/to/gerrit",
+    "name": "checkout.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -187,7 +191,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -203,7 +207,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure gerrit.install path/to/gerrit.ensure package directory",
+    "name": "checkout.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -213,9 +217,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gerrit version:pinned-version",
+      "infra/tools/luci/gerrit/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -235,7 +239,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure gerrit.install path/to/gerrit.ensure_installed",
+    "name": "checkout.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -243,7 +247,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gerrit\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -253,7 +257,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -342,9 +346,16 @@
   },
   {
     "cmd": [],
-    "name": "checkout.ensure jiri",
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -355,8 +366,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -372,19 +383,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure jiri.read manifest",
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.ensure jiri.install path/to/jiri",
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -399,7 +407,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -415,7 +423,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -425,9 +433,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version",
       "-ensure-file",
-      "path/to/jiri version:pinned-version",
+      "fuchsia/tools/jiri/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -447,7 +455,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -455,7 +463,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -465,7 +473,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "init",
       "-vv",
       "-time",
@@ -530,7 +538,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "import",
       "-vv",
       "-time",
@@ -624,7 +632,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "update",
       "-vv",
       "-time",
@@ -686,7 +694,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -730,7 +738,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "patch",
       "-vv",
       "-time",
@@ -882,7 +890,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "run-hooks",
       "-vv",
       "-time",
@@ -916,7 +924,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -960,7 +968,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "snapshot",
       "-vv",
       "-time",
@@ -1019,7 +1027,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "check-clean",
       "-vv",
       "-time",
@@ -1096,9 +1104,16 @@
   },
   {
     "cmd": [],
-    "name": "upload checkout results.ensure gsutil",
+    "name": "upload checkout results.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload checkout results.ensure infra/3pp/tools/gsutil.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1109,8 +1124,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1125,19 +1140,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload checkout results.ensure gsutil.read manifest",
+    "name": "upload checkout results.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gsutil\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload checkout results.ensure gsutil.install path/to/gsutil",
+    "name": "upload checkout results.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1152,7 +1164,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1167,7 +1179,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload checkout results.ensure gsutil.install path/to/gsutil.ensure package directory",
+    "name": "upload checkout results.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1177,9 +1189,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gsutil version:pinned-version",
+      "infra/3pp/tools/gsutil version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1198,7 +1210,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload checkout results.ensure gsutil.install path/to/gsutil.ensure_installed",
+    "name": "upload checkout results.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1206,7 +1218,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1216,7 +1228,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
       "-o",
@@ -1273,7 +1285,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "source-manifest",
       "-vv",
       "-time",
@@ -1318,7 +1330,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
@@ -1399,7 +1411,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -1559,9 +1571,16 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure nsjail",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1572,8 +1591,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1589,19 +1608,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure nsjail.read manifest",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/nsjail\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure nsjail.install path/to/nsjail",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1616,7 +1632,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1632,7 +1648,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure nsjail.install path/to/nsjail.ensure package directory",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1642,9 +1658,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version",
       "-ensure-file",
-      "path/to/nsjail version:pinned-version",
+      "infra/3pp/tools/nsjail/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1664,7 +1680,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure nsjail.install path/to/nsjail.ensure_installed",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1672,7 +1688,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/nsjail\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/nsjail/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1682,9 +1698,16 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure dumb_init",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1695,8 +1718,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1712,19 +1735,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure dumb_init.read manifest",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/dumb_init\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/dumb_init/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure dumb_init.install path/to/dumb_init",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1739,7 +1759,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1755,7 +1775,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure dumb_init.install path/to/dumb_init.ensure package directory",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1765,9 +1785,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version",
       "-ensure-file",
-      "path/to/dumb_init version:pinned-version",
+      "fuchsia/infra/dumb_init/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1787,7 +1807,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure dumb_init.install path/to/dumb_init.ensure_installed",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1795,7 +1815,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/dumb_init\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/dumb_init/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1889,7 +1909,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version/nsjail",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version/nsjail",
       "--forward_signals",
       "--disable_clone_newipc",
       "--disable_clone_newuts",
@@ -2002,7 +2022,7 @@
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_1",
       "--bindmount_ro",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version/dumb_init",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -2030,7 +2050,7 @@
       "--env",
       "XDG_STATE_HOME=/tmp",
       "--",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version/dumb_init",
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
@@ -2256,9 +2276,16 @@
   },
   {
     "cmd": [],
-    "name": "build.setup goma.ensure cpython3",
+    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2269,8 +2296,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::python3]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -2297,19 +2324,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.setup goma.ensure cpython3.read manifest",
+    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cpython3\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.setup goma.ensure cpython3.install path/to/cpython3",
+    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2324,7 +2348,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -2351,7 +2375,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.setup goma.ensure cpython3.install path/to/cpython3.ensure package directory",
+    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2361,9 +2385,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version",
       "-ensure-file",
-      "path/to/cpython3 version:pinned-version",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2394,7 +2418,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.setup goma.ensure cpython3.install path/to/cpython3.ensure_installed",
+    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2402,7 +2426,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cpython3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2412,7 +2436,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -2634,9 +2658,16 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure buildproxywrap",
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2647,8 +2678,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
@@ -2688,19 +2719,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure buildproxywrap.read manifest",
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/buildproxywrap\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/buildproxywrap/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure buildproxywrap.install path/to/buildproxywrap",
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2715,7 +2743,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/version%3Apinned-version"
     ],
     "env": {
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
@@ -2755,7 +2783,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure buildproxywrap.install path/to/buildproxywrap.ensure package directory",
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2765,9 +2793,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/version%3Apinned-version",
       "-ensure-file",
-      "path/to/buildproxywrap version:pinned-version",
+      "fuchsia/infra/buildproxywrap/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2811,7 +2839,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure buildproxywrap.install path/to/buildproxywrap.ensure_installed",
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2819,7 +2847,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/buildproxywrap\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildproxywrap/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2829,9 +2857,16 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure socat",
+    "name": "build.ensure fuchsia/third_party/socat/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2842,8 +2877,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
@@ -2883,19 +2918,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure socat.read manifest",
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/socat\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/socat/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure socat.install path/to/socat",
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2910,7 +2942,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/version%3Apinned-version"
     ],
     "env": {
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
@@ -2950,7 +2982,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure socat.install path/to/socat.ensure package directory",
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2960,9 +2992,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/version%3Apinned-version",
       "-ensure-file",
-      "path/to/socat version:pinned-version",
+      "fuchsia/third_party/socat/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -3006,7 +3038,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure socat.install path/to/socat.ensure_installed",
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3014,7 +3046,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/socat\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/socat/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -3024,9 +3056,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version/buildproxywrap",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/version%3Apinned-version/buildproxywrap",
       "-socat",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version/bin/socat",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/version%3Apinned-version/bin/socat",
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_1",
       "-cfg",
@@ -3579,9 +3611,16 @@
   },
   {
     "cmd": [],
-    "name": "build.teardown remote execution.ensure bqupload",
+    "name": "build.teardown remote execution.ensure infra/tools/bqupload/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.teardown remote execution.ensure infra/tools/bqupload/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3592,8 +3631,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::bqupload]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3626,19 +3665,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.ensure bqupload.read manifest",
+    "name": "build.teardown remote execution.ensure infra/tools/bqupload/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bqupload\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/bqupload/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.teardown remote execution.ensure bqupload.install path/to/bqupload",
+    "name": "build.teardown remote execution.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3653,7 +3689,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3686,7 +3722,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.ensure bqupload.install path/to/bqupload.ensure package directory",
+    "name": "build.teardown remote execution.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3696,9 +3732,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
       "-ensure-file",
-      "path/to/bqupload version:pinned-version",
+      "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -3735,7 +3771,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.ensure bqupload.install path/to/bqupload.ensure_installed",
+    "name": "build.teardown remote execution.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3743,7 +3779,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bqupload\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -3753,7 +3789,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"created_at\": \"2012-05-14T12:53:24.500Z\", \"instance\": \"fake_rbe_instance\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -3909,7 +3945,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
       "/path/to/tmp/json"
@@ -3950,7 +3986,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -3986,7 +4022,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -4099,7 +4135,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:26\", \"time_stamp_int\": 1337000007500}}"
     ],
@@ -4273,7 +4309,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
@@ -4342,7 +4378,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:30.500000Z",
       "-o",
@@ -4374,7 +4410,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:32.000000Z",
       "-o",
@@ -4406,7 +4442,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
       "check-clean",
       "-vv",
       "-time",
@@ -4444,7 +4480,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:33.500000Z",
       "-o",
@@ -4900,37 +4936,10 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::testing_requests]/resources/rdb/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "construct task requests.shard Vim2.read manifest",
+    "cmd": [],
+    "name": "construct task requests.shard Vim2.read rdb package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/rdb\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4941,8 +4950,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::testing_requests]/resources/luci-auth/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/rdb/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4957,14 +4966,87 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "construct task requests.shard Vim2.read manifest (2)",
+    "name": "construct task requests.shard Vim2.read rdb package.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/rdb\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/rdb/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "construct task requests.shard Vim2.read luci-auth package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::testing_requests]/resources/luci-auth/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "construct task requests.shard Vim2.read luci-auth package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci-auth/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "construct task requests.shard Vim2.read nsjail package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "construct task requests.shard Vim2.read nsjail package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
@@ -5104,7 +5186,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"Vim2\",\n    \"priority\": \"200\",\n    \"realm\": \"fuchsia:try\",\n    \"resultdb\": {\n      \"enable\": true\n    },\n    \"service_account\": \"service_account\",\n    \"tags\": [\n      \"board:boards/x64.gni\",\n      \"build_type:debug\",\n      \"product:products/core.gni\",\n      \"role:tester\",\n      \"task_name:Vim2\",\n      \"test_environment_name:Khadas Vim2 Max-x64\",\n      \"test_shard_hash:25b2aa9dca2fa7c21b083ab393ccfb6705eac7cd6bb00b05911db593a82663a1\",\n      \"variants:asan\"\n    ],\n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\",\n        \"properties\": {\n          \"cas_input_root\": {\n            \"cas_instance\": \"projects/example-cas-server/instances/default_instance\",\n            \"digest\": {\n              \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n              \"size_bytes\": \"0\"\n            }\n          },\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"path/to/rdb\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"path/to/rdb\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"path/to/nsjail\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              }\n            ]\n          },\n          \"command\": [\n            \"./rdb\",\n            \"stream\",\n            \"-var\",\n            \"builder:\",\n            \"--\",\n            \"./luci-auth\",\n            \"context\",\n            \"-scopes\",\n            \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\",\n            \"--\",\n            \"./linux_x64/botanist\",\n            \"-level\",\n            \"debug\",\n            \"run\",\n            \"-images\",\n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\",\n            \"-timeout\",\n            \"1800s\",\n            \"-serial-log-dir\",\n            \"../../serial_logs\",\n            \"-syslog-dir\",\n            \"../../syslogs\",\n            \"-config\",\n            \"/etc/botanist/config.json\",\n            \"-out-dir\",\n            \"out\",\n            \"-snapshot-output\",\n            \"snapshot.zip\",\n            \"Vim2_tests.json\"\n          ],\n          \"containment\": {\n            \"containment_type\": \"NONE\"\n          },\n          \"dimensions\": [\n            {\n              \"key\": \"device_type\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"kvm\",\n              \"value\": \"1\"\n            },\n            {\n              \"key\": \"pool\",\n              \"value\": \"fuchsia.tests\"\n            },\n            {\n              \"key\": \"serial\",\n              \"value\": \"1\"\n            }\n          ],\n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"BOOTSERVER_PATH\",\n              \"value\": \"./linux_x64/bootserver_new\"\n            },\n            {\n              \"key\": \"BUILDBUCKET_ID\",\n              \"value\": \"8945511751514863184\"\n            },\n            {\n              \"key\": \"BUILD_CREATE_TIME\",\n              \"value\": \"1337000015\"\n            },\n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\",\n              \"value\": \"${ISOLATED_OUTDIR}\"\n            },\n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\",\n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\"\n            },\n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"SWARMING_BOT_FILE\",\n              \"value\": \"${SWARMING_BOT_FILE}\"\n            },\n            {\n              \"key\": \"TSAN_OPTIONS\",\n              \"value\": \"external_symbolizer_path=linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            }\n          ],\n          \"env_prefixes\": [\n            {\n              \"key\": \"PATH\",\n              \"value\": [\n                \"out/not-default/linux_x64\"\n              ]\n            }\n          ],\n          \"execution_timeout_secs\": \"1860\",\n          \"grace_period_secs\": \"30\",\n          \"idempotent\": false,\n          \"io_timeout_secs\": \"300\",\n          \"outputs\": [\n            \"serial_logs\",\n            \"syslogs\"\n          ],\n          \"relative_cwd\": \"out/not-default\"\n        },\n        \"wait_for_capacity\": false\n      }\n    ]\n  }\n]",
+      "[\n  {\n    \"name\": \"Vim2\",\n    \"priority\": \"200\",\n    \"realm\": \"fuchsia:try\",\n    \"resultdb\": {\n      \"enable\": true\n    },\n    \"service_account\": \"service_account\",\n    \"tags\": [\n      \"board:boards/x64.gni\",\n      \"build_type:debug\",\n      \"product:products/core.gni\",\n      \"role:tester\",\n      \"task_name:Vim2\",\n      \"test_environment_name:Khadas Vim2 Max-x64\",\n      \"test_shard_hash:25b2aa9dca2fa7c21b083ab393ccfb6705eac7cd6bb00b05911db593a82663a1\",\n      \"variants:asan\"\n    ],\n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\",\n        \"properties\": {\n          \"cas_input_root\": {\n            \"cas_instance\": \"projects/example-cas-server/instances/default_instance\",\n            \"digest\": {\n              \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n              \"size_bytes\": \"0\"\n            }\n          },\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/rdb/${platform}\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              }\n            ]\n          },\n          \"command\": [\n            \"./rdb\",\n            \"stream\",\n            \"-var\",\n            \"builder:\",\n            \"--\",\n            \"./luci-auth\",\n            \"context\",\n            \"-scopes\",\n            \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\",\n            \"--\",\n            \"./linux_x64/botanist\",\n            \"-level\",\n            \"debug\",\n            \"run\",\n            \"-images\",\n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\",\n            \"-timeout\",\n            \"1800s\",\n            \"-serial-log-dir\",\n            \"../../serial_logs\",\n            \"-syslog-dir\",\n            \"../../syslogs\",\n            \"-config\",\n            \"/etc/botanist/config.json\",\n            \"-out-dir\",\n            \"out\",\n            \"-snapshot-output\",\n            \"snapshot.zip\",\n            \"Vim2_tests.json\"\n          ],\n          \"containment\": {\n            \"containment_type\": \"NONE\"\n          },\n          \"dimensions\": [\n            {\n              \"key\": \"device_type\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"kvm\",\n              \"value\": \"1\"\n            },\n            {\n              \"key\": \"pool\",\n              \"value\": \"fuchsia.tests\"\n            },\n            {\n              \"key\": \"serial\",\n              \"value\": \"1\"\n            }\n          ],\n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"BOOTSERVER_PATH\",\n              \"value\": \"./linux_x64/bootserver_new\"\n            },\n            {\n              \"key\": \"BUILDBUCKET_ID\",\n              \"value\": \"8945511751514863184\"\n            },\n            {\n              \"key\": \"BUILD_CREATE_TIME\",\n              \"value\": \"1337000015\"\n            },\n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\",\n              \"value\": \"${ISOLATED_OUTDIR}\"\n            },\n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\",\n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\"\n            },\n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"SWARMING_BOT_FILE\",\n              \"value\": \"${SWARMING_BOT_FILE}\"\n            },\n            {\n              \"key\": \"TSAN_OPTIONS\",\n              \"value\": \"external_symbolizer_path=linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            }\n          ],\n          \"env_prefixes\": [\n            {\n              \"key\": \"PATH\",\n              \"value\": [\n                \"out/not-default/linux_x64\"\n              ]\n            }\n          ],\n          \"execution_timeout_secs\": \"1860\",\n          \"grace_period_secs\": \"30\",\n          \"idempotent\": false,\n          \"io_timeout_secs\": \"300\",\n          \"outputs\": [\n            \"serial_logs\",\n            \"syslogs\"\n          ],\n          \"relative_cwd\": \"out/not-default\"\n        },\n        \"wait_for_capacity\": false\n      }\n    ]\n  }\n]",
       "[CLEANUP]/test_orchestration_inputs_tmp_1/task_requests.json"
     ],
     "infra_step": true,
@@ -5156,17 +5238,17 @@
       "@@@STEP_LOG_LINE@task_requests.json@          \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@task_requests.json@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"infra/tools/rdb/${platform}\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              },@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"path/to/rdb\",@@@",
+      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              },@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"path/to/nsjail\",@@@",
+      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              }@@@",
@@ -5499,9 +5581,16 @@
   },
   {
     "cmd": [],
-    "name": "upload artifacts.ensure gcs-util",
+    "name": "upload artifacts.ensure fuchsia/infra/gcs-util/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload artifacts.ensure fuchsia/infra/gcs-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -5512,8 +5601,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5528,19 +5617,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts.ensure gcs-util.read manifest",
+    "name": "upload artifacts.ensure fuchsia/infra/gcs-util/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcs-util\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/gcs-util/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload artifacts.ensure gcs-util.install path/to/gcs-util",
+    "name": "upload artifacts.ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5555,7 +5641,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5570,7 +5656,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts.ensure gcs-util.install path/to/gcs-util.ensure package directory",
+    "name": "upload artifacts.ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5580,9 +5666,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gcs-util version:pinned-version",
+      "fuchsia/infra/gcs-util/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -5601,7 +5687,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts.ensure gcs-util.install path/to/gcs-util.ensure_installed",
+    "name": "upload artifacts.ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -5609,7 +5695,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gcs-util\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/gcs-util/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -5619,9 +5705,16 @@
   },
   {
     "cmd": [],
-    "name": "upload artifacts.ensure blobfs-compression",
+    "name": "upload artifacts.ensure fuchsia/tools/blobfs-compression/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload artifacts.ensure fuchsia/tools/blobfs-compression/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -5632,8 +5725,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::artifacts]/resources/blobfs_compression/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/blobfs_compression/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5648,19 +5741,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts.ensure blobfs-compression.read manifest",
+    "name": "upload artifacts.ensure fuchsia/tools/blobfs-compression/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/blobfs-compression\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/blobfs-compression/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression",
+    "name": "upload artifacts.ensure fuchsia/tools/blobfs-compression/${platform}.install fuchsia/tools/blobfs-compression",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5675,7 +5765,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/blobfs-compression/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/blobfs-compression/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5690,7 +5780,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression.ensure package directory",
+    "name": "upload artifacts.ensure fuchsia/tools/blobfs-compression/${platform}.install fuchsia/tools/blobfs-compression.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5700,9 +5790,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/blobfs-compression/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/blobfs-compression/version%3Apinned-version",
       "-ensure-file",
-      "path/to/blobfs-compression version:pinned-version",
+      "fuchsia/tools/blobfs-compression/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -5721,7 +5811,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression.ensure_installed",
+    "name": "upload artifacts.ensure fuchsia/tools/blobfs-compression/${platform}.install fuchsia/tools/blobfs-compression.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -5729,7 +5819,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/blobfs-compression\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/blobfs-compression/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -5739,10 +5829,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version/gcs-util",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version/gcs-util",
       "verify-blobs",
       "-blobfs-compression-path",
-      "[START_DIR]/cipd_tool/path/to/blobfs-compression/version%3Apinned-version/blobfs-compression",
+      "[START_DIR]/cipd_tool/fuchsia/tools/blobfs-compression/version%3Apinned-version/blobfs-compression",
       "-manifest-path",
       "null"
     ],
@@ -5765,7 +5855,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version/gcs-util",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/version%3Apinned-version/gcs-util",
       "up",
       "-bucket",
       "fuchsia-infra-artifacts",
@@ -5876,7 +5966,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure size_check"
+    "name": "ensure fuchsia/infra/size_check/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/size_check/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -5886,8 +5983,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::binary_size]/resources/size_check/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::binary_size]/resources/size_check/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5902,19 +5999,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure size_check.read manifest",
+    "name": "ensure fuchsia/infra/size_check/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/size_check\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/size_check/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure size_check.install path/to/size_check",
+    "name": "ensure fuchsia/infra/size_check/${platform}.install fuchsia/infra/size_check",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -5929,7 +6023,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/size_check/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5944,7 +6038,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure size_check.install path/to/size_check.ensure package directory",
+    "name": "ensure fuchsia/infra/size_check/${platform}.install fuchsia/infra/size_check.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5954,9 +6048,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/size_check/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/version%3Apinned-version",
       "-ensure-file",
-      "path/to/size_check version:pinned-version",
+      "fuchsia/infra/size_check/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -5975,7 +6069,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure size_check.install path/to/size_check.ensure_installed",
+    "name": "ensure fuchsia/infra/size_check/${platform}.install fuchsia/infra/size_check.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -5983,7 +6077,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/size_check\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/size_check/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -5993,7 +6087,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/size_check/version%3Apinned-version/size_check",
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/version%3Apinned-version/size_check",
       "budgets",
       "-binary-sizes-json-input",
       "{\"component\": 1}"

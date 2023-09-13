@@ -138,7 +138,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure ninja"
+    "name": "ensure fuchsia/third_party/ninja/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -148,8 +155,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::ninja]\\resources\\tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::ninja]\\resources\\cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
@@ -172,19 +179,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure ninja.read manifest",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/ninja\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure ninja.install path/to/ninja",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -199,7 +203,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version"
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\version%3Apinned-version"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
@@ -222,7 +226,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure ninja.install path/to/ninja.ensure package directory",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -232,9 +236,9 @@
       "cipd.bat",
       "ensure",
       "-root",
-      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\version%3Apinned-version",
       "-ensure-file",
-      "path/to/ninja version:pinned-version",
+      "fuchsia/third_party/ninja/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -261,7 +265,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure ninja.install path/to/ninja.ensure_installed",
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -269,7 +273,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/ninja\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1133,9 +1137,16 @@
   },
   {
     "cmd": [],
-    "name": "boringssl.ensure cmake",
+    "name": "boringssl.ensure fuchsia/third_party/cmake/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "boringssl.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1146,8 +1157,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cmake]\\resources\\tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::cmake]\\resources\\cipd.ensure",
+      "/path/to/tmp/"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
@@ -1170,19 +1181,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.ensure cmake.read manifest",
+    "name": "boringssl.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cmake\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "boringssl.ensure cmake.install path/to/cmake",
+    "name": "boringssl.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1197,7 +1205,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\cipd_tool\\path\\to\\cmake\\version%3Apinned-version"
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\version%3Apinned-version"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
@@ -1220,7 +1228,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.ensure cmake.install path/to/cmake.ensure package directory",
+    "name": "boringssl.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1230,9 +1238,9 @@
       "cipd.bat",
       "ensure",
       "-root",
-      "[START_DIR]\\cipd_tool\\path\\to\\cmake\\version%3Apinned-version",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\version%3Apinned-version",
       "-ensure-file",
-      "path/to/cmake version:pinned-version",
+      "fuchsia/third_party/cmake/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1259,7 +1267,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.ensure cmake.install path/to/cmake.ensure_installed",
+    "name": "boringssl.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1267,7 +1275,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cmake\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1277,7 +1285,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\cmake\\version%3Apinned-version\\bin\\cmake",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\version%3Apinned-version\\bin\\cmake",
       "-S",
       "[START_DIR]\\src\\boringssl",
       "-B",
@@ -1291,7 +1299,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MT=mt.exe",
       "-DCMAKE_RC=rc.exe"
@@ -1323,7 +1331,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\boringssl-build",
       "-j8"
@@ -1356,7 +1364,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\boringssl-build",
       "install"
@@ -2135,7 +2143,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\cmake\\version%3Apinned-version\\bin\\cmake",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\version%3Apinned-version\\bin\\cmake",
       "-S",
       "[START_DIR]\\src\\cmake",
       "-B",
@@ -2152,7 +2160,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MT=mt.exe",
       "-DCMAKE_RC=rc.exe"
@@ -2181,7 +2189,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\cmake-build",
       "-j8"
@@ -2211,7 +2219,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\cmake-build",
       "install"

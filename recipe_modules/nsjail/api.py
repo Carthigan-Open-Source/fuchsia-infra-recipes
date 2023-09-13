@@ -6,6 +6,8 @@ from functools import cached_property
 
 from recipe_engine import recipe_api
 
+NSJAIL_PKG = "infra/3pp/tools/nsjail/${platform}"
+
 
 class NsjailCmdBuilder:
     """NsjailCmdBuilder builds a command to run an nsjail sandbox."""
@@ -244,20 +246,27 @@ class NsjailApi(recipe_api.RecipeApi):
 
     @cached_property
     def tool_metadata(self):
-        return self.m.ensure_tool.get_tool_metadata(
-            "nsjail", self.resource("nsjail/tool_manifest.json")
-        )
+        version = self.m.cipd_ensure.get_packages(
+            "read nsjail package",
+            self.resource("nsjail/cipd.ensure"),
+            test_data=f"{NSJAIL_PKG} version:pinned-version",
+        )[NSJAIL_PKG]
+        return NSJAIL_PKG, version
 
     @property
     def _nsjail_tool(self):
         """Fetch and provision nsjail from CIPD."""
-        return self.m.ensure_tool("nsjail", self.resource("nsjail/tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("nsjail/cipd.ensure"),
+            NSJAIL_PKG,
+        )
 
     @property
     def _dumb_init_tool(self):
         """Fetch and provision dumb_init from CIPD."""
-        return self.m.ensure_tool(
-            "dumb_init", self.resource("dumb_init/tool_manifest.json")
+        return self.m.cipd_ensure(
+            self.resource("dumb_init/cipd.ensure"),
+            "fuchsia/infra/dumb_init/${platform}",
         )
 
     def sandboxed_cmd(

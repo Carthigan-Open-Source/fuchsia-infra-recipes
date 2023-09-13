@@ -197,8 +197,10 @@ class RbeApi(recipe_api.RecipeApi):
 
     @property
     def _ensure_reclient_path(self):
-        return self.m.ensure_tool(
-            "reclient", self.resource("tool_manifest.json"), executable_path=""
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "infra/rbe/client/${platform}",
+            executable_path="",
         )
 
     @property

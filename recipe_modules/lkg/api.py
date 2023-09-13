@@ -68,4 +68,7 @@ class LKGApi(recipe_api.RecipeApi):
 
     @property
     def _lkg_tool(self):
-        return self.m.ensure_tool("lkg", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/lkg/${platform}",
+        )

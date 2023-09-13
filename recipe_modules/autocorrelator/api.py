@@ -296,4 +296,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
     @property
     def _autocorrelator_tool(self):
-        return self.m.ensure_tool("autocorrelator", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/autocorrelator/${platform}",
+        )

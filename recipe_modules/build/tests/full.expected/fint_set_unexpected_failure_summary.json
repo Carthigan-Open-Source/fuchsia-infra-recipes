@@ -126,9 +126,16 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure nsjail",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -139,8 +146,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -155,19 +162,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure nsjail.read manifest",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/nsjail\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure nsjail.install path/to/nsjail",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -182,7 +186,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -197,7 +201,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure nsjail.install path/to/nsjail.ensure package directory",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -207,9 +211,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version",
       "-ensure-file",
-      "path/to/nsjail version:pinned-version",
+      "infra/3pp/tools/nsjail/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -228,7 +232,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure nsjail.install path/to/nsjail.ensure_installed",
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -236,7 +240,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/nsjail\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/nsjail/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -246,9 +250,16 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure dumb_init",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -259,8 +270,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -275,19 +286,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure dumb_init.read manifest",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/dumb_init\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/dumb_init/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure dumb_init.install path/to/dumb_init",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -302,7 +310,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -317,7 +325,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure dumb_init.install path/to/dumb_init.ensure package directory",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -327,9 +335,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version",
       "-ensure-file",
-      "path/to/dumb_init version:pinned-version",
+      "fuchsia/infra/dumb_init/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -348,7 +356,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.ensure dumb_init.install path/to/dumb_init.ensure_installed",
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -356,7 +364,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/dumb_init\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/dumb_init/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -448,7 +456,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version/nsjail",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version/nsjail",
       "--forward_signals",
       "--disable_clone_newipc",
       "--disable_clone_newuts",
@@ -563,7 +571,7 @@
       "--bindmount",
       "[START_DIR]",
       "--bindmount_ro",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version/dumb_init",
       "--bindmount",
       "[START_DIR]/out/not-default",
       "--symlink",
@@ -589,7 +597,7 @@
       "--env",
       "XDG_STATE_HOME=/tmp",
       "--",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version/dumb_init",
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",

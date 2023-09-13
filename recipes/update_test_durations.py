@@ -13,8 +13,8 @@ from PB.recipes.fuchsia.update_test_durations import InputProperties
 
 DEPS = [
     "fuchsia/cas_util",
+    "fuchsia/cipd_ensure",
     "fuchsia/cipd_util",
-    "fuchsia/ensure_tool",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -49,9 +49,9 @@ def update_project_durations(api, project, cipd_version, dry_run):
 
     output_dir = api.path.mkdtemp(project.name + "_output")
 
-    update_tool = api.ensure_tool(
-        "update_test_durations",
-        api.resource("tool_manifest.json"),
+    update_tool = api.cipd_ensure(
+        api.resource("cipd.ensure"),
+        "fuchsia/infra/update_test_durations/${platform}",
     )
     api.step(
         "query durations",

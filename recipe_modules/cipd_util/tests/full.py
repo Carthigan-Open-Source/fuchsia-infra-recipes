@@ -20,12 +20,6 @@ def RunSteps(api):
         source_dir,
         source_dir.join("my_file"),
     ]
-    api.cipd_util.update_packages(
-        "update packages",
-        ensure_file=ensure_file,
-        packages=["fuchsia/bar/${platform}", "fuchsia/baz/${platform}"],
-        version="git_revision:abc1234",
-    )
     api.cipd_util.upload_package(
         "fuchsia/foo/${platform}",
         source_dir,
@@ -34,9 +28,6 @@ def RunSteps(api):
         repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
     )
-    api.cipd_util.get_packages("get packages", ensure_file=ensure_file)
-    api.cipd_util.get_platforms("get platforms", ensure_file=ensure_file)
-
     api.cipd_util.hardlink_tree(source_dir)
 
 
@@ -50,14 +41,6 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.cipd_util.get_packages(
-            "get packages",
-            packages=["fuchsia/foo"],
-        )
-        + api.cipd_util.get_platforms(
-            "get platforms",
-            platforms=[],
-        )
     )
 
     yield api.buildbucket_util.test("tryjob", tryjob=True)
@@ -67,13 +50,5 @@ def GenTests(api):
         + api.step_data(
             f"cipd.cipd search {pkg} git_revision:{revision}",
             api.cipd.example_search(pkg),
-        )
-        + api.cipd_util.get_platforms(
-            "get platforms",
-            platforms=platforms,
-        )
-        + api.cipd_util.update_packages(
-            "update packages",
-            packages=["fuchsia/bar/${platform}", "fuchsia/baz/${platform}"],
         )
     )

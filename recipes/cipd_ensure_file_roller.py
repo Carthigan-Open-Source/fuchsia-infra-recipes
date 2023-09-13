@@ -9,8 +9,8 @@ from PB.recipes.fuchsia.cipd_ensure_file_roller import InputProperties
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
-    "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/json",
@@ -31,11 +31,11 @@ def RunSteps(api, props):
 
     all_packages = []
     for ensure_file, packages in props.packages_by_ensure_file.items():
-        platforms = api.cipd_util.get_platforms(
+        platforms = api.cipd_ensure.get_platforms(
             f"get platforms for {ensure_file}",
             ensure_file=checkout_dir.join(ensure_file),
         )
-        all_packages += api.cipd_util.expand_packages_by_platforms(
+        all_packages += api.cipd_ensure.expand_packages_by_platforms(
             packages=packages,
             platforms=platforms,
         )
@@ -50,7 +50,7 @@ def RunSteps(api, props):
     version = candidate_versions[0]
 
     for ensure_file, packages in props.packages_by_ensure_file.items():
-        api.cipd_util.update_packages(
+        api.cipd_ensure.update_packages(
             f"update {ensure_file}",
             ensure_file=checkout_dir.join(ensure_file),
             packages=packages,
@@ -89,11 +89,11 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("roll", builder="cipd-roller")
         + resolved_tags(["version:newest", "version:newer"])
-        + api.cipd_util.get_platforms(
+        + api.cipd_ensure.get_platforms(
             f"get platforms for {ensure_file}",
             ["linux-amd64", "linux-arm64", "mac-amd64"],
         )
-        + api.cipd_util.update_packages(f"update {ensure_file}", packages)
+        + api.cipd_ensure.update_packages(f"update {ensure_file}", packages)
         + api.auto_roller.success()
         + default_props
     )

@@ -67,4 +67,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
 
     @property
     def _buildsetlookup_client(self):
-        return self.m.ensure_tool("buildsetlookup", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/buildsetlookup/${platform}",
+        )

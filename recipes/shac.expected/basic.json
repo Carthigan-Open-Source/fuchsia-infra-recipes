@@ -618,7 +618,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure shac"
+    "name": "ensure fuchsia/shac/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/shac/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -628,8 +635,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE[fuchsia::shac].resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE[fuchsia::shac].resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -644,19 +651,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure shac.read manifest",
+    "name": "ensure fuchsia/shac/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/shac\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/shac/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure shac.install path/to/shac",
+    "name": "ensure fuchsia/shac/${platform}.install fuchsia/shac",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -671,7 +675,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/shac/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/shac/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -686,7 +690,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure shac.install path/to/shac.ensure package directory",
+    "name": "ensure fuchsia/shac/${platform}.install fuchsia/shac.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -696,9 +700,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/shac/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/shac/version%3Apinned-version",
       "-ensure-file",
-      "path/to/shac version:pinned-version",
+      "fuchsia/shac/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -717,7 +721,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure shac.install path/to/shac.ensure_installed",
+    "name": "ensure fuchsia/shac/${platform}.install fuchsia/shac.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -725,7 +729,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/shac\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/shac/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -738,7 +742,7 @@
       "rdb",
       "stream",
       "--",
-      "[START_DIR]/cipd_tool/path/to/shac/version%3Apinned-version/shac",
+      "[START_DIR]/cipd_tool/fuchsia/shac/version%3Apinned-version/shac",
       "check",
       "--all",
       "-C",

@@ -52,4 +52,7 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
 
     @property
     def _debugsyms_tool(self):
-        return self.m.ensure_tool("debugsyms", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/tools/debugsyms/${platform}",
+        )

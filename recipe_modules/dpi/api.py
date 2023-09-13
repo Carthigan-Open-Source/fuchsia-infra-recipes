@@ -71,7 +71,10 @@ class DpiAPI(recipe_api.RecipeApi):
 
     @property
     def _dpi_tool(self):
-        return self.m.ensure_tool("dpi", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/tools/dpi",
+        )
 
     def _run(self, step_name, args, **kwargs):
         return self.m.step(step_name, args, **kwargs)

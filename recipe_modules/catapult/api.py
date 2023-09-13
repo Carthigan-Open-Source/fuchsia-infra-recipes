@@ -12,7 +12,10 @@ class CatapultApi(recipe_api.RecipeApi):
 
     @property
     def _catapult(self):
-        return self.m.ensure_tool("catapult", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/catapult/${platform}",
+        )
 
     def upload_test_outputs(self, output_dir):
         """Uploads test outputs to Catapult from a specified directory.

@@ -99,9 +99,9 @@ class CMakeApi(recipe_api.RecipeApi):
 
     @property
     def path(self):
-        return self.m.ensure_tool(
-            "cmake",
-            self.resource("tool_manifest.json"),
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/third_party/cmake/${platform}",
             executable_path="",
         )
 

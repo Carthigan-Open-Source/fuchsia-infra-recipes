@@ -13,7 +13,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure dpi"
+    "name": "ensure fuchsia/tools/dpi"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/dpi.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -23,23 +30,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::dpi]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::dpi]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure dpi.read manifest",
+    "name": "ensure fuchsia/tools/dpi.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/dpi\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/dpi version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure dpi.install path/to/dpi",
+    "name": "ensure fuchsia/tools/dpi.install fuchsia/tools/dpi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -54,10 +58,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/dpi/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure dpi.install path/to/dpi.ensure package directory",
+    "name": "ensure fuchsia/tools/dpi.install fuchsia/tools/dpi.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -67,16 +71,16 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/dpi/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version",
       "-ensure-file",
-      "path/to/dpi version:pinned-version",
+      "fuchsia/tools/dpi version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure dpi.install path/to/dpi.ensure_installed",
+    "name": "ensure fuchsia/tools/dpi.install fuchsia/tools/dpi.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -84,7 +88,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/dpi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/dpi\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -94,7 +98,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/dpi/version%3Apinned-version/dpi",
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version/dpi",
       "upload",
       "[START_DIR]/build/path/to/manifest",
       "extra.secret.token.should.not.be.logged",
@@ -109,7 +113,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/dpi/version%3Apinned-version/dpi",
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version/dpi",
       "fetch",
       "[START_DIR]/artifact_lock.json",
       "[START_DIR]/output"

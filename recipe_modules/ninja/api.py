@@ -49,4 +49,7 @@ class NinjaApi(recipe_api.RecipeApi):
 
     @property
     def path(self):
-        return self.m.ensure_tool("ninja", self.resource("tool_manifest.json"))
+        return self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/third_party/ninja/${platform}",
+        )

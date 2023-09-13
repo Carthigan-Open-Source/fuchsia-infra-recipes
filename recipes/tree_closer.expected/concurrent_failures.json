@@ -239,7 +239,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure autogardener"
+    "name": "ensure fuchsia/infra/autogardener/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/autogardener/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -249,8 +256,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::autogardener]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::autogardener]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -265,19 +272,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure autogardener.read manifest",
+    "name": "ensure fuchsia/infra/autogardener/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/autogardener\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/autogardener/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure autogardener.install path/to/autogardener",
+    "name": "ensure fuchsia/infra/autogardener/${platform}.install fuchsia/infra/autogardener",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -292,7 +296,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/autogardener/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/autogardener/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -307,7 +311,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure autogardener.install path/to/autogardener.ensure package directory",
+    "name": "ensure fuchsia/infra/autogardener/${platform}.install fuchsia/infra/autogardener.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -317,9 +321,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/autogardener/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autogardener/version%3Apinned-version",
       "-ensure-file",
-      "path/to/autogardener version:pinned-version",
+      "fuchsia/infra/autogardener/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -338,7 +342,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure autogardener.install path/to/autogardener.ensure_installed",
+    "name": "ensure fuchsia/infra/autogardener/${platform}.install fuchsia/infra/autogardener.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -346,7 +350,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/autogardener\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autogardener/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -356,7 +360,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/autogardener/version%3Apinned-version/autogardener",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autogardener/version%3Apinned-version/autogardener",
       "culprit",
       "-json-output",
       "/path/to/tmp/json",
@@ -398,9 +402,16 @@
   },
   {
     "cmd": [],
-    "name": "get latest revision of integration.ensure gitiles",
+    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -411,8 +422,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gitiles]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::gitiles]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -427,19 +438,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get latest revision of integration.ensure gitiles.read manifest",
+    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gitiles\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gitiles/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get latest revision of integration.ensure gitiles.install path/to/gitiles",
+    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -454,7 +462,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -469,7 +477,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get latest revision of integration.ensure gitiles.install path/to/gitiles.ensure package directory",
+    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -479,9 +487,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/version%3Apinned-version",
       "-ensure-file",
-      "path/to/gitiles version:pinned-version",
+      "infra/tools/luci/gitiles/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -500,7 +508,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get latest revision of integration.ensure gitiles.install path/to/gitiles.ensure_installed",
+    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -508,7 +516,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gitiles\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -518,7 +526,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version/gitiles",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/version%3Apinned-version/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",
@@ -579,7 +587,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure monorail"
+    "name": "ensure fuchsia/infra/monorail/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/monorail/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -589,8 +604,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::monorail]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::monorail]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -605,19 +620,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure monorail.read manifest",
+    "name": "ensure fuchsia/infra/monorail/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/monorail\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/monorail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure monorail.install path/to/monorail",
+    "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -632,7 +644,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -647,7 +659,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure monorail.install path/to/monorail.ensure package directory",
+    "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -657,9 +669,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version",
       "-ensure-file",
-      "path/to/monorail version:pinned-version",
+      "fuchsia/infra/monorail/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -678,7 +690,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure monorail.install path/to/monorail.ensure_installed",
+    "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -686,7 +698,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/monorail\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/monorail/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -696,7 +708,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version/monorail",
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version/monorail",
       "new-issue",
       "-summary",
       "2 builders are failing",

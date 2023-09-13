@@ -22,9 +22,16 @@
   },
   {
     "cmd": [],
-    "name": "check for correlated failures.check try.ensure autocorrelator",
+    "name": "check for correlated failures.check try.ensure fuchsia/infra/autocorrelator/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check try.ensure fuchsia/infra/autocorrelator/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -35,8 +42,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::autocorrelator]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
+      "RECIPE_MODULE[fuchsia::autocorrelator]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
     "luci_context": {
@@ -51,19 +58,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for correlated failures.check try.ensure autocorrelator.read manifest",
+    "name": "check for correlated failures.check try.ensure fuchsia/infra/autocorrelator/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/autocorrelator\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/autocorrelator/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "check for correlated failures.check try.ensure autocorrelator.install path/to/autocorrelator",
+    "name": "check for correlated failures.check try.ensure fuchsia/infra/autocorrelator/${platform}.install fuchsia/infra/autocorrelator",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -78,7 +82,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -93,7 +97,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for correlated failures.check try.ensure autocorrelator.install path/to/autocorrelator.ensure package directory",
+    "name": "check for correlated failures.check try.ensure fuchsia/infra/autocorrelator/${platform}.install fuchsia/infra/autocorrelator.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -103,9 +107,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version",
       "-ensure-file",
-      "path/to/autocorrelator version:pinned-version",
+      "fuchsia/infra/autocorrelator/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -124,7 +128,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for correlated failures.check try.ensure autocorrelator.install path/to/autocorrelator.ensure_installed",
+    "name": "check for correlated failures.check try.ensure fuchsia/infra/autocorrelator/${platform}.install fuchsia/infra/autocorrelator.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -132,7 +136,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/autocorrelator\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -142,7 +146,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/builder",
@@ -191,7 +195,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-ci",
       "-base-commit",
       "foo",
