@@ -57,6 +57,9 @@ YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
 CPP_HTTPLIB_GIT = "https://llvm.googlesource.com/third_party/cpp-httplib"
 NCURSES_GIT = "https://llvm.googlesource.com/third_party/ncurses"
 LIBEDIT_GIT = "https://llvm.googlesource.com/third_party/libedit"
+LIBFFI_GIT = "https://llvm.googlesource.com/third_party/libffi"
+CPYTHON_GIT = "https://llvm.googlesource.com/third_party/cpython"
+CPYTHON_VERSION = "3.11.4"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -161,6 +164,7 @@ def RunSteps(
                 )
             if build_lldb:
                 pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+                pkgs.add_package("infra/3pp/tools/swig/${platform}", "latest")
             if api.platform.is_linux:
                 # TODO: Remove this once we update compiler-rt to no longer assume binutils.
                 pkgs.add_package(
@@ -570,6 +574,9 @@ def RunSteps(
                 nasm_option = [
                     f"-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir.join('bin', 'yasm.exe')}"
                 ]
+            boringssl_pic_option = []
+            if build_lldb:
+                boringssl_pic_option = ["-DCMAKE_POSITION_INDEPENDENT_CODE=ON"]
             boringssl_cmake_dir = build_boringssl(
                 api,
                 options
@@ -581,7 +588,8 @@ def RunSteps(
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"]
-                + nasm_option,
+                + nasm_option
+                + boringssl_pic_option,
                 arguments,
                 boringssl_install_dir,
                 ninja_jobs,
@@ -664,6 +672,37 @@ def RunSteps(
                     libedit_install_dir,
                     manifest,
                 )
+            with api.step.nest("libffi"):
+                libffi_install_dir = staging_dir.join("libffi_install")
+                api.file.ensure_directory(
+                    "create libffi install dir", libffi_install_dir
+                )
+                build_libffi(
+                    api,
+                    arguments,
+                    libffi_install_dir,
+                    manifest,
+                )
+            with api.step.nest("cpython"):
+                zlib_install_dir = (
+                    zlib_install_dir_host
+                    if host_triple != target_triple
+                    else zlib_install_dir_target
+                )
+                cpython_install_dir = lldb_pkg_dir.join("python3")
+                api.file.ensure_directory(
+                    "create cpython install dir", cpython_install_dir
+                )
+                build_cpython(
+                    api,
+                    arguments,
+                    libedit_install_dir,
+                    libffi_install_dir,
+                    ncurses_install_dir,
+                    zlib_install_dir,
+                    cpython_install_dir,
+                    manifest,
+                )
 
         api.file.write_proto(
             "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
@@ -672,6 +711,27 @@ def RunSteps(
         # build clang+llvm
         build_dir = staging_dir.join("llvm_build")
         api.file.ensure_directory("create llvm build dir", build_dir)
+
+        # The LLDB Python host looks for libraries relative to the executable,
+        # so copy the libraries from the install directory into the appropriate
+        # relative paths from binaries used during testing.
+        if build_lldb:
+            lldb_build_dir = build_dir
+            if props.do_2stage:
+                lldb_build_dir = lldb_build_dir.join("tools", "clang", "stage2-bins")
+
+            api.file.copytree(
+                "copy python libraries to build dir",
+                cpython_install_dir,
+                lldb_build_dir.join("python3"),
+            )
+            api.file.copytree(
+                "copy python libraries to unit test dir",
+                cpython_install_dir,
+                lldb_build_dir.join(
+                    "tools", "lldb", "unittests", "ScriptInterpreter", "python3"
+                ),
+            )
 
         arguments.update(
             {
@@ -874,6 +934,19 @@ def RunSteps(
                     "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
                     "-DLLDB_ENABLE_LIBEDIT=ON",
                     f"-DLibEdit_ROOT={libedit_install_dir}",
+                    "-DLLDB_ENABLE_PYTHON=ON",
+                    "-DLLDB_EMBED_PYTHON_HOME=ON",
+                    # Python directories are searched for in
+                    # $PYTHONHOME/lib/python<MAJOR>.<MINOR>, relative to
+                    # liblldb
+                    "-DLLDB_PYTHON_HOME=../python3",
+                    # This is the path to install the LLDB python packages to relative to the prefix.
+                    # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
+                    f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
+                    f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
+                    f"-DPython3_LIBRARIES={cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0",
+                    f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
+                    "-DPython3_RPATH=$ORIGIN/../python3/lib",
                 ]
             )
 
@@ -1074,9 +1147,43 @@ def RunSteps(
 
         if build_lldb:
             with api.step.nest("lldb"):
-                # Separately test lldb and upload it if those tests succeed.
-                # If this step fails, it prevents uploading lldb but not clang.
-                maybe_run_tests("test", ["lldb"])
+                xfail_tests = [
+                    # http://fxbug.dev/132371
+                    "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py",
+                    "lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py",
+                    "lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py",
+                    "lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py",
+                    "lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py",
+                    "lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py",
+                    # http://fxbug.dev/132374
+                    "lldb-api :: commands/target/basic/TestTargetCommand.py",
+                    "lldb-api :: lang/c/global_variables/TestGlobalVariables.py",
+                    "lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py",
+                    # http://fxbug.dev/132375
+                    "lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py",
+                    "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
+                    # http://fxbug.dev/132379
+                    "lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py",
+                    # http://fxbug.dev/132425
+                    "lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
+                    # http://fxbug.dev/132431
+                    "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
+                ]
+                filter_regexps = [
+                    # Fail to build test application
+                    "data-formatter-stl/(generic|libstdcpp)",
+                    "functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py",
+                    "iohandler/unicode/TestUnicode.py",
+                ]
+                with api.context(
+                    env={
+                        "LIT_XFAIL": ";".join(xfail_tests),
+                        "LIT_FILTER_OUT": "|".join(filter_regexps),
+                    }
+                ):
+                    # Separately test lldb and upload it if those tests succeed.
+                    # If this step fails, it prevents uploading lldb but not clang.
+                    maybe_run_tests("test", ["lldb"])
                 maybe_upload("lldb", lldb_pkg_dir)
 
 
@@ -1274,6 +1381,18 @@ def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, ma
     return destdir.join("lib", "cmake", "httplib")
 
 
+COMMON_CONFIGURE_OPTIONS = [
+    "CC={cc}",
+    "CXX={cxx}",
+    "AR={ar}",
+    "LD={ld}",
+    "RANLIB={ranlib}",
+    "NM={nm}",
+    "STRIP={strip}",
+    "OBJCOPY={objcopy}",
+]
+
+
 def build_ncurses(api, arguments, destdir, manifest):
     base_dir = api.path["start_dir"].join("ncurses")
     src_dir = base_dir.join("src")
@@ -1292,15 +1411,8 @@ def build_ncurses(api, arguments, destdir, manifest):
                     "--prefix=",
                     "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
                     "--with-default-terminfo-dir=/usr/share/terminfo",
-                    # ncurses ignores STRIP
                     "--disable-stripping",
-                    "CC={cc}",
-                    "CXX={cxx}",
-                    "AR={ar}",
-                    "LD={ld}",
-                    "RANLIB={ranlib}",
-                    "NM={nm}",
-                    "OBJCOPY={objcopy}",
+                    *COMMON_CONFIGURE_OPTIONS,
                     "CFLAGS=--sysroot={host_sysroot} -fPIC -O3",
                     "CXXFLAGS=--sysroot={host_sysroot} -fPIC -O3",
                     "LDFLAGS=--sysroot={host_sysroot}",
@@ -1343,14 +1455,7 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
                     "--with-sysroot={host_sysroot}",
                     "--disable-shared",
                     "--with-pic",
-                    "CC={cc}",
-                    "CXX={cxx}",
-                    "AR={ar}",
-                    "LD={ld}",
-                    "RANLIB={ranlib}",
-                    "NM={nm}",
-                    "STRIP={strip}",
-                    "OBJCOPY={objcopy}",
+                    *COMMON_CONFIGURE_OPTIONS,
                     "CFLAGS=-O3",
                     f"CPPFLAGS=-I{ncurses_install_dir.join('include')} -I{ncurses_install_dir.join('include', 'ncurses')}",
                     f"LDFLAGS=-L{ncurses_install_dir.join('lib')}",
@@ -1359,6 +1464,100 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
         )
         api.step("build", ["make", f"-j{api.platform.cpu_count}"])
         api.step("install", ["make", "install", f"DESTDIR={destdir}"])
+
+
+def build_libffi(api, arguments, destdir, manifest):
+    base_dir = api.path["start_dir"].join("libffi")
+    src_dir = base_dir.join("src")
+    checkout_source(api, LIBFFI_GIT, "refs/tags/v3.4.4", src_dir, manifest)
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [src_dir.join("configure")]
+            + [
+                option.format(**arguments)
+                for option in [
+                    "--prefix=",
+                    "--disable-docs",
+                    "--disable-shared",
+                    *COMMON_CONFIGURE_OPTIONS,
+                    # Use c89 because the library relies on prototypeless functions.
+                    "CFLAGS=--sysroot={host_sysroot} -O3 -fPIC -std=c89",
+                    "LDFLAGS=--sysroot={host_sysroot}",
+                ]
+            ],
+        )
+        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
+        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
+
+
+def build_cpython(
+    api,
+    arguments,
+    libedit_install_dir,
+    libffi_install_dir,
+    ncurses_install_dir,
+    zlib_install_dir,
+    destdir,
+    manifest,
+):
+    base_dir = api.path["start_dir"].join("cpython")
+    src_dir = base_dir.join("src")
+    checkout_source(
+        api, CPYTHON_GIT, "refs/tags/v" + CPYTHON_VERSION, src_dir, manifest
+    )
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+
+    # These directories have their include and lib directories added formulaically.
+    dep_dirs = [
+        libedit_install_dir,
+        libffi_install_dir,
+        ncurses_install_dir,
+        zlib_install_dir,
+    ]
+
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [src_dir.join("configure")]
+            + [
+                option.format(**arguments)
+                for option in [
+                    # CPython does not accept an empty or relative prefix. An
+                    # install will work relatively if copied to a different
+                    # directory. This sets the prefix to an absolute path such
+                    # that e.g. "${DESTDIR}${prefix}/lib" is
+                    # "${DESTDIR}/./lib". We could just set the prefix and
+                    # avoid DESTDIR, but that would bake paths from the build
+                    # environment into Python.
+                    "--prefix=/.",
+                    "--enable-shared",
+                    "--enable-optimizations",
+                    "--with-readline=editline",
+                    *COMMON_CONFIGURE_OPTIONS,
+                    "CFLAGS=--sysroot={host_sysroot} -O3",
+                    "CPPFLAGS="
+                    + " ".join(
+                        [f"-I{dep_dir.join('include')}" for dep_dir in dep_dirs]
+                        + [f"-I{ncurses_install_dir.join('include').join('ncurses')}"]
+                    ),
+                    "LDFLAGS=--sysroot={host_sysroot} -Wl,-rpath,'$$ORIGIN'/../lib"
+                    + "".join([f" -L{dep_dir.join('lib')}" for dep_dir in dep_dirs]),
+                ]
+            ],
+        )
+        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
+        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
+
+
+# Derive the string "python<MAJOR>.<MINOR>" from the version.
+PYTHON_MAJOR_MINOR = f'python{".".join(CPYTHON_VERSION.split(".")[:2])}'
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -1632,6 +1831,12 @@ def generate_clang_license(
                 "-",
                 "--extract",
                 api.path["start_dir"].join("libedit", "src", "COPYING"),
+                "-",
+                "--extract",
+                api.path["start_dir"].join("libffi", "src", "LICENSE"),
+                "-",
+                "--extract",
+                api.path["start_dir"].join("cpython", "src", "LICENSE"),
                 "-",
             ]
         )
