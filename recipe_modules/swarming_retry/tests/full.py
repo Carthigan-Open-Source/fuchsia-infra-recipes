@@ -31,8 +31,8 @@ PROPERTIES = {
     "task_type": Property(
         kind=str,
         default="test",
-        help="Type of tasks to create. Options: "
-        '"test", "internal_failure", "raising", "led", "triggered".',
+        help='Type of tasks to create. Options: "test", "internal_failure", '
+        '"raising", "led", "led_build", "triggered".',
     ),
     "max_attempts": Property(kind=int, default=2, help="Overall max attempts."),
     "last_task_max_attempts": Property(
@@ -105,8 +105,9 @@ class RaisingTask(Task):
 
 
 class LedTask(swarming_retry_api.LedTask):
-    def __init__(self, initial_task_id, api, **kwargs):
-        ir = api.led("get-builder", "project/bucket:builder")
+    def __init__(self, initial_task_id, api, real_build=False, **kwargs):
+        real_build_args = ("-real-build",) if real_build else ()
+        ir = api.led("get-builder", *real_build_args, "project/bucket:builder")
         build_proto = ir.result.buildbucket.bbagent_args.build
         build_proto.infra.swarming.task_id = str(initial_task_id)
         super().__init__(ir, api=api, **kwargs)
@@ -119,6 +120,12 @@ class LedTask(swarming_retry_api.LedTask):
         build_proto.infra.swarming.task_id = str(cur_id + 1)
 
         return ret
+
+
+class LedBuildTask(LedTask):
+    def __init__(self, *args, **kwargs):
+        kwargs["real_build"] = True
+        super().__init__(*args, **kwargs)
 
 
 class TriggeredTask(swarming_retry_api.TriggeredTask):
@@ -152,6 +159,7 @@ def RunSteps(
         "internal_failure": InternalFailureTask,
         "raising": RaisingTask,
         "led": LedTask,
+        "led_build": LedBuildTask,
         "triggered": TriggeredTask,
     }
 
@@ -191,10 +199,11 @@ def RunSteps(
 def GenTests(api):  # pylint: disable=invalid-name
     test_api = api.swarming_retry
 
-    def led_build_data(priority=100):
+    def led_build_data(priority=100, fake_id=100):
         build = api.buildbucket.ci_build_message(priority=priority)
 
         job_def = job_pb2.Definition()
+        build.id = fake_id
         job_def.buildbucket.bbagent_args.build.CopyFrom(build)
         return api.led.mock_get_builder(job_def)
 
@@ -249,6 +258,13 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.properties(full=False, task_type="raising")
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
+    )
+
+    yield (
+        api.test("led_build")
+        + api.properties(full=False, task_type="led_build")
+        + led_build_data()
+        + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
     )
 
     yield (

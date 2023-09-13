@@ -195,7 +195,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return None
         return build
 
-    def _create_led_build(self, orig_build, selftest_cl):
+    def _create_led_build(self, orig_build, selftest_cl, use_led_real_build):
         builder = orig_build.builder
         builder_lookup_name = f"{builder.project}/{builder.bucket}/{builder.builder}"
         # Using `led get-builder` instead of `led get-build` ensures that we
@@ -203,8 +203,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # dimensions).
         # By default the priority is increased by 10 (resulting in a "lower"
         # priority), but we want it to stay the same.
+        real_build = ("-real-build",) if use_led_real_build else ()
         led_data = self.m.led(
-            "get-builder", "-adjust-priority", "0", builder_lookup_name
+            "get-builder", "-adjust-priority", "0", *real_build, builder_lookup_name
         )
 
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
@@ -378,7 +379,13 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if config.use_buildbucket:
             self._run_buildbucket_tests(selftest_builder, builders, affected_recipes)
         else:
-            self._run_led_tests(recipes_path, selftest_cl, builders, affected_recipes)
+            self._run_led_tests(
+                recipes_path,
+                selftest_cl,
+                builders,
+                affected_recipes,
+                config.use_led_real_build,
+            )
 
     def _is_build_affected(self, orig_build, affected_recipes, presentation):
         if not orig_build:
@@ -468,7 +475,14 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 raise_on_failure=True,
             )
 
-    def _run_led_tests(self, recipes_path, selftest_cl, builders, affected_recipes):
+    def _run_led_tests(
+        self,
+        recipes_path,
+        selftest_cl,
+        builders,
+        affected_recipes,
+        use_led_real_build,
+    ):
         builds = []
         with self.m.step.nest("get builders") as nest, self.m.context(
             cwd=recipes_path, infra_steps=True
@@ -479,7 +493,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     if self._is_build_affected(
                         orig_build, affected_recipes, presentation
                     ):
-                        build = self._create_led_build(orig_build, selftest_cl)
+                        build = self._create_led_build(
+                            orig_build,
+                            selftest_cl,
+                            use_led_real_build,
+                        )
                         build.include_recipe_bundle()
                         builds.append(build)
 

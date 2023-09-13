@@ -38,12 +38,21 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             excluded_builders=excluded_builders,
         )
 
-    def options(self, projects=(), use_buildbucket=False, **kwargs):
+    def options(
+        self,
+        projects=(),
+        use_buildbucket=False,
+        use_led_real_build=False,
+        **kwargs,
+    ):
         if not projects:
             projects = [self.project()]
         return self.m.properties(
             recipe_testing_options=options_pb2.Options(
-                projects=list(projects), use_buildbucket=use_buildbucket, **kwargs
+                projects=list(projects),
+                use_buildbucket=use_buildbucket,
+                use_led_real_build=use_led_real_build,
+                **kwargs,
             )
         )
 
@@ -99,6 +108,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         # but the only way of mocking the task ID returned by `led launch` is
         # to set the task ID on the input to `led launch`, which, for recipe
         # testing, is the `led get-builder` response.
+        build.id = fake_id
         build.infra.swarming.task_id = str(fake_id)
         job.buildbucket.bbagent_args.build.CopyFrom(build)
         result += self.m.led.mock_get_builder(

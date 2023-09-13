@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import attr
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEFAULT_MAX_ATTEMPTS = 2
@@ -387,14 +388,39 @@ class LedTask(Task):
                 )
 
         res = self._led_data.then("launch", "-modernize")
-        host = res.launch_result.swarming_hostname
-        task_id = res.launch_result.task_id
-        return self._api.swarming_retry.Attempt(
+
+        if res.launch_result.task_id:
+            host = res.launch_result.swarming_hostname
+            task_id = res.launch_result.task_id
+
+        else:
+            bbid = res.launch_result.build_id
+            build = self._api.buildbucket.get(
+                bbid,
+                fields=("infra.swarming",),
+                test_data=build_pb2.Build(
+                    id=bbid,
+                    infra=dict(
+                        swarming=dict(
+                            task_id=f"{bbid}",
+                            hostname=urlparse(self._api.swarming.current_server).netloc,
+                        )
+                    ),
+                ),
+            )
+
+            assert build
+            host = build.infra.swarming.hostname
+            task_id = build.infra.swarming.task_id
+
+        result = self._api.swarming_retry.Attempt(
             host=host,
             task_id=task_id,
             # Use Milo since this task is running a recipe.
             task_ui_link=f"https://luci-milo.appspot.com/swarming/task/{task_id}?server={host}",
         )
+
+        return result
 
 
 class RetrySwarmingApi(recipe_api.RecipeApi):

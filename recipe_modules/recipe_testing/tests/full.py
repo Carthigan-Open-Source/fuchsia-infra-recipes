@@ -122,7 +122,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.buildbucket_util.test("two_pass_one_skip")
-        + api.recipe_testing.options()
+        + api.recipe_testing.options(use_led_real_build=True)
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
