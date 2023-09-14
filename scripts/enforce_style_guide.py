@@ -86,13 +86,19 @@ def check_recipe_function_ordering(tree: ast.AST):
             yield Finding(
                 line=node.lineno,
                 end_line=node.lineno,
-                message=f"{node.name} should be the first function in a recipe",
+                message=(
+                    f"{node.name} should be the first function in a recipe. "
+                    "Helper functions should be between RunSteps and GenTests."
+                ),
             )
         if node.name == "GenTests" and index != len(function_defs) - 1:
             yield Finding(
                 line=node.lineno,
                 end_line=node.lineno,
-                message=f"{node.name} should be the last function in a recipe",
+                message=(
+                    f"{node.name} should be the last function in a recipe. "
+                    "Helper functions should be between RunSteps and GenTests."
+                ),
             )
 
 
