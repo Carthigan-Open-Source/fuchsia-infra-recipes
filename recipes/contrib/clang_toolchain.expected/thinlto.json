@@ -11791,6 +11791,7 @@
       "-DLLVM_RAEVICT_MODEL_PATH=none",
       "-DFUCHSIA_ENABLE_LLDB=ON",
       "-DLLDB_ENABLE_CURSES=ON",
+      "-DLLDB_EDITLINE_USE_WCHAR=ON",
       "-DCursesAndPanel_ROOT=[START_DIR]/ncurses_install",
       "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
       "-DTerminfo_ROOT=[START_DIR]/ncurses_install",

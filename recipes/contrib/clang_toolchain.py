@@ -928,6 +928,10 @@ def RunSteps(
                 [
                     "-DFUCHSIA_ENABLE_LLDB=ON",
                     "-DLLDB_ENABLE_CURSES=ON",
+                    # Libedit requires ncurses for terminfo, but the wide
+                    # character header check in LLDB does not include any
+                    # library dependencies.
+                    "-DLLDB_EDITLINE_USE_WCHAR=ON",
                     f"-DCursesAndPanel_ROOT={ncurses_install_dir}",
                     "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
                     f"-DTerminfo_ROOT={ncurses_install_dir}",
