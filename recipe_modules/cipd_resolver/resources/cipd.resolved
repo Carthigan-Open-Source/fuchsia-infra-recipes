@@ -4,7 +4,3 @@
 fuchsia/infra/cipd-resolver/linux-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	K40l9P-timQQ9I0quOzSIPX-3agrDsoO-pvn_Sr6uK4C
-
-fuchsia/infra/cipd-resolver/mac-amd64
-	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
-	w8ZgoBB_ItEXZE5p3E5yiq2tZWB1jImR5phJ-vXSXUEC
