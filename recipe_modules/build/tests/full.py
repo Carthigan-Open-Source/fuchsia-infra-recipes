@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -363,30 +362,6 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("custom_toolchains")
-        + api.properties(
-            **{
-                "$fuchsia/build": {
-                    "clang_toolchain": {
-                        "source": "cipd",
-                        "version": api.cipd.make_resolved_version(None),
-                    },
-                    "gcc_toolchain": {
-                        "source": "cipd",
-                        "version": api.cipd.make_resolved_version(None),
-                    },
-                    "rust_toolchain": {
-                        "source": "isolated",
-                        "version": "abc123",
-                    },
-                }
-            }
-        )
-        + api.build.fint_set_artifacts(use_goma=False)
-        + api.build.create_shards()
-    )
-
-    yield (
         api.buildbucket_util.test("upload_buildstats_failure")
         + api.step_data(
             "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
@@ -428,4 +403,10 @@ def GenTests(api):
                 ]
             ),
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("no_goma")
+        + api.build.fint_set_artifacts(use_goma=False)
+        + api.build.create_shards()
     )

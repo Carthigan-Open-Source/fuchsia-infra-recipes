@@ -158,17 +158,15 @@ class ToolchainApi(recipe_api.RecipeApi):
                             "git_repository": git_repository_info,
                             "git_revision": git_revision_info,
                         },
-                        "$fuchsia/build": {
-                            toolchain_name: {"source": "isolated", "version": digest}
-                        },
                         "$fuchsia/checkout": {
+                            toolchain_name: {"cas_digest": digest},
                             "gitiles_commit": jsonpb.MessageToDict(
                                 common_pb2.GitilesCommit(
                                     host=fuchsia_host,
                                     project=fuchsia_project,
                                     id=fuchsia_rev,
                                 )
-                            )
+                            ),
                         },
                     },
                     tags={

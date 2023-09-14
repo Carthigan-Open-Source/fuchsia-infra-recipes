@@ -571,7 +571,7 @@ def RunSteps(api, props):
         api.cas_util.upload(clang_dir, step_name="archive clang")
 
         # Use the just built Clang toolchain to build Fuchsia.
-        api.build.clang_toolchain_dir = clang_dir
+        checkout.clang_toolchain_dir = clang_dir
 
     with api.step.nest("corpus"):
         corpus_dir = api.path["start_dir"].join("corpus")
@@ -889,7 +889,7 @@ def RunSteps(api, props):
             )
 
             # Use the just built Clang toolchain to build Fuchsia.
-            api.build.clang_toolchain_dir = clang_dir
+            checkout.clang_toolchain_dir = clang_dir
 
             # Upload the Clang binaries to CAS.
             api.cas_util.upload(clang_dir, step_name="archive clang")

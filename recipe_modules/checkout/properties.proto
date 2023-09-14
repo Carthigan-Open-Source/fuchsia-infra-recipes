@@ -34,4 +34,23 @@ message InputProperties {
   // Note that rebasing can apply a stack of patches, whereas cherry-picking
   // will ignore any parent patches.
   bool cherry_pick_patches = 3;
+
+  message CustomToolchain {
+    oneof source {
+      // CAS digest (used in production).
+      string cas_digest = 1;
+
+      // CIPD version string (only used for manual led runs).
+      string cipd_version = 2;
+    }
+  }
+
+  // clang toolchain used to build fuchsia.
+  CustomToolchain clang_toolchain = 4;
+
+  // gcc toolchain used to build fuchsia.
+  CustomToolchain gcc_toolchain = 5;
+
+  // rustc toolchain used to build fuchsia.
+  CustomToolchain rust_toolchain = 6;
 }

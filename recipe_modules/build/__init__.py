@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipe_modules.fuchsia.build.properties import InputProperties
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/binary_size",
@@ -21,7 +19,6 @@ DEPS = [
     "fuchsia/reported_step",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -32,5 +29,3 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
-
-PROPERTIES = InputProperties

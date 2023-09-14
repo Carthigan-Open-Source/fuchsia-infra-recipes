@@ -42,6 +42,9 @@ class _CheckoutResults:
         release_branch,
         release_version,
         source_info,
+        clang_toolchain_dir="",
+        gcc_toolchain_dir="",
+        rust_toolchain_dir="",
     ):
         self._api = api
         self._root_dir = root_dir
@@ -50,6 +53,9 @@ class _CheckoutResults:
         self._release_branch = release_branch
         self._release_version = release_version
         self.source_info = source_info
+        self._clang_toolchain_dir = clang_toolchain_dir
+        self._gcc_toolchain_dir = gcc_toolchain_dir
+        self._rust_toolchain_dir = rust_toolchain_dir
         self._changed_files_cache = None
 
     @property
@@ -74,6 +80,22 @@ class _CheckoutResults:
         Returns a release.ReleaseVersion object.
         """
         return self._release_version
+
+    @property
+    def clang_toolchain_dir(self):
+        return self._clang_toolchain_dir
+
+    @clang_toolchain_dir.setter
+    def clang_toolchain_dir(self, value):
+        self._clang_toolchain_dir = value
+
+    @property
+    def gcc_toolchain_dir(self):
+        return self._gcc_toolchain_dir
+
+    @property
+    def rust_toolchain_dir(self):
+        return self._rust_toolchain_dir
 
     def project(self, project_name, **kwargs):
         return self._api.checkout.project(
@@ -281,6 +303,13 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
         self._cherry_pick_patches = props.cherry_pick_patches
 
+        self._clang_toolchain = props.clang_toolchain
+        self._clang_toolchain_dir = None
+        self._gcc_toolchain = props.gcc_toolchain
+        self._gcc_toolchain_dir = None
+        self._rust_toolchain = props.rust_toolchain
+        self._rust_toolchain_dir = None
+
     def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
 
@@ -395,6 +424,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             release_branch=release_branch,
             release_version=release_version,
             source_info=source_info,
+            clang_toolchain_dir=self._clang_toolchain_dir,
+            gcc_toolchain_dir=self._gcc_toolchain_dir,
+            rust_toolchain_dir=self._rust_toolchain_dir,
         )
 
         # Verify the checkout starts in a clean state.
@@ -719,6 +751,20 @@ class CheckoutApi(recipe_api.RecipeApi):
                 packages_to_skip=packages_to_skip,
             )
 
+        # Fetch custom toolchain if requested.
+        if not self._clang_toolchain_dir:
+            self._clang_toolchain_dir = self._fetch_toolchain(
+                path, "clang", self._clang_toolchain, "third_party/clang"
+            )
+        if not self._gcc_toolchain_dir:
+            self._gcc_toolchain_dir = self._fetch_toolchain(
+                path, "gcc", self._gcc_toolchain, "third_party/gcc"
+            )
+        if not self._rust_toolchain_dir:
+            self._rust_toolchain_dir = self._fetch_toolchain(
+                path, "rust", self._rust_toolchain, "third_party/rust"
+            )
+
         # This information is consumed by `fx sync-to` to reproduce infra
         # checkouts locally.
         # TODO(olivernewman): Also expose overrides, and patches specified by
@@ -1011,3 +1057,49 @@ class CheckoutApi(recipe_api.RecipeApi):
                 return None
             presentation.properties["release_branch"] = ref
             return ref
+
+    def _fetch_toolchain(self, path, name, toolchain, cipd_package):
+        """Fetch a prebuilt toolchain from CAS or CIPD.
+
+        Args:
+            path (Path): The Fuchsia checkout root.
+            name (str): Name of the toolchain (e.g. "clang").
+            toolchain (CustomToolchain): Information about where to
+                download the toolchain from.
+            cipd_package (str): The name of the CIPD package to download if
+                toolchain_info["type"] is "cipd".
+
+        Returns: A Path to the root of a directory where the toolchain was downloaded.
+        """
+        if not toolchain.HasField("source"):
+            return ""
+        with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
+            if name == "rust":
+                # TODO(olivernewman): The Rust toolchain is split into two CIPD
+                # packages, both installed at the same location. Update the rust
+                # toolchain code to explicitly override both CIPD packages so we
+                # can delete this special case, as it currently overrides both
+                # toolchains with a single CAS archive.
+                pkg_name = "fuchsia/third_party/rust/host/${{platform}}"
+            else:
+                pkg_name = f"fuchsia/third_party/{name}/${{platform}}"
+
+            with self.m.context(path):
+                package_data = self.m.jiri.package([pkg_name])
+
+            assert len(package_data) == 1
+            root_dir = self.m.path.abs_to_path(package_data[0]["path"])
+
+            if toolchain.cipd_version:
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package(
+                    "fuchsia/%s/${platform}" % cipd_package, toolchain.cipd_version
+                )
+                self.m.cipd.ensure(root_dir, pkgs)
+            elif toolchain.cas_digest:
+                self.m.cas_util.download(
+                    step_name="download",
+                    digest=toolchain.cas_digest,
+                    output_dir=root_dir,
+                )
+            return root_dir
