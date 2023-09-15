@@ -27,4 +27,7 @@ message InputProperties {
 
   // Prefix for branches e.g. "f" which precedes the milestone number.
   string branch_prefix = 6;
+
+  //  Boolean for whether the version change is freeze or bump.
+  bool is_freeze = 7;
 }
