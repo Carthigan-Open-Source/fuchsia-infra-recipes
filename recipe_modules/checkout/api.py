@@ -1080,7 +1080,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # toolchain code to explicitly override both CIPD packages so we
                 # can delete this special case, as it currently overrides both
                 # toolchains with a single CAS archive.
-                pkg_name = "fuchsia/third_party/rust/host/${{platform}}"
+                pkg_name = "fuchsia/third_party/rust/host/${platform}"
             else:
                 pkg_name = f"fuchsia/third_party/{name}/${{platform}}"
 
