@@ -1074,32 +1074,20 @@ class CheckoutApi(recipe_api.RecipeApi):
         if not toolchain.HasField("source"):
             return ""
         with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
-            if name == "rust":
-                # TODO(olivernewman): The Rust toolchain is split into two CIPD
-                # packages, both installed at the same location. Update the rust
-                # toolchain code to explicitly override both CIPD packages so we
-                # can delete this special case, as it currently overrides both
-                # toolchains with a single CAS archive.
-                pkg_name = "fuchsia/third_party/rust/host/${platform}"
-            else:
-                pkg_name = f"fuchsia/third_party/{name}/${{platform}}"
-
-            with self.m.context(path):
-                package_data = self.m.jiri.package([pkg_name])
-
-            assert len(package_data) == 1
-            root_dir = self.m.path.abs_to_path(package_data[0]["path"])
-
+            toolchain_dir = path.join("prebuilt", "third_party", name, "custom")
             if toolchain.cipd_version:
                 pkgs = self.m.cipd.EnsureFile()
+                # NOTE: This isn't correct for Rust, which uses separate
+                # host/target CIPD packages, but the Rust package owners don't
+                # care about testing custom CIPD packages.
                 pkgs.add_package(
                     "fuchsia/%s/${platform}" % cipd_package, toolchain.cipd_version
                 )
-                self.m.cipd.ensure(root_dir, pkgs)
+                self.m.cipd.ensure(toolchain_dir, pkgs)
             elif toolchain.cas_digest:
                 self.m.cas_util.download(
                     step_name="download",
                     digest=toolchain.cas_digest,
-                    output_dir=root_dir,
+                    output_dir=toolchain_dir,
                 )
-            return root_dir
+            return toolchain_dir
