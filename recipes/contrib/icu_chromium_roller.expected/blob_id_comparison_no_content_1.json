@@ -444,7 +444,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/sdk/tools/far",
+      "[START_DIR]/sdk/tools/x86/far",
       "extract-file",
       "--archive=archive_1far",
       "--file=meta.far",
@@ -455,7 +455,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/sdk/tools/far",
+      "[START_DIR]/sdk/tools/x86/far",
       "cat",
       "--archive=meta.far",
       "--file=meta/contents"
