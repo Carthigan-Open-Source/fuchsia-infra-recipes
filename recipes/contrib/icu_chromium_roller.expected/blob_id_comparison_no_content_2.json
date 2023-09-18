@@ -444,7 +444,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/sdk/tools/x86/far",
+      "[START_DIR]/sdk/tools/x64/far",
       "extract-file",
       "--archive=archive_1far",
       "--file=meta.far",
@@ -455,7 +455,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/sdk/tools/x86/far",
+      "[START_DIR]/sdk/tools/x64/far",
       "cat",
       "--archive=meta.far",
       "--file=meta/contents"
@@ -465,7 +465,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/sdk/tools/x86/far",
+      "[START_DIR]/sdk/tools/x64/far",
       "extract-file",
       "--archive=archive_2far",
       "--file=meta.far",
@@ -476,7 +476,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/sdk/tools/x86/far",
+      "[START_DIR]/sdk/tools/x64/far",
       "cat",
       "--archive=meta.far",
       "--file=meta/contents"

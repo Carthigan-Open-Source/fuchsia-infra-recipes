@@ -114,7 +114,7 @@ def RunSteps(api, props):
                 )
             api.cipd.ensure(start_dir_path, pkgs)
         sdk_dir_path = start_dir_path.join("sdk")
-        far_tool_path = sdk_dir_path.join("tools", "x86", "far")
+        far_tool_path = sdk_dir_path.join("tools", "x64", "far")
         last_icudtl_blob_id = None
         # Descend into each package
         for pkg_and_name in cipd_packages_with_icu:
