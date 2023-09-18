@@ -7,7 +7,17 @@
 #
 #   per-file <pattern> = file:/TOOLCHAIN_OWNERS
 
+per-file TOOLCHAIN_OWNERS = file:/TOOLCHAIN_OWNERS
+
 # Keep sorted.
+abrachet@google.com
+caslyn@google.com
+davidroth@google.com
+dthorn@google.com
+gulfem@google.com
 haowei@google.com
+leonardchan@google.com
 mcgrathr@google.com
+paulkirth@google.com
 phosek@google.com
+prabhukr@google.com
