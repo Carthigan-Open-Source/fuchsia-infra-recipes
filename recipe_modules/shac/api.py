@@ -45,7 +45,7 @@ class ShacApi(recipe_api.RecipeApi):
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
 
-        comments = collections.defaultdict(list)
+        all_comments = collections.defaultdict(list)
         for run in step.proto.output.runs:
             check_name = run.tool.driver.name
             for result in run.results:
@@ -86,20 +86,23 @@ class ShacApi(recipe_api.RecipeApi):
                         )
                 else:
                     path = "/PATCHSET_LEVEL"
-                # TODO(olivernewman): Filter out comments from unaffected files.
                 comment["path"] = path
-                comments[path].append(comment)
+                all_comments[path].append(comment)
 
         bb_input = self.m.buildbucket.build.input
-        if comments and self.m.buildbucket_util.is_tryjob and bb_input.gerrit_changes:
+        if (
+            all_comments
+            and self.m.buildbucket_util.is_tryjob
+            and bb_input.gerrit_changes
+        ):
             with self.m.context(cwd=root):
                 changed_files = set(self.m.git.get_changed_files("list affected files"))
 
             # Filter out comments from unchanged files.
-            comments = {
-                path: c for path, c in comments.items() if path in changed_files
+            changed_file_comments = {
+                path: c for path, c in all_comments.items() if path in changed_files
             }
-            if comments:
+            if changed_file_comments:
                 gerrit_change = bb_input.gerrit_changes[0]
 
                 # List the comments that have already been added by previous
@@ -133,7 +136,7 @@ class ShacApi(recipe_api.RecipeApi):
                 # Filter out comments that have already been added on the
                 # current patchset.
                 new_comments = {}
-                for path, path_comments in comments.items():
+                for path, path_comments in changed_file_comments.items():
                     new = [c for c in path_comments if not is_dupe(path, c)]
                     if new:
                         new_comments[path] = new
@@ -149,10 +152,10 @@ class ShacApi(recipe_api.RecipeApi):
 
         if step.retcode:
             msg = "Checks failed"
-            if comments:
+            if all_comments:
                 msg += ":\n\n"
                 failed_checks = set(
-                    c["robot_id"] for cmts in comments.values() for c in cmts
+                    c["robot_id"] for cmts in all_comments.values() for c in cmts
                 )
                 for check in sorted(failed_checks):
                     msg += f"- {check}\n"

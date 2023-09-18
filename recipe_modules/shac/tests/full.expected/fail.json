@@ -475,7 +475,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Checks failed:\n\n- foo\n"
+      "humanReason": "Checks failed:\n\n- commit_message_checker\n- foo\n"
     },
     "name": "$result"
   }
