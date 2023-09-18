@@ -50,6 +50,11 @@ def RunSteps(api, props):
             root=checkout.root_dir,
             shac_path=build_results.tool("shac"),
             revision=revision,
+            runtime_vars={
+                "fuchsia_build_dir": api.path.relpath(
+                    build_results.build_dir, checkout.root_dir
+                )
+            },
         )
 
 

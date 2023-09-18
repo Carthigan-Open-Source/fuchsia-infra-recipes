@@ -3671,7 +3671,9 @@
       "-C",
       "[START_DIR]/fuchsia",
       "--json-output",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "--var",
+      "fuchsia_build_dir=out/not-default"
     ],
     "luci_context": {
       "realm": {

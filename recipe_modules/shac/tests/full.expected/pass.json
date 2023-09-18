@@ -10,7 +10,11 @@
       "-C",
       "[CLEANUP]/checkout_tmp_1",
       "--json-output",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "--var",
+      "baz=quux",
+      "--var",
+      "foo=bar"
     ],
     "luci_context": {
       "realm": {

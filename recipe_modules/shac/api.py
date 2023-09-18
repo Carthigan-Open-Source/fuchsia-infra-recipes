@@ -10,7 +10,15 @@ from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb
 
 
 class ShacApi(recipe_api.RecipeApi):
-    def check(self, root, shac_path, revision):
+    def check(self, root, shac_path, revision, runtime_vars=None):
+        """Runs `shac check` and uploads results to ResultDB and Gerrit.
+
+        Args:
+            root (Path): Path to the root of the repository to analyze.
+            shac_path (Path): Path to a shac executable to use.
+            revision (str): git revision of the repository being analyzed.
+            runtime_vars (dict): Runtime variables to pass into shac.
+        """
         cmd = [
             shac_path,
             "check",
@@ -24,6 +32,10 @@ class ShacApi(recipe_api.RecipeApi):
             "--json-output",
             self.m.proto.output(sarif_pb2.Document, "JSONPB"),
         ]
+        for k, v in sorted((runtime_vars or {}).items()):
+            assert isinstance(k, str), f"runtime var keys must be strings: {k!r}"
+            assert isinstance(v, str), f"runtime var values must be strings: {v!r}"
+            cmd.extend(["--var", f"{k}={v}"])
         step = self.m.step(
             "shac check",
             self.m.resultdb.wrap(cmd),

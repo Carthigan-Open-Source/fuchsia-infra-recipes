@@ -17,7 +17,12 @@ DEPS = [
 def RunSteps(api):
     checkout_dir = api.path.mkdtemp("checkout")
     shac_path = checkout_dir.join("shac")
-    api.shac.check(root=checkout_dir, shac_path=shac_path, revision="abc123")
+    api.shac.check(
+        root=checkout_dir,
+        shac_path=shac_path,
+        revision="abc123",
+        runtime_vars={"foo": "bar", "baz": "quux"},
+    )
 
 
 def GenTests(api):
