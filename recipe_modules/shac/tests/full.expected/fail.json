@@ -56,6 +56,21 @@
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        },@@@",
       "@@@STEP_LOG_LINE@proto.output@        {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"level\": \"warning\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@            {@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"physical_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"uri\": \"src/unchanged.py\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@                }@@@",
+      "@@@STEP_LOG_LINE@proto.output@              }@@@",
+      "@@@STEP_LOG_LINE@proto.output@            }@@@",
+      "@@@STEP_LOG_LINE@proto.output@          ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"message\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"text\": \"finding in an unchanged file\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@          }@@@",
+      "@@@STEP_LOG_LINE@proto.output@        },@@@",
+      "@@@STEP_LOG_LINE@proto.output@        {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"level\": \"error\",@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@            {@@@",
@@ -139,6 +154,34 @@
       "@@@STEP_LOG_LINE@proto.output@      ],@@@",
       "@@@STEP_LOG_LINE@proto.output@      \"tool\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"driver\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"name\": \"patchset_level_checker\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@        }@@@",
+      "@@@STEP_LOG_LINE@proto.output@      }@@@",
+      "@@@STEP_LOG_LINE@proto.output@    },@@@",
+      "@@@STEP_LOG_LINE@proto.output@    {@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"results\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@        {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"level\": \"error\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@            {@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"physical_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {},@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"region\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"end_column\": 1,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"end_line\": 5,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"start_column\": 2,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"start_line\": 4@@@",
+      "@@@STEP_LOG_LINE@proto.output@                }@@@",
+      "@@@STEP_LOG_LINE@proto.output@              }@@@",
+      "@@@STEP_LOG_LINE@proto.output@            }@@@",
+      "@@@STEP_LOG_LINE@proto.output@          ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"message\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"text\": \"found an issue\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@          }@@@",
+      "@@@STEP_LOG_LINE@proto.output@        }@@@",
+      "@@@STEP_LOG_LINE@proto.output@      ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"tool\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@        \"driver\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"name\": \"commit_message_checker\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -147,35 +190,6 @@
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@",
       "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/checkout_tmp_1/src/script.py",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read [CLEANUP]/checkout_tmp_1/src/script.py",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@script.py@@@"
     ]
   },
   {
@@ -211,6 +225,35 @@
       "@@@STEP_LOG_LINE@files@  \"src/script.py\"@@@",
       "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/checkout_tmp_1/src/script.py",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read src/script.py",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@script.py@@@"
     ]
   },
   {
@@ -396,7 +439,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"123456\", \"input\": {\"robot_comments\": {\"src/script.py\": [{\"fix_suggestions\": [{\"description\": \"here's how to fix it\", \"replacements\": [{\"path\": \"src/script.py\", \"range\": {\"end_character\": 0, \"end_line\": 11, \"start_character\": 3, \"start_line\": 10}, \"replacement\": \"replacement text\"}, {\"path\": \"src/script.py\", \"range\": {\"end_character\": 0, \"end_line\": 1, \"start_character\": 0, \"start_line\": 1}, \"replacement\": \"replacement for whole file\"}]}], \"message\": \"found an issue\", \"path\": \"src/script.py\", \"range\": {\"end_character\": 0, \"end_line\": 5, \"start_character\": 1, \"start_line\": 4}, \"robot_id\": \"foo\", \"robot_run_id\": \"abc123/foo\"}]}}, \"revision_id\": \"7\"}",
+      "{\"change_id\": \"123456\", \"input\": {\"robot_comments\": {\"/COMMIT_MSG\": [{\"fix_suggestions\": [], \"message\": \"found an issue\", \"path\": \"/COMMIT_MSG\", \"range\": {\"end_character\": 0, \"end_line\": 5, \"start_character\": 1, \"start_line\": 4}, \"robot_id\": \"commit_message_checker\", \"robot_run_id\": \"abc123/commit_message_checker\"}], \"/PATCHSET_LEVEL\": [{\"fix_suggestions\": [], \"message\": \"found an issue\", \"path\": \"/PATCHSET_LEVEL\", \"robot_id\": \"patchset_level_checker\", \"robot_run_id\": \"abc123/patchset_level_checker\"}], \"src/script.py\": [{\"fix_suggestions\": [{\"description\": \"here's how to fix it\", \"replacements\": [{\"path\": \"src/script.py\", \"range\": {\"end_character\": 0, \"end_line\": 11, \"start_character\": 3, \"start_line\": 10}, \"replacement\": \"replacement text\"}, {\"path\": \"src/script.py\", \"range\": {\"end_character\": 0, \"end_line\": 1, \"start_character\": 0, \"start_line\": 1}, \"replacement\": \"replacement for whole file\"}]}], \"message\": \"found an issue\", \"path\": \"src/script.py\", \"range\": {\"end_character\": 0, \"end_line\": 5, \"start_character\": 1, \"start_line\": 4}, \"robot_id\": \"foo\", \"robot_run_id\": \"abc123/foo\"}]}}, \"revision_id\": \"7\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -423,6 +466,30 @@
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"robot_comments\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"/COMMIT_MSG\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@        {@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"fix_suggestions\": [],@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"message\": \"found an issue\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"path\": \"/COMMIT_MSG\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"range\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"end_character\": 0,@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"end_line\": 5,@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"start_character\": 1,@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"start_line\": 4@@@",
+      "@@@STEP_LOG_LINE@json.input@          },@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"robot_id\": \"commit_message_checker\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"robot_run_id\": \"abc123/commit_message_checker\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        }@@@",
+      "@@@STEP_LOG_LINE@json.input@      ],@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"/PATCHSET_LEVEL\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@        {@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"fix_suggestions\": [],@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"message\": \"found an issue\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"path\": \"/PATCHSET_LEVEL\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"robot_id\": \"patchset_level_checker\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"robot_run_id\": \"abc123/patchset_level_checker\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        }@@@",
+      "@@@STEP_LOG_LINE@json.input@      ],@@@",
       "@@@STEP_LOG_LINE@json.input@      \"src/script.py\": [@@@",
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"fix_suggestions\": [@@@",
@@ -475,7 +542,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Checks failed:\n\n- commit_message_checker\n- foo\n"
+      "humanReason": "Checks failed:\n\n- commit_message_checker\n- foo\n- patchset_level_checker\n"
     },
     "name": "$result"
   }

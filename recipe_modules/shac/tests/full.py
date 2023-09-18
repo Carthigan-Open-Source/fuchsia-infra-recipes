@@ -90,6 +90,21 @@ def GenTests(api):
                                     ],
                                 ),
                                 sarif_pb2.Result(
+                                    level="warning",
+                                    message=sarif_pb2.Message(
+                                        text="finding in an unchanged file"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="src/unchanged.py",
+                                                ),
+                                            )
+                                        )
+                                    ],
+                                ),
+                                sarif_pb2.Result(
                                     level="error",
                                     message=sarif_pb2.Message(
                                         text="preexisting file-level comment"
@@ -158,6 +173,19 @@ def GenTests(api):
                         sarif_pb2.Run(
                             tool=sarif_pb2.Tool(
                                 driver=sarif_pb2.ToolComponent(
+                                    name="patchset_level_checker"
+                                )
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(text="found an issue"),
+                                ),
+                            ],
+                        ),
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(
                                     name="commit_message_checker"
                                 )
                             ),
@@ -165,6 +193,23 @@ def GenTests(api):
                                 sarif_pb2.Result(
                                     level="error",
                                     message=sarif_pb2.Message(text="found an issue"),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    # Empty uri indicates the
+                                                    # commit message.
+                                                    uri="",
+                                                ),
+                                                region=sarif_pb2.Region(
+                                                    start_line=4,
+                                                    start_column=2,
+                                                    end_line=5,
+                                                    end_column=1,
+                                                ),
+                                            )
+                                        )
+                                    ],
                                 ),
                             ],
                         ),
