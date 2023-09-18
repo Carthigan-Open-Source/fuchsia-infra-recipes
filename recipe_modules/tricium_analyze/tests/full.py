@@ -59,7 +59,6 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         "o",
         "fidl",
         "test.fidl",
-        "triage",
     ]
     with api.context(cwd=checkout.root_dir):
         filenames = [api.path.sep.join(["path", "to", f"file.{ext}"]) for ext in exts]
@@ -418,17 +417,6 @@ go: extracting golang.org/x/text v0.3.2
         )
         + change_diff_data("path/to/file.cml")
         + formatted_diff_data("path/to/file.cml")
-    )
-
-    yield (
-        api.test("json5")
-        + try_build
-        + api.properties(enabled_analyzers=["Json5Format"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.triage")
-        + formatted_diff_data("path/to/file.triage")
     )
 
     yield (

@@ -148,7 +148,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
             ".ts": [self._ClangFormat],
-            ".triage": [self._Json5Format],
         }
 
         # Analyzer tools that are always produced as part of a Fuchsia built,
@@ -157,7 +156,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             "cmc",
             "fidl-format",
             "fidl-lint",
-            "formatjson5",
             "mdlint",
         ]
 
@@ -754,16 +752,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             end_line=end_line,
                             end_char=end_char,
                         )
-
-    def _Json5Format(self, filename):
-        assert self.checkout
-        with self._diff_format("Json5Format", filename):
-            with self.m.step.nest("json5"):
-                formatjson5_path = self.build_results.tool("formatjson5")
-                self.m.step(
-                    "run",
-                    [formatjson5_path, "--replace", filename],
-                )
 
     def _MdLint(self, filename):
         output = self._run_mdlint_once()
