@@ -40,7 +40,9 @@ def RunSteps(api, props):
 
     with api.autocorrelator.context(ci_base_commit=revision):
         build_results = api.build.with_options(
-            checkout=checkout, fint_params_path=props.fint_params_path
+            checkout=checkout,
+            fint_params_path=props.fint_params_path,
+            incremental=True,
         )
         with api.context(cwd=checkout.root_dir):
             check_docs(api, build_results.tool("doc-checker"))
@@ -195,6 +197,7 @@ def GenTests(api):
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/integration",
             fint_params_path="specs/static-checks.textproto",
+            incremental=True,
             **kwargs,
         )
 

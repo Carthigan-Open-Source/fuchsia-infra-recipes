@@ -15,4 +15,7 @@ message InputProperties {
 
   // Spec path to pass to fint.
   string fint_params_path = 4;
+
+  // Whether to build incrementally.
+  bool incremental_build = 5;
 }
