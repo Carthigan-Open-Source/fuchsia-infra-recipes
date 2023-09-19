@@ -162,10 +162,8 @@ exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroo
 
         lib_install_dir = api.path["start_dir"].join("libs")
         host_cflags = "-O3"
-        # TODO(fxbug.dev/101359): Disable LTO for Linux too pending
-        # fix for TLS model codegen regression.
         # pylint: disable=condition-evals-to-constant
-        if api.platform.name != "mac" and False:  # pragma: no cover
+        if api.platform.name != "mac":  # pragma: no cover
             # LTO works for binutils on Linux but fails on macOS.
             host_cflags += " -flto"
         # Suppress some warnings that are fatal in Clang but harmless enough in
