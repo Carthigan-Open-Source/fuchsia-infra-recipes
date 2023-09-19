@@ -16,13 +16,9 @@ message InputProperties {
   // to the commit message by the recipe. Required.
   string commit_message = 2;
 
-  // Globs (relative to the checkout directory) matching JSON manifests that
-  // should be rolled.
-  repeated string manifest_globs = 3;
-
   // Globs (relative to the checkout directory) matching ensure files that
   // should be rolled.
-  repeated string ensure_file_globs = 4;
+  repeated string ensure_file_globs = 3;
 
   message Command {
     // Path to the executable to run, relative to the checkout root.
@@ -33,8 +29,8 @@ message InputProperties {
   // Optional commands to run after the pins have been updated but before
   // committing the changes. The commands can make changes to other files that
   // will then be included in the commit.
-  repeated Command postprocess_commands = 5;
+  repeated Command postprocess_commands = 4;
 
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 6;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 5;
 }
