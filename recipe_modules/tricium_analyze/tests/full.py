@@ -398,17 +398,6 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("fidl_format")
-        + try_build
-        + api.properties(enabled_analyzers=["FidlFormat"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.fidl")
-        + formatted_diff_data("path/to/file.fidl")
-    )
-
-    yield (
         api.test("cmc")
         + try_build
         + api.properties(enabled_analyzers=["CmlFormat"])

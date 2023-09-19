@@ -144,7 +144,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".h": [self._ClangFormat, self._ClangTidy],
             ".hh": [self._ClangFormat, self._ClangTidy],
             ".hpp": [self._ClangFormat, self._ClangTidy],
-            ".fidl": [self._FidlFormat, self._FidlLint],
+            ".fidl": [self._FidlLint],
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
             ".ts": [self._ClangFormat],
@@ -154,7 +154,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # rather than distributed as prebuilts.
         self._built_tools = [
             "cmc",
-            "fidl-format",
             "fidl-lint",
             "mdlint",
         ]
@@ -458,17 +457,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 filename,
             )
         self.m.git("reset", "reset", "--hard", "HEAD")
-
-    def _FidlFormat(self, filename):
-        assert self.checkout
-        # Fidl test files often purposefully formatted in unrecommended ways
-        # so they should be skipped.
-        if str(filename).endswith(".test.fidl"):
-            return
-        with self._diff_format("FidlFormat", filename):
-            with self.m.step.nest("fidl-format"):
-                fidl_format_path = self.build_results.tool("fidl-format")
-                self.m.step("run", [fidl_format_path, "-i", filename])
 
     def _CmlFormat(self, filename):
         assert self.checkout
