@@ -1068,24 +1068,27 @@ def RunSteps(
                     use_breakpad,
                     clang_version,
                 )
-                generate_clang_license(
+                generate_license(
                     api,
                     llvm_dir,
                     pkg_dir,
-                    llvm_projects,
-                    llvm_runtimes,
+                    llvm_projects + llvm_runtimes,
                     libxml2_dir_target,
-                    build_lldb,
+                    is_lldb=False,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
             if build_lldb:
-                api.file.copy(
-                    "lldb license",
-                    pkg_dir.join("LICENSE"),
-                    lldb_pkg_dir.join("LICENSE"),
-                )
-                api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
+                with api.step.nest("lldb"):
+                    generate_license(
+                        api,
+                        llvm_dir,
+                        lldb_pkg_dir,
+                        ["clang", "llvm"],
+                        libxml2_dir_target,
+                        is_lldb=True,
+                    )
+                    api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
 
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
@@ -1788,25 +1791,29 @@ def generate_clang_runtime_json(
     )
 
 
-def generate_clang_license(
+def generate_license(
     api,
     llvm_dir,
     pkg_dir,
-    llvm_projects,
-    llvm_runtimes,
+    projects,
     libxml2_dir,
-    build_lldb,
+    is_lldb,
 ):
-    license_args = (
-        ["--include"]
-        + [
-            llvm_dir.join(project, "LICENSE.TXT")
-            for project in llvm_projects + llvm_runtimes
-        ]
-        + [
-            "--extract",
-            llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
-            "-",
+    license_args = ["--include"] + [
+        llvm_dir.join(project, "LICENSE.TXT") for project in projects
+    ]
+
+    if not is_lldb:
+        license_args.extend(
+            [
+                "--extract",
+                llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
+                "-",
+            ]
+        )
+
+    license_args.extend(
+        [
             "--extract",
             llvm_dir.join(
                 "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
@@ -1827,7 +1834,7 @@ def generate_clang_license(
         ]
     )
 
-    if build_lldb:
+    if is_lldb:
         license_args.extend(
             [
                 "--extract",

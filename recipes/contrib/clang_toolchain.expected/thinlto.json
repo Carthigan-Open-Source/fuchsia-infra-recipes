@@ -12486,18 +12486,6 @@
       "-",
       "--extract",
       "[START_DIR]/curl/src/COPYING",
-      "-",
-      "--extract",
-      "[START_DIR]/ncurses/src/COPYING",
-      "-",
-      "--extract",
-      "[START_DIR]/libedit/src/COPYING",
-      "-",
-      "--extract",
-      "[START_DIR]/libffi/src/LICENSE",
-      "-",
-      "--extract",
-      "[START_DIR]/cpython/src/LICENSE",
       "-"
     ],
     "env": {
@@ -12724,15 +12712,46 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "clang.lldb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/llvm_install/LICENSE",
-      "[START_DIR]/lldb_install/LICENSE"
+      "python3",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/generate_license.py",
+      "--include",
+      "[START_DIR]/llvm-llvm-project/clang/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/llvm/LICENSE.TXT",
+      "--extract",
+      "[START_DIR]/llvm-llvm-project/llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp",
+      "17-63",
+      "--extract",
+      "[START_DIR]/libxml2_target/src/Copyright",
+      "-",
+      "--extract",
+      "[START_DIR]/fuchsia-third_party-zlib/zlib.h",
+      "4-22",
+      "--extract",
+      "[START_DIR]/boringssl/src/LICENSE",
+      "-",
+      "--extract",
+      "[START_DIR]/curl/src/COPYING",
+      "-",
+      "--extract",
+      "[START_DIR]/ncurses/src/COPYING",
+      "-",
+      "--extract",
+      "[START_DIR]/libedit/src/COPYING",
+      "-",
+      "--extract",
+      "[START_DIR]/libffi/src/LICENSE",
+      "-",
+      "--extract",
+      "[START_DIR]/cpython/src/LICENSE",
+      "-"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
@@ -12745,7 +12764,6 @@
         "[START_DIR]/cipd/bin"
       ]
     },
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -12758,16 +12776,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.lldb license",
+    "name": "clang.lldb.generate license",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "clang.cas (2)",
+    "name": "clang.lldb.cas",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@SET_BUILD_PROPERTY@lldb_isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
@@ -12808,10 +12826,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.cas (2).archive",
+    "name": "clang.lldb.cas.archive",
     "timeout": 900.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
