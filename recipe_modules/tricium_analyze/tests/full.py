@@ -48,7 +48,6 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
     api.tricium_analyze.check_commit_message()
 
     exts = [
-        "cml",
         "cpp",
         "go",
         "gn",
@@ -395,17 +394,6 @@ go: extracting golang.org/x/text v0.3.2
         )
         + change_diff_data("path/to/file.dart")
         + formatted_diff_data("path/to/file.dart")
-    )
-
-    yield (
-        api.test("cmc")
-        + try_build
-        + api.properties(enabled_analyzers=["CmlFormat"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.cml")
-        + formatted_diff_data("path/to/file.cml")
     )
 
     yield (

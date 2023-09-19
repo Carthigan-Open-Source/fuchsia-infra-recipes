@@ -138,7 +138,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self._ext_to_analyzers = {
             ".c": [self._ClangFormat, self._ClangTidy],
             ".cc": [self._ClangFormat, self._ClangTidy],
-            ".cml": [self._CmlFormat],
             ".cpp": [self._ClangFormat, self._ClangTidy],
             ".dart": [self._DartFmt],
             ".h": [self._ClangFormat, self._ClangTidy],
@@ -153,7 +152,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # Analyzer tools that are always produced as part of a Fuchsia built,
         # rather than distributed as prebuilts.
         self._built_tools = [
-            "cmc",
             "fidl-lint",
             "mdlint",
         ]
@@ -457,16 +455,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 filename,
             )
         self.m.git("reset", "reset", "--hard", "HEAD")
-
-    def _CmlFormat(self, filename):
-        assert self.checkout
-        with self._diff_format("CmlFormat", filename):
-            with self.m.step.nest("cmc"):
-                cmc_path = self.build_results.tool("cmc")
-                self.m.step(
-                    "run",
-                    [cmc_path, "format", "--in-place", filename],
-                )
 
     def _GoFmt(self, filename):
         with self._diff_format("GoFmt", filename):
