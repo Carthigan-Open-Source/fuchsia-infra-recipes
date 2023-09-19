@@ -4,8 +4,11 @@
 
 # Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
 
+$VerifiedPlatform linux-amd64
+$VerifiedPlatform linux-arm64
+
 $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/sysroot/linux integration
+fuchsia/third_party/sysroot/linux git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd
