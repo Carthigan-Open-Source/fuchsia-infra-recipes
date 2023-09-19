@@ -154,7 +154,7 @@ class ShacApi(recipe_api.RecipeApi):
 
         if step.retcode:
             msg = "Checks failed"
-            if comments:
+            if failed_checks:
                 msg += ":\n\n"
                 for check in sorted(failed_checks):
                     msg += f"- {check}\n"
