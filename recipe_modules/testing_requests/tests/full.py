@@ -359,4 +359,6 @@ def GenTests(api):
         use_cas=True
     )
 
-    yield api.buildbucket_util.test("use_tcg_enabled") + api.properties(use_tcg=True)
+    yield api.buildbucket_util.test("use_tcg_enabled") + api.properties(
+        target_arch="riscv64", use_tcg=True
+    )

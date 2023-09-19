@@ -141,7 +141,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             flags.append("-use-serial")
 
         is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
-        test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
+        # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
+        test_bot_cpu = (
+            build_results.set_metadata.target_arch
+            if (is_emu_type and not test_spec.use_tcg)
+            else "x64"
+        )
 
         is_linux = not shard.os or shard.os.lower() == "linux"
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
@@ -190,12 +195,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         outputs = []
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
-        # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
-        test_bot_cpu = (
-            build_results.set_metadata.target_arch
-            if (is_emu_type and not test_spec.use_tcg)
-            else "x64"
-        )
         # Non-bringup products require ssh access to the target. The bringup
         # product and zbi tests require serial. A zbi test shard is
         # distinguished by a non-empty image_overrides field.
@@ -382,25 +381,16 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 cmd.extend(["-zircon-args", arg])
 
             config = BOTANIST_DEVICE_CONFIG
-            # TODO(rudymathu): Remove this awful hack once the build graph correctly sets the
-            # target CPU for RISC-V builds. We need this hack to ensure that the
-            # bringup.x64-riscv builder, which adds a risc-v sidecar to the
-            # regular x64 build, continues to work.
-            is_riscv = (
-                test_spec.use_tcg and build_results.set_metadata.target_arch == "x64"
-            ) or build_results.set_metadata.target_arch == "riscv64"
             if is_emu_type:
                 qemu_config = [
                     {
                         "type": shard.device_type.lower(),
                         "path": f"./{shard.device_type.lower()}/bin",
                         "edk2_dir": "./edk2",
-                        "target": "riscv64"
-                        if is_riscv
-                        else build_results.set_metadata.target_arch,
+                        "target": build_results.set_metadata.target_arch,
                         "cpu": 4,
                         "memory": 8192
-                        if is_riscv
+                        if build_results.set_metadata.target_arch == "riscv64"
                         else self.m.emu.get_memory_for_variant(build_results),
                         "kvm": not test_spec.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
