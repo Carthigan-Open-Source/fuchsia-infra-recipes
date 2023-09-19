@@ -6,7 +6,7 @@
 
 $VerifiedPlatform linux-amd64
 
-$ResolvedVersions cipd.resolved
+$ResolvedVersions coverage_cipd.resolved
 
 $ParanoidMode CheckPresence
 
