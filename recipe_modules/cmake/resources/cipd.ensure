@@ -14,4 +14,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/cmake/${platform} git_revision:7a989a581c8da2fe9822096ee00b288c376b6117
+fuchsia/third_party/cmake/${platform} integration
