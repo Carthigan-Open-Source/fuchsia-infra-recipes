@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.qemu;
 
+import "google/protobuf/struct.proto";
+
 message InputProperties {
   // Remote URL of QEMU repository to checkout.
   string remote = 1;
@@ -19,4 +21,7 @@ message InputProperties {
 
   // Whether to do a production build.
   bool prod = 4;
+
+  // Mapping from platform name to list of builders to trigger (Format: '<project>/<trigger name>').
+  map<string, google.protobuf.ListValue> builders = 5;
 }

@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/toolchain",
     "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -211,7 +212,7 @@ def RunSteps(api, props):
         "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
     )
 
-    api.cas_util.upload(install_dir, output_property="isolated")
+    cas_digest = api.cas_util.upload(install_dir, output_property="isolated")
     if props.prod:
         api.cipd_util.upload_package(
             f"fuchsia/third_party/qemu/{target_platform.platform}",
@@ -219,6 +220,18 @@ def RunSteps(api, props):
             search_tag={"git_revision": revision},
             repository=props.remote,
             metadata=[("version", qemu_version)],
+        )
+
+    if props.builders and target_platform.platform in props.builders:
+        # Do a full integration build. This will use the just-built QEMU to
+        # test against a representative set of Fuchsia builders to smoke test
+        # for any regressions.
+        api.toolchain.trigger_build(
+            "qemu",
+            props.remote,
+            revision,
+            cas_digest,
+            builders=props.builders[target_platform.platform],
         )
 
 
@@ -1037,17 +1050,24 @@ exec %s "${args[@]}"
 def GenTests(api):
     version = "8.0.50"
 
-    def properties(platform, prod=True):
+    def properties(platform, prod=True, builders=None):
         return api.properties(
             remote="https://fuchsia.googlesource.com/third_party/qemu",
             platform=platform,
             prod=prod,
+            builders=builders,
         )
 
     yield (
         api.test("linux-amd64")
         + api.platform.name("linux")
-        + properties("linux-amd64")
+        + properties(
+            "linux-amd64",
+            builders={
+                "linux-amd64": ["fuchsia/linux-x64-builder"],
+                "mac-amd64": ["fuchsia/mac-x64-builder"],
+            },
+        )
         + api.step_data("read qemu version", api.file.read_text(version))
     )
 

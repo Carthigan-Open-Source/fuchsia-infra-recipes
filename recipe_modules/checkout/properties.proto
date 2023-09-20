@@ -51,6 +51,9 @@ message InputProperties {
   // gcc toolchain used to build fuchsia.
   CustomToolchain gcc_toolchain = 5;
 
+  // QEMU used to test fuchsia.
+  CustomToolchain qemu = 6;
+
   // rustc toolchain used to build fuchsia.
-  CustomToolchain rust_toolchain = 6;
+  CustomToolchain rust_toolchain = 7;
 }

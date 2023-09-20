@@ -17,6 +17,7 @@ def RunSteps(api):
     assert checkout.clang_toolchain_dir
     checkout.clang_toolchain_dir = ""
     assert checkout.gcc_toolchain_dir
+    assert checkout.qemu_dir
     assert checkout.rust_toolchain_dir
 
 
@@ -26,6 +27,7 @@ def GenTests(api):
             "$fuchsia/checkout": {
                 "clang_toolchain": {"cas_digest": "abc"},
                 "gcc_toolchain": {"cas_digest": "def"},
+                "qemu": {"cas_digest": "ghi"},
                 "rust_toolchain": {"cipd_version": "git_revision:deadbeef"},
             }
         }

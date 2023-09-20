@@ -45,6 +45,7 @@ class _CheckoutResults:
         source_info,
         clang_toolchain_dir="",
         gcc_toolchain_dir="",
+        qemu_dir="",
         rust_toolchain_dir="",
     ):
         self._api = api
@@ -56,6 +57,7 @@ class _CheckoutResults:
         self.source_info = source_info
         self._clang_toolchain_dir = clang_toolchain_dir
         self._gcc_toolchain_dir = gcc_toolchain_dir
+        self._qemu_dir = qemu_dir
         self._rust_toolchain_dir = rust_toolchain_dir
         self._changed_files_cache = None
 
@@ -93,6 +95,10 @@ class _CheckoutResults:
     @property
     def gcc_toolchain_dir(self):
         return self._gcc_toolchain_dir
+
+    @property
+    def qemu_dir(self):
+        return self._qemu_dir
 
     @property
     def rust_toolchain_dir(self):
@@ -308,6 +314,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._clang_toolchain_dir = None
         self._gcc_toolchain = props.gcc_toolchain
         self._gcc_toolchain_dir = None
+        self._qemu = props.qemu
+        self._qemu_dir = None
         self._rust_toolchain = props.rust_toolchain
         self._rust_toolchain_dir = None
 
@@ -427,6 +435,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             source_info=source_info,
             clang_toolchain_dir=self._clang_toolchain_dir,
             gcc_toolchain_dir=self._gcc_toolchain_dir,
+            qemu_dir=self._qemu_dir,
             rust_toolchain_dir=self._rust_toolchain_dir,
         )
 
@@ -760,6 +769,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         if not self._gcc_toolchain_dir:
             self._gcc_toolchain_dir = self._fetch_toolchain(
                 path, "gcc", self._gcc_toolchain, "third_party/gcc"
+            )
+        if not self._qemu_dir:
+            self._qemu_dir = self._fetch_toolchain(
+                path, "gcc", self._qemu, "third_party/qemu"
             )
         if not self._rust_toolchain_dir:
             self._rust_toolchain_dir = self._fetch_toolchain(
