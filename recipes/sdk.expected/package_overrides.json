@@ -1929,7 +1929,7 @@
     "cmd": [],
     "name": "set cas_digests output property",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/tools/foo\": \"abc123/50\"}@@@"
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/development/product_bundles/v1\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/development/product_bundles/v2\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/tools/foo\": \"abc123/50\"}@@@"
     ]
   },
   {
@@ -2073,7 +2073,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-file-edit",
-      "package_overrides.json:{\n  \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/tools/foo\": \"abc123/50\"\n}"
+      "package_overrides.json:{\n  \"fuchsia/development/product_bundles/v1\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/development/product_bundles/v2\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/tools/foo\": \"abc123/50\"\n}"
     ],
     "infra_step": true,
     "luci_context": {

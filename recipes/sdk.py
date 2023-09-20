@@ -585,10 +585,10 @@ def run_upload_steps(
             )
             pbv1_staging_dir = api.path.mkdtemp("pbv1_staging")
             api.file.copy("stage manifest", pbv1_path, pbv1_staging_dir)
+            pbv1_cipd_pkg = f"{props.cipd_root}/development/product_bundles/v1"
             if props.is_release_version:
-                cipd_pkg = f"{props.cipd_root}/development/product_bundles/v1"
                 api.cipd_util.upload_package(
-                    cipd_pkg,
+                    pbv1_cipd_pkg,
                     pbv1_staging_dir,
                     search_tag={"git_revision": revision},
                     repository=None,
@@ -596,7 +596,7 @@ def run_upload_steps(
                     metadata=cipd_metadata,
                 )
             else:
-                package_overrides[cipd_pkg] = api.cas_util.upload(pbv1_staging_dir)
+                package_overrides[pbv1_cipd_pkg] = api.cas_util.upload(pbv1_staging_dir)
 
     if pbv2_path:
         with api.step.nest("upload PBv2 metadata"):
@@ -610,10 +610,10 @@ def run_upload_steps(
             )
             pbv2_staging_dir = api.path.mkdtemp("pbv2_staging")
             api.file.copy("stage manifest", pbv2_path, pbv2_staging_dir)
+            pbv2_cipd_pkg = f"{props.cipd_root}/development/product_bundles/v2"
             if props.is_release_version:
-                cipd_pkg = f"{props.cipd_root}/development/product_bundles/v2"
                 api.cipd_util.upload_package(
-                    cipd_pkg,
+                    pbv2_cipd_pkg,
                     pbv2_staging_dir,
                     search_tag={"git_revision": revision},
                     repository=None,
@@ -621,7 +621,7 @@ def run_upload_steps(
                     metadata=cipd_metadata,
                 )
             else:
-                package_overrides[cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)
+                package_overrides[pbv2_cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)
 
     return pbv1_gcs_path, pbv2_gcs_path
 
