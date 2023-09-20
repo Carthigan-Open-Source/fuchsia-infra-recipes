@@ -943,6 +943,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         if validation_err is not None:
             raise self.PatchFileValidationError(str(validation_err))
 
+        # Find projects to check which projects are enabled as submodules.
+        project_info = self.m.jiri.project(
+            name="jiri project submodule check"
+        ).json.output
+
         for patch_input in patch_file.inputs:
             # If the patch pulls in a project that's not in the workspace already, the patch
             # would not affect this build / test run.  Skip this patch.
@@ -969,6 +974,18 @@ class CheckoutApi(recipe_api.RecipeApi):
                 rebase=True,
                 rebase_branch=target_branch,
             )
+
+            # When submodules are enabled, fuchsia.git will reset submodules' pins in the next jiri update.
+            # So we need to commit the patch changes here.
+            for project in project_info:
+                if (
+                    project["relativePath"] == patch_input.project
+                    and project["gitsubmoduleof"] != ""
+                ):
+                    self.m.git.commit(
+                        message=f"Update submodules to {host}/{patch_input.project}/{patch_input.ref}, "
+                    )
+                    break
 
     def _apply_package_overrides(self, path):
         """Apply one or more package overrides if package_overrides.json is
