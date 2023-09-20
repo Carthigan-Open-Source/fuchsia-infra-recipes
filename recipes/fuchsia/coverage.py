@@ -386,7 +386,7 @@ def is_ctf_coverage(api):
 def upload_incremental(api, test_coverage, build_dir):
     change = api.buildbucket.build.input.gerrit_changes[0]
     tool_path = api.cipd_ensure(
-        api.resource("incremental_uploader/cipd.ensure"),
+        api.resource("incremental_uploader/coverage_cipd.ensure"),
         "fuchsia/coverage/incremental_uploader/${platform}",
         executable_path=INCREMENTAL_UPLOADER_TOOL_NAME,
     )
@@ -410,7 +410,7 @@ def upload_absolute(
     api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit, requests_log
 ):
     tool_path = api.cipd_ensure(
-        api.resource("absolute_uploader/cipd.ensure"),
+        api.resource("absolute_uploader/coverage_cipd.ensure"),
         "fuchsia/coverage/absolute_uploader/${platform}",
         executable_path=ABSOLUTE_UPLOADER_TOOL_NAME,
     )

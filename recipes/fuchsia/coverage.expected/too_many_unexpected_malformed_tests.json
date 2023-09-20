@@ -2595,7 +2595,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE[fuchsia::fuchsia/coverage].resources/absolute_uploader/cipd.ensure",
+      "RECIPE[fuchsia::fuchsia/coverage].resources/absolute_uploader/coverage_cipd.ensure",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
@@ -2615,8 +2615,8 @@
     "name": "ensure fuchsia/coverage/absolute_uploader/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/coverage/absolute_uploader/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
+      "@@@STEP_LOG_LINE@coverage_cipd.ensure@fuchsia/coverage/absolute_uploader/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@coverage_cipd.ensure@@@"
     ]
   },
   {
