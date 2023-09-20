@@ -246,7 +246,7 @@ class _FuchsiaBuildResults:
     def compdb_path(self):
         return self.gn_results.compdb_path
 
-    def tool(self, name, cpu="x64", os=None, **kwargs):
+    def tool(self, name, cpu=None, os=None, **kwargs):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
 
@@ -475,7 +475,7 @@ class _GNResults:
             for archive in archives
         ]
 
-    def tool(self, name, cpu="x64", os=None, mock_for_tests=True):
+    def tool(self, name, cpu=None, os=None, mock_for_tests=True):
         """Returns the path to the specified tool provided from the tool_paths
         manifest.
 
@@ -491,6 +491,7 @@ class _GNResults:
                 the missing tool code path.
         """
         os = os or self._api.platform.name
+        cpu = cpu or {"arm": "arm64", "intel": "x64"}[self._api.platform.arch]
         try:
             tool_relpath = self._tools[name, cpu, os]
         except KeyError:
