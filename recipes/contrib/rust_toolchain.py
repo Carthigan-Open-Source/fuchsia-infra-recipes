@@ -334,7 +334,8 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
+            # TODO(fxbug.dev/133714) Return this to `integration` when fixed
+            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "previous")
 
             if not api.platform.is_win:
                 pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
