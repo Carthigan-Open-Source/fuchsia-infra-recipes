@@ -34,6 +34,7 @@ def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
+        use_incremental_cache=props.incremental_build,
     )
 
     revision = checkout.integration_revision
@@ -42,7 +43,7 @@ def RunSteps(api, props):
         build_results = api.build.with_options(
             checkout=checkout,
             fint_params_path=props.fint_params_path,
-            incremental=True,
+            incremental=props.incremental_build,
         )
         with api.context(cwd=checkout.root_dir):
             check_docs(api, build_results.tool("doc-checker"))
