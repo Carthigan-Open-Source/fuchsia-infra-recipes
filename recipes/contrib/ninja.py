@@ -222,15 +222,6 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
                 ]
             )
 
-        if api.platform.is_linux:
-            options.extend(
-                [
-                    # TODO(phosek): see https://github.com/ninja-build/ninja/issues/1821
-                    "-DCMAKE_C_FLAGS=-DUSE_PPOLL",
-                    "-DCMAKE_CXX_FLAGS=-DUSE_PPOLL",
-                ]
-            )
-
         if "link_flags" in arguments:
             options.extend(
                 [
@@ -238,6 +229,11 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
+
+        # Ensure that `ninja test` invoked below prints usable output to
+        # stdout. Using --verbose is preferred to --output-on-failure
+        # to verify the list of unit tests that were really run.
+        options.append("-DCMAKE_CTEST_ARGUMENTS=--verbose")
 
         api.cmake.build_with_ninja(
             src_dir=cmake_src_dir,

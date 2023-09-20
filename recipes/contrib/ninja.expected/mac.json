@@ -2099,7 +2099,8 @@
       "-DCMAKE_SYSROOT=/some/xcode/path",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_CTEST_ARGUMENTS=--verbose"
     ],
     "luci_context": {
       "realm": {

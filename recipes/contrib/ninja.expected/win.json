@@ -1192,7 +1192,8 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
-      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk"
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
+      "-DCMAKE_CTEST_ARGUMENTS=--verbose"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
