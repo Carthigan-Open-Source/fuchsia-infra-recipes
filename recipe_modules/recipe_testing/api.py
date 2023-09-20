@@ -25,7 +25,7 @@ class Build(swarming_retry_api.LedTask):
     # pylint: disable=attribute-defined-outside-init
 
     def include_cl(self, cl):
-        self._led_data = self._led_data.then("edit-cr-cl", cl)
+        self._led_data = self._led_data.then("edit-gerrit-cl", cl)
 
     def include_recipe_bundle(self):
         self._led_data = self._led_data.then("edit-recipe-bundle")
