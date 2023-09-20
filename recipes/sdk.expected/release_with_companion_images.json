@@ -3134,6 +3134,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "set cas_digests output property",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/tools/foo\": \"abc123/50\"}@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

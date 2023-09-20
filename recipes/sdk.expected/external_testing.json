@@ -1771,6 +1771,13 @@
   },
   {
     "cmd": [],
+    "name": "set cas_digests output property",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/sdk/core/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "run external tests"
   },
   {

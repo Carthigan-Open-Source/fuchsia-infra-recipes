@@ -227,6 +227,10 @@ def RunSteps(api, props):
         package_overrides,
     )
 
+    if package_overrides:
+        with api.step.nest("set cas_digests output property") as presentation:
+            presentation.properties["cas_digests"] = package_overrides
+
     if (
         props.external_testing.gerrit_host
         or props.sdk_override_configs.use_gclient_variables
