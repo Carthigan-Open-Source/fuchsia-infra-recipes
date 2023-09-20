@@ -9,4 +9,7 @@ package recipes.fuchsia.shac;
 message InputProperties {
   // Remote repository.
   string remote = 1;
+
+  // Basename of shac Starlark files to run, defaults to "shac.star".
+  string entrypoint = 2;
 }

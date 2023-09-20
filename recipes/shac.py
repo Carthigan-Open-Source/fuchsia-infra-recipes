@@ -26,7 +26,12 @@ def RunSteps(api, props):
         api.resource("cipd.ensure"),
         "fuchsia/shac/${platform}",
     )
-    api.shac.check(root=checkout_dir, shac_path=shac_path, revision=revision)
+    api.shac.check(
+        root=checkout_dir,
+        shac_path=shac_path,
+        revision=revision,
+        entrypoint=props.entrypoint,
+    )
 
 
 def GenTests(api):

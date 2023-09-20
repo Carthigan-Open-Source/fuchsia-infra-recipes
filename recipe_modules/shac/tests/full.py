@@ -22,6 +22,7 @@ def RunSteps(api):
         shac_path=shac_path,
         revision="abc123",
         runtime_vars={"foo": "bar", "baz": "quux"},
+        entrypoint="other_shac.star",
     )
 
 

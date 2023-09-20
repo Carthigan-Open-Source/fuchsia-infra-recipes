@@ -11,6 +11,8 @@
       "[CLEANUP]/checkout_tmp_1",
       "--json-output",
       "/path/to/tmp/json",
+      "--entrypoint",
+      "other_shac.star",
       "--var",
       "baz=quux",
       "--var",
