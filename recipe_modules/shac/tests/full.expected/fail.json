@@ -6,17 +6,17 @@
       "--",
       "[CLEANUP]/checkout_tmp_1/shac",
       "check",
-      "--all",
       "-C",
       "[CLEANUP]/checkout_tmp_1",
       "--json-output",
       "/path/to/tmp/json",
-      "--entrypoint",
-      "other_shac.star",
       "--var",
       "baz=quux",
       "--var",
-      "foo=bar"
+      "foo=bar",
+      "--all",
+      "--entrypoint",
+      "other_shac.star"
     ],
     "luci_context": {
       "realm": {
@@ -32,6 +32,7 @@
     },
     "name": "shac check",
     "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all --entrypoint other_shac.star` to reproduce locally.@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
       "@@@STEP_LOG_LINE@proto.output@  \"runs\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@    {@@@",

@@ -10,7 +10,15 @@ from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb
 
 
 class ShacApi(recipe_api.RecipeApi):
-    def check(self, root, shac_path, revision, entrypoint=None, runtime_vars=None):
+    def check(
+        self,
+        root,
+        shac_path,
+        revision,
+        entrypoint=None,
+        runtime_vars=None,
+        show_repro_cmd=True,
+    ):
         """Runs `shac check` and uploads results to ResultDB and Gerrit.
 
         Args:
@@ -19,32 +27,48 @@ class ShacApi(recipe_api.RecipeApi):
             revision (str): git revision of the repository being analyzed.
             entrypoint (str): Basename of shac files to run, if not "shac.star".
             runtime_vars (dict): Runtime variables to pass into shac.
+            show_repro_cmd (bool): Whether to show `shac` local repro command in
+              the step UI.
         """
         cmd = [
             shac_path,
             "check",
-            # Run checks on all files, not just affected files. New static analysis
-            # errors can appear in unaffected files on changes that affect shac
-            # Starlark files or any scripts/tools that shac interfaces with, so it
-            # can't be assumed that new findings can only show up in affected files.
-            "--all",
             "-C",
             root,
             "--json-output",
             self.m.proto.output(sarif_pb2.Document, "JSONPB"),
         ]
+        repro_cmd = [
+            "shac",
+            "check",
+        ]
+        common_args = [
+            # Run checks on all files, not just affected files. New static
+            # analysis errors can appear in unaffected files on changes that
+            # affect shac Starlark files or any scripts/tools that shac
+            # interfaces with, so it can't be assumed that new findings can only
+            # show up in affected files.
+            "--all",
+        ]
         if entrypoint:
-            cmd.extend(["--entrypoint", entrypoint])
+            common_args.extend(["--entrypoint", entrypoint])
         for k, v in sorted((runtime_vars or {}).items()):
             assert isinstance(k, str), f"runtime var keys must be strings: {k!r}"
             assert isinstance(v, str), f"runtime var values must be strings: {v!r}"
             cmd.extend(["--var", f"{k}={v}"])
+
+        cmd.extend(common_args)
+        repro_cmd.extend(common_args)
         step = self.m.step(
             "shac check",
             self.m.resultdb.wrap(cmd),
             ok_ret=(0, 1),
             step_test_data=lambda: self.m.proto.test_api.output(sarif_pb2.Document()),
         )
+        if show_repro_cmd:
+            step.presentation.step_text = (
+                f"Run `{' '.join(repro_cmd)}` to reproduce locally."
+            )
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
 

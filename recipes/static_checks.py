@@ -58,6 +58,7 @@ def RunSteps(api, props):
                     build_results.build_dir, checkout.root_dir
                 )
             },
+            show_repro_cmd=False,
         )
 
 

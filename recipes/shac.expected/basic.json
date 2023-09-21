@@ -744,11 +744,11 @@
       "--",
       "[START_DIR]/cipd_tool/fuchsia/shac/version%3Apinned-version/shac",
       "check",
-      "--all",
       "-C",
       "[START_DIR]/foo-bar",
       "--json-output",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "--all"
     ],
     "luci_context": {
       "realm": {
@@ -764,6 +764,7 @@
     },
     "name": "shac check",
     "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all` to reproduce locally.@@@",
       "@@@STEP_LOG_LINE@proto.output@{}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]
