@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 """
-Recipe to autoroll CIPD packages pinned in JSON files, or in cipd.ensure
-files.
+Recipe to autoroll CIPD packages pinned in CIPD ensure files.
+TODO(atyfto): Merge into cipd_ensure_file_roller.py.
 """
 
 from PB.infra.roller_metadata import RollerMetadata
