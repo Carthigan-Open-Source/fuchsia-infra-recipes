@@ -9,5 +9,5 @@ $VerifiedPlatform mac-amd64
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/black/${platform} version:2@23.1.0.1
-infra/3pp/go/github.com/bufbuild/buf/${platform} version:2@1.23.1
+fuchsia/third_party/black/${platform} version:2@23.9.1.1
+infra/3pp/go/github.com/bufbuild/buf/${platform} version:2@1.26.1
