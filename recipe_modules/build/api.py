@@ -83,6 +83,14 @@ class _FuchsiaBuildResults:
         return self.gn_results.fint_set_artifacts.metadata
 
     @property
+    def product_bundle_name(self):
+        product = self.set_metadata.product.split("/")[-1].split(".")[0]
+        board = self.set_metadata.board.split("/")[-1].split(".")[0]
+        if product and board:
+            return product + "." + board
+        return None
+
+    @property
     def affected_tests(self):
         """Returns a list of names of tests affected by the current gerrit change."""
         if self._api.build.can_exit_early_if_unaffected(self.checkout):
