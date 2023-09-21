@@ -51,7 +51,6 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         "cpp",
         "go",
         "gn",
-        "dart",
         "md",
         "rs",
         "py",
@@ -331,17 +330,6 @@ go: extracting golang.org/x/text v0.3.2
         )
         + change_diff_data("path/to/file.go")
         + formatted_diff_data("path/to/file.go")
-    )
-
-    yield (
-        api.test("dart_format")
-        + try_build
-        + api.properties(enabled_analyzers=["DartFmt"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.dart")
-        + formatted_diff_data("path/to/file.dart")
     )
 
     yield (

@@ -4274,96 +4274,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/checkout/path/to/file.dart",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.read path/to/file.dart",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--diff-filter=d",
-      "-U0",
-      "HEAD",
-      "--",
-      "path/to/file.dart"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.get change diff for path/to/file.dart",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.reading inclusive words file (5)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[START_DIR]/checkout/path/to/file.md",
       "/path/to/tmp/"
     ],
@@ -4441,7 +4351,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.reading inclusive words file (6)",
+    "name": "check for inclusivity.reading inclusive words file (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4531,7 +4441,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.reading inclusive words file (7)",
+    "name": "check for inclusivity.reading inclusive words file (6)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4621,7 +4531,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.reading inclusive words file (8)",
+    "name": "check for inclusivity.reading inclusive words file (7)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4711,7 +4621,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check for inclusivity.reading inclusive words file (9)",
+    "name": "check for inclusivity.reading inclusive words file (8)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4759,7 +4669,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"path/to/file.cpp\"\n    },\n    {\n      \"path\": \"path/to/file.go\"\n    },\n    {\n      \"path\": \"path/to/file.gn\"\n    },\n    {\n      \"path\": \"path/to/file.dart\"\n    },\n    {\n      \"path\": \"path/to/file.md\"\n    },\n    {\n      \"path\": \"path/to/file.rs\"\n    },\n    {\n      \"path\": \"path/to/file.py\"\n    },\n    {\n      \"path\": \"path/to/file.o\"\n    }\n  ]\n}",
+      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"path/to/file.cpp\"\n    },\n    {\n      \"path\": \"path/to/file.go\"\n    },\n    {\n      \"path\": \"path/to/file.gn\"\n    },\n    {\n      \"path\": \"path/to/file.md\"\n    },\n    {\n      \"path\": \"path/to/file.rs\"\n    },\n    {\n      \"path\": \"path/to/file.py\"\n    },\n    {\n      \"path\": \"path/to/file.o\"\n    }\n  ]\n}",
       "[START_DIR]/checkout/tricium/data/files.json"
     ],
     "cwd": "[START_DIR]/checkout",
@@ -4790,9 +4700,6 @@
       "@@@STEP_LOG_LINE@files.json@    },@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
       "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.gn\"@@@",
-      "@@@STEP_LOG_LINE@files.json@    },@@@",
-      "@@@STEP_LOG_LINE@files.json@    {@@@",
-      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.dart\"@@@",
       "@@@STEP_LOG_LINE@files.json@    },@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
       "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.md\"@@@",

@@ -139,7 +139,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".c": [self._ClangFormat, self._ClangTidy],
             ".cc": [self._ClangFormat, self._ClangTidy],
             ".cpp": [self._ClangFormat, self._ClangTidy],
-            ".dart": [self._DartFmt],
             ".h": [self._ClangFormat, self._ClangTidy],
             ".hh": [self._ClangFormat, self._ClangTidy],
             ".hpp": [self._ClangFormat, self._ClangTidy],
@@ -460,13 +459,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if not self.gofmt:
                     self.gofmt = self.build_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
-
-    def _DartFmt(self, filename):
-        with self._diff_format("DartFmt", filename):
-            with self.m.step.nest("dart format"):
-                self.m.step(
-                    "run", [self.build_results.tool("dart"), "format", filename]
-                )
 
     def _ClangFormat(self, filename):
         with self._diff_format(
