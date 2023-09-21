@@ -4717,186 +4717,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/checkout/path/to/file.fidl",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.read path/to/file.fidl",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--diff-filter=d",
-      "-U0",
-      "HEAD",
-      "--",
-      "path/to/file.fidl"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.get change diff for path/to/file.fidl",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.reading inclusive words file (10)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/checkout/path/to/file.test.fidl",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.read path/to/file.test.fidl",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--diff-filter=d",
-      "-U0",
-      "HEAD",
-      "--",
-      "path/to/file.test.fidl"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.get change diff for path/to/file.test.fidl",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for inclusivity.reading inclusive words file (11)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "run luci analyzers"
   },
@@ -4939,7 +4759,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"path/to/file.cpp\"\n    },\n    {\n      \"path\": \"path/to/file.go\"\n    },\n    {\n      \"path\": \"path/to/file.gn\"\n    },\n    {\n      \"path\": \"path/to/file.dart\"\n    },\n    {\n      \"path\": \"path/to/file.md\"\n    },\n    {\n      \"path\": \"path/to/file.rs\"\n    },\n    {\n      \"path\": \"path/to/file.py\"\n    },\n    {\n      \"path\": \"path/to/file.o\"\n    },\n    {\n      \"path\": \"path/to/file.fidl\"\n    },\n    {\n      \"path\": \"path/to/file.test.fidl\"\n    }\n  ]\n}",
+      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"path/to/file.cpp\"\n    },\n    {\n      \"path\": \"path/to/file.go\"\n    },\n    {\n      \"path\": \"path/to/file.gn\"\n    },\n    {\n      \"path\": \"path/to/file.dart\"\n    },\n    {\n      \"path\": \"path/to/file.md\"\n    },\n    {\n      \"path\": \"path/to/file.rs\"\n    },\n    {\n      \"path\": \"path/to/file.py\"\n    },\n    {\n      \"path\": \"path/to/file.o\"\n    }\n  ]\n}",
       "[START_DIR]/checkout/tricium/data/files.json"
     ],
     "cwd": "[START_DIR]/checkout",
@@ -4985,12 +4805,6 @@
       "@@@STEP_LOG_LINE@files.json@    },@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
       "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.o\"@@@",
-      "@@@STEP_LOG_LINE@files.json@    },@@@",
-      "@@@STEP_LOG_LINE@files.json@    {@@@",
-      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.fidl\"@@@",
-      "@@@STEP_LOG_LINE@files.json@    },@@@",
-      "@@@STEP_LOG_LINE@files.json@    {@@@",
-      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.test.fidl\"@@@",
       "@@@STEP_LOG_LINE@files.json@    }@@@",
       "@@@STEP_LOG_LINE@files.json@  ]@@@",
       "@@@STEP_LOG_LINE@files.json@}@@@",
@@ -5177,7 +4991,7 @@
       "-build-dir",
       "[START_DIR]/checkout/out/not-default",
       "-files-json",
-      "[{\"path\": \"path/to/file.cpp\"}, {\"path\": \"path/to/file.go\"}, {\"path\": \"path/to/file.gn\"}, {\"path\": \"path/to/file.dart\"}, {\"path\": \"path/to/file.md\"}, {\"path\": \"path/to/file.rs\"}, {\"path\": \"path/to/file.py\"}, {\"path\": \"path/to/file.o\"}, {\"path\": \"path/to/file.fidl\"}, {\"path\": \"path/to/file.test.fidl\"}]",
+      "[{\"path\": \"path/to/file.cpp\"}, {\"path\": \"path/to/file.go\"}, {\"path\": \"path/to/file.gn\"}, {\"path\": \"path/to/file.dart\"}, {\"path\": \"path/to/file.md\"}, {\"path\": \"path/to/file.rs\"}, {\"path\": \"path/to/file.py\"}, {\"path\": \"path/to/file.o\"}]",
       "-output-json",
       "/path/to/tmp/"
     ],

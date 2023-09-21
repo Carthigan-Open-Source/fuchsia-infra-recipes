@@ -143,7 +143,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".h": [self._ClangFormat, self._ClangTidy],
             ".hh": [self._ClangFormat, self._ClangTidy],
             ".hpp": [self._ClangFormat, self._ClangTidy],
-            ".fidl": [self._FidlLint],
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
             ".ts": [self._ClangFormat],
@@ -152,7 +151,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # Analyzer tools that are always produced as part of a Fuchsia built,
         # rather than distributed as prebuilts.
         self._built_tools = [
-            "fidl-lint",
             "mdlint",
         ]
 
@@ -501,42 +499,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 ],
                 stdin=self.m.raw_io.input_text(data=paths.stdout),
             )
-
-    def _capitalize_msg(self, message):
-        if not message or message[0].isupper():
-            return message
-        return message[0].upper() + message[1:]
-
-    def _FidlLint(self, filename):
-        assert self.checkout
-        # Fidl test files are often purposefully use syntax that does not follow
-        # linting rules so they should be skipped.
-        if str(filename).endswith(".test.fidl"):
-            return
-
-        with self.m.step.nest("fidl-lint"):
-            fidl_lint_path = self.build_results.tool("fidl-lint")
-            results = self.m.step(
-                "run",
-                [fidl_lint_path, "--format=json", filename],
-                ok_ret=(0, 1),
-                stdout=self.m.json.output(),
-            ).stdout
-
-            for result in results:
-                capitalized_msg = self._capitalize_msg(result["message"]) + "."
-                capitalized_desc = ""
-                for suggestion in result.get("suggestions", ()):
-                    if "description" in suggestion:
-                        capitalized_desc += (
-                            self._capitalize_msg(suggestion["description"]) + ". "
-                        )
-                if capitalized_desc:
-                    capitalized_msg = capitalized_msg + " " + capitalized_desc[:-1]
-                result["message"] = capitalized_msg
-                # fidl-lint's JSON output already conforms to the Tricium
-                # comment schema so there's no need to parse it.
-                self.m.tricium.add_comment(**result)
 
     def _GoVet(self, filename):
         with self.m.step.nest("go vet") as presentation:

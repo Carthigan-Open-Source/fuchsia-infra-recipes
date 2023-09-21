@@ -56,8 +56,6 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         "rs",
         "py",
         "o",
-        "fidl",
-        "test.fidl",
     ]
     with api.context(cwd=checkout.root_dir):
         filenames = [api.path.sep.join(["path", "to", f"file.{ext}"]) for ext in exts]
@@ -180,43 +178,6 @@ go: extracting golang.org/x/text v0.3.2
 # fuchsia.googlesource.com/tools/artifacts
 {}
 """
-
-    fidl_lint_errors_json = [
-        {
-            "category": "fidl-lint/vector-bounds-not-specified",
-            "message": "Specify bounds for vector",
-            "path": "src/foo.fidl",
-            "start_line": 29,
-            "start_char": 14,
-            "end_line": 29,
-            "end_char": 20,
-            "suggestions": [],
-        },
-        {
-            "category": "fidl-lint/invalid-case-for-decl-name",
-            "end_char": 29,
-            "end_line": 23,
-            "message": "structs must be named in UpperCamelCase",
-            "path": "zircon/tools/fidl/examples/types.test.fidl",
-            "start_char": 7,
-            "start_line": 23,
-            "suggestions": [
-                {
-                    "description": "change 'this_is_another_struct' to 'ThisIsAnotherStruct'",
-                    "replacements": [
-                        {
-                            "end_char": 29,
-                            "end_line": 23,
-                            "path": "zircon/tools/fidl/examples/types.test.fidl",
-                            "replacement": "ThisIsAnotherStruct",
-                            "start_char": 7,
-                            "start_line": 23,
-                        }
-                    ],
-                }
-            ],
-        },
-    ]
 
     # These are sample response returned from a Gerrit API query request. They are
     # equivalent to a response like:
@@ -347,19 +308,6 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "analyze path/to/file.go.go vet.run",
             stderr=api.raw_io.output_text(go_vet_output_no_warnings),
-        )
-    )
-
-    yield (
-        api.test("fidl_lint")
-        + try_build
-        + api.properties(enabled_analyzers=["FidlLint"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + api.step_data(
-            "analyze path/to/file.fidl.fidl-lint.run",
-            stdout=api.json.output(fidl_lint_errors_json),
         )
     )
 
