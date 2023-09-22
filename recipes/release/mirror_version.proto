@@ -1,0 +1,18 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.mirror_version;
+
+message InputProperties {
+  // Remote URL of the source repository.
+  string src_remote = 1;
+
+  // Remote URL of the destination repository.
+  string dest_remote = 2;
+
+  // Whether to dry-run the Git push operation.
+  bool dry_run = 3;
+}
