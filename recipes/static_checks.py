@@ -46,7 +46,6 @@ def RunSteps(api, props):
             incremental=props.incremental_build,
         )
         with api.context(cwd=checkout.root_dir):
-            check_docs(api, build_results.tool("doc-checker"))
             check_licenses(api, build_results.tool("check-licenses"))
             check_metadata(api, checkout)
         api.shac.check(
@@ -60,37 +59,6 @@ def RunSteps(api, props):
             },
             show_repro_cmd=False,
         )
-
-
-def check_docs(api, doc_checker_tool):
-    """Verify structure and content of documentation files.
-
-    Args:
-        doc_checker_tool (Path): Path to doc-checker tool.
-
-    Raises:
-        StepFailure: One or more errors found in documentation.
-    """
-    step = api.step(
-        "doc check",
-        [doc_checker_tool, "--local-links-only"],
-        stdout=api.raw_io.output_text(),
-        ok_ret="any",
-    )
-
-    try:
-        step.presentation.logs["stdout"] = step.stdout
-        if step.retcode:
-            step.presentation.status = api.step.FAILURE
-            raise api.step.StepFailure(
-                api.buildbucket_util.summary_message(
-                    step.stdout,
-                    "(failure summary truncated, see `doc check` stdout for full "
-                    "failure details)",
-                )
-            )
-    finally:
-        api.reported_step.upload("doc_check", step)
 
 
 def check_licenses(api, check_licenses_tool):
@@ -220,17 +188,6 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data("build.ninja", retcode=1)
-    )
-
-    yield (
-        api.buildbucket_util.test("failed_doc_check", tryjob=True, status="FAILURE")
-        + props()
-        + api.checkout.source_info(source_info)
-        + api.step_data(
-            "doc check",
-            api.raw_io.stream_output_text("Found 2 errors."),
-            retcode=1,
-        )
     )
 
     yield (
