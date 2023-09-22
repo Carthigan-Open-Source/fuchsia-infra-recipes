@@ -143,15 +143,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".hh": [self._ClangFormat, self._ClangTidy],
             ".hpp": [self._ClangFormat, self._ClangTidy],
             ".go": [self._GoFmt, self._GoVet],
-            ".md": [self._MdLint],
             ".ts": [self._ClangFormat],
         }
-
-        # Analyzer tools that are always produced as part of a Fuchsia built,
-        # rather than distributed as prebuilts.
-        self._built_tools = [
-            "mdlint",
-        ]
 
         # The paths to these tools may be set directly by the recipe.
         self.go = None
@@ -682,38 +675,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             end_line=end_line,
                             end_char=end_char,
                         )
-
-    def _MdLint(self, filename):
-        output = self._run_mdlint_once()
-        for finding in output.get(filename, []):
-            # mdlint's output is already of the format that tricium expects.
-            self.m.tricium.add_comment(**finding)
-
-    @functools.lru_cache(maxsize=None)
-    def _run_mdlint_once(self):
-        assert self.checkout
-        mdlint = self.build_results.tool("mdlint")
-        with self.m.step.nest("mdlint"):
-            step = self.m.step(
-                "run",
-                [
-                    mdlint,
-                    "--root-dir",
-                    "docs",
-                    "--filter-filenames",
-                    "governance/rfcs",
-                    "--enable",
-                    "all",
-                    "--json",
-                ],
-                stderr=self.m.json.output(),
-                step_test_data=lambda: self.m.json.test_api.output_stream([], "stderr"),
-                ok_ret=(0, 1),
-            )
-        findings = collections.defaultdict(list)
-        for finding in step.stderr:
-            findings[finding["path"]].append(finding)
-        return findings
 
     def _parse_warnings(self, warnings_file):
         """Parse all warnings output by clang-tidy.
