@@ -772,6 +772,18 @@ def RunSteps(
             ]
         )
 
+        if props.do_2stage:
+            # We want to build the first stage runtimes with relative vtables, and the second stage
+            # binaries will link against those runtimes and also build with relative vtables.
+            options.extend(
+                [
+                    "-DLIBCXX_ADDITIONAL_COMPILE_FLAGS=-fexperimental-relative-c++-abi-vtables",
+                    "-DLIBCXXABI_ADDITIONAL_COMPILE_FLAGS=-fexperimental-relative-c++-abi-vtables",
+                    "-DLIBUNWIND_ADDITIONAL_COMPILE_FLAGS=-fexperimental-relative-c++-abi-vtables",
+                    "-DSTAGE2_CMAKE_CXX_FLAGS=-fexperimental-relative-c++-abi-vtables",
+                ]
+            )
+
         if not api.platform.is_win and host_triple == target_triple:
             options.extend(
                 [
