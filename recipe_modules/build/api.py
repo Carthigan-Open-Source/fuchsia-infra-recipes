@@ -34,6 +34,7 @@ BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
+DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
@@ -135,6 +136,19 @@ class _FuchsiaBuildResults:
         Returns:
             dict: Binary size report.
         """
+        detailed_size_checker_data_items = self._api.file.read_json(
+            f"read {DETAILED_SIZE_CHECKER_DATA_JSON}",
+            self.build_dir.join(DETAILED_SIZE_CHECKER_DATA_JSON),
+            test_data=[{"name": "size_budgets", "path": "size_budgets.json"}],
+        )
+        for detailed_size_checker_data in detailed_size_checker_data_items:
+            name = detailed_size_checker_data["name"]
+            path = detailed_size_checker_data["path"]
+            self._api.file.read_json(
+                f"read {name}: ({path})",
+                self.build_dir.join(path),
+            )
+
         size_report_paths = self._api.file.read_json(
             f"read {GERRIT_SIZE_REPORT_JSON}",
             self.build_dir.join(GERRIT_SIZE_REPORT_JSON),

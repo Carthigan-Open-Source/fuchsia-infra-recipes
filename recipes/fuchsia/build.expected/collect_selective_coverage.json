@@ -5908,6 +5908,73 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/detailed_size_checker_data.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report binary sizes.read detailed_size_checker_data.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@detailed_size_checker_data.json@[@@@",
+      "@@@STEP_LOG_LINE@detailed_size_checker_data.json@  {@@@",
+      "@@@STEP_LOG_LINE@detailed_size_checker_data.json@    \"name\": \"size_budgets\",@@@",
+      "@@@STEP_LOG_LINE@detailed_size_checker_data.json@    \"path\": \"size_budgets.json\"@@@",
+      "@@@STEP_LOG_LINE@detailed_size_checker_data.json@  }@@@",
+      "@@@STEP_LOG_LINE@detailed_size_checker_data.json@]@@@",
+      "@@@STEP_LOG_END@detailed_size_checker_data.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/size_budgets.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report binary sizes.read size_budgets: (size_budgets.json)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@size_budgets.json@\"\"@@@",
+      "@@@STEP_LOG_END@size_budgets.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/gerrit_size_report.json",
       "/path/to/tmp/"
     ],
