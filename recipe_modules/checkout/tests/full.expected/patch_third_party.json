@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cached_revision@0@@@",
+      "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"minimal\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"integration\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
     ]
   },

@@ -5,7 +5,6 @@
 import contextlib
 import functools
 from urllib.parse import urlparse
-from google.protobuf.struct_pb2 import NULL_VALUE
 
 from recipe_engine import recipe_api
 
@@ -623,9 +622,11 @@ class CheckoutApi(recipe_api.RecipeApi):
             # change, so just checkout the manifest repository at HEAD.
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
-        cached_revision = NULL_VALUE
+        cached_revision = ""
         if use_incremental_cache:
-            cached_revision = self._resolve_cached_revision(project)
+            resolved_revision = self._resolve_cached_revision(project)
+            if resolved_revision:
+                cached_revision = resolved_revision
 
         self.m.jiri.init(
             directory=path,
