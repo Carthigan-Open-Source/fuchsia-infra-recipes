@@ -983,7 +983,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ):
                     self.m.git.commit(
                         message=f"Update submodules to {host}/{patch_input.project}/{patch_input.ref}, ",
-                        all_files=True,
+                        all_tracked=True,
                     )
                     break
 
