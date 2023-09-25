@@ -4331,8 +4331,6 @@
       "2",
       "-affected-tests-multiply-threshold",
       "0",
-      "-product-bundle-name",
-      "core.x64",
       "-pave"
     ],
     "luci_context": {

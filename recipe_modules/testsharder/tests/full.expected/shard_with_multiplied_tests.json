@@ -33,8 +33,6 @@
       "-affected-only",
       "-skip-unaffected",
       "-ffx-deps",
-      "-product-bundle-name",
-      "core.x64",
       "-image-deps",
       "-hermetic-deps",
       "-per-shard-package-repos",

@@ -340,7 +340,6 @@ def run_build_steps(
             affected_tests_max_attempts=affected_tests_max_attempts,
             affected_only=props.affected_tests_only and affected_tests,
             ffx_deps=spec.test.use_ffx or spec.test.ffx_experiment_level > 0,
-            product_bundle_name=build_results.product_bundle_name,
             image_deps=spec.test.use_cas_for_images,
             hermetic_deps=spec.test.use_cas,
             pave=spec.test.pave,

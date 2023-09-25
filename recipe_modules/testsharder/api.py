@@ -164,7 +164,6 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_tests_max_attempts=0,
         affected_only=False,
         ffx_deps=False,
-        product_bundle_name=None,
         image_deps=False,
         hermetic_deps=False,
         pave=False,
@@ -203,7 +202,6 @@ class TestsharderApi(recipe_api.RecipeApi):
             not multiplied.
           affected_only (bool): whether to only create shards for affected tests.
           ffx_deps (bool): whether to include ffx deps in the shard deps.
-          product_bundle_name (str): the name of the product bundle to add to the shard deps.
           image_deps (bool): whether to include image deps in the shard deps.
           hermetic_deps (bool): whether to include all deps in the shard deps.
           pave (bool): whether the shards should pave or netboot fuchsia.
@@ -265,8 +263,6 @@ class TestsharderApi(recipe_api.RecipeApi):
 
         if ffx_deps:
             cmd.append("-ffx-deps")
-        if product_bundle_name:
-            cmd.extend(["-product-bundle-name", product_bundle_name])
         if image_deps:
             cmd.append("-image-deps")
         if hermetic_deps:
