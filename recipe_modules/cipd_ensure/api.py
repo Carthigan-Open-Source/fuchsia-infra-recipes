@@ -84,16 +84,14 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
         Returns:
             list(str): List of platforms.
         """
+        platforms = []
         with self.m.step.nest(step_name):
             lines = self.m.file.read_text("read ensure file", ensure_file).split("\n")
             for line in lines:
                 # Get platforms from "$VerifiedPlatform <platform>...".
                 if line.startswith("$VerifiedPlatform"):
-                    return line.split(" ")[1:]
-            # If a $VerifiedPlatform directive was not found, return an empty
-            # list as the directive is not required assuming there are no
-            # platform-specific packages in the ensure file.
-            return []
+                    platforms.extend(line.split(" ")[1:])
+        return platforms
 
     def expand_packages_by_platforms(self, packages, platforms):
         """Expand packages by platforms.
