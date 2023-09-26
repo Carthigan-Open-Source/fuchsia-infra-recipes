@@ -16,6 +16,8 @@ BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
 BOTANIST_LOG_LEVEL = "debug"
 # Name of image manifest produced by the build.
 IMAGES_JSON = "images.json"
+# Name of product bundles manifest produced by the build.
+PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
 BLOB_DOWNLOAD_MANIFEST = "blob_downloads.json"
 
@@ -324,6 +326,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 if test_spec.ffx_experiment_level > 0:
                     cmd.extend(
                         ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
+                    )
+                if build_results.product_bundle_name and not shard.image_overrides:
+                    cmd.extend(
+                        [
+                            "-product-bundles",
+                            PRODUCT_BUNDLES_JSON,
+                            "-product-bundle-name",
+                            build_results.product_bundle_name,
+                        ]
                     )
 
             if shard.pkg_repo:

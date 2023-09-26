@@ -99,6 +99,7 @@ def RunSteps(
     build_results.cts_artifacts
     build_results.cipd_assembly_artifacts
     build_results.vnames_json_path
+    build_results.product_bundle_name
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:

@@ -4852,6 +4852,8 @@
       "8",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
+      "-product-bundle-name",
+      "core.x64",
       "-pave"
     ],
     "luci_context": {
@@ -8427,6 +8429,8 @@
       "8",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
+      "-product-bundle-name",
+      "core.x64",
       "-pave"
     ],
     "luci_context": {
