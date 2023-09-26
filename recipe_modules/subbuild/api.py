@@ -153,7 +153,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         bb_input = self.m.buildbucket.build_input
         if bb_input.gerrit_changes:
             gerrit_change = bb_input.gerrit_changes[0]
-            edit_cr_cl_arg = f"https://{gerrit_change.host}/c/{gerrit_change.project}/+/{int(gerrit_change.change)}"
+            edit_cr_cl_arg = f"https://{gerrit_change.host}/c/{gerrit_change.project}/+/{int(gerrit_change.change)}/{int(gerrit_change.patchset)}"
 
         builds = {}
         for builder_name in builder_names:
