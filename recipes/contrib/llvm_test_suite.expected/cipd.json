@@ -806,7 +806,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -831,7 +831,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/ninja/${platform} version:pinned-version",
       "-max-threads",
@@ -930,7 +930,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -955,7 +955,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/cmake/${platform} version:pinned-version",
       "-max-threads",
@@ -994,7 +994,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
       "-S",
       "[START_DIR]/fuchsia-third_party-llvm-test-suite",
       "-B",
@@ -1003,7 +1003,7 @@
       "Ninja",
       "-C",
       "[START_DIR]/fuchsia-third_party-llvm-test-suite/cmake/caches/O3.cmake",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_C_COMPILER=[CLEANUP]/clang_tmp_1/bin/clang",
       "-DCMAKE_CXX_COMPILER=[CLEANUP]/clang_tmp_1/bin/clang++",
       "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread",
@@ -1030,7 +1030,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/test-suite-build",
       "-j8"
@@ -1057,7 +1057,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/test-suite-build",
       "install"

@@ -435,7 +435,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/infra/cipd-resolver/${platform}.install fuchsia/infra/cipd-resolver.ensure package directory",
@@ -448,7 +448,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/cipd-resolver/${platform} version:pinned-version",
       "-max-threads",
@@ -475,7 +475,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version/cipd-resolver",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cipd-resolver",
       "resolve",
       "-json-output",
       "/path/to/tmp/json",
@@ -697,7 +697,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/infra/monorail/${platform}.install fuchsia/infra/monorail.ensure package directory",
@@ -710,7 +710,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/monorail/${platform} version:pinned-version",
       "-max-threads",
@@ -737,7 +737,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/version%3Apinned-version/monorail",
+      "[START_DIR]/cipd_tool/fuchsia/infra/monorail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/monorail",
       "new-issue",
       "-summary",
       "action required: publish time zone update, version 2022b",

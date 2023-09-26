@@ -239,7 +239,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -264,7 +264,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/gcloud/${platform} version:pinned-version",
       "-max-threads",
@@ -303,7 +303,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -407,7 +407,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -605,7 +605,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -1320,7 +1320,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
@@ -1346,7 +1346,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/gsutil version:pinned-version",
       "-max-threads",
@@ -1386,7 +1386,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
@@ -1419,7 +1419,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
@@ -1513,7 +1513,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
@@ -2054,7 +2054,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
@@ -2087,7 +2087,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
@@ -2181,7 +2181,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:30.500000Z",
       "-o",

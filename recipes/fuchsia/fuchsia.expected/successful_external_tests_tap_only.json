@@ -373,7 +373,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -398,7 +398,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia_internal/infra/fxt/${platform} version:pinned-version",
       "-max-threads",
@@ -437,7 +437,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/fxt",
       "launch",
       "-gcs-bucket",
       "gcs-bucket",
@@ -479,7 +479,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/fxt",
       "monitor",
       "-timeout",
       "3600",
@@ -505,7 +505,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/fxt",
       "cleanup",
       "-workspace",
       "test-ws"

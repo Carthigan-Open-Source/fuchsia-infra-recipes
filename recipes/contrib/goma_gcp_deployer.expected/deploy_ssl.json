@@ -58,7 +58,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -83,7 +83,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/gcloud/${platform} version:pinned-version",
       "-max-threads",
@@ -122,7 +122,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "config",
       "set",
       "project",
@@ -369,7 +369,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "deployment-manager",
       "deployments",
       "create",
@@ -393,7 +393,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "deployment-manager",
       "deployments",
       "create",
@@ -417,7 +417,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "deployment-manager",
       "deployments",
       "create",
@@ -441,7 +441,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "compute",
       "addresses",
       "describe",
@@ -642,7 +642,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "endpoints",
       "services",
       "deploy",
@@ -690,7 +690,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "clusters",
       "get-credentials",
@@ -720,7 +720,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud"
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
@@ -750,7 +750,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud"
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
@@ -834,7 +834,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
@@ -863,7 +863,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/kubectl/${platform} version:pinned-version",
       "-max-threads",
@@ -906,7 +906,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "apply",
       "-f",
       "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma"
@@ -931,7 +931,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "annotate",
       "serviceaccount",
       "--overwrite",
@@ -958,7 +958,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "apply",
       "-f",
       "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/backend-config"
@@ -983,7 +983,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "apply",
       "-f",
       "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/ingress"
@@ -1008,7 +1008,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "get",
       "secret",
       "nginx-ssl"
@@ -1167,7 +1167,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "create",
       "secret",
       "generic",
@@ -1195,7 +1195,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -1221,7 +1221,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -1247,7 +1247,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -1273,7 +1273,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -1299,7 +1299,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "rollout",
       "restart",
       "deployment",

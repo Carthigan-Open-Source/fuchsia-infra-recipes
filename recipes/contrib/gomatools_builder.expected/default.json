@@ -768,7 +768,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
@@ -801,7 +801,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/sysroot/linux version:pinned-version",
       "-max-threads",
@@ -911,8 +911,8 @@
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
-      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
-      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "GO111MODULE": "on",
       "GOARCH": "amd64",
       "GOCACHE": "[START_DIR]/go/.cache/go-build",
@@ -946,8 +946,8 @@
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
-      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
-      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/version%3Apinned-version",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "GO111MODULE": "on",
       "GOARCH": "amd64",
       "GOCACHE": "[START_DIR]/go/.cache/go-build",

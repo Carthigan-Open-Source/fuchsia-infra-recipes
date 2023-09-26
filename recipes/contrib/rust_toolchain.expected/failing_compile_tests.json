@@ -1008,7 +1008,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -1045,7 +1045,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/cpython3/${platform} version:pinned-version",
       "-max-threads",
@@ -1096,7 +1096,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -1132,7 +1132,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--clang-prefix",
@@ -1166,7 +1166,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "environment",
       "--source",
@@ -1278,7 +1278,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "install",
       "--config",
@@ -1316,7 +1316,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "tests/ui",
@@ -1382,7 +1382,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "tests/ui",
@@ -1455,7 +1455,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "/path/to/tmp/json"
@@ -1496,7 +1496,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -1532,7 +1532,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],
@@ -1709,7 +1709,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1738,7 +1738,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
@@ -1781,7 +1781,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],
@@ -1809,7 +1809,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
     ],
@@ -1949,7 +1949,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1974,7 +1974,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
       "-ensure-file",
       "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
@@ -2013,7 +2013,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
@@ -2160,7 +2160,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2329,7 +2329,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2498,7 +2498,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2667,7 +2667,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2836,7 +2836,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -3005,7 +3005,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -3174,7 +3174,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -3343,7 +3343,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",

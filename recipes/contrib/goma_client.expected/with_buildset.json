@@ -837,7 +837,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/gn/gn/git_revision%3A2e56c317bd8e2bf152cfa2ead6ac5fa476fe28b4"
+      "[START_DIR]/cipd_tool/gn/gn/fbeaa371cc62f990025e9d48c990d7589ff6c9fd908dabf21805edb72887b4d7"
     ],
     "infra_step": true,
     "luci_context": {
@@ -862,7 +862,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/gn/gn/git_revision%3A2e56c317bd8e2bf152cfa2ead6ac5fa476fe28b4",
+      "[START_DIR]/cipd_tool/gn/gn/fbeaa371cc62f990025e9d48c990d7589ff6c9fd908dabf21805edb72887b4d7",
       "-ensure-file",
       "gn/gn/${platform} git_revision:2e56c317bd8e2bf152cfa2ead6ac5fa476fe28b4",
       "-max-threads",
@@ -916,7 +916,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/ninja/version%3A1.9.0"
+      "[START_DIR]/cipd_tool/infra/ninja/87ab6abcefa586440e38a9fb8e55ec84c88cc79019d966d8f3af380b2432f396"
     ],
     "infra_step": true,
     "luci_context": {
@@ -941,7 +941,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/ninja/version%3A1.9.0",
+      "[START_DIR]/cipd_tool/infra/ninja/87ab6abcefa586440e38a9fb8e55ec84c88cc79019d966d8f3af380b2432f396",
       "-ensure-file",
       "infra/ninja/${platform} version:1.9.0",
       "-max-threads",
@@ -1044,7 +1044,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/gn/gn/git_revision%3A2e56c317bd8e2bf152cfa2ead6ac5fa476fe28b4/gn",
+      "[START_DIR]/cipd_tool/gn/gn/fbeaa371cc62f990025e9d48c990d7589ff6c9fd908dabf21805edb72887b4d7/gn",
       "--root=[START_DIR]/goma/client",
       "gen",
       "[START_DIR]/goma/client/out/Release",
@@ -1070,7 +1070,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/ninja/version%3A1.9.0/ninja",
+      "[START_DIR]/cipd_tool/infra/ninja/87ab6abcefa586440e38a9fb8e55ec84c88cc79019d966d8f3af380b2432f396/ninja",
       "-C",
       "[START_DIR]/goma/client/out/Release"
     ],
@@ -1154,7 +1154,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1179,7 +1179,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/cpython3/${platform} version:pinned-version",
       "-max-threads",
@@ -1218,7 +1218,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[START_DIR]/goma/client/build/run_unittest.py",
       "--build-dir",
       "[START_DIR]/goma/client/out",
@@ -1245,7 +1245,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[START_DIR]/goma/client/build/archive.py",
       "--platform",
       "linux",

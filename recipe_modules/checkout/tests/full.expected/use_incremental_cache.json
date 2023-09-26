@@ -189,7 +189,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[CACHE]/incremental",
     "infra_step": true,
@@ -215,7 +215,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/tools/jiri/${platform} version:pinned-version",
       "-max-threads",
@@ -255,7 +255,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "manifest",
       "-vv",
       "-time",
@@ -286,7 +286,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "init",
       "-vv",
       "-time",
@@ -352,7 +352,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "import",
       "-vv",
       "-time",
@@ -386,7 +386,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "override",
       "-vv",
       "-time",
@@ -417,7 +417,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "runp",
       "-vv",
       "-time",
@@ -510,7 +510,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "update",
       "-vv",
       "-time",
@@ -604,7 +604,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "run-hooks",
       "-vv",
       "-time",
@@ -665,7 +665,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "project",
       "-vv",
       "-time",
@@ -703,7 +703,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "snapshot",
       "-vv",
       "-time",
@@ -762,7 +762,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "check-clean",
       "-vv",
       "-time",
@@ -792,7 +792,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "project",
       "-vv",
       "-time",
@@ -917,7 +917,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -942,7 +942,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/gsutil version:pinned-version",
       "-max-threads",
@@ -981,7 +981,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
       "-o",
@@ -1038,7 +1038,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "source-manifest",
       "-vv",
       "-time",
@@ -1083,7 +1083,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
@@ -1114,7 +1114,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "check-clean",
       "-vv",
       "-time",

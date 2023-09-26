@@ -761,7 +761,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -802,7 +802,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
@@ -857,7 +857,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -1069,7 +1069,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1094,7 +1094,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/rbe/client/${platform} version:pinned-version",
       "-max-threads",
@@ -1164,8 +1164,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
-      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/reproxy"
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -1209,7 +1209,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -1244,7 +1244,7 @@
     "name": "write reclient-cxx-wrapper.sh script (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -1328,7 +1328,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
       "--shutdown"
     ],
     "env": {
@@ -1781,7 +1781,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:23Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -1837,7 +1837,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/logdump",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_2",
       "--output_dir",
@@ -1955,8 +1955,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
-      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/reproxy"
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -2000,7 +2000,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "#!/bin/sh\nexec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -2035,7 +2035,7 @@
     "name": "write reclient-cxx-wrapper.sh script (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -2119,7 +2119,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
       "--shutdown"
     ],
     "env": {
@@ -2572,7 +2572,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:24.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -2628,7 +2628,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/logdump",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_3",
       "--output_dir",
@@ -2746,8 +2746,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
-      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/reproxy"
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -2791,7 +2791,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"\n",
+      "#!/bin/sh\nexec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -2826,7 +2826,7 @@
     "name": "write reclient-cxx-wrapper.sh script (4)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -2910,7 +2910,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
       "--shutdown"
     ],
     "env": {
@@ -3363,7 +3363,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:26Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -3419,7 +3419,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/logdump",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_4",
       "--output_dir",
@@ -3537,8 +3537,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
-      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/reproxy",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy",
       "--cfg=[CLEANUP]/configs"
     ],
     "env": {
@@ -3619,7 +3619,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/bootstrap",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
       "--shutdown",
       "--cfg=[CLEANUP]/configs"
     ],
@@ -4073,7 +4073,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:27.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -4129,7 +4129,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/rbe/client/version%3Apinned-version/logdump",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_5",
       "--output_dir",

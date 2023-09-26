@@ -1163,7 +1163,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3A3e597065cb23c1fe03aeb2ebd792d83e0709c5c2"
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1188,7 +1188,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3A3e597065cb23c1fe03aeb2ebd792d83e0709c5c2",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711",
       "-ensure-file",
       "infra/tools/mac_toolchain/${platform} git_revision:3e597065cb23c1fe03aeb2ebd792d83e0709c5c2",
       "-max-threads",
@@ -1227,7 +1227,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3A3e597065cb23c1fe03aeb2ebd792d83e0709c5c2/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711/mac_toolchain",
       "install",
       "-kind",
       "mac",
@@ -1437,7 +1437,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
@@ -1474,7 +1474,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/cpython3/${platform} version:pinned-version",
       "-max-threads",
@@ -1525,7 +1525,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -1708,7 +1708,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "env": {
@@ -1738,7 +1738,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/ninja/${platform} version:pinned-version",
       "-max-threads",
@@ -1782,7 +1782,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/dart/sdk/xcodebuild/ReleaseXARM64",
       "-j80",
@@ -1812,7 +1812,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/dart/sdk/xcodebuild/ReleaseXARM64",
       "-j80",
@@ -1841,7 +1841,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMRISCV64_ARM64",
       "-j80",
@@ -1870,7 +1870,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMX64_ARM64",
       "-j80",
@@ -1903,7 +1903,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "/path/to/tmp/json"
@@ -1944,7 +1944,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -1980,7 +1980,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/version%3Apinned-version/bin/python3",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],
@@ -2157,7 +2157,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2186,7 +2186,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tools/bqupload/${platform} version:pinned-version",
       "-max-threads",
@@ -2229,7 +2229,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],

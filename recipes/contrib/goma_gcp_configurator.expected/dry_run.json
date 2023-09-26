@@ -354,7 +354,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure infra/3pp/tools/gcloud/${platform}.install infra/3pp/tools/gcloud.ensure package directory",
@@ -367,7 +367,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/gcloud/${platform} version:pinned-version",
       "-max-threads",
@@ -394,7 +394,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "images",
       "list-tags",
@@ -657,7 +657,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "images",
       "list-tags",
@@ -920,7 +920,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "container",
       "images",
       "list-tags",
@@ -1129,7 +1129,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.remove gcloud wrapper",
@@ -1146,7 +1146,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.copy patched gcloud",
@@ -1204,7 +1204,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure fuchsia/third_party/kubectl/${platform}.install fuchsia/third_party/kubectl.ensure package directory",
@@ -1217,7 +1217,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/kubectl/${platform} version:pinned-version",
       "-max-threads",
@@ -1244,7 +1244,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "patch",
       "-f",
       "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
@@ -1301,7 +1301,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "redis",
       "instances",
       "describe",
@@ -1320,7 +1320,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
       "redis",
       "instances",
       "describe",
@@ -1484,7 +1484,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
@@ -1498,7 +1498,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} version:pinned-version",
       "-max-threads",
@@ -1526,7 +1526,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-abandon",
       "-host",
       "https://fuchsia-review.googlesource.com",

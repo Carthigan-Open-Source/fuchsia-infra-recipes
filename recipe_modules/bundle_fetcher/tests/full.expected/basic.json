@@ -46,7 +46,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/tools/bundle_fetcher/${platform}.install fuchsia/tools/bundle_fetcher.ensure package directory",
@@ -59,7 +59,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/tools/bundle_fetcher/${platform} version:pinned-version",
       "-max-threads",
@@ -86,7 +86,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
+      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bundle_fetcher",
       "download",
       "-build_ids",
       "123,345",
@@ -99,7 +99,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
+      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bundle_fetcher",
       "product-list",
       "-build_ids",
       "123,345",

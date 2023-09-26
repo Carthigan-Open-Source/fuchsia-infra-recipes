@@ -378,7 +378,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1"
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/002a0abee28e474cac952a9e73e9bdd829aa024c17c590304cfd3bb6a32571a6"
     ],
     "infra_step": true,
     "name": "install infra/tools/luci/lucicfg.ensure package directory",
@@ -391,7 +391,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1",
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/002a0abee28e474cac952a9e73e9bdd829aa024c17c590304cfd3bb6a32571a6",
       "-ensure-file",
       "infra/tools/luci/lucicfg/${platform} git_revision:23d142175f4dc17791ff85df9b8af144377d73a1",
       "-max-threads",
@@ -422,7 +422,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1/lucicfg",
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/002a0abee28e474cac952a9e73e9bdd829aa024c17c590304cfd3bb6a32571a6/lucicfg",
       "validate",
       "-strict",
       "-fail-on-warnings",
@@ -435,7 +435,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1/lucicfg",
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/002a0abee28e474cac952a9e73e9bdd829aa024c17c590304cfd3bb6a32571a6/lucicfg",
       "validate",
       "-strict",
       "-fail-on-warnings",

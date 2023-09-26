@@ -46,7 +46,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure infra/3pp/tools/gcloud/${platform}.install infra/3pp/tools/gcloud.ensure package directory",
@@ -59,7 +59,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/gcloud/${platform} version:pinned-version",
       "-max-threads",
@@ -92,7 +92,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud"
     ],
     "infra_step": true,
     "name": "remove gcloud wrapper"
@@ -106,7 +106,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud"
     ],
     "infra_step": true,
     "name": "copy patched gcloud"
@@ -158,7 +158,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/third_party/kubectl/${platform}.install fuchsia/third_party/kubectl.ensure package directory",
@@ -171,7 +171,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/kubectl/${platform} version:pinned-version",
       "-max-threads",
@@ -198,7 +198,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/kubectl/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/kubectl",
       "version"
     ],
     "name": "retrieve kubectl version",

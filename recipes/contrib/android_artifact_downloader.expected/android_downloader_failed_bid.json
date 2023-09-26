@@ -68,7 +68,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci-auth/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/luci-auth/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -93,7 +93,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci-auth/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/luci-auth/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tools/luci-auth/${platform} version:pinned-version",
       "-max-threads",
@@ -192,7 +192,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -217,7 +217,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "turquoise_internal/infra/aemu/${platform} version:pinned-version",
       "-max-threads",
@@ -256,14 +256,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci-auth/version%3Apinned-version/luci-auth",
+      "[START_DIR]/cipd_tool/infra/tools/luci-auth/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/luci-auth",
       "context",
       "-scopes",
       "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
       "-act-as-service-account",
       "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
       "--",
-      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/version%3Apinned-version/aemu",
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/aemu",
       "-find_bid",
       "-branch",
       "android-branch",

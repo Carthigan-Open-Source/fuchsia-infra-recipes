@@ -82,7 +82,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -107,7 +107,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/autocorrelator/${platform} version:pinned-version",
       "-max-threads",
@@ -146,7 +146,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/builder",
@@ -195,7 +195,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/fuchsia/infra/autocorrelator/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/autocorrelator",
       "check-ci",
       "-base-commit",
       "foo",

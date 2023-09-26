@@ -46,7 +46,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/infra/size_check/${platform}.install fuchsia/infra/size_check.ensure package directory",
@@ -59,7 +59,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/size_check/${platform} version:pinned-version",
       "-max-threads",
@@ -86,7 +86,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/version%3Apinned-version/size_check",
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_check/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/size_check",
       "budgets",
       "-binary-sizes-json-input",
       "[START_DIR]/binary_sizes.json"
@@ -148,7 +148,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/infra/size_diff/${platform}.install fuchsia/infra/size_diff.ensure package directory",
@@ -161,7 +161,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/size_diff/${platform} version:pinned-version",
       "-max-threads",
@@ -188,7 +188,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/version%3Apinned-version/size_diff",
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/size_diff",
       "ci",
       "-gitiles-remote",
       "https://fuchsia.googlesource.com/project",

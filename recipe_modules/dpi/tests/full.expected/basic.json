@@ -58,7 +58,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/tools/dpi.install fuchsia/tools/dpi.ensure package directory",
@@ -71,7 +71,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/tools/dpi version:pinned-version",
       "-max-threads",
@@ -98,7 +98,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version/dpi",
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dpi",
       "upload",
       "[START_DIR]/build/path/to/manifest",
       "extra.secret.token.should.not.be.logged",
@@ -113,7 +113,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/version%3Apinned-version/dpi",
+      "[START_DIR]/cipd_tool/fuchsia/tools/dpi/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dpi",
       "fetch",
       "[START_DIR]/artifact_lock.json",
       "[START_DIR]/output"

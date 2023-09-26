@@ -148,7 +148,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tool/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tool/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure infra/tool/${platform}.install infra/tool.ensure package directory",
@@ -161,7 +161,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tool/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tool/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tool/${platform} version:pinned-version",
       "-max-threads",

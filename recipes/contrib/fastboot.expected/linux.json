@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/a9265e63619cea9fd48d83adbb980ca29afea23366f98d9cb9b90f7ae1c558a8"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/a9265e63619cea9fd48d83adbb980ca29afea23366f98d9cb9b90f7ae1c558a8",
       "-ensure-file",
       "fuchsia/third_party/repo version:2.8",
       "-max-threads",
@@ -104,7 +104,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8/repo",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/a9265e63619cea9fd48d83adbb980ca29afea23366f98d9cb9b90f7ae1c558a8/repo",
       "init",
       "-u",
       "https://android.googlesource.com/platform/manifest",
@@ -128,7 +128,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8/repo",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/a9265e63619cea9fd48d83adbb980ca29afea23366f98d9cb9b90f7ae1c558a8/repo",
       "sync",
       "-j8"
     ],

@@ -71,7 +71,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/catapult/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/catapult/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "upload benchmark.catapult_json.ensure fuchsia/infra/catapult/${platform}.install fuchsia/infra/catapult.ensure package directory",
@@ -84,7 +84,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/catapult/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/catapult/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/catapult/${platform} version:pinned-version",
       "-max-threads",
@@ -111,7 +111,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/catapult/version%3Apinned-version/catapult",
+      "[START_DIR]/cipd_tool/fuchsia/infra/catapult/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/catapult",
       "upload",
       "-url",
       "https://chromeperf.appspot.com",

@@ -862,7 +862,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -887,7 +887,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/cipd-resolver/${platform} version:pinned-version",
       "-max-threads",
@@ -926,7 +926,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version/cipd-resolver",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cipd-resolver",
       "resolve",
       "-json-output",
       "/path/to/tmp/json",
@@ -1175,7 +1175,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/version%3Apinned-version/cipd-resolver",
+      "[START_DIR]/cipd_tool/fuchsia/infra/cipd-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cipd-resolver",
       "resolve",
       "-json-output",
       "/path/to/tmp/json",
@@ -1577,7 +1577,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/example-foo",
     "infra_step": true,
@@ -1603,7 +1603,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} version:pinned-version",
       "-max-threads",
@@ -1643,7 +1643,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-query",
       "-host",
       "https://example-review.googlesource.com",
@@ -1747,7 +1747,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-detail",
       "-host",
       "https://example-review.googlesource.com",

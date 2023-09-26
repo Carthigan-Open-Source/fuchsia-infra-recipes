@@ -69,7 +69,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure package directory",
@@ -82,7 +82,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "infra/3pp/tools/nsjail/${platform} version:pinned-version",
       "-max-threads",
@@ -154,7 +154,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "name": "ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure package directory",
@@ -167,7 +167,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/infra/dumb_init/${platform} version:pinned-version",
       "-max-threads",
@@ -246,7 +246,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/version%3Apinned-version/nsjail",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/nsjail",
       "--forward_signals",
       "--disable_clone_newipc",
       "--disable_clone_newuts",
@@ -357,7 +357,7 @@
       "--bindmount_ro",
       "[CACHE]/incremental",
       "--bindmount_ro",
-      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version/dumb_init",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--symlink",
       "/usr/bin/bash:/usr/bin/sh",
       "--env",
@@ -367,7 +367,7 @@
       "--env",
       "TMPDIR=/tmp",
       "--",
-      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/version%3Apinned-version/dumb_init",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "/bin/bash"
     ],
     "name": "sandboxed step",

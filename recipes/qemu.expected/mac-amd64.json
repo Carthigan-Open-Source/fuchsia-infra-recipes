@@ -506,7 +506,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3A3e597065cb23c1fe03aeb2ebd792d83e0709c5c2"
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711"
     ],
     "infra_step": true,
     "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain.ensure package directory",
@@ -519,7 +519,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3A3e597065cb23c1fe03aeb2ebd792d83e0709c5c2",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711",
       "-ensure-file",
       "infra/tools/mac_toolchain/${platform} git_revision:3e597065cb23c1fe03aeb2ebd792d83e0709c5c2",
       "-max-threads",
@@ -546,7 +546,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3A3e597065cb23c1fe03aeb2ebd792d83e0709c5c2/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711/mac_toolchain",
       "install",
       "-kind",
       "mac",
@@ -1305,7 +1305,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -1330,7 +1330,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/ninja/${platform} version:pinned-version",
       "-max-threads",
@@ -2018,7 +2018,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -2043,7 +2043,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
       "fuchsia/third_party/cmake/${platform} version:pinned-version",
       "-max-threads",
@@ -2082,7 +2082,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
@@ -2090,7 +2090,7 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -2124,7 +2124,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[CLEANUP]/build_tmp_1",
       "-j8"
@@ -2149,7 +2149,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[CLEANUP]/build_tmp_1",
       "install"
@@ -2813,7 +2813,7 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja"
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
@@ -2874,7 +2874,7 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja"
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
@@ -3567,7 +3567,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -3648,7 +3648,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -3690,7 +3690,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -3717,7 +3717,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/pixman",
       "install",
@@ -3733,7 +3733,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -4420,7 +4420,7 @@
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LD=[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS=--sysroot=/some/xcode/path -O3",
-      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja",
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -4594,7 +4594,7 @@
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LD=[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm",
-      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja",
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -4732,7 +4732,7 @@
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LD=[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm",
-      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%%3Apinned-version/ninja",
+      "NINJA=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -5397,14 +5397,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/version%3Apinned-version/bin/cmake",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
       "-S",
       "[START_DIR]/github-PCRE2Project-pcre2",
       "-B",
       "[CLEANUP]/build_tmp_2",
       "-G",
       "Ninja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -5439,7 +5439,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[CLEANUP]/build_tmp_2",
       "-j8"
@@ -5464,7 +5464,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[CLEANUP]/build_tmp_2",
       "install"
@@ -6155,7 +6155,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -6234,7 +6234,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -6276,7 +6276,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -6303,7 +6303,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/glib",
       "install"
@@ -6318,7 +6318,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -6984,7 +6984,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -7064,7 +7064,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -7106,7 +7106,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -7133,7 +7133,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/libslirp",
       "install"
@@ -7148,7 +7148,7 @@
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LD": "[START_DIR]/cipd/bin/ld.lld",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7251,7 +7251,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7292,7 +7292,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7320,7 +7320,7 @@
       "[START_DIR]/fuchsia-third_party-qemu/configure",
       "--cc=[START_DIR]/cipd/bin/clang",
       "--cxx=[TMP_BASE]/clang-wrapper.sh",
-      "--ninja=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "--ninja=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "--prefix=[START_DIR]/qemu/install",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--skip-meson",
@@ -7337,7 +7337,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7377,7 +7377,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7420,7 +7420,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7577,7 +7577,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7617,7 +7617,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7661,7 +7661,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7702,7 +7702,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7739,7 +7739,7 @@
       "CFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "CXXFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS": "--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/version%3Apinned-version/ninja",
+      "NINJA": "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path -DHWCAP_ATOMICS=256 -DHWCAP_USCAT=33554432 -mcx16 -I[START_DIR]/pkgconfig/include",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
@@ -7877,7 +7877,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,
     "name": "cas.install infra/tools/luci/cas.ensure package directory",
@@ -7890,7 +7890,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
       "-ensure-file",
       "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
@@ -7917,7 +7917,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
