@@ -1,5 +1,4 @@
 {
-  "ref": "latest",
-  "tag": "integration",
-  "do_not_autoroll": true
+  "ref": "previous",
+  "tag": "git_revision"
 }
