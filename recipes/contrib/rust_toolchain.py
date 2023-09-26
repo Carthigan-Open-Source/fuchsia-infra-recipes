@@ -52,8 +52,10 @@ PackageInfo = namedtuple(
 
 
 def RunSteps(api, props):
-    # Always use upstream beta for windows (http://fxbug.dev/121692)
-    use_upstream_beta = props.use_upstream_beta or api.platform.is_win
+    # Always use upstream stage0 for windows (http://fxbug.dev/121692)
+    use_upstream_stage0 = (
+        props.use_upstream_stage0 or props.use_upstream_beta or api.platform.is_win
+    )
 
     use_goma = (
         not api.platform.arch == "arm"
@@ -78,7 +80,7 @@ def RunSteps(api, props):
     use_breakpad = host_platform == "linux-amd64"
     llvm_head = props.product == "rust_newllvm"
     cipd_dir = fetch_cipd_packages(
-        api, rust_dir, host_platform, use_breakpad, use_upstream_beta
+        api, rust_dir, host_platform, use_breakpad, use_upstream_stage0
     )
 
     with api.step.nest("update sdk"):
@@ -140,7 +142,7 @@ def RunSteps(api, props):
         # for Fuchsia targets). But each target std only adds about 90s-120s to
         # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
-        beta_dir = cipd_dir.join("beta")
+        stage0_dir = cipd_dir.join("stage0")
         api.python3(
             "generate config.toml",
             [
@@ -155,7 +157,7 @@ def RunSteps(api, props):
                 "--channel",
                 props.channel or "nightly",
             ]
-            + ([] if use_upstream_beta else ["--beta", beta_dir])
+            + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
             + (["--llvm-is-vanilla"] if llvm_head else []),
             stdout=api.raw_io.output_text(
@@ -181,7 +183,7 @@ def RunSteps(api, props):
                 "--linux-arm64-sysroot",
                 cipd_dir.join("linux"),
             ]
-            + ([] if use_upstream_beta else ["--beta", beta_dir])
+            + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
             + (["--win-sysroot", host_sysroot] if api.platform.is_win else []),
             stdout=api.raw_io.output_text(name="environment", add_output_log=True),
@@ -328,7 +330,9 @@ def RunSteps(api, props):
         )
 
 
-def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream_beta):
+def fetch_cipd_packages(
+    api, rust_dir, host_platform, use_breakpad, use_upstream_stage0
+):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -340,8 +344,8 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
             if not api.platform.is_win:
                 pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
 
-            if use_upstream_beta:  # pragma: no cover
-                # with upstream's beta, you need to use this old sysroot version
+            if use_upstream_stage0:  # pragma: no cover
+                # with upstream's stage0, you need to use this old sysroot version
                 # because it contains libgcc_s (https://fxbug.dev/108193)
                 legacy_sysroot_tag = (
                     "git_revision:db18eec0b4f14b6b16174aa2b91e016663157376"
@@ -354,22 +358,22 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
                     "fuchsia/third_party/sysroot/linux", "integration", "linux"
                 )
 
-                beta_compiler = api.file.read_json(
+                stage0_compiler = api.file.read_json(
                     "read stage0 version info",
                     rust_dir.join("src").join("stage0.json"),
                     test_data={"compiler": {"date": "01-01-1970", "version": "beta"}},
                 )["compiler"]
-                beta_date = beta_compiler["date"]
-                beta_version = beta_compiler["version"]
+                stage0_date = stage0_compiler["date"]
+                stage0_version = stage0_compiler["version"]
 
                 api.url.get_file(
-                    f"https://static.rust-lang.org/dist/{beta_date}/channel-rust-{beta_version}.toml",
-                    "beta.toml",
+                    f"https://static.rust-lang.org/dist/{stage0_date}/channel-rust-{stage0_version}.toml",
+                    "stage0.toml",
                     "download corresponding rust manifest",
                 )
-                beta_rust_commit_hash = api.toml.read_file(
+                stage0_rust_commit_hash = api.toml.read_file(
                     "parse commit_hash from manifest",
-                    "beta.toml",
+                    "stage0.toml",
                     test_data={"pkg": {"rust": {"git_commit_hash": "abad1dea"}}},
                 )["pkg"]["rust"]["git_commit_hash"]
 
@@ -378,13 +382,13 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
                 )
                 pkgs.add_package(
                     f"fuchsia/third_party/rust/host/{host_platform}",
-                    f"git_revision:{beta_rust_commit_hash}",
-                    "beta",
+                    f"git_revision:{stage0_rust_commit_hash}",
+                    "stage0",
                 )
                 pkgs.add_package(
                     f"fuchsia/third_party/rust/target/{host_triple}",
-                    f"git_revision:{beta_rust_commit_hash}",
-                    "beta",
+                    f"git_revision:{stage0_rust_commit_hash}",
+                    "stage0",
                 )
 
             # We don't have SDK for linux-arm64 or win, but we only need sysroot.
@@ -542,10 +546,12 @@ def upload_package(
     api, pkg_name, pkg_root, pkg_info: PackageInfo, version_name=None, **kwargs
 ):
     cipd_refs = ()
+    upstream_prefix = "refs/heads/upstream/"
     if pkg_info.rust_ref == "refs/heads/main":
         cipd_refs = ("latest",)
-    elif pkg_info.rust_ref == "refs/heads/upstream/beta":
-        cipd_refs = ("latest_beta",)
+    elif pkg_info.rust_ref.startswith(upstream_prefix):
+        upstream_branch = pkg_info.rust_ref[len(upstream_prefix) :]
+        cipd_refs = ("latest_" + upstream_branch,)
 
     # Convert PackageInfo to metadata and add "legacy" items.
     metadata = list(pkg_info._asdict().items()) + [
@@ -705,7 +711,7 @@ def GenTests(api):
                 "mac-amd64": ["fuchsia/mac-x64-builder"],
             },
             "upload_to_cipd": True,
-            "use_upstream_beta": True,
+            "use_upstream_stage0": True,
             "test_suites": ["tests/ui"],
         }
         return api.properties(**{**default_props, **kwargs})
@@ -723,7 +729,7 @@ def GenTests(api):
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + properties(
-                        use_upstream_beta=False,
+                        use_upstream_stage0=False,
                         channel="beta" if "beta" in branch else None,
                     )
                     + api.step_data(

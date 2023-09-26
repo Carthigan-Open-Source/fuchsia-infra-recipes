@@ -44,10 +44,10 @@ ldflags = "{ldflags}"
 """
 
 BOOTSTRAP_CONFIG = """
-# Use our own beta compiler as stage0 for bootstrapping, rather than downloading
-cargo = "{beta}/bin/cargo"
-rustc = "{beta}/bin/rustc"
-rustfmt = "{beta}/bin/rustfmt"
+# Use our own compiler as stage0 for bootstrapping, rather than downloading
+cargo = "{stage0}/bin/cargo"
+rustc = "{stage0}/bin/rustc"
+rustfmt = "{stage0}/bin/rustfmt"
 """
 
 BUILD_CONFIG = """
@@ -136,12 +136,12 @@ def clang_tool(args, tool, flags=None):
     # Create a wrapper script to include necessary args (e.g. --sysroot) as
     # Cargo does not properly select RUSTFLAGS when `--target` is passed.
     #
-    # On Linux this ONLY works when bootstrapping with our own beta; upstream
-    # betas will attempt to link libraries like libgcc_s that do not appear in
+    # On Linux this ONLY works when bootstrapping with our own stage0; upstream
+    # compiilers will attempt to link libraries like libgcc_s that do not appear in
     # our Linux sysroot. To handle those we instead use
     # -Ztarget-applies-to-host, below, and require some system packages that
     # probably aren't installed in our infra.
-    if flags and (args.beta or not args.is_linux):
+    if flags and (args.stage0 or not args.is_linux):
         fd, name = tempfile.mkstemp()
         with os.fdopen(fd, "w") as f:
             f.write(TOOL_WRAPPER_SCRIPT.format(linker=tool_binary, flags=flags))
@@ -189,7 +189,7 @@ def generate_config_toml(args):
         tools=string_list(tools),
         # For windows specify that host is msvc not mingw
         host_triple='build = "x86_64-pc-windows-msvc"' if args.is_win else "",
-        bootstrap=BOOTSTRAP_CONFIG.format(beta=args.beta) if args.beta else "",
+        bootstrap=BOOTSTRAP_CONFIG.format(stage0=args.stage0) if args.stage0 else "",
     )
     for target in targets:
         cflags = None
@@ -234,7 +234,7 @@ def generate_env(args):
     if args.revision:
         env["CFG_VERSION"] = args.revision
 
-    if not args.beta:
+    if not args.stage0:
         # This flag is unstable but we need it when bootstrapping with an
         # upstream compiler; see https://fxbug.dev/108610 and the above note in
         # clang_tool for details.
@@ -392,8 +392,8 @@ def main():
 
     for subcommand in [parser_config, parser_env]:
         subcommand.add_argument(
-            "--beta",
-            help="path to beta toolchain, will download from upstream by default",
+            "--stage0",
+            help="path to stage0 toolchain, will download from upstream by default",
         )
         subcommand.add_argument(
             "--targets",

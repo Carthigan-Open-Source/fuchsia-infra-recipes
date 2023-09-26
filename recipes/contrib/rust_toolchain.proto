@@ -43,6 +43,9 @@ message InputProperties {
   // Whether to upload the build results to CIPD.
   bool upload_to_cipd = 7;
 
-  // Whether to download an upstream beta compiler for bootstrapping.
+  // Whether to download an upstream stage0 compiler for bootstrapping.
+  bool use_upstream_stage0 = 13;
+
+  // Equivalent to use_upstream_stage0, but deprecated.
   bool use_upstream_beta = 8;
 }

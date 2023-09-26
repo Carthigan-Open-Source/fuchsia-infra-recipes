@@ -691,7 +691,7 @@
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
-      "beta.toml"
+      "stage0.toml"
     ],
     "infra_step": true,
     "luci_context": {
@@ -714,7 +714,7 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::toml]/resources/parse_toml.py",
-      "beta.toml"
+      "stage0.toml"
     ],
     "infra_step": true,
     "luci_context": {
@@ -749,7 +749,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} previous\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir beta\nfuchsia/third_party/rust/host/linux-arm64 git_revision:abad1dea\nfuchsia/third_party/rust/target/aarch64-unknown-linux-gnu git_revision:abad1dea\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} previous\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest\n@Subdir stage0\nfuchsia/third_party/rust/host/linux-arm64 git_revision:abad1dea\nfuchsia/third_party/rust/target/aarch64-unknown-linux-gnu git_revision:abad1dea",
       "-max-threads",
       "0",
       "-json-output",
@@ -791,16 +791,6 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"beta\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:aba\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/host/linux-arm64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      },@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:aba\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
@@ -811,6 +801,16 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"stage0\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:aba\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/host/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:aba\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1112,8 +1112,8 @@
       "[START_DIR]/cipd/linux",
       "--channel",
       "nightly",
-      "--beta",
-      "[START_DIR]/cipd/beta"
+      "--stage0",
+      "[START_DIR]/cipd/stage0"
     ],
     "luci_context": {
       "realm": {
@@ -1146,8 +1146,8 @@
       "[START_DIR]/cipd/linux",
       "--linux-arm64-sysroot",
       "[START_DIR]/cipd/linux",
-      "--beta",
-      "[START_DIR]/cipd/beta"
+      "--stage0",
+      "[START_DIR]/cipd/stage0"
     ],
     "luci_context": {
       "realm": {
