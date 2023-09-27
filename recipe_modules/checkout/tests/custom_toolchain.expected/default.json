@@ -700,7 +700,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.gcc_toolchain (2)",
+    "name": "checkout.qemu_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -714,7 +714,7 @@
       "-digest",
       "ghi",
       "-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/gcc/custom"
+      "[START_DIR]/fuchsia/prebuilt/third_party/qemu/custom"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -730,7 +730,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.gcc_toolchain (2).download",
+    "name": "checkout.qemu_toolchain.download",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

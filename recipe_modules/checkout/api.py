@@ -773,7 +773,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         if not self._qemu_dir:
             self._qemu_dir = self._fetch_toolchain(
-                path, "gcc", self._qemu, "third_party/qemu"
+                path, "qemu", self._qemu, "third_party/qemu"
             )
         if not self._rust_toolchain_dir:
             self._rust_toolchain_dir = self._fetch_toolchain(
