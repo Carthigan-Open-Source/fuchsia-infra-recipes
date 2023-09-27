@@ -106,9 +106,31 @@ profiler = {profiler}
 llvm-has-rust-patches = {llvm_has_rust_patches}
 """
 
-TOOL_WRAPPER_SCRIPT = """#!/bin/sh
+# This uses % formatting to avoid interactions with the brace syntax used in bash.
+TOOL_WRAPPER_SCRIPT = """#!/bin/bash
 
-exec {linker} {flags} "$@"
+fail() {
+    cat >&2 <<EOF
+FATAL: Detected system library path '$1' in the linker search directory.
+       This leads to interactions between Fuchsia sysroot linker scripts
+       and system libraries that cause horribly confusing linker errors,
+       so we're going to error here instead.
+EOF
+    exit 1
+}
+
+# Check for system paths.
+# For now we only look for paths likely to be hit on Linux.
+shopt -s extglob
+for arg in "$@"; do
+    case "$arg" in
+        ?(-L)/lib) fail "$arg"; break;;
+        ?(-L)/usr/lib) fail "$arg"; break;;
+        ?(-L)/usr/lib/*) fail "$arg"; break;;
+    esac
+done
+
+exec %(linker)s %(flags)s "$@"
 """
 
 
@@ -135,16 +157,10 @@ def clang_tool(args, tool, flags=None):
 
     # Create a wrapper script to include necessary args (e.g. --sysroot) as
     # Cargo does not properly select RUSTFLAGS when `--target` is passed.
-    #
-    # On Linux this ONLY works when bootstrapping with our own stage0; upstream
-    # compiilers will attempt to link libraries like libgcc_s that do not appear in
-    # our Linux sysroot. To handle those we instead use
-    # -Ztarget-applies-to-host, below, and require some system packages that
-    # probably aren't installed in our infra.
-    if flags and (args.stage0 or not args.is_linux):
+    if flags:
         fd, name = tempfile.mkstemp()
         with os.fdopen(fd, "w") as f:
-            f.write(TOOL_WRAPPER_SCRIPT.format(linker=tool_binary, flags=flags))
+            f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
         os.chmod(name, 0o775)
         return name
     return tool_binary
@@ -234,12 +250,8 @@ def generate_env(args):
     if args.revision:
         env["CFG_VERSION"] = args.revision
 
-    if not args.stage0:
-        # This flag is unstable but we need it when bootstrapping with an
-        # upstream compiler; see https://fxbug.dev/108610 and the above note in
-        # clang_tool for details.
-        env["CARGOFLAGS"] = "-Ztarget-applies-to-host"
-        env["RUSTC_BOOTSTRAP"] = 1
+    # Tell bootstrap binary not to link to system libs.
+    env["LZMA_API_STATIC"] = 1
 
     # Configure Fuchsia targets.
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
