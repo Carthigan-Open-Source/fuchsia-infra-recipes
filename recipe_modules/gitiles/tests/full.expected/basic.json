@@ -294,17 +294,15 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
-      "--url",
-      "https://host.com/project/+/main/OWNERS?format=TEXT",
-      "--status-json",
-      "/path/to/tmp/json",
-      "--outfile",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
+      "download-file",
+      "https://host.com/project",
+      "main",
+      "OWNERS"
     ],
-    "name": "fetch"
+    "infra_step": true,
+    "name": "fetch",
+    "timeout": 300.0
   },
   {
     "name": "$result"

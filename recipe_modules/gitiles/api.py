@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import base64
 import datetime
 
 from recipe_engine import recipe_api
@@ -44,14 +43,19 @@ class GitilesApi(recipe_api.RecipeApi):
         Returns:
             Raw file content.
         """
-        kwargs.setdefault("step_name", "fetch")
+        cmd = [
+            "download-file",
+            f"https://{host}/{project}",
+            ref,
+            path,
+        ]
 
-        if test_data is not None:
-            kwargs["default_test_data"] = base64.b64encode(test_data)
-
-        url = f"https://{host}/{project}/+/{ref}/{path}?format=TEXT"
-        step_result = self.m.url.get_raw(url=url, **kwargs)
-        return base64.b64decode(step_result.output)
+        return self._run(
+            kwargs.pop("step_name", "fetch"),
+            cmd,
+            test_data=test_data,
+            stdout=self.m.raw_io.output(),
+        ).stdout
 
     @property
     def _gitiles_path(self):
@@ -66,7 +70,7 @@ class GitilesApi(recipe_api.RecipeApi):
         return self.m.step(
             step_name,
             full_cmd,
-            step_test_data=test_data,
+            step_test_data=lambda: self.m.raw_io.test_api.output(test_data),
             infra_step=True,
             timeout=datetime.timedelta(minutes=5),
             **kwargs,
