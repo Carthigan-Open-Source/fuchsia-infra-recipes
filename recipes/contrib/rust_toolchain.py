@@ -53,9 +53,7 @@ PackageInfo = namedtuple(
 
 def RunSteps(api, props):
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
-    use_upstream_stage0 = (
-        props.use_upstream_stage0 or props.use_upstream_beta or api.platform.is_win
-    )
+    use_upstream_stage0 = props.use_upstream_stage0 or api.platform.is_win
 
     use_goma = (
         not api.platform.arch == "arm"
