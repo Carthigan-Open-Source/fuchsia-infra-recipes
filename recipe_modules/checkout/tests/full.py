@@ -364,13 +364,14 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "patch_third_party",
+            "patch_json_third_party",
             tryjob=True,
             repo="integration",
             status="SUCCESS",
         )
+        + api.properties(enable_submodules=True)
         + api.step_data(
-            "checkout.jiri project submodule check",
+            "checkout.jiri project submodule check patchfile",
             api.json.output(
                 [
                     {
@@ -400,6 +401,35 @@ def GenTests(api):
                     "project": "libc-tests",
                 },
             ]
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "patch_third_party_change",
+            tryjob=True,
+            repo="libc-tests",
+            status="SUCCESS",
+        )
+        + api.properties(enable_submodules=True)
+        + api.checkout.source_info(source_info)
+        + api.step_data(
+            "checkout.jiri project submodule check patch",
+            api.json.output(
+                [
+                    {
+                        "name": "libc-tests",
+                        "relativePath": "third_party/libc-tests",
+                        "gitsubmoduleof": "fuchsia",
+                        "revision": "aaaaaa",
+                    },
+                    {
+                        "name": "fuchsia",
+                        "relativePath": ".",
+                        "revision": "bbbbbb",
+                    },
+                ]
+            ),
         )
     )
 

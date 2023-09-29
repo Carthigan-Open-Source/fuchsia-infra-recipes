@@ -767,7 +767,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.jiri project submodule check",
+    "name": "checkout.jiri project submodule check patchfile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",

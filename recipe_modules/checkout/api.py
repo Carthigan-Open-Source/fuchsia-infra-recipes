@@ -682,6 +682,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         change_details,
                         is_manifest_patch,
                         timeout_secs,
+                        enable_submodules,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
                     # Always allow skipping integration patches to support
@@ -857,6 +858,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         change_details,
         is_manifest_patch,
         timeout_secs,
+        enable_submodules,
     ):
         target_branch = change_details["branch"]
         project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
@@ -891,9 +893,22 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "abc123"
                 ),
             )
+        if enable_submodules:
+            # Find projects to check which projects are enabled as submodules.
+            project_info = self.m.jiri.project(
+                name="jiri project submodule check patch"
+            ).json.output
+
+            for project in project_info:
+                if project["name"] == patch_project and project.get("gitsubmoduleof"):
+                    self.m.git.commit(
+                        message=f"Update submodules to {gerrit_change.host}/{patch_project}/{patch_ref}, ",
+                        all_tracked=True,
+                    )
+                    break
 
         # Handle patches.json, if present.
-        self._apply_patchfile(path, gerrit_change, target_branch)
+        self._apply_patchfile(path, gerrit_change, target_branch, enable_submodules)
 
         if is_manifest_patch:
             self.m.jiri.update(
@@ -914,7 +929,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_base_revision
 
-    def _apply_patchfile(self, path, gerrit_change, target_branch):
+    def _apply_patchfile(self, path, gerrit_change, target_branch, enable_submodules):
         """Parses and applies the PatchFile for the given gerrit change."""
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
@@ -946,7 +961,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # Find projects to check which projects are enabled as submodules.
         project_info = self.m.jiri.project(
-            name="jiri project submodule check"
+            name="jiri project submodule check patchfile"
         ).json.output
 
         for patch_input in patch_file.inputs:
@@ -978,6 +993,9 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             # When submodules are enabled, fuchsia.git will reset submodules' pins in the next jiri update.
             # So we need to commit the patch changes here.
+            if not enable_submodules:
+                continue
+
             for project in project_info:
                 if project["name"] == patch_input.project and project.get(
                     "gitsubmoduleof"
