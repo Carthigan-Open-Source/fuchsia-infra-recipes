@@ -48,17 +48,29 @@ def RunSteps(api, props):
         with api.context(cwd=checkout.root_dir):
             check_licenses(api, build_results.tool("check-licenses"))
             check_metadata(api, checkout)
-        api.shac.check(
-            root=checkout.root_dir,
-            shac_path=build_results.tool("shac"),
-            revision=revision,
-            runtime_vars={
-                "fuchsia_build_dir": api.path.relpath(
-                    build_results.build_dir, checkout.root_dir
+        project_dirs = ["."] + list(props.additional_shac_project_dirs)
+        for project_dir in project_dirs:
+            step_name = "run shac checks"
+            if project_dir != ".":
+                step_name += f" in {project_dir}"
+            with api.step.nest(step_name), api.context(
+                # Checks in sub-repos depend on the $FUCHSIA_DIR env var to
+                # resolve the fuchsia checkout root so it can be passed through
+                # the filesystem sandbox, which would normally prevent checks in
+                # one repository from accessing files in parent directories.
+                env={"FUCHSIA_DIR": checkout.root_dir}
+            ):
+                api.shac.check(
+                    root=checkout.root_dir.join(project_dir),
+                    shac_path=build_results.tool("shac"),
+                    revision=revision,
+                    runtime_vars={
+                        "fuchsia_build_dir": api.path.relpath(
+                            build_results.build_dir, checkout.root_dir
+                        )
+                    },
+                    show_repro_cmd=False,
                 )
-            },
-            show_repro_cmd=False,
-        )
 
 
 def check_licenses(api, check_licenses_tool):
@@ -179,7 +191,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
-        + props()
+        + props(additional_shac_project_dirs=["vendor/foo"])
         + api.checkout.source_info(source_info)
     )
 
@@ -195,7 +207,7 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "shac check",
+            "run shac checks.shac check",
             retcode=2,
         )
     )

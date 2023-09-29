@@ -4043,6 +4043,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run shac checks"
+  },
+  {
     "cmd": [
       "rdb",
       "stream",
@@ -4057,6 +4061,9 @@
       "fuchsia_build_dir=out/not-default",
       "--all"
     ],
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -4069,8 +4076,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shac check",
+    "name": "run shac checks.shac check",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]
@@ -4089,6 +4097,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -4101,9 +4112,91 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "list affected files",
+    "name": "run shac checks.list affected files",
     "timeout": 60.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@files@[@@@",
+      "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
+      "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",
+      "@@@STEP_LOG_LINE@files@]@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run shac checks in vendor/foo"
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/shac",
+      "check",
+      "-C",
+      "[START_DIR]/fuchsia/vendor/foo",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "fuchsia_build_dir=out/not-default",
+      "--all"
+    ],
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run shac checks in vendor/foo.shac check",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@proto.output@{}@@@",
+      "@@@STEP_LOG_END@proto.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "--find-renames=100%",
+      "--diff-filter=rd",
+      "-r",
+      "-z",
+      "--ignore-submodules=all",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/vendor/foo",
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run shac checks in vendor/foo.list affected files",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",

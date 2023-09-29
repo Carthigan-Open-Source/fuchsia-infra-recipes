@@ -18,4 +18,8 @@ message InputProperties {
 
   // Whether to build incrementally.
   bool incremental_build = 5;
+
+  // Relative paths to other projects within the checkout that contain shac.star
+  // files to run.
+  repeated string additional_shac_project_dirs = 6;
 }

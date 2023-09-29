@@ -3612,6 +3612,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run shac checks"
+  },
+  {
     "cmd": [
       "rdb",
       "stream",
@@ -3626,6 +3630,9 @@
       "fuchsia_build_dir=out/not-default",
       "--all"
     ],
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -3638,8 +3645,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shac check",
+    "name": "run shac checks.shac check",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]

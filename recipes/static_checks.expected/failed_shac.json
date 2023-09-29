@@ -4043,6 +4043,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run shac checks",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
     "cmd": [
       "rdb",
       "stream",
@@ -4057,6 +4064,9 @@
       "fuchsia_build_dir=out/not-default",
       "--all"
     ],
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -4069,8 +4079,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shac check",
+    "name": "run shac checks.shac check",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{}@@@",
       "@@@STEP_LOG_END@proto.output@@@",
       "@@@STEP_FAILURE@@@"
@@ -4225,7 +4236,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "Step('shac check') (retcode: 2)",
+      "Step('run shac checks.shac check') (retcode: 2)",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -4257,7 +4268,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('shac check') (retcode: 2)"
+      "humanReason": "Step('run shac checks.shac check') (retcode: 2)"
     },
     "name": "$result"
   }
