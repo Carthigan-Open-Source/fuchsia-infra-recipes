@@ -18,6 +18,8 @@ class ShacApi(recipe_api.RecipeApi):
         entrypoint=None,
         runtime_vars=None,
         show_repro_cmd=True,
+        emit_comments=True,
+        test_id_prefix=None,
     ):
         """Runs `shac check` and uploads results to ResultDB and Gerrit.
 
@@ -29,6 +31,8 @@ class ShacApi(recipe_api.RecipeApi):
             runtime_vars (dict): Runtime variables to pass into shac.
             show_repro_cmd (bool): Whether to show `shac` local repro command in
               the step UI.
+            emit_comments (bool): Whether to emit comments to Gerrit.
+            test_id_prefix (str): Optional prefix to add to ResultDB test IDs.
         """
         cmd = [
             shac_path,
@@ -61,7 +65,7 @@ class ShacApi(recipe_api.RecipeApi):
         repro_cmd.extend(common_args)
         step = self.m.step(
             "shac check",
-            self.m.resultdb.wrap(cmd),
+            self.m.resultdb.wrap(cmd, test_id_prefix=test_id_prefix),
             ok_ret=(0, 1),
             step_test_data=lambda: self.m.proto.test_api.output(sarif_pb2.Document()),
         )
@@ -131,7 +135,7 @@ class ShacApi(recipe_api.RecipeApi):
                 ]
                 comments[path].append(comment)
 
-        if comments:
+        if emit_comments and comments:
             gerrit_change = bb_input.gerrit_changes[0]
 
             # List the comments that have already been added by previous

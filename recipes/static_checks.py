@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/reported_step",
     "fuchsia/shac",
     "fuchsia/utils",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -38,6 +39,9 @@ def RunSteps(api, props):
     )
 
     revision = checkout.integration_revision
+    gerrit_project = None
+    if changes := api.buildbucket.build.input.gerrit_changes:
+        gerrit_project = changes[0].project
 
     with api.autocorrelator.context(ci_base_commit=revision):
         build_results = api.build.with_options(
@@ -70,6 +74,12 @@ def RunSteps(api, props):
                         )
                     },
                     show_repro_cmd=False,
+                    # Only emit comments for findings in the triggering repo.
+                    emit_comments=(
+                        project_dir == gerrit_project
+                        or (project_dir == "." and gerrit_project == "fuchsia")
+                    ),
+                    test_id_prefix=(project_dir + "/" if project_dir != "." else None),
                 )
 
 
