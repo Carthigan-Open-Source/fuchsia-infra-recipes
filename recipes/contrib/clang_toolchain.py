@@ -1103,7 +1103,14 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            maybe_run_tests("test", projects)
+            # TODO(fxbug.dev/134322): Enable these tests once they are fixed in upstream.
+            filter_regexps = []
+            if host_triple == "x86_64-pc-windows-msvc":
+                filter_regexps = [
+                    r"no_unique_address\.compile\.pass\.cpp",
+                ]
+            with api.context(env={"LIT_FILTER_OUT": "|".join(filter_regexps)}):
+                maybe_run_tests("test", projects)
 
         def maybe_upload(name, pkg_dir):
             if props.upload_package and clang_version:
