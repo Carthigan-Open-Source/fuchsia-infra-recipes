@@ -1109,7 +1109,11 @@ def RunSteps(
                 filter_regexps = [
                     r"no_unique_address\.compile\.pass\.cpp",
                 ]
-            with api.context(env={"LIT_FILTER_OUT": "|".join(filter_regexps)}):
+            with api.context(
+                env={"LIT_FILTER_OUT": "|".join(filter_regexps)}
+                if len(filter_regexps) > 0
+                else None
+            ):
                 maybe_run_tests("test", projects)
 
         def maybe_upload(name, pkg_dir):
