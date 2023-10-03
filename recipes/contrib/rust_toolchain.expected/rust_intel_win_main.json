@@ -623,7 +623,7 @@
       "fetch",
       "--jobs",
       "4",
-      "https://fuchsia.googlesource.com/third_party/rust"
+      "origin"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
     "luci_context": {

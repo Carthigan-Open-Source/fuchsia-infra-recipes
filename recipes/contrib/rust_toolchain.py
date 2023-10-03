@@ -72,7 +72,7 @@ def RunSteps(api, props):
     # Fetch all refs because the "rust install" step assumes that the master
     # branch is checked out (see https://fxbug.dev/132937).
     with api.context(cwd=rust_dir):
-        api.git.fetch(repository=props.repository)
+        api.git.fetch(repository="origin")
 
     host_platform = api.cipd_util.platform_name
     use_breakpad = host_platform == "linux-amd64"
