@@ -2,21 +2,21 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/third_party/ninja/linux-amd64
-	git_revision:dff096acae2ae991d7eba324983c9455fe68dd87
-	s3GGLOLOJyZTBmbU3DXreh8WHYKkgG2JkktguqHju4cC
+	git_revision:d144efd7bd6ca6bb58d5afe39ff485dc36aebe83
+	PLxsvcb4fzMn9j537jMe025WBhXXAFkOP35fiOnkKbsC
 
 fuchsia/third_party/ninja/linux-arm64
-	git_revision:dff096acae2ae991d7eba324983c9455fe68dd87
-	gMQSCv-rcO_s6c88sJkXCtcVVLEql_WpgtpBwOralpEC
+	git_revision:d144efd7bd6ca6bb58d5afe39ff485dc36aebe83
+	nu1MUhvGJfjt8Th3iFdftWBcovX4rPWQgjF5Ufw7wP0C
 
 fuchsia/third_party/ninja/mac-amd64
-	git_revision:dff096acae2ae991d7eba324983c9455fe68dd87
-	86pKn0Y6vGHBdEqViYynrsU-i3Q8eb8z06sbbpDi_-MC
+	git_revision:d144efd7bd6ca6bb58d5afe39ff485dc36aebe83
+	Xk6A_h4yk3jd0Vumb3qSxWcCLZbPlsBRVKiQFS2ZWssC
 
 fuchsia/third_party/ninja/mac-arm64
-	git_revision:dff096acae2ae991d7eba324983c9455fe68dd87
-	BEsUHa-VNcAHImXby2dTwV2RvYJqKq4RxXijV3SKcOEC
+	git_revision:d144efd7bd6ca6bb58d5afe39ff485dc36aebe83
+	mmHJw-MPhptABWpEkpxAQrAW-uDlSpIDlC0sLtylSzoC
 
 fuchsia/third_party/ninja/windows-amd64
-	git_revision:dff096acae2ae991d7eba324983c9455fe68dd87
-	-yjwPXe-3BvEELN0bkaBSgiv7N8_ymoek3rtKlhFuLAC
+	git_revision:d144efd7bd6ca6bb58d5afe39ff485dc36aebe83
+	W3jp6AnMmri2ndktUzbDWyQyxZHeKMe8fOCecZ2uulYC

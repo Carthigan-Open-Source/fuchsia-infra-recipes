@@ -14,4 +14,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/ninja/${platform} git_revision:dff096acae2ae991d7eba324983c9455fe68dd87
+fuchsia/third_party/ninja/${platform} git_revision:d144efd7bd6ca6bb58d5afe39ff485dc36aebe83
