@@ -333,57 +333,6 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("staticlints")
-        + try_build
-        + api.properties(enabled_analyzers=["staticlints"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + api.step_data(
-            "run staticlints",
-            api.raw_io.output(
-                api.json.dumps(
-                    [
-                        {
-                            "category": "somelinter/undefined-variable",
-                            "message": "undefined variable 'x'",
-                            "path": "path/to/file.cc",
-                            "start_line": 5,
-                            "start_char": 3,
-                            "end_line": 5,
-                            "end_char": 7,
-                        }
-                    ],
-                ),
-            ),
-        )
-    )
-
-    yield (
-        api.test("staticlints_failure", status="FAILURE")
-        + try_build
-        + api.properties(enabled_analyzers=["staticlints"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + api.step_data(
-            "run staticlints",
-            api.raw_io.output(
-                api.json.dumps(
-                    [
-                        {
-                            "category": "somelinter/undefined-variable",
-                            "message": "undefined variable 'x'",
-                            "path": "",
-                        }
-                    ],
-                ),
-            ),
-            retcode=1,
-        )
-    )
-
-    yield (
         api.test("no_commit_tag")
         + try_build
         + api.properties(enabled_analyzers=["CommitTag"])
