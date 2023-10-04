@@ -13,7 +13,9 @@ DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/git_checkout",
     "fuchsia/shac",
+    "recipe_engine/context",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -21,11 +23,18 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     checkout_dir, revision = api.git_checkout(repo=props.remote)
+    if props.bootstrap_step:
+        with api.context(cwd=checkout_dir):
+            api.step(props.bootstrap_step, [props.bootstrap_step])
 
-    shac_path = api.cipd_ensure(
-        api.resource("cipd.ensure"),
-        "fuchsia/shac/${platform}",
-    )
+    if props.shac_path:
+        shac_path = checkout_dir.join(*props.shac_path.split("/"))
+    else:
+        shac_path = api.cipd_ensure(
+            api.resource("cipd.ensure"),
+            "fuchsia/shac/${platform}",
+        )
+
     api.shac.check(
         root=checkout_dir,
         shac_path=shac_path,
@@ -35,7 +44,12 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    def properties():
-        return api.properties(remote="https://foo.googlesource.com/bar")
+    def properties(**kwargs):
+        return api.properties(remote="https://foo.googlesource.com/bar", **kwargs)
 
     yield api.buildbucket_util.test("basic") + properties()
+
+    yield api.buildbucket_util.test("shac_path") + properties(
+        bootstrap_step="scripts/bootstrap.sh",
+        shac_path="tools/shac",
+    )

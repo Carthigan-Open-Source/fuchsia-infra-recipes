@@ -12,4 +12,13 @@ message InputProperties {
 
   // Basename of shac Starlark files to run, defaults to "shac.star".
   string entrypoint = 2;
+
+  // Optional bootstrap script to run to download additional dependencies.
+  // Should be a relative path to an executable within the checkout.
+  string bootstrap_step = 3;
+
+  // Relative path to a shac executable within the checkout. If unset, shac will
+  // be installed from CIPD at the version pinned in
+  // recipes/shac.resources/cipd.ensure.
+  string shac_path = 4;
 }
