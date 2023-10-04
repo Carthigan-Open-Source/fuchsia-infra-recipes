@@ -531,6 +531,21 @@
     "name": "create pkg_dir"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/rust/etc"
+    ],
+    "infra_step": true,
+    "name": "create sysconf_dir"
+  },
+  {
     "cmd": [],
     "name": "setup goma"
   },

@@ -51,7 +51,7 @@ rustfmt = "{stage0}/bin/rustfmt"
 """
 
 BUILD_CONFIG = """
-change-id = 115898
+changelog-seen = 2
 
 [llvm]
 optimize = true

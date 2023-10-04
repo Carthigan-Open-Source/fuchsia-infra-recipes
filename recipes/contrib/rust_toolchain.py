@@ -121,6 +121,10 @@ def RunSteps(api, props):
     api.file.ensure_directory("build", build_dir)
     pkg_dir = staging_dir.join("rust")
     api.file.ensure_directory("create pkg_dir", pkg_dir)
+    # TODO(josephry): remove when https://github.com/rust-lang/rust/pull/116349 lands
+    # on beta. might have to wait for it to reach stable depending on whether a
+    # beta-backport is approved
+    api.file.ensure_directory("create sysconf_dir", pkg_dir.join("etc"))
 
     with api.macos_sdk(), api.windows_sdk(), goma_context:
         if api.platform.name == "linux":
