@@ -9472,7 +9472,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "no_unique_address\\.compile\\.pass\\.cpp",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -9512,7 +9511,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "no_unique_address\\.compile\\.pass\\.cpp",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -9563,7 +9561,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "no_unique_address\\.compile\\.pass\\.cpp",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
