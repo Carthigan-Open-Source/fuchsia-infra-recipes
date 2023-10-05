@@ -981,6 +981,17 @@ def RunSteps(
                         build_dir=build_dir,
                     )
 
+        # Upload all clang dependencies to cas.
+        install_dirs = api.file.glob_paths(
+            "find dependency install dirs", staging_dir, "*install*"
+        )
+        api.cas_util.upload(
+            staging_dir,
+            install_dirs,
+            step_name="upload dependencies",
+            output_property="deps_isolated",
+        )
+
         with api.step.nest("clang"), api.context(env=env):
             api.cmake(
                 step_name="configure",
