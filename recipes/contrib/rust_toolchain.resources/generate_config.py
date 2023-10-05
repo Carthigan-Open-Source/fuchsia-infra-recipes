@@ -167,6 +167,9 @@ def clang_tool(args, tool, flags=None):
 
 
 def generate_config_toml(args):
+    if args.thinlto is None:
+        args.thinlto = args.is_linux and args.channel in ["nightly", "dev"]
+
     targets = args.targets.split(",")
     if args.is_win:
         # don't build fuchsia targets on windows
@@ -322,7 +325,15 @@ def generate_env(args):
         ) + (" -fuse-ld=lld" if "apple" not in target else "")
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            ["-Clink-arg=--target=%s" % target, "-Clink-arg=--sysroot=%s" % sysroot]
+            [
+                "-Clink-arg=--target=%s" % target,
+                "-Clink-arg=--sysroot=%s" % sysroot,
+                # In the cases where we link libc++ we need to let the driver (clang++) use
+                # its knowledge of other dependencies, like libunwind. This only happens
+                # when building for host (linking to libLLVM), but we specify this flag for
+                # all non-Fuchsia targets for now.
+                "-Cdefault-linker-libraries=yes",
+            ]
             + (["-Clink-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
 
@@ -429,9 +440,8 @@ def main():
     parser_config.add_argument("--goma-dir", help="path to goma", required=False)
     parser_config.add_argument(
         "--thinlto",
-        default=not (is_mac or is_win),
         action="store_true",
-        help="enable thinlto",
+        help="enable thinlto (enabled by default on linux nightly builds)",
     )
     parser_config.add_argument(
         "--channel",
