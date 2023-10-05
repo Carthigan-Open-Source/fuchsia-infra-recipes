@@ -618,7 +618,7 @@
   },
   {
     "cmd": [
-      "scripts/bootstrap.sh"
+      "[START_DIR]/foo-bar/scripts/bootstrap.sh"
     ],
     "cwd": "[START_DIR]/foo-bar",
     "luci_context": {
@@ -642,12 +642,11 @@
       "--",
       "[START_DIR]/foo-bar/tools/shac",
       "check",
-      "-C",
-      "[START_DIR]/foo-bar",
       "--json-output",
       "/path/to/tmp/json",
       "--all"
     ],
+    "cwd": "[START_DIR]/foo-bar",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

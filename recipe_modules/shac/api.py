@@ -37,8 +37,6 @@ class ShacApi(recipe_api.RecipeApi):
         cmd = [
             shac_path,
             "check",
-            "-C",
-            root,
             "--json-output",
             self.m.proto.output(sarif_pb2.Document, "JSONPB"),
         ]
@@ -63,12 +61,20 @@ class ShacApi(recipe_api.RecipeApi):
 
         cmd.extend(common_args)
         repro_cmd.extend(common_args)
-        step = self.m.step(
-            "shac check",
-            self.m.resultdb.wrap(cmd, test_id_prefix=test_id_prefix),
-            ok_ret=(0, 1),
-            step_test_data=lambda: self.m.proto.test_api.output(sarif_pb2.Document()),
-        )
+
+        # Set the working directory via api.context instead of via shac's -C
+        # flag in case the executable specified by `shac_path` is actually a
+        # wrapper script with logic that assumes it's run from within the
+        # checkout root.
+        with self.m.context(cwd=root):
+            step = self.m.step(
+                "shac check",
+                self.m.resultdb.wrap(cmd, test_id_prefix=test_id_prefix),
+                ok_ret=(0, 1),
+                step_test_data=lambda: self.m.proto.test_api.output(
+                    sarif_pb2.Document()
+                ),
+            )
         if show_repro_cmd:
             step.presentation.step_text = (
                 f"Run `{' '.join(repro_cmd)}` to reproduce locally."
