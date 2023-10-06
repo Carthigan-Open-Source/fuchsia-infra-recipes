@@ -162,6 +162,31 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 # used by builders like goma_toolchain.
                 presentation.properties.update(search_tag)
 
+            # `deferred_steps_dir` is a properties injected by `recipe_wrapper`
+            # and represents a directory that exists on disk if the property is
+            # set. This information is consumed by `recipe_wrapper` to generate
+            # attestations for the CIPD package and will be attached as
+            # additional metadata by the `recipe_wrapper`.
+            deferred_steps_dir = self.m.recipe_wrapper.deferred_steps_dir
+            if deferred_steps_dir:
+                self.m.file.write_json(
+                    name=f"write {cipd_pin.package} info to deferred_steps",
+                    dest=self.m.path.abs_to_path(deferred_steps_dir).join(
+                        f"{cipd_pin.instance_id}.json"
+                    ),
+                    data={
+                        # This path should be unique, if it is overwritten
+                        # during the recipe flow, we may fail to generate
+                        # the attestation correctly.
+                        # The consumer can trivially verify the sha256
+                        # hash of the file matches the
+                        # `cipd_instance_id[:-1]`
+                        "path": self.m.path.abspath(pkg_path),
+                        "cipd_package": cipd_pin.package,
+                        "cipd_instance_id": cipd_pin.instance_id,
+                    },
+                )
+
             return cipd_pin.instance_id
 
     # TODO(https://crbug.com/903435): This will become unnecessary if and when

@@ -5,9 +5,11 @@
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
+    "fuchsia/recipe_wrapper",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/properties",
 ]
 
 
@@ -41,6 +43,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
+        + api.properties(deferred_steps_dir=api.path["cleanup"].join("random", "path"))
     )
 
     yield api.buildbucket_util.test("tryjob", tryjob=True)
@@ -51,4 +54,12 @@ def GenTests(api):
             f"cipd.cipd search {pkg} git_revision:{revision}",
             api.cipd.example_search(pkg),
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("deferred_steps_dir")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.platform.bits(64)
+        + api.recipe_wrapper.properties(deferred_steps_dir="[CLEANUP]/random/path")
     )
