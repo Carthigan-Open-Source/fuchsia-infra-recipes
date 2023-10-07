@@ -4838,6 +4838,7 @@
       "2",
       "-affected-tests-multiply-threshold",
       "0",
+      "-affected-only",
       "-skip-unaffected",
       "-product-bundle-name",
       "core.x64",
