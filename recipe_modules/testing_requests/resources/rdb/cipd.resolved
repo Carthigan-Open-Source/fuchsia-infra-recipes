@@ -8,3 +8,7 @@ infra/tools/rdb/linux-amd64
 infra/tools/rdb/mac-amd64
 	git_revision:4d1a67cc13018ecb5cc2cab9fdbb6f4534111835
 	nbZm23yRn4HGFWB98mxsybwnN-ZsuVfDokLJUJc-tzEC
+
+infra/tools/rdb/mac-arm64
+	git_revision:4d1a67cc13018ecb5cc2cab9fdbb6f4534111835
+	iyjQPFGd6Y5mgwicrfU-lyVSwZHn0JIsTaMiZJmsD0oC

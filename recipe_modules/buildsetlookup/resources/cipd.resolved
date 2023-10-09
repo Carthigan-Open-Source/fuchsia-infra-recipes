@@ -8,3 +8,7 @@ fuchsia/infra/buildsetlookup/linux-amd64
 fuchsia/infra/buildsetlookup/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	GbRF5dhhrSi9YZ83bCmirJP85kV62yqcTN7kCJdCZBYC
+
+fuchsia/infra/buildsetlookup/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	B6YJWl-8vxvFfdTqCW5B496IqMbbGjxcI-IInCbVwxMC

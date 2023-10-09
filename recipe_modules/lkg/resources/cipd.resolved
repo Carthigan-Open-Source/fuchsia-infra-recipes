@@ -8,3 +8,7 @@ fuchsia/infra/lkg/linux-amd64
 fuchsia/infra/lkg/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	BlwLRBQ17jOGlzAQTdQssU2tb14axea0TDiRp3_WDxcC
+
+fuchsia/infra/lkg/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	9MQrAfqihmWNNO6b6fcP_-iq8-ApI8SAqrocfTd6dy4C

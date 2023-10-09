@@ -8,3 +8,7 @@ fuchsia/infra/buildproxywrap/linux-amd64
 fuchsia/infra/buildproxywrap/mac-amd64
 	git_revision:577912b3bf8b1df097c01fd278e23b20a49d26f5
 	GbP6DAzoVPUPvx65-EFjq5z2bb49EJyXiUSc6ksen3EC
+
+fuchsia/infra/buildproxywrap/mac-arm64
+	git_revision:577912b3bf8b1df097c01fd278e23b20a49d26f5
+	6LsxR2lknk1SKj5j573sBc1z4LPGaocPIj4P3jnDVlEC

@@ -8,3 +8,7 @@ fuchsia/third_party/socat/linux-amd64
 fuchsia/third_party/socat/mac-amd64
 	version:2@1.7.4.4
 	jf9IFzpx7XLUlKeYVG29Jn5NOYD42fNmzjbBFBL_Q9gC
+
+fuchsia/third_party/socat/mac-arm64
+	version:2@1.7.4.4
+	SBayqF-9aEFP8cBv3X1p4UPPKC_svOA-4ZB9jLWP9x0C

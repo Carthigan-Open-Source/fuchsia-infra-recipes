@@ -8,3 +8,7 @@ turquoise_internal/infra/aemu/linux-amd64
 turquoise_internal/infra/aemu/mac-amd64
 	git_revision:b7137b8b4f8e369e7fbc86a486f0e3c4588887f4
 	TOnu4k4NXPT6zhsuC20Ff09s-QMj77liE26ePpZrzagC
+
+turquoise_internal/infra/aemu/mac-arm64
+	git_revision:b7137b8b4f8e369e7fbc86a486f0e3c4588887f4
+	WD6sC5rIHMF6SF_agr_6tygEG9iaYv_xk7kO4ANI7OsC

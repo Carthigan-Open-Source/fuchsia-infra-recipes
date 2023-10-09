@@ -8,3 +8,7 @@ infra/rbe/client/linux-amd64
 infra/rbe/client/mac-amd64
 	re_client_version:0.117.1.21520c6-gomaip
 	KzBj0_mZPMmmddBx2b67pyjpbVJ-hcxbIv8Wpu7SfnoC
+
+infra/rbe/client/mac-arm64
+	re_client_version:0.117.1.21520c6-gomaip
+	9qa1WhuMyop04LmMIw4FhKg7LTDo2UCRVAQj-CV56vAC

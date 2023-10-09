@@ -8,3 +8,7 @@ infra/tools/bqupload/linux-amd64
 infra/tools/bqupload/mac-amd64
 	git_revision:4d1a67cc13018ecb5cc2cab9fdbb6f4534111835
 	SggOPZou0_P5lNl6WPLDLTC4peCTOE4llZ_8RiweZmgC
+
+infra/tools/bqupload/mac-arm64
+	git_revision:4d1a67cc13018ecb5cc2cab9fdbb6f4534111835
+	k6o-nqsQzA-aKG4Uk2CZC16mqQmEC0lNWNd6TWbrLWYC

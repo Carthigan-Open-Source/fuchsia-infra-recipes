@@ -8,3 +8,7 @@ infra/tools/luci-auth/linux-amd64
 infra/tools/luci-auth/mac-amd64
 	git_revision:4d1a67cc13018ecb5cc2cab9fdbb6f4534111835
 	SCLhQebNw7tmD-GZtGELg9y5oNFZxkLdziOpcAd9ZvkC
+
+infra/tools/luci-auth/mac-arm64
+	git_revision:4d1a67cc13018ecb5cc2cab9fdbb6f4534111835
+	MfXoQw8TS_0hXqkRndVpVnR1ceZzgL--I5JiDZZXCcsC

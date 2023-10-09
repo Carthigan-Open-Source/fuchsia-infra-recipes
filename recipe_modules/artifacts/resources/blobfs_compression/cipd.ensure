@@ -6,9 +6,10 @@
 
 $VerifiedPlatform linux-amd64
 $VerifiedPlatform mac-amd64
+$VerifiedPlatform mac-arm64
 
 $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/blobfs-compression/${platform} git_revision:907090f8cf4fab1c2aef55573631478015cf4998
+fuchsia/tools/blobfs-compression/${platform} git_revision:11aa0c397dafc6175dba9d706667614a16bf5997

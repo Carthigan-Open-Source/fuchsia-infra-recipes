@@ -8,3 +8,7 @@ infra/tools/luci/gerrit/linux-amd64
 infra/tools/luci/gerrit/mac-amd64
 	git_revision:5bb25ba486b534dd87a09773218dbf706f6f8551
 	S8UF-fZKUdq_dTqFETeIqdf7uJcyItZAUvF1Wtj5xnAC
+
+infra/tools/luci/gerrit/mac-arm64
+	git_revision:5bb25ba486b534dd87a09773218dbf706f6f8551
+	vxXn7cwKwW8ddbofNpt2IPaOcitjPTiJW3fEKWEehtIC

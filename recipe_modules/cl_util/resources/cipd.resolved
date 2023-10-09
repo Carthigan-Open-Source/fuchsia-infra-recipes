@@ -8,3 +8,7 @@ fuchsia/infra/cl-util/linux-amd64
 fuchsia/infra/cl-util/mac-amd64
 	git_revision:ccd002a4d11f25ec3fa7501ed74164e62dc855a3
 	IsW4hfOyuzhYTiVpaBSibdYoYmDeX-a7l5CR-TtY4H8C
+
+fuchsia/infra/cl-util/mac-arm64
+	git_revision:ccd002a4d11f25ec3fa7501ed74164e62dc855a3
+	_tPZWSjozOnRIZCsM-YbUeGRwJVmvFwVsqGVrGQaU4oC

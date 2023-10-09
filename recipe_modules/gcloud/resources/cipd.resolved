@@ -8,3 +8,7 @@ infra/3pp/tools/gcloud/linux-amd64
 infra/3pp/tools/gcloud/mac-amd64
 	version:2@449.0.0.chromium.3
 	eMEJgQdDzWV6BL8odr7a_GYDlxX17l4wR_BO-GRby7EC
+
+infra/3pp/tools/gcloud/mac-arm64
+	version:2@449.0.0.chromium.3
+	VRA-yT6O-j2-AZ1yxPykZeDyMPn0RIXTopIZ4tzUTzsC

@@ -8,3 +8,7 @@ infra/tools/luci/gitiles/linux-amd64
 infra/tools/luci/gitiles/mac-amd64
 	git_revision:5bb25ba486b534dd87a09773218dbf706f6f8551
 	-z59oB1wVHXMS_zCo5qUdT92aUPP4J5Fh1AgEO2ytZgC
+
+infra/tools/luci/gitiles/mac-arm64
+	git_revision:5bb25ba486b534dd87a09773218dbf706f6f8551
+	vdwhf983y_uDJz7Et1JGCUYTQ9kSxnuTOAy33TPgiY0C

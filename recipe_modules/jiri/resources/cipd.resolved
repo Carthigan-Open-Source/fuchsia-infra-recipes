@@ -8,3 +8,7 @@ fuchsia/tools/jiri/linux-amd64
 fuchsia/tools/jiri/mac-amd64
 	git_revision:da3a05bf3b05e63e10e5c6b65ab8d6ff348bd9bd
 	d2cVHhSujFNT3ezI5nd3w3HBz8h2WFroQu0Zvj5TkZQC
+
+fuchsia/tools/jiri/mac-arm64
+	git_revision:da3a05bf3b05e63e10e5c6b65ab8d6ff348bd9bd
+	0wmXe57qAdMWc48wlN_uEZVzdxQvSL3yxL_X6uFL8ywC

@@ -8,3 +8,7 @@ infra/3pp/tools/cpython3/linux-amd64
 infra/3pp/tools/cpython3/mac-amd64
 	version:2@3.8.10.chromium.24
 	J5gAm5JWsZmVSGEm2xdUtsBZiJi7p7arGGajn96rrFgC
+
+infra/3pp/tools/cpython3/mac-arm64
+	version:2@3.8.10.chromium.24
+	izQRAlfvmYkbckeJULlQFAiPn9bOmh-vUlIWfnnp8gQC

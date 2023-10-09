@@ -8,3 +8,7 @@ fuchsia/infra/autocorrelator/linux-amd64
 fuchsia/infra/autocorrelator/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	ofPih_O1a8O0QplvDef6KFCBZzyzEcIlhwPuKpRuiNcC
+
+fuchsia/infra/autocorrelator/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	RazfTx3uAqKGhhCj2j8QgKHYv3kkKSJ1R2Vh6riGKCEC

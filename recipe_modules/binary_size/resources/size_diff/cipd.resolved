@@ -8,3 +8,7 @@ fuchsia/infra/size_diff/linux-amd64
 fuchsia/infra/size_diff/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	rW59erL_zY8q-G4aZ9ac21_tnj_ejPWa4AKSX1Je7dEC
+
+fuchsia/infra/size_diff/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	uodAxxYyXriv_1P0Hx2lkIKnAhfSCefwrjL2KMJ33VUC

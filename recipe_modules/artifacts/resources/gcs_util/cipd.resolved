@@ -8,3 +8,7 @@ fuchsia/infra/gcs-util/linux-amd64
 fuchsia/infra/gcs-util/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	7VJJeClHUmJxI-UPhzIzkShXPrv4klT4oC7Udy9iamoC
+
+fuchsia/infra/gcs-util/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	0f0IcdFnilirpE3Xp4G8b6dU7glNVk-eUCqq9EJyEn4C

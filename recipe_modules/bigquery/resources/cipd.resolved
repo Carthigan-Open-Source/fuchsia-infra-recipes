@@ -8,3 +8,7 @@ fuchsia/infra/bigquery/linux-amd64
 fuchsia/infra/bigquery/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	IqkMH818mdbh0dncthIO7RUp-2aLDrLBoq8Zn9fdNlUC
+
+fuchsia/infra/bigquery/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	GnfqFgQS9-NOPjWdHHQu6k9as6xWQMU1Ruk2eC9qG8wC

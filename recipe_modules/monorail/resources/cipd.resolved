@@ -8,3 +8,7 @@ fuchsia/infra/monorail/linux-amd64
 fuchsia/infra/monorail/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	8ndXGU2vwDmylXZhhLpJRhF7HAi7nYV3aKInQj1HI34C
+
+fuchsia/infra/monorail/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	9D9oy3PU4xKk5HeOs08y_TPnpcMVHsGIumBDLlhhjNEC

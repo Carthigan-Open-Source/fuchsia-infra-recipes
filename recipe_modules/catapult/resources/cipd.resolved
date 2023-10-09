@@ -8,3 +8,7 @@ fuchsia/infra/catapult/linux-amd64
 fuchsia/infra/catapult/mac-amd64
 	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
 	23miVqdzy3vg9d7Wvn2OOeTd5xfN9on899YnVCn-QlAC
+
+fuchsia/infra/catapult/mac-arm64
+	git_revision:9f8859aa5b4e569781bc74a314978d7f5690dd5a
+	XZIVKG8HTiFpyenW0LdqKSJwqsTjfjSjY69iNTBPNdEC
