@@ -6,24 +6,20 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.tzres_roller;
 
-import "recipe_modules/fuchsia/auto_roller/options.proto";
-
 message InputProperties {
-  reserved 1;
-
   // Name of the tzdata repository to check out.
   // e.g. "sso://fuchsia/third_party/github.com/unicode-org/icu-data"
-  string repo = 2;
+  string repo = 1;
 
   // The name of the CIPD package containing the timfezone data.
   // E.g. "fuchsia/third_party/zoneinfo"
-  string tzdata_cipd_package_name = 3;
+  string tzdata_cipd_package_name = 2;
 
   // The ICU data version(s) to copy.
   // E.g. "44".
-  string icu_data_version = 4;
+  string icu_data_version = 3;
 
   // The version endianness.
   // E.g. "le" (that's lowercase "LE"), practically always.
-  string endianness = 5;
+  string endianness = 4;
 }
