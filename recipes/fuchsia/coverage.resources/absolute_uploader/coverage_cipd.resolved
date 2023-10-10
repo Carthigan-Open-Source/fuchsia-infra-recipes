@@ -2,5 +2,5 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/coverage/absolute_uploader/linux-amd64
-	g3-revision:fuchsia.infra.coverage.upload_clients_20231006_RC00
-	-9dI25uZMbYM8InxDgy5mXQPyoUOdQVAUQAL2bN6Z0MC
+	g3-revision:fuchsia.infra.coverage.upload_clients_20231009_RC00
+	32N9NrQHPnLbAskr412qXozl2qQmCbXimYPwEcL1PZkC
