@@ -87,19 +87,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bundle_fetcher",
-      "download",
-      "-build_ids",
-      "123,345",
-      "-bucket",
-      "bucket",
-      "-out_dir",
-      "[START_DIR]/out_dir"
-    ],
-    "name": "bundle_fetcher"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bundle_fetcher",
       "product-list",
       "-build_ids",
       "123,345",
@@ -108,7 +95,7 @@
       "-out_dir",
       "[START_DIR]/out_dir"
     ],
-    "name": "bundle_fetcher (2)"
+    "name": "bundle_fetcher"
   },
   {
     "name": "$result"

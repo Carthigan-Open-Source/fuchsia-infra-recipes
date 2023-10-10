@@ -1519,34 +1519,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bundle_fetcher",
-      "download",
-      "-build_ids",
-      "9876543210,123456789",
-      "-bucket",
-      "fuchsia-artifacts",
-      "-out_dir",
-      "[CLEANUP]/pbv1_tmp_1"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "resolve PB metadata.bundle_fetcher",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/bundle_fetcher/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bundle_fetcher",
       "product-list",
       "-build_ids",
       "9876543210,123456789",
@@ -1567,7 +1539,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "resolve PB metadata.bundle_fetcher (2)",
+    "name": "resolve PB metadata.bundle_fetcher",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1611,18 +1583,18 @@
   },
   {
     "cmd": [],
-    "name": "upload PBv1 metadata"
+    "name": "upload PBv2 metadata"
   },
   {
     "cmd": [],
-    "name": "upload PBv1 metadata.ensure infra/3pp/tools/gsutil",
+    "name": "upload PBv2 metadata.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload PBv1 metadata.ensure infra/3pp/tools/gsutil.get packages",
+    "name": "upload PBv2 metadata.ensure infra/3pp/tools/gsutil.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1651,7 +1623,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload PBv1 metadata.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
+    "name": "upload PBv2 metadata.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
@@ -1660,7 +1632,7 @@
   },
   {
     "cmd": [],
-    "name": "upload PBv1 metadata.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
+    "name": "upload PBv2 metadata.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1690,7 +1662,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload PBv1 metadata.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
+    "name": "upload PBv2 metadata.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1721,7 +1693,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload PBv1 metadata.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
+    "name": "upload PBv2 metadata.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1742,102 +1714,6 @@
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/pbv1_tmp_1/product_bundles.json",
-      "gs://fuchsia/development/8945511751514863184/sdk/product_bundles.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload PBv1 metadata.upload product_bundles.json v1",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/product_bundles.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/pbv1_tmp_1/product_bundles.json",
-      "[CLEANUP]/pbv1_staging_tmp_1"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload PBv1 metadata.stage manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
-      "archive",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-dump-digest",
-      "/path/to/tmp/",
-      "-paths-json",
-      "[[\"[CLEANUP]/pbv1_staging_tmp_1\", \".\"]]",
-      "-log-level",
-      "debug"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload PBv1 metadata.archive",
-    "timeout": 900.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload PBv2 metadata"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -1929,7 +1805,7 @@
     "cmd": [],
     "name": "set cas_digests output property",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/development/product_bundles/v1\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/development/product_bundles/v2\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/tools/foo\": \"abc123/50\"}@@@"
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/development/product_bundles/v2\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/tools/foo\": \"abc123/50\"}@@@"
     ]
   },
   {
@@ -2073,7 +1949,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-file-edit",
-      "package_overrides.json:{\n  \"fuchsia/development/product_bundles/v1\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/development/product_bundles/v2\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/tools/foo\": \"abc123/50\"\n}"
+      "package_overrides.json:{\n  \"fuchsia/development/product_bundles/v2\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/tools/foo\": \"abc123/50\"\n}"
     ],
     "infra_step": true,
     "luci_context": {

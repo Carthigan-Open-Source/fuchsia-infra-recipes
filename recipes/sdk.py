@@ -21,8 +21,8 @@ See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
 
 ## Collect companion image subbuilds & upload
 
-Collect any companion images, upload PBv1 and PBv2 metadata, and optionally
-upload the companion images to GCS.
+Collect any companion images, upload PBv2 metadata, and optionally upload the
+companion images to GCS.
 
 ## Upload core or Bazel SDK
 
@@ -187,7 +187,6 @@ def RunSteps(api, props):
         core_sdk_archive_path or bazel_sdk_path
     ), "neither a core nor Bazel SDK were built"
 
-    pbv1_path = None
     pbv2_path = None
     package_overrides = {}
 
@@ -201,7 +200,7 @@ def RunSteps(api, props):
                 builds=[b.build_proto for b in companion_image_builds.values()],
                 raise_on_failure=True,
             )
-        pbv1_path, pbv2_path = run_companion_image_steps(
+        pbv2_path = run_companion_image_steps(
             api,
             props,
             companion_image_builds,
@@ -209,12 +208,11 @@ def RunSteps(api, props):
             package_overrides,
         )
 
-    pbv1_gcs_path, pbv2_gcs_path = run_upload_steps(
+    pbv2_gcs_path = run_upload_steps(
         api,
         props,
         core_sdk_archive_path,
         bazel_sdk_path,
-        pbv1_path,
         pbv2_path,
         checkout,
         sdk_id,
@@ -433,14 +431,6 @@ def run_companion_image_steps(
     artifact_gcs_bucket = artifact_gcs_buckets[0]
 
     with api.step.nest("resolve PB metadata"):
-        # TODO(chandarren): Delete once everyone is migrated off of PBv1.
-        pbv1_dir = api.path.mkdtemp("pbv1")
-        api.bundle_fetcher.download(
-            build_ids=[b.build_id for b in companion_image_builds.values()],
-            gcs_bucket=artifact_gcs_bucket,
-            out_dir=pbv1_dir,
-        )
-        pbv1_path = pbv1_dir.join(PRODUCT_BUNDLES_JSON)
         pbv2_dir = api.path.mkdtemp("pbv2")
         api.bundle_fetcher.product_list(
             build_ids=[b.build_id for b in companion_image_builds.values()],
@@ -477,7 +467,7 @@ def run_companion_image_steps(
                     link_name=f"{image_name} packages",
                 )
 
-    return pbv1_path, pbv2_path
+    return pbv2_path
 
 
 def run_upload_steps(
@@ -485,7 +475,6 @@ def run_upload_steps(
     props,
     core_sdk_archive_path,
     bazel_sdk_path,
-    pbv1_path,
     pbv2_path,
     checkout,
     sdk_id,
@@ -570,34 +559,7 @@ def run_upload_steps(
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
 
-    pbv1_gcs_path = None
     pbv2_gcs_path = None
-    # TODO(chandarren): Delete once everyone is migrated off of PBv1.
-    if pbv1_path:
-        with api.step.nest("upload PBv1 metadata"):
-            pbv1_gcs_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
-            api.gsutil.upload(
-                bucket=props.gcs_bucket,
-                src=pbv1_path,
-                dst=pbv1_gcs_path,
-                name=f"upload {PRODUCT_BUNDLES_JSON} v1",
-                unauthenticated_url=True,
-            )
-            pbv1_staging_dir = api.path.mkdtemp("pbv1_staging")
-            api.file.copy("stage manifest", pbv1_path, pbv1_staging_dir)
-            pbv1_cipd_pkg = f"{props.cipd_root}/development/product_bundles/v1"
-            if props.is_release_version:
-                api.cipd_util.upload_package(
-                    pbv1_cipd_pkg,
-                    pbv1_staging_dir,
-                    search_tag={"git_revision": revision},
-                    repository=None,
-                    refs=update_refs,
-                    metadata=cipd_metadata,
-                )
-            else:
-                package_overrides[pbv1_cipd_pkg] = api.cas_util.upload(pbv1_staging_dir)
-
     if pbv2_path:
         with api.step.nest("upload PBv2 metadata"):
             pbv2_gcs_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
@@ -623,7 +585,7 @@ def run_upload_steps(
             else:
                 package_overrides[pbv2_cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)
 
-    return pbv1_gcs_path, pbv2_gcs_path
+    return pbv2_gcs_path
 
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_root, release_version):
