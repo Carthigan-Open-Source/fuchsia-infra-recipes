@@ -22,10 +22,10 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "7"
+RECIPE_SALT = ""
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
-EDK2_REF = "refs/tags/edk2-stable202205"
+EDK2_REF = "refs/tags/edk2-stable202308"
 
 LIBUUID_REPO = "https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux"
 LIBUUID_REF = "refs/tags/v2.39.2"
@@ -37,12 +37,10 @@ ACPICA_REF = "refs/heads/upstream/master"
 # Build flags, as they are spelled by the project.
 #
 
-# Reads as "GCC version >= 5".
-#
 # TODO(fxbug.dev/99325): Unfortunately, there are too many bugs and obstacles
 # to getting the firmware built with clang at the moment; try again down the
 # road.
-TOOLCHAIN_TAGNAME = "GCC5"
+TOOLCHAIN_TAGNAME = "GCC"
 
 BUILDTARGET = "RELEASE"
 
@@ -99,6 +97,9 @@ def RunSteps(api):
     with api.context(cwd=checkout_dir):
         api.git.apply(api.resource("ld-notext.patch"))
         api.git.apply(api.resource("no-maybe-uninitialized.patch"))
+
+        # NOTE: Ideally we would use the GCCNOLTO toolchain, but there is
+        # no RISCV64 version of that yet.
         api.git.apply(api.resource("no-lto.patch"))
 
     cipd_dir = api.path["start_dir"].join("cipd")
@@ -154,6 +155,7 @@ def RunSteps(api):
     pkg_dir = api.path["start_dir"].join("pkgconfig")
     pkg_bin_dir = pkg_dir.join("bin")
     api.file.ensure_directory("create pkg directory", pkg_dir)
+
     with api.context(
         env={
             "PKG_CONFIG_PATH": "",
@@ -181,23 +183,21 @@ def RunSteps(api):
         optflags = [
             f"--sysroot={sysroot}",
             f"-I{pkg_dir.join('include')}",
-            "-Wno-register",
             "-Wno-deprecated-non-prototype",
         ]
         ldflags = [
             f"--sysroot={sysroot}",
             f"-L{pkg_dir.join('lib')}",
         ]
-        with api.context(
-            cwd=base_tools_dir,
-            env={
-                "CXX": "llvm",
-                "CLANG_BIN": f"{bin_dir}/",
+        env = Environment(sysroot)
+        env.update(
+            {
                 "EXTRA_OPTFLAGS": " ".join(optflags),
                 "EXTRA_LDFLAGS": " ".join(ldflags),
                 "PYTHON_COMMAND": "vpython3",
-            },
-        ):
+            }
+        )
+        with api.context(cwd=base_tools_dir, env=env):
             api.step("build BaseTools", ["make"])
 
     # https://edk2-docs.gitbook.io/edk-ii-build-specification/4_edk_ii_build_process_overview/43_pre-build_stage_overview
@@ -215,11 +215,11 @@ def RunSteps(api):
             "WORKSPACE": checkout_dir,
             "EDK_TOOLS_PATH": base_tools_dir,
             "PYTHON_COMMAND": "vpython3",
-            # Annoyingly, GCC5_AARCH64_PREFIX is an environment variable that
-            # can be set by the user, but GCC5_X64_PREFIX is not and is defined
-            # in terms of a GCC5_BIN one.
-            "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-            "GCC5_BIN": "x86_64-elf-",
+            # Annoyingly, GCC_AARCH64_PREFIX is an environment variable that
+            # can be set by the user, but GCC_X64_PREFIX is not and is defined
+            # in terms of a GCC_BIN one.
+            "GCC_AARCH64_PREFIX": "aarch64-elf-",
+            "GCC_BIN": "x86_64-elf-",
         },
         env_prefixes={
             "PATH": [

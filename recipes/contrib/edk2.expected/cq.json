@@ -451,7 +451,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/edk2-stable202205",
+      "refs/tags/edk2-stable202308",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
@@ -2094,17 +2094,27 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
     "env": {
-      "CLANG_BIN": "[START_DIR]/cipd/bin/",
-      "CXX": "llvm",
+      "AR": "llvm-ar",
+      "CC": "clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/sysroot",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/sysroot",
+      "CXX": "clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/sysroot",
       "EXTRA_LDFLAGS": "--sysroot=[START_DIR]/cipd/sysroot -L[START_DIR]/pkgconfig/lib",
-      "EXTRA_OPTFLAGS": "--sysroot=[START_DIR]/cipd/sysroot -I[START_DIR]/pkgconfig/include -Wno-register -Wno-deprecated-non-prototype",
+      "EXTRA_OPTFLAGS": "--sysroot=[START_DIR]/cipd/sysroot -I[START_DIR]/pkgconfig/include -Wno-deprecated-non-prototype",
+      "LD": "clang",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/sysroot",
       "M4": "[START_DIR]/cipd/bin/m4",
+      "NM": "llvm-nm",
+      "OBJCOPY": "llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig:[START_DIR]/pkgconfig/lib64/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot",
-      "PYTHON_COMMAND": "vpython3"
+      "PYTHON_COMMAND": "vpython3",
+      "RANLIB": "llvm-ranlib",
+      "STRIP": "llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2213,7 +2223,7 @@
       "build",
       "--verbose",
       "--debug=0",
-      "--tagname=GCC5",
+      "--tagname=GCC",
       "--buildtarget=RELEASE",
       "--arch=X64",
       "--platform=[START_DIR]/fuchsia-third_party-edk2/OvmfPkg/OvmfPkgX64.dsc",
@@ -2225,8 +2235,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2262,14 +2272,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/fuchsia-third_party-edk2/Build/OvmfX64/RELEASE_GCC5/FV",
+      "[START_DIR]/fuchsia-third_party-edk2/Build/OvmfX64/RELEASE_GCC/FV",
       "[CLEANUP]/staging_tmp_1/qemu-x64"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2307,7 +2317,7 @@
       "build",
       "--verbose",
       "--debug=0",
-      "--tagname=GCC5",
+      "--tagname=GCC",
       "--buildtarget=RELEASE",
       "--arch=AARCH64",
       "--platform=[START_DIR]/fuchsia-third_party-edk2/ArmVirtPkg/ArmVirtQemu.dsc",
@@ -2319,8 +2329,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2356,14 +2366,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/fuchsia-third_party-edk2/Build/ArmVirtQemu-AARCH64/RELEASE_GCC5/FV",
+      "[START_DIR]/fuchsia-third_party-edk2/Build/ArmVirtQemu-AARCH64/RELEASE_GCC/FV",
       "[CLEANUP]/staging_tmp_1/qemu-arm64"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2420,8 +2430,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2474,8 +2484,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2520,8 +2530,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2573,8 +2583,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -2614,8 +2624,8 @@
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
-      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
-      "GCC5_BIN": "x86_64-elf-",
+      "GCC_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
