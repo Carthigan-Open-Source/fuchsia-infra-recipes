@@ -22,13 +22,16 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "6"
+RECIPE_SALT = "7"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
 
 LIBUUID_REPO = "https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux"
 LIBUUID_REF = "refs/tags/v2.39.2"
+
+ACPICA_REPO = "https://fuchsia.googlesource.com/third_party/acpica"
+ACPICA_REF = "refs/heads/upstream/master"
 
 #
 # Build flags, as they are spelled by the project.
@@ -92,9 +95,11 @@ def RunSteps(api):
         EDK2_REPO, fallback_ref=EDK2_REF, submodules=True, recursive=True
     )
 
-    # TODO(joshuaseaton): Report or fix this bug upstream.
+    # TODO(joshuaseaton): Report or fix bugs upstream where possible.
     with api.context(cwd=checkout_dir):
         api.git.apply(api.resource("ld-notext.patch"))
+        api.git.apply(api.resource("no-maybe-uninitialized.patch"))
+        api.git.apply(api.resource("no-lto.patch"))
 
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.step.nest("ensure packages"):
@@ -129,6 +134,14 @@ def RunSteps(api):
                 "fuchsia/third_party/pkg-config/${platform}", "version:0.29.2"
             )
 
+            # Used in the firmware builds.
+            pkgs.add_package(
+                "fuchsia/third_party/iasl/${platform}", "version:2@2020.09.25", "bin"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/nasm/${platform}", "version:2@2.15.05.1"
+            )
+
             api.cipd.ensure(cipd_dir, pkgs)
 
     bin_dir = cipd_dir.join("bin")
@@ -139,6 +152,7 @@ def RunSteps(api):
     #
 
     pkg_dir = api.path["start_dir"].join("pkgconfig")
+    pkg_bin_dir = pkg_dir.join("bin")
     api.file.ensure_directory("create pkg directory", pkg_dir)
     with api.context(
         env={
@@ -156,7 +170,7 @@ def RunSteps(api):
             # TODO(fxbug.dev/58251): remove environment variable when possible.
             "M4": bin_dir.join("m4"),
         },
-        env_prefixes={"PATH": [bin_dir, pkg_dir.join("bin")]},
+        env_prefixes={"PATH": [bin_dir, pkg_bin_dir]},
     ):
         # The BaseTools build requires libuuid, and the uuid build requires
         # autopoint.
@@ -211,6 +225,7 @@ def RunSteps(api):
             "PATH": [
                 base_tools_dir.join("BinWrappers", "PosixLike"),
                 bin_dir,
+                pkg_bin_dir,
             ],
         },
     ):
@@ -388,21 +403,6 @@ def ConfigureAndMake(
     configure_flags,
     ldflags=[],
 ):
-    clang_flags = [f"--sysroot={sysroot}"]
-    variables = {
-        "CC": "clang",
-        "CXX": "clang++",
-        "CFLAGS": " ".join(clang_flags),
-        "CPPFLAGS": " ".join(clang_flags),
-        "CXXFLAGS": " ".join(clang_flags),
-        "LD": "clang",
-        "LDFLAGS": " ".join(clang_flags + ldflags),
-        "AR": "llvm-ar",
-        "RANLIB": "llvm-ranlib",
-        "NM": "llvm-nm",
-        "STRIP": "llvm-strip",
-        "OBJCOPY": "llvm-objcopy",
-    }
     with api.context(cwd=pkg_dir):
         try:
             api.step(
@@ -412,7 +412,9 @@ def ConfigureAndMake(
                     f"--prefix={pkg_dir}",
                 ]
                 + configure_flags
-                + sorted([f"{k}={v}" for k, v in variables.items()]),
+                + sorted(
+                    [f"{k}={v}" for k, v in Environment(sysroot, ldflags).items()]
+                ),
             )
         finally:
             api.file.read_text(
@@ -422,6 +424,24 @@ def ConfigureAndMake(
             )
         api.step("make", ["make", f"-j{int(api.platform.cpu_count)}"])
         api.step("make install", ["make", "install"])
+
+
+def Environment(sysroot, cflags=[], ldflags=[]):
+    extra_flags = [f"--sysroot={sysroot}"]
+    return {
+        "CC": "clang",
+        "CXX": "clang++",
+        "CFLAGS": " ".join(cflags + extra_flags),
+        "CPPFLAGS": " ".join(cflags + extra_flags),
+        "CXXFLAGS": " ".join(extra_flags),
+        "LD": "clang",
+        "LDFLAGS": " ".join(extra_flags + ldflags),
+        "AR": "llvm-ar",
+        "RANLIB": "llvm-ranlib",
+        "NM": "llvm-nm",
+        "STRIP": "llvm-strip",
+        "OBJCOPY": "llvm-objcopy",
+    }
 
 
 def GenTests(api):
