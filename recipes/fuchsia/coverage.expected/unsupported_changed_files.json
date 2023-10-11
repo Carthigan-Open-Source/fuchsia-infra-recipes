@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "get builders to launch",
     "~followup_annotations": [
-      "@@@STEP_TEXT@no builders collect coverage for the changed files@@@"
+      "@@@SET_BUILD_PROPERTY@no_builders_collect_coverage@true@@@"
     ]
   },
   {
@@ -201,6 +201,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "No builders collect coverage for the changed files: no work to do."
   }
 ]

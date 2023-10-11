@@ -25,6 +25,7 @@ import functools
 from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
@@ -95,8 +96,12 @@ def RunSteps(api, props):
                 api, props.coverage_builders, launch_all
             )
             if not builder_names:
-                pres.step_text = "no builders collect coverage for the changed files"
-                return
+                pres.properties["no_builders_collect_coverage"] = True
+                message = (
+                    "No builders collect coverage for the changed files: no "
+                    "work to do."
+                )
+                return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
@@ -227,7 +232,16 @@ def RunSteps(api, props):
                 plasa_list = download_artifact(api, PLASA_LIST, build.id, errors)
 
     if testing_skipped:
-        return
+        # TODO(fxbug.dev/119485): Point to fuchsia.dev instead.
+        message = (
+            "Testing skipped because the change did not affect the build graph. "
+            "To run all tests in spite of affected test analysis, see "
+            "http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis."
+        )
+        # Ideally we would also bubble up the "skipped_because_unaffected" and
+        # "affected_tests_no_work" properties, but they are difficult to
+        # synthesize into a single bool in the multi-build case.
+        return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
     if not orchestration_inputs:
         raise exception_type(
