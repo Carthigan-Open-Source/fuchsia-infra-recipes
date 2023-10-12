@@ -570,6 +570,7 @@ def upload_package(
         metadata=metadata,
         refs=cipd_refs,
         name=version_name,
+        fail_if_exists=True,
         **kwargs,
     )
 

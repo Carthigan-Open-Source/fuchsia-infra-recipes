@@ -45,6 +45,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         name=None,
         step_name="cipd",
         verification_timeout=None,
+        fail_if_exists=False,
     ):
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -72,6 +73,8 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             step_name (str): Name of the step.
             verification_timeout(str or None): Passed through to
                 self.m.cipd.register().
+            fail_if_exists (bool): Fails the build if a package
+                already exists in CIPD with this tag.
 
         Returns:
             The CIPDApi.Pin instance_id.
@@ -123,6 +126,11 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 test_instances=[],
             )
             if cipd_pins:
+                if fail_if_exists:
+                    raise self.m.step.StepFailure(
+                        "Package already exists %s: %s"
+                        % (search_tag_key, search_tag_value)
+                    )
                 self.m.step.empty("package is up-to-date")
                 assert len(cipd_pins) == 1, f"{pkg_name} has too many pins"
                 return cipd_pins[0].instance_id

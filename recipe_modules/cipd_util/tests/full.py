@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
@@ -11,9 +13,16 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/properties",
 ]
+PROPERTIES = {
+    "fail_if_exists": Property(
+        kind=bool,
+        help="Whether to fail on existing packages.",
+        default=False,
+    ),
+}
 
 
-def RunSteps(api):
+def RunSteps(api, fail_if_exists=False):
     assert api.cipd_util.platform_name == "linux-amd64"
 
     source_dir = api.path["start_dir"]
@@ -29,6 +38,7 @@ def RunSteps(api):
         search_tag={"git_revision": "abc1234"},
         repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
+        fail_if_exists=fail_if_exists,
     )
     api.cipd_util.hardlink_tree(source_dir)
 
@@ -62,4 +72,17 @@ def GenTests(api):
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.recipe_wrapper.properties(deferred_steps_dir="[CLEANUP]/random/path")
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "existing_package_with_fail_if_exists", status="FAILURE"
+        )
+        + api.step_data(
+            f"cipd.cipd search {pkg} git_revision:{revision}",
+            api.cipd.example_search(pkg),
+        )
+        + api.properties(
+            fail_if_exists=True,
+        )
     )
