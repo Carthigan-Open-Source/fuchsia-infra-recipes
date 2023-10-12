@@ -33,10 +33,16 @@ BUG_COMPONENT_REGEX = re.compile(
 )
 
 # METADATA.textproto lines that match this regex indicate Monorail bug components.
-# Note that this definition is too tight: a textproto can split the component and it's definition
-# across multiple lines.
+# Note that this definition is too tight: a textproto can split the component
+# and its definition across multiple lines.
+# TODO(olivernewman): Use the actual proto schema to parse METADATA.textproto
+# files instead of using regexes.
 METADATA_COMPONENT_REGEX = re.compile(
-    r".*component:\s*\"(?P<components>[^\"]+)\".*",
+    r".*component:\s*\"(?P<component>[^\"]+)\".*",
+    flags=re.MULTILINE | re.DOTALL | re.IGNORECASE,
+)
+METADATA_COMPONENT_ID_REGEX = re.compile(
+    r".*component_id:\s*(?P<component_id>\d+).*",
     flags=re.MULTILINE | re.DOTALL | re.IGNORECASE,
 )
 
@@ -65,12 +71,15 @@ def find_owners(test_manifest_path):
         test_name, gn_label = test["test_name"], test["gn_label"]
         if not gn_label:
             continue
-        owners, bug_components = find_test_owners(checkout_dir, gn_label)
+        owners, monorail_components, issue_tracker_component_id = find_test_owners(
+            checkout_dir, gn_label
+        )
         result.append(
             {
                 "test_name": test_name,
                 "owners": owners,
-                "bug_components": bug_components,
+                "bug_components": monorail_components,
+                "issue_tracker_component_id": issue_tracker_component_id,
                 "gn_label": gn_label,
             }
         )
@@ -95,17 +104,19 @@ def find_test_owners(checkout_dir, gn_label):
     rel_test_dir = gn_label.split(":")[0].strip("/")
 
     owners = []
-    bug_components = []
+    monorail_components = []
+    issue_tracker_component_id = None
     next_dir_to_check = os.path.join(checkout_dir, *rel_test_dir.split("/"))
     while True:
         # If no component is defined, look for the component in the METADATA.textproto.
         # Only one component is allowed in metadata files.
         # If no component is found, fall back to OWNERS later.
-        if not bug_components:
-            metadata_file = os.path.join(next_dir_to_check, "METADATA.textproto")
-            new_bug_component = load_metadata(metadata_file)
-            if new_bug_component:
-                bug_components = [new_bug_component]
+        metadata_file = os.path.join(next_dir_to_check, "METADATA.textproto")
+        monorail_component, component_id = load_metadata(metadata_file)
+        if monorail_component and not monorail_components:
+            monorail_components = [monorail_component]
+        if component_id and not issue_tracker_component_id:
+            issue_tracker_component_id = component_id
 
         owners_file = os.path.join(next_dir_to_check, "OWNERS")
         next_dir_to_check = os.path.dirname(next_dir_to_check)
@@ -118,8 +129,8 @@ def find_test_owners(checkout_dir, gn_label):
                 break
             continue
         owners, new_bug_components = load_owners(owners_file)
-        if not bug_components:
-            bug_components = new_bug_components
+        if not monorail_components:
+            monorail_components = new_bug_components
         # If we find an OWNERS file with only bug components and no owners,
         # keep track of the bug components we found and keep searching for an
         # OWNERS file that actually contains owners.
@@ -127,7 +138,7 @@ def find_test_owners(checkout_dir, gn_label):
             continue
         break
 
-    return owners, bug_components
+    return owners, monorail_components, issue_tracker_component_id
 
 
 @functools.lru_cache(maxsize=None)
@@ -178,14 +189,19 @@ def load_owners(owners_file):
 def load_metadata(metadata_file):
     """Given a METADATA.textproto file, return the list of bug components."""
     if not os.path.exists(metadata_file):
-        return ""
+        return None, None
 
+    monorail_component = None
+    issue_tracker_component_id = None
     with open(metadata_file) as f:  # pylint: disable=unspecified-encoding
         line = f.read().strip()
         component_match = METADATA_COMPONENT_REGEX.match(line)
-        if component_match:
-            return component_match.group("components").strip()
-    return ""
+        if component_match and monorail_component is None:
+            monorail_component = component_match.group("component").strip()
+        component_id_match = METADATA_COMPONENT_ID_REGEX.match(line)
+        if component_id_match and issue_tracker_component_id is None:
+            issue_tracker_component_id = int(component_id_match.group("component_id"))
+    return monorail_component, issue_tracker_component_id
 
 
 # Run tests with recipes/test_owners.resources/run_resource_tests.sh
@@ -248,22 +264,36 @@ class TestLoadOwners(unittest.TestCase):
         self.assertEqual(bug_components, [])
 
     def test_metadata_file(self):
-        path = os.path.join(self.tempdir.name, "METADATA.textproto")
+        gn_label = "//foo/bar:bar($toolchain)"
         self._write_file(
-            path,
+            os.path.join(self.tempdir.name, "foo", "OWNERS"),
+            ["foo@example.com"],
+        )
+        self._write_file(
+            os.path.join(self.tempdir.name, "foo", "METADATA.textproto"),
             # Intentionally use wacky whitespace.
             [
                 """
                 trackers: {
                     monorail: {
                         project: "fuchsia"
-                        component: 
+                        component:
         "Tools>ffx"
+                    }
+                    issue_tracker: {
+                        component_id:
+                          12345
+                    }
+                }
 """
             ],
         )
-        bug_component = load_metadata(path)
-        self.assertEqual(bug_component, "Tools>ffx")
+        owners, monorail_components, issue_tracker_component_id = find_test_owners(
+            self.tempdir.name, gn_label
+        )
+        self.assertEqual(owners, ["foo@example.com"])
+        self.assertEqual(monorail_components, ["Tools>ffx"])
+        self.assertEqual(issue_tracker_component_id, 12345)
 
     def tearDown(self):
         self.tempdir.cleanup()
