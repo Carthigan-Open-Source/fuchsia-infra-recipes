@@ -47,6 +47,37 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"cipd_instance_id\": \"40-chars-fake-of-the-package-instance_id\", \"cipd_package\": \"fuchsia/foo/resolved-platform\", \"path\": \"[CLEANUP]/cipd-util-build_tmp_1/foo.pkg\"}",
+      "[CLEANUP]/random/path/40-chars-fake-of-the-package-instance_id.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd.write fuchsia/foo/resolved-platform info to deferred_steps",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@40-chars-fake-of-the-package-instance_id.json@{\"cipd_instance_id\": \"40-chars-fake-of-the-package-instance_id\", \"cipd_package\": \"fuchsia/foo/resolved-platform\", \"path\": \"[CLEANUP]/cipd-util-build_tmp_1/foo.pkg\"}@@@",
+      "@@@STEP_LOG_END@40-chars-fake-of-the-package-instance_id.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "search",
       "fuchsia/foo/${platform}",
@@ -121,37 +152,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia/foo/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/foo/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"cipd_instance_id\": \"40-chars-fake-of-the-package-instance_id\", \"cipd_package\": \"fuchsia/foo/resolved-platform\", \"path\": \"[CLEANUP]/cipd-util-build_tmp_1/foo.pkg\"}",
-      "[CLEANUP]/random/path/40-chars-fake-of-the-package-instance_id.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.write fuchsia/foo/resolved-platform info to deferred_steps",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@40-chars-fake-of-the-package-instance_id.json@{\"cipd_instance_id\": \"40-chars-fake-of-the-package-instance_id\", \"cipd_package\": \"fuchsia/foo/resolved-platform\", \"path\": \"[CLEANUP]/cipd-util-build_tmp_1/foo.pkg\"}@@@",
-      "@@@STEP_LOG_END@40-chars-fake-of-the-package-instance_id.json@@@"
     ]
   },
   {
