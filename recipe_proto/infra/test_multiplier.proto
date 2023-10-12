@@ -16,4 +16,5 @@ message TestMultiplier {
   string name = 1;
   string os = 2; // Optional.
   int32 total_runs = 3; // Optional.
+  int32 max_matches = 4; // Optional.
 }
