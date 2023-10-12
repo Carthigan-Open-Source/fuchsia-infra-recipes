@@ -63,6 +63,20 @@ def GenTests(api):
     )
 
     yield (
+        api.test("failure_summary_truncation", status="FAILURE")
+        + api.buildbucket.simulated_collect_output(
+            [
+                build(
+                    build_id=bid,
+                    status="FAILURE",
+                    summary_markdown="something failed",
+                )
+                for bid in range(100000000000000000, 100000000000000075)
+            ]
+        )
+    )
+
+    yield (
         api.test("all_passed")
         + api.buildbucket.simulated_collect_output(
             [build(build_id=123456789012345678, status="SUCCESS")]

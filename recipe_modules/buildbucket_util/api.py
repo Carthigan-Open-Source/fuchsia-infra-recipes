@@ -220,11 +220,24 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
             # If the build failed, include it in the final message, truncating
             # its summary_markdown. This is a very conservative estimate about
-            # how much of each build's summary we should truncate. May not work
-            # well with large numbers of failed builds.
+            # how much of each build's summary we should truncate.
             truncate_length = self.MAX_SUMMARY_SIZE / (2 * num_failed)
+            current_length = 0
             for b in infra_failures + failures:
-                failure_message_parts.append(self._summary_section(b, truncate_length))
+                failure_message_part = self._summary_section(b, truncate_length)
+                # Don't add messages which would exceed the max summary size.
+                # Include a small buffer for the truncation message and final
+                # message wrapper.
+                if (
+                    len(failure_message_part) + current_length
+                    > self.MAX_SUMMARY_SIZE - 100
+                ):
+                    failure_message_parts.append(
+                        "(truncated, see individual subbuilds for more info)"
+                    )
+                    break
+                failure_message_parts.append(failure_message_part)
+                current_length += len(failure_message_part)
 
             if not raise_on_failure:  # pragma: no cover
                 return
@@ -238,9 +251,9 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 presentation.status = self.m.step.FAILURE
                 exception_type = self.m.step.StepFailure
 
+        failure_message = "\n\n".join(failure_message_parts)
         raise exception_type(
-            "%s failed:\n\n%s"
-            % (pluralize("build", num_failed), "\n\n".join(failure_message_parts))
+            f"{pluralize('build', num_failed)} failed:\n\n{failure_message}",
         )
 
     def _summary_section(self, build, truncate_length):
