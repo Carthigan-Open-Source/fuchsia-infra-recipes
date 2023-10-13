@@ -14,6 +14,10 @@ message Options {
   // Test SDK instead of images.
   bool sdk_mode = 2;
 
+  // Test both the SDK _and_ images, simultaneously. Requires `sdk_mode` be
+  // set.
+  bool sdk_and_images_mode = 8;
+
   // TAP projects to trigger.
   repeated string tap_projects = 3;
 

@@ -87,6 +87,8 @@ class FxtApi(recipe_api.RecipeApi):
             args += ["-name", options.image_name]
         elif options.sdk_mode:
             args.append("-sdk")
+            if options.sdk_and_images_mode:
+                args.append("-sdk-and-images")
 
         for project in options.tap_projects:
             args += ["-tap-project", project]
