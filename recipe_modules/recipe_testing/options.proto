@@ -30,10 +30,7 @@ message Options {
   // List of projects to use when searching for tryjobs.
   repeated Project projects = 1;
 
-  // Launch tryjobs through Buildbucket API instead of led.
+  // Launch tryjobs through Buildbucket API instead of led. Tryjobs will be
+  // buildbucket builds either way, this only affects how they're launched.
   bool use_buildbucket = 2;
-
-  // Use led's "-real-build" option. Only applies if use_buildbucket is false.
-  // https://g3doc.corp.google.com/company/teams/chrome/ops/luci/how_to_led.md#new-trigger-a-real-buildbucket-build-using-led
-  bool use_led_real_build = 3;
 }

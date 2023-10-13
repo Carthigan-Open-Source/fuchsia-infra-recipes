@@ -104,9 +104,20 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return ref[len(branch_prefix) :]
         return None
 
-    def full_builder_name(self, builder=None):
+    def full_builder_name(self, builder=None, remove_shadow=False):
+        """Retrieve the full name of the current builder.
+
+        Args:
+            builder (BuilderID proto): proto to use in place of
+                self.m.buildbucket.build.builder
+            remove_shadow (bool): Whether to remove "shadow" from bucket names
+                (e.g., "foo.ci.shadow" to "foo.ci")
+        """
         builder = builder or self.m.buildbucket.build.builder
-        return f"{builder.project}/{builder.bucket}/{builder.builder}"
+        bucket = builder.bucket
+        if remove_shadow:
+            bucket = ".".join(part for part in bucket.split(".") if part != "shadow")
+        return f"{builder.project}/{bucket}/{builder.builder}"
 
     def build_status(self, exc):
         """Get corresponding build status for an exception."""

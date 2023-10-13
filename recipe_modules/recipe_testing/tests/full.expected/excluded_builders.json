@@ -250,9 +250,40 @@
   },
   {
     "cmd": [],
-    "name": "get builders",
+    "name": "get builders"
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder",
+      "-predicate",
+      "{\"createTime\": {\"startTime\": \"2012-05-13T12:53:21Z\"}, \"includeExperimental\": true, \"status\": \"SUCCESS\"}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get builders.get green tryjobs",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@selected 0 builds@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -278,7 +309,6 @@
       "-predicate",
       "{\"builder\": {\"bucket\": \"try\", \"builder\": \"core.arm64-debug\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
     ],
-    "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -321,7 +351,6 @@
       "-predicate",
       "{\"builder\": {\"bucket\": \"try\", \"builder\": \"core.x64-debug\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
     ],
-    "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -339,6 +368,21 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch builds"
+  },
+  {
+    "cmd": [],
+    "name": "collect builds"
+  },
+  {
+    "cmd": [],
+    "name": "collect builds.check builds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

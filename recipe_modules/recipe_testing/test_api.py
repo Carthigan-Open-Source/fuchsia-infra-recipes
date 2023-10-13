@@ -42,7 +42,6 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         self,
         projects=(),
         use_buildbucket=False,
-        use_led_real_build=False,
         **kwargs,
     ):
         if not projects:
@@ -51,7 +50,6 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             recipe_testing_options=options_pb2.Options(
                 projects=list(projects),
                 use_buildbucket=use_buildbucket,
-                use_led_real_build=use_led_real_build,
                 **kwargs,
             )
         )
@@ -120,7 +118,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
         if recipe != "recipes" and not cl_cached:
             result += self.m.gitiles.log(
-                f"get builders.{full_name}.log {cl.project}",
+                f"launch builds.{full_name}.log {cl.project}",
                 "A",
                 n=num_log_entries,
             )
@@ -171,14 +169,6 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         res += self.step_data(step_name, self.m.json.output(output), retcode=retcode)
 
         return res
-
-    def task_result(self, task_id, name, failed=False):
-        return self.m.swarming.task_result(
-            id=task_id,
-            name=f"recipes-cq:{name}",
-            state=None if not name else self.m.swarming.TaskState.COMPLETED,
-            failure=failed,
-        )
 
     def existing_green_tryjobs(self, tryjobs):
         search_results = []

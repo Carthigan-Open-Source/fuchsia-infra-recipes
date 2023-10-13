@@ -20,15 +20,22 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 
-class Build(swarming_retry_api.LedTask):
-    # This warning is spurious because LedTask defines _led_data.
-    # pylint: disable=attribute-defined-outside-init
+class Build:
+    def __init__(self, api, name, led_data):
+        self._api = api
+        self._name = name
+        self._led_data = led_data
+
+        build = led_data.result.buildbucket.bbagent_args.build
+        self._swarming_pb = build.infra.swarming
+        self._original_priority = self._swarming_pb.priority
 
     def include_cl(self, cl):
         self._led_data = self._led_data.then("edit-gerrit-cl", cl)
 
-    def include_recipe_bundle(self):
-        self._led_data = self._led_data.then("edit-recipe-bundle")
+    def include_recipe_bundle(self, path=None):
+        with self._api.context(cwd=path):
+            self._led_data = self._led_data.then("edit-recipe-bundle")
 
     def use_realms(self):
         self._led_data = self._led_data.then(
@@ -40,6 +47,11 @@ class Build(swarming_retry_api.LedTask):
         for k, v in properties.items():
             args += ["-pa", f"{k}={self._api.json.dumps(v)}"]
         self._led_data = self._led_data.then("edit", *args)
+
+    def launch(self):
+        assert self._led_data
+        res = self._led_data.then("launch", "-modernize")
+        return res.launch_result
 
 
 def led_task_name(builder):
@@ -173,6 +185,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             # in recipes CQ.
             return {r for r in affected_recipes if not r.startswith("contrib/")}
 
+    @functools.lru_cache(maxsize=None)
     def _get_last_green_build(self, builder):
         """Returns the build proto for a builder's most recent successful build.
 
@@ -182,6 +195,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         Args:
           builder: builder protobuf object
         """
+
         project, bucket, builder = builder.split("/")
         # "infra" is not returned by default, so we have to specify it.
         build = self.m.buildbucket_util.last_build(
@@ -195,7 +209,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return None
         return build
 
-    def _create_led_build(self, orig_build, selftest_cl, use_led_real_build):
+    def _create_led_build(self, orig_build, selftest_cl):
         builder = orig_build.builder
         builder_lookup_name = f"{builder.project}/{builder.bucket}/{builder.builder}"
         # Using `led get-builder` instead of `led get-build` ensures that we
@@ -203,9 +217,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # dimensions).
         # By default the priority is increased by 10 (resulting in a "lower"
         # priority), but we want it to stay the same.
-        real_build = ("-real-build",) if use_led_real_build else ()
         led_data = self.m.led(
-            "get-builder", "-adjust-priority", "0", *real_build, builder_lookup_name
+            "get-builder",
+            "-adjust-priority",
+            "0",
+            "-real-build",
+            builder_lookup_name,
         )
 
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
@@ -376,16 +393,14 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if not affected_recipes:
             return
 
-        if config.use_buildbucket:
-            self._run_buildbucket_tests(selftest_builder, builders, affected_recipes)
-        else:
-            self._run_led_tests(
-                recipes_path,
-                selftest_cl,
-                builders,
-                affected_recipes,
-                config.use_led_real_build,
-            )
+        self._run_buildbucket_tests(
+            selftest_builder=selftest_builder,
+            selftest_cl=selftest_cl,
+            builders=builders,
+            affected_recipes=affected_recipes,
+            use_led=not config.use_buildbucket,
+            recipes_path=recipes_path,
+        )
 
     def _is_build_affected(self, orig_build, affected_recipes, presentation):
         if not orig_build:
@@ -400,12 +415,14 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         presentation.logs["recipe_used"] = recipe
         return is_recipe_affected
 
-    def _get_green_tryjobs(self, expiry_secs=24 * 60 * 60):
+    def _get_green_tryjobs(self, expiry_secs=24 * 60 * 60, include_shadow=False):
         """Return the set of tryjobs that are green on the current patchset.
 
         Args:
           expiry_secs (int): Do not return tryjobs which are older than this
             value in seconds.
+          include_shadow (bool): Retrieve experimental builds (like those created by led
+            and put in shadow buckets) and remove the "shadow" part when returning.
         """
         builds = self.m.buildbucket.search(
             builds_service_pb2.BuildPredicate(
@@ -416,18 +433,38 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                         seconds=int(self.m.time.time()) - expiry_secs,
                     ),
                 ),
+                include_experimental=include_shadow,
             ),
             fields=["builder"],
             step_name="get green tryjobs",
         )
-        return {self.m.buildbucket_util.full_builder_name(b.builder) for b in builds}
 
-    def _run_buildbucket_tests(self, selftest_builder, builders, affected_recipes):
+        # The builders in commit-queue.cfg will not be in shadow buckets, but
+        # builds launched by led will be in shadow buckets. So if we're
+        # including shadow buckets we need to remove the "shadow" part of the
+        # bucket to compare to the commit-queue.cfg entries.
+        return {
+            self.m.buildbucket_util.full_builder_name(
+                b.builder,
+                remove_shadow=include_shadow,
+            )
+            for b in builds
+        }
+
+    def _run_buildbucket_tests(
+        self,
+        selftest_builder,
+        selftest_cl,
+        builders,
+        affected_recipes,
+        use_led=False,
+        recipes_path=None,
+    ):
         affected_builders = []
         recipes_is_affected = False
 
         with self.m.step.nest("get builders"), self.m.context(infra_steps=True):
-            green_tryjobs = self._get_green_tryjobs()
+            green_tryjobs = self._get_green_tryjobs(include_shadow=use_led)
             builders = [b for b in builders if b not in green_tryjobs]
             for builder in builders:
                 with self.m.step.nest(builder) as presentation:
@@ -450,63 +487,48 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             affected_builders = [selftest_builder]
 
         with self.m.step.nest("launch builds") as presentation:
-            builds = self.m.subbuild.launch(
-                # TODO(atyfto): Fix subbuild.launch so it can accept builders
-                # with `bucket`s and/or `project`s which don't necessarily match
-                # the current build's.
-                builder_names=[b.split("/")[-1] for b in affected_builders],
-                extra_properties=self._tryjob_properties(),
-                presentation=presentation,
-                # Present tryjobs in Gerrit since they are effectively
-                # top-level builds.
-                hide_in_gerrit=False,
-                # Recipe testing launches a large number of builds and they all
-                # show up in Gerrit, so it's not necessary to aggregate all
-                # their test results into the parent build.
-                include_sub_invs=False,
-            )
+            if use_led:
+                build_ids = []
+
+                for builder in affected_builders:
+                    with self.m.step.nest(builder) as presentation:
+                        orig_build = self._get_last_green_build(builder)
+                        build = self._create_led_build(orig_build, selftest_cl)
+                        build.include_recipe_bundle(recipes_path)
+                        launched = build.launch()
+                        build_ids.append(launched.build_id)
+                        presentation.links[
+                            launched.build_id
+                        ] = f"https://ci.chromium.org/b/{launched.build_id}"
+
+            else:
+                builds = self.m.subbuild.launch(
+                    # TODO(atyfto): Fix subbuild.launch so it can accept builders
+                    # with `bucket`s and/or `project`s which don't necessarily match
+                    # the current build's.
+                    builder_names=[b.split("/")[-1] for b in affected_builders],
+                    extra_properties=self._tryjob_properties(),
+                    presentation=presentation,
+                    # Present tryjobs in Gerrit since they are effectively
+                    # top-level builds.
+                    hide_in_gerrit=False,
+                    # Recipe testing launches a large number of builds and they all
+                    # show up in Gerrit, so it's not necessary to aggregate all
+                    # their test results into the parent build.
+                    include_sub_invs=False,
+                )
+                build_ids = [str(b.build_id) for b in builds.values()]
+
         with self.m.step.nest("collect builds"):
             results = self.m.subbuild.collect(
-                build_ids=[b.build_id for b in builds.values()],
+                build_ids=build_ids,
+                launched_by_led=False,
             )
             self.m.buildbucket_util.display_builds(
                 "check builds",
                 [b.build_proto for b in results.values()],
                 raise_on_failure=True,
             )
-
-    def _run_led_tests(
-        self,
-        recipes_path,
-        selftest_cl,
-        builders,
-        affected_recipes,
-        use_led_real_build,
-    ):
-        builds = []
-        with self.m.step.nest("get builders") as nest, self.m.context(
-            cwd=recipes_path, infra_steps=True
-        ):
-            for builder in builders:
-                with self.m.step.nest(builder) as presentation:
-                    orig_build = self._get_last_green_build(builder)
-                    if self._is_build_affected(
-                        orig_build, affected_recipes, presentation
-                    ):
-                        build = self._create_led_build(
-                            orig_build,
-                            selftest_cl,
-                            use_led_real_build,
-                        )
-                        build.include_recipe_bundle()
-                        builds.append(build)
-
-            nest.step_summary_text = f"selected {len(builds)} builds"
-
-        if not builds:
-            return
-
-        self.m.swarming_retry.run_and_present_tasks(builds)
 
     def _tryjob_properties(self):
         """Properties that should be set on each launched tryjob."""

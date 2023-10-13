@@ -39,9 +39,18 @@ def RunSteps(api):
     api.buildbucket_util.full_builder_name(
         builder_common_pb2.BuilderID(
             project=build.builder.project,
-            bucket=build.builder.bucket,
+            bucket=f"{build.builder.bucket}.shadow",
             builder=build.builder.builder,
         ),
+    )
+
+    api.buildbucket_util.full_builder_name(
+        builder_common_pb2.BuilderID(
+            project=build.builder.project,
+            bucket=f"{build.builder.bucket}.shadow",
+            builder=build.builder.builder,
+        ),
+        remove_shadow=True,
     )
 
     # Truncation should happen here due to overlarge raw text and small max line
