@@ -4851,7 +4851,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
+      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-product-bundle-name",
       "core.x64",
       "-pave"
@@ -4893,6 +4893,7 @@
       "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": false,@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_attempts\": 2,@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_matches\": 50,@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"*\",@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\",@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": -1@@@",
@@ -8428,7 +8429,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
+      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-product-bundle-name",
       "core.x64",
       "-pave"
@@ -8471,6 +8472,7 @@
       "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": false,@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_attempts\": 2,@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_matches\": 50,@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"*\",@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\",@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": -1@@@",

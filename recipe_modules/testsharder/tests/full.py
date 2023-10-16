@@ -162,6 +162,15 @@ def multiplier_unittests(api):
       ]`""": [
             TestModifier("testsharder_tests", "", 0, 0),
         ],
+        # Custom max_matches
+        """MULTIPLY = `[
+        {
+          "name": "testsharder_tests",
+          "max_matches": 100
+        }
+      ]`""": [
+            TestModifier("testsharder_tests", max_matches=100),
+        ],
         # Invalid field names
         """MULTIPLY: `[
         {
