@@ -5,7 +5,6 @@
 DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/file",
-    "recipe_engine/service_account",
+    "recipe_engine/proto",
     "recipe_engine/step",
-    "recipe_engine/url",
 ]

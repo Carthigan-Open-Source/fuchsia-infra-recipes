@@ -12,10 +12,17 @@ from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.go.chromium.org.luci.scheduler.appengine.messages import config as scheduler_pb2
+from PB.go.chromium.org.luci.config_service.proto import (
+    config_service as config_service_pb2,
+)
 
 
 class LuciConfigApi(recipe_api.RecipeApi):
-    """Module for polling and parsing luci config files via the luci-config API."""
+    """Module for polling and parsing luci config files via the luci-config API.
+
+    Depends on `prpc` binary being available in $PATH:
+        https://godoc.org/go.chromium.org/luci/grpc/cmd/prpc
+    """
 
     def fetch_config(self, config_name, message_type, project=None, local_dir=None):
         """Fetch a config file from the luci-config API and return it as a proto object.
@@ -50,15 +57,33 @@ class LuciConfigApi(recipe_api.RecipeApi):
         return cfg
 
     def _fetch_config_textproto(self, project, config_name):
-        url = f"https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/{project}/config/{config_name}"
-        token = self.m.service_account.default().get_access_token()
-        response = self.m.url.get_json(
-            url,
-            step_name="get",
-            headers={"Authorization": f"Bearer {token}"},
-            default_test_data={"content": ""},
+        req = config_service_pb2.GetConfigRequest(
+            config_set=f"projects/{project}", path=config_name
         )
-        return base64.b64decode(response.output["content"])
+        resp = self.m.step(
+            name="get",
+            cmd=[
+                "prpc",
+                "call",
+                "-format=json",
+                "config.luci.app",
+                "config.service.v2.Configs.GetConfig",
+            ],
+            stdin=self.m.proto.input(req, "JSONPB"),
+            stdout=self.m.proto.output(config_service_pb2.Config, "JSONPB"),
+            infra_step=True,
+            step_test_data=lambda: self.m.proto.test_api.output_stream(
+                config_service_pb2.Config(raw_content=b"")
+            ),
+        ).stdout
+        # Responses for extremely large config files will have the `signed_url`
+        # populated instead of `raw_content` and the file must be fetched using
+        # the signed URL. At time of writing this code is not used to fetch
+        # config files of that size, so support for signed URLs is not required.
+        assert (
+            resp.WhichOneof("content") == "raw_content"
+        ), f"{config_name} can only be fetched by signed URL. TODO(you): Implemented signed URL fetching :)"
+        return resp.raw_content
 
     def buildbucket(self, **kwargs):
         return self.fetch_config("cr-buildbucket.cfg", bb_pb2.BuildbucketCfg, **kwargs)

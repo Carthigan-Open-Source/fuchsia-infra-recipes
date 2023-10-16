@@ -8,6 +8,10 @@ from google.protobuf import text_format as textpb
 
 from recipe_engine import recipe_test_api
 
+from PB.go.chromium.org.luci.config_service.proto import (
+    config_service as config_service_pb2,
+)
+
 
 class LuciConfigTestApi(recipe_test_api.RecipeTestApi):
     def mock_config(self, project, config_name, data, nesting=None):
@@ -23,11 +27,17 @@ class LuciConfigTestApi(recipe_test_api.RecipeTestApi):
         """
         if not isinstance(data, str):
             data = textpb.MessageToString(data)
-        response = {"content": base64.b64encode(data.encode()).decode()}
         step_name = f"fetch {project} {config_name}.get"
         if nesting:  # pragma: no cover
             step_name = f"{nesting}.{step_name}"
-        return self.m.url.json(step_name, response)
+        return self.step_data(
+            step_name,
+            self.m.proto.output_stream(
+                config_service_pb2.Config(
+                    raw_content=data.encode(),
+                )
+            ),
+        )
 
     def mock_local_config(self, project, config_name, data, nesting=None):
         """Mock a config read from disk.
