@@ -985,6 +985,10 @@ def RunSteps(
         install_dirs = api.file.glob_paths(
             "find dependency install dirs", staging_dir, "*install*"
         )
+        if build_lldb:
+            # This directory contains CPython, since it's installed with LLDB.
+            install_dirs.append(lldb_pkg_dir)
+
         api.cas_util.upload(
             staging_dir,
             install_dirs,
