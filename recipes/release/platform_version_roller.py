@@ -29,8 +29,8 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-BUMP_COMMIT_MESSAGE = """[roll] Update platform version from {current} to {target}"""
-FREEZE_COMMIT_MESSAGE = """[roll] Freeze platform version {current}"""
+BUMP_COMMIT_MESSAGE = """[roll] Introduce in-development API level {level}"""
+FREEZE_COMMIT_MESSAGE = """[roll] Freeze API level {level}"""
 
 
 def RunSteps(api, props):
@@ -39,8 +39,7 @@ def RunSteps(api, props):
     with api.step.nest("checkout integration"):
         integration_dir, _ = api.git_checkout(api.sso.sso_to_https(props.remote))
 
-    current_platform_version = None
-    with api.step.nest("resolve current platform version"):
+    with api.step.nest("query API levels"):
         # Use the Gitiles API to resolve the platform version, as this is much
         # faster than doing a full checkout. A full checkout will be performed
         # later if we realize that an update is needed.
@@ -50,47 +49,49 @@ def RunSteps(api, props):
             "sdk/version_history.json",
         ).decode()
         api_levels = json.loads(file_content)["data"]["api_levels"]
-        for version, info in api_levels.items():
-            if info["status"] == "in-development":
-                current_platform_version = int(version)
-                break
+        all_api_levels = {int(api_level) for api_level in api_levels}
 
-    assert current_platform_version
+    if not all_api_levels:
+        return RawResult(
+            summary_markdown=f"No API levels found: {all_api_levels}",
+            status=common_pb2.INFRA_FAILURE,
+        )
 
     if not props.is_freeze:
-        # If running the recipe in dry_run mode, artificially bump the target platform
-        # version for testing purposes. The CL won't be submitted.
-        if props.roll_options.dry_run:
-            with api.step.nest("manually set target platform revision for dry-run"):
-                target_platform_version = current_platform_version + 1
-        else:
-            with api.step.nest("resolve target platform version"), api.context(
-                cwd=integration_dir
-            ):
-                target_platform_version = resolve_target_platform_version(
-                    api, props, integration_dir
-                )
-                if target_platform_version is None:
-                    return RawResult(
-                        summary_markdown=f"{props.remote} does not have any release branches",
-                        status=common_pb2.FAILURE,
-                    )
+        with api.step.nest("query latest milestone branch"), api.context(
+            cwd=integration_dir
+        ):
+            milestones = query_milestones(api, props, integration_dir)
 
-            if current_platform_version == target_platform_version:
-                api.step.empty(
-                    "nothing to roll", step_text="platform version up-to-date"
-                )
-                return api.auto_roller.nothing_to_roll()
-
-            # If the target platform version isn't equal to or exactly 1 greater
-            # than the current platform version, either the current platform version
-            # and/or the latest milestone branch are invalid. Raise an exception and
-            # do not roll.
-            if current_platform_version + 1 != target_platform_version:
+            if not milestones:
                 return RawResult(
-                    summary_markdown=f"invalid platform versions: target platform version {target_platform_version} is not an increment of the current platform version {current_platform_version}",
+                    summary_markdown=f"{props.remote} does not have any milestone release branches",
                     status=common_pb2.INFRA_FAILURE,
                 )
+
+            latest_milestone_branch = max(milestones)
+
+            # If running the recipe in dry_run mode, pretend there's a milestone
+            # branch for current maximum API level. The CL won't be submitted.
+            if props.roll_options.dry_run:
+                with api.step.nest("override latest_milestone_branch for dry-run"):
+                    latest_milestone_branch = max(all_api_levels)
+
+        # If the latest milestone doesn't already have a corresponding API
+        # level, something has gone wrong. Raise an exception and do not roll.
+        if latest_milestone_branch not in all_api_levels:
+            return RawResult(
+                summary_markdown=f"""\
+invalid platform versions: the latest milestone is {latest_milestone_branch},u
+but that doesn't appear in the known API levels: {all_api_levels}""",
+                status=common_pb2.INFRA_FAILURE,
+            )
+
+        desired_api_level = latest_milestone_branch + 1
+
+        if desired_api_level in all_api_levels:
+            api.step.empty("nothing to roll", step_text="platform version up-to-date")
+            return api.auto_roller.nothing_to_roll()
 
     # At this point we've determined that we need to attempt a roll, so perform
     # a full checkout.
@@ -110,11 +111,9 @@ def RunSteps(api, props):
     )
 
     if props.is_freeze:
-        commit_message = FREEZE_COMMIT_MESSAGE.format(current=current_platform_version)
+        commit_message = FREEZE_COMMIT_MESSAGE.format(level=max(all_api_levels))
     else:
-        commit_message = BUMP_COMMIT_MESSAGE.format(
-            current=current_platform_version, target=target_platform_version
-        )
+        commit_message = BUMP_COMMIT_MESSAGE.format(level=desired_api_level)
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
@@ -124,20 +123,13 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def resolve_target_platform_version(api, props, integration_dir):
+def query_milestones(api, props, integration_dir):
     api.git.fetch(all_remotes=True)
     branches = api.release.get_branches(repo_path=integration_dir, remotes=True)
 
-    if not branches:
-        return None
-
-    # The target API level is always 1 ahead of the latest milestone
-    # branch's milestone number.
-    target_platform_version = 1 + max(
+    return [
         api.release.get_milestone_from_branch(b, props.branch_prefix) for b in branches
-    )
-
-    return target_platform_version
+    ]
 
 
 def GenTests(api):
@@ -157,9 +149,26 @@ def GenTests(api):
         return api.properties(**props)
 
     yield (
-        api.test("no_branches", status="FAILURE")
+        api.test("no_api_levels", status="INFRA_FAILURE")
         + api.gitiles.fetch(
-            "resolve current platform version.fetch",
+            "query API levels.fetch",
+            b"""
+    {
+        "data": {
+            "name": "Platform version map",
+            "type": "version_history",
+            "api_levels": {}
+        },
+        "schema_id": "https://fuchsia.dev/schema/version_history-22rnd667.json"
+    }
+            """,
+        )
+        + properties()
+    )
+    yield (
+        api.test("no_branches", status="INFRA_FAILURE")
+        + api.gitiles.fetch(
+            "query API levels.fetch",
             b"""
     {
         "data": {
@@ -183,11 +192,11 @@ def GenTests(api):
         api.test("roll")
         + api.release.get_branches(
             ["releases/foo", "releases/f1", "releases/f2"],
-            nesting="resolve target platform version",
+            nesting="query latest milestone branch",
         )
         + api.auto_roller.success()
         + api.gitiles.fetch(
-            "resolve current platform version.fetch",
+            "query API levels.fetch",
             b"""
     {
         "data": {
@@ -211,7 +220,7 @@ def GenTests(api):
         api.test("freeze")
         + api.auto_roller.success()
         + api.gitiles.fetch(
-            "resolve current platform version.fetch",
+            "query API levels.fetch",
             b"""
     {
         "data": {
@@ -235,16 +244,20 @@ def GenTests(api):
         api.test("nothing_to_roll")
         + api.release.get_branches(
             ["releases/foo", "releases/f1"],
-            nesting="resolve target platform version",
+            nesting="query latest milestone branch",
         )
         + api.gitiles.fetch(
-            "resolve current platform version.fetch",
+            "query API levels.fetch",
             b"""
     {
         "data": {
             "name": "Platform version map",
             "type": "version_history",
             "api_levels": {
+                "1": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                },
                 "2": {
                     "abi_revision": "0x099D5AB9C26B64DA",
                     "status": "in-development"
@@ -262,10 +275,10 @@ def GenTests(api):
         api.test("invalid_platform_version", status="INFRA_FAILURE")
         + api.release.get_branches(
             ["releases/foo", "releases/f1"],
-            nesting="resolve target platform version",
+            nesting="query latest milestone branch",
         )
         + api.gitiles.fetch(
-            "resolve current platform version.fetch",
+            "query API levels.fetch",
             b"""
     {
         "data": {
@@ -288,14 +301,22 @@ def GenTests(api):
     yield (
         api.test("dry_run")
         + properties(roll_options={"dry_run": True})
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1"],
+            nesting="query latest milestone branch",
+        )
         + api.gitiles.fetch(
-            "resolve current platform version.fetch",
+            "query API levels.fetch",
             b"""
     {
         "data": {
             "name": "Platform version map",
             "type": "version_history",
             "api_levels": {
+                "1": {
+                    "abi_revision": "0x099D5AB9C26B64DA",
+                    "status": "in-development"
+                },
                 "2": {
                     "abi_revision": "0x099D5AB9C26B64DA",
                     "status": "in-development"
