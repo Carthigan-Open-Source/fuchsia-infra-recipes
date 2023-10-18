@@ -393,14 +393,77 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if not affected_recipes:
             return
 
-        self._run_buildbucket_tests(
-            selftest_builder=selftest_builder,
-            selftest_cl=selftest_cl,
-            builders=builders,
-            affected_recipes=affected_recipes,
-            use_led=not config.use_buildbucket,
-            recipes_path=recipes_path,
-        )
+        affected_builders = []
+        recipes_is_affected = False
+
+        with self.m.step.nest("get builders"), self.m.context(infra_steps=True):
+            green_tryjobs = self._get_green_tryjobs(
+                include_shadow=not config.use_buildbucket
+            )
+            builders = [b for b in builders if b not in green_tryjobs]
+            for builder in builders:
+                with self.m.step.nest(builder) as presentation:
+                    orig_build = self._get_last_green_build(builder)
+                    if self._is_build_affected(
+                        orig_build, affected_recipes, presentation
+                    ):
+                        # With recipe versioning, the `recipes` recipe is
+                        # already tested in this invocation, so don't schedule
+                        # any more `recipes` builds.
+                        if orig_build.input.properties["recipe"] == "recipes":
+                            recipes_is_affected = True
+                            continue
+                        affected_builders.append(builder)
+
+        # If `affected_builders` is empty, but the current recipe was affected,
+        # then we should schedule one self-test builder so we can still exercise
+        # the scheduling codepath.
+        if not affected_builders and recipes_is_affected:
+            affected_builders = [selftest_builder]
+
+        with self.m.step.nest("launch builds") as presentation:
+            if not config.use_buildbucket:
+                build_ids = []
+
+                for builder in affected_builders:
+                    with self.m.step.nest(builder) as presentation:
+                        orig_build = self._get_last_green_build(builder)
+                        build = self._create_led_build(orig_build, selftest_cl)
+                        build.include_recipe_bundle(recipes_path)
+                        launched = build.launch()
+                        build_ids.append(launched.build_id)
+                        presentation.links[
+                            launched.build_id
+                        ] = f"https://ci.chromium.org/b/{launched.build_id}"
+
+            else:
+                builds = self.m.subbuild.launch(
+                    # TODO(atyfto): Fix subbuild.launch so it can accept builders
+                    # with `bucket`s and/or `project`s which don't necessarily match
+                    # the current build's.
+                    builder_names=[b.split("/")[-1] for b in affected_builders],
+                    extra_properties=self._tryjob_properties(),
+                    presentation=presentation,
+                    # Present tryjobs in Gerrit since they are effectively
+                    # top-level builds.
+                    hide_in_gerrit=False,
+                    # Recipe testing launches a large number of builds and they all
+                    # show up in Gerrit, so it's not necessary to aggregate all
+                    # their test results into the parent build.
+                    include_sub_invs=False,
+                )
+                build_ids = [str(b.build_id) for b in builds.values()]
+
+        with self.m.step.nest("collect builds"):
+            results = self.m.subbuild.collect(
+                build_ids=build_ids,
+                launched_by_led=False,
+            )
+            self.m.buildbucket_util.display_builds(
+                "check builds",
+                [b.build_proto for b in results.values()],
+                raise_on_failure=True,
+            )
 
     def _is_build_affected(self, orig_build, affected_recipes, presentation):
         if not orig_build:
@@ -450,85 +513,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
             for b in builds
         }
-
-    def _run_buildbucket_tests(
-        self,
-        selftest_builder,
-        selftest_cl,
-        builders,
-        affected_recipes,
-        use_led=False,
-        recipes_path=None,
-    ):
-        affected_builders = []
-        recipes_is_affected = False
-
-        with self.m.step.nest("get builders"), self.m.context(infra_steps=True):
-            green_tryjobs = self._get_green_tryjobs(include_shadow=use_led)
-            builders = [b for b in builders if b not in green_tryjobs]
-            for builder in builders:
-                with self.m.step.nest(builder) as presentation:
-                    orig_build = self._get_last_green_build(builder)
-                    if self._is_build_affected(
-                        orig_build, affected_recipes, presentation
-                    ):
-                        # With recipe versioning, the `recipes` recipe is
-                        # already tested in this invocation, so don't schedule
-                        # any more `recipes` builds.
-                        if orig_build.input.properties["recipe"] == "recipes":
-                            recipes_is_affected = True
-                            continue
-                        affected_builders.append(builder)
-
-        # If `affected_builders` is empty, but the current recipe was affected,
-        # then we should schedule one self-test builder so we can still exercise
-        # the scheduling codepath.
-        if not affected_builders and recipes_is_affected:
-            affected_builders = [selftest_builder]
-
-        with self.m.step.nest("launch builds") as presentation:
-            if use_led:
-                build_ids = []
-
-                for builder in affected_builders:
-                    with self.m.step.nest(builder) as presentation:
-                        orig_build = self._get_last_green_build(builder)
-                        build = self._create_led_build(orig_build, selftest_cl)
-                        build.include_recipe_bundle(recipes_path)
-                        launched = build.launch()
-                        build_ids.append(launched.build_id)
-                        presentation.links[
-                            launched.build_id
-                        ] = f"https://ci.chromium.org/b/{launched.build_id}"
-
-            else:
-                builds = self.m.subbuild.launch(
-                    # TODO(atyfto): Fix subbuild.launch so it can accept builders
-                    # with `bucket`s and/or `project`s which don't necessarily match
-                    # the current build's.
-                    builder_names=[b.split("/")[-1] for b in affected_builders],
-                    extra_properties=self._tryjob_properties(),
-                    presentation=presentation,
-                    # Present tryjobs in Gerrit since they are effectively
-                    # top-level builds.
-                    hide_in_gerrit=False,
-                    # Recipe testing launches a large number of builds and they all
-                    # show up in Gerrit, so it's not necessary to aggregate all
-                    # their test results into the parent build.
-                    include_sub_invs=False,
-                )
-                build_ids = [str(b.build_id) for b in builds.values()]
-
-        with self.m.step.nest("collect builds"):
-            results = self.m.subbuild.collect(
-                build_ids=build_ids,
-                launched_by_led=False,
-            )
-            self.m.buildbucket_util.display_builds(
-                "check builds",
-                [b.build_proto for b in results.values()],
-                raise_on_failure=True,
-            )
 
     def _tryjob_properties(self):
         """Properties that should be set on each launched tryjob."""
