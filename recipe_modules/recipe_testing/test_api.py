@@ -188,3 +188,11 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             search_results,
             step_name="get builders.get green tryjobs",
         )
+
+    def builder_id(self, name):
+        project, bucket, builder = name.split("/")
+        return builder_common_pb2.BuilderID(
+            project=project,
+            bucket=bucket,
+            builder=builder,
+        )

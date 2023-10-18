@@ -6,12 +6,17 @@
 import datetime
 
 from recipe_engine import post_process
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_modules.fuchsia.recipe_testing.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/commit_queue",
     "fuchsia/recipe_testing",
+    "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
 ]
@@ -197,6 +202,35 @@ def GenTests(api):  # pylint: disable=invalid-name
             "fuchsia",
             num_log_entries=0,
             fake_id=200,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("all_green")
+        + api.recipe_testing.options()
+        + api.commit_queue.test_data(project)
+        + test.affected_recipes_data(["fuchsia"])
+        + api.buildbucket.simulated_search_results(
+            [
+                build_pb2.Build(
+                    id=881001,
+                    builder=api.recipe_testing.builder_id(
+                        "fuchsia/try/core.arm64-debug"
+                    ),
+                    status=common_pb2.SUCCESS,
+                ),
+            ],
+            "get builders.get green tryjobs (881000)",
+        )
+        + api.buildbucket.simulated_search_results(
+            [
+                build_pb2.Build(
+                    id=882001,
+                    builder=api.recipe_testing.builder_id("fuchsia/try/core.x64-debug"),
+                    status=common_pb2.SUCCESS,
+                ),
+            ],
+            "get builders.get green tryjobs (882000)",
         )
     )
 

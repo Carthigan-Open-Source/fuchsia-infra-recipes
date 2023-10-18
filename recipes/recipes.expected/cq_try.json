@@ -1628,9 +1628,9 @@
       "-n",
       "1000",
       "-fields",
-      "builder",
+      "id",
       "-predicate",
-      "{\"createTime\": {\"startTime\": \"2012-05-13T12:53:21Z\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"infra/recipes\"}], \"includeExperimental\": true, \"status\": \"SUCCESS\"}"
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"builder\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:21Z\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"infra/recipes\"}]}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1645,10 +1645,86 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get builders.get green tryjobs",
+    "name": "get builders.get orchestrators",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"id\": \"881000\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"id\": \"882000\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@881000@https://cr-buildbucket.appspot.com/build/881000@@@",
+      "@@@STEP_LINK@882000@https://cr-buildbucket.appspot.com/build/882000@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder",
+      "-predicate",
+      "{\"childOf\": \"881000\", \"includeExperimental\": true, \"status\": \"SUCCESS\"}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get builders.get green tryjobs (881000)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"core.arm64-asan\", \"project\": \"fuchsia\"}, \"id\": \"881001\", \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@881001@https://cr-buildbucket.appspot.com/build/881001@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder",
+      "-predicate",
+      "{\"childOf\": \"882000\", \"includeExperimental\": true, \"status\": \"SUCCESS\"}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get builders.get green tryjobs (882000)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"core.arm64-asan\", \"project\": \"fuchsia\"}, \"id\": \"882001\", \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@882001@https://cr-buildbucket.appspot.com/build/882001@@@"
     ]
   },
   {

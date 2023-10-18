@@ -11,9 +11,10 @@ import functools
 from google.protobuf import json_format as jsonpb
 from google.protobuf import timestamp_pb2
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
 from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
 from recipe_engine import recipe_api
@@ -397,9 +398,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         recipes_is_affected = False
 
         with self.m.step.nest("get builders"), self.m.context(infra_steps=True):
-            green_tryjobs = self._get_green_tryjobs(
-                include_shadow=not config.use_buildbucket
-            )
+            green_tryjobs = self._get_green_tryjobs(shadow=not config.use_buildbucket)
             builders = [b for b in builders if b not in green_tryjobs]
             for builder in builders:
                 with self.m.step.nest(builder) as presentation:
@@ -478,29 +477,72 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         presentation.logs["recipe_used"] = recipe
         return is_recipe_affected
 
-    def _get_green_tryjobs(self, expiry_secs=24 * 60 * 60, include_shadow=False):
+    def _get_green_tryjobs(self, expiry_secs=24 * 60 * 60, shadow=False):
         """Return the set of tryjobs that are green on the current patchset.
 
         Args:
           expiry_secs (int): Do not return tryjobs which are older than this
             value in seconds.
-          include_shadow (bool): Retrieve experimental builds (like those created by led
-            and put in shadow buckets) and remove the "shadow" part when returning.
+          include_shadow (bool): Retrieve shadow builds launched
         """
-        builds = self.m.buildbucket.search(
-            builds_service_pb2.BuildPredicate(
-                gerrit_changes=list(self.m.buildbucket.build.input.gerrit_changes),
-                status=common_pb2.SUCCESS,
-                create_time=common_pb2.TimeRange(
-                    start_time=timestamp_pb2.Timestamp(
-                        seconds=int(self.m.time.time()) - expiry_secs,
+        if shadow:
+            orchestrators = self.m.buildbucket.search(
+                builds_service_pb2.BuildPredicate(
+                    builder=self.m.recipe_testing.test_api.builder_id(
+                        self.m.buildbucket_util.full_builder_name(remove_shadow=True),
+                    ),
+                    gerrit_changes=list(self.m.buildbucket.build.input.gerrit_changes),
+                    create_time=common_pb2.TimeRange(
+                        start_time=timestamp_pb2.Timestamp(
+                            seconds=int(self.m.time.time()) - expiry_secs,
+                        ),
                     ),
                 ),
-                include_experimental=include_shadow,
-            ),
-            fields=["builder"],
-            step_name="get green tryjobs",
-        )
+                fields=["id"],
+                step_name="get orchestrators",
+                test_data=[build_pb2.Build(id=881000), build_pb2.Build(id=882000)],
+            )
+
+            builds = []
+            for orchestrator in orchestrators:
+                orch_id = int(orchestrator.id)
+                test_builds = [
+                    build_pb2.Build(
+                        id=orch_id + 1,
+                        builder=self.m.recipe_testing.test_api.builder_id(
+                            "fuchsia/try/core.arm64-asan"
+                        ),
+                        status=common_pb2.SUCCESS,
+                    ),
+                ]
+
+                builds.extend(
+                    self.m.buildbucket.search(
+                        builds_service_pb2.BuildPredicate(
+                            child_of=orchestrator.id,
+                            include_experimental=True,
+                            status=common_pb2.SUCCESS,
+                        ),
+                        fields=["builder"],
+                        step_name=f"get green tryjobs ({orchestrator.id})",
+                        test_data=test_builds,
+                    )
+                )
+
+        else:
+            builds = self.m.buildbucket.search(
+                builds_service_pb2.BuildPredicate(
+                    gerrit_changes=list(self.m.buildbucket.build.input.gerrit_changes),
+                    status=common_pb2.SUCCESS,
+                    create_time=common_pb2.TimeRange(
+                        start_time=timestamp_pb2.Timestamp(
+                            seconds=int(self.m.time.time()) - expiry_secs,
+                        ),
+                    ),
+                ),
+                fields=["builder"],
+                step_name="get green tryjobs",
+            )
 
         # The builders in commit-queue.cfg will not be in shadow buckets, but
         # builds launched by led will be in shadow buckets. So if we're
@@ -509,7 +551,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         return {
             self.m.buildbucket_util.full_builder_name(
                 b.builder,
-                remove_shadow=include_shadow,
+                remove_shadow=shadow,
             )
             for b in builds
         }
