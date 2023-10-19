@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/tools/blobfs-compression/linux-amd64
-	git_revision:e8ccdce726330468b6945b7ad700494c065d1730
+	git_revision:1973059aad1c804660d552cde11ad6c44f889603
 	ApqR_WICqvy2UqYnGjMYPNedL_pzQD1YVdUdt2Qz2vAC
 
 fuchsia/tools/blobfs-compression/mac-amd64
-	git_revision:e8ccdce726330468b6945b7ad700494c065d1730
-	8bLwbhkjCzVUCi0_H8p-U9ER8hpAU5EyaEARRskAPo0C
+	git_revision:1973059aad1c804660d552cde11ad6c44f889603
+	-SlUxQTGGfh3VCpN8HpxJnloJ2c1-EtZR4aNuZ75LcoC
 
 fuchsia/tools/blobfs-compression/mac-arm64
-	git_revision:e8ccdce726330468b6945b7ad700494c065d1730
+	git_revision:1973059aad1c804660d552cde11ad6c44f889603
 	TdPRiogETmH9g7UXEj7VltgC5gHoT7u71zXt791nVsQC
