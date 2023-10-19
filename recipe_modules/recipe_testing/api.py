@@ -418,6 +418,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # then we should schedule one self-test builder so we can still exercise
         # the scheduling codepath.
         if not affected_builders and recipes_is_affected:
+            assert selftest_builder
             affected_builders = [selftest_builder]
 
         with self.m.step.nest("launch builds") as presentation:
