@@ -413,24 +413,6 @@ def GenTests(api):
         )
         + api.properties(enable_submodules=True)
         + api.checkout.source_info(source_info)
-        + api.step_data(
-            "checkout.jiri project submodule check patch",
-            api.json.output(
-                [
-                    {
-                        "name": "libc-tests",
-                        "relativePath": "third_party/libc-tests",
-                        "gitsubmoduleof": "fuchsia",
-                        "revision": "aaaaaa",
-                    },
-                    {
-                        "name": "fuchsia",
-                        "relativePath": ".",
-                        "revision": "bbbbbb",
-                    },
-                ]
-            ),
-        )
     )
 
     yield (
@@ -438,6 +420,8 @@ def GenTests(api):
             "when_patchfile_host_has_protocol", tryjob=True, repo="fuchsia"
         )
         + api.checkout.source_info(source_info)
+        + api.properties(enable_submodules=True)
+        + api.step_data("checkout.git diff", retcode=1)
         + api.checkout.patchfile(
             [
                 {

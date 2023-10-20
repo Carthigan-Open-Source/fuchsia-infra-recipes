@@ -708,53 +708,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri project submodule check patch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"gitsubmoduleof\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"libc-tests\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"third_party/libc-tests\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"aaaaaa\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  },@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \".\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"bbbbbb\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
-      "commit",
-      "-m",
-      "Update submodules to fuchsia-review.googlesource.com/libc-tests/refs/changes/00/100/7, ",
-      "-a"
+      "diff",
+      "HEAD",
+      "--exit-code"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -769,8 +726,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.git commit",
-    "timeout": 600.0,
+    "name": "checkout.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
