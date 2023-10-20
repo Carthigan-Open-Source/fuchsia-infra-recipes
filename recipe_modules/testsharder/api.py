@@ -153,6 +153,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         testsharder_path,
         build_dir,
         max_shard_size=None,
+        target_test_count=None,
         target_duration_secs=0,
         per_test_timeout_secs=0,
         max_shards_per_env=0,
@@ -183,6 +184,8 @@ class TestsharderApi(recipe_api.RecipeApi):
             which GN has been run (ninja need not have been executed).
           max_shard_size (long or None):  Additional shards will be created if needed
             to keep the number of tests per shard <= this number.
+          target_test_count (long or None): If >0, testsharder will try to produce
+            shards of approximately this size.
           target_duration_secs (int): If >0, testsharder will try to produce
             shards of approximately this duration.
           per_test_timeout_secs (int): Any test that executes for longer than
@@ -226,6 +229,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         ]
         if max_shard_size:
             cmd += ["-max-shard-size", max_shard_size]
+        if target_test_count:
+            cmd += ["-target-test-count", target_test_count]
         if target_duration_secs:
             cmd += ["-target-duration-secs", target_duration_secs]
         if per_test_timeout_secs:

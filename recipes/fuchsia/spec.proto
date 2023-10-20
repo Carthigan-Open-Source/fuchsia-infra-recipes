@@ -148,9 +148,10 @@ message Fuchsia {
     // How long to wait until timing out on tests.
     int32 timeout_secs = 7;
 
-    // Target number of tests in a given testing swarming task ("max" name is a
-    // historical artifact).
-    // Deprecated in favor of target_shard_duration_secs
+    // Target max number of tests in a given testing swarming task.
+    // Should be used with target_shard_duration_secs to further
+    // limit the shard size and increase the number of shards if
+    // it fits within the max shards per env.
     int32 max_shard_size = 8;
 
     // Maximum number of attempts to make for each individual shard.
@@ -260,5 +261,9 @@ message Fuchsia {
 
     // Whether to run emulators using TCG.
     bool use_tcg = 33;
+
+    // Target number of tests in a given testing swarming task.
+    // Either this or target_shard_duration_secs should be set, not both.
+    int32 target_test_count = 34;
   }
 }

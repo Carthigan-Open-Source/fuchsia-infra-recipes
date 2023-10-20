@@ -36,10 +36,11 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         "shard test specs",
         testsharder_path="path/to/testsharder",
         build_dir=api.path["start_dir"].join("out"),
-        # It's actually invalid to pass both `max_shard_size` and
+        max_shard_size=200,
+        # It's actually invalid to pass both `target_test_count` and
         # `target_duration_secs` to the testshadder executable; we just do it
         # here for code coverage.
-        max_shard_size=200,
+        target_test_count=200,
         target_duration_secs=10 * 60,
         per_test_timeout_secs=5 * 60,
         max_shards_per_env=8,

@@ -329,6 +329,7 @@ def run_build_steps(
             testsharder_path=build_results.tool("testsharder"),
             build_dir=build_results.build_dir,
             max_shard_size=spec.test.max_shard_size,
+            target_test_count=spec.test.target_test_count,
             target_duration_secs=spec.test.target_shard_duration_secs,
             per_test_timeout_secs=spec.test.per_test_timeout_secs,
             max_shards_per_env=spec.test.max_shards_per_env,
@@ -552,6 +553,7 @@ def GenTests(api):
         if run_tests:
             test_spec = Fuchsia.Test(
                 max_shard_size=0,
+                target_test_count=0,
                 target_shard_duration_secs=10 * 60,
                 per_test_timeout_secs=5 * 60,
                 max_shards_per_env=8,

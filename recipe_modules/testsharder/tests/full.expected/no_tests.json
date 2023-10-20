@@ -8,6 +8,8 @@
       "[START_DIR]/leak_output_here",
       "-max-shard-size",
       "200",
+      "-target-test-count",
+      "200",
       "-target-duration-secs",
       "600",
       "-per-test-timeout-secs",
