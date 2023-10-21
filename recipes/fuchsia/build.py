@@ -340,11 +340,7 @@ def run_build_steps(
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
             # Only run affected tests when collecting incremental coverage.
-            affected_only=(
-                props.affected_tests_only
-                or props.coverage_collection == CoverageCollectionType.SELECTIVE
-            )
-            and affected_tests,
+            affected_only=props.affected_tests_only and affected_tests,
             ffx_deps=spec.test.use_ffx or spec.test.ffx_experiment_level > 0,
             product_bundle_name=build_results.product_bundle_name,
             image_deps=spec.test.use_cas_for_images,

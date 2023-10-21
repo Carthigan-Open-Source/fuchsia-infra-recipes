@@ -166,11 +166,17 @@ def RunSteps(api, props):
             build, "skipped_because_unaffected"
         )
         affected_tests_no_work = get_output_property(build, "affected_tests_no_work")
+        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
+        # If skipping all unaffected tests, the build may not have run any
+        # tests if there were no affected tests.
+        no_tests_run = (
+            props.affected_tests_only
+            and build.status == common_pb2.SUCCESS
+            and (not task_ids or len(list(task_ids)) == 0)
+        )
         if (
-            skipped_because_unaffected
-            or affected_tests_no_work
-            and not api.recipe_testing.enabled
-        ):
+            skipped_because_unaffected or affected_tests_no_work or no_tests_run
+        ) and not api.recipe_testing.enabled:
             continue
         testing_skipped = False
         orchestration_inputs_hash = get_output_property(
