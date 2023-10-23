@@ -413,6 +413,7 @@ def upload_incremental(api, test_coverage, build_dir):
     cmd = [
         tool_path,
         "--env=prod",
+        "--timeout=60s",
         f"--host={change.host}",
         f"--project={change.project}",
         f"--change_id={change.change}",

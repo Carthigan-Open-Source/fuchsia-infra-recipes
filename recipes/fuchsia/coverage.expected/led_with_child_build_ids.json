@@ -2824,6 +2824,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/coverage/incremental_uploader/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cloud_client",
       "--env=prod",
+      "--timeout=60s",
       "--host=fuchsia-review.googlesource.com",
       "--project=fuchsia",
       "--change_id=123456",
