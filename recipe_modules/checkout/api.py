@@ -894,10 +894,18 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ),
             )
         if enable_submodules:
-            if self.m.git.diff(exit_code=True, ok_ret="any").retcode == 1:
-                self.m.git.commit(
-                    message="Update submodule git links", all_tracked=True
-                )
+            # Find projects to check which projects are enabled as submodules.
+            project_info = self.m.jiri.project(
+                name="jiri project submodule check patch"
+            ).json.output
+
+            for project in project_info:
+                if project["name"] == patch_project and project.get("gitsubmoduleof"):
+                    self.m.git.commit(
+                        message=f"Update submodules to {gerrit_change.host}/{patch_project}/{patch_ref}, ",
+                        all_tracked=True,
+                    )
+                    break
 
         # Handle patches.json, if present.
         self._apply_patchfile(path, gerrit_change, target_branch, enable_submodules)

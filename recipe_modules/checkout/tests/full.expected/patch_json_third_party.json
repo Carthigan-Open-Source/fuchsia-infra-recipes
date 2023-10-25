@@ -708,10 +708,13 @@
   },
   {
     "cmd": [
-      "git",
-      "diff",
-      "HEAD",
-      "--exit-code"
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -726,10 +729,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.git diff",
-    "timeout": 60.0,
+    "name": "checkout.jiri project submodule check patch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
