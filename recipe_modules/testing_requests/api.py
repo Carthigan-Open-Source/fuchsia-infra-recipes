@@ -391,6 +391,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             for arg in test_spec.zircon_args:
                 cmd.extend(["-zircon-args", arg])
 
+            if test_spec.skip_tefmocheck:
+                cmd.extend("-skip-tefmocheck")
+
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:
                 qemu_config = [

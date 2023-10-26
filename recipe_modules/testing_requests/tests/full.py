@@ -59,6 +59,9 @@ PROPERTIES = {
     "zircon_args": Property(
         kind=list, help="kernel command-line arguments", default=[]
     ),
+    "skip_tefmocheck": Property(
+        kind=bool, help="Whether to skip tefmocheck", default=False
+    ),
     "use_ffx": Property(kind=bool, help="Whether to enable using ffx", default=False),
     "use_ffx_max": Property(
         kind=bool, help="Whether to use the max ffx experiment level", default=False
@@ -86,6 +89,7 @@ def RunSteps(
     test_on_gce,
     variants,
     zircon_args,
+    skip_tefmocheck,
     pool,
     product,
     use_ffx,
@@ -151,6 +155,7 @@ def RunSteps(
         default_service_account="default_service_account",
         targets_serial=True,
         zircon_args=zircon_args,
+        skip_tefmocheck=skip_tefmocheck,
         gce_mediator=Fuchsia.Test.GCEMediator(
             endpoint="gcem-endpoint",
             cloud_project="gcem-cloud-project",
@@ -322,6 +327,9 @@ def GenTests(api):
     )
     yield api.buildbucket_util.test("device_ffx_max_level") + api.properties(
         device_type="DEVICE TYPE", use_ffx_max=True
+    )
+    yield api.buildbucket_util.test("skip_tefmocheck") + api.properties(
+        device_type="DEVICE TYPE", skip_tefmocheck=True
     )
 
     yield api.buildbucket_util.test("gce_not_enabled") + api.properties(
