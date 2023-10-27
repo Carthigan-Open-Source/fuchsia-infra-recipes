@@ -8,7 +8,6 @@ from recipe_engine import recipe_api
 class GSUtilApi(recipe_api.RecipeApi):
     """GSUtilApi provides support for GSUtil."""
 
-    @recipe_api.non_step
     def join(self, *parts):
         """Constructs a GS path from composite parts."""
         return "/".join(p.strip("/") for p in parts)
