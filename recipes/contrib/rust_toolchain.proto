@@ -45,4 +45,8 @@ message InputProperties {
 
   // Whether to download an upstream stage0 compiler for bootstrapping.
   bool use_upstream_stage0 = 13;
+
+  // Don't fail the whole recipe if a cipd package that it attempts to upload
+  // already exists
+  bool ignore_existing_package = 14;
 }
