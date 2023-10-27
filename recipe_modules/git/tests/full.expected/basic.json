@@ -131,8 +131,8 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
-      "HEAD",
-      "origin/main"
+      "origin/main",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git diff-tree",

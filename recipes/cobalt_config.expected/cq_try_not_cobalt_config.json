@@ -1086,8 +1086,8 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
-      "HEAD",
-      "origin/main"
+      "origin/main",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/cobalt",
     "luci_context": {

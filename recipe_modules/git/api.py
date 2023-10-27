@@ -1057,9 +1057,9 @@ class GitApi(recipe_api.RecipeApi):
             # it.
             "--ignore-submodules=all",
         ]
-        args.append(commit)
         if base:
             args.append(base)
+        args.append(commit)
 
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         step = self(
