@@ -7,6 +7,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/sso",
+    "recipe_engine/defer",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -33,9 +34,10 @@ def RunSteps(api, extra_hosts):
         # Not an "sso://" or ".git.corp.google.com" URL, unchanged.
         sso_to_https(api, "https://fuchsia/fuchsia")
 
-        with api.step.defer_results():
-            for host in extra_hosts:
-                api.sso.configure_insteadof(host)
+        deferred = []
+        for host in extra_hosts:
+            deferred.append(api.defer(api.sso.configure_insteadof, host))
+        api.defer.collect(deferred)
 
 
 def sso_to_https(api, sso):

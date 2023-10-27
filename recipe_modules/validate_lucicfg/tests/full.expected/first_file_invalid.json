@@ -1476,7 +1476,7 @@
     "cmd": [],
     "name": "validate",
     "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -1531,9 +1531,31 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "validate.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@1 deferred failures@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@Traceback (most recent call last):@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/defer/api.py\", in __call__@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@    return DeferredResult(_api=self.m, _value=func(*args, **kwargs))@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_engine/recipe_api.py\", in _inner@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@    return func(*a, **kw)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/step/api.py\", in __call__@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@    return self._run_or_raise_step(@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/step/api.py\", in _run_or_raise_step@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@    return self._raise_on_disallowed_statuses(ret, allowed_statuses)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/step/api.py\", in _raise_on_disallowed_statuses@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@    raise exc('.'.join(result.name_tokens), result)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@recipe_engine.recipe_api.StepFailure: Step('validate.main.star') (retcode: 1)@@@",
+      "@@@STEP_LOG_END@StepFailure(\"Step('validate.main.star') (retcode: 1)\")@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 2 aggregated steps failed: Step('validate.main.star') (retcode: 1)"
+      "humanReason": "Step('validate.main.star') (retcode: 1)"
     },
     "name": "$result"
   }

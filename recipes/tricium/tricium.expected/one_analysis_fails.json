@@ -4220,9 +4220,34 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "collect",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1 deferred failures@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@Traceback (most recent call last):@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/defer/api.py\", in __call__@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    return DeferredResult(_api=self.m, _value=func(*args, **kwargs))@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_engine/recipe_api.py\", in _inner@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    return func(*a, **kw)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[fuchsia]/recipe_modules/tricium_analyze/api.py\", line 587, in _ClangTidy@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    step_result = self.m.step(@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_engine/recipe_api.py\", in _inner@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    return func(*a, **kw)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/step/api.py\", in __call__@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    return self._run_or_raise_step(@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/step/api.py\", in _run_or_raise_step@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    return self._raise_on_disallowed_statuses(ret, allowed_statuses)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/step/api.py\", in _raise_on_disallowed_statuses@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    raise exc('.'.join(result.name_tokens), result)@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@recipe_engine.recipe_api.StepFailure: Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)@@@",
+      "@@@STEP_LOG_END@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 3 aggregated steps failed: Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)"
+      "humanReason": "Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)"
     },
     "name": "$result"
   }

@@ -10,8 +10,8 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/recipe_testing",
     "recipe_engine/buildbucket",
+    "recipe_engine/defer",
     "recipe_engine/properties",
-    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -37,11 +37,18 @@ def RunSteps(api, props):
     """Run tests for recipes."""
     recipes_path, _ = api.git_checkout(props.remote)
 
-    with api.step.defer_results():
-        # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
-        # gcc_toolchain.
-        api.recipe_testing.run_lint(recipes_path, allowlist=r"^(pipes|shlex)$")
-        api.recipe_testing.run_unit_tests(recipes_path)
+    deferred = []
+    # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
+    # gcc_toolchain.
+    deferred.append(
+        api.defer(
+            api.recipe_testing.run_lint,
+            recipes_path,
+            allowlist=r"^(pipes|shlex)$",
+        )
+    )
+    deferred.append(api.defer(api.recipe_testing.run_unit_tests, recipes_path))
+    api.defer.collect(deferred)
 
     if not props.unittest_only:
         api.recipe_testing.run_tests(

@@ -56,19 +56,25 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 LUCICFG_CIPD_PACKAGE, DEFAULT_LUCICFG_VERSION
             )
 
-        with self.m.step.nest("validate"), self.m.step.defer_results():
+        with self.m.step.nest("validate"):
+            deferred = []
             for relative_path in opts.starlark_paths:
                 abs_path = checkout_root.join(relative_path)
-                self.m.step(
-                    str(relative_path),
-                    [
-                        lucicfg_path,
-                        "validate",
-                        "-strict",
-                        "-fail-on-warnings",
-                        abs_path,
-                    ],
+                deferred.append(
+                    self.m.defer(
+                        self.m.step,
+                        str(relative_path),
+                        [
+                            lucicfg_path,
+                            "validate",
+                            "-strict",
+                            "-fail-on-warnings",
+                            abs_path,
+                        ],
+                    )
                 )
+
+            self.m.defer.collect(deferred)
 
         # The LUCI Config service tracks the "main" branch of all config repos, so
         # we should skip the race condition check if we're running on a branch other

@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gitiles",
     "recipe_engine/buildbucket",
+    "recipe_engine/defer",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -78,7 +79,8 @@ def RunSteps(api, props):
 
     # Defer results because comment failures shouldn't prevent the roller from
     # commenting on the rest of the changes.
-    with api.step.nest("comment successful roll"), api.step.defer_results():
+    deferred = []
+    with api.step.nest("comment successful roll"):
         for rolled_commit in source_log:
             revision = rolled_commit["id"]
             commit_msg = rolled_commit["message"]
@@ -132,7 +134,7 @@ def RunSteps(api, props):
                     )
 
             if skip_reason:
-                step = api.step(f"skipping {revision}", None).get_result()
+                step = api.step(f"skipping {revision}", None)
                 step.presentation.step_text = skip_reason
                 continue
 
@@ -141,14 +143,19 @@ def RunSteps(api, props):
                 change_number.isdigit()
             ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
 
-            api.gerrit.set_review(
-                f"comment on {revision}",
-                change_number,
-                host=gerrit_host,
-                message=f"Change has been successfully rolled: {roll_cl_url}",
-                test_data=api.json.test_api.output({}),
-                max_attempts=max_attempts,
+            deferred.append(
+                api.defer(
+                    api.gerrit.set_review,
+                    f"comment on {revision}",
+                    change_number,
+                    host=gerrit_host,
+                    message=f"Change has been successfully rolled: {roll_cl_url}",
+                    test_data=api.json.test_api.output({}),
+                    max_attempts=max_attempts,
+                )
             )
+
+    api.defer.collect(deferred)
 
 
 def GenTests(api):
