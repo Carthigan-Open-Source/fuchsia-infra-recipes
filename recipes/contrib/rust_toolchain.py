@@ -145,6 +145,9 @@ def RunSteps(api, props):
         # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
         stage0_dir = cipd_dir.join("stage0")
+        channel = api.file.read_text(
+            "Read channel", rust_dir.join("src", "ci", "channel"), test_data="beta"
+        )
         api.python3(
             "generate config.toml",
             [
@@ -157,7 +160,7 @@ def RunSteps(api, props):
                 "--host-sysroot",
                 host_sysroot,
                 "--channel",
-                props.channel or "nightly",
+                props.channel or channel,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])

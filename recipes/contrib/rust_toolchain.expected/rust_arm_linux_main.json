@@ -1006,6 +1006,36 @@
     "name": "create sysconf_dir"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-rust/src/ci/channel",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Read channel",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@channel@beta@@@",
+      "@@@STEP_LOG_END@channel@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure infra/3pp/tools/cpython3/${platform}"
   },
@@ -1138,7 +1168,7 @@
       "--host-sysroot",
       "[START_DIR]/cipd/linux",
       "--channel",
-      "nightly",
+      "beta",
       "--stage0",
       "[START_DIR]/cipd/stage0"
     ],
