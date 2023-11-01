@@ -7,13 +7,13 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\fuchsia-third_party-rust"
+      "[START_DIR]/fuchsia-third_party-rust"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -66,7 +66,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/rust"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -93,7 +93,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -124,15 +124,15 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]\\git"
+      "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -155,14 +155,14 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
       "",
-      "[CACHE]\\git\\.GUARD_FILE"
+      "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -185,15 +185,15 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-rust"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -218,7 +218,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -245,7 +245,7 @@
       "remote.origin.url",
       "https://fuchsia.googlesource.com/third_party/rust"
     ],
-    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -272,7 +272,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -301,7 +301,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -331,7 +331,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -355,15 +355,15 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\fuchsia-third_party-rust\\.git\\objects\\info"
+      "[START_DIR]/fuchsia-third_party-rust/.git/objects/info"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -386,14 +386,14 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust\\objects\n",
-      "[START_DIR]\\fuchsia-third_party-rust\\.git\\objects\\info\\alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-rust/objects\n",
+      "[START_DIR]/fuchsia-third_party-rust/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -410,7 +410,7 @@
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust\\objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-rust/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -418,13 +418,13 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CACHE]\\git\\.GUARD_FILE"
+      "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -453,7 +453,7 @@
       "origin",
       "--recurse-submodules"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -480,7 +480,7 @@
       "-f",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -506,7 +506,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -534,7 +534,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -567,7 +567,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -597,7 +597,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -625,7 +625,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -647,12 +647,12 @@
   },
   {
     "cmd": [
-      "cipd.bat",
+      "cipd",
       "ensure",
       "-root",
-      "[START_DIR]\\cipd",
+      "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} previous\n@Subdir linux\nfuchsia/third_party/sysroot/linux git_revision:db18eec0b4f14b6b16174aa2b91e016663157376\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} previous\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux git_revision:db18eec0b4f14b6b16174aa2b91e016663157376\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -686,8 +686,18 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-previous--------\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"breakpad\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
@@ -699,7 +709,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"sdk\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -715,12 +725,12 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]\\cipd\\sdk",
-      "[START_DIR]\\sdk"
+      "[START_DIR]/cipd/sdk",
+      "[START_DIR]/sdk"
     ],
     "infra_step": true,
     "luci_context": {
@@ -744,11 +754,11 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "chmod",
-      "[START_DIR]\\sdk\\pkg\\sysroot\\meta.json",
+      "[START_DIR]/sdk/pkg/sysroot/meta.json",
       "--mode",
       "0644"
     ],
@@ -777,7 +787,7 @@
       "get-url",
       "origin"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust\\src\\llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -798,7 +808,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-rust\\src\\llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -817,13 +827,13 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\staging\\build"
+      "[START_DIR]/staging/build"
     ],
     "infra_step": true,
     "luci_context": {
@@ -844,13 +854,13 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\staging\\rust"
+      "[START_DIR]/staging/rust"
     ],
     "infra_step": true,
     "luci_context": {
@@ -871,13 +881,13 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\staging\\rust\\etc"
+      "[START_DIR]/staging/rust/etc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -895,18 +905,33 @@
     "name": "create sysconf_dir"
   },
   {
+    "cmd": [],
+    "name": "setup goma"
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
-      "cipd.bat",
+      "cipd",
       "ensure",
       "-root",
-      "[CACHE]\\windows_sdk",
+      "[CACHE]/goma/client",
       "-ensure-file",
-      "fuchsia_internal/third_party/sdk/windows lock_hash:514ca2a9e98bd48b7233d3b31d66676c07758e2acf437583d74e29421e6711fd",
+      "fuchsia/third_party/goma/client/${platform} integration",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -920,14 +945,175 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure_installed",
+    "name": "setup goma.ensure goma.ensure_installed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-lock_hash:514ca2\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/third_party/sdk/windows\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/goma/client/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -937,15 +1123,22 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\SetEnv.x64.json",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[CACHE]/goma/client/goma_ctl.py",
+      "restart"
     ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -959,46 +1152,25 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read SetEnv.x64.json",
+    "name": "setup goma.start goma",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@{@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@  \"env\": {@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"PATH\": [@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"Windows Kits\",@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"10\",@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"bin\",@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"x64\"@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@    ],@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"VSINSTALLDIR\": [@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \".\\\\\"@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@    ]@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@  }@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@}@@@",
-      "@@@STEP_LOG_END@SetEnv.x64.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]\\fuchsia-third_party-rust\\src\\ci\\channel",
+      "[START_DIR]/fuchsia-third_party-rust/src/ci/channel",
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1020,171 +1192,24 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}"
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::python3]\\resources\\cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd.bat",
-      "ensure",
-      "-root",
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources\\generate_config.py",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--clang-prefix",
-      "[START_DIR]\\cipd",
+      "[START_DIR]/cipd",
       "--prefix",
-      "[START_DIR]\\staging\\rust",
+      "[START_DIR]/staging/rust",
       "--host-sysroot",
-      "[CACHE]\\windows_sdk",
+      "[START_DIR]/cipd/linux",
       "--channel",
-      "beta"
+      "beta",
+      "--goma-dir",
+      "[CACHE]/goma/client"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1202,31 +1227,25 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources\\generate_config.py",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "environment",
       "--source",
-      "[START_DIR]\\fuchsia-third_party-rust",
+      "[START_DIR]/fuchsia-third_party-rust",
       "--clang-prefix",
-      "[START_DIR]\\cipd",
+      "[START_DIR]/cipd",
       "--sdk-dir",
-      "[START_DIR]\\sdk",
+      "[START_DIR]/sdk",
       "--revision",
       "deadbeef",
       "--linux-amd64-sysroot",
-      "[START_DIR]\\cipd\\linux",
+      "[START_DIR]/cipd/linux",
       "--linux-arm64-sysroot",
-      "[START_DIR]\\cipd\\linux",
-      "--win-sysroot",
-      "[CACHE]\\windows_sdk"
+      "[START_DIR]/cipd/linux"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1249,27 +1268,97 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "create tool symlinks"
+  },
+  {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/cipd/bin/llvm-ar",
+      "[CLEANUP]/tmp_tmp_1/ar"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create tool symlinks.create ar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/cipd/bin/llvm-strip",
+      "[CLEANUP]/tmp_tmp_1/strip"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create tool symlinks.create strip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/x.py",
       "install",
       "--config",
       "config.toml"
     ],
-    "cwd": "[START_DIR]\\staging\\build",
+    "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd",
-        "[START_DIR]\\cipd\\bin",
-        "[CLEANUP]\\tmp_tmp_1",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
       ]
     },
     "luci_context": {
@@ -1288,8 +1377,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "tests/ui",
       "--config",
@@ -1304,7 +1393,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "[CACHE]\\windows_sdk\\lib",
+      "[START_DIR]/cipd/linux/lib",
       "--test-args",
       "--target-rustcflags",
       "--test-args",
@@ -1322,20 +1411,20 @@
       "--test-args",
       "-Cpanic=abort"
     ],
-    "cwd": "[START_DIR]\\staging\\build",
+    "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd",
-        "[START_DIR]\\cipd\\bin",
-        "[CLEANUP]\\tmp_tmp_1",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
       ]
     },
     "luci_context": {
@@ -1354,15 +1443,59 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/src/ci/docker/scripts/fuchsia-test-runner.py",
+      "start",
+      "--rust-build",
+      "[START_DIR]/staging/rust/fuchsia-build",
+      "--sdk",
+      "[START_DIR]/sdk",
+      "--target",
+      "x86_64-fuchsia",
+      "--verbose"
+    ],
+    "cwd": "[START_DIR]/staging/build",
+    "env": {
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "start test environment"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "tests/ui",
       "--config",
       "config.toml",
       "--stage=2",
       "--target=x86_64-fuchsia",
-      "--run=never",
+      "--run=always",
+      "--jobs=1",
       "--test-args",
       "--host-rustcflags",
       "--test-args",
@@ -1370,7 +1503,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "[CACHE]\\windows_sdk\\lib",
+      "[START_DIR]/cipd/linux/lib",
       "--test-args",
       "--target-rustcflags",
       "--test-args",
@@ -1386,22 +1519,26 @@
       "--test-args",
       "--target-rustcflags",
       "--test-args",
-      "-Cpanic=abort"
+      "-Cpanic=abort",
+      "--test-args",
+      "--remote-test-client",
+      "--test-args",
+      "[START_DIR]/fuchsia-third_party-rust/src/ci/docker/scripts/fuchsia-test-runner.py"
     ],
-    "cwd": "[START_DIR]\\staging\\build",
+    "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd",
-        "[START_DIR]\\cipd\\bin",
-        "[CLEANUP]\\tmp_tmp_1",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
       ]
     },
     "luci_context": {
@@ -1416,16 +1553,33 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rust test x86_64-fuchsia"
+    "name": "rust test x86_64-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [
-      "taskkill.exe",
-      "/f",
-      "/t",
-      "/im",
-      "mspdbsrv.exe"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/src/ci/docker/scripts/fuchsia-test-runner.py",
+      "stop"
     ],
+    "cwd": "[START_DIR]/staging/build",
+    "env": {
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1438,26 +1592,31 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "taskkill mspdbsrv"
+    "name": "stop test environment"
   },
   {
     "cmd": [],
-    "name": "cas",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
-    ]
+    "name": "teardown goma"
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[recipe_engine::cas]\\resources\\infra.sha1",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[CACHE]/goma/client/goma_ctl.py",
+      "jsonstatus",
+      "/path/to/tmp/json"
     ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1471,16 +1630,83 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cas.read infra revision",
+    "name": "teardown goma.goma jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
-      "@@@STEP_LOG_END@infra.sha1@@@"
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"foo\": \"bar\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "cas.install infra/tools/luci/cas",
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[CACHE]/goma/client/goma_ctl.py",
+      "stat"
+    ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown goma.goma stats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[CACHE]/goma/client/goma_ctl.py",
+      "stop"
+    ],
+    "env": {
+      "GLOG_log_dir": "[CLEANUP]",
+      "GOMA_CACHE_DIR": "[CACHE]/goma",
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown goma.stop goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1489,14 +1715,17 @@
     "cmd": [
       "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\cas\\33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
+      "copy",
+      "[CLEANUP]/compiler_proxy.WARNING",
+      "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1510,24 +1739,84 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cas.install infra/tools/luci/cas.ensure package directory",
+    "name": "teardown goma.read goma_client warning log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/goma/client/goma_stats.json",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown goma.read goma_stats.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184,@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:21.500000\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000003000@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "cipd.bat",
-      "ensure",
-      "-root",
-      "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\cas\\33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
-      "-ensure-file",
-      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::bqupload]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1541,15 +1830,93 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cas.install infra/tools/luci/cas.ensure_installed",
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/bqupload/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/tools/bqupload/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1559,17 +1926,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\cas\\33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee\\cas",
-      "archive",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-dump-digest",
-      "/path/to/tmp/",
-      "-paths-json",
-      "[[\"[START_DIR]\\\\staging\\\\rust\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
+      "fuchsia-infra.artifacts.builds_beta_goma",
+      "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1583,202 +1947,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cas.archive",
-    "timeout": 900.0,
+    "name": "teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]\\staging\\rust\\bin\\rustc",
-      "--version"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('rust test x86_64-fuchsia') (retcode: 1)"
     },
-    "name": "rust version"
-  },
-  {
-    "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources\\generate_manifest_file_paths.py",
-      "read_manifests",
-      "--manifests",
-      "manifest-rust-std-x86_64-pc-windows-msvc",
-      "--pkg-dir",
-      "[START_DIR]\\staging\\rust"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate target manifest file paths for x86_64-pc-windows-msvc",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cipd",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/x86_64-pc-windows-msvc\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd.bat",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_x86_64-pc-windows-msvc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/x86_64-pc-windows-msvc\", \"root\": \"[START_DIR]\\\\staging\\\\rust\"}",
-      "-out",
-      "[CLEANUP]\\cipd-util-build_tmp_1\\target_x86_64-pc-windows-msvc.pkg",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.build fuchsia/third_party/rust/target/x86_64-pc-windows-msvc",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/x86_64-pc-windows-msvc\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd.bat",
-      "search",
-      "fuchsia/third_party/rust/target/x86_64-pc-windows-msvc",
-      "-tag",
-      "git_revision:deadbeef",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.cipd search fuchsia/third_party/rust/target/x86_64-pc-windows-msvc git_revision:deadbeef",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd.bat",
-      "pkg-register",
-      "[CLEANUP]\\cipd-util-build_tmp_1\\target_x86_64-pc-windows-msvc.pkg",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_revision:deadbeef",
-      "-tag",
-      "ref:refs/heads/main",
-      "-tag",
-      "rust_ref:refs/heads/main",
-      "-tag",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-tag",
-      "rust_revision:deadbeef",
-      "-tag",
-      "rust_version:1.19.0-nightly",
-      "-tag",
-      "version:1.19.0-nightly",
-      "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "ref:refs/heads/main",
-      "-metadata",
-      "rust_ref:refs/heads/main",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.19.0-nightly",
-      "-metadata",
-      "version:1.19.0-nightly",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.register fuchsia/third_party/rust/target/x86_64-pc-windows-msvc",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/x86_64-pc-windows-msvc\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/rust/target/x86_64-pc-windows-msvc@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/x86_64-pc-windows-msvc/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]

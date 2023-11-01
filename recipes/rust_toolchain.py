@@ -8,7 +8,7 @@ import re
 import contextlib
 from collections import namedtuple
 
-from PB.recipes.fuchsia.contrib.rust_toolchain import InputProperties
+from PB.recipes.fuchsia.rust_toolchain import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",

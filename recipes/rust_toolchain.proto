@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipes.fuchsia.contrib.rust_toolchain;
+package recipes.fuchsia.rust_toolchain;
 
 import "google/protobuf/struct.proto";
 
