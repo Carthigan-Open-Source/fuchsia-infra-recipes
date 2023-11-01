@@ -12,8 +12,10 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/gsutil",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -32,25 +34,53 @@ def RunSteps(api, props):
         revision = str(api.buildbucket.build.input.gitiles_commit.id)
         assert revision
         for tool in props.tools:
-            path = build_results.tool(tool.name, os=tool.os)
-            if tool.cipd_package:
-                upload_to_cipd(api, tool, path, props.remote, revision)
-            if tool.gcs_bucket:
-                upload_to_gcs(api, tool, path)
+            with api.step.nest(tool.name):
+                path = build_results.tool(tool.name, os=tool.os)
+                if tool.cipd_package:
+                    upload_to_cipd(
+                        api, tool, path, checkout.root_dir, props.remote, revision
+                    )
+                if tool.gcs_bucket:
+                    upload_to_gcs(api, tool, path)
 
 
-def upload_to_cipd(api, tool, path, remote, revision):
+def upload_to_cipd(api, tool, path, checkout_root, remote, revision):
     assert tool.cipd_package.endswith("/${platform}"), (
         "package %s must have a ${platform} suffix" % tool.cipd_package
     )
+
+    pkg_root = api.path.mkdtemp(tool.name)
+    api.file.copy(
+        name=f"copy {tool.name} to tool directory",
+        source=path,
+        dest=pkg_root,
+    )
+
+    # Some packages published by this recipe end up being rolled back into the
+    # Fuchsia checkout, where the license validation rules require a LICENSE
+    # file and README.fuchsia file in every CIPD package.
+    api.file.copy(
+        name="add LICENSE file to tool directory",
+        source=checkout_root.join("LICENSE"),
+        dest=pkg_root,
+    )
+    api.file.write_text(
+        name="add README.fuchsia file to tool directory",
+        dest=pkg_root.join("README.fuchsia"),
+        text_data=f"""
+Name: {tool.name}
+URL: {remote}
+License File: LICENSE
+""",
+        include_log=True,
+    )
+
     api.cipd_util.upload_package(
         tool.cipd_package,
-        api.path.dirname(path),
-        pkg_paths=[path],
+        pkg_root=pkg_root,
         search_tag={"git_revision": revision},
         repository=remote,
         install_mode=None,
-        step_name=f"upload {tool.name} to cipd",
     )
 
 
