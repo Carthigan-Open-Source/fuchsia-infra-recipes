@@ -3486,7 +3486,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\nName: foo\nURL: https://fuchsia.googlesource.com/integration\nLicense File: LICENSE\n",
+      "Name: foo\nURL: https://fuchsia.googlesource.com/integration\nLicense File: LICENSE\n",
       "[CLEANUP]/foo_tmp_1/README.fuchsia"
     ],
     "infra_step": true,
@@ -3505,7 +3505,6 @@
     "name": "foo.add README.fuchsia file to tool directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@README.fuchsia@@@@",
       "@@@STEP_LOG_LINE@README.fuchsia@Name: foo@@@",
       "@@@STEP_LOG_LINE@README.fuchsia@URL: https://fuchsia.googlesource.com/integration@@@",
       "@@@STEP_LOG_LINE@README.fuchsia@License File: LICENSE@@@",
@@ -3701,7 +3700,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\nName: bar\nURL: https://fuchsia.googlesource.com/integration\nLicense File: LICENSE\n",
+      "Name: bar\nURL: https://fuchsia.googlesource.com/integration\nLicense File: LICENSE\n",
       "[CLEANUP]/bar_tmp_1/README.fuchsia"
     ],
     "infra_step": true,
@@ -3720,7 +3719,6 @@
     "name": "bar.add README.fuchsia file to tool directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@README.fuchsia@@@@",
       "@@@STEP_LOG_LINE@README.fuchsia@Name: bar@@@",
       "@@@STEP_LOG_LINE@README.fuchsia@URL: https://fuchsia.googlesource.com/integration@@@",
       "@@@STEP_LOG_LINE@README.fuchsia@License File: LICENSE@@@",

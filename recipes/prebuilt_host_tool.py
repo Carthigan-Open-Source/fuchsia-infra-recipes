@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/gsutil",
+    "fuchsia/sso",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -67,9 +68,9 @@ def upload_to_cipd(api, tool, path, checkout_root, remote, revision):
     api.file.write_text(
         name="add README.fuchsia file to tool directory",
         dest=pkg_root.join("README.fuchsia"),
-        text_data=f"""
+        text_data=f"""\
 Name: {tool.name}
-URL: {remote}
+URL: {api.sso.sso_to_https(remote)}
 License File: LICENSE
 """,
         include_log=True,
