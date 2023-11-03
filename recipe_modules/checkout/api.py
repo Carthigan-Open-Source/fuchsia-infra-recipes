@@ -1120,11 +1120,17 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Returns: A Path to the root of a directory where the toolchain was downloaded.
         """
-        if not toolchain.HasField("source"):
+        if not (toolchain.cas_digest or toolchain.cipd_version):
             return ""
         with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
             toolchain_dir = path.join("prebuilt", "third_party", name, "custom")
-            if toolchain.cipd_version:
+            if toolchain.cas_digest:
+                self.m.cas_util.download(
+                    step_name="download",
+                    digest=toolchain.cas_digest,
+                    output_dir=toolchain_dir,
+                )
+            elif toolchain.cipd_version:
                 pkgs = self.m.cipd.EnsureFile()
                 # NOTE: This isn't correct for Rust, which uses separate
                 # host/target CIPD packages, but the Rust package owners don't
@@ -1133,10 +1139,4 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "fuchsia/%s/${platform}" % cipd_package, toolchain.cipd_version
                 )
                 self.m.cipd.ensure(toolchain_dir, pkgs)
-            elif toolchain.cas_digest:
-                self.m.cas_util.download(
-                    step_name="download",
-                    digest=toolchain.cas_digest,
-                    output_dir=toolchain_dir,
-                )
             return toolchain_dir

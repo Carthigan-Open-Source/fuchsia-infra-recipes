@@ -36,13 +36,16 @@ message InputProperties {
   bool cherry_pick_patches = 3;
 
   message CustomToolchain {
-    oneof source {
-      // CAS digest (used in production).
-      string cas_digest = 1;
+    // CAS digest (used in production).
+    //
+    // Overrides cipd_version. We must allow supplying both so that the
+    // toolchain canary builder can pull the latest CIPD package by default, but
+    // a CAS package on builds triggered by the toolchain build itself. There
+    // is no way for a triggered build to "unset" a field set on the builder.
+    string cas_digest = 1;
 
-      // CIPD version string (only used for manual led runs).
-      string cipd_version = 2;
-    }
+    // CIPD version string.
+    string cipd_version = 2;
   }
 
   // clang toolchain used to build fuchsia.
