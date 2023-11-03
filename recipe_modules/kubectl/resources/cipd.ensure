@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/kubectl/${platform} version:1.21.0-00
+fuchsia/third_party/kubectl/${platform} version:1.28.2-00
