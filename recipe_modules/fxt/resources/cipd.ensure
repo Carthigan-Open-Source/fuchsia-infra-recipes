@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia_internal/infra/fxt/${platform} g3-revision:turquoise_infra_fxt_20231102_RC00
+fuchsia_internal/infra/fxt/${platform} g3-revision:turquoise_infra_fxt_20231103_RC00
