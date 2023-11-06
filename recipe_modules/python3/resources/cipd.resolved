@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/3pp/tools/cpython3/linux-amd64
-	version:2@3.8.10.chromium.24
-	KuZwWj3PWhiamtZ8FjI8A2EwFrgfqRIsFHTR-gYeidAC
+	version:2@3.11.6.chromium.30
+	B7J5-MZtfQAS-uKI14fMQAcXkcZHXlyXW3eDpCfjUd8C
 
 infra/3pp/tools/cpython3/mac-amd64
-	version:2@3.8.10.chromium.24
-	J5gAm5JWsZmVSGEm2xdUtsBZiJi7p7arGGajn96rrFgC
+	version:2@3.11.6.chromium.30
+	PsfJ95xw5dkgH7BreJk5uWopEW0Wwit8SD7zAvSdAcIC
 
 infra/3pp/tools/cpython3/mac-arm64
-	version:2@3.8.10.chromium.24
-	izQRAlfvmYkbckeJULlQFAiPn9bOmh-vUlIWfnnp8gQC
+	version:2@3.11.6.chromium.30
+	u_gKgvgoUa9RyPns86m7tHuuiBtDuN2Q-b5fTa2AT1YC

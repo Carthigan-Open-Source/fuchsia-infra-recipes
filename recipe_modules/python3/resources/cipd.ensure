@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/3pp/tools/cpython3/${platform} version:2@3.8.10.chromium.24
+infra/3pp/tools/cpython3/${platform} version:2@3.11.6.chromium.30
