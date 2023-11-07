@@ -33,6 +33,11 @@ GIT_BRANCH = "fuchsia-rfc-0153"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
+GOOGLETEST_GIT_URL = (
+    "https://fuchsia.googlesource.com/third_party/github.com/google/googletest"
+)
+GOOGLETEST_REVISION = "refs/tags/v1.14.0"
+
 # On select platforms, link the Ninja executable against rpmalloc for a small 10% speed boost.
 RPMALLOC_GIT_URL = (
     "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
@@ -90,6 +95,28 @@ def RunSteps(api, props):
         manifest,
         "JSONPB",
     )
+
+    with api.step.nest("googletest"):
+        googletest_src_dir, _ = api.git_checkout(
+            GOOGLETEST_GIT_URL, fallback_ref=GOOGLETEST_REVISION
+        )
+        googletest_install_dir = api.path["start_dir"].join("googletest_install")
+
+        arguments = {}
+        with api.macos_sdk(), api.windows_sdk():
+            arguments = get_build_config(api, cipd_dir, target_platform)
+            options = get_cmake_options(target_platform, host_platform)
+
+            # Ensure everything is installed directly under the installation
+            # directory, and not DESTDIR/usr/local on Unix and
+            # c;/Program Files/${PROJECT_NAME} on Windows.
+            options.append(f"-DCMAKE_INSTALL_PREFIX={googletest_install_dir}")
+
+            api.cmake.build_with_ninja(
+                src_dir=googletest_src_dir,
+                build_type="Release",
+                extra_args=[option.format(**arguments) for option in options],
+            )
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
     if use_rpmalloc:
@@ -203,24 +230,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
     arguments = {}
     with api.macos_sdk(), api.windows_sdk():
         arguments = get_build_config(api, cipd_dir, target_platform)
-        options = [
-            "-DCMAKE_C_COMPILER={cc}",
-            "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_ASM_COMPILER={cc}",
-            "-DCMAKE_MAKE_PROGRAM={ninja}",
-            "-DCMAKE_INSTALL_PREFIX=",
-            "-DCMAKE_SYSROOT={sysroot}",
-        ]
-
-        if target_platform != host_platform:
-            options.extend(
-                [
-                    f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
-                    f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
-                    f"-DCMAKE_ASM_COMPILER_TARGET={target_platform.triple}",
-                    f"-DCMAKE_SYSTEM_NAME={target_platform.os.replace('mac', 'darwin').title()}",
-                ]
-            )
+        options = get_cmake_options(target_platform, host_platform)
 
         if "link_flags" in arguments:
             options.extend(
@@ -234,6 +244,10 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         # stdout. Using --verbose is preferred to --output-on-failure
         # to verify the list of unit tests that were really run.
         options.append("-DCMAKE_CTEST_ARGUMENTS=--verbose")
+
+        # Ensure local GoogleTest sources are used. otherwise the CMakeList.txt
+        # file will download an archive from the network.
+        options.append(f"-DGTEST_ROOT={googletest_install_dir}")
 
         api.cmake.build_with_ninja(
             src_dir=cmake_src_dir,
@@ -307,6 +321,29 @@ def get_build_config(api, cipd_dir, platform):
         config["link_flags"] = f"-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
 
     return config
+
+
+def get_cmake_options(target_platform, host_platform):
+    options = [
+        "-DCMAKE_C_COMPILER={cc}",
+        "-DCMAKE_CXX_COMPILER={cxx}",
+        "-DCMAKE_ASM_COMPILER={cc}",
+        "-DCMAKE_MAKE_PROGRAM={ninja}",
+        "-DCMAKE_INSTALL_PREFIX=",
+        "-DCMAKE_SYSROOT={sysroot}",
+    ]
+
+    if target_platform != host_platform:
+        options.extend(
+            [
+                f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
+                f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
+                f"-DCMAKE_ASM_COMPILER_TARGET={target_platform.triple}",
+                f"-DCMAKE_SYSTEM_NAME={target_platform.os.replace('mac', 'darwin').title()}",
+            ]
+        )
+
+    return options
 
 
 def GenTests(api):
