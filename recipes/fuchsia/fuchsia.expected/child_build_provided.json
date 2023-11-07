@@ -1643,14 +1643,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/perf_dataset/with_cl\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[CLEANUP]/perf_dataset/with_cl\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {

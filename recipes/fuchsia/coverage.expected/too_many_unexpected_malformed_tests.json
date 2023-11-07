@@ -2453,14 +2453,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/covargs_tmp_1\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[CLEANUP]/covargs_tmp_1\", \".\"]]"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2735,14 +2735,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/requests_logs_tmp_1\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[CLEANUP]/requests_logs_tmp_1\", \".\"]]"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2888,14 +2888,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/covargs_inputs_tmp_1\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[CLEANUP]/covargs_inputs_tmp_1\", \".\"]]"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,

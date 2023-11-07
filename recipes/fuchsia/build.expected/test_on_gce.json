@@ -3696,14 +3696,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/assembly-artifacts_tmp_1\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[CLEANUP]/assembly-artifacts_tmp_1\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4010,14 +4010,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/fuchsia\", \"out/not-default/Vim2_tests.json\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/ssh\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/fuchsia\", \"out/not-default/Vim2_tests.json\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]/fuchsia\", \"out/not-default/linux_x64/ssh\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4430,14 +4430,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/test_orchestration_inputs_tmp_1\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[CLEANUP]/test_orchestration_inputs_tmp_1\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {

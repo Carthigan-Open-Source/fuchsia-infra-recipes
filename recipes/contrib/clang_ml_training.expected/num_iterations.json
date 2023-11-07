@@ -6778,14 +6778,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/clang\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/clang\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11937,14 +11937,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/corpus\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/corpus\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12043,14 +12043,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/default_trace\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/default_trace\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12112,14 +12112,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/vocab\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/vocab\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12185,14 +12185,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/warmstart\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/warmstart\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12265,14 +12265,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/model\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/model\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12648,14 +12648,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/inliner_model/linux-amd64\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/inliner_model/linux-amd64\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -13028,14 +13028,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/inliner_model/linux-arm64\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/inliner_model/linux-arm64\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -13408,14 +13408,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/inliner_model/mac-amd64\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/inliner_model/mac-amd64\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -13788,14 +13788,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/inliner_model/mac-arm64\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/inliner_model/mac-arm64\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -14168,14 +14168,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/inliner_model/windows-amd64\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/inliner_model/windows-amd64\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -14548,14 +14548,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/inliner_model/windows-arm64\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/inliner_model/windows-arm64\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -14744,14 +14744,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]\", \"performance_report\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]\", \"performance_report\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -14904,14 +14904,14 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
+      "-log-level",
+      "debug",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/clang\", \".\"]]",
-      "-log-level",
-      "debug"
+      "[[\"[START_DIR]/clang\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {
