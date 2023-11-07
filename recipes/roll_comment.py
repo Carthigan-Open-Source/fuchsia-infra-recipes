@@ -79,8 +79,7 @@ def RunSteps(api, props):
 
     # Defer results because comment failures shouldn't prevent the roller from
     # commenting on the rest of the changes.
-    deferred = []
-    with api.step.nest("comment successful roll"):
+    with api.step.nest("comment successful roll"), api.defer.context() as defer:
         for rolled_commit in source_log:
             revision = rolled_commit["id"]
             commit_msg = rolled_commit["message"]
@@ -143,19 +142,15 @@ def RunSteps(api, props):
                 change_number.isdigit()
             ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
 
-            deferred.append(
-                api.defer(
-                    api.gerrit.set_review,
-                    f"comment on {revision}",
-                    change_number,
-                    host=gerrit_host,
-                    message=f"Change has been successfully rolled: {roll_cl_url}",
-                    test_data=api.json.test_api.output({}),
-                    max_attempts=max_attempts,
-                )
+            defer(
+                api.gerrit.set_review,
+                f"comment on {revision}",
+                change_number,
+                host=gerrit_host,
+                message=f"Change has been successfully rolled: {roll_cl_url}",
+                test_data=api.json.test_api.output({}),
+                max_attempts=max_attempts,
             )
-
-    api.defer.collect(deferred)
 
 
 def GenTests(api):

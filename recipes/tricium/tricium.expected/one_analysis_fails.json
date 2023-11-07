@@ -4234,7 +4234,7 @@
       "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    return func(*a, **kw)@@@",
       "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@           ^^^^^^^^^^^^^^@@@",
       "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@@@@",
-      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[fuchsia]/recipe_modules/tricium_analyze/api.py\", line 587, in _ClangTidy@@@",
+      "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@  File \"RECIPE_REPO[fuchsia]/recipe_modules/tricium_analyze/api.py\", line 583, in _ClangTidy@@@",
       "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@    step_result = self.m.step(@@@",
       "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@                  ^^^^^^^^^^^^@@@",
       "@@@STEP_LOG_LINE@StepFailure(\"Step('analyze hello.cc.clang-tidy.clang-tidy-diff.py') (retcode: 2)\")@@@@",

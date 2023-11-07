@@ -434,8 +434,9 @@
   },
   {
     "cmd": [],
-    "name": "collect",
+    "name": "comment successful roll.collect",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@1 deferred failures@@@",
       "@@@STEP_LOG_LINE@InfraFailure(\"Infra Failure: Step('comment successful roll.comment on 100000a') (retcode: 1)\")@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@InfraFailure(\"Infra Failure: Step('comment successful roll.comment on 100000a') (retcode: 1)\")@@@@",

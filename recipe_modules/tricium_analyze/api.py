@@ -183,39 +183,35 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         if self.build_results:  # pragma: no cover
             assert self.checkout, "`build_results` must be set with `checkout`"
 
-        deferred = []
-        with self.m.step.nest("check for inclusivity"):
-            deferred.append(
-                self.m.defer(
+        with self.m.defer.context() as defer:
+            with self.m.step.nest("check for inclusivity"):
+                defer(
                     self._check_for_inclusivity,
                     "",
                     contents=self._commit_message(),
                 )
-            )
-            for filename in filenames:
-                deferred.append(self.m.defer(self._check_for_inclusivity, filename))
-        if enabled_luci_analyzers:
-            with self.m.step.nest("run luci analyzers"):
-                deferred.append(
-                    self.m.defer(
+                for filename in filenames:
+                    defer(self._check_for_inclusivity, filename)
+
+            if enabled_luci_analyzers:
+                with self.m.step.nest("run luci analyzers"):
+                    defer(
                         self._run_luci_analyzers,
                         enabled_luci_analyzers,
                         # cwd is None if we're still in start_dir.
                         checkout_dir=self.m.context.cwd or self.m.path["start_dir"],
                         filenames=filenames,
                     )
-                )
 
-        for filename in filenames:
-            analyzers = self._analyzers_for_file(filename, enabled_analyzers)
-            if not analyzers:
-                continue
-            with self.m.step.nest(f"analyze {filename}"):
-                for analyzer_func in analyzers:
-                    deferred.append(self.m.defer(analyzer_func, filename))
-        deferred.append(self.m.defer(self.m.tricium.write_comments))
+            for filename in filenames:
+                analyzers = self._analyzers_for_file(filename, enabled_analyzers)
+                if not analyzers:
+                    continue
+                with self.m.step.nest(f"analyze {filename}"):
+                    for analyzer_func in analyzers:
+                        defer(analyzer_func, filename)
 
-        self.m.defer.collect(deferred)
+            defer(self.m.tricium.write_comments)
 
     def _check_for_inclusivity(self, filename, contents=""):
         if not contents:

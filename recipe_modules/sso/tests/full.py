@@ -34,10 +34,9 @@ def RunSteps(api, extra_hosts):
         # Not an "sso://" or ".git.corp.google.com" URL, unchanged.
         sso_to_https(api, "https://fuchsia/fuchsia")
 
-        deferred = []
-        for host in extra_hosts:
-            deferred.append(api.defer(api.sso.configure_insteadof, host))
-        api.defer.collect(deferred)
+        with api.defer.context() as defer:
+            for host in extra_hosts:
+                defer(api.sso.configure_insteadof, host)
 
 
 def sso_to_https(api, sso):
