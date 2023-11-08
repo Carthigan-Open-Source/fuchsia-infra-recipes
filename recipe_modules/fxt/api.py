@@ -156,7 +156,12 @@ class FxtApi(recipe_api.RecipeApi):
             for request_id in guitar_project_request_ids:
                 error_msg += f"\n\nsee [Guitar tests UI](http://fusion2/{request_id})"
             if presubmit_token:
-                error_msg += f"\n\nsee [Critique UI](http://cl/{change_num}/analysis)"
+                error_msg += (
+                    f"\n\nsee [Fusion UI](http://fusion2/presubmit/{change_num})"
+                )
+                error_msg += (
+                    f"\n\nand/or [Critique UI](http://cl/{change_num}/analysis)"
+                )
             raise self.m.step.StepFailure(error_msg)
 
     def _cleanup(self, step_name, workspace, options):

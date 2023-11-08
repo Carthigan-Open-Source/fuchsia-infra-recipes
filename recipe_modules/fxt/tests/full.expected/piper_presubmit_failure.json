@@ -180,7 +180,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "external tests failed\n\nsee [Tap tests UI](http://test/tap-id)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id1)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id2)\n\nsee [Critique UI](http://cl/12345/analysis)"
+      "humanReason": "external tests failed\n\nsee [Tap tests UI](http://test/tap-id)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id1)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id2)\n\nsee [Fusion UI](http://fusion2/presubmit/12345)\n\nand/or [Critique UI](http://cl/12345/analysis)"
     },
     "name": "$result"
   }
