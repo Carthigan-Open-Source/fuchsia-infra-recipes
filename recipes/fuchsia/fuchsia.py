@@ -521,7 +521,6 @@ def GenTests(api):
             )
         if run_fxt_tests:
             kwargs["fxt_options"] = api.fxt.Options(
-                image_name="core-x64",
                 tap_projects=tap_projects,
                 guitar_config=guitar_config,
                 piper_presubmit=piper_presubmit,

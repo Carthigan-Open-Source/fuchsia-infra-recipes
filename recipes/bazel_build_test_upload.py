@@ -397,7 +397,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="foo-artifacts",
             sign_artifacts=True,
-            fxt_options={"image_name": "image-name"},
+            fxt_options={"sdk_mode": True},
         )
         + api.step_data(
             "read builder manifest",

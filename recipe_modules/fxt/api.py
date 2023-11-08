@@ -79,16 +79,8 @@ class FxtApi(recipe_api.RecipeApi):
             self.m.json.output(),
         ]
 
-        assert (
-            bool(options.image_name) != options.sdk_mode
-        ), "exactly one of image_name and sdk_mode must be set"
-
-        if options.image_name:
-            args += ["-name", options.image_name]
-        elif options.sdk_mode:
+        if options.sdk_mode:
             args.append("-sdk")
-            if options.sdk_and_images_mode:
-                args.append("-sdk-and-images")
 
         for project in options.tap_projects:
             args += ["-tap-project", project]

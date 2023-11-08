@@ -8,28 +8,21 @@ package recipe_modules.fuchsia.fxt;
 import "google/protobuf/struct.proto";
 
 message Options {
-  // Name of system image under test. Mutually exclusive with sdk_mode.
-  string image_name = 1;
-
-  // Test SDK instead of images.
-  bool sdk_mode = 2;
-
-  // Test both the SDK _and_ images, simultaneously. Requires `sdk_mode` be
-  // set.
-  bool sdk_and_images_mode = 8;
+  // Test SDK with all images
+  bool sdk_mode = 1;
 
   // TAP projects to trigger.
-  repeated string tap_projects = 3;
+  repeated string tap_projects = 2;
 
   // Whether to use staging host for RPCs.
-  bool use_staging_host = 4;
+  bool use_staging_host = 3;
 
   // How long to wait for external tests to finish.
-  int32 timeout_secs = 5;
+  int32 timeout_secs = 4;
 
   // Config to run Guitar tests.
-  google.protobuf.Struct guitar_config = 6;
+  google.protobuf.Struct guitar_config = 5;
 
   // Whether to trigger a Piper presubmit on CLs created by fxt.
-  bool piper_presubmit = 7;
+  bool piper_presubmit = 6;
 }

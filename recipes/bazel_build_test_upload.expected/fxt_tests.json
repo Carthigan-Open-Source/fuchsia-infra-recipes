@@ -1158,8 +1158,7 @@
       "8945511751514863184",
       "-json-output",
       "/path/to/tmp/json",
-      "-name",
-      "image-name"
+      "-sdk"
     ],
     "luci_context": {
       "realm": {

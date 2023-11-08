@@ -5,7 +5,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
       "@@@STEP_LOG_LINE@properties@  \"fxt_options\": {@@@",
-      "@@@STEP_LOG_LINE@properties@    \"image_name\": \"core-x64\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"tap_projects\": [@@@",
       "@@@STEP_LOG_LINE@properties@      \"fuchsia.tap\"@@@",
       "@@@STEP_LOG_LINE@properties@    ],@@@",
@@ -445,8 +444,6 @@
       "8945511751514863184",
       "-json-output",
       "/path/to/tmp/json",
-      "-name",
-      "core-x64",
       "-tap-project",
       "fuchsia.tap"
     ],

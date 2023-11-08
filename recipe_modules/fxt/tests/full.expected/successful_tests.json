@@ -106,8 +106,6 @@
       "123456",
       "-json-output",
       "/path/to/tmp/json",
-      "-name",
-      "test-name",
       "-tap-project",
       "tap-project1",
       "-tap-project",
