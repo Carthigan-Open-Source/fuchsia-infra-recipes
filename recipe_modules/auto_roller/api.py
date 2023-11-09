@@ -198,7 +198,12 @@ class GerritChange:
             step_name,
             self.id,
             host=self.host,
-            query_params=["CURRENT_REVISION"],
+            query_params=[
+                "CURRENT_REVISION",
+                # Include account emails so we can filter for changes from the
+                # CV service account.
+                "DETAILED_ACCOUNTS",
+            ],
             max_attempts=3,
         )
         details = step.json.output
@@ -670,7 +675,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
             change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
                 f"change:{change_id}",
-                query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
+                query_params=[
+                    "CURRENT_COMMIT",
+                    "CURRENT_REVISION",
+                    "MESSAGES",
+                    # Include account emails so we can filter for changes from
+                    # the CV service account.
+                    "DETAILED_ACCOUNTS",
+                ],
                 host=gerrit_host,
                 test_data=self.m.json.test_api.output([]),
             )

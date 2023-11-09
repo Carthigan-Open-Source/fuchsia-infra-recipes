@@ -618,7 +618,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -634,7 +634,8 @@
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_COMMIT\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"DETAILED_ACCOUNTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
       "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
