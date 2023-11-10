@@ -40,8 +40,11 @@ def RunSteps(api, props):
     # line. If not, then it's not a mirrored commit, and we have nothing to do.
     with api.context(cwd=dest_checkout):
         msg = api.git.get_commit_message(commit=dest_rev)
-    last_line = msg.split("\n")[-1]
-    if not last_line.startswith(MIRROR_FOOTER_PREFIX):
+    mirror_footer_line = next(
+        (line for line in msg.split("\n") if line.startswith(MIRROR_FOOTER_PREFIX)),
+        None,
+    )
+    if not mirror_footer_line:
         return RawResult(
             summary_markdown="Not a mirorred commit: no work to do.",
             status=common_pb2.SUCCESS,
@@ -52,7 +55,7 @@ def RunSteps(api, props):
         api.git.fetch("origin", tags=True)
 
     with api.step.nest("resolve release version"):
-        src_rev = last_line[len(MIRROR_FOOTER_PREFIX) :]
+        src_rev = mirror_footer_line[len(MIRROR_FOOTER_PREFIX) :]
         release_version = api.release.ref_to_release_version(
             src_rev,
             src_checkout,
