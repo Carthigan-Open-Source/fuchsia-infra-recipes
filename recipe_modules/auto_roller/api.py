@@ -218,6 +218,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     Options = Options
 
     CQResult = CQResult
+    GerritChange = GerritChange
 
     def attempt_roll(
         self,
