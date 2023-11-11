@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/submodule_update/${platform} g3-revision:turquoise_infra_submodule_update_20231110_RC00
+fuchsia/infra/submodule_update/${platform} g3-revision:turquoise_infra_submodule_update_20231111_RC00
