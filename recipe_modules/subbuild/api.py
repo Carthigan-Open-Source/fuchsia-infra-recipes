@@ -70,6 +70,8 @@ class _SplitBuilder:
 class SubbuildApi(recipe_api.RecipeApi):
     """API for launching subbuilds and collecting the results."""
 
+    SubbuildResult = SubbuildResult
+
     def launch(
         self,
         builder_names,
