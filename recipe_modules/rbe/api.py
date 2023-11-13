@@ -370,12 +370,13 @@ exec {wrapped_command} "$@\"
                 # retain in logdog or add the full reproxy_log.txt log file to
                 # the list of outputs.
                 diagnostic_outputs = [
-                    "bootstrap.WARNING",
+                    "bootstrap.INFO",
+                    "scandeps_server.INFO",
                     "rbe_metrics.txt",
-                    "reproxy.WARNING",
-                    "reproxy-gomaip.WARNING",
+                    "reproxy.INFO",
+                    "reproxy-gomaip.INFO",
                     "reproxy_outerr.log",
-                    "rewrapper.WARNING",
+                    "rewrapper.INFO",
                 ]
 
                 for output in diagnostic_outputs:

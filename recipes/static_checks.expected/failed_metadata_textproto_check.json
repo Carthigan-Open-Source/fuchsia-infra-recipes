@@ -2786,7 +2786,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/rbe_tmp_1/bootstrap.WARNING",
+      "[CLEANUP]/rbe_tmp_1/bootstrap.INFO",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2820,10 +2820,58 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.read bootstrap.WARNING",
+    "name": "build.teardown remote execution.read bootstrap.INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.teardown remote execution.read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
     ]
   },
   {
@@ -2882,7 +2930,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/rbe_tmp_1/reproxy.WARNING",
+      "[CLEANUP]/rbe_tmp_1/reproxy.INFO",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2916,10 +2964,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.read reproxy.WARNING",
+    "name": "build.teardown remote execution.read reproxy.INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
     ]
   },
   {
@@ -2930,7 +2978,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/rbe_tmp_1/reproxy-gomaip.WARNING",
+      "[CLEANUP]/rbe_tmp_1/reproxy-gomaip.INFO",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2964,10 +3012,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.read reproxy-gomaip.WARNING",
+    "name": "build.teardown remote execution.read reproxy-gomaip.INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
     ]
   },
   {
@@ -3026,7 +3074,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/rbe_tmp_1/rewrapper.WARNING",
+      "[CLEANUP]/rbe_tmp_1/rewrapper.INFO",
       "/path/to/tmp/"
     ],
     "env": {
@@ -3060,10 +3108,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.teardown remote execution.read rewrapper.WARNING",
+    "name": "build.teardown remote execution.read rewrapper.INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
     ]
   },
   {
