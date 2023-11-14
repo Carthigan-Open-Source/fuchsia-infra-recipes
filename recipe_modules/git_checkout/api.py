@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
 from urllib.parse import urlparse
 
 import contextlib
@@ -112,6 +113,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         submodules=True,
         submodule_force=False,
         submodule_paths=None,
+        submodule_timeout=datetime.timedelta(minutes=10),
         remote="origin",
         cache=True,
         depth=None,
@@ -130,6 +132,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             submodules (bool): Whether to sync and update submodules.
             submodule_force (bool): Whether to update submodules with --force.
             submodule_paths (list): List of path(s) to submodule(s).
+            submodule_timeout (int or timedelta): Timeout for
+                'git submodule update'.
             remote (str): Name of the remote to use.
             cache (bool): Whether to use the reference cache.
             depth (int or None): Depth in history of checkout. If None, do a
@@ -253,6 +257,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         force=submodule_force,
                         paths=submodule_paths,
                         filters=filters,
+                        timeout=submodule_timeout,
                         **kwargs,
                     )
             return path, sha
