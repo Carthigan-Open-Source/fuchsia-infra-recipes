@@ -13,6 +13,8 @@ uses to assign bugs for flaky tests to the tests' owners and put the bugs in
 the appropriate components.
 """
 
+import datetime
+
 from PB.recipes.fuchsia.test_owners import InputProperties
 
 DEPS = [
@@ -83,6 +85,7 @@ def RunSteps(api, props):
         api.step(
             "find owners",
             [api.resource("find_owners.py"), test_manifest_path, owners_path],
+            timeout=datetime.timedelta(minutes=5),
         )
 
     tests = api.file.read_json(

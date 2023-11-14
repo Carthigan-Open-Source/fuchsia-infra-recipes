@@ -398,7 +398,8 @@
       "[CLEANUP]/workdir_tmp_1/test_owners.json"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
-    "name": "find owners"
+    "name": "find owners",
+    "timeout": 300.0
   },
   {
     "cmd": [

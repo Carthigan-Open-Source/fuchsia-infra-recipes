@@ -101,42 +101,33 @@ def unique_dicts(tests):
 def find_test_owners(checkout_dir, gn_label):
     """Find a test's owners and bug components given its GN label."""
     # Strip off toolchain, target name, and leading slashes.
-    rel_test_dir = gn_label.split(":")[0].strip("/")
+    rel_test_dir = gn_label.split("(")[0].split(":")[0].strip("/")
 
     owners = []
     monorail_components = []
     issue_tracker_component_id = None
-    next_dir_to_check = os.path.join(checkout_dir, *rel_test_dir.split("/"))
-    while True:
+    current_dir = os.path.join(checkout_dir, *rel_test_dir.split("/"), "BUILD.gn")
+
+    # Give up if we reach the checkout root before finding an OWNERS file. We
+    # want to avoid falling back to global owners since global owners are
+    # for large-scale change reviews and aren't responsible for arbitrary tests.
+    while (current_dir := os.path.dirname(current_dir)) != checkout_dir and not owners:
         # If no component is defined, look for the component in the METADATA.textproto.
         # Only one component is allowed in metadata files.
         # If no component is found, fall back to OWNERS later.
-        metadata_file = os.path.join(next_dir_to_check, "METADATA.textproto")
-        monorail_component, component_id = load_metadata(metadata_file)
-        if monorail_component and not monorail_components:
-            monorail_components = [monorail_component]
-        if component_id and not issue_tracker_component_id:
-            issue_tracker_component_id = component_id
+        metadata_file = os.path.join(current_dir, "METADATA.textproto")
+        if os.path.exists(metadata_file):
+            monorail_component, component_id = load_metadata(metadata_file)
+            if monorail_component and not monorail_components:
+                monorail_components = [monorail_component]
+            if component_id and not issue_tracker_component_id:
+                issue_tracker_component_id = component_id
 
-        owners_file = os.path.join(next_dir_to_check, "OWNERS")
-        next_dir_to_check = os.path.dirname(next_dir_to_check)
-        if not os.path.exists(owners_file):
-            # Give up if we reach the checkout root before finding an OWNERS
-            # file. We want to avoid falling back to global owners since global
-            # owners are basically just for large-scale change reviews and
-            # aren't responsible for arbitrary tests.
-            if next_dir_to_check == checkout_dir:
-                break
-            continue
-        owners, new_bug_components = load_owners(owners_file)
-        if not monorail_components:
-            monorail_components = new_bug_components
-        # If we find an OWNERS file with only bug components and no owners,
-        # keep track of the bug components we found and keep searching for an
-        # OWNERS file that actually contains owners.
-        if not owners:
-            continue
-        break
+        owners_file = os.path.join(current_dir, "OWNERS")
+        if os.path.exists(owners_file):
+            owners, new_bug_components = load_owners(owners_file)
+            if not monorail_components:
+                monorail_components = new_bug_components
 
     return owners, monorail_components, issue_tracker_component_id
 
@@ -188,9 +179,6 @@ def load_owners(owners_file):
 
 def load_metadata(metadata_file):
     """Given a METADATA.textproto file, return the list of bug components."""
-    if not os.path.exists(metadata_file):
-        return None, None
-
     monorail_component = None
     issue_tracker_component_id = None
     with open(metadata_file) as f:  # pylint: disable=unspecified-encoding
@@ -263,7 +251,22 @@ class TestLoadOwners(unittest.TestCase):
         self.assertEqual(owners, ["bar@example.com"])
         self.assertEqual(bug_components, [])
 
-    def test_metadata_file(self):
+    def test_owners_alongside_build_file(self):
+        gn_label = "//foo/bar($toolchain)"
+        self._write_file(
+            # OWNERS file is in the same directory as the BUILD.gn file that
+            # declared the test.
+            os.path.join(self.tempdir.name, "foo", "bar", "OWNERS"),
+            ["foo@example.com"],
+        )
+        owners, monorail_components, issue_tracker_component_id = find_test_owners(
+            self.tempdir.name, gn_label
+        )
+        self.assertEqual(owners, ["foo@example.com"])
+        self.assertEqual(monorail_components, [])
+        self.assertEqual(issue_tracker_component_id, None)
+
+    def test_metadata_file_in_parent_dir(self):
         gn_label = "//foo/bar:bar($toolchain)"
         self._write_file(
             os.path.join(self.tempdir.name, "foo", "OWNERS"),
