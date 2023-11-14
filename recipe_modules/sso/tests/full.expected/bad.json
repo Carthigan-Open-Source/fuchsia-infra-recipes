@@ -37,7 +37,7 @@
     "cmd": [],
     "name": "steps",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -170,7 +170,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "bad hostname \".fuchsia\""
+      "humanReason": "bad hostname \".fuchsia\"\nbad hostname \"fuchsia.\"\nbad hostname \"fuch_sia\""
     },
     "name": "$result"
   }

@@ -1476,7 +1476,7 @@
     "cmd": [],
     "name": "validate",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
