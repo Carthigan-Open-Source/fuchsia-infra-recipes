@@ -25,6 +25,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         revision=None,
         ignore_build_input=False,
         step_name="checkout",
+        submodule_timeout=datetime.timedelta(minutes=10),
         **kwargs,
     ):
         """Clone a repository using git, respecting the Buildbucket input.
@@ -45,6 +46,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 "main" branch. This is equivalent to setting revision="main".
             step_name (str or None): Name of the top-level checkout step. If
                 None or empty, no step nesting will be used.
+            submodule_timeout (int or timedelta): Timeout for
+                'git submodule update'.
         """
         if ignore_build_input:
             assert (
@@ -55,7 +58,13 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         nest = self.m.step.nest(step_name) if step_name else contextlib.nullcontext()
         with nest, self.m.context(infra_steps=True):
             if revision:
-                return self._checkout(repo, path=path, ref=revision, **kwargs)
+                return self._checkout(
+                    repo,
+                    path=path,
+                    ref=revision,
+                    submodule_timeout=submodule_timeout,
+                    **kwargs,
+                )
 
             build_input = self.m.buildbucket.build.input
             if build_input.gerrit_changes:
@@ -65,15 +74,28 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     == repo
                 ):
                     return self._checkout_gerrit_change(
-                        change, path=path, rebase_merges=rebase_merges, **kwargs
+                        change,
+                        path=path,
+                        rebase_merges=rebase_merges,
+                        submodule_timeout=submodule_timeout,
+                        **kwargs,
                     )
             elif build_input.gitiles_commit.project:
                 gitiles_commit = build_input.gitiles_commit
                 if f"https://{gitiles_commit.host}/{gitiles_commit.project}" == repo:
                     return self._checkout_gitiles_commit(
-                        build_input.gitiles_commit, path=path, **kwargs
+                        build_input.gitiles_commit,
+                        path=path,
+                        submodule_timeout=submodule_timeout,
+                        **kwargs,
                     )
-            return self._checkout(repo, path=path, ref=fallback_ref, **kwargs)
+            return self._checkout(
+                repo,
+                path=path,
+                ref=fallback_ref,
+                submodule_timeout=submodule_timeout,
+                **kwargs,
+            )
 
     def _checkout_gitiles_commit(self, gitiles_commit, path, **kwargs):
         """Checkout a commit specified by a GitilesCommit."""
