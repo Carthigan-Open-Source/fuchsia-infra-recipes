@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/jiri/${platform} git_revision:f859c399ef8711a386a71ab5dc8885d93f8d0c86
+fuchsia/tools/jiri/${platform} git_revision:0634cc2178139f320c5707e211b1b59fee9cac72
