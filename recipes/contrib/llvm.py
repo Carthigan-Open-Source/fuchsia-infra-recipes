@@ -108,8 +108,10 @@ def RunSteps(api, props):
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()
 
-    host_platform = api.cipd_util.platform_name
-    platform = props.platform or host_platform
+    host_platform = api.platform_util.host
+    target_platform = api.platform_util.platform(
+        props.platform or host_platform.platform
+    )
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -117,13 +119,13 @@ def RunSteps(api, props):
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", props.version)
-            if platform.startswith("linux"):
+            if host_platform.is_linux:
                 pkgs.add_package(
                     "fuchsia/third_party/sysroot/linux",
                     "integration",
                     "sysroot",
                 )
-            if platform.startswith("fuchsia"):
+            if target_platform.is_fuchsia:
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
 
@@ -135,14 +137,13 @@ def RunSteps(api, props):
 
     # build llvm
     with api.macos_sdk(), remote_build_context:
-        target_platform = api.platform_util.platform(platform)
-        triple = target_platform.triple
+        target_triple = target_platform.triple
         build_dir = staging_dir.join("llvm_build_dir")
-        api.file.ensure_directory(f"create {triple} llvm build dir", build_dir)
+        api.file.ensure_directory("create llvm build dir", build_dir)
 
-        target = ARCH_TO_TARGET[triple.split("-")[0]]
+        target_arch = ARCH_TO_TARGET[target_triple.split("-")[0]]
         if target_platform.is_fuchsia:
-            sysroot = cipd_dir.join("sdk", "arch", target, "sysroot")
+            sysroot = cipd_dir.join("sdk", "arch", target_arch, "sysroot")
         elif target_platform.is_linux:
             sysroot = cipd_dir.join("sysroot")
         elif target_platform.is_mac:
@@ -155,11 +156,11 @@ def RunSteps(api, props):
             "-DCMAKE_INSTALL_PREFIX=",
             f"-DCMAKE_SYSROOT={sysroot}",
             f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_C_COMPILER_TARGET={triple}",
+            f"-DCMAKE_C_COMPILER_TARGET={target_triple}",
             f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-            f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
+            f"-DCMAKE_CXX_COMPILER_TARGET={target_triple}",
             f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
+            f"-DCMAKE_ASM_COMPILER_TARGET={target_triple}",
         ]
 
         if not target_platform.is_mac:
@@ -197,7 +198,7 @@ def RunSteps(api, props):
                 + "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
             ]
 
-        if platform != host_platform:
+        if target_platform != host_platform:
             system = target_platform.os.replace("mac", "darwin").capitalize()
             extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
 
@@ -225,7 +226,7 @@ def RunSteps(api, props):
                     # this.
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                 ],
-                platform=api.platform_util.platform(host_platform),
+                platform=host_platform,
                 install_dir=api.path.mkdtemp("install"),
             )
             use_zlib_options = [
@@ -251,13 +252,13 @@ def RunSteps(api, props):
                 f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
             ]
 
-        with api.step.nest(triple):
+        with api.step.nest(target_triple):
             api.cmake.build_with_ninja(
                 src_dir=llvm_dir.join("llvm"),
                 build_dir=build_dir,
                 extra_args=[
                     "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-                    f"-DLLVM_HOST_TRIPLE={triple}",
+                    f"-DLLVM_HOST_TRIPLE={target_triple}",
                     "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
                     "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
                     "-DLLVM_BUILD_LLVM_DYLIB=ON",
@@ -293,13 +294,14 @@ def RunSteps(api, props):
 
     api.cas_util.upload(pkg_dir)
 
-    api.cipd_util.upload_package(
-        f"fuchsia/third_party/llvm/{platform}",
-        pkg_dir,
-        search_tag={"git_revision": revision},
-        repository=props.repository,
-        metadata=[("version", llvm_version)],
-    )
+    if props.upload_package:
+        api.cipd_util.upload_package(
+            f"fuchsia/third_party/llvm/{target_platform.platform}",
+            pkg_dir,
+            search_tag={"git_revision": revision},
+            repository=props.repository,
+            metadata=[("version", llvm_version)],
+        )
 
 
 def GenTests(api):
@@ -310,7 +312,7 @@ def GenTests(api):
             api.test(platform.replace("-", "_"))
             + api.platform(host_os, 64)
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-            + api.properties(platform=platform)
+            + api.properties(platform=platform, upload_package=True)
             + api.step_data(
                 "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
             )

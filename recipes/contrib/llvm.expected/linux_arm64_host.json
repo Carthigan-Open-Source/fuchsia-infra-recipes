@@ -719,7 +719,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "create aarch64-linux-gnu llvm build dir"
+    "name": "create llvm build dir"
   },
   {
     "cmd": [],
@@ -2665,128 +2665,6 @@
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cipd",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/llvm/linux-arm64\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/llvm/linux-arm64\", \"root\": \"[START_DIR]/staging/root\"}",
-      "-out",
-      "[CLEANUP]/cipd-util-build_tmp_1/llvm.pkg",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.build fuchsia/third_party/llvm/linux-arm64",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/linux-arm64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/llvm/linux-arm64",
-      "-tag",
-      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.cipd search fuchsia/third_party/llvm/linux-arm64 git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_1/llvm.pkg",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
-      "-tag",
-      "version:7.0.0svn",
-      "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
-      "git_repository:https://llvm.googlesource.com/llvm-project",
-      "-metadata",
-      "version:7.0.0svn",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.register fuchsia/third_party/llvm/linux-arm64",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/linux-arm64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/llvm/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/llvm/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

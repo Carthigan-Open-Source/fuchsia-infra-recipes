@@ -1134,7 +1134,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "create x86_64-apple-darwin llvm build dir"
+    "name": "create llvm build dir"
   },
   {
     "cmd": [],

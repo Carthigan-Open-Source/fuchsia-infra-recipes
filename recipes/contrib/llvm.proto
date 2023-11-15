@@ -21,4 +21,7 @@ message InputProperties {
 
   // Use reclient for remote C++ builds (takes precedence over Goma).
   bool use_rbe = 5;
+
+  // Upload package to CIPD.
+  bool upload_package = 6;
 }
