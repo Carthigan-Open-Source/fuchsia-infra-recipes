@@ -1115,7 +1115,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir"
+      "[START_DIR]/staging/llvm_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2969,7 +2969,7 @@
       "-S",
       "[START_DIR]/llvm-llvm-project/llvm",
       "-B",
-      "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
+      "[START_DIR]/staging/llvm_build_dir",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
@@ -3030,7 +3030,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
+      "[START_DIR]/staging/llvm_build_dir",
       "-j80",
       "distribution"
     ],
@@ -3060,7 +3060,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
+      "[START_DIR]/staging/llvm_build_dir",
       "install-distribution"
     ],
     "env": {

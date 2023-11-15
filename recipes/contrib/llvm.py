@@ -37,14 +37,14 @@ ARCH_TO_TARGET = {
     "arm64": "arm64",
 }
 
-PLATFORM_TO_TRIPLE = {
-    "linux-amd64": ["x86_64-linux-gnu"],
-    "linux-arm64": ["aarch64-linux-gnu"],
-    "mac-amd64": ["x86_64-apple-darwin"],
-    "mac-arm64": ["arm64-apple-darwin"],
-    "fuchsia": ["x86_64-fuchsia", "aarch64-fuchsia"],
-}
-PLATFORMS = PLATFORM_TO_TRIPLE.keys()
+PLATFORMS = [
+    "linux-amd64",
+    "linux-arm64",
+    "mac-amd64",
+    "mac-arm64",
+    "fuchsia-amd64",
+    "fuchsia-arm64",
+]
 
 LLVM_PROJECT_GIT = "https://llvm.googlesource.com/llvm-project"
 
@@ -135,187 +135,151 @@ def RunSteps(api, props):
 
     # build llvm
     with api.macos_sdk(), remote_build_context:
-        targets = PLATFORM_TO_TRIPLE[platform]
-        for triple in targets:
-            build_dir = staging_dir.join(f"llvm_{triple.replace('-', '_')}_build_dir")
-            api.file.ensure_directory(f"create {triple} llvm build dir", build_dir)
+        target_platform = api.platform_util.platform(platform)
+        triple = target_platform.triple
+        build_dir = staging_dir.join("llvm_build_dir")
+        api.file.ensure_directory(f"create {triple} llvm build dir", build_dir)
 
-            if len(targets) > 1:
-                install_dir = staging_dir.join(
-                    f"llvm_{triple.replace('-', '_')}_install_dir"
-                )
-                api.file.ensure_directory(
-                    f"create {triple} llvm install dir", install_dir
-                )
-            else:
-                install_dir = pkg_dir
+        target = ARCH_TO_TARGET[triple.split("-")[0]]
+        if target_platform.is_fuchsia:
+            sysroot = cipd_dir.join("sdk", "arch", target, "sysroot")
+        elif target_platform.is_linux:
+            sysroot = cipd_dir.join("sysroot")
+        elif target_platform.is_mac:
+            # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
+            sysroot = api.macos_sdk.sysroot
 
-            target = ARCH_TO_TARGET[triple.split("-")[0]]
-            if platform == "fuchsia":
-                sysroot = cipd_dir.join("sdk", "arch", target, "sysroot")
-            elif platform.startswith("linux"):
-                sysroot = cipd_dir.join("sysroot")
-            elif platform.startswith("mac"):
-                # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
-                sysroot = api.macos_sdk.sysroot
+        # Shared build options between mac and linux builders.
+        extra_options = [
+            f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
+            "-DCMAKE_INSTALL_PREFIX=",
+            f"-DCMAKE_SYSROOT={sysroot}",
+            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+            f"-DCMAKE_C_COMPILER_TARGET={triple}",
+            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+            f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
+            f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+            f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
+        ]
 
-            # Shared build options between mac and linux builders.
-            extra_options = [
-                f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-                "-DCMAKE_INSTALL_PREFIX=",
-                f"-DCMAKE_SYSROOT={sysroot}",
-                f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-                f"-DCMAKE_C_COMPILER_TARGET={triple}",
-                f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-                f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
-                f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-                f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
+        if not target_platform.is_mac:
+            extra_options += [
+                f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
+                f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+                f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+                f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+                f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+                f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+                f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+            ]
+        else:
+            extra_options += [
+                f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
             ]
 
-            if not platform.startswith("mac"):
-                extra_options += [
-                    f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
-                    f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-                    f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-                    f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-                    f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-                    f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-                    f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+        # TODO: deduplicate these flags with clang_toolchain recipe.
+        if target_platform.is_linux:
+            llvm_linker_flags = [
+                f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
+                for mode in ["SHARED", "MODULE", "EXE"]
+            ]
+        elif target_platform.is_mac:
+            llvm_linker_flags = [
+                f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                for mode in ["SHARED", "MODULE", "EXE"]
+            ]
+        elif target_platform.is_fuchsia:
+            llvm_linker_flags = [
+                "-DCROSS_TOOLCHAIN_FLAGS_NATIVE="
+                + "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;"
+                + "-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;"
+                + "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;"
+                + "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
+            ]
+
+        if platform != host_platform:
+            system = target_platform.os.replace("mac", "darwin").capitalize()
+            extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
+
+        compiler_launcher = None
+        if props.use_rbe:
+            compiler_launcher = api.rbe.cxx_compiler_wrapper()
+        elif use_goma:
+            compiler_launcher = api.goma.goma_dir.join("gomacc")
+
+        if compiler_launcher:
+            extra_options.extend(
+                [
+                    f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
+                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}",
+                    f"-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_launcher}",
                 ]
-            else:
-                extra_options += [
-                    f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
-                ]
-
-            # TODO: deduplicate these flags with clang_toolchain recipe.
-            if platform.startswith("linux"):
-                llvm_linker_flags = [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
-                    for mode in ["SHARED", "MODULE", "EXE"]
-                ]
-            elif platform.startswith("mac"):
-                llvm_linker_flags = [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
-                    for mode in ["SHARED", "MODULE", "EXE"]
-                ]
-            elif platform == "fuchsia":
-                llvm_linker_flags = [
-                    "-DCROSS_TOOLCHAIN_FLAGS_NATIVE="
-                    + "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;"
-                    + "-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;"
-                    + "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;"
-                    + "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
-                ]
-
-            if platform != host_platform:
-                system = platform.split("-")[0].replace("mac", "darwin").capitalize()
-                extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
-
-            compiler_launcher = None
-            if props.use_rbe:
-                compiler_launcher = api.rbe.cxx_compiler_wrapper()
-            elif use_goma:
-                compiler_launcher = api.goma.goma_dir.join("gomacc")
-
-            if compiler_launcher:
-                extra_options.extend(
-                    [
-                        f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
-                        f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}",
-                        f"-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_launcher}",
-                    ]
-                )
-
-            # We only need a host build.
-            with api.step.nest("zlib"):
-                zlib_install_dir_host = api.zlib.build(
-                    cmake_extra_args=extra_options
-                    + [
-                        # TODO: once we no longer build libLTO, we can drop
-                        # this.
-                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    ],
-                    platform=api.platform_util.platform(host_platform),
-                    install_dir=api.path.mkdtemp("install"),
-                )
-                use_zlib_options = [
-                    f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
-                    f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
-                ]
-
-            # We only need a host build.
-            with api.step.nest("zstd"):
-                zstd_install_dir_host = api.zstd.build(
-                    cmake_extra_args=extra_options
-                    + [
-                        "-DZSTD_BUILD_SHARED=OFF",
-                        # TODO: once we no longer build libLTO, we can drop
-                        # this.
-                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    ],
-                    ninja_jobs=ninja_jobs,
-                    install_dir=api.path.mkdtemp("install"),
-                )
-                use_zstd_options = [
-                    f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host.join('include')}",
-                    f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
-                ]
-
-            with api.step.nest(triple):
-                api.cmake.build_with_ninja(
-                    src_dir=llvm_dir.join("llvm"),
-                    build_dir=build_dir,
-                    extra_args=[
-                        "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-                        f"-DLLVM_HOST_TRIPLE={triple}",
-                        "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
-                        "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
-                        "-DLLVM_BUILD_LLVM_DYLIB=ON",
-                        "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
-                        "-DLLVM_ENABLE_LIBXML2=OFF",
-                        "-DLLVM_ENABLE_TERMINFO=OFF",
-                        "-DLLVM_ENABLE_ZLIB=ON",
-                        "-DLLVM_ENABLE_ZSTD=ON",
-                        "-DLLVM_ENABLE_BACKTRACES=OFF",
-                        "-DLLVM_ENABLE_LLD=ON",
-                    ]
-                    + llvm_linker_flags
-                    + extra_options
-                    + use_zlib_options
-                    + use_zstd_options,
-                    build_args=["distribution"],
-                    install_cmd="install-distribution",
-                    ninja_jobs=ninja_jobs,
-                    install_dir=install_dir,
-                )
-            if platform == "fuchsia":
-                api.file.copytree(
-                    f"copy {triple} libs",
-                    install_dir.join("lib"),
-                    pkg_dir.join("arch", target, "lib"),
-                )
-
-        if platform == "fuchsia":
-            api.step(
-                "merge headers",
-                cmd=[
-                    "python3",
-                    api.resource("merge_headers.py"),
-                    "--out",
-                    pkg_dir.join("pkg", "llvm", "include"),
-                    "--def1",
-                    "__aarch64__",
-                    "--def2",
-                    "__x86_64__",
-                    staging_dir.join("llvm_x86_64_fuchsia_install_dir", "include"),
-                    staging_dir.join("llvm_aarch64_fuchsia_install_dir", "include"),
-                ],
             )
 
-    if platform == "fuchsia":
-        include_dir = pkg_dir.join("pkg", "llvm", "include")
-    else:
-        include_dir = pkg_dir.join("include")
+        # We only need a host build.
+        with api.step.nest("zlib"):
+            zlib_install_dir_host = api.zlib.build(
+                cmake_extra_args=extra_options
+                + [
+                    # TODO: once we no longer build libLTO, we can drop
+                    # this.
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                ],
+                platform=api.platform_util.platform(host_platform),
+                install_dir=api.path.mkdtemp("install"),
+            )
+            use_zlib_options = [
+                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
+                f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+            ]
+
+        # We only need a host build.
+        with api.step.nest("zstd"):
+            zstd_install_dir_host = api.zstd.build(
+                cmake_extra_args=extra_options
+                + [
+                    "-DZSTD_BUILD_SHARED=OFF",
+                    # TODO: once we no longer build libLTO, we can drop
+                    # this.
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                ],
+                ninja_jobs=ninja_jobs,
+                install_dir=api.path.mkdtemp("install"),
+            )
+            use_zstd_options = [
+                f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host.join('include')}",
+                f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
+            ]
+
+        with api.step.nest(triple):
+            api.cmake.build_with_ninja(
+                src_dir=llvm_dir.join("llvm"),
+                build_dir=build_dir,
+                extra_args=[
+                    "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                    f"-DLLVM_HOST_TRIPLE={triple}",
+                    "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
+                    "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
+                    "-DLLVM_BUILD_LLVM_DYLIB=ON",
+                    "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
+                    "-DLLVM_ENABLE_LIBXML2=OFF",
+                    "-DLLVM_ENABLE_TERMINFO=OFF",
+                    "-DLLVM_ENABLE_ZLIB=ON",
+                    "-DLLVM_ENABLE_ZSTD=ON",
+                    "-DLLVM_ENABLE_BACKTRACES=OFF",
+                    "-DLLVM_ENABLE_LLD=ON",
+                ]
+                + llvm_linker_flags
+                + extra_options
+                + use_zlib_options
+                + use_zstd_options,
+                build_args=["distribution"],
+                install_cmd="install-distribution",
+                ninja_jobs=ninja_jobs,
+                install_dir=pkg_dir,
+            )
+
+    include_dir = pkg_dir.join("include")
     step_result = api.file.read_text(
         "llvm-config.h",
         include_dir.join("llvm", "Config", "llvm-config.h"),
