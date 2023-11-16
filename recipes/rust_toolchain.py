@@ -233,6 +233,7 @@ def RunSteps(api, props):
                     "install",
                     "--config",
                     config_file,
+                    "--skip-stage0-validation",
                 ],
             )
 

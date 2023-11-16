@@ -1454,7 +1454,8 @@
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "install",
       "--config",
-      "config.toml"
+      "config.toml",
+      "--skip-stage0-validation"
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
