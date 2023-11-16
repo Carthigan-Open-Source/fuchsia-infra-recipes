@@ -391,8 +391,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             for arg in test_spec.zircon_args:
                 cmd.extend(["-zircon-args", arg])
 
-            if test_spec.skip_tefmocheck:
-                cmd.extend("-skip-tefmocheck")
+            if test_spec.upload_results_from_swarming:
+                cmd.extend("-upload-to-resultdb")
 
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:

@@ -266,7 +266,7 @@ message Fuchsia {
     // Either this or target_shard_duration_secs should be set, not both.
     int32 target_test_count = 34;
 
-    // Whether to run tefmocheck.
-    bool skip_tefmocheck = 35;
+    // Whether to upload test results from swarming.
+    bool upload_results_from_swarming = 35;
   }
 }

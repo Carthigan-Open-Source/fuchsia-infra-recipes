@@ -46,7 +46,7 @@ PROPERTIES = {
         default=False,
         help="Whether to run a task that will fail and abort early",
     ),
-    "skip_tefmocheck": Property(
+    "upload_results_from_swarming": Property(
         kind=bool,
         default=False,
         help="Whether to run tefmocheck",
@@ -71,11 +71,11 @@ class Task(swarming_retry_api.Task):
         """
 
         abort_early = kwargs.pop("abort_early", False)
-        skip_tefmocheck = kwargs.pop("skip_tefmocheck", False)
+        upload_results_from_swarming = kwargs.pop("upload_results_from_swarming", False)
         super().__init__(*args, **kwargs)
         self._next_task_id = int(initial_task_id)
         self.abort_early_if_failed = abort_early
-        self.skip_tefmocheck = skip_tefmocheck
+        self.upload_results_from_swarming = upload_results_from_swarming
 
     def launch(self, _):
         kwargs = {
