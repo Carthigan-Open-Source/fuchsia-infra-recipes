@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/dumb_init/${platform} g3-revision:turquoise_infra_dumb_init_20231104_RC00
+fuchsia/infra/dumb_init/${platform} g3-revision:turquoise_infra_dumb_init_20231117_RC00
