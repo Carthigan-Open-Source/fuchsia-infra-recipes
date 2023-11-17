@@ -88,13 +88,13 @@ class ShacApi(recipe_api.RecipeApi):
             with self.m.context(cwd=root):
                 changed_files = set(self.m.git.get_changed_files("list affected files"))
 
-        failed_checks = set()
         comments = collections.defaultdict(list)
+        # Mapping from check name to list of error messages.
+        errors_by_check = collections.defaultdict(list)
+
         for run in step.proto.output.runs:
             check_name = run.tool.driver.name
             for result in run.results:
-                if result.level == "error":
-                    failed_checks.add(check_name)
                 # Schema:
                 # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#robot-comment-input
                 comment = {
@@ -104,12 +104,7 @@ class ShacApi(recipe_api.RecipeApi):
                 }
                 if result.locations:
                     loc = result.locations[0].physical_location
-                    if path := loc.artifact_location.uri:
-                        # Filter out comments from unchanged files.
-                        if path not in changed_files:
-                            continue
-                    else:
-                        path = "/COMMIT_MSG"
+                    path = loc.artifact_location.uri or "/COMMIT_MSG"
                     # If start_line equals 0, then the whole region is zeroes, which
                     # indicates the entire file. Gerrit applies the comment to the
                     # entire file if `range` is unset.
@@ -119,6 +114,14 @@ class ShacApi(recipe_api.RecipeApi):
                         )
                 else:
                     path = "/PATCHSET_LEVEL"
+                if result.level == "error":
+                    line = ""
+                    if rng := comment.get("range"):
+                        line = f"({rng['start_line']})"
+                    # Only include the first line of the message, other lines
+                    # will mess up formatting of the build summary.
+                    msg = result.message.text.splitlines()[0]
+                    errors_by_check[check_name].append(f"{path}{line}: {msg}")
                 comment["path"] = path
                 comment["fix_suggestions"] = [
                     {
@@ -140,6 +143,14 @@ class ShacApi(recipe_api.RecipeApi):
                     for fix in result.fixes
                 ]
                 comments[path].append(comment)
+
+        # Only include comments for changed files or special files like
+        # "/COMMIT_MESSAGE".
+        comments = {
+            path: c
+            for path, c in comments.items()
+            if path in changed_files or path.startswith("/")
+        }
 
         if emit_comments and comments:
             gerrit_change = bb_input.gerrit_changes[0]
@@ -189,13 +200,22 @@ class ShacApi(recipe_api.RecipeApi):
                     robot_comments=new_comments,
                 )
 
-        if step.retcode:
-            msg = "Checks failed"
-            if failed_checks:
-                msg += ":\n\n"
-                for check in sorted(failed_checks):
-                    msg += f"- {check}\n"
-            raise self.m.step.StepFailure(msg)
+        if not step.retcode:
+            return
+
+        msg = "Checks failed"
+        if errors_by_check:
+            msg += ":\n\n"
+        for check, errors in sorted(errors_by_check.items()):
+            msg += f"- {check}\n"
+            max_errors_to_show = 10
+            to_hide = len(errors) - max_errors_to_show
+            if to_hide > 1:
+                errors[max_errors_to_show:] = [f"({to_hide} more errors)"]
+            for err in errors:
+                msg += f"  - {err}\n"
+
+        raise self.m.step.StepFailure(msg)
 
     def _sarif_region_to_gerrit_range(self, path, region, root):
         # If start_line is zero than all other fields are assumed to be zero, which

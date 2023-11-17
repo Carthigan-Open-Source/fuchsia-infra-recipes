@@ -214,6 +214,32 @@ def GenTests(api):
                                 ),
                             ],
                         ),
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(
+                                    name="check_with_lots_of_errors"
+                                )
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(
+                                        text="oops there's a problem"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri=f"src/foo{i}.py",
+                                                ),
+                                                region=sarif_pb2.Region(start_line=i),
+                                            )
+                                        )
+                                    ],
+                                )
+                                for i in range(20)
+                            ],
+                        ),
                     ],
                 )
             ),
