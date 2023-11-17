@@ -372,7 +372,32 @@
       "[START_DIR]/checkout/update.sh"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "name": "run update.sh"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_1/commit_message.txt",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
+    "infra_step": true,
+    "name": "read commit message file",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit_message.txt@New commit.@@@",
+      "@@@STEP_LOG_END@commit_message.txt@@@"
+    ]
   },
   {
     "cmd": [
@@ -383,6 +408,9 @@
       "--exclude-standard"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "name": "check for no-op commit",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -397,6 +425,9 @@
       "--update"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "git add",
     "timeout": 60.0
@@ -408,6 +439,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "git rev-parse",
     "timeout": 60.0
@@ -427,6 +461,9 @@
       "--cached"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
     "timeout": 60.0,
@@ -455,6 +492,9 @@
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
     "timeout": 60.0,
@@ -485,6 +525,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
@@ -513,6 +556,9 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -533,6 +579,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -562,6 +611,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "check for identical roll",
     "timeout": 600,
@@ -587,11 +639,14 @@
       "git",
       "commit",
       "-m",
-      "Run \"update.sh\"\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic42e2adc21e51877c21ce043876310f40a23ba91",
+      "New commit.\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic42e2adc21e51877c21ce043876310f40a23ba91",
       "-a",
       "--no-verify"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "git commit",
     "timeout": 600.0
@@ -606,6 +661,9 @@
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "git push",
     "timeout": 180.0,
@@ -631,6 +689,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "name": "check for completion.check if done (0)",
     "timeout": 600,

@@ -247,6 +247,9 @@
       "val"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -273,6 +276,9 @@
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -299,6 +305,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -335,6 +344,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -375,6 +387,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -401,6 +416,39 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_1/commit_message.txt",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read commit message file",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@commit_message.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "ls-files",
       "--modified",
@@ -408,6 +456,9 @@
       "--exclude-standard"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -434,6 +485,9 @@
       "--update"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -457,6 +511,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -488,6 +545,9 @@
       "--cached"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -528,6 +588,9 @@
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder############"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -570,6 +633,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -610,6 +676,9 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -642,6 +711,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -683,6 +755,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -725,6 +800,9 @@
       "--no-verify"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -751,6 +829,9 @@
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -788,6 +869,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

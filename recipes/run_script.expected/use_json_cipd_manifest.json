@@ -625,6 +625,9 @@
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -651,6 +654,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -699,6 +705,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -741,6 +750,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"

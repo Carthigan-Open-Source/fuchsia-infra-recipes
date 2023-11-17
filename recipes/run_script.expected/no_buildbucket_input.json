@@ -372,6 +372,9 @@
       "[START_DIR]/checkout/run-tests.sh"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
+    },
     "name": "run run-tests.sh"
   },
   {

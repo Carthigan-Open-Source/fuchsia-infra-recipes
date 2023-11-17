@@ -24,6 +24,10 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
+# The env var where scripts can write a file containing the
+# commit message they'd like to use with the roll.
+COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
+
 
 def RunSteps(api, props):
     checkout_dir = api.path["start_dir"].join("checkout")
@@ -62,7 +66,10 @@ def RunSteps(api, props):
             fallback_ref=props.fallback_ref,
         )
 
-    with api.context(cwd=checkout_dir):
+    tempdir = api.path.mkdtemp()
+    commit_msg_file = tempdir.join("commit_message.txt")
+    env = {COMMIT_MESSAGE_FILE_ENV: commit_msg_file}
+    with api.context(cwd=checkout_dir, env=env):
         script_configs = []
         if props.script_configs:
             script_configs = props.script_configs
@@ -71,12 +78,22 @@ def RunSteps(api, props):
             process_script(api, script_config, props, checkout_dir)
 
         if props.attempt_roll:
+            commit_message = ""
+            api.path.mock_add_paths(commit_msg_file)
+            if api.path.exists(commit_msg_file):
+                commit_message = api.file.read_text(
+                    "read commit message file", commit_msg_file
+                )
+            # If the commit message file does not exist or is empty,
+            # use default commit message.
+            if not commit_message:
+                commit_message = (
+                    f"Run \"{','.join([config.script for config in script_configs])}\""
+                )
             change = api.auto_roller.attempt_roll(
                 props.roll_options,
                 repo_dir=checkout_dir,
-                commit_message=(
-                    f"Run \"{','.join([config.script for config in script_configs])}\""
-                ),
+                commit_message=commit_message,
             )
             return api.auto_roller.raw_result(change)
 
@@ -335,6 +352,7 @@ def GenTests(api):
             roll_options=api.auto_roller.Options(remote=remote),
         )
         + api.auto_roller.success()
+        + api.step_data("read commit message file", api.file.read_text("New commit."))
     )
 
     yield (

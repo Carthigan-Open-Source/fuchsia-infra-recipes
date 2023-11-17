@@ -3533,6 +3533,9 @@
       "[START_DIR]/checkout/run-tests.sh"
     ],
     "cwd": "[START_DIR]/checkout",
+    "env": {
+      "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_4/commit_message.txt"
+    },
     "luci_context": {
       "realm": {
         "name": "project:ci"
