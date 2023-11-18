@@ -10,4 +10,4 @@ $ResolvedVersions coverage_cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/coverage/absolute_uploader/${platform} g3-revision:fuchsia.infra.coverage.upload_clients_20231113_RC00
+fuchsia/coverage/absolute_uploader/${platform} g3-revision:fuchsia.infra.coverage.upload_clients_20231117_RC00
