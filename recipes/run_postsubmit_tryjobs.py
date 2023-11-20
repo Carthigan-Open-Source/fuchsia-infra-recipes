@@ -32,6 +32,7 @@ def RunSteps(api, props):
             presentation=presentation,
             hide_in_gerrit=False,
             set_swarming_parent_run_id=False,
+            include_sub_invs=False,
         )
 
     with api.step.nest("collect postsubmit builds"):
