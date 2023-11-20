@@ -5,9 +5,13 @@
 
 import dataclasses
 import functools
-from typing import Optional
+from typing import Optional, Sequence
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    builder_common as builder_common_pb2,
+    common as common_pb2,
+)
 from recipe_engine import recipe_api
 
 
@@ -23,7 +27,7 @@ class BuilderStatus:
     incomplete_included: bool
 
     @property
-    def link(self):
+    def link(self) -> str:
         return (
             f"https://ci.chromium.org/ui/p/{self.project}/builders/"
             f"{self.bucket}/{self.builder}"
@@ -32,6 +36,8 @@ class BuilderStatus:
 
 class BuilderStatusApi(recipe_api.RecipeApi):
     """Check the status of builders."""
+
+    BuilderStatus = BuilderStatus
 
     @functools.cached_property
     def buildbucket_config(self):
@@ -42,7 +48,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         project: str,
         bucket: str,
         builder: str,
-    ):
+    ) -> bool:
         if project != self.m.buildbucket.build.builder.project:
             raise Exception("only the current project is supported")  # pragma: no cover
 
@@ -58,6 +64,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             for b in bkt.swarming.builders
         )
 
+    # BuilderStatus is defined here but pylint thinks it isn't.
     def retrieve(
         self,
         project: Optional[str] = None,
@@ -65,19 +72,21 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         n: int = 10,
         include_incomplete: bool = True,
-    ) -> BuilderStatus:
-        this_builder = self.m.buildbucket.build.builder
-        project = project or this_builder.project
-        bucket = bucket or this_builder.bucket
-        builder = builder or this_builder.builder
+    ) -> BuilderStatus:  # pylint: disable=undefined-variable
+        this_builder: builder_common_pb2.BuilderID = self.m.buildbucket.build.builder
+        project: str = project or this_builder.project
+        bucket: str = bucket or this_builder.bucket
+        builder: str = builder or this_builder.builder
 
-        exists = self._does_builder_exist(project, bucket, builder)
+        exists: bool = self._does_builder_exist(project, bucket, builder)
 
-        builds = ()
+        builds: Sequence[build_pb2.Build] = ()
         if exists:
-            status = None if include_incomplete else common_pb2.ENDED_MASK
+            status: Optional[common_pb2.Status] = common_pb2.ENDED_MASK
+            if include_incomplete:
+                status = None
 
-            builds = tuple(
+            builds: Sequence[build_pb2.Build] = tuple(
                 self.m.buildbucket_util.last_n_builds(
                     project=project,
                     bucket=bucket,
