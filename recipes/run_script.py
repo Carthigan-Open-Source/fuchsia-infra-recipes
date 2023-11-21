@@ -90,9 +90,12 @@ def RunSteps(api, props):
                 commit_message = (
                     f"Run \"{','.join([config.script for config in script_configs])}\""
                 )
+            repo_dir = checkout_dir
+            if props.roll_dir:
+                repo_dir = repo_dir.join(props.roll_dir)
             change = api.auto_roller.attempt_roll(
                 props.roll_options,
-                repo_dir=checkout_dir,
+                repo_dir=repo_dir,
                 commit_message=commit_message,
             )
             return api.auto_roller.raw_result(change)
@@ -349,6 +352,7 @@ def GenTests(api):
             ],
             remote=remote,
             attempt_roll=True,
+            roll_dir="foo/bar",
             roll_options=api.auto_roller.Options(remote=remote),
         )
         + api.auto_roller.success()

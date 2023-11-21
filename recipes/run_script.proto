@@ -33,16 +33,21 @@ message InputProperties {
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
 
+  // If `attempt_roll` is true, `roll_dir` overrides the directory in which
+  // changes will be committed. This is useful if the script is expected to
+  // modify a Jiri subproject or git submodule.
+  string roll_dir = 9;
+
   // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this
   // option after transitioning all users to JSON-style.
-  bool use_json_cipd_yaml_manifest = 9;
+  bool use_json_cipd_yaml_manifest = 10;
 
   // Parameter used to support multiple sequential script execution
-  repeated ScriptConfig script_configs = 10;
+  repeated ScriptConfig script_configs = 11;
 
   // A path within a Fuchsia checkout to a fint parameters file. This should
   // only be used in conjunction with a jiri_manifest.
-  string fint_params_path = 11;
+  string fint_params_path = 12;
 }
 
 message ScriptConfig {

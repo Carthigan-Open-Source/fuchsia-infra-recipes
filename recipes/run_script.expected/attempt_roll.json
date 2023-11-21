@@ -407,7 +407,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -424,7 +424,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -438,7 +438,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -460,7 +460,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -491,7 +491,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -524,7 +524,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -555,7 +555,7 @@
       "0777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -578,7 +578,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -610,7 +610,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -643,7 +643,7 @@
       "-a",
       "--no-verify"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
@@ -660,7 +660,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/checkout/foo/bar",
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
