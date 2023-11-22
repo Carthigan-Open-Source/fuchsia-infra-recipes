@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/goma",
+    "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
@@ -119,12 +120,6 @@ def RunSteps(api, props):
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", props.version)
-            if host_platform.is_linux:
-                pkgs.add_package(
-                    "fuchsia/third_party/sysroot/linux",
-                    "integration",
-                    "sysroot",
-                )
             if target_platform.is_fuchsia:
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
@@ -134,49 +129,83 @@ def RunSteps(api, props):
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
     llvm_dir, revision = api.git_checkout(props.repository)
+    if target_platform.is_fuchsia:
+        # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
+        fuchsia_sdk_dir = cipd_dir.join("sdk")
 
     # build llvm
-    with api.macos_sdk(), remote_build_context:
+    with api.macos_sdk(), api.linux_sdk(), remote_build_context:
         target_triple = target_platform.triple
         build_dir = staging_dir.join("llvm_build_dir")
         api.file.ensure_directory("create llvm build dir", build_dir)
-
         target_arch = ARCH_TO_TARGET[target_triple.split("-")[0]]
-        if target_platform.is_fuchsia:
-            sysroot = cipd_dir.join("sdk", "arch", target_arch, "sysroot")
-        elif target_platform.is_linux:
-            sysroot = cipd_dir.join("sysroot")
-        elif target_platform.is_mac:
-            # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
-            sysroot = api.macos_sdk.sysroot
 
         # Shared build options between mac and linux builders.
-        extra_options = [
+        base_options = [
             f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
             "-DCMAKE_INSTALL_PREFIX=",
-            f"-DCMAKE_SYSROOT={sysroot}",
             f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_C_COMPILER_TARGET={target_triple}",
             f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-            f"-DCMAKE_CXX_COMPILER_TARGET={target_triple}",
             f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_ASM_COMPILER_TARGET={target_triple}",
         ]
 
-        if not target_platform.is_mac:
-            extra_options += [
-                f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
-                f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-                f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-                f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-                f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-                f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-                f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
-            ]
-        else:
-            extra_options += [
-                f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
-            ]
+        def add_platform_options(platform):
+            options = []
+            if not platform.is_mac:
+                # Linux and Fuchsia shared options.
+                options.extend(
+                    [
+                        f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
+                        f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+                        f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+                        f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+                        f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+                        f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+                        f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+                    ]
+                )
+
+                if platform.is_fuchsia:
+                    platform_sysroot = cipd_dir.join(
+                        "sdk", "arch", target_arch, "sysroot"
+                    )
+                elif platform.is_linux:
+                    platform_sysroot = api.linux_sdk.sysroot
+            else:  # is_mac
+                options.extend(
+                    [
+                        f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
+                        f"-DCMAKE_LIBTOOL={cipd_dir.join('bin', 'libtool')}",
+                        f"-DCMAKE_LIPO={cipd_dir.join('bin', 'lipo')}",
+                    ]
+                )
+                # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
+                platform_sysroot = api.macos_sdk.sysroot
+            options.extend(
+                [
+                    f"-DCMAKE_SYSROOT={platform_sysroot}",
+                    f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
+                    f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
+                    f"-DCMAKE_ASM_COMPILER_TARGET={platform.triple}",
+                ]
+            )
+            compiler_launcher = None
+            if props.use_rbe:
+                compiler_launcher = api.rbe.cxx_compiler_wrapper()
+            elif use_goma:
+                compiler_launcher = api.goma.goma_dir.join("gomacc")
+            if compiler_launcher:
+                options.extend(
+                    [
+                        f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
+                        f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}",
+                        f"-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_launcher}",
+                    ]
+                )
+            return options
+
+        host_extra_options = base_options + add_platform_options(host_platform)
+        target_extra_options = base_options + add_platform_options(target_platform)
 
         # TODO: deduplicate these flags with clang_toolchain recipe.
         if target_platform.is_linux:
@@ -191,36 +220,17 @@ def RunSteps(api, props):
             ]
         elif target_platform.is_fuchsia:
             llvm_linker_flags = [
-                "-DCROSS_TOOLCHAIN_FLAGS_NATIVE="
-                + "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;"
-                + "-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;"
-                + "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;"
-                + "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
+                f"-DCMAKE_C_FLAGS=-I{fuchsia_sdk_dir}/pkg/fdio/include -I{fuchsia_sdk_dir}/pkg/zx/include",
+                f"-DCMAKE_CXX_FLAGS=-I{fuchsia_sdk_dir}/pkg/fdio/include -I{fuchsia_sdk_dir}/pkg/zx/include",
+                f"-DCMAKE_SHARED_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -ldl -lpthread -lfdio -lzircon",
+                f"-DCMAKE_MODULE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -ldl -lpthread -lfdio -lzircon",
+                f"-DCMAKE_EXE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -ldl -lpthread -lfdio -lzircon",
             ]
-
-        if target_platform != host_platform:
-            system = target_platform.os.replace("mac", "darwin").capitalize()
-            extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
-
-        compiler_launcher = None
-        if props.use_rbe:
-            compiler_launcher = api.rbe.cxx_compiler_wrapper()
-        elif use_goma:
-            compiler_launcher = api.goma.goma_dir.join("gomacc")
-
-        if compiler_launcher:
-            extra_options.extend(
-                [
-                    f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
-                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}",
-                    f"-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_launcher}",
-                ]
-            )
 
         # We only need a host build.
         with api.step.nest("zlib"):
             zlib_install_dir_host = api.zlib.build(
-                cmake_extra_args=extra_options
+                cmake_extra_args=host_extra_options
                 + [
                     # TODO: once we no longer build libLTO, we can drop
                     # this.
@@ -237,7 +247,7 @@ def RunSteps(api, props):
         # We only need a host build.
         with api.step.nest("zstd"):
             zstd_install_dir_host = api.zstd.build(
-                cmake_extra_args=extra_options
+                cmake_extra_args=host_extra_options
                 + [
                     "-DZSTD_BUILD_SHARED=OFF",
                     # TODO: once we no longer build libLTO, we can drop
@@ -252,28 +262,59 @@ def RunSteps(api, props):
                 f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
             ]
 
+        llvm_extra_options = [
+            "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+            f"-DLLVM_HOST_TRIPLE={target_triple}",
+            "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
+            "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
+            "-DLLVM_BUILD_LLVM_DYLIB=ON",
+            "-DLLVM_ENABLE_PROJECTS=llvm",
+            "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
+            "-DLLVM_ENABLE_LIBXML2=OFF",
+            "-DLLVM_ENABLE_TERMINFO=OFF",
+            "-DLLVM_ENABLE_BACKTRACES=OFF",
+            "-DLLVM_ENABLE_LLD=ON",
+        ] + target_extra_options
+
+        if target_platform != host_platform:
+            # Doing LLVM cross compilation.
+            system = target_platform.os.replace("mac", "darwin").capitalize()
+            # Following options are needed for build/NATIVE step, which is responsible
+            # for building host tools like TableGen during the cross compilation. If
+            # these options are missing, the build bots will fail as they don't have
+            # default toolchains like gcc.
+            native_options = [
+                "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW",
+                f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+            ]
+            if host_platform.is_linux:
+                native_options.append(f"-DCMAKE_SYSROOT={api.linux_sdk.sysroot}")
+            llvm_extra_options.extend(
+                [
+                    f"-DCMAKE_SYSTEM_NAME={system}",
+                    f"-DCROSS_TOOLCHAIN_FLAGS_NATIVE={';'.join(native_options)}",
+                ]
+            )
+            # TODO(fxbug.dev/125678): Enable ZLIB and ZSTD for Fuchsia cross
+            # compilation when available.
+        else:
+            llvm_extra_options.extend(use_zlib_options)
+            llvm_extra_options.extend(use_zstd_options)
+            llvm_extra_options.extend(
+                [
+                    "-DLLVM_ENABLE_ZLIB=FORCE_ON",
+                    "-DLLVM_ENABLE_ZSTD=FORCE_ON",
+                ]
+            )
+
+        llvm_extra_options.extend(llvm_linker_flags)
         with api.step.nest(target_triple):
             api.cmake.build_with_ninja(
                 src_dir=llvm_dir.join("llvm"),
                 build_dir=build_dir,
-                extra_args=[
-                    "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-                    f"-DLLVM_HOST_TRIPLE={target_triple}",
-                    "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
-                    "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
-                    "-DLLVM_BUILD_LLVM_DYLIB=ON",
-                    "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
-                    "-DLLVM_ENABLE_LIBXML2=OFF",
-                    "-DLLVM_ENABLE_TERMINFO=OFF",
-                    "-DLLVM_ENABLE_ZLIB=ON",
-                    "-DLLVM_ENABLE_ZSTD=ON",
-                    "-DLLVM_ENABLE_BACKTRACES=OFF",
-                    "-DLLVM_ENABLE_LLD=ON",
-                ]
-                + llvm_linker_flags
-                + extra_options
-                + use_zlib_options
-                + use_zstd_options,
+                extra_args=llvm_extra_options,
                 build_args=["distribution"],
                 install_cmd="install-distribution",
                 ninja_jobs=ninja_jobs,
