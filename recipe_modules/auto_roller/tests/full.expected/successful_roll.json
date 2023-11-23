@@ -982,7 +982,7 @@
       }
     },
     "name": "git push",
-    "timeout": 180.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@redirect@new-main@@@",
       "@@@STEP_LOG_END@redirect@@@",
