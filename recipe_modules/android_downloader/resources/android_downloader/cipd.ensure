@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-turquoise_internal/infra/aemu/${platform} git_revision:b7137b8b4f8e369e7fbc86a486f0e3c4588887f4
+turquoise_internal/infra/aemu/${platform} git_revision:16635945c3eba4c4335789712f1f12baf97b93ab
