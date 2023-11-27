@@ -126,48 +126,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "steps.collect",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@3 deferred failures@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/defer/api.py\", in __call__@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@    return DeferredResult(_api=self.m, _value=func(*args, **kwargs))@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@                                              ^^^^^^^^^^^^^^^^^^^^^@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@  File \"RECIPE_REPO[fuchsia]/recipe_modules/sso/api.py\", line 53, in configure_insteadof@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@    raise self.m.step.StepFailure(f'bad hostname \"{host}\"')@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \".fuchsia\"')@recipe_engine.recipe_api.StepFailure: bad hostname \".fuchsia\"@@@",
-      "@@@STEP_LOG_END@StepFailure('bad hostname \".fuchsia\"')@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/defer/api.py\", in __call__@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@    return DeferredResult(_api=self.m, _value=func(*args, **kwargs))@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@                                              ^^^^^^^^^^^^^^^^^^^^^@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@  File \"RECIPE_REPO[fuchsia]/recipe_modules/sso/api.py\", line 53, in configure_insteadof@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@    raise self.m.step.StepFailure(f'bad hostname \"{host}\"')@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuchsia.\"')@recipe_engine.recipe_api.StepFailure: bad hostname \"fuchsia.\"@@@",
-      "@@@STEP_LOG_END@StepFailure('bad hostname \"fuchsia.\"')@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/defer/api.py\", in __call__@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@    return DeferredResult(_api=self.m, _value=func(*args, **kwargs))@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@                                              ^^^^^^^^^^^^^^^^^^^^^@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@  File \"RECIPE_REPO[fuchsia]/recipe_modules/sso/api.py\", line 53, in configure_insteadof@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@    raise self.m.step.StepFailure(f'bad hostname \"{host}\"')@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@@@@",
-      "@@@STEP_LOG_LINE@StepFailure('bad hostname \"fuch_sia\"')@recipe_engine.recipe_api.StepFailure: bad hostname \"fuch_sia\"@@@",
-      "@@@STEP_LOG_END@StepFailure('bad hostname \"fuch_sia\"')@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
       "humanReason": "bad hostname \".fuchsia\"\nbad hostname \"fuchsia.\"\nbad hostname \"fuch_sia\""
