@@ -56,7 +56,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             pkg_root (Path): The absolute path to the parent directory of the
                 package.
             search_tag (dict): The tag to search for the CIPD pin with. This
-                should contain one element and be either `git_revision` or
+                should contain one element, often either `git_revision` or
                 `version`.
             pkg_paths (list(Path)): A list of Path objects which specify the
                 paths to directories or files to upload. Defaults to [pkg_root].
@@ -140,8 +140,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             assert (
                 len(search_tag) == 1
             ), "search_tag must contain one (key: value) pair to search for."
-            search_tag_key = list(search_tag.keys())[0]
-            search_tag_value = search_tag[search_tag_key]
+            search_tag_key, search_tag_value = list(search_tag.items())[0]
             assert (
                 search_tag_value
             ), f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"

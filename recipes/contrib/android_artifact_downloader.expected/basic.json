@@ -287,72 +287,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "check if CIPD packages already exist for this bid"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "path/to/pkg/",
-      "-tag",
-      "bid:1234567",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1234567",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "path/to/pkg2/",
-      "-tag",
-      "bid:1234567",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg2/ bid:1234567",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -819,11 +753,50 @@
     "name": "upload packages to CIPD"
   },
   {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-in",
+      "[CLEANUP]/path_to_pkg_",
+      "-name",
+      "path/to/pkg/",
+      "-out",
+      "[CLEANUP]/tmp_tmp_1/unused",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload packages to CIPD.build ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload packages to CIPD.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@bid@\"1234567\"@@@",
+      "@@@SET_BUILD_PROPERTY@content_version@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"path/to/pkg/\"@@@"
     ]
@@ -871,7 +844,7 @@
       "search",
       "path/to/pkg/",
       "-tag",
-      "bid:1234567",
+      "content_version:40-chars-fake-of-the-package-instance_id",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -887,7 +860,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd.cipd search path/to/pkg/ bid:1234567",
+    "name": "upload packages to CIPD.cipd.cipd search path/to/pkg/ content_version:40-chars-fake-of-the-package-instance_id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -905,8 +878,12 @@
       "latest",
       "-tag",
       "bid:1234567",
+      "-tag",
+      "content_version:40-chars-fake-of-the-package-instance_id",
       "-metadata",
       "bbid:8945511751514863184",
+      "-metadata",
+      "bid:1234567",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -936,11 +913,50 @@
     ]
   },
   {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-in",
+      "[CLEANUP]/path_to_pkg2_",
+      "-name",
+      "path/to/pkg2/",
+      "-out",
+      "[CLEANUP]/tmp_tmp_2/unused",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload packages to CIPD.build  (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg2/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload packages to CIPD.cipd (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@bid@\"1234567\"@@@",
+      "@@@SET_BUILD_PROPERTY@content_version@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"path/to/pkg2/\"@@@"
     ]
@@ -988,7 +1004,7 @@
       "search",
       "path/to/pkg2/",
       "-tag",
-      "bid:1234567",
+      "content_version:40-chars-fake-of-the-package-instance_id",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1004,7 +1020,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd (2).cipd search path/to/pkg2/ bid:1234567",
+    "name": "upload packages to CIPD.cipd (2).cipd search path/to/pkg2/ content_version:40-chars-fake-of-the-package-instance_id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1022,8 +1038,12 @@
       "latest",
       "-tag",
       "bid:1234567",
+      "-tag",
+      "content_version:40-chars-fake-of-the-package-instance_id",
       "-metadata",
       "bbid:8945511751514863184",
+      "-metadata",
+      "bid:1234567",
       "-json-output",
       "/path/to/tmp/json"
     ],
