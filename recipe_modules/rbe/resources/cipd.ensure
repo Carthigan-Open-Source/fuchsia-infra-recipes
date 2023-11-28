@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/rbe/client/${platform} re_client_version:0.122.2.57204af-gomaip
+infra/rbe/client/${platform} re_client_version:0.123.0.dcd30a5-gomaip
