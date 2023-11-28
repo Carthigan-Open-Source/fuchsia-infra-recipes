@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 turquoise_internal/infra/aemu/linux-amd64
-	git_revision:16635945c3eba4c4335789712f1f12baf97b93ab
-	17oYOdi87G18XZAkvKrRWvDRyMzCSRxw_0P39jRgMo0C
+	git_revision:f52bfb08584c1933e3fe1673d75fd213d4ea3453
+	j8Wn5zaewZ0__h9cHYcSt9pDNyWwouzuqCr0Dev0_poC
 
 turquoise_internal/infra/aemu/mac-amd64
-	git_revision:16635945c3eba4c4335789712f1f12baf97b93ab
-	7W8h9fHnYO0AvaGQJqBfGqjOH8-NaFPx1HFxZtqCbP0C
+	git_revision:f52bfb08584c1933e3fe1673d75fd213d4ea3453
+	o_XWWlsTVEhUb17yczM5T3Xrds7G2EwGcSZih981HE4C
 
 turquoise_internal/infra/aemu/mac-arm64
-	git_revision:16635945c3eba4c4335789712f1f12baf97b93ab
-	QqPI4XagpH0vX6sM8CdpM0P5dY8NIEgENH9-SJNFMegC
+	git_revision:f52bfb08584c1933e3fe1673d75fd213d4ea3453
+	DwzWdkhXCB_V8ahWbZZjCrtAinlBID4Dy9lBabB26CUC
