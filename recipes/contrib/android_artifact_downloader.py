@@ -41,13 +41,17 @@ def RunSteps(api, props):
     # targets.
     bid = find_bid(api, ad_artifacts, props.branch)
 
+    cipd_tag = str(bid)
+    if props.patch_version:
+        cipd_tag = f"{props.patch_version}@{cipd_tag}"
+
     if not props.dry_run:
         # Search CIPD packages to see if we've built for this bid already.
-        found_build = check_if_build_exists(api, bid, props.cipd_pkg_paths)
+        found_build = check_if_build_exists(api, cipd_tag, props.cipd_pkg_paths)
         if found_build:
             return RawResult(
                 status=common.SUCCESS,
-                summary_markdown=f"found builds for bid:{bid}, exiting early.",
+                summary_markdown=f"found builds for bid:{cipd_tag}, exiting early.",
             )
 
     # Download all artifacts from the build.
@@ -81,7 +85,7 @@ def RunSteps(api, props):
 
     # Upload packages to CIPD.
     if not props.dry_run:
-        upload_packages(api, bid, pkg_to_path)
+        upload_packages(api, cipd_tag, pkg_to_path)
 
     return RawResult(
         status=common.SUCCESS,
@@ -113,12 +117,12 @@ def find_bid(api, artifacts, branch):
         return bid
 
 
-def check_if_build_exists(api, bid, cipd_pkg_paths):
+def check_if_build_exists(api, cipd_tag, cipd_pkg_paths):
     with api.step.nest("check if CIPD packages already exist for this bid"):
         for path in cipd_pkg_paths:
             found_pkgs = api.cipd.search(
                 package_name=path,
-                tag=f"bid:{bid}",
+                tag=f"bid:{cipd_tag}",
                 test_instances=None,
             )
             if found_pkgs:
@@ -186,14 +190,14 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                 )
 
 
-def upload_packages(api, bid, pkg_to_path):
+def upload_packages(api, cipd_tag, pkg_to_path):
     with api.step.nest("upload packages to CIPD"):
         for pkg, path in pkg_to_path.items():
             api.cipd_util.upload_package(
                 pkg_name=pkg,
                 pkg_root=path,
                 install_mode="copy",
-                search_tag={"bid": f"{bid}"},
+                search_tag={"bid": cipd_tag},
             )
 
 
@@ -225,13 +229,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("basic")
-        + properties()
+        + properties(patch_version=1)
         + api.step_data(
-            "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1234567",
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1@1234567",
             api.cipd.example_search("path/to/pkg", []),
         )
         + api.step_data(
-            "check if CIPD packages already exist for this bid.cipd search path/to/pkg2/ bid:1234567",
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg2/ bid:1@1234567",
             api.cipd.example_search("path/to/pkg", []),
         )
     )

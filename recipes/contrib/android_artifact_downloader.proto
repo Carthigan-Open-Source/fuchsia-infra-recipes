@@ -46,4 +46,10 @@ message InputProperties {
   // If dry_run is enabled, the recipe will force a build but not upload to
   // CIPD.
   bool dry_run = 4;
+
+  // A patch version to append to the `bid` tag of uploaded CIPD packages. This
+  // version should be incremented whenever making a change to the
+  // `artifact_specs` that should take effect even when the published artifacts
+  // haven't changed.
+  int64 patch_version = 5;
 }
