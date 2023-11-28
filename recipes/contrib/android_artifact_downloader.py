@@ -41,6 +41,15 @@ def RunSteps(api, props):
     # targets.
     bid = find_bid(api, ad_artifacts, props.branch)
 
+    if not props.dry_run:
+        # Search CIPD packages to see if we've built for this bid already.
+        found_build = check_if_build_exists(api, bid, props.cipd_pkg_paths)
+        if found_build:
+            return RawResult(
+                status=common.SUCCESS,
+                summary_markdown=f"found builds for bid:{bid}, exiting early.",
+            )
+
     # Download all artifacts from the build.
     download_root = api.path["cleanup"].join(bid)
     api.file.ensure_directory("ensure download dir", download_root)
@@ -52,6 +61,7 @@ def RunSteps(api, props):
         android_build_id=bid,
         output_root=download_root,
     )
+
     # Apply transformations to downloaded artifacts to shape them for upload
     # to CIPD.
     pkg_to_path = {}
@@ -101,6 +111,19 @@ def find_bid(api, artifacts, branch):
             raise api.step.InfraFailure(error_msg)
 
         return bid
+
+
+def check_if_build_exists(api, bid, cipd_pkg_paths):
+    with api.step.nest("check if CIPD packages already exist for this bid"):
+        for path in cipd_pkg_paths:
+            found_pkgs = api.cipd.search(
+                package_name=path,
+                tag=f"bid:{bid}",
+                test_instances=None,
+            )
+            if found_pkgs:
+                return True
+        return False
 
 
 def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
@@ -166,29 +189,11 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
 def upload_packages(api, bid, pkg_to_path):
     with api.step.nest("upload packages to CIPD"):
         for pkg, path in pkg_to_path.items():
-            # We don't want to use the bid as the CIPD search tag because then
-            # changes to the set of files included in the package would not
-            # trigger updates to the CIPD package, even though the package would
-            # change. Instead, use the content hash of the CIPD package as the
-            # search tag so that we'll always upload a new version when the
-            # contents change.
-            #
-            # As a hack we use CIPD's own content hashing logic, to ensure that
-            # we always upload a new package if its contents would change.
-            pin = api.cipd.build(
-                path,
-                # We don't care about the output CIPD file, only about its hash.
-                output_package=api.path.mkdtemp().join("unused"),
-                package_name=pkg,
-            )
-            content_hash = pin.instance_id
-
             api.cipd_util.upload_package(
                 pkg_name=pkg,
                 pkg_root=path,
                 install_mode="copy",
-                search_tag={"content_version": content_hash},
-                metadata=[("bid", str(bid))],
+                search_tag={"bid": f"{bid}"},
             )
 
 
@@ -218,9 +223,22 @@ def GenTests(api):
         }
         return api.properties(**{**defaults, **kwargs})
 
-    yield (api.buildbucket_util.test("basic") + properties())
+    yield (
+        api.buildbucket_util.test("basic")
+        + properties()
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg2/ bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+    )
 
     yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))
+
+    yield (api.buildbucket_util.test("pkg_already_exists") + properties())
 
     yield (
         api.buildbucket_util.test("android_downloader_failed_bid", status="FAILURE")
