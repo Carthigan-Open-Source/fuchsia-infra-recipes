@@ -224,7 +224,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
             Path: Path to tool.
         """
 
-        cache_key = (package_name, ensure_file)
+        cache_key = (package_name, str(ensure_file))
 
         with self._lock:
             if cache_key not in self._installed_tools:
