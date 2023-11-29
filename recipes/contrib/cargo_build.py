@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/platform_util",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -31,27 +32,109 @@ RUST_HOST_PKG = ("fuchsia/third_party/rust/host/${platform}", "latest")
 
 def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
+    host_platform = api.cipd_util.platform_name
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+        "arm64-apple-darwin", "aarch64-apple-darwin"
+    )
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         for pkg in [CLANG_PKG, RUST_HOST_PKG]:
             pkgs.add_package(*pkg)
 
         # Add the Rust target package based on the current host
-        host_platform = api.cipd_util.platform_name
-        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
-            "arm64-apple-darwin", "aarch64-apple-darwin"
-        )
         pkgs.add_package(f"fuchsia/third_party/rust/target/{host_triple}", "latest")
+        # Add gnu make, which some build scripts unfortunately depend on
+        pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+        if api.platform.is_linux:
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/linux", "integration", "sysroot"
+            )
 
         api.cipd.ensure(cipd_dir, pkgs)
 
     src_dir, revision = api.git_checkout(props.remote)
 
     install_dir = api.path["start_dir"].join("install")
+    tmp_dir = api.path["start_dir"].join("tmp")
+    api.file.ensure_directory("ensure tmp directory", tmp_dir)
+
+    additional_env = {
+        "CC": tmp_dir.join("cc-wrapper"),
+        "CXX": tmp_dir.join("cxx-wrapper"),
+        "AR": cipd_dir.join("bin", "llvm-ar"),
+        "ASM": tmp_dir.join("asm-wrapper"),
+        "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
+        "LD": tmp_dir.join("linker-wrapper"),
+    }
     with api.step.nest("build"), api.macos_sdk(), api.context(
-        cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
+        cwd=src_dir,
+        env_prefixes={"PATH": [cipd_dir.join("bin")]},
+        env=additional_env,
     ):
-        cargo_args = ["cargo", "build", "--release", "--bin", props.bin_name]
+        target_platform = api.platform_util.host
+        sysroot = get_sysroot(api, cipd_dir, target_platform)
+
+        # Prepare all the wrapper scripts
+        with api.step.nest("set up wrapper scripts"):
+            # pairs of executable
+            wrapped_executables = [
+                ("cc-wrapper", cipd_dir.join("bin", "clang")),
+                ("cxx-wrapper", cipd_dir.join("bin", "clang++")),
+                ("asm-wrapper", cipd_dir.join("bin", "clang")),
+            ]
+
+            for pair in wrapped_executables:
+                (name, binary) = pair
+                path = tmp_dir.join(name)
+                api.file.write_text(
+                    f"write wrapper {name}",
+                    path,
+                    f'#!/bin/bash\nexec {binary} --sysroot={sysroot} "$@"',
+                )
+                api.file.chmod("make {name} executable", path, "0755")
+
+            linker_wrapper_path = tmp_dir.join("linker-wrapper")
+            api.file.write_text(
+                "write wrapper linker-wrapper",
+                linker_wrapper_path,
+                f'#!/bin/bash\nexec {binary} --sysroot={sysroot} "$@"',
+            )
+            api.file.chmod(
+                "make linker-wrapper executable", linker_wrapper_path, "0755"
+            )
+
+        if api.platform.is_linux:
+            with api.step.nest("linux-specific linker/cargo config setup"):
+                # generate linker script
+                linker_script_path = tmp_dir.join("linker-script")
+                linker = cipd_dir.join("bin", "clang++")
+                sysroot = cipd_dir.join("sysroot")
+                api.file.write_text(
+                    "write linker script",
+                    linker_script_path,
+                    f'#!/bin/bash\nexec {linker} --sysroot={sysroot} -static-libstdc++ "$@"',
+                )
+                api.file.chmod(
+                    "make linker script executable", linker_script_path, "0755"
+                )
+
+                # generate config.toml to specify linker script with sysroot
+                cargo_config_dir = api.path["start_dir"].join(".cargo")
+                api.file.ensure_directory("ensure .cargo directory", cargo_config_dir)
+                cargo_config_path = cargo_config_dir.join("config.toml")
+                api.file.write_text(
+                    "write cargo config.toml",
+                    cargo_config_path,
+                    f'[target.{host_triple}]\nlinker = "{linker_script_path}"',
+                )
+
+        cargo_args = [
+            "cargo",
+            "build",
+            "--release",
+            "--bin",
+            props.bin_name,
+        ]
         if props.features:
             cargo_args += ["--features", ",".join(props.features)]
         api.step("cargo build", cargo_args)
@@ -71,6 +154,14 @@ def RunSteps(api, props):
             install_dir,
             search_tag={"git_revision": revision},
         )
+
+
+def get_sysroot(api, cipd_dir, platform):
+    if platform.is_linux:
+        return cipd_dir.join("sysroot")
+    if platform.is_mac:
+        return api.macos_sdk.sysroot
+    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
 def GenTests(api):

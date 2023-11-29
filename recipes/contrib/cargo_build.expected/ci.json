@@ -6,7 +6,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/rust/host/${platform} latest\nfuchsia/third_party/rust/target/x86_64-unknown-linux-gnu latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/rust/host/${platform} latest\nfuchsia/third_party/rust/target/x86_64-unknown-linux-gnu latest\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir sysroot\nfuchsia/third_party/sysroot/linux integration",
       "-max-threads",
       "0",
       "-json-output",
@@ -23,12 +23,22 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/host/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"sysroot\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -402,8 +412,433 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/tmp"
+    ],
+    "infra_step": true,
+    "name": "ensure tmp directory"
+  },
+  {
     "cmd": [],
     "name": "build"
+  },
+  {
+    "cmd": [],
+    "name": "build.set up wrapper scripts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/bash\nexec [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd/sysroot \"$@\"",
+      "[START_DIR]/tmp/cc-wrapper"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.write wrapper cc-wrapper",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cc-wrapper@#!/bin/bash@@@",
+      "@@@STEP_LOG_LINE@cc-wrapper@exec [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd/sysroot \"$@\"@@@",
+      "@@@STEP_LOG_END@cc-wrapper@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/tmp/cc-wrapper",
+      "--mode",
+      "0755"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.make {name} executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/bash\nexec [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd/sysroot \"$@\"",
+      "[START_DIR]/tmp/cxx-wrapper"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.write wrapper cxx-wrapper",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cxx-wrapper@#!/bin/bash@@@",
+      "@@@STEP_LOG_LINE@cxx-wrapper@exec [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd/sysroot \"$@\"@@@",
+      "@@@STEP_LOG_END@cxx-wrapper@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/tmp/cxx-wrapper",
+      "--mode",
+      "0755"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.make {name} executable (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/bash\nexec [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd/sysroot \"$@\"",
+      "[START_DIR]/tmp/asm-wrapper"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.write wrapper asm-wrapper",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@asm-wrapper@#!/bin/bash@@@",
+      "@@@STEP_LOG_LINE@asm-wrapper@exec [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd/sysroot \"$@\"@@@",
+      "@@@STEP_LOG_END@asm-wrapper@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/tmp/asm-wrapper",
+      "--mode",
+      "0755"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.make {name} executable (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/bash\nexec [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd/sysroot \"$@\"",
+      "[START_DIR]/tmp/linker-wrapper"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.write wrapper linker-wrapper",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@linker-wrapper@#!/bin/bash@@@",
+      "@@@STEP_LOG_LINE@linker-wrapper@exec [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd/sysroot \"$@\"@@@",
+      "@@@STEP_LOG_END@linker-wrapper@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/tmp/linker-wrapper",
+      "--mode",
+      "0755"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.set up wrapper scripts.make linker-wrapper executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.linux-specific linker/cargo config setup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/bash\nexec [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd/sysroot -static-libstdc++ \"$@\"",
+      "[START_DIR]/tmp/linker-script"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.linux-specific linker/cargo config setup.write linker script",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@linker-script@#!/bin/bash@@@",
+      "@@@STEP_LOG_LINE@linker-script@exec [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd/sysroot -static-libstdc++ \"$@\"@@@",
+      "@@@STEP_LOG_END@linker-script@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/tmp/linker-script",
+      "--mode",
+      "0755"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.linux-specific linker/cargo config setup.make linker script executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/.cargo"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.linux-specific linker/cargo config setup.ensure .cargo directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[target.x86_64-unknown-linux-gnu]\nlinker = \"[START_DIR]/tmp/linker-script\"",
+      "[START_DIR]/.cargo/config.toml"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.linux-specific linker/cargo config setup.write cargo config.toml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@config.toml@[target.x86_64-unknown-linux-gnu]@@@",
+      "@@@STEP_LOG_LINE@config.toml@linker = \"[START_DIR]/tmp/linker-script\"@@@",
+      "@@@STEP_LOG_END@config.toml@@@"
+    ]
   },
   {
     "cmd": [
@@ -414,6 +849,14 @@
       "bindgen"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -437,6 +880,14 @@
       "[START_DIR]/install"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -460,6 +911,14 @@
       "[START_DIR]/install/bindgen"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "ASM": "[START_DIR]/tmp/asm-wrapper",
+      "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CXX": "[START_DIR]/tmp/cxx-wrapper",
+      "LD": "[START_DIR]/tmp/linker-wrapper",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
