@@ -361,7 +361,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,
@@ -561,7 +561,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227"
     ],
     "infra_step": true,
@@ -2383,7 +2383,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611"
     ],
     "infra_step": true,
@@ -2442,7 +2442,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test00"
     ],
     "infra_step": true,
@@ -2501,7 +2501,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test01"
     ],
     "infra_step": true,
@@ -2560,7 +2560,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test02"
     ],
     "infra_step": true,
@@ -2619,7 +2619,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test03"
     ],
     "infra_step": true,
@@ -2678,7 +2678,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test04"
     ],
     "infra_step": true,
@@ -2737,7 +2737,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test05"
     ],
     "infra_step": true,
@@ -2796,7 +2796,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test06"
     ],
     "infra_step": true,
@@ -2855,7 +2855,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test07"
     ],
     "infra_step": true,
@@ -2914,7 +2914,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test08"
     ],
     "infra_step": true,
@@ -2973,7 +2973,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test09"
     ],
     "infra_step": true,
@@ -3032,7 +3032,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test10"
     ],
     "infra_step": true,
@@ -3091,7 +3091,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test11"
     ],
     "infra_step": true,
@@ -3150,7 +3150,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test12"
     ],
     "infra_step": true,
@@ -3209,7 +3209,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test13"
     ],
     "infra_step": true,
@@ -3268,7 +3268,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test14"
     ],
     "infra_step": true,
@@ -3327,7 +3327,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test15"
     ],
     "infra_step": true,
@@ -3386,7 +3386,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test16"
     ],
     "infra_step": true,
@@ -3445,7 +3445,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test17"
     ],
     "infra_step": true,
@@ -3504,7 +3504,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test18"
     ],
     "infra_step": true,
@@ -3563,7 +3563,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/swarming_tmp_1/611/test19"
     ],
     "infra_step": true,
@@ -3674,7 +3674,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,

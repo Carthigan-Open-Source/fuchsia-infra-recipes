@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/gnu-binutils-gdb"
     ],
     "infra_step": true,
@@ -129,7 +129,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/gnu-binutils-gdb",
@@ -190,7 +190,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/gnu.googlesource.com-binutils--gdb"
     ],
     "cwd": "[START_DIR]/gnu-binutils-gdb",
@@ -360,7 +360,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/gnu-binutils-gdb/.git/objects/info"
     ],
     "cwd": "[START_DIR]/gnu-binutils-gdb",
@@ -755,7 +755,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/binutils-gdb-linux"
     ],
     "infra_step": true,
@@ -936,7 +936,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libs"
     ],
     "env_prefixes": {
@@ -972,7 +972,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/gmp"
     ],
     "env_prefixes": {
@@ -1231,7 +1231,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/mpfr"
     ],
     "env_prefixes": {
@@ -1491,7 +1491,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/expat"
     ],
     "env_prefixes": {
@@ -1750,7 +1750,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/ncurses"
     ],
     "env_prefixes": {
@@ -1938,7 +1938,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/build_dir"
     ],
     "env_prefixes": {
@@ -2414,7 +2414,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,

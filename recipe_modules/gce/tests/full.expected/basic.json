@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/7fa85566de730a25d3d7919395787d305d60fc1f2a26af017a188adb5bd1faff"
     ],
     "infra_step": true,

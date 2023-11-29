@@ -60,7 +60,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/root"
     ],
     "infra_step": true,
@@ -91,7 +91,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/llvm-llvm-project"
     ],
     "infra_step": true,
@@ -208,7 +208,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
@@ -269,7 +269,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-llvm--project"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
@@ -439,7 +439,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/llvm-llvm-project/.git/objects/info"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
@@ -752,7 +752,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
@@ -945,7 +945,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -1077,7 +1077,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/llvm_build_dir"
     ],
     "env": {
@@ -1161,7 +1161,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -1252,7 +1252,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib"
     ],
     "env": {
@@ -1419,7 +1419,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -1613,7 +1613,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -1970,7 +1970,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -2173,7 +2173,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zstd"
     ],
     "env": {
@@ -2340,7 +2340,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
@@ -2533,7 +2533,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
@@ -3326,7 +3326,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -3524,7 +3524,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,

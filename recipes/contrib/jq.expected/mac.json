@@ -65,7 +65,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-github.com-jqlang-jq"
     ],
     "infra_step": true,
@@ -134,7 +134,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-jqlang-jq",
@@ -171,7 +171,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-jqlang-jq"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-jqlang-jq",
@@ -269,7 +269,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-github.com-jqlang-jq/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-jqlang-jq",
@@ -439,7 +439,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711"
     ],
     "infra_step": true,

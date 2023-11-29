@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/checkout_tmp_1"
     ],
     "infra_step": true,
@@ -129,7 +129,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
@@ -190,7 +190,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-foo"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
@@ -360,7 +360,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/checkout_tmp_1/.git/objects/info"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
@@ -907,7 +907,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
@@ -1076,7 +1076,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",

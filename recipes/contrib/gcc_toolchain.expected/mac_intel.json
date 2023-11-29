@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/binutils-gdb"
     ],
     "infra_step": true,
@@ -129,7 +129,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
@@ -190,7 +190,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/gnu.googlesource.com-binutils--gdb"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
@@ -360,7 +360,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/binutils-gdb/.git/objects/info"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
@@ -629,7 +629,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/gcc"
     ],
     "infra_step": true,
@@ -776,7 +776,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/gnu.googlesource.com-gcc"
     ],
     "cwd": "[START_DIR]/gcc",
@@ -946,7 +946,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/gcc/.git/objects/info"
     ],
     "cwd": "[START_DIR]/gcc",
@@ -1705,7 +1705,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711"
     ],
     "infra_step": true,
@@ -1877,7 +1877,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/gcc-darwin"
     ],
     "infra_step": true,
@@ -2015,7 +2015,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/mock-include"
     ],
     "infra_step": true,
@@ -2076,7 +2076,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
     "env_prefixes": {
@@ -2266,7 +2266,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
     "env_prefixes": {
@@ -2419,7 +2419,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/binutils_riscv64_build_dir"
     ],
     "env_prefixes": {
@@ -2609,7 +2609,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/gcc_riscv64_build_dir"
     ],
     "env_prefixes": {
@@ -2761,7 +2761,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/binutils_x86_64_build_dir"
     ],
     "env_prefixes": {
@@ -2951,7 +2951,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/staging/gcc_x86_64_build_dir"
     ],
     "env_prefixes": {
@@ -3250,7 +3250,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,

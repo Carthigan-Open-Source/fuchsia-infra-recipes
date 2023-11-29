@@ -209,7 +209,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/llvm_install"
     ],
     "infra_step": true,
@@ -236,7 +236,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/lldb_install"
     ],
     "infra_step": true,
@@ -267,7 +267,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/llvm-llvm-project"
     ],
     "infra_step": true,
@@ -384,7 +384,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
@@ -445,7 +445,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-llvm--project"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
@@ -615,7 +615,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/llvm-llvm-project/.git/objects/info"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
@@ -1001,7 +1001,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -1191,7 +1191,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -1285,7 +1285,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/zlib_build_target"
     ],
     "env": {
@@ -1324,7 +1324,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/zlib_install_target"
     ],
     "env": {
@@ -1370,7 +1370,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib"
     ],
     "env": {
@@ -1562,7 +1562,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -1786,7 +1786,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -2193,7 +2193,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -2417,7 +2417,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/zstd_build"
     ],
     "env": {
@@ -2456,7 +2456,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/zstd_install"
     ],
     "env": {
@@ -2502,7 +2502,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zstd"
     ],
     "env": {
@@ -2694,7 +2694,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
@@ -2917,7 +2917,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
@@ -3395,7 +3395,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libxml2_install_target"
     ],
     "env": {
@@ -3441,7 +3441,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libxml2_target/src"
     ],
     "env": {
@@ -3633,7 +3633,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
@@ -3857,7 +3857,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libxml2_target/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
@@ -4203,7 +4203,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libxml2_target/build"
     ],
     "env": {
@@ -4383,7 +4383,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/boringssl_install"
     ],
     "env": {
@@ -4490,7 +4490,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -4644,7 +4644,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/boringssl/src"
     ],
     "env": {
@@ -4836,7 +4836,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/boringssl.googlesource.com-boringssl"
     ],
     "cwd": "[START_DIR]/boringssl/src",
@@ -5060,7 +5060,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/boringssl/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/boringssl/src",
@@ -5405,7 +5405,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/boringssl/build"
     ],
     "env": {
@@ -5578,7 +5578,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/curl_install"
     ],
     "env": {
@@ -5624,7 +5624,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/curl/src"
     ],
     "env": {
@@ -5816,7 +5816,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-curl"
     ],
     "cwd": "[START_DIR]/curl/src",
@@ -6040,7 +6040,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/curl/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/curl/src",
@@ -6386,7 +6386,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/curl/build"
     ],
     "env": {
@@ -6563,7 +6563,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpp_httplib_install"
     ],
     "env": {
@@ -6609,7 +6609,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpp-httplib/src"
     ],
     "env": {
@@ -6801,7 +6801,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
@@ -7025,7 +7025,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpp-httplib/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
@@ -7371,7 +7371,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpp-httplib/build"
     ],
     "env": {
@@ -7513,7 +7513,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/ncurses_install"
     ],
     "env": {
@@ -7559,7 +7559,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/ncurses/src"
     ],
     "env": {
@@ -7751,7 +7751,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-third_party-ncurses"
     ],
     "cwd": "[START_DIR]/ncurses/src",
@@ -7975,7 +7975,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/ncurses/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/ncurses/src",
@@ -8321,7 +8321,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/ncurses/build"
     ],
     "env": {
@@ -8475,7 +8475,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libedit_install"
     ],
     "env": {
@@ -8521,7 +8521,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libedit/src"
     ],
     "env": {
@@ -8713,7 +8713,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-third_party-libedit"
     ],
     "cwd": "[START_DIR]/libedit/src",
@@ -8937,7 +8937,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libedit/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libedit/src",
@@ -9283,7 +9283,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libedit/build"
     ],
     "env": {
@@ -9511,7 +9511,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libffi_install"
     ],
     "env": {
@@ -9557,7 +9557,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libffi/src"
     ],
     "env": {
@@ -9749,7 +9749,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-third_party-libffi"
     ],
     "cwd": "[START_DIR]/libffi/src",
@@ -9973,7 +9973,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libffi/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libffi/src",
@@ -10319,7 +10319,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libffi/build"
     ],
     "env": {
@@ -10471,7 +10471,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/lldb_install/python3"
     ],
     "env": {
@@ -10517,7 +10517,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpython/src"
     ],
     "env": {
@@ -10709,7 +10709,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/llvm.googlesource.com-third_party-cpython"
     ],
     "cwd": "[START_DIR]/cpython/src",
@@ -10933,7 +10933,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpython/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/cpython/src",
@@ -11279,7 +11279,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cpython/build"
     ],
     "env": {
@@ -11595,7 +11595,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/llvm_build"
     ],
     "env": {
@@ -11827,7 +11827,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "env": {
@@ -12345,7 +12345,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -13965,7 +13965,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {

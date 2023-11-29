@@ -19,7 +19,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/chromium-chromium-tools-depot_tools"
     ],
     "infra_step": true,
@@ -136,7 +136,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
@@ -197,7 +197,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git"
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
@@ -367,7 +367,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/chromium-chromium-tools-depot_tools/.git/objects/info"
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
@@ -636,7 +636,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/goma"
     ],
     "infra_step": true,
@@ -836,7 +836,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/gn/gn/fbeaa371cc62f990025e9d48c990d7589ff6c9fd908dabf21805edb72887b4d7"
     ],
     "infra_step": true,
@@ -915,7 +915,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/ninja/87ab6abcefa586440e38a9fb8e55ec84c88cc79019d966d8f3af380b2432f396"
     ],
     "infra_step": true,
@@ -1153,7 +1153,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,

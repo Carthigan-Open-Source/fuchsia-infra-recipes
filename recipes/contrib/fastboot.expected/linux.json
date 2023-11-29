@@ -60,7 +60,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src"
     ],
     "infra_step": true,
@@ -98,7 +98,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/build/soong"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -216,7 +216,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/android/src/build/soong",
@@ -277,7 +277,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-build-soong"
     ],
     "cwd": "[START_DIR]/android/src/build/soong",
@@ -447,7 +447,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/build/soong/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/build/soong",
@@ -719,7 +719,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/development"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -867,7 +867,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-development"
     ],
     "cwd": "[START_DIR]/android/src/development",
@@ -1037,7 +1037,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/development/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/development",
@@ -1309,7 +1309,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/avb"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -1457,7 +1457,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-external-avb"
     ],
     "cwd": "[START_DIR]/android/src/external/avb",
@@ -1627,7 +1627,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/avb/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/external/avb",
@@ -1899,7 +1899,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/boringssl"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -2047,7 +2047,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-external-boringssl"
     ],
     "cwd": "[START_DIR]/android/src/external/boringssl",
@@ -2217,7 +2217,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/boringssl/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/external/boringssl",
@@ -2489,7 +2489,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/fmtlib"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -2637,7 +2637,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-external-fmtlib"
     ],
     "cwd": "[START_DIR]/android/src/external/fmtlib",
@@ -2807,7 +2807,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/fmtlib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/external/fmtlib",
@@ -3079,7 +3079,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/googletest"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -3227,7 +3227,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-external-googletest"
     ],
     "cwd": "[START_DIR]/android/src/external/googletest",
@@ -3397,7 +3397,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/external/googletest/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/external/googletest",
@@ -3669,7 +3669,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/core"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -3817,7 +3817,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-system-core"
     ],
     "cwd": "[START_DIR]/android/src/system/core",
@@ -3987,7 +3987,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/core/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/system/core",
@@ -4258,7 +4258,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/extras"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -4406,7 +4406,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-system-extras"
     ],
     "cwd": "[START_DIR]/android/src/system/extras",
@@ -4576,7 +4576,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/extras/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/system/extras",
@@ -4848,7 +4848,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/libbase"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -4996,7 +4996,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-system-libbase"
     ],
     "cwd": "[START_DIR]/android/src/system/libbase",
@@ -5166,7 +5166,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/libbase/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/system/libbase",
@@ -5438,7 +5438,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/libziparchive"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -5586,7 +5586,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-system-libziparchive"
     ],
     "cwd": "[START_DIR]/android/src/system/libziparchive",
@@ -5756,7 +5756,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/libziparchive/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/system/libziparchive",
@@ -6028,7 +6028,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/logging"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -6176,7 +6176,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-system-logging"
     ],
     "cwd": "[START_DIR]/android/src/system/logging",
@@ -6346,7 +6346,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/logging/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/system/logging",
@@ -6618,7 +6618,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/tools/mkbootimg"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -6766,7 +6766,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/android.googlesource.com-platform-system-tools-mkbootimg"
     ],
     "cwd": "[START_DIR]/android/src/system/tools/mkbootimg",
@@ -6936,7 +6936,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/android/src/system/tools/mkbootimg/.git/objects/info"
     ],
     "cwd": "[START_DIR]/android/src/system/tools/mkbootimg",
@@ -7245,7 +7245,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/fastboot_tmp_1/out"
     ],
     "infra_step": true,
@@ -7337,7 +7337,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/zlib_tmp_1/build"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -7368,7 +7368,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/zlib_tmp_1/install"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -7452,7 +7452,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -7533,7 +7533,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -7681,7 +7681,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -7851,7 +7851,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -8169,7 +8169,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/android/src",
@@ -11673,7 +11673,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CLEANUP]/fastboot_tmp_1/out/bin"
     ],
     "cwd": "[START_DIR]/android/src",

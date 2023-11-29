@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-qemu"
     ],
     "infra_step": true,
@@ -85,7 +85,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
@@ -122,7 +122,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
@@ -230,7 +230,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-qemu/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
@@ -479,7 +479,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/pkgconfig"
     ],
     "infra_step": true,
@@ -531,7 +531,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
@@ -590,7 +590,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/qemu-meson"
     ],
     "env": {
@@ -737,7 +737,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/qemu.googlesource.com-meson"
     ],
     "cwd": "[START_DIR]/qemu-meson",
@@ -907,7 +907,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/qemu-meson/.git/objects/info"
     ],
     "cwd": "[START_DIR]/qemu-meson",
@@ -1172,7 +1172,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/pkgconfig/bin"
     ],
     "env": {
@@ -1240,7 +1240,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-sdl"
     ],
     "env": {
@@ -1387,7 +1387,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-sdl"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-sdl",
@@ -1557,7 +1557,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-sdl/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-sdl",
@@ -1874,7 +1874,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -1998,7 +1998,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
@@ -2177,7 +2177,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib"
     ],
     "env": {
@@ -2324,7 +2324,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -2494,7 +2494,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-zlib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
@@ -2863,7 +2863,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-bzip2"
     ],
     "env": {
@@ -3010,7 +3010,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
@@ -3180,7 +3180,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-bzip2/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
@@ -3445,7 +3445,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/bzip2"
     ],
     "env": {
@@ -3615,7 +3615,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-pixman"
     ],
     "env": {
@@ -3762,7 +3762,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
@@ -3932,7 +3932,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-pixman/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
@@ -4196,7 +4196,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/pixman"
     ],
     "env": {
@@ -4445,7 +4445,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-libffi"
     ],
     "env": {
@@ -4592,7 +4592,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
@@ -4762,7 +4762,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-libffi/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
@@ -5027,7 +5027,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libffi"
     ],
     "env": {
@@ -5214,7 +5214,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/github-PCRE2Project-pcre2"
     ],
     "env": {
@@ -5361,7 +5361,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/github.com-PCRE2Project-pcre2"
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
@@ -5531,7 +5531,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/github-PCRE2Project-pcre2/.git/objects/info"
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
@@ -5899,7 +5899,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-glib"
     ],
     "env": {
@@ -6050,7 +6050,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-glib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-glib",
@@ -6230,7 +6230,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-third_party-glib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-glib",
@@ -6505,7 +6505,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/glib"
     ],
     "env": {
@@ -6752,7 +6752,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/qemu-libslirp"
     ],
     "env": {
@@ -6899,7 +6899,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/qemu.googlesource.com-libslirp"
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
@@ -7069,7 +7069,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/qemu-libslirp/.git/objects/info"
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
@@ -7334,7 +7334,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/libslirp"
     ],
     "env": {
@@ -7575,7 +7575,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/qemu/build"
     ],
     "env": {
@@ -7605,7 +7605,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/qemu/install"
     ],
     "env": {
@@ -8309,7 +8309,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "infra_step": true,

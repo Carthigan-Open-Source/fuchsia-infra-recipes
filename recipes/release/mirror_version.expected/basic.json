@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-src"
     ],
     "infra_step": true,
@@ -81,7 +81,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/fuchsia-src",
@@ -118,7 +118,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-src"
     ],
     "cwd": "[START_DIR]/fuchsia-src",
@@ -216,7 +216,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-src",
@@ -377,7 +377,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-dest"
     ],
     "infra_step": true,
@@ -464,7 +464,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[CACHE]/git/fuchsia.googlesource.com-dest"
     ],
     "cwd": "[START_DIR]/fuchsia-dest",
@@ -562,7 +562,7 @@
       "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
-      "0777",
+      "0o777",
       "[START_DIR]/fuchsia-dest/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-dest",
