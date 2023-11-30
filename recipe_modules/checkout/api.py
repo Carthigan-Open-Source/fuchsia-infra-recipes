@@ -790,6 +790,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # complete correctness.
         self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
             "enable_submodules": enable_submodules,
+            "manifest_project": project,
             "manifest_remote": remote,
             "manifest": manifest,
             "base_manifest_revision": base_manifest_revision,
