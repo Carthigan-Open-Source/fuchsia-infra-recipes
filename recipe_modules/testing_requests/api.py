@@ -316,26 +316,34 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 ]
             )
 
-            if shard.image_overrides:
+            use_ffx = test_spec.use_ffx or test_spec.ffx_experiment_level > 0
+            use_product_bundle = use_ffx and (
+                shard.product_bundle
+                or (build_results.product_bundle_name and not shard.image_overrides)
+            )
+            if not use_product_bundle and shard.image_overrides:
                 cmd.extend(
                     ["-image-overrides", self.m.json.dumps(shard.image_overrides)]
                 )
 
-            if test_spec.use_ffx or test_spec.ffx_experiment_level > 0:
+            if use_ffx:
                 cmd.extend(["-ffx", "./" + register_tool("ffx")])
                 if test_spec.ffx_experiment_level > 0:
                     cmd.extend(
                         ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
                     )
-                if build_results.product_bundle_name and not shard.image_overrides:
-                    cmd.extend(
-                        [
-                            "-product-bundles",
-                            PRODUCT_BUNDLES_JSON,
-                            "-product-bundle-name",
-                            build_results.product_bundle_name,
-                        ]
-                    )
+            if use_product_bundle:
+                product_bundle_name = (
+                    shard.product_bundle or build_results.product_bundle_name
+                )
+                cmd.extend(
+                    [
+                        "-product-bundles",
+                        PRODUCT_BUNDLES_JSON,
+                        "-product-bundle-name",
+                        product_bundle_name,
+                    ]
+                )
 
             if shard.pkg_repo:
                 outputs.append(BLOB_DOWNLOAD_MANIFEST)

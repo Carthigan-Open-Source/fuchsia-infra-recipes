@@ -52,6 +52,9 @@ class Shard:
     # A dictionary containing the images to override in this shard.
     image_overrides = attr.ib(factory=dict)
 
+    # The name of the product bundle to use for this shard.
+    product_bundle = attr.ib(type=str, default="")
+
     # A summary containing the test results of this shard. This is only
     # populated if all the contained tests were skipped.
     summary = attr.ib(factory=dict)
@@ -70,6 +73,7 @@ class Shard:
             timeout_secs=jsond.get("timeout_secs", 0),
             pkg_repo=jsond.get("pkg_repo", ""),
             image_overrides=jsond.get("image_overrides", {}),
+            product_bundle=jsond.get("product_bundle", ""),
             summary=jsond.get("summary", {}),
         )
 
