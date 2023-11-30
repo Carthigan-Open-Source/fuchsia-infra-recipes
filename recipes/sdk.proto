@@ -76,8 +76,7 @@ message InputProperties {
   // Configurations for overriding the SDK in external infrastructures.
   SDKOverrideConfigs sdk_override_configs = 12;
 
-  // Path to a fint parameters file within the fuchsia checkout. If set will use
-  // `fint set` instead of `gn gen`.
+  // Path to a fint parameters file within the fuchsia checkout.
   // TODO(crbug.com/1432399): Delete once we delete the GN SDK and no longer
   // need GN to locate Python in the checkout.
   string fint_params_path = 13;

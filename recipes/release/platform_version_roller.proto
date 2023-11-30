@@ -21,8 +21,7 @@ message InputProperties {
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 4;
 
-  // Path to a fint parameters file within the fuchsia checkout. If set will use
-  // `fint set` instead of `gn gen`.
+  // Path to a fint parameters file within the fuchsia checkout.
   string fint_params_path = 5;
 
   // Prefix for branches e.g. "f" which precedes the milestone number.
