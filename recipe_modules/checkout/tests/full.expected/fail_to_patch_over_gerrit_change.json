@@ -738,7 +738,7 @@
       "@@@STEP_LOG_LINE@patches.json@  {@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"host\": \"fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"project\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/33/112233/1\"@@@",
       "@@@STEP_LOG_LINE@patches.json@  }@@@",
       "@@@STEP_LOG_LINE@patches.json@]@@@",
       "@@@STEP_LOG_END@patches.json@@@"
@@ -747,7 +747,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "This patch overwrites the original gerrit change: PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='fuchsia')\nInline this patch into the change instead of specifying in patches.json"
+      "humanReason": "This patch overwrites the original gerrit change: PatchInput(ref='refs/changes/33/112233/1', host='fuchsia-review.googlesource.com', project='fuchsia')\nInline this patch into the change instead of specifying in patches.json"
     },
     "name": "$result"
   }

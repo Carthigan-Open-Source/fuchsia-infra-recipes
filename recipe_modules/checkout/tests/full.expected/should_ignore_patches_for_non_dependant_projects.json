@@ -738,7 +738,7 @@
       "@@@STEP_LOG_LINE@patches.json@  {@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"host\": \"https://fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"project\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/33/112233/1\"@@@",
       "@@@STEP_LOG_LINE@patches.json@  }@@@",
       "@@@STEP_LOG_LINE@patches.json@]@@@",
       "@@@STEP_LOG_END@patches.json@@@"

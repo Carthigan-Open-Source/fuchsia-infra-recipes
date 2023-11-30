@@ -4,6 +4,7 @@
 
 import contextlib
 import functools
+import re
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -909,7 +910,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     break
 
         # Handle patches.json, if present.
-        self._apply_patchfile(path, gerrit_change, target_branch, enable_submodules)
+        self._apply_patchfile(path, gerrit_change, enable_submodules)
 
         if is_manifest_patch:
             self.m.jiri.update(
@@ -930,7 +931,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_base_revision
 
-    def _apply_patchfile(self, path, gerrit_change, target_branch, enable_submodules):
+    def _apply_patchfile(self, path, gerrit_change, enable_submodules):
         """Parses and applies the PatchFile for the given gerrit change."""
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
@@ -982,6 +983,25 @@ class CheckoutApi(recipe_api.RecipeApi):
             host_url = urlparse(host)
             if host_url.scheme:
                 host = host_url.hostname
+
+            # We need to know the branch that the change is targeting in order
+            # to correctly patch it on top of the destination branch. The branch
+            # is not included in the patchfile so must be obtained via the
+            # Gerrit API.
+            match = re.match(
+                r"refs/changes/\d+/(?P<change_num>\d+)/\d+",
+                patch_input.ref,
+            )
+            assert match, f"invalid change ref {patch_input.ref}"
+            change_num = match.group("change_num")
+            target_branch = self.m.gerrit.change_details(
+                f"get details for https://{patch_input.host}/{change_num}",
+                host=patch_input.host,
+                change_id=f"{patch_input.project}~{change_num}",
+                test_data=self.m.json.test_api.output(
+                    {"branch": f"{patch_input.project}-branch"}
+                ),
+            ).json.output["branch"]
 
             # Patch in the change
             self.m.jiri.patch(

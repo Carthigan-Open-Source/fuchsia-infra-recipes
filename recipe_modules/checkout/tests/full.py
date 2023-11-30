@@ -304,7 +304,7 @@ def GenTests(api):
         + api.checkout.patchfile(
             [
                 {
-                    "ref": "refs/changes/cc/aabbcc/1",
+                    "ref": "refs/changes/33/112233/1",
                     "host": "example-review.googlesource.com",
                     "project": "not_fuchsia",
                 }
@@ -331,7 +331,7 @@ def GenTests(api):
         + api.checkout.patchfile(
             [
                 {
-                    "ref": "refs/changes/cc/aabbcc/1",
+                    "ref": "refs/changes/33/112233/1",
                     "host": "fuchsia-review.googlesource.com",
                     "project": "fuchsia",
                 }
@@ -349,12 +349,12 @@ def GenTests(api):
         + api.checkout.patchfile(
             [
                 {
-                    "ref": "refs/changes/cc/aabbcc/1",
+                    "ref": "refs/changes/33/112233/1",
                     "host": "fuchsia-review.googlesource.com",
                     "project": "zircon",
                 },
                 {
-                    "ref": "refs/changes/ff/ddeeff/2",
+                    "ref": "refs/changes/66/445566/2",
                     "host": "fuchsia-review.googlesource.com",
                     "project": "zircon",
                 },
@@ -391,12 +391,12 @@ def GenTests(api):
         + api.checkout.patchfile(
             [
                 {
-                    "ref": "refs/changes/cc/aabbcc/1",
+                    "ref": "refs/changes/33/112233/1",
                     "host": "fuchsia-review.googlesource.com",
                     "project": "fuchsia",
                 },
                 {
-                    "ref": "refs/changes/ff/ddeeff/2",
+                    "ref": "refs/changes/66/445566/2",
                     "host": "fuchsia-review.googlesource.com",
                     "project": "libc-tests",
                 },
@@ -441,7 +441,7 @@ def GenTests(api):
         + api.checkout.patchfile(
             [
                 {
-                    "ref": "refs/changes/cc/aabbcc/1",
+                    "ref": "refs/changes/33/112233/1",
                     "host": "https://fuchsia-review.googlesource.com",
                     "project": "foo",
                 }
@@ -459,7 +459,7 @@ def GenTests(api):
         + api.checkout.patchfile(
             [
                 {
-                    "ref": "refs/changes/cc/aabbcc/1",
+                    "ref": "refs/changes/33/112233/1",
                     "host": "https://fuchsia-review.googlesource.com",
                     "project": "foo",
                 }

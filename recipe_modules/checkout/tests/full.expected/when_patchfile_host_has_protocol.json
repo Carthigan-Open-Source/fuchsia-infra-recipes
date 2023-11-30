@@ -738,7 +738,7 @@
       "@@@STEP_LOG_LINE@patches.json@  {@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"host\": \"https://fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"project\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/33/112233/1\"@@@",
       "@@@STEP_LOG_LINE@patches.json@  }@@@",
       "@@@STEP_LOG_LINE@patches.json@]@@@",
       "@@@STEP_LOG_END@patches.json@@@"
@@ -820,6 +820,46 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"foo~112233\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.get details for https://https://fuchsia-review.googlesource.com/112233",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"foo-branch\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"foo~112233\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/foo~112233@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "patch",
       "-vv",
@@ -833,8 +873,8 @@
       "-force=true",
       "-rebase=true",
       "-rebase-branch",
-      "main",
-      "refs/changes/cc/aabbcc/1"
+      "foo-branch",
+      "refs/changes/33/112233/1"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
