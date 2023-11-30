@@ -24,7 +24,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     @property
     def id(self):
         """A unique string identifier for the current build."""
-        if self.m.led.launched_by_led:
+        if self.m.led.launched_by_led and not self.m.led.led_build:
             return self.m.led.run_id
         else:
             return str(self.m.buildbucket.build.id)
