@@ -101,6 +101,7 @@ def GenTests(api):
                 poll_interval_secs=10,
                 permit_recommended=permit_recommended,
                 wait_for_merge=wait_for_merge,
+                push_options=["opt1"],
             ),
         }
         props.update(kwargs)

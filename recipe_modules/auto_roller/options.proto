@@ -87,4 +87,8 @@ message Options {
   // Wait for CL to be merged without considering the state of any Gerrit labels. May
   // be used for submission processes which do not involve Gerrit labels.
   bool wait_for_merge = 20;
+
+  // The push options to add to the `git push` command when uploading the roll
+  // CL.
+  repeated string push_options = 21;
 }

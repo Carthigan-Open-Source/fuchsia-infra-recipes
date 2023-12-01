@@ -851,7 +851,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 reviewer_emails=opts.reviewer_emails,
                 # Gerrit sometimes rejects pushes with spurious "found private
                 # "key" errors, so we disable key checking.
-                options=["nokeycheck"],
+                options=["nokeycheck"] + list(opts.push_options),
                 timeout=datetime.timedelta(minutes=5),
                 stdout=self.m.raw_io.output_text(),
                 stderr=self.m.raw_io.output_text(),

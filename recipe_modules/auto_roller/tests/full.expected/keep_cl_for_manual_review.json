@@ -964,6 +964,8 @@
       "push",
       "--push-option",
       "nokeycheck",
+      "--push-option",
+      "opt1",
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+1,notify=ALL,cc=noreply@example.com,r=reviewer@example.com"
     ],
