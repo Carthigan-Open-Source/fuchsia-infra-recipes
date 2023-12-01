@@ -91,7 +91,7 @@ def RunSteps(api, props):
                     path,
                     f'#!/bin/bash\nexec {binary} --sysroot={sysroot} "$@"',
                 )
-                api.file.chmod("make {name} executable", path, "0755")
+                api.file.chmod(f"make {name} executable", path, "0755")
 
             linker_wrapper_path = tmp_dir.join("linker-wrapper")
             api.file.write_text(

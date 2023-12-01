@@ -498,7 +498,7 @@
       ]
     },
     "infra_step": true,
-    "name": "build.set up wrapper scripts.make {name} executable",
+    "name": "build.set up wrapper scripts.make cc-wrapper executable",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -564,7 +564,7 @@
       ]
     },
     "infra_step": true,
-    "name": "build.set up wrapper scripts.make {name} executable (2)",
+    "name": "build.set up wrapper scripts.make cxx-wrapper executable",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -630,7 +630,7 @@
       ]
     },
     "infra_step": true,
-    "name": "build.set up wrapper scripts.make {name} executable (3)",
+    "name": "build.set up wrapper scripts.make asm-wrapper executable",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
