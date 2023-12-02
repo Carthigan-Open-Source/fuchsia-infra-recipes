@@ -145,6 +145,9 @@ def RunSteps(
         # Update all submodules recursively.
         api.git.update_submodule(recursive=True, force=True)
 
+        # Check submodule status.
+        api.git.submodule_status()
+
         # Commit the change
         api.git.commit("example change 1", no_verify=True)
 
