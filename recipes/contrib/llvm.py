@@ -13,11 +13,13 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
+    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/zlib",
     "fuchsia/zstd",
@@ -86,6 +88,11 @@ DEFAULT_COMPONENTS = [
 
 PROPERTIES = InputProperties
 
+FUCHSIA_REPO = "fuchsia.googlesource.com"
+FUCHSIA_PROJECT = "fuchsia"
+FUCHSIA_REF = "8b0498033261194094a625b9f43f7b182d4dfd76"
+FUCHSIA_PATH = "scripts/clang/generate_cmake_sdk.py"
+
 
 def RunSteps(api, props):
     props.repository = props.repository or LLVM_PROJECT_GIT
@@ -131,6 +138,7 @@ def RunSteps(api, props):
     llvm_dir, revision = api.git_checkout(props.repository)
     if target_platform.is_fuchsia:
         # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
+        _, sdk_cmake_generator = fetch_fuchsia_sdk_helper_scripts(api)
         fuchsia_sdk_dir = cipd_dir.join("sdk")
 
     # build llvm
@@ -219,12 +227,20 @@ def RunSteps(api, props):
                 for mode in ["SHARED", "MODULE", "EXE"]
             ]
         elif target_platform.is_fuchsia:
+            with api.step.nest("libzx"):
+                libzx_build_dir = build_sdk_pkgs(
+                    api,
+                    pkgs=["zx"],
+                    fuchsia_sdk_dir=fuchsia_sdk_dir,
+                    gen_script_path=sdk_cmake_generator,
+                    cmake_options=target_extra_options,
+                )
             llvm_linker_flags = [
                 f"-DCMAKE_C_FLAGS=-I{fuchsia_sdk_dir}/pkg/fdio/include -I{fuchsia_sdk_dir}/pkg/zx/include",
                 f"-DCMAKE_CXX_FLAGS=-I{fuchsia_sdk_dir}/pkg/fdio/include -I{fuchsia_sdk_dir}/pkg/zx/include",
-                f"-DCMAKE_SHARED_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -ldl -lpthread -lfdio -lzircon",
-                f"-DCMAKE_MODULE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -ldl -lpthread -lfdio -lzircon",
-                f"-DCMAKE_EXE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -ldl -lpthread -lfdio -lzircon",
+                f"-DCMAKE_SHARED_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
+                f"-DCMAKE_MODULE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
+                f"-DCMAKE_EXE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
             ]
 
         # We only need a host build.
@@ -343,6 +359,53 @@ def RunSteps(api, props):
             repository=props.repository,
             metadata=[("version", llvm_version)],
         )
+
+
+def fetch_fuchsia_sdk_helper_scripts(api):
+    fuchsia_test_dir = api.path["start_dir"].join("fuchsia_test")
+    sdk_cmake_generator = fuchsia_test_dir.join("generate_cmake_sdk.py")
+    api.file.ensure_directory("create fuchsia test directory", fuchsia_test_dir)
+    script_data = api.gitiles.fetch(
+        host=FUCHSIA_REPO,
+        project=FUCHSIA_PROJECT,
+        path=FUCHSIA_PATH,
+        ref=FUCHSIA_REF,
+        step_name="fetch sdk cmake generator",
+        test_data=b"",
+    )
+    api.file.write_raw(
+        "write sdk cmake generator file", sdk_cmake_generator, script_data
+    )
+    return (fuchsia_test_dir, sdk_cmake_generator)
+
+
+def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
+    sdk_build_dir = api.path["start_dir"].join("sdk_build")
+    cmake_options = cmake_options[:]
+    api.file.ensure_directory("create build dir for Fuchsia SDK", sdk_build_dir)
+    cmake_output_path = fuchsia_sdk_dir.join("CMakeLists.txt")
+    gen_args = [
+        gen_script_path,
+        "--sdk-dir",
+        fuchsia_sdk_dir,
+        "--output",
+        cmake_output_path,
+    ]
+    gen_args.extend(pkgs)
+    api.python3(
+        f"generate CMakeLists.txt for {pkgs}",
+        gen_args,
+    )
+    api.cmake(
+        src_dir=fuchsia_sdk_dir,
+        build_dir=sdk_build_dir,
+        extra_args=cmake_options,
+    )
+    api.ninja(
+        "build",
+        build_dir=sdk_build_dir,
+    )
+    return sdk_build_dir
 
 
 def GenTests(api):
