@@ -714,7 +714,7 @@
       "-time",
       "-j=8",
       "-json-output",
-      "[CLEANUP]/jiri-projects-json_tmp_1"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -842,7 +842,7 @@
       "-time",
       "-j=8",
       "-json-output",
-      "[CLEANUP]/jiri-projects-json_tmp_2"
+      "[CLEANUP]/jiri-projects-json_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1026,10 +1026,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/submodule_update/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/submodule_update",
       "integration_update",
       "-json-input",
-      "{\"branch\": \"foo\", \"commit_author_email\": \"foo\", \"commit_author_name\": \"foo\", \"commit_message\": \"foo\", \"current_revision\": \"h3ll0\", \"host\": \"foo\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_2\", \"project\": \"foo\", \"snapshot_paths\": {\"ensure\": \"[CLEANUP]/cipd.ensure\", \"internal_ensure\": \"[CLEANUP]/cipd_internal.ensure\", \"internal_version\": \"[CLEANUP]/cipd_internal.version\", \"snapshot\": \"[CLEANUP]/cipd\", \"version\": \"[CLEANUP]/cipd.version\"}, \"superproject_path\": \"[START_DIR]/fuchsia\"}",
+      "{\"branch\": \"foo\", \"commit_author_email\": \"foo\", \"commit_author_name\": \"foo\", \"commit_message\": \"foo\", \"current_revision\": \"h3ll0\", \"host\": \"foo\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"project\": \"foo\", \"snapshot_paths\": {\"ensure\": \"[CLEANUP]/cipd.ensure\", \"internal_ensure\": \"[CLEANUP]/cipd_internal.ensure\", \"internal_version\": \"[CLEANUP]/cipd_internal.version\", \"snapshot\": \"[CLEANUP]/cipd\", \"version\": \"[CLEANUP]/cipd.version\"}, \"superproject_path\": \"[START_DIR]/fuchsia\"}",
       "-json-output",
-      "/path/to/tmp/json",
-      "-no-commit"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1051,144 +1050,6 @@
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "status"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git status",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-files",
-      "--modified",
-      "--deleted",
-      "--exclude-standard"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.check for no-op commit",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@hello@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "add",
-      "--update"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git add",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "commit",
-      "-m",
-      "Update submodule git links",
-      "--allow-empty",
-      "-a"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git commit (2)",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "status"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git submodule status",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
