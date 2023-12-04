@@ -59,5 +59,8 @@ message InputProperties {
   // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
   repeated string disable_on_dates = 10;
 
-  // Next ID: 12
+  // Component id to set for the IssueTracker tree closure bug.
+  int32 bug_component_id = 12;
+
+  // Next ID: 13
 }

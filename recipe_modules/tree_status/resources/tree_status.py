@@ -98,6 +98,7 @@ def main():
         "--state", help="State to set (if not inferred from message)"
     )
     set_parser.add_argument("--monorail_id", help="Monorail ID to filed bug")
+    set_parser.add_argument("--issuetracker_id", help="IssueTracker ID to filed bug")
 
     args = parser.parse_args()
 
@@ -133,6 +134,7 @@ def set_status(args):
                     "message": args.message,
                     "state": args.state,
                     "monorail_id": args.monorail_id,
+                    "issue_tracker_id": args.issuetracker_id,
                 },
             )
         )

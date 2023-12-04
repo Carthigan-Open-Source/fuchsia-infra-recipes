@@ -76,6 +76,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
         username=None,
         state=None,
         monorail_id=None,
+        issuetracker_id=None,
         last_status=None,
         step_name="update tree status",
     ):
@@ -88,6 +89,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
                 status.
             state (str): The state of the tree as a single word (e.g. "CLOSED", "OPEN")
             monorail_id (str): The ID of the filed Monorail bug.
+            issuetracker_id (str): The ID of the filed IssueTracker bug.
             last_status (TreeStatus or None): Only update the tree status if it
                 has not changed since the specified status change.
         """
@@ -117,4 +119,6 @@ class TreeStatusApi(recipe_api.RecipeApi):
             cmd.extend(["--state", state])
         if monorail_id:
             cmd.extend(["--monorail_id", monorail_id])
+        if issuetracker_id:
+            cmd.extend(["--issuetracker_id", issuetracker_id])
         return self.m.step(step_name, cmd)

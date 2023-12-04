@@ -27,6 +27,7 @@ DEPS = [
     "fuchsia/autogardener",
     "fuchsia/buildbucket_util",
     "fuchsia/gitiles",
+    "fuchsia/issuetracker",
     "fuchsia/luci_config",
     "fuchsia/monorail",
     "fuchsia/tree_status",
@@ -159,10 +160,11 @@ def RunSteps(api, props):
                 {b.builder.builder for b in closure_reason.failed_builds()}
             )
 
-        bug_link = file_bug(
+        bug_link, is_monorail = file_bug(
             api,
             console,
             closure_reason,
+            props.bug_component_id,
             props.bug_components,
             props.bug_labels,
             culprit_ranking_text,
@@ -176,7 +178,12 @@ def RunSteps(api, props):
             username=auto_closer_username,
             state="CLOSED",
             # Trim the URL to just the ID.
-            monorail_id=bug_link.replace("https://fxbug.dev/", ""),
+            monorail_id=bug_link.replace("https://fxbug.dev/", "")
+            if is_monorail
+            else None,
+            issuetracker_id=bug_link.replace("https://fxbug.dev/", "")
+            if not is_monorail
+            else None,
             step_name="close tree",
             last_status=status,
         )
@@ -428,18 +435,43 @@ def last_n_builds(api, console_builder, n):
     return builds
 
 
-def file_bug(api, console, closure_reason, bug_components, bug_labels, culprit_ranking):
-    """Every tree closure needs a tracking bug linked from the tree status."""
+def file_bug(
+    api,
+    console,
+    closure_reason,
+    bug_component_id,
+    bug_components,
+    bug_labels,
+    culprit_ranking,
+):
+    """Every tree closure needs a tracking bug linked from the tree status.
+
+    Returns:
+        The bug link and whether the bug is a Monorail bug.
+    """
     repo_head_url = get_head_url(api, console)
     description = closure_reason.bug_description(repo_head_url)
     if culprit_ranking:
         description += "\n\nCulprit analysis:\n\n" + culprit_ranking
-    return api.monorail.file_bug(
-        "create monorail bug",
-        closure_reason.bug_title(),
-        description,
-        components=bug_components,
-        labels=bug_labels,
+    if bug_component_id:
+        return (
+            api.issuetracker.file_bug(
+                "create issuetracker bug",
+                closure_reason.bug_title(),
+                description,
+                component_id=bug_component_id,
+            ),
+            False,
+        )
+    return (
+        api.monorail.file_bug(
+            "create monorail bug",
+            closure_reason.bug_title(),
+            description,
+            components=bug_components,
+            labels=bug_labels,
+        ),
+        True,
     )
 
 
@@ -502,6 +534,7 @@ def GenTests(api):
         tree_status_user="human@example.com",
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
         disable_on_dates=(),
+        bug_component_id=None,
     ):
         """Create a test case for running this recipe.
 
@@ -552,6 +585,7 @@ def GenTests(api):
             summary_regexp_ignore=list(summary_regexp_ignore),
             tree_status_host="example.com",
             tree_status_admin_host="admin.example.com",
+            bug_component_id=bug_component_id,
             bug_components=["tree-closure"],
             bug_labels=["tree-closure"],
             disable_on_dates=list(disable_on_dates),
@@ -583,7 +617,8 @@ def GenTests(api):
             return res
 
         checker = post_process.MustRun if should_close_tree else post_process.DoesNotRun
-        res += api.post_process(checker, "create monorail bug")
+        issuetracker_type = "issuetracker" if bug_component_id else "monorail"
+        res += api.post_process(checker, "create %s bug" % issuetracker_type)
         res += api.post_process(checker, "close tree")
 
         res += api.post_process(
@@ -692,6 +727,7 @@ def GenTests(api):
             )
         ],
         should_close_tree=True,
+        bug_component_id=12345,
     )
 
     # Even if there are consecutive failures, ignore them if we're only checking

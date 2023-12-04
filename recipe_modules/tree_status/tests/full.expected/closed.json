@@ -30,7 +30,7 @@
       "",
       "--state",
       "CLOSED",
-      "--monorail_id",
+      "--issuetracker_id",
       "1337"
     ],
     "name": "update tree status"

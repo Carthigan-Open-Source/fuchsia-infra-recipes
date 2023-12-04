@@ -14,10 +14,11 @@ ADMIN_HOSTNAME = "fuchsia-status-adm.googleplex.com"
 
 PROPERTIES = {
     "check_for_collisions": Property(default=False),
+    "use_monorail": Property(default=False),
 }
 
 
-def RunSteps(api, check_for_collisions):
+def RunSteps(api, check_for_collisions, use_monorail):
     status = api.tree_status.get(hostname=HOSTNAME)
     status.open  # pylint: disable=pointless-statement
 
@@ -31,12 +32,13 @@ def RunSteps(api, check_for_collisions):
         message="Tree is closed.",
         last_status=last_status,
         state="CLOSED",
-        monorail_id="1337",
+        monorail_id="1337" if use_monorail else None,
+        issuetracker_id="1337" if not use_monorail else None,
     )
 
 
 def GenTests(api):
-    yield api.test("basic")
+    yield api.test("basic") + api.properties(use_monorail=True)
     yield api.test("closed") + api.tree_status.get(state="closed")
     yield (
         api.test("collision", status="FAILURE")
