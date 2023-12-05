@@ -10,8 +10,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
 
 DEPS = [
-    "fuchsia/android_downloader",
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_ensure",
     "fuchsia/cipd_util",
     "recipe_engine/archive",
     "recipe_engine/cipd",
@@ -20,6 +20,25 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+]
+
+# Service account used to obtain OAuth for accessing Android build service.
+# We use LUCI Auth Impersonation go/luci-authorization#service-accounts-impersonation
+# to get authentication for accessing Android build API. This allows us to keep
+# separate Cloud projects for using different Google Cloud APIs.
+SERVICE_ACCOUNT = (
+    "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com"
+)
+
+# Auth scope used with luci-auth. Note that we need the additional scope
+# "https://www.googleapis.com/auth/androidbuild.internal" in order to access
+# Android build service.
+SCOPES = [
+    "https://www.googleapis.com/auth/cloud-platform",
+    "https://www.googleapis.com/auth/firebase",
+    "https://www.googleapis.com/auth/gerritcodereview",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/androidbuild.internal",
 ]
 
 PROPERTIES = InputProperties
@@ -37,9 +56,18 @@ def RunSteps(api, props):
     for artifact_spec in props.artifact_specs:
         ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
 
+    luci_auth = api.cipd_ensure(
+        api.resource("luci_auth/cipd.ensure"),
+        "infra/tools/luci-auth/${platform}",
+    )
+    ab_downloader = api.cipd_ensure(
+        api.resource("android_downloader/cipd.ensure"),
+        "turquoise_internal/infra/android-build-downloader/${platform}",
+    )
+
     # Check the latest Android BuildID (bid) from go/ab that contains all
     # targets.
-    bid = find_bid(api, ad_artifacts, props.branch)
+    bid = find_bid(api, ad_artifacts, props.branch, luci_auth, ab_downloader)
 
     cipd_tag = str(bid)
     if props.patch_version:
@@ -58,13 +86,28 @@ def RunSteps(api, props):
     download_root = api.path["cleanup"].join(bid)
     api.file.ensure_directory("ensure download dir", download_root)
 
-    api.android_downloader.download(
-        step_name=f"download artifacts from branch: {props.branch} bid: {bid}",
-        artifacts=ad_artifacts,
-        branch=props.branch,
-        android_build_id=bid,
-        output_root=download_root,
-    )
+    args = [
+        luci_auth,
+        "context",
+        "-scopes",
+        " ".join(SCOPES),
+        "-act-as-service-account",
+        SERVICE_ACCOUNT,
+        "--",
+        ab_downloader,
+        "-bid",
+        bid,
+        "-output",
+        download_root,
+        "-branch",
+        props.branch,
+    ]
+
+    for target, paths in ad_artifacts.items():
+        for path in paths:
+            args.extend(["-artifact", f"{target},{path}"])
+
+    api.step(f"download artifacts from branch: {props.branch} bid: {bid}", args)
 
     # Apply transformations to downloaded artifacts to shape them for upload
     # to CIPD.
@@ -93,12 +136,29 @@ def RunSteps(api, props):
     )
 
 
-def find_bid(api, artifacts, branch):
+def find_bid(api, artifacts, branch, luci_auth, ab_downloader):
     with api.step.nest("find latest build containing all artifacts"):
-        step = api.android_downloader.get_latest_build_id(
-            step_name=f"get latest bid from Android build for {branch}",
-            artifacts=artifacts,
-            branch=branch,
+        args = [
+            luci_auth,
+            "context",
+            "-scopes",
+            " ".join(SCOPES),
+            "-act-as-service-account",
+            SERVICE_ACCOUNT,
+            "--",
+            ab_downloader,
+            "-find_bid",
+            "-branch",
+            branch,
+        ]
+
+        for target, paths in artifacts.items():
+            for path in paths:
+                args.extend(["-artifact", f"{target},{path}"])
+
+        step = api.step(
+            f"get latest bid from Android build for {branch}",
+            args,
             stdout=api.raw_io.output_text(),
             step_test_data=lambda: api.raw_io.test_api.stream_output_text("1234567"),
         )

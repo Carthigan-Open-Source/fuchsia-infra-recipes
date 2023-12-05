@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-turquoise_internal/infra/aemu/${platform} git_revision:f52bfb08584c1933e3fe1673d75fd213d4ea3453
+turquoise_internal/infra/android-build-downloader/${platform} git_revision:ba502d876b18e41e425b6f4f44ad11ac33ac5903

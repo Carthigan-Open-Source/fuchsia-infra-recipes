@@ -1,20 +1,13 @@
 [
   {
     "cmd": [],
-    "name": "find latest build containing all artifacts"
+    "name": "ensure infra/tools/luci-auth/${platform}"
   },
   {
     "cmd": [],
-    "name": "find latest build containing all artifacts.ensure infra/tools/luci-auth/${platform}",
+    "name": "ensure infra/tools/luci-auth/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "find latest build containing all artifacts.ensure infra/tools/luci-auth/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -25,7 +18,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::android_downloader]/resources/luci_auth/cipd.ensure",
+      "RECIPE[fuchsia::contrib/android_artifact_downloader].resources/luci_auth/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -41,18 +34,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find latest build containing all artifacts.ensure infra/tools/luci-auth/${platform}.get packages.read ensure file",
+    "name": "ensure infra/tools/luci-auth/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci-auth/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "find latest build containing all artifacts.ensure infra/tools/luci-auth/${platform}.install infra/tools/luci-auth",
+    "name": "ensure infra/tools/luci-auth/${platform}.install infra/tools/luci-auth",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -80,9 +73,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find latest build containing all artifacts.ensure infra/tools/luci-auth/${platform}.install infra/tools/luci-auth.ensure package directory",
+    "name": "ensure infra/tools/luci-auth/${platform}.install infra/tools/luci-auth.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -111,9 +104,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find latest build containing all artifacts.ensure infra/tools/luci-auth/${platform}.install infra/tools/luci-auth.ensure_installed",
+    "name": "ensure infra/tools/luci-auth/${platform}.install infra/tools/luci-auth.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -129,16 +122,13 @@
   },
   {
     "cmd": [],
-    "name": "find latest build containing all artifacts.ensure turquoise_internal/infra/aemu/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure turquoise_internal/infra/android-build-downloader/${platform}"
   },
   {
     "cmd": [],
-    "name": "find latest build containing all artifacts.ensure turquoise_internal/infra/aemu/${platform}.get packages",
+    "name": "ensure turquoise_internal/infra/android-build-downloader/${platform}.get packages",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -149,7 +139,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::android_downloader]/resources/android_downloader/cipd.ensure",
+      "RECIPE[fuchsia::contrib/android_artifact_downloader].resources/android_downloader/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -165,18 +155,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find latest build containing all artifacts.ensure turquoise_internal/infra/aemu/${platform}.get packages.read ensure file",
+    "name": "ensure turquoise_internal/infra/android-build-downloader/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@turquoise_internal/infra/aemu/${platform} version:pinned-version@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@turquoise_internal/infra/android-build-downloader/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "find latest build containing all artifacts.ensure turquoise_internal/infra/aemu/${platform}.install turquoise_internal/infra/aemu",
+    "name": "ensure turquoise_internal/infra/android-build-downloader/${platform}.install turquoise_internal/infra/android-build-downloader",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -189,7 +179,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/android-build-downloader/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -204,9 +194,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find latest build containing all artifacts.ensure turquoise_internal/infra/aemu/${platform}.install turquoise_internal/infra/aemu.ensure package directory",
+    "name": "ensure turquoise_internal/infra/android-build-downloader/${platform}.install turquoise_internal/infra/android-build-downloader.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -214,9 +204,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/android-build-downloader/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
-      "turquoise_internal/infra/aemu/${platform} version:pinned-version",
+      "turquoise_internal/infra/android-build-downloader/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -235,21 +225,25 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find latest build containing all artifacts.ensure turquoise_internal/infra/aemu/${platform}.install turquoise_internal/infra/aemu.ensure_installed",
+    "name": "ensure turquoise_internal/infra/android-build-downloader/${platform}.install turquoise_internal/infra/android-build-downloader.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"turquoise_internal/infra/aemu/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"turquoise_internal/infra/android-build-downloader/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "find latest build containing all artifacts"
   },
   {
     "cmd": [
@@ -260,7 +254,7 @@
       "-act-as-service-account",
       "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
       "--",
-      "[START_DIR]/cipd_tool/turquoise_internal/infra/aemu/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/aemu",
+      "[START_DIR]/cipd_tool/turquoise_internal/infra/android-build-downloader/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/android-build-downloader",
       "-find_bid",
       "-branch",
       "android-branch",
