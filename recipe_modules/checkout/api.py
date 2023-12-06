@@ -475,6 +475,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout_secs=None,
         use_incremental_cache=False,
         allow_skipping_patch=False,
+        submodule_update=True,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -510,6 +511,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             allow_skipping_patch (bool): Whether to ignore patch failures
                 resulting from the affected project not existing in the
                 checkout.
+            submodule_update (bool): Whether or not to reconcile differences between
+                integration and submodules.
 
         Returns: A Path to the checkout root.
         """
@@ -684,6 +687,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         is_manifest_patch,
                         timeout_secs,
                         enable_submodules,
+                        submodule_update,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
                     # Always allow skipping integration patches to support
@@ -701,6 +705,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # which will always be head of the patch's target branch at this
                 # moment in time.
                 p["base_revision"] = patch_base_revision
+                # If patch is updating integration manifest, we need to make submodules
+                # are updated.
                 successful_patches.append(p)
 
         # We should only emit metadata for projects that we successfully
@@ -710,32 +716,17 @@ class CheckoutApi(recipe_api.RecipeApi):
         # When submodules are enabled, we should make sure integration pins for
         # submodules are updated as source of truth for projects are now in
         # submodules.
-        if enable_submodules:
-            jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
-            self.m.jiri.project(out=jiri_projects_path)
-            snapshot_files = self.m.jiri.snapshot(
-                self.m.path["cleanup"].join("cipd"), cipd=True
-            )
-            # TODO(yupingz) submdoule_update requires commit information for updating
-            # CLs. Currently, we are using tool to make sure submodules are up to date
-            # in case of lag with submodule_update builder. Putting "foo" as a place
-            # holder. Eventually this will be removed.
-            inputs = {
-                "superproject_path": path,
-                "jiri_projects_path": jiri_projects_path,
-                "snapshot_paths": snapshot_files,
-                "current_revision": base_manifest_revision,
-                "host": "foo",
-                "project": "foo",
-                "branch": "foo",
-                "commit_author_name": "foo",
-                "commit_author_email": "foo",
-                "commit_message": "foo",
-            }
-            # Create a commit to update submodules based on integration
-            self.m.submodule_update.integration_update(
-                "integration update", self.m.json.input(inputs)
-            )
+        if enable_submodules and submodule_update:
+            self._submodule_update(path, base_manifest_revision)
+            self.m.git.status()
+            if self._repo_has_uncommitted_files(path, check_untracked=False):
+                self.m.git.add(only_tracked=True)
+                self.m.git.commit(
+                    message="Update submodule git links",
+                    all_tracked=True,
+                    allow_empty=True,
+                )
+                self.m.git.submodule_status()
 
         # Run hooks and fetch CIPD packages separately from `jiri update` to get
         # timing information. We want to fetch packages only *after* any gerrit
@@ -803,6 +794,56 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
         return path
 
+    def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
+        """Checks whether the git repository at repo_dir has any changes.
+
+        Args:
+          repo_dir (Path): Path to the git repository.
+          check_untracked (bool): Whether to include untracked files in the check.
+
+        Returns:
+          True if there are, and False if not.
+        """
+        with self.m.context(cwd=repo_dir):
+            step_result = self.m.git.ls_files(
+                step_name="check for no-op commit",
+                modified=True,
+                deleted=True,
+                exclude_standard=True,
+                others=check_untracked,
+            )
+        step_result.presentation.logs["stdout"] = step_result.stdout.split("\n")
+        return bool(step_result.stdout.strip())
+
+    #  Update submodule projects pin based on the integration revisoins
+    def _submodule_update(self, path, revision, jiri_projects_path=None):
+        if not jiri_projects_path:
+            jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
+            self.m.jiri.project(out=jiri_projects_path)
+        snapshot_files = self.m.jiri.snapshot(
+            self.m.path["cleanup"].join("cipd"), cipd=True
+        )
+        # Submodule_update requires commit information for updating CLs.
+        # Currently, we are using tool to make sure submodules are up to date
+        # in case of lag with submodule_update builder. Putting "foo" as a place
+        # holder. Eventually this will be removed.
+        inputs = {
+            "superproject_path": path,
+            "jiri_projects_path": jiri_projects_path,
+            "snapshot_paths": snapshot_files,
+            "current_revision": revision,
+            "host": "foo",
+            "project": "foo",
+            "branch": "foo",
+            "commit_author_name": "foo",
+            "commit_author_email": "foo",
+            "commit_message": "foo",
+        }
+        # Create changes to update subdmoules based on integration
+        return self.m.submodule_update.integration_update(
+            "integration update", self.m.json.input(inputs), no_commit=True
+        )
+
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.
 
@@ -861,6 +902,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_manifest_patch,
         timeout_secs,
         enable_submodules,
+        submodule_update,
     ):
         target_branch = change_details["branch"]
         project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
@@ -895,19 +937,47 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "abc123"
                 ),
             )
-        if enable_submodules:
+        if enable_submodules and submodule_update:
             # Find projects to check which projects are enabled as submodules.
+            # If we are patching project in integration, we need to make sure jiri projects are
+            # updated based on the new manifest.
+            jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
+            local_manifest = False
+            if patch_project == "integration":
+                local_manifest = True
             project_info = self.m.jiri.project(
-                name="jiri project submodule check patch"
+                name="jiri project submodule check patch",
+                local_manifest=local_manifest,
+                out=jiri_projects_path,
             ).json.output
 
-            for project in project_info:
-                if project["name"] == patch_project and project.get("gitsubmoduleof"):
+            if patch_project == "integration":
+                self._submodule_update(
+                    path, patch_base_revision, jiri_projects_path=jiri_projects_path
+                )
+                self.m.step.empty(
+                    "print patch base revision",
+                    log_text=self.m.json.dumps(patch_base_revision, indent=2),
+                )
+                self.m.git.submodule_status()
+                self.m.git.status()
+                if self._repo_has_uncommitted_files(path, check_untracked=False):
+                    self.m.git.add(only_tracked=True)
                     self.m.git.commit(
-                        message=f"Update submodules to {gerrit_change.host}/{patch_project}/{patch_ref}, ",
+                        message="Update submodule git links",
                         all_tracked=True,
+                        allow_empty=True,
                     )
-                    break
+            else:
+                for project in project_info:
+                    if project["name"] == patch_project and project.get(
+                        "gitsubmoduleof"
+                    ):
+                        self.m.git.commit(
+                            message=f"Update submodules to {gerrit_change.host}/{patch_project}/{patch_ref}, ",
+                            all_tracked=True,
+                        )
+                        break
 
         # Handle patches.json, if present.
         self._apply_patchfile(path, gerrit_change, enable_submodules)
@@ -916,6 +986,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.jiri.update(
                 gc=True,
                 rebase_tracked=True,
+                rebase_submodules=True,
                 local_manifest=True,
                 run_hooks=False,
                 fetch_packages=False,

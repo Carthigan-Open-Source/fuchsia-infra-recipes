@@ -35,6 +35,11 @@ def RunSteps(api, props):
         remote=props.remote,
         # Skip for faster checkout.
         fetch_packages=False,
+        # This recipe is intended to do the work of synchronizing submodules and jiri
+        # state for users' local checkout, so skip the checkout logic to synchronize
+        # the two on the fly. The diff will be reconciled further in the submodule
+        # update tool.
+        submodule_update=False,
     )
 
     revision = str(api.buildbucket.build.input.gitiles_commit.id)

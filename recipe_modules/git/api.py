@@ -550,9 +550,25 @@ class GitApi(recipe_api.RecipeApi):
         if force:
             args.append("--force")
         if pathspec:
+            args.append("--")
             args.append(pathspec)
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, *args, **kwargs)
+
+    def submodule_status(
+        self,
+        step_name="git submodule status",
+    ):
+        args = ["submodule", "status"]
+        step = self(
+            step_name,
+            *args,
+            trace=False,
+            stdout=self.m.raw_io.output_text(),
+        )
+        step.presentation.logs["stdout"] = step.stdout
+        lines = step.stdout.strip().split("\n")
+        return lines
 
     def status(self, step_name="git status", **kwargs):
         """

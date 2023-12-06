@@ -360,7 +360,7 @@
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
-      "-rebase-tracked",
+      "-rebase-submodules",
       "-run-hooks=false"
     ],
     "name": "jiri update (2)"
@@ -377,6 +377,47 @@
     ],
     "infra_step": true,
     "name": "remove git cache guard file (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write git cache guard file (3)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-rebase-tracked",
+      "-run-hooks=false"
+    ],
+    "name": "jiri update (3)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "remove git cache guard file (3)"
   },
   {
     "cmd": [
@@ -425,7 +466,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write git cache guard file (3)"
+    "name": "write git cache guard file (4)"
   },
   {
     "cmd": [
@@ -439,7 +480,7 @@
       "-rebase-tracked",
       "-fetch-packages=false"
     ],
-    "name": "jiri update (3)"
+    "name": "jiri update (4)"
   },
   {
     "cmd": [
@@ -452,7 +493,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove git cache guard file (3)"
+    "name": "remove git cache guard file (4)"
   },
   {
     "cmd": [
@@ -628,10 +669,40 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
+      "-local-manifest",
+      "read-local-manifest"
+    ],
+    "name": "jiri project (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"read-local-manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/read-local-manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"read-local-manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/read-local-manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
       "-list-remote-projects",
       "remote-test-project"
     ],
-    "name": "jiri project (2)",
+    "name": "jiri project (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
