@@ -664,7 +664,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "check for no-op commit",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -679,7 +679,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git add",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -690,7 +690,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git rev-parse",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [],
@@ -709,7 +709,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -737,7 +737,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

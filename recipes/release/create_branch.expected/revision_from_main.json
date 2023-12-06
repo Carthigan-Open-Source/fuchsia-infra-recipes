@@ -386,7 +386,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.map ref to release version",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -443,7 +443,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.map ref to release version",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -550,7 +550,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.git add",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -578,7 +578,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.tag release",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -591,7 +591,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

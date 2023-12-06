@@ -15,7 +15,7 @@ from recipe_engine import recipe_api
 class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
 
-    LOCAL_OPERATION_TIMEOUT = datetime.timedelta(minutes=1)
+    LOCAL_OPERATION_TIMEOUT = datetime.timedelta(minutes=5)
     REMOTE_OPERATION_TIMEOUT = datetime.timedelta(minutes=10)
 
     class RebaseError(recipe_api.StepFailure):

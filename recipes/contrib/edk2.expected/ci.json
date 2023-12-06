@@ -53,7 +53,7 @@
       }
     },
     "name": "checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -108,7 +108,7 @@
       }
     },
     "name": "checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -233,7 +233,7 @@
       }
     },
     "name": "checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -260,7 +260,7 @@
       }
     },
     "name": "checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -287,7 +287,7 @@
       }
     },
     "name": "checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -316,7 +316,7 @@
       }
     },
     "name": "checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -522,7 +522,7 @@
       }
     },
     "name": "checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -638,7 +638,7 @@
       }
     },
     "name": "apply patch",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -660,7 +660,7 @@
       }
     },
     "name": "apply patch (2)",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -682,7 +682,7 @@
       }
     },
     "name": "apply patch (3)",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [],
@@ -1092,7 +1092,7 @@
       }
     },
     "name": "build uuid.checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1175,7 +1175,7 @@
       }
     },
     "name": "build uuid.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1311,7 +1311,7 @@
       }
     },
     "name": "build uuid.checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1352,7 +1352,7 @@
       }
     },
     "name": "build uuid.checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1393,7 +1393,7 @@
       }
     },
     "name": "build uuid.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1436,7 +1436,7 @@
       }
     },
     "name": "build uuid.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1740,7 +1740,7 @@
       }
     },
     "name": "build uuid.checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -159,7 +159,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -190,7 +190,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -267,7 +267,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rustc--demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -282,7 +282,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rustc--demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -297,7 +297,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rustc--demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -314,7 +314,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rustc--demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -435,7 +435,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle",
     "infra_step": true,
     "name": "checkout rustc_demangle.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -627,7 +627,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -692,7 +692,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -801,7 +801,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -833,7 +833,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -865,7 +865,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -899,7 +899,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1139,7 +1139,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1474,7 +1474,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1539,7 +1539,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1648,7 +1648,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1680,7 +1680,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1712,7 +1712,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1746,7 +1746,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1986,7 +1986,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2575,7 +2575,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2640,7 +2640,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2749,7 +2749,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2781,7 +2781,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2813,7 +2813,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2847,7 +2847,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3084,7 +3084,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -693,7 +693,7 @@
       }
     },
     "name": "check for no-op commit",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -720,7 +720,7 @@
       }
     },
     "name": "git add",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -743,7 +743,7 @@
       }
     },
     "name": "git rev-parse",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [],
@@ -774,7 +774,7 @@
       }
     },
     "name": "calculate Change-Id.git diff",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -814,7 +814,7 @@
       }
     },
     "name": "calculate Change-Id.git hash-object",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -887,7 +887,7 @@
       }
     },
     "name": "list files.project",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -960,7 +960,7 @@
       }
     },
     "name": "get changed files.git diff-tree",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
@@ -1153,7 +1153,7 @@
       }
     },
     "name": "upload checkout results.set integration-revision-count property",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -636,7 +636,7 @@
       }
     },
     "name": "get commit author name",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -660,7 +660,7 @@
       }
     },
     "name": "get commit author email",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -684,7 +684,7 @@
       }
     },
     "name": "get commit message",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -752,7 +752,7 @@
       }
     },
     "name": "checkout super project.checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -807,7 +807,7 @@
       }
     },
     "name": "checkout super project.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -901,7 +901,7 @@
       }
     },
     "name": "checkout super project.checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -928,7 +928,7 @@
       }
     },
     "name": "checkout super project.checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -955,7 +955,7 @@
       }
     },
     "name": "checkout super project.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -984,7 +984,7 @@
       }
     },
     "name": "checkout super project.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1189,7 +1189,7 @@
       }
     },
     "name": "checkout super project.checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1440,7 +1440,7 @@
       }
     },
     "name": "check for no-op commit",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -1467,7 +1467,7 @@
       }
     },
     "name": "git add",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -1490,7 +1490,7 @@
       }
     },
     "name": "git rev-parse",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [],
@@ -1521,7 +1521,7 @@
       }
     },
     "name": "calculate Change-Id.git diff",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -1561,7 +1561,7 @@
       }
     },
     "name": "calculate Change-Id.git hash-object",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

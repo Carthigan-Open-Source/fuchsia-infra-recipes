@@ -701,7 +701,7 @@
       }
     },
     "name": "checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -760,7 +760,7 @@
       }
     },
     "name": "checkout.git log",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1075,7 +1075,7 @@
       }
     },
     "name": "build.get changed files.git diff-tree",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@[@@@",

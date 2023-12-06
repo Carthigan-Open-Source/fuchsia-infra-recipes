@@ -3654,7 +3654,7 @@
       }
     },
     "name": "check metadata validity.list files.project",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

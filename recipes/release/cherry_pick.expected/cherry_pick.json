@@ -386,7 +386,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.map ref to release version",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -610,7 +610,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -639,7 +639,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git cherry-pick",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -654,7 +654,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.get commit msg",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
@@ -684,7 +684,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -774,7 +774,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "update integration.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -788,7 +788,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "update integration.tag release",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

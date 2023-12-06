@@ -49,7 +49,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -80,7 +80,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -127,7 +127,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -203,7 +203,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "resolve release version.map ref to release version",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -29,7 +29,7 @@
     "cwd": "[START_DIR]/fuchsia-src",
     "infra_step": true,
     "name": "checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -60,7 +60,7 @@
     "cwd": "[START_DIR]/fuchsia-src",
     "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -137,7 +137,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-src",
     "infra_step": true,
     "name": "checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -152,7 +152,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-src",
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -167,7 +167,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-src",
     "infra_step": true,
     "name": "checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -184,7 +184,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-src",
     "infra_step": true,
     "name": "checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -305,7 +305,7 @@
     "cwd": "[START_DIR]/fuchsia-src",
     "infra_step": true,
     "name": "checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -394,7 +394,7 @@
     "cwd": "[START_DIR]/fuchsia-dest",
     "infra_step": true,
     "name": "checkout (2).git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -425,7 +425,7 @@
     "cwd": "[START_DIR]/fuchsia-dest",
     "infra_step": true,
     "name": "checkout (2).set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -483,7 +483,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dest",
     "infra_step": true,
     "name": "checkout (2).cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -498,7 +498,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dest",
     "infra_step": true,
     "name": "checkout (2).cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -513,7 +513,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dest",
     "infra_step": true,
     "name": "checkout (2).cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -530,7 +530,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dest",
     "infra_step": true,
     "name": "checkout (2).cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -651,7 +651,7 @@
     "cwd": "[START_DIR]/fuchsia-dest",
     "infra_step": true,
     "name": "checkout (2).git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -720,7 +720,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-dest",
     "name": "get commit msg",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_END@commit message@@@"

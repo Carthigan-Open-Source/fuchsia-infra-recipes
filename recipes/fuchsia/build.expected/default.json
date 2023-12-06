@@ -911,7 +911,7 @@
       }
     },
     "name": "upload checkout results.set integration-revision-count property",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

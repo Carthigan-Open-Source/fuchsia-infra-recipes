@@ -170,7 +170,7 @@
       }
     },
     "name": "get_affected_recipes.git diff-tree",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
@@ -623,7 +623,7 @@
       }
     },
     "name": "launch builds.fuchsia/try/core.arm64-debug.git ls-remote --symref HEAD",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

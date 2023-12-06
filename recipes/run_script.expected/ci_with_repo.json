@@ -329,7 +329,7 @@
       }
     },
     "name": "repo snapshot.get project/a HEAD",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -357,7 +357,7 @@
       }
     },
     "name": "repo snapshot.get project/b HEAD",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

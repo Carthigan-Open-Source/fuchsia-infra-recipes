@@ -21,7 +21,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_PACKET.log"
     },
     "name": "git init.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -201,7 +201,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_PACKET.log"
     },
     "name": "git rev-parse.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -315,7 +315,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_PACKET.log"
     },
     "name": "config.config",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -373,7 +373,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_PACKET.log"
     },
     "name": "get commit ts.get commit ts",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -417,7 +417,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get commit msg",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -435,7 +435,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get commit msg (2)",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -458,7 +458,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git diff-tree",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo.bar\",@@@",
@@ -492,7 +492,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_PACKET.log"
     },
     "name": "git config replace all.git config replace all",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -707,7 +707,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git branch",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -811,7 +811,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_PACKET.log"
     },
     "name": "git describe.git describe",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -870,7 +870,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_PACKET.log"
     },
     "name": "git describe (2).git describe",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -929,7 +929,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_PACKET.log"
     },
     "name": "git describe (3).git describe",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -987,7 +987,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_PACKET.log"
     },
     "name": "git ls-remote --symref HEAD.git ls-remote --symref HEAD",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1153,7 +1153,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_PACKET.log"
     },
     "name": "git add.git add",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1211,7 +1211,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_PACKET.log"
     },
     "name": "git add (2).git add",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1268,7 +1268,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_PACKET.log"
     },
     "name": "git rm.git rm",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1387,7 +1387,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_PACKET.log"
     },
     "name": "git ls-files.git ls-files",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1807,7 +1807,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_PACKET.log"
     },
     "name": "git add (3).git add",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2097,7 +2097,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_PACKET.log"
     },
     "name": "get commit author name.get commit author name",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2155,7 +2155,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_PACKET.log"
     },
     "name": "get commit author email.get commit author email",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2213,7 +2213,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_PACKET.log"
     },
     "name": "is ancestor.is ancestor",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2271,7 +2271,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_PACKET.log"
     },
     "name": "is ancestor (2).is ancestor",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2327,7 +2327,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_PACKET.log"
     },
     "name": "git tag.git tag",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2385,7 +2385,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_PACKET.log"
     },
     "name": "git cherry-pick.git cherry-pick",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2443,7 +2443,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_PACKET.log"
     },
     "name": "git revert.git revert",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2499,7 +2499,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_PACKET.log"
     },
     "name": "git diff.git diff",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2559,7 +2559,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_PACKET.log"
     },
     "name": "git diff (2).git diff",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2672,7 +2672,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_PACKET.log"
     },
     "name": "git hash-object.git hash-object",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2785,7 +2785,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_PACKET.log"
     },
     "name": "git log.git log",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2841,7 +2841,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_PACKET.log"
     },
     "name": "apply patch.apply patch",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3017,7 +3017,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_PACKET.log"
     },
     "name": "remove section.remove section",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3074,7 +3074,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_PACKET.log"
     },
     "name": "git rev-list --count.git rev-list --count",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3131,7 +3131,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_PACKET.log"
     },
     "name": "git rev-list --count (2).git rev-list --count",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3199,7 +3199,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
     },
     "name": "remotes.get remotes.get remotes",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3383,7 +3383,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_PACKET.log"
     },
     "name": "snap branch.git rev-parse.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

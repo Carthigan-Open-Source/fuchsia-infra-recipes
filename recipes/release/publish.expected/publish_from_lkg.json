@@ -139,7 +139,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -170,7 +170,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -217,7 +217,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -289,7 +289,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "resolve release version.git rev-list --count",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -508,7 +508,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.snap branch.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

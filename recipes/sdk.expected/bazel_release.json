@@ -692,7 +692,7 @@
       }
     },
     "name": "map ref to release version",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [

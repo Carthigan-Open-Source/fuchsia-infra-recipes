@@ -588,7 +588,7 @@
       }
     },
     "name": "list affected files",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"src/script.py\"@@@",

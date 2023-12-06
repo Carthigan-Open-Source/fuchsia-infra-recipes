@@ -376,7 +376,7 @@
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -407,7 +407,7 @@
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -465,7 +465,7 @@
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -480,7 +480,7 @@
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -495,7 +495,7 @@
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -512,7 +512,7 @@
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -633,7 +633,7 @@
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
     "name": "checkout (2).git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -758,7 +758,7 @@
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -789,7 +789,7 @@
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -847,7 +847,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -862,7 +862,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -877,7 +877,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -894,7 +894,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1015,7 +1015,7 @@
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1053,7 +1053,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.get submodule configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1070,7 +1070,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.get submodule path",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1101,7 +1101,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.remove section submodule.a",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1115,7 +1115,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.git add",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1132,7 +1132,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.get submodule path (2)",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1163,7 +1163,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.remove section submodule.b",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1177,7 +1177,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.git add (2)",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1226,7 +1226,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "git add",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -1238,7 +1238,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "git diff",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -1289,7 +1289,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "check for push",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "name": "$result"

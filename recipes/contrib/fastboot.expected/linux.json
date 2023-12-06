@@ -140,7 +140,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -195,7 +195,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -320,7 +320,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -347,7 +347,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -374,7 +374,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -403,7 +403,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -608,7 +608,7 @@
       }
     },
     "name": "clone android repos.checkout build/soong.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -761,7 +761,7 @@
       }
     },
     "name": "clone android repos.checkout development.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -816,7 +816,7 @@
       }
     },
     "name": "clone android repos.checkout development.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -910,7 +910,7 @@
       }
     },
     "name": "clone android repos.checkout development.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -937,7 +937,7 @@
       }
     },
     "name": "clone android repos.checkout development.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -964,7 +964,7 @@
       }
     },
     "name": "clone android repos.checkout development.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -993,7 +993,7 @@
       }
     },
     "name": "clone android repos.checkout development.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1198,7 +1198,7 @@
       }
     },
     "name": "clone android repos.checkout development.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1351,7 +1351,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1406,7 +1406,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1500,7 +1500,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1527,7 +1527,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1554,7 +1554,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1583,7 +1583,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1788,7 +1788,7 @@
       }
     },
     "name": "clone android repos.checkout external/avb.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1941,7 +1941,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1996,7 +1996,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2090,7 +2090,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2117,7 +2117,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2144,7 +2144,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2173,7 +2173,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2378,7 +2378,7 @@
       }
     },
     "name": "clone android repos.checkout external/boringssl.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2531,7 +2531,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2586,7 +2586,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2680,7 +2680,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2707,7 +2707,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2734,7 +2734,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2763,7 +2763,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2968,7 +2968,7 @@
       }
     },
     "name": "clone android repos.checkout external/fmtlib.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3121,7 +3121,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3176,7 +3176,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3270,7 +3270,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3297,7 +3297,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3324,7 +3324,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3353,7 +3353,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3558,7 +3558,7 @@
       }
     },
     "name": "clone android repos.checkout external/googletest.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3711,7 +3711,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3766,7 +3766,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3860,7 +3860,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3887,7 +3887,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3914,7 +3914,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3943,7 +3943,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4147,7 +4147,7 @@
       }
     },
     "name": "clone android repos.checkout system/core.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4300,7 +4300,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4355,7 +4355,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4449,7 +4449,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4476,7 +4476,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4503,7 +4503,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4532,7 +4532,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4737,7 +4737,7 @@
       }
     },
     "name": "clone android repos.checkout system/extras.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4890,7 +4890,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4945,7 +4945,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5039,7 +5039,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5066,7 +5066,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5093,7 +5093,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5122,7 +5122,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5327,7 +5327,7 @@
       }
     },
     "name": "clone android repos.checkout system/libbase.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5480,7 +5480,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5535,7 +5535,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5629,7 +5629,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5656,7 +5656,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5683,7 +5683,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5712,7 +5712,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5917,7 +5917,7 @@
       }
     },
     "name": "clone android repos.checkout system/libziparchive.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6070,7 +6070,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6125,7 +6125,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6219,7 +6219,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6246,7 +6246,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6273,7 +6273,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6302,7 +6302,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6507,7 +6507,7 @@
       }
     },
     "name": "clone android repos.checkout system/logging.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6660,7 +6660,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6715,7 +6715,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6809,7 +6809,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6836,7 +6836,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6863,7 +6863,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6892,7 +6892,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7097,7 +7097,7 @@
       }
     },
     "name": "clone android repos.checkout system/tools/mkbootimg.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7212,7 +7212,7 @@
       }
     },
     "name": "config",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -7234,7 +7234,7 @@
       }
     },
     "name": "git rev-parse",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -7575,7 +7575,7 @@
       }
     },
     "name": "zlib.checkout.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7630,7 +7630,7 @@
       }
     },
     "name": "zlib.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7724,7 +7724,7 @@
       }
     },
     "name": "zlib.checkout.cache.git init",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7751,7 +7751,7 @@
       }
     },
     "name": "zlib.checkout.cache.remote set-url",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7778,7 +7778,7 @@
       }
     },
     "name": "zlib.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7807,7 +7807,7 @@
       }
     },
     "name": "zlib.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -8012,7 +8012,7 @@
       }
     },
     "name": "zlib.checkout.git rev-parse",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

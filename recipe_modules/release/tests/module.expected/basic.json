@@ -8,7 +8,7 @@
       "foo"
     ],
     "name": "map ref to release version",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -16,7 +16,7 @@
       "branch"
     ],
     "name": "get branches",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@  main@@@",
       "@@@STEP_LOG_LINE@stdout@  releases/foo@@@",
@@ -81,7 +81,7 @@
       "foo"
     ],
     "name": "parent step.map ref to release version",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -92,7 +92,7 @@
       "branch"
     ],
     "name": "parent step.get branches",
-    "timeout": 60.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@  main@@@",
@@ -157,7 +157,7 @@
       "foo"
     ],
     "name": "map ref to release version (2)",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -168,7 +168,7 @@
       "foo"
     ],
     "name": "map ref to release version (3)",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -190,7 +190,7 @@
       "not_a_tag"
     ],
     "name": "map ref to release version (4)",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [
@@ -201,7 +201,7 @@
       ""
     ],
     "name": "map ref to release version (5)",
-    "timeout": 60.0
+    "timeout": 300.0
   },
   {
     "cmd": [],
