@@ -276,7 +276,7 @@ class ReleaseApi(recipe_api.RecipeApi):
                     # We want to show links to builds as soon as they exist. Any
                     # status is acceptable.
                     build_status=common_pb2.STATUS_UNSPECIFIED,
-                    retries=10,
+                    retries=30,
                     interval=60,
                 )
                 presentation.links[builder] = self.m.buildbucket.build_url(

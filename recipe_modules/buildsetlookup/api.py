@@ -60,8 +60,9 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                         continue
                     else:
                         step.presentation.status = self.m.step.EXCEPTION
+                        wait_time = interval * (retries + 1)
                         raise self.m.step.InfraFailure(
-                            f"could not find build for {builder}, buildset {buildset}",
+                            f"after waiting {wait_time}s, could not find build for {builder}, buildset {buildset}",
                         )
                 return step.stdout
 
