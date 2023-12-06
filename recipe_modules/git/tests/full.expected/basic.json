@@ -352,6 +352,7 @@
       "git",
       "add",
       "--update",
+      "--",
       "[START_DIR]/fuchsia/time.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -459,6 +460,20 @@
     "cwd": "[START_DIR]/fuchsia",
     "name": "git submodule update (3)",
     "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "status"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git submodule status",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

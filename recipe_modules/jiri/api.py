@@ -85,7 +85,13 @@ class JiriApi(recipe_api.RecipeApi):
         return self._run(*cmd, **kwargs)
 
     def project(
-        self, projects=(), list_remote=False, out=None, test_data=None, **kwargs
+        self,
+        projects=(),
+        local_manifest=False,
+        list_remote=False,
+        out=None,
+        test_data=None,
+        **kwargs,
     ):
         """
         Args:
@@ -118,6 +124,8 @@ class JiriApi(recipe_api.RecipeApi):
             "-json-output",
             self.m.json.output(leak_to=out),
         ]
+        if local_manifest:
+            cmd.append("-local-manifest")
         if list_remote:
             cmd.append("-list-remote-projects")
         cmd.extend(projects)
@@ -215,6 +223,7 @@ class JiriApi(recipe_api.RecipeApi):
         self,
         gc=False,
         rebase_tracked=False,
+        rebase_submodules=False,
         local_manifest=False,
         run_hooks=True,
         fetch_packages=True,
@@ -233,6 +242,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-gc=true")
         if rebase_tracked:
             cmd.append("-rebase-tracked")
+        if rebase_submodules:
+            cmd.append("-rebase-submodules")
         if local_manifest:
             cmd.append("-local-manifest=true")
         if not run_hooks:

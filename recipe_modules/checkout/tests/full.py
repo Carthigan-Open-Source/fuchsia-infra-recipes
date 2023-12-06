@@ -435,6 +435,19 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
+            "patch_integration_change",
+            tryjob=True,
+            repo="integration",
+            status="SUCCESS",
+        )
+        + api.properties(enable_submodules=True)
+        + api.checkout.source_info(source_info)
+        # + api.step_data("checkout.git diff", retcode=1)
+        # + api.step_data("checkout.git diff (2)", retcode=1)
+    )
+
+    yield (
+        api.buildbucket_util.test(
             "when_patchfile_host_has_protocol", tryjob=True, repo="fuchsia"
         )
         + api.checkout.source_info(source_info)
