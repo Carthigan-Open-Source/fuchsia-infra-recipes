@@ -114,9 +114,6 @@ def RunSteps(api, override):
         element_name="test/package",
     )
 
-    # Run update with submodule rebase.
-    api.jiri.update(rebase_submodules=True, run_hooks=False)
-
     # Run hooks separately.
     api.jiri.update(rebase_tracked=True, run_hooks=False)
     with api.context(cwd=api.path["start_dir"]):
@@ -130,7 +127,7 @@ def RunSteps(api, override):
         api.jiri.update(rebase_tracked=True, fetch_packages=False)
     api.jiri.fetch_packages(local_manifest=True, packages_to_skip=("a", "b"))
 
-    # Tals_ke a snapshot.
+    # Take a snapshot.
     api.jiri.snapshot("test/snapshot")
 
     # Take additional cipd ensure and version snapshots.
@@ -148,9 +145,6 @@ def RunSteps(api, override):
 
     # Get information about the project.
     api.jiri.project(["test"])
-
-    # Get information about the project based on local manifest
-    api.jiri.project(["read-local-manifest"], local_manifest=True)
 
     # Get information about a remote project.
     api.jiri.project(["remote-test-project"], list_remote=True)

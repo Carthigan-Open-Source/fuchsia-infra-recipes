@@ -793,7 +793,6 @@
       "-attempts=1",
       "-gc=true",
       "-rebase-tracked",
-      "-rebase-submodules",
       "-local-manifest=true",
       "-run-hooks=false",
       "-fetch-packages=false"
