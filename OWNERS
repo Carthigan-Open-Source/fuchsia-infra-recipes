@@ -18,3 +18,5 @@ copybara-worker-blackhole@google.com
 # Anyone can make changes to expectation files, which are generated purely from
 # source-of-truth recipe code.
 per-file **.expected/*.json = *
+
+per-file recipes/rust_toolchain.** = dkoloski@google.com,etryzelaar@google.com,josephry@google.com,tmandry@google.com
