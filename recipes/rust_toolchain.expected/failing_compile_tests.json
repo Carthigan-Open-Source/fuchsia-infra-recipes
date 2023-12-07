@@ -1339,6 +1339,40 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-rust/src/version",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Read version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@version@1.75.0@@@",
+      "@@@STEP_LOG_END@version@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "install",
@@ -2203,25 +2237,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/staging/rust/bin/rustc",
-      "--version"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rust version"
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
@@ -2342,9 +2357,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -2358,9 +2373,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2511,9 +2526,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -2527,9 +2542,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2680,9 +2695,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -2696,9 +2711,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2849,9 +2864,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -2865,9 +2880,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3018,9 +3033,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -3034,9 +3049,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3187,9 +3202,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -3203,9 +3218,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3356,9 +3371,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -3372,9 +3387,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3525,9 +3540,9 @@
       "-tag",
       "rust_revision:deadbeef",
       "-tag",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-tag",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
@@ -3541,9 +3556,9 @@
       "-metadata",
       "rust_revision:deadbeef",
       "-metadata",
-      "rust_version:1.19.0-nightly",
+      "rust_version:1.75.0-beta",
       "-metadata",
-      "version:1.19.0-nightly",
+      "version:1.75.0-beta",
       "-json-output",
       "/path/to/tmp/json"
     ],

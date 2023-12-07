@@ -145,8 +145,11 @@ def RunSteps(api, props):
         # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
         stage0_dir = cipd_dir.join("stage0")
-        channel = api.file.read_text(
-            "Read channel", rust_dir.join("src", "ci", "channel"), test_data="beta"
+        channel = (
+            props.channel
+            or api.file.read_text(
+                "Read channel", rust_dir.join("src", "ci", "channel"), test_data="beta"
+            ).strip()
         )
         api.python3(
             "generate config.toml",
@@ -160,7 +163,7 @@ def RunSteps(api, props):
                 "--host-sysroot",
                 host_sysroot,
                 "--channel",
-                props.channel or channel,
+                channel,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
@@ -224,6 +227,9 @@ def RunSteps(api, props):
             key, value = line.split("=", 1)
             env[key] = value
 
+        version = api.file.read_text(
+            "Read version", rust_dir.join("src", "version"), test_data="1.75.0"
+        ).strip()
         env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin"), tool_symlink_dir]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
             api.python3(
@@ -233,8 +239,9 @@ def RunSteps(api, props):
                     "install",
                     "--config",
                     config_file,
-                    "--skip-stage0-validation",
-                ],
+                ]
+                # TODO: Remove this once all toolchains we build are above this version.
+                + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
             )
 
             run_tests(
@@ -299,20 +306,8 @@ def RunSteps(api, props):
             )
 
     # package rust
-    step_result = api.step(
-        "rust version",
-        [pkg_dir.join("bin", "rustc"), "--version"],
-        stdout=api.raw_io.output_text(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-            "rustc 1.19.0-nightly (75b056812 2017-05-15)"
-        ),
-    )
-    m = re.search(r"rustc ([0-9a-z.-]+)", step_result.stdout)
-    assert m, "Cannot determine Rust version"
-    version = m.group(1)
-
     pkg_info = PackageInfo(
-        rust_version=version,
+        rust_version=f"{version}-{channel}",
         rust_revision=revision,
         rust_repository=props.repository,
         rust_ref=api.buildbucket.build.input.gitiles_commit.ref,
