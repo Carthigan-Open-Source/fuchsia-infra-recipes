@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/luci_config",
     "fuchsia/validate_lucicfg",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
 ]
 
 PROPERTIES = InputProperties
@@ -64,7 +65,11 @@ def GenTests(api):
             "first_file_invalid", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
         + properties()
-        + api.step_data("validate.main.star", retcode=1)
+        + api.step_data(
+            "validate.main.star",
+            retcode=1,
+            stderr=api.raw_io.output_text("error!"),
+        )
         + api.post_process(post_process.MustRun, "validate.dev.star")
         # Make sure we patch in the triggering change, since this is a tryjob.
         + api.post_process(post_process.MustRun, "checkout.git rebase")

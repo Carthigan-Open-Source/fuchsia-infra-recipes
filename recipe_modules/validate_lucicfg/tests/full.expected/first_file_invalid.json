@@ -1483,10 +1483,13 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/002a0abee28e474cac952a9e73e9bdd829aa024c17c590304cfd3bb6a32571a6/lucicfg",
       "validate",
+      "-log-level",
+      "error",
       "-strict",
       "-fail-on-warnings",
-      "[START_DIR]/fuchsia-infra-config/main.star"
+      "main.star"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1502,6 +1505,8 @@
     "name": "validate.main.star",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@error!@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1509,10 +1514,13 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/002a0abee28e474cac952a9e73e9bdd829aa024c17c590304cfd3bb6a32571a6/lucicfg",
       "validate",
+      "-log-level",
+      "error",
       "-strict",
       "-fail-on-warnings",
-      "[START_DIR]/fuchsia-infra-config/dev.star"
+      "dev.star"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1527,13 +1535,14 @@
     },
     "name": "validate.dev.star",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('validate.main.star') (retcode: 1)"
+      "humanReason": "`lucicfg validate` failed:\n\n```error!```"
     },
     "name": "$result"
   }

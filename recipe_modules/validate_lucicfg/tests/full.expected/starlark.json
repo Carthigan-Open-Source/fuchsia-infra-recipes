@@ -683,10 +683,13 @@
     "cmd": [
       "[CLEANUP]/lucicfg_tmp_1/lucicfg",
       "validate",
+      "-log-level",
+      "error",
       "-strict",
       "-fail-on-warnings",
-      "[START_DIR]/fuchsia-infra-config/main.star"
+      "main.star"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -701,17 +704,21 @@
     },
     "name": "validate.main.star",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
     "cmd": [
       "[CLEANUP]/lucicfg_tmp_1/lucicfg",
       "validate",
+      "-log-level",
+      "error",
       "-strict",
       "-fail-on-warnings",
-      "[START_DIR]/fuchsia-infra-config/dev.star"
+      "dev.star"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -726,7 +733,8 @@
     },
     "name": "validate.dev.star",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {

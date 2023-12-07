@@ -58,18 +58,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("validate"), self.m.defer.context() as defer:
             for relative_path in opts.starlark_paths:
-                abs_path = checkout_root.join(relative_path)
-                defer(
-                    self.m.step,
-                    str(relative_path),
-                    [
-                        lucicfg_path,
-                        "validate",
-                        "-strict",
-                        "-fail-on-warnings",
-                        abs_path,
-                    ],
-                )
+                defer(self._validate, checkout_root, lucicfg_path, relative_path)
 
         # The LUCI Config service tracks the "main" branch of all config repos, so
         # we should skip the race condition check if we're running on a branch other
@@ -87,6 +76,31 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             with self.m.step.nest("check for config deployment race conditions"):
                 self._check_for_deployment_race_conditions(
                     checkout_root.join(opts.generated_dir)
+                )
+
+    def _validate(self, checkout_root, lucicfg_path, rel_starlark_path):
+        # Run within the checkout root so we can pass a relative path to
+        # lucicfg, so any error messages will include relative paths rather than
+        # system-specific absolute paths.
+        with self.m.context(cwd=checkout_root):
+            ret = self.m.step(
+                str(rel_starlark_path),
+                [
+                    lucicfg_path,
+                    "validate",
+                    "-log-level",
+                    "error",
+                    "-strict",
+                    "-fail-on-warnings",
+                    rel_starlark_path,
+                ],
+                ok_ret=(0, 1),
+                stderr=self.m.raw_io.output_text(add_output_log=True),
+            )
+            if ret.retcode:
+                ret.presentation.status = self.m.step.FAILURE
+                raise self.m.step.StepFailure(
+                    f"`lucicfg validate` failed:\n\n```{ret.stderr.strip()}```"
                 )
 
     def _check_for_deployment_race_conditions(self, generated_dir):

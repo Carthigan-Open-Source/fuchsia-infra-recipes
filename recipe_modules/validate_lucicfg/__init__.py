@@ -6,9 +6,11 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/luci_config",
     "recipe_engine/cipd",
+    "recipe_engine/context",
     "recipe_engine/defer",
     "recipe_engine/file",
     "recipe_engine/path",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
