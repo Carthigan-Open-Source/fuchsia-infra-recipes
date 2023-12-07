@@ -190,6 +190,8 @@ def RunSteps(api, props):
                 cipd_dir.join("linux"),
                 "--linux-arm64-sysroot",
                 cipd_dir.join("linux"),
+                "--linux-riscv64-sysroot",
+                cipd_dir.join("ubuntu20.04"),
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
@@ -382,6 +384,10 @@ def fetch_cipd_packages(
                     f"git_revision:{stage0_rust_commit_hash}",
                     "stage0",
                 )
+
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/focal", "latest", "ubuntu20.04"
+            )
 
             # We don't have SDK for linux-arm64 or win, but we only need sysroot.
             if (

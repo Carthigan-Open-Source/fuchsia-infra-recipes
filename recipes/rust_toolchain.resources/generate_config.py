@@ -145,14 +145,14 @@ def _cxxflags(sysroot):
 def _ldflags(args, sysroot):
     return "--sysroot=%s" % sysroot + (
         " -L%s" % path.join(args.clang_prefix, "lib")
-        if args.is_mac
+        if "apple" in args.host
         else " -static-libstdc++"
     )
 
 
 def clang_tool(args, tool, flags=None):
     tool_binary = path.join(args.clang_prefix, "bin", tool) + (
-        ".exe" if args.is_win else ""
+        ".exe" if "windows" in args.host else ""
     )
 
     # Create a wrapper script to include necessary args (e.g. --sysroot) as
@@ -168,13 +168,13 @@ def clang_tool(args, tool, flags=None):
 
 def generate_config_toml(args):
     if args.thinlto is None:
-        args.thinlto = args.is_linux and args.channel in ["nightly", "dev"]
+        args.thinlto = "linux" in args.host and args.channel in ["nightly", "dev"]
 
     targets = args.targets.split(",")
-    if args.is_win:
+    if "windows" in args.host:
         # don't build fuchsia targets on windows
         pass
-    elif args.is_mac:
+    elif "apple" in args.host:
         # TODO(https://fxbug.dev/126336): fix riscv64gc-unknown-fuchsia build on mac
         targets += [t for t in FUCHSIA_TRIPLES if t != "riscv64gc-unknown-fuchsia"]
     else:
@@ -186,7 +186,7 @@ def generate_config_toml(args):
 
     cmake_fragment = (
         'build-config = { CMAKE_SYSROOT="%s" }' % args.host_sysroot
-        if args.is_win
+        if "windows" in args.host
         else CMAKE_SETTINGS.format(
             cflags=_cflags(args.host_sysroot),
             cxxflags=_cxxflags(args.host_sysroot),
@@ -196,7 +196,7 @@ def generate_config_toml(args):
 
     config_toml = BUILD_CONFIG.format(
         prefix=args.prefix,
-        jemalloc=str(not args.is_win).lower(),
+        jemalloc=str(not "windows" in args.host).lower(),
         gomacc_quote=('"%s"' % path.join(args.goma_dir, "gomacc"))
         if args.goma_dir
         else "false",
@@ -207,16 +207,16 @@ def generate_config_toml(args):
         channel=args.channel,
         tools=string_list(tools),
         # For windows specify that host is msvc not mingw
-        host_triple='build = "x86_64-pc-windows-msvc"' if args.is_win else "",
+        host_triple='build = "x86_64-pc-windows-msvc"'
+        if "windows" in args.host
+        else "",
         bootstrap=BOOTSTRAP_CONFIG.format(stage0=args.stage0) if args.stage0 else "",
     )
     for target in targets:
         cflags = None
         cxxflags = None
         ldflags = None
-        if (args.is_linux and "linux" in target.lower()) or (
-            args.is_mac and "darwin" in target.lower()
-        ):
+        if args.host == target.lower():
             cflags = _cflags(args.host_sysroot)
             cxxflags = _cxxflags(args.host_sysroot)
             ldflags = _ldflags(args, args.host_sysroot)
@@ -291,8 +291,9 @@ def generate_env(args):
         )
 
     target_sysroots = {
-        "aarch64-unknown-linux-gnu": args.linux_arm64_sysroot,
-        "x86_64-unknown-linux-gnu": args.linux_amd64_sysroot,
+        "aarch64-unknown-linux-gnu": args.linux_arm64_sysroot or args.linux_sysroot,
+        "x86_64-unknown-linux-gnu": args.linux_amd64_sysroot or args.linux_sysroot,
+        "riscv64-unknown-linux-gnu": args.linux_riscv64_sysroot or args.linux_sysroot,
     }
     if args.darwin_sysroot:
         target_sysroots.update({"aarch64-apple-darwin": args.darwin_sysroot})
@@ -302,31 +303,40 @@ def generate_env(args):
 
     # Configure non-Fuchsia target sysroots.
     for target in args.targets.split(","):
+        clang_target = target.replace("riscv64gc", "riscv64")
         # These are the only targets we define a sysroot for.
         if not ("linux" in target or "apple" in target):
             continue
-        sysroot = target_sysroots[target]
+        sysroot = target_sysroots[clang_target]
+        assert sysroot, f"Sysroot path not supplied for target {target}"
+        arch = clang_target.split("-")[0]
+        if "linux" in target:
+            assert any(
+                p.startswith(f"{arch}-")
+                for p in os.listdir(os.path.join(sysroot, "lib"))
+            ), f"Sysroot does not appear to support {arch}"
+
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         env["CC_%s" % triple_lower] = clang_tool(args, "clang", _cflags(sysroot))
         env["CXX_%s" % triple_lower] = clang_tool(args, "clang++", _cxxflags(sysroot))
         env["CFLAGS_%s" % triple_lower] = " ".join(
-            ["--target=" + target, "--sysroot=" + sysroot]
+            ["--target=" + clang_target, "--sysroot=" + sysroot]
             # TODO(https://fxbug.dev/69260): Find a longer-term solution.
             + (["-mno-outline-atomics"] if "aarch64" in target else [])
         )
         env["CXXFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s" % (
-            target,
+            clang_target,
             sysroot,
         )
         env["LDFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s" % (
-            target,
+            clang_target,
             sysroot,
         ) + (" -fuse-ld=lld" if "apple" not in target else "")
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             [
-                "-Clink-arg=--target=%s" % target,
+                "-Clink-arg=--target=%s" % clang_target,
                 "-Clink-arg=--sysroot=%s" % sysroot,
                 # In the cases where we link libc++ we need to let the driver (clang++) use
                 # its knowledge of other dependencies, like libunwind. This only happens
@@ -359,7 +369,7 @@ def generate_runtimes_spec(args):
     runtimes = []
     for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
         for targets in FUCHSIA_RUNTIME_TARGETS:
-            if args.is_mac and targets[0] == "riscv64gc-unknown-fuchsia":
+            if "apple" in args.host and targets[0] == "riscv64gc-unknown-fuchsia":
                 # TODO(https://fxbug.dev/126336): fix riscv64gc-unknown-fuchsia build on mac
                 continue
             runtime = []
@@ -384,29 +394,31 @@ def generate_runtimes_spec(args):
 
 
 def main():
-    is_linux = platform.system() == "Linux"
-    is_mac = platform.system() == "Darwin"
-    is_win = platform.system() == "Windows"
+    systems = {
+        "Linux": "unknown-linux-gnu",
+        "Darwin": "apple-darwin",
+        "Windows": "pc-windows",
+    }
+    host = f"{platform.machine()}-{systems[platform.system()]}"
     default_targets = [
-        "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-gnu",
-        "wasm32-unknown-unknown",
+        "x86_64-unknown-linux-gnu",
         "thumbv6m-none-eabi",
         "thumbv7m-none-eabi",
+        "wasm32-unknown-unknown",
     ]
-    if is_mac:
+    if "apple" in host:
         default_targets.append("aarch64-apple-darwin")
         default_targets.append("x86_64-apple-darwin")
     else:
         # TODO(http://fxbug.dev/128695): Enable for mac hosts.
         default_targets.append("riscv32imc-unknown-none-elf")
-    if is_win:
+        default_targets.append("riscv64gc-unknown-linux-gnu")
+    if "windows" in host:
         default_targets = ["x86_64-pc-windows-msvc"]
 
     parser = argparse.ArgumentParser()
-    parser.set_defaults(is_linux=is_linux)
-    parser.set_defaults(is_mac=is_mac)
-    parser.set_defaults(is_win=is_win)
+    parser.set_defaults(host=host)
 
     subparsers = parser.add_subparsers()
     parser_config = subparsers.add_parser("config_toml")
@@ -457,8 +469,19 @@ def main():
 
     parser_env.add_argument("--source", help="rust source path", default=getcwd())
     parser_env.add_argument("--sdk-dir", help="path to Fuchsia SDK", required=True)
-    parser_env.add_argument("--linux-amd64-sysroot", help="path to Linux amd64 sysroot")
-    parser_env.add_argument("--linux-arm64-sysroot", help="path to Linux arm64 sysroot")
+    parser_env.add_argument("--linux-sysroot", help="path to Linux sysroot")
+    parser_env.add_argument(
+        "--linux-amd64-sysroot",
+        help="path to Linux amd64 sysroot (overrides --linux-sysroot)",
+    )
+    parser_env.add_argument(
+        "--linux-arm64-sysroot",
+        help="path to Linux arm64 sysroot (overrides --linux-sysroot)",
+    )
+    parser_env.add_argument(
+        "--linux-riscv64-sysroot",
+        help="path to Linux riscv64 sysroot (overrides --linux-sysroot)",
+    )
     parser_env.add_argument(
         "--darwin-sysroot", help="path to Darwin sysroot, if building on Mac"
     )
