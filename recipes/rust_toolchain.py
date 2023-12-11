@@ -454,29 +454,45 @@ def upload_targets(
     """
     host_platform = api.cipd_util.platform_name
     target_triple_groups = []
-    target_triple_groups.extend(
-        {
-            "linux-amd64": [
-                "aarch64-fuchsia,riscv64gc-unknown-fuchsia,x86_64-fuchsia",
-                "aarch64-unknown-linux-gnu",
-                "x86_64-unknown-linux-gnu",
-                "wasm32-unknown-unknown",
-                "thumbv6m-none-eabi",
-                "thumbv7m-none-eabi",
-                "riscv32imc-unknown-none-elf",
+    if "linux-amd64" == host_platform:
+        # Upload everything.
+        entries = api.file.listdir(
+            "get built targets",
+            pkg_dir.join("lib", "rustlib"),
+            test_data=[
+                "install.log",
+                "manifest-rustc",
+                "manifest-rust-std-aarch64-fuchsia",
+                "manifest-rust-std-aarch64-unknown-linux-gnu",
+                "manifest-rust-std-riscv32imc-unknown-none-elf",
+                "manifest-rust-std-riscv64gc-unknown-fuchsia",
+                "manifest-rust-std-thumbv7m-none-eabi",
+                "manifest-rust-std-wasm32-unknown-unknown",
+                "manifest-rust-std-x86_64-fuchsia",
+                "manifest-rust-std-x86_64-unknown-linux-gnu",
             ],
-            "linux-arm64": [],
-            "mac-amd64": [
-                "x86_64-apple-darwin",
-            ],
-            "mac-arm64": [
-                "aarch64-apple-darwin",
-            ],
-            "windows-amd64": [
-                "x86_64-pc-windows-msvc",
-            ],
-        }[host_platform]
-    )
+        )
+        entries = [api.path.basename(ent) for ent in entries]
+        prefix = "manifest-rust-std-"
+        triples = [ent[len(prefix) :] for ent in entries if ent.startswith(prefix)]
+        # Bundle Fuchsia triples into one package; separate everything else.
+        target_triple_groups.append(",".join(t for t in triples if "fuchsia" in t))
+        target_triple_groups.extend(t for t in triples if not "fuchsia" in t)
+    else:
+        target_triple_groups.extend(
+            {
+                "linux-arm64": [],
+                "mac-amd64": [
+                    "x86_64-apple-darwin",
+                ],
+                "mac-arm64": [
+                    "aarch64-apple-darwin",
+                ],
+                "windows-amd64": [
+                    "x86_64-pc-windows-msvc",
+                ],
+            }[host_platform]
+        )
 
     for target_triple_group in target_triple_groups:
         manifests = [f"manifest-rust-std-{x}" for x in target_triple_group.split(",")]
