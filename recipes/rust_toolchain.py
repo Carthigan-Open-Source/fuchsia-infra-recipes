@@ -318,10 +318,13 @@ def RunSteps(api, props):
         llvm_ref=llvm_ref,
     )
     fail_if_exists = not props.ignore_existing_package
-
-    if not props.local and props.upload_to_cipd:
-        upload_targets(api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists)
-        upload_host(api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists)
+    pretend = props.local or not props.upload_to_cipd
+    upload_targets(
+        api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
+    )
+    upload_host(
+        api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
+    )
 
 
 def fetch_cipd_packages(
@@ -405,7 +408,7 @@ def fetch_cipd_packages(
             return cipd_dir
 
 
-def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists):
+def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend):
     """
     Depending on host triple, uploads host toolchain
     """
@@ -438,10 +441,13 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists):
         pkg_name,
         version_name,
         fail_if_exists,
+        pretend,
     )
 
 
-def upload_targets(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists):
+def upload_targets(
+    api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
+):
     """
     Depending on host platform, uploads necessary std library files
     to build against target
@@ -500,6 +506,7 @@ def upload_targets(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists)
             pkg_name,
             version_name,
             fail_if_exists,
+            pretend,
         )
 
 
@@ -513,6 +520,7 @@ def upload_package_from_toolchain_manifests(
     pkg_name,
     version_name,
     fail_if_exists,
+    pretend,
 ):
     manifest_file_step = api.python3(
         step_name,
@@ -539,6 +547,7 @@ def upload_package_from_toolchain_manifests(
         pkg_dir,
         pkg_info,
         fail_if_exists,
+        pretend,
         pkg_paths=pkg_file_paths,
         version_name=version_name,
     )
@@ -550,6 +559,7 @@ def upload_package(
     pkg_root,
     pkg_info: PackageInfo,
     fail_if_exists,
+    pretend,
     version_name=None,
     **kwargs,
 ):
@@ -568,17 +578,18 @@ def upload_package(
     ]
     metadata = [(k, v) for (k, v) in metadata if v]
 
-    api.cipd_util.upload_package(
-        pkg_name,
-        pkg_root,
-        search_tag={"git_revision": pkg_info.rust_revision},
-        repository=pkg_info.rust_repository,
-        metadata=metadata,
-        refs=cipd_refs,
-        name=version_name,
-        fail_if_exists=fail_if_exists,
-        **kwargs,
-    )
+    if not pretend:
+        api.cipd_util.upload_package(
+            pkg_name,
+            pkg_root,
+            search_tag={"git_revision": pkg_info.rust_revision},
+            repository=pkg_info.rust_repository,
+            metadata=metadata,
+            refs=cipd_refs,
+            name=version_name,
+            fail_if_exists=fail_if_exists,
+            **kwargs,
+        )
 
 
 def run_tests(
