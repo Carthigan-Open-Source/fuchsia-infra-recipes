@@ -208,7 +208,7 @@ def RunSteps(
                 }
             ],
             deps=["path/to/a/dep"],
-            dimensions={"device_type": device_type, "os": "Linux"},
+            dimensions={"os": "Linux"},
             netboot=not pave,
             service_account="foo@bar.com",
             timeout_secs=1800,

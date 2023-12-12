@@ -143,12 +143,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             flags.append("-use-serial")
 
         is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
-        # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
-        test_bot_cpu = (
-            build_results.set_metadata.target_arch
-            if (is_emu_type and not test_spec.use_tcg)
-            else "x64"
-        )
+        test_bot_cpu = self._bot_cpu_type(shard, build_results, test_spec)
 
         is_linux = not shard.os or shard.os.lower() == "linux"
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
@@ -567,6 +562,37 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             .with_env_prefixes(**env_prefixes)
         )
         return request.with_slice(0, task_slice)
+
+    def _bot_cpu_type(
+        self,
+        shard,
+        build_results,
+        test_spec,
+    ):
+        # Determine what system architecture we want this test task to run on.
+        # First, pure host tests should always run on the architecture of the
+        # host test.  We can identify this case by the absence of a device_type
+        # in the shard.
+        if not shard.device_type:
+            return build_results.set_metadata.target_arch
+
+        # Second, we use x64 controllers for all the physical hardware
+        # that runs in labs, so those should always be x64.  We also use x64
+        # cloud instances to drive testing against GCE, regardless of whether
+        # the GCE instance is x64 or arm64.  So all non-emulator shards with
+        # device_type targets set should run on x64.
+        is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
+        if not is_emu_type:
+            return "x64"
+
+        # For emulator shards, we want to take advantage of KVM where possible,
+        # so we want to use the build's target arch, unless we're using TCG to
+        # fully emulate hardware, in which case we'd rather that run on big x64
+        # machines (since we don't have any riscv64 hardware capable of running
+        # that workload).
+        if test_spec.use_tcg:
+            return "x64"
+        return build_results.set_metadata.target_arch
 
     def _test_task_env_vars(
         self,

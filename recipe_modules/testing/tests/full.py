@@ -352,7 +352,7 @@ def GenTests(api):
                     name="Linux",
                     tests=multiplied_tests,
                     # For coverage of non-fuchsia specific code paths.
-                    dimensions=dict(os="linux"),
+                    dimensions=dict(os="Linux"),
                 ),
             ],
         )
@@ -399,7 +399,7 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="fuchsia-0000",
                     tests=tests,
-                    dimensions=dict(os="fuchsia"),
+                    dimensions=dict(os="Fuchsia", device_type="QEMU"),
                 ),
             ],
         )

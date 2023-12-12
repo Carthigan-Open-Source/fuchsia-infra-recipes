@@ -336,6 +336,43 @@
   },
   {
     "cmd": [],
+    "name": "shard NAME2.read nsjail package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME2.read nsjail package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "shard NAME.install infra/tools/luci/cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -751,8 +788,8 @@
       "@@@STEP_LOG_LINE@requests@      \"product:products/foo.gni\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_environment_name:GCE-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:b43e035dd9e142c95d41d2405b583fe87dbd45fea7b9097f3626680facb2cd48\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:2d27593f929946a91f5217b6aef9d9c5f2e0eb7eac6079022eef63f6afe0ff1b\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",
@@ -774,6 +811,11 @@
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@requests@              },@@@",
+      "@@@STEP_LOG_LINE@requests@              {@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",
@@ -799,6 +841,10 @@
       "@@@STEP_LOG_LINE@requests@            \"out\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-snapshot-output\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"snapshot.zip\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-nsjail\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"./nsjail\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-nsjail-root\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"../..\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"NAME2_tests.json\"@@@",
       "@@@STEP_LOG_LINE@requests@          ],@@@",
       "@@@STEP_LOG_LINE@requests@          \"containment\": {@@@",
@@ -807,10 +853,14 @@
       "@@@STEP_LOG_LINE@requests@          \"dimensions\": [@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"cores\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"2\"@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"8\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"gce\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"kvm\",@@@",
       "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
@@ -834,10 +884,6 @@
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILD_CREATE_TIME\",@@@",
       "@@@STEP_LOG_LINE@requests@              \"value\": \"1337000003\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"FUCHSIA_DEVICE_TYPE\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"GCE\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"FUCHSIA_TEST_OUTDIR\",@@@",
