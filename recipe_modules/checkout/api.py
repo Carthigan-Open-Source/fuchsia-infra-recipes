@@ -5,6 +5,7 @@
 import contextlib
 import functools
 from urllib.parse import urlparse
+from google.protobuf.struct_pb2 import NULL_VALUE
 
 from recipe_engine import recipe_api
 
@@ -581,7 +582,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # change, so just checkout the manifest repository at HEAD.
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
-        cached_revision = None
+        cached_revision = NULL_VALUE
         if use_incremental_cache:
             cached_revision = self._resolve_cached_revision(project)
 
@@ -734,7 +735,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         # This information is consumed by a variety of incremental builder
         # dashboards.
         self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
-
         return path
 
     def project(self, project_name, checkout_root=None, **kwargs):
