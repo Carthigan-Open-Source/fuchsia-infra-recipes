@@ -29,7 +29,6 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/issuetracker",
     "fuchsia/luci_config",
-    "fuchsia/monorail",
     "fuchsia/tree_status",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -160,13 +159,11 @@ def RunSteps(api, props):
                 {b.builder.builder for b in closure_reason.failed_builds()}
             )
 
-        bug_link, is_monorail = file_bug(
+        bug_link = file_bug(
             api,
             console,
             closure_reason,
             props.bug_component_id,
-            props.bug_components,
-            props.bug_labels,
             culprit_ranking_text,
         )
 
@@ -178,12 +175,7 @@ def RunSteps(api, props):
             username=auto_closer_username,
             state="CLOSED",
             # Trim the URL to just the ID.
-            monorail_id=bug_link.replace("https://fxbug.dev/", "")
-            if is_monorail
-            else None,
-            issuetracker_id=bug_link.replace("https://fxbug.dev/", "")
-            if not is_monorail
-            else None,
+            issuetracker_id=bug_link.replace("https://fxbug.dev/", ""),
             step_name="close tree",
             last_status=status,
         )
@@ -440,38 +432,22 @@ def file_bug(
     console,
     closure_reason,
     bug_component_id,
-    bug_components,
-    bug_labels,
     culprit_ranking,
 ):
     """Every tree closure needs a tracking bug linked from the tree status.
 
     Returns:
-        The bug link and whether the bug is a Monorail bug.
+        The bug link.
     """
     repo_head_url = get_head_url(api, console)
     description = closure_reason.bug_description(repo_head_url)
     if culprit_ranking:
         description += "\n\nCulprit analysis:\n\n" + culprit_ranking
-    if bug_component_id:
-        return (
-            api.issuetracker.file_bug(
-                "create issuetracker bug",
-                closure_reason.bug_title(),
-                description,
-                component_id=bug_component_id,
-            ),
-            False,
-        )
-    return (
-        api.monorail.file_bug(
-            "create monorail bug",
-            closure_reason.bug_title(),
-            description,
-            components=bug_components,
-            labels=bug_labels,
-        ),
-        True,
+    return api.issuetracker.file_bug(
+        "create issuetracker bug",
+        closure_reason.bug_title(),
+        description,
+        component_id=bug_component_id,
     )
 
 
@@ -617,8 +593,7 @@ def GenTests(api):
             return res
 
         checker = post_process.MustRun if should_close_tree else post_process.DoesNotRun
-        issuetracker_type = "issuetracker" if bug_component_id else "monorail"
-        res += api.post_process(checker, "create %s bug" % issuetracker_type)
+        res += api.post_process(checker, "create issuetracker bug")
         res += api.post_process(checker, "close tree")
 
         res += api.post_process(
