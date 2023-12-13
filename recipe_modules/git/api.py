@@ -49,6 +49,8 @@ class GitApi(recipe_api.RecipeApi):
                 "GIT_BACKENDINFO",
             ]
 
+            env["GIT_CURL_VERBOSE"] = "1"
+
             trace_dir = self.m.path.mkdtemp()
             env[
                 "GIT_SSH_COMMAND"

@@ -12,6 +12,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_1/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_1/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_1/GIT_TRACE.log",
@@ -40,6 +41,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_1/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_1/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_1/GIT_TRACE.log",
@@ -76,6 +78,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_2/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_2/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_2/GIT_TRACE.log",
@@ -104,6 +107,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_2/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_2/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_2/GIT_TRACE.log",
@@ -136,6 +140,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_3/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_3/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_3/GIT_TRACE.log",
@@ -164,6 +169,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_3/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_3/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_3/GIT_TRACE.log",
@@ -192,6 +198,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_4/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_4/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_4/GIT_TRACE.log",
@@ -220,6 +227,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_4/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_4/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_4/GIT_TRACE.log",
@@ -250,6 +258,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_5/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_5/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_5/GIT_TRACE.log",
@@ -278,6 +287,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_5/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_5/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_5/GIT_TRACE.log",
@@ -306,6 +316,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_6/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_6/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_6/GIT_TRACE.log",
@@ -334,6 +345,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_6/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_6/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_6/GIT_TRACE.log",
@@ -364,6 +376,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_7/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_7/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_7/GIT_TRACE.log",
@@ -392,6 +405,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_7/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_7/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_7/GIT_TRACE.log",
@@ -483,6 +497,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_8/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_8/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_8/GIT_TRACE.log",
@@ -511,6 +526,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_8/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_8/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_8/GIT_TRACE.log",
@@ -541,6 +557,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_9/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_9/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_9/GIT_TRACE.log",
@@ -569,6 +586,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_9/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_9/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_9/GIT_TRACE.log",
@@ -598,6 +616,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_10/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_10/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_10/GIT_TRACE.log",
@@ -626,6 +645,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_10/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_10/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_10/GIT_TRACE.log",
@@ -655,6 +675,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_11/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_11/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_11/GIT_TRACE.log",
@@ -683,6 +704,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_11/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_11/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_11/GIT_TRACE.log",
@@ -743,6 +765,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_12/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_12/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_12/GIT_TRACE.log",
@@ -771,6 +794,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_12/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_12/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_12/GIT_TRACE.log",
@@ -802,6 +826,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_13/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_13/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_13/GIT_TRACE.log",
@@ -830,6 +855,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_13/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_13/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_13/GIT_TRACE.log",
@@ -861,6 +887,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_14/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_14/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_14/GIT_TRACE.log",
@@ -889,6 +916,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_14/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_14/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_14/GIT_TRACE.log",
@@ -920,6 +948,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_15/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_15/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_15/GIT_TRACE.log",
@@ -948,6 +977,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_15/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_15/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_15/GIT_TRACE.log",
@@ -978,6 +1008,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_16/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_16/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_16/GIT_TRACE.log",
@@ -1006,6 +1037,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_16/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_16/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_16/GIT_TRACE.log",
@@ -1068,6 +1100,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_17/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_17/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_17/GIT_TRACE.log",
@@ -1096,6 +1129,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_17/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_17/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_17/GIT_TRACE.log",
@@ -1145,6 +1179,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_18/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_18/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_18/GIT_TRACE.log",
@@ -1173,6 +1208,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_18/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_18/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_18/GIT_TRACE.log",
@@ -1203,6 +1239,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_19/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_19/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_19/GIT_TRACE.log",
@@ -1231,6 +1268,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_19/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_19/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_19/GIT_TRACE.log",
@@ -1260,6 +1298,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_20/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_20/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_20/GIT_TRACE.log",
@@ -1288,6 +1327,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_20/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_20/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_20/GIT_TRACE.log",
@@ -1317,6 +1357,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_21/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_21/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_21/GIT_TRACE.log",
@@ -1345,6 +1386,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_21/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_21/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_21/GIT_TRACE.log",
@@ -1379,6 +1421,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_22/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_22/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_22/GIT_TRACE.log",
@@ -1407,6 +1450,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_22/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_22/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_22/GIT_TRACE.log",
@@ -1443,6 +1487,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_23/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_23/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_23/GIT_TRACE.log",
@@ -1471,6 +1516,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_23/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_23/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_23/GIT_TRACE.log",
@@ -1508,6 +1554,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_24/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_24/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_24/GIT_TRACE.log",
@@ -1536,6 +1583,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_24/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_24/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_24/GIT_TRACE.log",
@@ -1569,6 +1617,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_25/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_25/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_25/GIT_TRACE.log",
@@ -1597,6 +1646,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_25/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_25/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_25/GIT_TRACE.log",
@@ -1641,6 +1691,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_26/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_26/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_26/GIT_TRACE.log",
@@ -1669,6 +1720,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_26/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_26/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_26/GIT_TRACE.log",
@@ -1699,6 +1751,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_27/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_27/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_27/GIT_TRACE.log",
@@ -1727,6 +1780,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_27/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_27/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_27/GIT_TRACE.log",
@@ -1757,6 +1811,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_28/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_28/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_28/GIT_TRACE.log",
@@ -1785,6 +1840,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_28/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_28/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_28/GIT_TRACE.log",
@@ -1813,6 +1869,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_29/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_29/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_29/GIT_TRACE.log",
@@ -1841,6 +1898,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_29/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_29/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_29/GIT_TRACE.log",
@@ -1870,6 +1928,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_30/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_30/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_30/GIT_TRACE.log",
@@ -1898,6 +1957,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_30/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_30/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_30/GIT_TRACE.log",
@@ -1928,6 +1988,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_31/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_31/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_31/GIT_TRACE.log",
@@ -1956,6 +2017,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_31/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_31/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_31/GIT_TRACE.log",
@@ -1985,6 +2047,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_32/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_32/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_32/GIT_TRACE.log",
@@ -2013,6 +2076,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_32/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_32/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_32/GIT_TRACE.log",
@@ -2045,6 +2109,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_33/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_33/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_33/GIT_TRACE.log",
@@ -2073,6 +2138,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_33/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_33/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_33/GIT_TRACE.log",
@@ -2103,6 +2169,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_34/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_34/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_34/GIT_TRACE.log",
@@ -2131,6 +2198,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_34/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_34/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_34/GIT_TRACE.log",
@@ -2161,6 +2229,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_35/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_35/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_35/GIT_TRACE.log",
@@ -2189,6 +2258,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_35/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_35/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_35/GIT_TRACE.log",
@@ -2219,6 +2289,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_36/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_36/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_36/GIT_TRACE.log",
@@ -2247,6 +2318,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_36/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_36/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_36/GIT_TRACE.log",
@@ -2277,6 +2349,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_37/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_37/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_37/GIT_TRACE.log",
@@ -2305,6 +2378,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_37/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_37/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_37/GIT_TRACE.log",
@@ -2333,6 +2407,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_38/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_38/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_38/GIT_TRACE.log",
@@ -2361,6 +2436,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_38/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_38/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_38/GIT_TRACE.log",
@@ -2391,6 +2467,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_39/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_39/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_39/GIT_TRACE.log",
@@ -2419,6 +2496,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_39/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_39/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_39/GIT_TRACE.log",
@@ -2449,6 +2527,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_40/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_40/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_40/GIT_TRACE.log",
@@ -2477,6 +2556,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_40/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_40/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_40/GIT_TRACE.log",
@@ -2505,6 +2585,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_41/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_41/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_41/GIT_TRACE.log",
@@ -2533,6 +2614,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_41/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_41/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_41/GIT_TRACE.log",
@@ -2565,6 +2647,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_42/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_42/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_42/GIT_TRACE.log",
@@ -2593,6 +2676,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_42/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_42/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_42/GIT_TRACE.log",
@@ -2622,6 +2706,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_43/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_43/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_43/GIT_TRACE.log",
@@ -2650,6 +2735,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_43/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_43/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_43/GIT_TRACE.log",
@@ -2678,6 +2764,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_44/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_44/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_44/GIT_TRACE.log",
@@ -2706,6 +2793,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_44/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_44/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_44/GIT_TRACE.log",
@@ -2733,6 +2821,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_45/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_45/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_45/GIT_TRACE.log",
@@ -2761,6 +2850,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_45/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_45/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_45/GIT_TRACE.log",
@@ -2791,6 +2881,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_46/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_46/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_46/GIT_TRACE.log",
@@ -2819,6 +2910,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_46/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_46/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_46/GIT_TRACE.log",
@@ -2847,6 +2939,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_47/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_47/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_47/GIT_TRACE.log",
@@ -2875,6 +2968,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_47/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_47/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_47/GIT_TRACE.log",
@@ -2904,6 +2998,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_48/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_48/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_48/GIT_TRACE.log",
@@ -2932,6 +3027,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_48/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_48/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_48/GIT_TRACE.log",
@@ -2966,6 +3062,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_49/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_49/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_49/GIT_TRACE.log",
@@ -2994,6 +3091,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_49/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_49/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_49/GIT_TRACE.log",
@@ -3023,6 +3121,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_50/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_50/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_50/GIT_TRACE.log",
@@ -3051,6 +3150,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_50/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_50/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_50/GIT_TRACE.log",
@@ -3080,6 +3180,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_51/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_51/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_51/GIT_TRACE.log",
@@ -3108,6 +3209,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_51/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_51/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_51/GIT_TRACE.log",
@@ -3137,6 +3239,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_52/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_52/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_52/GIT_TRACE.log",
@@ -3165,6 +3268,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_52/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_52/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_52/GIT_TRACE.log",
@@ -3205,6 +3309,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_53/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
@@ -3233,6 +3338,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_53/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
@@ -3271,6 +3377,7 @@
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_54/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
@@ -3299,6 +3406,7 @@
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_54/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
@@ -3330,6 +3438,7 @@
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_55/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_TRACE.log",
@@ -3358,6 +3467,7 @@
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_55/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_TRACE.log",
@@ -3389,6 +3499,7 @@
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_56/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_56/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_56/GIT_TRACE.log",
@@ -3417,6 +3528,7 @@
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_56/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_56/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_56/GIT_TRACE.log",
