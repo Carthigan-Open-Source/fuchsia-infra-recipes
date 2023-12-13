@@ -13,6 +13,10 @@ GUARD_FILE_NAME = ".GUARD_FILE"
 
 
 class CacheApi(recipe_api.RecipeApi):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._enabled = set()
+
     @contextmanager
     def guard(self, cache):
         """Context wrapping Swarming named cache writes.
@@ -21,6 +25,17 @@ class CacheApi(recipe_api.RecipeApi):
         which might cause the cache to become corrupted and break subsequent
         builds.
         """
+        if cache in self._enabled:
+            # It's redundant to reentrantly guard a cache - the contents are
+            # already guaranteed to be uncorrupted, and a cleanup function is
+            # already set up. But there may be valid uses cases - e.g. if a
+            # helper function that gets called at multiple depths enters a
+            # cache.
+            yield
+            return
+
+        self._enabled.add(cache)
+
         cache_path = self.m.path["cache"].join(cache)
 
         # The cache directory will be deleted in case of a failure, which would
@@ -49,6 +64,8 @@ class CacheApi(recipe_api.RecipeApi):
             self.m.file.remove(
                 name=f"remove {cache} cache guard file", source=guard_file
             )
+        finally:
+            self._enabled.remove(cache)
 
     def _purge(self, cache, cache_path):
         """Atomically purge the named cache.

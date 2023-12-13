@@ -47,6 +47,7 @@ class _CheckoutResults:
         gcc_toolchain_dir="",
         qemu_dir="",
         rust_toolchain_dir="",
+        cache_enabled=False,
     ):
         self._api = api
         self._root_dir = root_dir
@@ -60,6 +61,7 @@ class _CheckoutResults:
         self._qemu_dir = qemu_dir
         self._rust_toolchain_dir = rust_toolchain_dir
         self._changed_files_cache = None
+        self._cache_enabled = cache_enabled
 
     @property
     def root_dir(self):
@@ -244,7 +246,13 @@ class _CheckoutResults:
         return self._changed_files_cache[1]
 
     def check_clean(self):
-        with self._api.context(cwd=self._root_dir):
+        # Wrap the check-clean step in an incremental cache guard so the cache
+        # gets cleared if the checkout is dirty. Otherwise dirty checkouts could
+        # persist in the cache and break the clean check on subsequent builds as
+        # well.
+        with self._api.checkout._incremental_cache_ctx(
+            self._cache_enabled
+        ), self._api.context(cwd=self._root_dir):
             self._api.jiri.check_clean()
 
 
@@ -386,19 +394,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             if use_incremental_cache:
                 path = self.m.path["cache"].join("incremental")
 
-        # Checkout caches are necessary for supporting incremental builds
-        # because doing a fresh checkout would reset all files' mtimes, which
-        # would result in a full build because it would appear to the build
-        # system that all files had been modified since the last build.
-        #
-        # Incremental builds are specific to the Fuchsia project and are not
-        # relevant in the general case of checking out a Jiri project, which is
-        # why this logic is in this function and not in with_options().
-        if use_incremental_cache:
-            cache_ctx = self.m.cache.guard("incremental")
-        else:
-            cache_ctx = contextlib.nullcontext()
-        with cache_ctx:
+        with self._incremental_cache_ctx(use_incremental_cache):
             self.with_options(
                 manifest=manifest,
                 remote=remote,
@@ -437,6 +433,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             gcc_toolchain_dir=self._gcc_toolchain_dir,
             qemu_dir=self._qemu_dir,
             rust_toolchain_dir=self._rust_toolchain_dir,
+            cache_enabled=use_incremental_cache,
         )
 
         # Verify the checkout starts in a clean state.
@@ -1232,3 +1229,20 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
                 self.m.cipd.ensure(toolchain_dir, pkgs)
             return toolchain_dir
+
+    def _incremental_cache_ctx(self, use_incremental_cache):
+        """Returns a context manager for guarding the incremental checkout dir.
+
+        ... or else a no-op context manager if incremental caches are disabled.
+
+        Checkout caches are necessary for supporting incremental builds because
+        doing a fresh checkout would reset all files' mtimes, which would result
+        in a full build because it would appear to the build system that all
+        files had been modified since the last build.
+
+        Note that incremental builds are specific to the Fuchsia project and are
+        not relevant in the general case of checking out a Jiri project.
+        """
+        if use_incremental_cache:
+            return self.m.cache.guard("incremental")
+        return contextlib.nullcontext()

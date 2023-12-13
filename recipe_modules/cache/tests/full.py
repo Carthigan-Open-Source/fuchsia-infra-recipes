@@ -14,6 +14,11 @@ def RunSteps(api):
     with api.cache.guard(cache="example"):
         pass
 
+    # Reentrancy should be allowed.
+    with api.cache.guard(cache="example"):
+        with api.cache.guard(cache="example"):
+            pass
+
     try:
         with api.cache.guard(cache="failing"):
             api.step.empty("failing step", status=api.step.FAILURE)
