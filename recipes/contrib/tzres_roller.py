@@ -16,7 +16,7 @@ DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
-    "fuchsia/monorail",
+    "fuchsia/issuetracker",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -106,12 +106,14 @@ def RunSteps(api, props):
     )
 
     # file bug for updates
-    api.monorail.file_bug(
-        step_name="file Monorail bug",
+    api.issuetracker.file_bug(
+        step_name="file IssueTracker bug",
         summary=BUG_SUMMARY.format(version=latest_version),
         description=BUG_DESCRIPTION.format(version=latest_version),
+        # This component ID points to the top-level Fuchsia component.
+        component_id=1360843,
     )
-    return None  # XXX(fmil): What to return here
+    return None
 
 
 def GenTests(api):
