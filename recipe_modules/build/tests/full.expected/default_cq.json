@@ -3532,6 +3532,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/vnames_config.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read vnames_config manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@vnames_config.json@[@@@",
+      "@@@STEP_LOG_LINE@vnames_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@vnames_config.json@    \"path\": \"../../path/to/infra/vnames.json\"@@@",
+      "@@@STEP_LOG_LINE@vnames_config.json@  }@@@",
+      "@@@STEP_LOG_LINE@vnames_config.json@]@@@",
+      "@@@STEP_LOG_END@vnames_config.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/cipd_assembly_artifacts.json",
       "/path/to/tmp/"
     ],
@@ -3595,40 +3629,6 @@
       "@@@STEP_LOG_LINE@assembly_inputs.json@  }@@@",
       "@@@STEP_LOG_LINE@assembly_inputs.json@]@@@",
       "@@@STEP_LOG_END@assembly_inputs.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/vnames_config.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read vnames_config manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@vnames_config.json@[@@@",
-      "@@@STEP_LOG_LINE@vnames_config.json@  {@@@",
-      "@@@STEP_LOG_LINE@vnames_config.json@    \"path\": \"../../path/to/infra/vnames.json\"@@@",
-      "@@@STEP_LOG_LINE@vnames_config.json@  }@@@",
-      "@@@STEP_LOG_LINE@vnames_config.json@]@@@",
-      "@@@STEP_LOG_END@vnames_config.json@@@"
     ]
   },
   {

@@ -179,8 +179,7 @@ class _FuchsiaBuildResults:
             for relpath in relpaths
         ]
 
-    @functools.cached_property
-    def cipd_assembly_artifacts(self):
+    def cipd_assembly_artifacts(self, missing_ok=True):
         """Paths to files to include in an assembly artifacts CIPD package.
 
         cipd_assembly_artifacts.json contains a list of paths to manifests
@@ -208,6 +207,9 @@ class _FuchsiaBuildResults:
         ]
         copy_mapping = {}
         for manifest in assembly_manifests:
+            self._api.path.mock_add_paths(abspath(manifest))
+            if missing_ok and not self._api.path.exists(abspath(manifest)):
+                continue  # pragma: no cover
             inputs = self._api.file.read_json(
                 f"read {manifest}",
                 abspath(manifest),

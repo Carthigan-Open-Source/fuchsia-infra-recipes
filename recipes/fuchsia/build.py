@@ -227,14 +227,26 @@ def run_build_steps(
             )
 
     cas_digests = {}
-    if spec.build.assembly_artifacts_cipd_package:
-        with api.step.nest("publish assembly artifacts") as presentation:
-            tree = api.cipd_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
-            # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
-            # manifests.
-            for dest, source in build_results.cipd_assembly_artifacts.items():
-                tree.register_link(source, tree.root.join(dest))
-            tree.create_links("create links")
+    with api.step.nest(
+        "publish assembly artifacts"
+        if spec.build.assembly_artifacts_cipd_package
+        else "validate assembly artifacts"
+    ) as presentation:
+        tree = api.cipd_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
+        # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
+        # manifests.
+        for dest, source in build_results.cipd_assembly_artifacts(
+            # If we're going to upload to CIPD, then the manifests must have
+            # been built. Otherwise it's ok for them to not have been built, but
+            # if a manifest was built then all the files it references must also
+            # have been built.
+            missing_ok=not spec.build.assembly_artifacts_cipd_package,
+        ).items():
+            tree.register_link(source, tree.root.join(dest))
+        # Unconditionally create links to validate that the assembly artifacts
+        # manifest contents are valid even if we're not going to upload to CIPD.
+        tree.create_links("create links")
+        if spec.build.assembly_artifacts_cipd_package:
             publish_tree(
                 api,
                 checkout,

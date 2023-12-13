@@ -97,7 +97,6 @@ def RunSteps(
     build_results.no_work
     build_results.bazel_sdk_path
     build_results.cts_artifacts
-    build_results.cipd_assembly_artifacts
     build_results.vnames_json_path
     build_results.product_bundle_name
     try:
@@ -105,6 +104,8 @@ def RunSteps(
     except api.build.NoSuchTool:
         pass
     # pylint: enable=pointless-statement
+
+    build_results.cipd_assembly_artifacts(missing_ok=False)
 
     build_results.report_binary_sizes()
     build_results.check_size_budgets()
