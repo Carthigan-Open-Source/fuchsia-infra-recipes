@@ -1731,14 +1731,12 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
+      "--input",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "/path/to/tmp/"
+      "--output",
+      "/path/to/tmp/json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1759,18 +1757,18 @@
       "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
-    "name": "build.read buildproxywrap config",
+    "name": "build.render buildproxywrap config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@config.json@[@@@",
-      "@@@STEP_LOG_LINE@config.json@  {@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@config.json@  }@@@",
-      "@@@STEP_LOG_LINE@config.json@]@@@",
-      "@@@STEP_LOG_END@config.json@@@"
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -2107,7 +2105,7 @@
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_1",
       "-cfg",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",
       "[CLEANUP]/fint_tmp_1/fint",
       "build",

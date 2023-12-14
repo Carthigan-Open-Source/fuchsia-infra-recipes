@@ -4,7 +4,8 @@
 
 DEPS = [
     "fuchsia/cipd_ensure",
-    "recipe_engine/file",
+    "fuchsia/python3",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/step",
 ]

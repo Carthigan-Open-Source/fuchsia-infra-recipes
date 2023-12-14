@@ -16,5 +16,11 @@
     "socket_file_name": "rbe.sock",
     "socket_path_env_var": "BAZEL_rbe_socket_path",
     "server_address": "remotebuildexecution.googleapis.com:443"
+  },
+  {
+    "name": "bazel-auth",
+    "socket_file_name": "auth.sock",
+    "socket_path_env_var": "BAZEL_auth_socket_path",
+    "server_address": "${luci_context_host}:${luci_context_port}"
   }
 ]

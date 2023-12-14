@@ -1787,14 +1787,12 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
+      "--input",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "/path/to/tmp/"
+      "--output",
+      "/path/to/tmp/json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1827,18 +1825,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.build.read buildproxywrap config",
+    "name": "arm64-default.build.render buildproxywrap config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@config.json@[@@@",
-      "@@@STEP_LOG_LINE@config.json@  {@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@config.json@  }@@@",
-      "@@@STEP_LOG_LINE@config.json@]@@@",
-      "@@@STEP_LOG_END@config.json@@@"
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -2247,7 +2245,7 @@
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_1",
       "-cfg",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
@@ -5100,69 +5098,13 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "arm64-max.build.read buildproxywrap config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@config.json@[@@@",
-      "@@@STEP_LOG_LINE@config.json@  {@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@config.json@  }@@@",
-      "@@@STEP_LOG_LINE@config.json@]@@@",
-      "@@@STEP_LOG_END@config.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/buildproxywrap",
       "-socat",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_2",
       "-cfg",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
@@ -7465,69 +7407,13 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "x64-default.build.read buildproxywrap config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@config.json@[@@@",
-      "@@@STEP_LOG_LINE@config.json@  {@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@config.json@  }@@@",
-      "@@@STEP_LOG_LINE@config.json@]@@@",
-      "@@@STEP_LOG_END@config.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/buildproxywrap",
       "-socat",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_3",
       "-cfg",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
@@ -9830,69 +9716,13 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "x64-max.build.read buildproxywrap config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@config.json@[@@@",
-      "@@@STEP_LOG_LINE@config.json@  {@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@config.json@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@config.json@  }@@@",
-      "@@@STEP_LOG_LINE@config.json@]@@@",
-      "@@@STEP_LOG_END@config.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/buildproxywrap",
       "-socat",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_4",
       "-cfg",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",
       "[CLEANUP]/fint_tmp_1/fint",
       "build",

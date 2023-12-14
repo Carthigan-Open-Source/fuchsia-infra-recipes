@@ -1,6 +1,7 @@
 # Copyright 2023 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
+from functools import cached_property
 
 from recipe_engine import recipe_api
 
@@ -25,6 +26,31 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
             executable_path="bin/socat",
         )
 
+    @cached_property
+    def config(self):
+        result = self.m.python3(
+            "render buildproxywrap config",
+            args=[
+                self.resource("render_config.py"),
+                "--input",
+                self.resource("config.json"),
+                "--output",
+                self.m.json.output(),
+            ],
+            infra_step=True,
+            step_test_data=lambda: self.m.json.test_api.output(
+                [
+                    {
+                        "name": "foo",
+                        "socket_file_name": "foo.sock",
+                        "socket_path_env_var": "FOO",
+                        "server_address": "foobar.com",
+                    },
+                ]
+            ),
+        )
+        return result.json.output
+
     def env(self, socket_dir):
         """Constructs the set of environment variables used by buildproxywrap.
 
@@ -33,23 +59,11 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
 
         Returns: A dictionary containing the new environment.
         """
-        config = self.m.file.read_json(
-            "read buildproxywrap config",
-            self.resource("config.json"),
-            test_data=[
-                {
-                    "name": "foo",
-                    "socket_file_name": "foo.sock",
-                    "socket_path_env_var": "FOO",
-                    "server_address": "foobar.com",
-                },
-            ],
-        )
         return {
             entry["socket_path_env_var"]: self.m.path.join(
                 socket_dir, entry["socket_file_name"]
             )
-            for entry in config
+            for entry in self.config
         }
 
     def proxied_step(self, step_name, inner_cmd, socket_dir, **kwargs):
@@ -71,7 +85,7 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
             "-socket_dir",
             socket_dir,
             "-cfg",
-            self.resource("config.json"),
+            self.m.json.input(self.config),
             "--",
         ]
         cmd.extend(inner_cmd)
