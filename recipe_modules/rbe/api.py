@@ -292,10 +292,8 @@ exec {wrapped_command} "$@\"
         # values are used to modify the configuration in Infrastructure when
         # appropriate. These should not be used to modify the behavior of the
         # build in a meaningful way.
-        return {
+        env = {
             "RBE_service": "remotebuildexecution.googleapis.com:443",
-            # TODO(fangism): sync docker image with that used in Fuchsia
-            "RBE_platform": self._policy_platform,
             # Override default instance. Infrastructure uses different RBE
             # backends for different environments.
             "RBE_instance": self._instance,
@@ -316,6 +314,10 @@ exec {wrapped_command} "$@\"
             "RBE_use_application_default_credentials": "false",
             "RBE_use_gce_credentials": "true",
         }
+        # TODO(fangism): sync docker image with that used in Fuchsia
+        if self._policy_platform:
+            env["RBE_platform"] = self._policy_platform
+        return env
 
     @property
     def _reproxy_path(self):
