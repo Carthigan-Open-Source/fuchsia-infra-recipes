@@ -44,7 +44,6 @@ class GitApi(recipe_api.RecipeApi):
                 "GIT_TRACE2_EVENT",
                 "GIT_DAPPER_TRACE",
                 "GIT_TRACE_CURL",
-                "GIT_TRACE_CURL_NO_DATA",
                 "GIT_TRACE_PACKET",
                 "GIT_BACKENDINFO",
             ]

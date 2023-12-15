@@ -18,7 +18,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_1/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_1/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_PACKET.log"
     },
     "name": "git init.git init",
@@ -47,7 +46,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_1/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_1/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_1/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -84,7 +82,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_2/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_2/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_2/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_2/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_2/GIT_TRACE_PACKET.log"
     },
     "name": "git fetch.git fetch",
@@ -113,7 +110,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_2/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_2/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_2/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_2/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_2/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -146,7 +142,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_3/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_3/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_3/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_3/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_3/GIT_TRACE_PACKET.log"
     },
     "name": "git fetch (2).git fetch",
@@ -175,7 +170,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_3/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_3/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_3/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_3/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_3/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -204,7 +198,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_4/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_4/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_PACKET.log"
     },
     "name": "git rev-parse.git rev-parse",
@@ -233,7 +226,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_4/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_4/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_4/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -264,7 +256,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_5/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_5/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_5/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_5/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_5/GIT_TRACE_PACKET.log"
     },
     "name": "git remote.git remote",
@@ -293,7 +284,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_5/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_5/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_5/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_5/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_5/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -322,7 +312,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_6/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_6/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_PACKET.log"
     },
     "name": "config.config",
@@ -351,7 +340,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_6/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_6/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_6/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -382,7 +370,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_7/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_7/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_PACKET.log"
     },
     "name": "get commit ts.get commit ts",
@@ -411,7 +398,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_7/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_7/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_7/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -503,7 +489,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_8/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_8/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_PACKET.log"
     },
     "name": "git config replace all.git config replace all",
@@ -532,7 +517,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_8/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_8/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_8/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -563,7 +547,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_9/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_9/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_9/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_9/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_9/GIT_TRACE_PACKET.log"
     },
     "name": "git clean.git clean",
@@ -592,7 +575,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_9/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_9/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_9/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_9/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_9/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -622,7 +604,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_10/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_10/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_10/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_10/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_10/GIT_TRACE_PACKET.log"
     },
     "name": "git submodule sync.git submodule sync",
@@ -651,7 +632,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_10/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_10/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_10/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_10/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_10/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -681,7 +661,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_11/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_11/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_11/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_11/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_11/GIT_TRACE_PACKET.log"
     },
     "name": "git status.git status",
@@ -710,7 +689,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_11/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_11/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_11/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_11/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_11/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -771,7 +749,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_12/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_12/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_PACKET.log"
     },
     "name": "git rebase.git rebase",
@@ -800,7 +777,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_12/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_12/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -832,7 +808,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_13/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_13/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_PACKET.log"
     },
     "name": "git describe.git describe",
@@ -861,7 +836,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_13/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_13/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_13/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -893,7 +867,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_14/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_14/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_PACKET.log"
     },
     "name": "git describe (2).git describe",
@@ -922,7 +895,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_14/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_14/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_14/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -954,7 +926,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_15/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_15/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_PACKET.log"
     },
     "name": "git describe (3).git describe",
@@ -983,7 +954,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_15/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_15/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_15/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1014,7 +984,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_16/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_16/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_PACKET.log"
     },
     "name": "git ls-remote --symref HEAD.git ls-remote --symref HEAD",
@@ -1043,7 +1012,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_16/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_16/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_16/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1106,7 +1074,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_17/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_17/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_17/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_17/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_17/GIT_TRACE_PACKET.log"
     },
     "name": "get remote tag.get remote tag",
@@ -1135,7 +1102,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_17/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_17/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_17/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_17/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_17/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1185,7 +1151,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_18/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_18/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_PACKET.log"
     },
     "name": "git add.git add",
@@ -1214,7 +1179,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_18/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_18/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_18/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1245,7 +1209,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_19/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_19/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_PACKET.log"
     },
     "name": "git add (2).git add",
@@ -1274,7 +1237,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_19/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_19/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_19/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1304,7 +1266,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_20/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_20/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_PACKET.log"
     },
     "name": "git rm.git rm",
@@ -1333,7 +1294,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_20/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_20/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_20/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1363,7 +1323,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_21/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_21/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_21/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_21/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_21/GIT_TRACE_PACKET.log"
     },
     "name": "git restore.git restore",
@@ -1392,7 +1351,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_21/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_21/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_21/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_21/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_21/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1427,7 +1385,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_22/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_22/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_PACKET.log"
     },
     "name": "git ls-files.git ls-files",
@@ -1456,7 +1413,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_22/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_22/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_22/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1493,7 +1449,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_23/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_23/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_23/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_23/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_23/GIT_TRACE_PACKET.log"
     },
     "name": "git submodule update.git submodule update",
@@ -1522,7 +1477,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_23/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_23/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_23/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_23/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_23/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1560,7 +1514,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_24/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_24/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_24/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_24/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_24/GIT_TRACE_PACKET.log"
     },
     "name": "git submodule update (2).git submodule update",
@@ -1589,7 +1542,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_24/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_24/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_24/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_24/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_24/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1623,7 +1575,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_25/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_25/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_25/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_25/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_25/GIT_TRACE_PACKET.log"
     },
     "name": "git submodule update (3).git submodule update",
@@ -1652,7 +1603,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_25/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_25/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_25/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_25/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_25/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1697,7 +1647,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_26/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_26/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_26/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_26/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_26/GIT_TRACE_PACKET.log"
     },
     "name": "git commit.git commit",
@@ -1726,7 +1675,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_26/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_26/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_26/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_26/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_26/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1757,7 +1705,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_27/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_27/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_27/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_27/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_27/GIT_TRACE_PACKET.log"
     },
     "name": "git commit (2).git commit",
@@ -1786,7 +1733,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_27/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_27/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_27/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_27/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_27/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1817,7 +1763,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_28/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_28/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_28/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_28/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_28/GIT_TRACE_PACKET.log"
     },
     "name": "git commit (3).git commit",
@@ -1846,7 +1791,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_28/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_28/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_28/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_28/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_28/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1875,7 +1819,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_29/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_29/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_PACKET.log"
     },
     "name": "git add (3).git add",
@@ -1904,7 +1847,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_29/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_29/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_29/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1934,7 +1876,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_30/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_30/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_30/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_30/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_30/GIT_TRACE_PACKET.log"
     },
     "name": "git commit (4).git commit",
@@ -1963,7 +1904,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_30/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_30/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_30/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_30/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_30/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -1994,7 +1934,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_31/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_31/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_31/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_31/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_31/GIT_TRACE_PACKET.log"
     },
     "name": "git commit (5).git commit",
@@ -2023,7 +1962,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_31/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_31/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_31/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_31/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_31/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2053,7 +1991,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_32/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_32/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_32/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_32/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_32/GIT_TRACE_PACKET.log"
     },
     "name": "git commit (6).git commit",
@@ -2082,7 +2019,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_32/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_32/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_32/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_32/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_32/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2115,7 +2051,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_33/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_33/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_33/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_33/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_33/GIT_TRACE_PACKET.log"
     },
     "name": "git commit (7).git commit",
@@ -2144,7 +2079,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_33/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_33/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_33/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_33/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_33/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2175,7 +2109,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_34/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_34/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_PACKET.log"
     },
     "name": "get commit author name.get commit author name",
@@ -2204,7 +2137,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_34/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_34/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_34/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2235,7 +2167,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_35/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_35/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_PACKET.log"
     },
     "name": "get commit author email.get commit author email",
@@ -2264,7 +2195,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_35/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_35/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_35/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2295,7 +2225,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_36/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_36/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_PACKET.log"
     },
     "name": "is ancestor.is ancestor",
@@ -2324,7 +2253,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_36/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_36/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_36/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2355,7 +2283,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_37/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_37/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_PACKET.log"
     },
     "name": "is ancestor (2).is ancestor",
@@ -2384,7 +2311,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_37/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_37/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_37/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2413,7 +2339,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_38/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_38/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_PACKET.log"
     },
     "name": "git tag.git tag",
@@ -2442,7 +2367,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_38/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_38/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_38/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2473,7 +2397,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_39/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_39/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_PACKET.log"
     },
     "name": "git cherry-pick.git cherry-pick",
@@ -2502,7 +2425,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_39/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_39/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_39/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2533,7 +2455,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_40/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_40/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_PACKET.log"
     },
     "name": "git revert.git revert",
@@ -2562,7 +2483,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_40/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_40/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_40/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2591,7 +2511,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_41/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_41/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_PACKET.log"
     },
     "name": "git diff.git diff",
@@ -2620,7 +2539,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_41/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_41/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_41/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2653,7 +2571,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_42/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_42/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_PACKET.log"
     },
     "name": "git diff (2).git diff",
@@ -2682,7 +2599,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_42/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_42/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_42/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2712,7 +2628,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_43/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_43/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_43/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_43/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_43/GIT_TRACE_PACKET.log"
     },
     "name": "git checkout.git checkout",
@@ -2741,7 +2656,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_43/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_43/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_43/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_43/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_43/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2770,7 +2684,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_44/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_44/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_PACKET.log"
     },
     "name": "git hash-object.git hash-object",
@@ -2799,7 +2712,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_44/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_44/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_44/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2827,7 +2739,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_45/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_45/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_45/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_45/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_45/GIT_TRACE_PACKET.log"
     },
     "name": "git status (2).git status",
@@ -2856,7 +2767,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_45/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_45/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_45/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_45/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_45/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2887,7 +2797,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_46/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_46/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_PACKET.log"
     },
     "name": "git log.git log",
@@ -2916,7 +2825,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_46/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_46/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -2945,7 +2853,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_47/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_47/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_PACKET.log"
     },
     "name": "apply patch.apply patch",
@@ -2974,7 +2881,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_47/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_47/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3004,7 +2910,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_48/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_48/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_PACKET.log"
     },
     "name": "git push.git push",
@@ -3033,7 +2938,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_48/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_48/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3068,7 +2972,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_49/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_49/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_PACKET.log"
     },
     "name": "git push (2).git push",
@@ -3097,7 +3000,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_49/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_49/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3127,7 +3029,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_50/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_50/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_PACKET.log"
     },
     "name": "remove section.remove section",
@@ -3156,7 +3057,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_50/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_50/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3186,7 +3086,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_51/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_51/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_PACKET.log"
     },
     "name": "git rev-list --count.git rev-list --count",
@@ -3215,7 +3114,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_51/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_51/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3245,7 +3143,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_52/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_52/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_PACKET.log"
     },
     "name": "git rev-list --count (2).git rev-list --count",
@@ -3274,7 +3171,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_52/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_52/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3315,7 +3211,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_53/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
     },
     "name": "remotes.get remotes.get remotes",
@@ -3344,7 +3239,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_53/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3383,7 +3277,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_54/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_PACKET.log"
     },
     "name": "snap branch.git fetch.git fetch",
@@ -3412,7 +3305,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_54/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3444,7 +3336,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_55/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_PACKET.log"
     },
     "name": "snap branch.git checkout.git checkout",
@@ -3473,7 +3364,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_55/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
@@ -3505,7 +3395,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_56/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_56/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_PACKET.log"
     },
     "name": "snap branch.git rev-parse.git rev-parse",
@@ -3534,7 +3423,6 @@
       "GIT_TRACE": "[CLEANUP]/tmp_tmp_56/GIT_TRACE.log",
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_56/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_CURL.log",
-      "GIT_TRACE_CURL_NO_DATA": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_CURL_NO_DATA.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
