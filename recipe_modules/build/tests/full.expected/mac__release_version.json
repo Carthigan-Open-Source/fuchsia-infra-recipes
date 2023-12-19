@@ -2947,6 +2947,8 @@
       "check-clean",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8"
     ],
     "luci_context": {
@@ -2963,7 +2965,9 @@
     },
     "name": "build.jiri check-clean",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {

@@ -10,6 +10,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
 ]
 
 PROPERTIES = {
@@ -202,7 +203,12 @@ def GenTests(api):
     # This should result in an infra failure.
     yield (
         api.test("patch_error", status="FAILURE")
-        + api.step_data("jiri patch", retcode=1)
+        + api.step_data(
+            "jiri patch",
+            api.raw_io.stream_output_text(
+                "ERROR: patch failed", stream="stderr", retcode=1
+            ),
+        )
     )
 
     # Either of these patch failures should result in a non-infra failure.

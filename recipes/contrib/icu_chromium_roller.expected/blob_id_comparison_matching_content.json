@@ -140,6 +140,8 @@
       "init",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
@@ -154,7 +156,9 @@
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -182,6 +186,8 @@
       "import",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-name",
       "integration",
@@ -194,7 +200,9 @@
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -240,6 +248,8 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
@@ -251,7 +261,9 @@
     "infra_step": true,
     "name": "checkout.jiri update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -297,6 +309,8 @@
       "run-hooks",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-attempts=3"
     ],
@@ -308,7 +322,9 @@
     "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -317,6 +333,8 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
@@ -327,10 +345,12 @@
     "cwd": "[START_DIR]/turquoise-internal-integration",
     "name": "read manifest for chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"version\": \"version:100.0.0.42\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -453,6 +473,8 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "chromium/deps/icu@test",
@@ -463,10 +485,12 @@
     "cwd": "[START_DIR]/turquoise-internal-integration",
     "name": "read manifest for chromium/deps/icu@test",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -576,6 +600,8 @@
       "edit",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
@@ -586,6 +612,7 @@
     "cwd": "[START_DIR]/turquoise-internal-integration",
     "name": "jiri edit",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
@@ -598,7 +625,8 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {

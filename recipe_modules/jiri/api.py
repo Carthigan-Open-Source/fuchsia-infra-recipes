@@ -32,11 +32,6 @@ class JiriApi(recipe_api.RecipeApi):
         EXIT_CODE = 25
 
     @property
-    def _common_flags(self):
-        # Flags added to all jiri commands.
-        return ["-vv", "-time", f"-j={int(self.m.platform.cpu_count)}"]
-
-    @property
     def jiri(self):
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
@@ -733,9 +728,31 @@ class JiriApi(recipe_api.RecipeApi):
     def _run(self, *args, **kwargs):
         """Return a jiri command step."""
         subcommand = args[0]  # E.g., 'init' or 'update'
-        flags = self._common_flags + list(args[1:])
+        flags = [
+            "-vv",
+            "-time",
+            # Dump timing stats to a separate file to avoid polluting the main
+            # stderr log.
+            "-timefile",
+            self.m.raw_io.output_text(name="timing_stats", add_output_log=True),
+            f"-j={int(self.m.platform.cpu_count)}",
+        ] + list(args[1:])
 
         full_cmd = [self.jiri, subcommand] + flags
 
         name = kwargs.pop("name", "jiri " + subcommand)
-        return self.m.step(name, full_cmd, **kwargs)
+        try:
+            return self.m.step(
+                name,
+                full_cmd,
+                stderr=self.m.raw_io.output_text(name="stderr", add_output_log=True),
+                **kwargs,
+            )
+        except self.m.step.StepFailure as e:
+            step = self.m.step.active_result
+            msg = e.reason_message()
+            # The last line of stderr generally indicates the root cause of the
+            # failure, propagate it to the build summary.
+            if step.stderr:
+                msg += ":\n\n" + step.stderr.splitlines()[-1]
+            raise type(e)(msg)

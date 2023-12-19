@@ -90,6 +90,8 @@
       "init",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
@@ -101,7 +103,11 @@
       "-enable-submodules=false",
       "dir"
     ],
-    "name": "jiri init"
+    "name": "jiri init",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -109,6 +115,8 @@
       "init",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
@@ -120,7 +128,11 @@
       "-enable-submodules=true",
       "dir"
     ],
-    "name": "jiri init (2)"
+    "name": "jiri init (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -128,6 +140,8 @@
       "import",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-name",
       "manifest",
@@ -137,7 +151,11 @@
       "minimal",
       "https://fuchsia.googlesource.com"
     ],
-    "name": "jiri import"
+    "name": "jiri import",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -145,6 +163,8 @@
       "import",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-name",
       "manifest",
@@ -154,7 +174,11 @@
       "minimal",
       "https://fuchsia.googlesource.com"
     ],
-    "name": "jiri import (2)"
+    "name": "jiri import (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -191,6 +215,8 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
@@ -202,7 +228,11 @@
       "snapshot"
     ],
     "name": "jiri update",
-    "timeout": 600
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -223,13 +253,19 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "manifest",
       "-template={{.Revision}}",
       ".jiri_manifest"
     ],
-    "name": "get import revision"
+    "name": "get import revision",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -237,6 +273,8 @@
       "edit",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
@@ -250,6 +288,7 @@
     ],
     "name": "jiri edit",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -275,7 +314,8 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -284,6 +324,8 @@
       "resolve",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-local-manifest=True",
       "-enable-project-lock=True",
@@ -294,6 +336,8 @@
     ],
     "name": "jiri resolve",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
       "@@@STEP_LOG_LINE@output@@@@",
       "@@@STEP_LOG_END@output@@@"
     ]
@@ -304,6 +348,8 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "test/project",
@@ -313,8 +359,10 @@
     ],
     "name": "read manifest for test/project",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -323,6 +371,8 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "test/package",
@@ -332,8 +382,10 @@
     ],
     "name": "read manifest for test/package",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -356,13 +408,19 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
       "-rebase-submodules",
       "-run-hooks=false"
     ],
-    "name": "jiri update (2)"
+    "name": "jiri update (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -397,13 +455,19 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
       "-rebase-tracked",
       "-run-hooks=false"
     ],
-    "name": "jiri update (3)"
+    "name": "jiri update (3)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -424,6 +488,8 @@
       "run-hooks",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-attempts=3",
       "-hook-timeout=1",
@@ -434,7 +500,11 @@
       "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
-    "name": "jiri run-hooks"
+    "name": "jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -442,6 +512,8 @@
       "run-hooks",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-attempts=3",
       "-package-to-skip=a",
@@ -451,7 +523,11 @@
       "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
-    "name": "jiri run-hooks (2)"
+    "name": "jiri run-hooks (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -473,13 +549,19 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
       "-rebase-tracked",
       "-fetch-packages=false"
     ],
-    "name": "jiri update (4)"
+    "name": "jiri update (4)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -500,13 +582,19 @@
       "fetch-packages",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-attempts=3",
       "-local-manifest=true",
       "-package-to-skip=a",
       "-package-to-skip=b"
     ],
-    "name": "jiri fetch-packages"
+    "name": "jiri fetch-packages",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "failure": {

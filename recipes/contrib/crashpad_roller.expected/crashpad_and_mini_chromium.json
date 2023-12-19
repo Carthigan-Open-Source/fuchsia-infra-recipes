@@ -90,6 +90,8 @@
       "init",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
@@ -100,7 +102,11 @@
       "-enable-submodules=false"
     ],
     "infra_step": true,
-    "name": "jiri init"
+    "name": "jiri init",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -108,6 +114,8 @@
       "import",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-name",
       "integration",
@@ -115,7 +123,11 @@
       "sso://fuchsia/integration"
     ],
     "infra_step": true,
-    "name": "jiri import"
+    "name": "jiri import",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -152,13 +164,19 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
       "-run-hooks=false"
     ],
     "infra_step": true,
-    "name": "jiri update"
+    "name": "jiri update",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -183,6 +201,8 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "third_party/crashpad",
@@ -193,10 +213,12 @@
     "name": "crashpad.read manifest for third_party/crashpad",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -205,6 +227,8 @@
       "edit",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
@@ -215,6 +239,7 @@
     "name": "crashpad.jiri edit third_party/crashpad",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -223,7 +248,8 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -793,6 +819,8 @@
       "manifest",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-element",
       "chromium/mini_chromium",
@@ -803,10 +831,12 @@
     "name": "mini_chromium.read manifest for chromium/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -815,6 +845,8 @@
       "edit",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
@@ -825,6 +857,7 @@
     "name": "mini_chromium.jiri edit chromium/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -833,7 +866,8 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {

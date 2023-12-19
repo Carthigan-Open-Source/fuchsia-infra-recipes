@@ -144,6 +144,8 @@
       "init",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
@@ -168,7 +170,9 @@
     },
     "name": "jiri-manifests.jiri init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -177,6 +181,8 @@
       "import",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-name",
       "integration",
@@ -198,7 +204,9 @@
     },
     "name": "jiri-manifests.jiri import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -207,6 +215,8 @@
       "import",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-name",
       "integration",
@@ -228,7 +238,9 @@
     },
     "name": "jiri-manifests.jiri import (2)",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -296,6 +308,8 @@
       "update",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
@@ -316,7 +330,9 @@
     },
     "name": "jiri-manifests.jiri update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -353,6 +369,8 @@
       "run-hooks",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-attempts=3"
     ],
@@ -375,7 +393,9 @@
     },
     "name": "jiri-manifests.jiri run-hooks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -384,6 +404,8 @@
       "package",
       "-vv",
       "-time",
+      "-timefile",
+      "/path/to/tmp/",
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
@@ -403,6 +425,7 @@
     },
     "name": "jiri package",
     "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"manifest1\",@@@",
@@ -411,7 +434,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:revision_abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
