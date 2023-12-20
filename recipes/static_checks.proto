@@ -14,12 +14,12 @@ message InputProperties {
   string remote = 2;
 
   // Spec path to pass to fint.
-  string fint_params_path = 4;
+  string fint_params_path = 3;
 
   // Whether to build incrementally.
-  bool incremental_build = 5;
+  bool incremental_build = 4;
 
   // Relative paths to other projects within the checkout that contain shac.star
   // files to run.
-  repeated string additional_shac_project_dirs = 6;
+  repeated string additional_shac_project_dirs = 5;
 }

@@ -9,5 +9,5 @@ package recipes.fuchsia.run_postsubmit_tryjobs;
 message InputProperties {
   // Control flow for whether to trigger specifically tagged builders or all
   // builders available in presubmit.
-  bool trigger_all_presubmit = 5;
+  bool trigger_all_presubmit = 1;
 }

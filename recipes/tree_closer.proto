@@ -7,8 +7,6 @@ syntax = "proto3";
 package recipes.fuchsia.tree_closer;
 
 message InputProperties {
-  reserved 5;
-
   // LUCI project containing the specified Milo console.
   string project = 1;
 
@@ -23,10 +21,10 @@ message InputProperties {
   string tree_status_host = 4;
 
   // Modify the tree hosted here (e.g. 'fuchsia-status-adm.googleplex.com').
-  string tree_status_admin_host = 11;
+  string tree_status_admin_host = 5;
 
   // Conditions under which to close the tree during working hours.
-  repeated Rule rules = 7;
+  repeated Rule rules = 6;
 
   message Rule {
     // Only count builds that have a failed step whose name matches this regex.
@@ -46,15 +44,13 @@ message InputProperties {
 
   // If the build summary matches one of these regexps, then skip it when
   // checking tree closure rules.
-  repeated string summary_regexp_ignore = 8;
+  repeated string summary_regexp_ignore = 7;
 
   // Dates on which the tree closer should not run, used to disable the tree
   // closer on holidays. Each date should be of the form "YYYY-MM-DD".
   // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
-  repeated string disable_on_dates = 10;
+  repeated string disable_on_dates = 8;
 
   // Component id to set for the IssueTracker tree closure bug.
-  int32 bug_component_id = 12;
-
-  // Next ID: 13
+  int32 bug_component_id = 9;
 }

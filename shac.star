@@ -60,6 +60,41 @@ def proto_format(ctx):
                 replacements = [res.stdout],
             )
 
+def proto_field_numbering(ctx):
+    """Checks that recipe property protobuf files have clean field numbers.
+
+    Recipe property protos need not subscribe to normal protobuf maintenance
+    conventions such as never deleting fields or changing field numbers, because
+    they are only used to de/serialize JSON-encoded protos, never binary-encoded
+    protos.
+
+    So it's safe (and required, for code cleanliness) to keep proto fields
+    monotonically increasing with no jumps.
+
+    Args:
+        ctx: A ctx instance.
+    """
+    for f in ctx.scm.affected_files():
+        # The recipe_proto directory contains protos that may be used in other
+        # places than just recipe properties, so we cannot safely renumber their
+        # fields.
+        if not f.endswith(".proto") or f.startswith("recipe_proto/"):
+            continue
+        res = ctx.os.exec(
+            [
+                "python3",
+                "scripts/renumber_proto_fields.py",
+                "--dry-run",
+                f,
+            ],
+        ).wait()
+        if res.stdout != str(ctx.io.read_file(f)):
+            ctx.emit.finding(
+                filepath = f,
+                level = "error",
+                replacements = [res.stdout],
+            )
+
 def _install_tools(ctx):
     install_dir = ctx.scm.root + "/.tools"
     ctx.os.exec(
@@ -118,6 +153,7 @@ def recipe_style_guide(ctx):
 
 shac.register_check(shac.check(black, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
+shac.register_check(shac.check(proto_field_numbering, formatter = True))
 
 shac.register_check(check_deps)
 shac.register_check(recipe_style_guide)
