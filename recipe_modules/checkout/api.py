@@ -725,6 +725,25 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
                 self.m.git.submodule_status()
 
+        if use_incremental_cache:
+            # If the cache is warm, the previous commit that was tested on the
+            # same bot could have caused an untracked file to be written to the
+            # checkout via a git hook, new CIPD package, or build system change.
+            # If the commit also added a .gitignore entry for the untracked
+            # file, the file may still exist in the cache but no longer be
+            # git-ignored. So remove all files that are untracked and not
+            # git-ignored (also removing git-ignored files would force
+            # unnecessary redownloading of CIPD packages).
+            #
+            # For simplicity and determinism, do the clean unconditionally even
+            # if the cache is cold.
+            #
+            # It's important to do this *before* running hooks and fetching
+            # packages so that the subsequent check-clean step catches files
+            # added by git hooks or jiri packages that are not properly
+            # git-ignored.
+            self.m.jiri.clean()
+
         # Run hooks and fetch CIPD packages separately from `jiri update` to get
         # timing information. We want to fetch packages only *after* any gerrit
         # changes have been patched in. If we fetched packages *before* patching

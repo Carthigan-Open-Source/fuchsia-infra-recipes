@@ -176,6 +176,7 @@ def RunSteps(api, override):
     )
 
     api.jiri.check_clean()
+    api.jiri.clean()
 
 
 def GenTests(api):

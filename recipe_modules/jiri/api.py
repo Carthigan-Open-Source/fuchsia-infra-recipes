@@ -214,6 +214,18 @@ class JiriApi(recipe_api.RecipeApi):
         cmd = ["check-clean"]
         return self._run(*cmd)
 
+    def clean(self):
+        """Run `git clean` in all repos."""
+        return self._run(
+            "runp",
+            "--",
+            "git",
+            "clean",
+            "--force",
+            "-d",  # Recursively remove contents of untracked directories.
+            name="git clean",
+        )
+
     def update(
         self,
         gc=False,
