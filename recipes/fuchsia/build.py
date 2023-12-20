@@ -296,6 +296,12 @@ def run_build_steps(
                     symlinks=False,
                 )
 
+                # Remove OWNERS files, which may be present because part of the
+                # Bazel SDK is a symlink back into the checkout. Including
+                # OWNERS files in the SDK would disrupt downstream consumers
+                # who also use OWNERS files.
+                api.file.rmglob("Remove OWNERS file", upload_dir, "**/OWNERS")
+
                 bazel_sdk_digest = api.cas_util.upload(upload_dir)
                 api.step.active_result.presentation.properties[
                     BAZEL_SDK_OUTPUT_KEY
