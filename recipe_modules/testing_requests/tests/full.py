@@ -76,6 +76,9 @@ PROPERTIES = {
     "use_image_overrides": Property(
         kind=bool, help="Whether to use image_overrides", default=False
     ),
+    "use_product_bundle": Property(
+        kind=bool, help="Whether to use a product bundle from the shard", default=False
+    ),
     "use_tcg": Property(
         kind=bool, help="Whether to use TCG (as opposed to KVM)", default=False
     ),
@@ -98,6 +101,7 @@ def RunSteps(
     use_ffx_max,
     use_cas,
     use_image_overrides,
+    use_product_bundle,
     use_tcg,
 ):
     unit_tests(api)
@@ -196,6 +200,7 @@ def RunSteps(
             timeout_secs=1800,
             pkg_repo="path/to/pkg/repo",
             image_overrides=image_overrides,
+            product_bundle="product_bundle" if use_product_bundle else "",
         ),
         api.testsharder.Shard(
             "NAME2",
@@ -322,7 +327,9 @@ def GenTests(api):
     )
 
     yield api.buildbucket_util.test("aemu_ffx") + api.properties(
-        device_type="AEMU", use_ffx=True
+        device_type="AEMU",
+        use_ffx=True,
+        use_product_bundle=True,
     )
     yield api.buildbucket_util.test("device_ffx") + api.properties(
         device_type="DEVICE TYPE", use_ffx=True

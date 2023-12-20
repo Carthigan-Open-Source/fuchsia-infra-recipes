@@ -339,6 +339,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         product_bundle_name,
                     ]
                 )
+                if shard.product_bundle:
+                    cmd.append("-boot-test")
 
             if shard.pkg_repo:
                 outputs.append(BLOB_DOWNLOAD_MANIFEST)
