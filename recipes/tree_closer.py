@@ -562,8 +562,6 @@ def GenTests(api):
             tree_status_host="example.com",
             tree_status_admin_host="admin.example.com",
             bug_component_id=bug_component_id,
-            bug_components=["tree-closure"],
-            bug_labels=["tree-closure"],
             disable_on_dates=list(disable_on_dates),
         )
 
