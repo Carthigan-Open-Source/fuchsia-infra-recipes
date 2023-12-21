@@ -6,11 +6,11 @@
 Reads a test manifest from GCS that's expected to be a list of JSON objects,
 each of which contains a test name and the test's GN label.
 
-Then the recipe uses a Fuchsia checkout to compute test owners and Monorail
-components based on the nearest OWNERS file to the GN label. Finally, the
-recipe uploads the owners data to another JSON file in GCS that Flake Fetcher
-uses to assign bugs for flaky tests to the tests' owners and put the bugs in
-the appropriate components.
+Then the recipe uses a Fuchsia checkout to compute test owners and Issue Tracker
+components based on the nearest OWNERS file to the GN label. Finally, the recipe
+uploads the owners data to another JSON file in GCS that Flake Fetcher uses to
+assign bugs for flaky tests to the tests' owners and put the bugs in the
+appropriate components.
 """
 
 import datetime
