@@ -249,26 +249,28 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    default_change_id = "Ia123b"
-    default_changes = [{"revision": "foo", "change_id": default_change_id}]
-    default_bug = "123456"
     default_target_project = "test-project"
-    default_target_remote = "https://fuchsia.googlesource.com/test-project"
-    default_project = "integration"
-    default_manifest = "integration"
-    default_remote = "sso://fuchsia/integration"
-    default_branch = "releases/targetbranch"
-    empty_output = api.raw_io.stream_output_text("")
-    branch_does_not_exist = api.step_data(
-        "check inputs.get target branch HEAD", empty_output
-    )
+
     branch_version = api.release.ref_to_release_version(
         "releases/0.20200101.0.1",
         nesting="resolve release version",
     )
     version_does_not_exist = api.step_data(
-        "resolve release version.get remote tag", empty_output
+        "resolve release version.get remote tag", api.raw_io.stream_output_text("")
     )
+
+    def properties(**kwargs):
+        defaults = {
+            "bug": "123456",
+            "changes": [{"revision": "foo", "change_id": "Ia123b"}],
+            "target_project": default_target_project,
+            "target_remote": "https://fuchsia.googlesource.com/test-project",
+            "target_branch": "releases/targetbranch",
+            "project": "integration",
+            "manifest": "integration",
+            "remote": "sso://fuchsia/integration",
+        }
+        return api.properties(**{**defaults, **kwargs})
 
     project_info = api.jiri.read_manifest_element(
         default_target_project,
@@ -283,65 +285,40 @@ def GenTests(api):
         "apply 1 cherry-pick.Ia123b.git cherry-pick", retcode=1
     )
 
-    yield api.test("missing_changes", status="FAILURE") + api.properties()
+    yield (api.test("missing_changes", status="FAILURE") + properties(changes=None))
     yield (
         api.test("missing_target_project", status="FAILURE")
-        + api.properties(changes=default_changes)
+        + properties(target_project=None)
     )
     yield (
         api.test("missing_target_remote", status="FAILURE")
-        + api.properties(changes=default_changes, target_project=default_target_project)
+        + properties(target_remote=None)
     )
     yield (
         api.test("invalid_branch_input", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
+        + properties(
             target_branch="invalidbranch",
         )
     )
 
     yield (
         api.test("branch_does_not_exist", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
+        + properties()
+        + api.step_data(
+            "check inputs.get target branch HEAD",
+            api.raw_io.stream_output_text(""),
         )
-        + branch_does_not_exist
     )
 
     yield (
         api.test("release_version_conflict", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
+        + properties()
         + branch_version
     )
 
     yield (
         api.test("invalid_project_input", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
+        + properties()
         + branch_version
         + version_does_not_exist
         + api.step_data("get project info.jiri project", api.jiri.project([]))
@@ -349,15 +326,8 @@ def GenTests(api):
 
     yield (
         api.test("failed_integrity_check", status="FAILURE")
-        + api.properties(
-            changes=[{"revision": "notcurrent", "change_id": default_change_id}],
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
+        + properties(
+            changes=[{"revision": "notcurrent", "change_id": "Ia123b"}],
         )
         + branch_version
         + version_does_not_exist
@@ -366,17 +336,7 @@ def GenTests(api):
 
     yield (
         api.test("cherry_pick")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            downstream_builders=["a/b/c"],
-        )
+        + properties(downstream_builders=["a/b/c"])
         + branch_version
         + version_does_not_exist
         + project_info
@@ -384,16 +344,7 @@ def GenTests(api):
 
     yield (
         api.test("merge_conflict", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
+        + properties()
         + branch_version
         + version_does_not_exist
         + project_info
