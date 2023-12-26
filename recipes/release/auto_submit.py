@@ -69,7 +69,9 @@ def submit_eligible(api, gerrit_host, dry_run, submission_builder):
             )
             request = api.buildbucket.schedule_request(
                 submission_builder,
-                properties=json_format.MessageToDict(cherry_pick_properties),
+                properties=json_format.MessageToDict(
+                    cherry_pick_properties, preserving_proto_field_name=True
+                ),
             )
             api.buildbucket.run([request], raise_if_unsuccessful=True)
     return changes
