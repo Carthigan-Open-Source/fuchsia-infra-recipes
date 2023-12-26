@@ -85,6 +85,17 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
 
+    manifest = props.manifest
+    # The default checkout doesn't include the recipes repo, so it's necessary
+    # to use a non-default manifest that does include the recipes repo in order
+    # for recipes cherry-picks to work.
+    # TODO(olivernewman): This is a hack, the better solution would be to add a
+    # new Jiri manifest to integration.git that includes all existing repos as
+    # well as the recipes manifest, and configure all builders that use this
+    # recipe to use that manifest.
+    if props.target_project == "infra/recipes":
+        manifest = "infra/recipes"
+
     # Checkout at branch revision.
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(
@@ -94,7 +105,7 @@ def RunSteps(api, props):
             ),
         ),
         project=props.project,
-        manifest=props.manifest,
+        manifest=manifest,
         remote=props.remote,
         # Skip for faster checkout.
         fetch_packages=False,
@@ -340,6 +351,25 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
+    )
+
+    yield (
+        api.test("cherry_pick_recipes")
+        + properties(
+            target_project="infra/recipes",
+            target_remote="https://fuchsia.googlesource.com/infra/recipes",
+        )
+        + branch_version
+        + version_does_not_exist
+        + api.jiri.read_manifest_element(
+            "infra/recipes",
+            test_output={
+                "manifest": "fuchsia/manifest",
+                "path": "infra/recipes",
+                "gerrithost": "https://fuchsia-review.googlesource.com",
+            },
+            nesting="get project info",
+        )
     )
 
     yield (
