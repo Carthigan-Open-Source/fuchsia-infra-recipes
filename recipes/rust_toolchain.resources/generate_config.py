@@ -24,12 +24,12 @@ DEFAULT_TOOLS = [
     "rustdoc",
 ]
 
-FUCHSIA_TRIPLE_TO_ARCH = {
+FUCHSIA_TRIPLE_TO_GN_ARCH = {
     "aarch64-fuchsia": "arm64",
     "riscv64gc-unknown-fuchsia": "riscv64",
     "x86_64-fuchsia": "x64",
 }
-FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_ARCH.keys())
+FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_GN_ARCH.keys())
 FUCHSIA_RUNTIME_TARGETS = [
     ("aarch64-fuchsia", "aarch64-unknown-fuchsia"),
     ("riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"),
@@ -257,7 +257,7 @@ def generate_env(args):
     env["LZMA_API_STATIC"] = 1
 
     # Configure Fuchsia targets.
-    for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
+    for target, gn_arch in list(FUCHSIA_TRIPLE_TO_GN_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         clang_target = target.replace("riscv64gc", "riscv64")
@@ -399,7 +399,11 @@ def main():
         "Darwin": "apple-darwin",
         "Windows": "pc-windows",
     }
-    host = f"{platform.machine()}-{systems[platform.system()]}"
+    host = f"{platform.machine()}-{systems[platform.system()]}".replace(
+        # Convert the arch returned by uname on Macs to the LLVM spelling.
+        "arm64",
+        "aarch64",
+    )
     default_targets = [
         "aarch64-unknown-linux-gnu",
         "x86_64-unknown-linux-gnu",
