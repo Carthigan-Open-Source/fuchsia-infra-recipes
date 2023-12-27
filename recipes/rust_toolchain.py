@@ -333,7 +333,15 @@ def fetch_cipd_packages(
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            if api.platform.is_mac:
+                # TODO(fxbug.dev/315830004) Remove this once upstream stable has
+                # the assembly fix in https://github.com/rust-lang/llvm-project/pull/162.
+                pkgs.add_package(
+                    "fuchsia/third_party/clang/${platform}",
+                    "git_revision:b44399296a7fa4323ab32739df6dbcfc6068af8f",
+                )
+            else:
+                pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
             # TODO(fxbug.dev/133714) Return this to `integration` when fixed
             pkgs.add_package("fuchsia/third_party/ninja/${platform}", "previous")
