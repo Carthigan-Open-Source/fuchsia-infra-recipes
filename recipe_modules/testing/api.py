@@ -343,18 +343,10 @@ class FuchsiaTestResults:
             cmd.append(f"--tag={k}:{v}")
         for artifact in self._resultdb_artifacts:
             cmd.append(f"--invocation-artifact={artifact}")
-        try:
-            self._api.step(
-                "resultdb",
-                self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
-            )
-        except (
-            self._api.step.InfraFailure
-        ):  # pragma: no cover  # pylint: disable=try-except-raise
-            # When there is a reliability issues with ResultDB, replace the
-            # following statement from 'raise' to 'pass' so the step stays an
-            # infra failure but the build is not affected:
-            raise
+        self._api.step(
+            "resultdb",
+            self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
+        )
 
     def _upload_outputs(self, gcs_bucket, upload_dir):
         self._api.gsutil.upload_namespaced_directory(
@@ -471,15 +463,22 @@ class Task(swarming_retry_api.TriggeredTask):
             attempt.host,
         ]
 
-        to_process = [
-            _LogToProcess(
-                name=self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
-                path=result.output_dir.join(
-                    self._api.testing_requests.TEST_TASK_OUTPUT_FILE
-                ),
-                data=result.output,
-            )
-        ]
+        swarming_output = _LogToProcess(
+            name=self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
+            path=result.output_dir.join(
+                self._api.testing_requests.TEST_TASK_OUTPUT_FILE
+            ),
+            data=result.output,
+        )
+        # infra_and_test_std_and_klog.txt (i.e. the swarming task stdio) is
+        # returned via the Swarming API rather than being included in the CAS
+        # outputs. Write it to the task output directory so it can be treated
+        # like other task logs.
+        self._api.file.write_raw(
+            f"write {swarming_output.name}", swarming_output.path, swarming_output.data
+        )
+
+        to_process = [swarming_output]
 
         # Flag names from
         # https://fuchsia.googlesource.com/fuchsia/+/main/tools/testing/tefmocheck/cmd/main.go
@@ -509,37 +508,38 @@ class Task(swarming_retry_api.TriggeredTask):
                     )
                 )
 
+        # Tasks that do not run against a fuchsia target will always have the OS
+        # in the name.
+        targets_fuchsia = not any(
+            os_name in result.name.lower() for os_name in ("linux", "mac")
+        )
+
         for log in to_process:
-            tefmocheck_flag_name = logs_to_tefmo_flags.get(log.name)
-            if tefmocheck_flag_name:
-                tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
-            # Symbolize and overwrite so that tefmocheck and logdog see the
-            # symbolized versions.
-            if self._api.testing.task_targets_fuchsia(result):
-                # Non-Fuchsia should already be symbolized, and attempting to use
-                # the symbolizer may fail, if e.g. it was built on Mac and this is
-                # running on Linux.
-                attempt.logs[log.name] = self._api.symbolize(
+            # Non-Fuchsia should already be symbolized, and attempting to use
+            # the symbolizer may fail, if e.g. it was built on Mac and this is
+            # running on Linux.
+            if targets_fuchsia:
+                log.data = self._api.symbolize(
                     symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
                     data=log.data,
                     name=f"symbolize {log.name}",
                     debug_symbol_url=self._debug_symbol_url,
-                    symbolizer_output=log.path,
+                    # Update the file on disk as well so tefmocheck gets the
+                    # symbolized data.
+                    output_path=log.path,
                 )
-            else:
-                attempt.logs[log.name] = log.data
-                if not self._api.path.exists(log.path):
-                    # Ensure it exists on file system even if we didn't symbolize
-                    # so that it gets uploaded to GCS later.
-                    self._api.file.write_raw(f"write {log.name}", log.path, log.data)
-            self._api.path.mock_add_paths(log.path)
+
+            attempt.logs[log.name] = log.data
+
+            if tefmocheck_flag_name := logs_to_tefmo_flags.get(log.name):
+                tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
 
         test_results_dir = self._api.testing.extract_test_results(
             step_name="extract results", task_result=result
         )
 
-        # Copy syslogs, serial logs and infra_and_test_std_and_klog.txt to test_results_dir.
-        # We look for artifacts from test_results_dir to upload to ResultDB.
+        # Copy logs to test_results_dir. We look for artifacts from
+        # test_results_dir to upload to ResultDB.
         for log in to_process:
             self._api.file.copy(
                 f"copy {log.name}", log.path, test_results_dir.join(log.name)
@@ -563,7 +563,7 @@ class Task(swarming_retry_api.TriggeredTask):
             tags[k] = v
 
         test_results = FuchsiaTestResults(
-            from_fuchsia=self._api.testing.task_targets_fuchsia(result),
+            from_fuchsia=targets_fuchsia,
             results_dir=test_results_dir,
             swarming_task_id=result.id,
             swarming_bot_id=result.bot_id,
@@ -692,19 +692,12 @@ class Task(swarming_retry_api.TriggeredTask):
                 test_results.present_tests(show_failures_in_red=show_failures_in_red)
 
 
-class FuchsiaTestApi(recipe_api.RecipeApi):
+class TestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
 
     FuchsiaTestResults = FuchsiaTestResults
 
     TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
-
-    def task_targets_fuchsia(self, task_result):
-        # Sharded tasks will have the OS environment in the task name.
-        # Deprecated tasks do not have the OS in the name, but they always target
-        # fuchsia, so this function should always return true.
-        name = task_result.name.lower()
-        return "linux" not in name and "mac" not in name
 
     def extract_test_results(self, step_name, task_result):
         """Extracts test results from task_result.

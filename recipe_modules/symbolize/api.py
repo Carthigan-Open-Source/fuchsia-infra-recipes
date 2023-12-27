@@ -20,7 +20,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
         name="symbolize logs",
         build_id_dirs=(),
         debug_symbol_url=None,
-        symbolizer_output=None,
+        output_path=None,
         json_output=None,
     ):
         """Invokes zircon's symbolization script to symbolize the given data.
@@ -30,7 +30,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
           data (String): Step output.
           build_id_dirs (seq(Path)): A list of build-id directories.
           debug_symbol_url (str): A GCS URL hosting debug symbols.
-          symbolizer_output (Path): The path to save the symbolizer stdout to.
+          output_path (Path): The path to save the symbolizer stdout to.
           json_output (Path): The path to save the symbolizer json trigger
             information to.
 
@@ -64,7 +64,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
                 name,
                 symbolizer_cmd,
                 stdin=self.m.raw_io.input(data=data),
-                stdout=self.m.raw_io.output_text(leak_to=symbolizer_output),
+                stdout=self.m.raw_io.output_text(leak_to=output_path),
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(data),
                 infra_step=True,
                 timeout=SYMBOLIZER_TIMEOUT_SECS,
