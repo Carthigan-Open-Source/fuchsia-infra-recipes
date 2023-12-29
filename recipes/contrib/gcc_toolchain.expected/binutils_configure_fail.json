@@ -1819,6 +1819,1002 @@
     "name": "make host-cxx executable"
   },
   {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/ninja/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/zstd_build"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.create zstd_build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/zstd_install"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.create zstd_install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia-third_party-zstd"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/third_party/zstd"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/zstd"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects\n",
+      "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "63779c798237346c2b245c546c40b72a5a5913fe"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.checkout.submodule.git submodule update",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::cmake]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/cmake/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
+      "-B",
+      "[START_DIR]/zstd_build",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
+      "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DZSTD_BUILD_SHARED=OFF"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/zstd_build",
+      "-j8"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/zstd_build",
+      "install"
+    ],
+    "env": {
+      "DESTDIR": "[START_DIR]/zstd_install",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -1891,6 +2887,10 @@
       "0o777",
       "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1921,13 +2921,15 @@
       "--enable-deterministic-archives",
       "--enable-textrel-check=error",
       "--enable-targets=arm-eabi",
+      "--with-zstd",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
-      "CFLAGS=-O3 -flto",
+      "CFLAGS=-O3 -flto -pthread",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "CXXFLAGS=-O3 -flto -pthread -static-libstdc++",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "--disable-silent-rules",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -1941,6 +2943,10 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1974,6 +2980,10 @@
       "all-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2008,6 +3018,10 @@
       "check-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2042,6 +3056,10 @@
       "install-strip-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2080,6 +3098,10 @@
       "0o777",
       "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2112,13 +3134,15 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
+      "--with-zstd=[START_DIR]/zstd_install",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
-      "CFLAGS=-O3 -flto",
+      "CFLAGS=-O3 -flto -pthread",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "CXXFLAGS=-O3 -flto -pthread -static-libstdc++",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "--disable-silent-rules",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -2133,6 +3157,10 @@
       "CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2163,6 +3191,10 @@
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2189,11 +3221,106 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/gcc/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 gcc/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/gcc/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 gcc/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "aarch64 gcc.build logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
       "/bin/sh",
       "-c",
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2229,6 +3356,10 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2266,6 +3397,10 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2307,6 +3442,10 @@
       "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2346,6 +3485,10 @@
       "0o777",
       "[START_DIR]/staging/binutils_riscv64_build_dir"
     ],
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2376,13 +3519,15 @@
       "--enable-deterministic-archives",
       "--enable-textrel-check=error",
       "--enable-targets=riscv32-elf",
+      "--with-zstd",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
-      "CFLAGS=-O3 -flto",
+      "CFLAGS=-O3 -flto -pthread",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "CXXFLAGS=-O3 -flto -pthread -static-libstdc++",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "--disable-silent-rules",
       "--prefix=",
       "--target=riscv64-elf",
       "--enable-initfini-array",
@@ -2396,6 +3541,10 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2429,6 +3578,10 @@
       "all-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2463,6 +3616,10 @@
       "check-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2497,6 +3654,10 @@
       "install-strip-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2535,6 +3696,10 @@
       "0o777",
       "[START_DIR]/staging/gcc_riscv64_build_dir"
     ],
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2567,13 +3732,15 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
+      "--with-zstd=[START_DIR]/zstd_install",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
-      "CFLAGS=-O3 -flto",
+      "CFLAGS=-O3 -flto -pthread",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "CXXFLAGS=-O3 -flto -pthread -static-libstdc++",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "--disable-silent-rules",
       "--prefix=",
       "--target=riscv64-elf",
       "--enable-initfini-array",
@@ -2587,6 +3754,10 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2617,6 +3788,10 @@
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2643,11 +3818,106 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/gcc/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 gcc/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/gcc/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 gcc/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "riscv64 gcc.build logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
       "/bin/sh",
       "-c",
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2683,6 +3953,10 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2720,6 +3994,10 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2761,6 +4039,10 @@
       "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -2803,6 +4085,10 @@
       "0o777",
       "[START_DIR]/staging/binutils_x86_64_build_dir"
     ],
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2833,13 +4119,15 @@
       "--enable-deterministic-archives",
       "--enable-textrel-check=error",
       "--enable-targets=x86_64-pep",
+      "--with-zstd",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
-      "CFLAGS=-O3 -flto",
+      "CFLAGS=-O3 -flto -pthread",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "CXXFLAGS=-O3 -flto -pthread -static-libstdc++",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "--disable-silent-rules",
       "--prefix=",
       "--target=x86_64-elf",
       "--enable-initfini-array",
@@ -2853,6 +4141,10 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2888,6 +4180,10 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"

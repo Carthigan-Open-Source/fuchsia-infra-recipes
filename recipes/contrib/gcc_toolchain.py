@@ -17,7 +17,9 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/toolchain",
+    "fuchsia/zstd",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -70,6 +72,8 @@ def RunSteps(api, props):
         goma_context = contextlib.nullcontext()
 
     prod = api.buildbucket.builder_id.bucket == "prod"
+    host_platform = api.cipd_util.platform_name
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
     binutils_dir = api.path["start_dir"].join("binutils-gdb")
     gcc_dir = api.path["start_dir"].join("gcc")
@@ -204,6 +208,15 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         if api.platform.name != "mac":
             # LTO works for binutils on Linux but fails on macOS.
             host_cflags += " -flto"
+        if api.platform.name == "linux":
+            # The zstd static library needs -lpthread but that doesn't get
+            # plumbed properly.  For binutils, it relies on pkg-config and that
+            # fails to deliver -lpthread.  For GCC, configure ignores LIBS
+            # while trying to link -lzstd with the -L implied by the
+            # --with-zstd= path so there's no way to tell it.  The -pthread
+            # driver switch implies -lpthread when linking and is otherwise
+            # generally harmless.
+            host_cflags += " -pthread"
         host_compiler_args = {
             "CC": f"{cc_path}",
             "CXX": f"{cxx_path}",
@@ -222,6 +235,84 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "%s=%s" % item for item in host_compiler_args.items()
         )
 
+        platform_cmake_options = [
+            "-GNinja",
+            "-DCMAKE_MAKE_PROGRAM=%s" % api.ninja.path,
+            "-DCMAKE_INSTALL_PREFIX=",
+            "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
+            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
+            "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
+        ]
+        if use_goma:  # pragma: no cover
+            gomacc_path = api.goma.goma_dir.join("gomacc")
+            platform_cmake_options.extend(
+                [
+                    f"-DCMAKE_C_COMPILER_LAUNCHER={gomacc_path}",
+                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc_path}",
+                    f"-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc_path}",
+                ]
+            )
+
+        platform_cmake_options.extend(
+            {
+                "linux": [
+                    "-DCMAKE_AR=%s" % cipd_dir.join("bin", "llvm-ar"),
+                    "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
+                    "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
+                    "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
+                    "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
+                    "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
+                    "-DCMAKE_READELF=%s" % cipd_dir.join("bin", "llvm-readelf"),
+                    "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
+                ],
+                "mac": [
+                    "-DCMAKE_LIBTOOL=%s" % cipd_dir.join("bin", "llvm-libtool-darwin"),
+                    "-DCMAKE_LIPO=%s" % cipd_dir.join("bin", "llvm-lipo"),
+                ],
+            }[api.platform.name]
+        )
+        platform_cmake_options.extend(
+            [
+                # TODO: once we upgrade to CMake 3.20, we can use
+                # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
+                f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
+                for lang in ["C", "CXX", "ASM"]
+            ]
+        )
+        if api.platform.is_mac:
+            platform_cmake_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
+            libcxx_path = cipd_dir.join("lib", "libc++.a")
+            platform_cmake_options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {libcxx_path}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+
+        with api.step.nest("zstd"):
+            zstd_build_dir = api.path["start_dir"].join("zstd_build")
+            api.file.ensure_directory("create zstd_build", zstd_build_dir)
+            zstd_install_dir = api.path["start_dir"].join("zstd_install")
+            api.file.ensure_directory("create zstd_install", zstd_install_dir)
+            api.zstd.build(
+                cmake_extra_args=platform_cmake_options + ["-DZSTD_BUILD_SHARED=OFF"],
+                ninja_jobs=compile_jobs,
+                build_dir=zstd_build_dir,
+                install_dir=zstd_install_dir,
+            )
+        # These unfortunately must be in the environment for both configure and
+        # make steps (because make runs more configure steps), rather than
+        # being on the configure command line and getting saved that way.
+        #
+        # binutils wants just --with-zstd and uses pkg-cofnig if ZSTD_CFLAGS
+        # and ZSTD_LIBS aren't set, which works with this environment.
+        # GCC needs --with-zstd= with the path prefix to lib and include dirs.
+        # So the configure arguments are plumbed individually below.
+        zstd_env = {
+            "PKG_CONFIG_PATH": f"{zstd_install_dir}/lib/pkgconfig",
+            "PKG_CONFIG_SYSROOT_DIR": f"{zstd_install_dir}",
+        }
+
         # We force LIMITS_H_TEST=true to tell the compiler to install a
         # <limits.h> that requires a system <limits.h> it can find via
         # #include_next.  But we don't have any system headers for the
@@ -234,7 +325,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "write tmp <limits.h>", mock_include_dir.join("limits.h"), "/* tmp */"
         )
 
-        with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
+        with goma_context, api.context(
+            env_prefixes={"PATH": [cipd_dir.join("bin")]}, env=zstd_env
+        ):
             for target, enable_targets in [
                 ("aarch64", "arm-eabi"),
                 ("riscv64", "riscv32-elf"),
@@ -242,6 +335,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             ]:
                 # configure arguments that are the same for binutils and gcc.
                 common_args = host_compiler_args + [
+                    "--disable-silent-rules",
                     "--prefix=",  # we're building a relocatable package
                     f"--target={target}-elf",
                     # Fuchsia uses .init/.fini arrays
@@ -300,6 +394,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                     "--enable-deterministic-archives",  # more deterministic builds
                                     "--enable-textrel-check=error",
                                     f"--enable-targets={enable_targets}",
+                                    "--with-zstd",
                                 ]
                                 + common_args,
                             )
@@ -405,6 +500,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 "--disable-libstdcxx",
                                 "--disable-libssp",
                                 "--disable-libquadmath",
+                                f"--with-zstd={zstd_install_dir}",
                             ]
                             + common_args
                             + (
@@ -415,14 +511,29 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 else []
                             ),
                         )
-                        gcc_make_step(
-                            "build",
-                            compile_jobs,
-                            [f"all-{goal}" for goal in gcc_goals],
-                            stdout=api.raw_io.output_text(
-                                name=f"{target} gcc build log", add_output_log=True
-                            ),
-                        )
+                        try:
+                            gcc_make_step(
+                                "build",
+                                compile_jobs,
+                                [f"all-{goal}" for goal in gcc_goals],
+                                stdout=api.raw_io.output_text(
+                                    name=f"{target} gcc build log", add_output_log=True
+                                ),
+                            )
+                        finally:
+                            logs = {
+                                l[-1]: api.file.read_text(
+                                    f"gcc {target} {'/'.join(l)}",
+                                    gcc_build_dir.join(*l),
+                                ).splitlines()
+                                for l in [
+                                    ("gcc", "config.log"),
+                                    ("gcc", "config.status"),
+                                ]
+                            }
+                            step_result = api.step.empty("build logs")
+                            for name, text in sorted(logs.items()):
+                                step_result.presentation.logs[name] = text
                         # Skip tests on Mac because they are unreasonably slow.
                         if api.platform.name != "mac":
                             try:
