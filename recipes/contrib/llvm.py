@@ -183,8 +183,8 @@ def RunSteps(api, props):
                 options.extend(
                     [
                         f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
-                        f"-DCMAKE_LIBTOOL={cipd_dir.join('bin', 'libtool')}",
-                        f"-DCMAKE_LIPO={cipd_dir.join('bin', 'lipo')}",
+                        f"-DCMAKE_LIBTOOL={cipd_dir.join('bin', 'llvm-libtool-darwin')}",
+                        f"-DCMAKE_LIPO={cipd_dir.join('bin', 'llvm-lipo')}",
                     ]
                 )
                 # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
