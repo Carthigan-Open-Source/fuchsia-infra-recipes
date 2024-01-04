@@ -851,10 +851,13 @@ class TestingApi(recipe_api.RecipeApi):
             count_info = ""
             if failure_count > 1:
                 count_info = f" ({int(failure_count)} failures)"
-            return f"{test}{count_info}"
+            return f"`{test}`{count_info}"
 
         failure_counts = collections.Counter(failed_tests)
         header = f"{pluralize('test', failure_counts)} failed:"
+
+        # Emit a one-line summary if only one test failed, instead of using a
+        # bulleted list, so the summary will not be collapsed in the LUCI UI.
         if len(failure_counts) == 1:
             test, failure_count = failure_counts.popitem()
             raise self.m.step.StepFailure(

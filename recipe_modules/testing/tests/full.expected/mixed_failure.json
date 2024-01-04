@@ -8014,7 +8014,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "2 tests failed:\n\n- goodbye\n- hello"
+      "humanReason": "2 tests failed:\n\n- `goodbye`\n- `hello`"
     },
     "name": "$result"
   }
