@@ -200,9 +200,9 @@ def RunSteps(api, props):
             step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "\n".join(
                     [
-                        "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+                        "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
                         "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-                        "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+                        "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
                     ]
                 )
             ),
@@ -469,13 +469,13 @@ def upload_targets(
             test_data=[
                 "install.log",
                 "manifest-rustc",
-                "manifest-rust-std-aarch64-fuchsia",
+                "manifest-rust-std-aarch64-unknown-fuchsia",
                 "manifest-rust-std-aarch64-unknown-linux-gnu",
                 "manifest-rust-std-riscv32imc-unknown-none-elf",
                 "manifest-rust-std-riscv64gc-unknown-fuchsia",
                 "manifest-rust-std-thumbv7m-none-eabi",
                 "manifest-rust-std-wasm32-unknown-unknown",
-                "manifest-rust-std-x86_64-fuchsia",
+                "manifest-rust-std-x86_64-unknown-fuchsia",
                 "manifest-rust-std-x86_64-unknown-linux-gnu",
             ],
         )
@@ -634,8 +634,8 @@ def run_tests(
     )
 
     for target, host_arch in [
-        ("aarch64-fuchsia", "arm"),
-        ("x86_64-fuchsia", "intel"),
+        ("aarch64-unknown-fuchsia", "arm"),
+        ("x86_64-unknown-fuchsia", "intel"),
     ]:
         # Running the full test suite requires an emulator, which runs too slowly unless hardware
         # acceleration is available. This requires the target arch and host arch to match.
@@ -813,7 +813,7 @@ def GenTests(api):
         + properties()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
-        + api.step_data("rust test x86_64-fuchsia", retcode=1)
+        + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
     )
     # "emulator test" failures will fail the whole build (see `run_on_target=True`)
     yield (
@@ -823,7 +823,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(run_on_target=True)
-        + api.step_data("rust test x86_64-fuchsia", retcode=1)
+        + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
     )
     yield (
         api.test("manual")

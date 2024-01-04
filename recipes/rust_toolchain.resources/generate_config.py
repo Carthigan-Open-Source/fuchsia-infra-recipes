@@ -24,16 +24,22 @@ DEFAULT_TOOLS = [
     "rustdoc",
 ]
 
+# TODO: http://fxbug.dev/310271984 - Remove the duplicated triples that are
+# missing "-unknown".
 FUCHSIA_TRIPLE_TO_GN_ARCH = {
     "aarch64-fuchsia": "arm64",
+    "aarch64-unknown-fuchsia": "arm64",
     "riscv64gc-unknown-fuchsia": "riscv64",
+    "x86_64-unknown-fuchsia": "x64",
     "x86_64-fuchsia": "x64",
 }
 FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_GN_ARCH.keys())
 FUCHSIA_RUNTIME_TARGETS = [
-    ("aarch64-fuchsia", "aarch64-unknown-fuchsia"),
+    ("aarch64-fuchsia",),
+    ("aarch64-unknown-fuchsia",),
     ("riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"),
-    ("x86_64-fuchsia", "x86_64-unknown-fuchsia"),
+    ("x86_64-fuchsia",),
+    ("x86_64-unknown-fuchsia",),
 ]
 
 
