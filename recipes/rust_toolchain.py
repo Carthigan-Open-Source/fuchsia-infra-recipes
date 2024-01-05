@@ -262,7 +262,12 @@ def RunSteps(api, props):
     if not api.platform.is_win:
         runtime_result = api.python3(
             "generate runtime spec",
-            [api.resource("generate_config.py"), "runtime"],
+            [
+                api.resource("generate_config.py"),
+                "runtime",
+                "--prefix",
+                pkg_dir,
+            ],
             stdout=api.json.output(),
         )
         api.toolchain.strip_runtimes(

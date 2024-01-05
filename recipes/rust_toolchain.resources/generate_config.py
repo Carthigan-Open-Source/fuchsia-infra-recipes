@@ -6,6 +6,7 @@
 from collections import OrderedDict
 from os import path, getcwd
 import argparse
+import glob
 import json
 import os
 import platform
@@ -381,11 +382,18 @@ def generate_runtimes_spec(args):
             runtime = []
             if dynlink_flags:
                 for lib in ["libstd", "libtest"]:
+                    # The runtimes module will expand this wildcard
+                    # (it must match exactly one file.)
+                    pattern = "rustlib/%s/lib/%s-*.so" % (targets[0], lib)
+                    matches = glob.glob(os.path.join(args.prefix, "lib", pattern))
+                    if "libtest" == lib and len(matches) == 0:
+                        # TODO: http://fxbug.dev/318746783 - libtest might be missing due to recent
+                        # upstream changes. Hopefully we can remove this branch once things are
+                        # settled.
+                        continue
                     runtime.append(
                         {
-                            # The runtimes module will expand this wildcard
-                            # (it must match exactly one file.)
-                            "dist": "rustlib/%s/lib/%s-*.so" % (targets[0], lib),
+                            "dist": pattern,
                             "name": lib,
                         }
                     )
@@ -508,6 +516,12 @@ def main():
 
     parser_env.set_defaults(func=generate_env)
     parser_runtime.set_defaults(func=generate_runtimes_spec)
+    # TODO: http://fxbug.dev/318746783 - Maybe remove this option. It's
+    # currently defaulted to reduce churn on the local workflow, but that could
+    # be a bit error-prone.
+    parser_runtime.add_argument(
+        "--prefix", help="installation prefix", default="install/fuchsia-rust"
+    )
 
     args = parser.parse_args()
     args.func(args)
