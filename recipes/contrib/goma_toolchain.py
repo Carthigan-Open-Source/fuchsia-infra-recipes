@@ -58,7 +58,7 @@ PROPERTIES = {
     ),
 }
 
-GOMATOOLS_VERSION = "git_revision:c75592e9e1ee38f90275ca7bb101c5a7c9a5bfbc"
+GOMATOOLS_VERSION = "git_revision:a5e8638ab14bbcee788a929e26b99354ae94fb19"
 
 # "A tag name must be valid ASCII and may contain lowercase and uppercase
 # letters, digits, underscores, periods and dashes."  So sayeth
