@@ -4,6 +4,8 @@
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
+from RECIPE_MODULES.fuchsia.shac.api import MAX_COMMENTS
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
@@ -238,6 +240,50 @@ def GenTests(api):
                                     ],
                                 )
                                 for i in range(20)
+                            ],
+                        ),
+                    ],
+                )
+            ),
+            retcode=1,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("too_many_comments", tryjob=True, status="FAILURE")
+        + api.git.get_changed_files(
+            "list affected files",
+            ["src/script.py"],
+        )
+        + api.step_data(
+            "shac check",
+            api.proto.output(
+                sarif_pb2.Document(
+                    runs=[
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(
+                                    name="check_with_lots_of_errors"
+                                )
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(
+                                        text="oops there's a problem"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="src/script.py",
+                                                ),
+                                                region=sarif_pb2.Region(start_line=i),
+                                            )
+                                        )
+                                    ],
+                                )
+                                for i in range(MAX_COMMENTS + 10)
                             ],
                         ),
                     ],

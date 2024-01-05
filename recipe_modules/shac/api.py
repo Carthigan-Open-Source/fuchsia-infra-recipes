@@ -8,6 +8,13 @@ from recipe_engine import recipe_api
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
+# The Gerrit API puts a limit on the maximum total comments and size of comments
+# that a single change can have, so it's important to not emit too many
+# comments. Too many comments will probably just be annoying anyway.
+MAX_COMMENTS = 50
+
 
 class ShacApi(recipe_api.RecipeApi):
     def check(
@@ -88,7 +95,7 @@ class ShacApi(recipe_api.RecipeApi):
             with self.m.context(cwd=root):
                 changed_files = set(self.m.git.get_changed_files("list affected files"))
 
-        comments = collections.defaultdict(list)
+        comments = []
         # Mapping from check name to list of error messages.
         errors_by_check = collections.defaultdict(list)
 
@@ -122,6 +129,10 @@ class ShacApi(recipe_api.RecipeApi):
                     # will mess up formatting of the build summary.
                     msg = result.message.text.splitlines()[0]
                     errors_by_check[check_name].append(f"{path}{line}: {msg}")
+
+                # Not used by the Gerrit API, but useful for pre-processing.
+                comment["level"] = result.level
+
                 comment["path"] = path
                 comment["fix_suggestions"] = [
                     {
@@ -142,15 +153,41 @@ class ShacApi(recipe_api.RecipeApi):
                     }
                     for fix in result.fixes
                 ]
-                comments[path].append(comment)
+                comments.append(comment)
 
         # Only include comments for changed files or special files like
         # "/COMMIT_MESSAGE".
-        comments = {
-            path: c
-            for path, c in comments.items()
-            if path in changed_files or path.startswith("/")
-        }
+        comments = [
+            c
+            for c in comments
+            if c["path"] in changed_files or c["path"].startswith("/")
+        ]
+        if len(comments) > MAX_COMMENTS:
+            num_skipped = len(comments) - MAX_COMMENTS
+            comments.sort(
+                key=lambda comment: (
+                    # Sort special comments first, followed by errors, since
+                    # those are the most important comments to emit. Other
+                    # comments are more acceptable to skip.
+                    not comment["path"].startswith("/"),
+                    comment["level"] != "error",
+                    # Finally, sort by path so the sorting is completely
+                    # deterministic.
+                    comment["path"],
+                ),
+            )
+            comments = comments[:MAX_COMMENTS]
+            comments.append(
+                {
+                    "path": "/PATCHSET_LEVEL",
+                    "robot_id": check_name,
+                    "robot_run_id": f"{revision}/{check_name}",
+                    "message": (
+                        f"WARNING: too many comments to add, {pluralize('comment', num_skipped)} not emitted."
+                    ).strip(),
+                    "level": None,
+                }
+            )
 
         if emit_comments and comments:
             gerrit_change = bb_input.gerrit_changes[0]
@@ -172,8 +209,8 @@ class ShacApi(recipe_api.RecipeApi):
             # comment is identical to an existing comment.
             filter_fields = ("message", "robot_id", "range")
 
-            def is_dupe(path, comment):
-                for other in existing.get(path, []):
+            def is_dupe(comment):
+                for other in existing.get(comment["path"], []):
                     if all(
                         # Coerce falsy values to None because they're
                         # functionally the same.
@@ -185,11 +222,13 @@ class ShacApi(recipe_api.RecipeApi):
 
             # Filter out comments that have already been added on the
             # current patchset.
-            new_comments = {}
-            for path, path_comments in comments.items():
-                new = [c for c in path_comments if not is_dupe(path, c)]
-                if new:
-                    new_comments[path] = new
+            new_comments = collections.defaultdict(list)
+            for c in comments:
+                # level field is no longer needed, remove it before passing into the
+                # Gerrit API.
+                c.pop("level")
+                if not is_dupe(c):
+                    new_comments[c["path"]].append(c)
 
             if new_comments:
                 self.m.gerrit.set_review(
