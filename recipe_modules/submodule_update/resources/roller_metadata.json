@@ -1,4 +1,6 @@
 {
   "ref": "latest",
-  "tag": "g3-revision"
+  "tag": "g3-revision",
+  "_comment": "Autorolling disabled because this package receives frequent non-functional updates that cause noisy commit logs",
+  "do_not_autoroll": true
 }
