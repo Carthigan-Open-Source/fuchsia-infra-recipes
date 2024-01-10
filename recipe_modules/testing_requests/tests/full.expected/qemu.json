@@ -682,7 +682,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]\", \".ssh/pkey\"], [\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/NAME_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
+      "[[\"[START_DIR]\", \".ssh/pkey\"], [\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/NAME_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ffx\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -906,6 +906,8 @@
       "@@@STEP_LOG_LINE@requests@            \"1800s\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-image-overrides\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"{\\\"qemu_kernel\\\": \\\"qemu-kernel\\\", \\\"vbmeta_image\\\": \\\"vbmeta-image\\\", \\\"zbi_image\\\": \\\"zbi-image\\\"}\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-ffx\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"./linux_x64/ffx\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-repo\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/8945511751514863184/packages/repository\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-blobs\",@@@",

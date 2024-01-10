@@ -61,7 +61,13 @@ def RunSteps(
     )
     build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(
-        build_dir, fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts()
+        build_dir,
+        fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts(
+            metadata=dict(
+                board="boards/x64.gni",
+                product="products/core.gni",
+            ),
+        ),
     )
 
     build_results = api.build.build_results(
@@ -85,7 +91,9 @@ def RunSteps(
     )
     spec = Fuchsia(test=test_spec)
 
-    shards = api.testsharder.execute("load test shards", "testsharder", build_dir)
+    shards = api.testsharder.execute(
+        "load test shards", "testsharder", build_dir, product_bundle_name="core.x64"
+    )
     shards_to_run = [s for s in shards if not s.should_skip]
     task_requests = api.testing_requests.task_requests(
         shards_to_run, build_results, api.buildbucket.build, spec.test

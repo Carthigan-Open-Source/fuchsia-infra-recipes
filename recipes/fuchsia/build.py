@@ -359,7 +359,6 @@ def run_build_steps(
             affected_tests_max_attempts=affected_tests_max_attempts,
             # Only run affected tests when collecting incremental coverage.
             affected_only=props.affected_tests_only and affected_tests,
-            ffx_deps=spec.test.use_ffx or spec.test.ffx_experiment_level > 0,
             product_bundle_name=build_results.product_bundle_name,
             image_deps=spec.test.use_cas_for_images,
             hermetic_deps=spec.test.use_cas,
@@ -618,6 +617,11 @@ def GenTests(api):
             **kwargs,
         )
 
+    def fint_set_metadata(**kwargs):
+        kwargs.setdefault("product", "products/core.gni")
+        kwargs.setdefault("board", "boards/x64.gni")
+        return dict(**kwargs)
+
     integration_remote = "https://fuchsia.googlesource.com/integration"
 
     def test(name, status="SUCCESS", tryjob=True, source_info=True, **kwargs):
@@ -647,7 +651,7 @@ def GenTests(api):
             gcs_bucket="fuchsia-infra",
             run_tests=True,
         )
-        + api.build.fint_set_artifacts(metadata=dict(variants=["profile"]))
+        + api.build.fint_set_artifacts(metadata=fint_set_metadata(variants=["profile"]))
         + api.build.create_shards()
     )
 
@@ -771,7 +775,7 @@ def GenTests(api):
             gcs_bucket="fuchsia-infra",
             skip_unaffected_tests=True,
         )
-        + api.build.fint_set_artifacts(skip_build=True)
+        + api.build.fint_set_artifacts(skip_build=True, metadata=fint_set_metadata())
     )
 
     yield (
@@ -811,6 +815,7 @@ def GenTests(api):
         + properties(run_tests=True)
         + api.build.fint_set_artifacts(
             skip_build=True,
+            metadata=fint_set_metadata(),
         )
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(

@@ -225,48 +225,45 @@ message Fuchsia {
     }
     GCEMediator gce_mediator = 22;
 
-    // Whether to enable using ffx in infra.
-    bool use_ffx = 23;
-
     // The level of experimental ffx features to enable in infra.
-    int32 ffx_experiment_level = 24;
+    int32 ffx_experiment_level = 23;
 
     // Whether to use CAS to transfer test artifacts.
-    bool use_cas = 25;
+    bool use_cas = 24;
 
     // Whether to use CAS to transfer images.
-    bool use_cas_for_images = 26;
+    bool use_cas_for_images = 25;
 
     // A list of device types to NOT run tests on.
     // This should only be used to avoid running on physical devices where
     // there are capacity concerns.
-    repeated string disabled_device_types = 27;
+    repeated string disabled_device_types = 26;
 
     // Whether to upload GCE images and run tests on GCE (by default, any shards
     // with device_type=GCE will be skipped).
     // TODO(https://fxbug.dev/9127): Remove when it's the default.
-    bool test_on_gce = 28;
+    bool test_on_gce = 27;
 
     // Whether to skip running unaffected tests.
-    bool skip_unaffected_tests = 29;
+    bool skip_unaffected_tests = 28;
 
     // Whether to generate per-shard package repositories to serve artifacts.
-    bool per_shard_package_repos = 30;
+    bool per_shard_package_repos = 29;
 
     // Whether to cache test packages locally in each shard.
-    bool cache_test_packages = 31;
+    bool cache_test_packages = 30;
 
     // Whether to enable sandboxing for host tests.
-    bool enable_sandboxing = 32;
+    bool enable_sandboxing = 31;
 
     // Whether to run emulators using TCG.
-    bool use_tcg = 33;
+    bool use_tcg = 32;
 
     // Target number of tests in a given testing swarming task.
     // Either this or target_shard_duration_secs should be set, not both.
-    int32 target_test_count = 34;
+    int32 target_test_count = 33;
 
     // Whether to upload test results from swarming.
-    bool upload_results_from_swarming = 35;
+    bool upload_results_from_swarming = 34;
   }
 }

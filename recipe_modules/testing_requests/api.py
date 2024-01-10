@@ -311,26 +311,23 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 ]
             )
 
-            use_ffx = test_spec.use_ffx or test_spec.ffx_experiment_level > 0
-            use_product_bundle = use_ffx and (
-                shard.product_bundle
-                or (build_results.product_bundle_name and not shard.image_overrides)
-            )
-            if not use_product_bundle and shard.image_overrides:
+            if not shard.product_bundle and shard.image_overrides:
                 cmd.extend(
                     ["-image-overrides", self.m.json.dumps(shard.image_overrides)]
                 )
 
-            if use_ffx:
-                cmd.extend(["-ffx", "./" + register_tool("ffx")])
-                if test_spec.ffx_experiment_level > 0:
-                    cmd.extend(
-                        ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
-                    )
-            if use_product_bundle:
+            cmd.extend(["-ffx", "./" + register_tool("ffx")])
+            if test_spec.ffx_experiment_level > 0:
+                cmd.extend(
+                    ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
+                )
+            if shard.product_bundle or not shard.image_overrides:
                 product_bundle_name = (
                     shard.product_bundle or build_results.product_bundle_name
                 )
+                if not product_bundle_name:  # pragma: nocover
+                    raise self.m.step.StepFailure("missing product bundle name")
+
                 cmd.extend(
                     [
                         "-product-bundles",

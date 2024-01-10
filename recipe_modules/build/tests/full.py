@@ -126,6 +126,7 @@ def RunSteps(
         testsharder_path=build_results.tool("testsharder"),
         build_dir=build_results.build_dir,
         tags=[],
+        product_bundle_name="core.x64",
     )
 
     if extract_artifacts:

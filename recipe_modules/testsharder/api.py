@@ -169,7 +169,6 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_tests_multiply_threshold=0,
         affected_tests_max_attempts=0,
         affected_only=False,
-        ffx_deps=False,
         product_bundle_name=None,
         image_deps=False,
         hermetic_deps=False,
@@ -210,7 +209,6 @@ class TestsharderApi(recipe_api.RecipeApi):
           affected_tests_max_attempts (int): max attempts for affected tests which are
             not multiplied.
           affected_only (bool): whether to only create shards for affected tests.
-          ffx_deps (bool): whether to include ffx deps in the shard deps.
           product_bundle_name (str): the name of the product bundle to add to the shard deps.
           image_deps (bool): whether to include image deps in the shard deps.
           hermetic_deps (bool): whether to include all deps in the shard deps.
@@ -273,8 +271,6 @@ class TestsharderApi(recipe_api.RecipeApi):
         if skip_unaffected_tests:
             cmd.append("-skip-unaffected")
 
-        if ffx_deps:
-            cmd.append("-ffx-deps")
         if product_bundle_name:
             cmd.extend(["-product-bundle-name", product_bundle_name])
         if image_deps:

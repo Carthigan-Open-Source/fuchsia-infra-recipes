@@ -64,7 +64,6 @@ PROPERTIES = {
         help="Whether test results were uploaded from swarming",
         default=False,
     ),
-    "use_ffx": Property(kind=bool, help="Whether to enable using ffx", default=False),
     "use_ffx_max": Property(
         kind=bool, help="Whether to use the max ffx experiment level", default=False
     ),
@@ -97,7 +96,6 @@ def RunSteps(
     upload_results_from_swarming,
     pool,
     product,
-    use_ffx,
     use_ffx_max,
     use_cas,
     use_image_overrides,
@@ -148,8 +146,6 @@ def RunSteps(
     api.artifacts.namespace = api.buildbucket_util.id
 
     ffx_experiment_level = 0
-    if use_ffx:
-        ffx_experiment_level = 1
     if use_ffx_max:
         ffx_experiment_level = 2
     test_spec = Fuchsia.Test(
@@ -167,7 +163,6 @@ def RunSteps(
             cloud_project="gcem-cloud-project",
             machine_shape="n2-standard-4",
         ),
-        use_ffx=use_ffx,
         ffx_experiment_level=ffx_experiment_level,
         test_on_gce=test_on_gce,
         use_cas=use_cas,
@@ -328,11 +323,10 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("aemu_ffx") + api.properties(
         device_type="AEMU",
-        use_ffx=True,
         use_product_bundle=True,
     )
     yield api.buildbucket_util.test("device_ffx") + api.properties(
-        device_type="DEVICE TYPE", use_ffx=True
+        device_type="DEVICE TYPE"
     )
     yield api.buildbucket_util.test("device_ffx_max_level") + api.properties(
         device_type="DEVICE TYPE", use_ffx_max=True

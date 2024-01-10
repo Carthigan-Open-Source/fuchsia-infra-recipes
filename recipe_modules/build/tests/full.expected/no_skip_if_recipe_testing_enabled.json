@@ -2977,7 +2977,9 @@
       "-build-dir",
       "[START_DIR]/out/not-default",
       "-output-file",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "-product-bundle-name",
+      "core.x64"
     ],
     "luci_context": {
       "realm": {

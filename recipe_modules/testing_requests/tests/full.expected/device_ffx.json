@@ -617,8 +617,6 @@
       "@@@STEP_LOG_LINE@requests@            \"1800s\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-ffx\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"./linux_x64/ffx\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"-ffx-experiment-level\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"1\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-product-bundles\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"product_bundles.json\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-product-bundle-name\",@@@",
