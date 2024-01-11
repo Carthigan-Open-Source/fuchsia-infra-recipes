@@ -108,7 +108,7 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    build_lldb = target_platform in ["linux-amd64", "mac-amd64"]
+    build_lldb = target_platform == "linux-amd64"
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -357,17 +357,6 @@ def RunSteps(
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
-            arguments.update(
-                {
-                    "cflags": "-mmacosx-version-min=10.13",
-                    "cxxflags": "-mmacosx-version-min=10.13",
-                    "ldflags": "-nostdlib++ "
-                    + str(api.path["start_dir"].join("cipd", "lib", "libc++.a")),
-                }
-            )
-        else:
-            arguments.update({"cflags": "", "cxxflags": "", "ldflags": ""})
-
         if api.platform.is_win:
             platform_options.extend(
                 [
@@ -714,9 +703,6 @@ def RunSteps(
                     cpython_install_dir,
                     manifest,
                 )
-            if api.platform.is_mac:
-                with api.step.nest("lldb keychain"):
-                    make_lldb_keychain(api)
 
         api.file.write_proto(
             "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
@@ -938,24 +924,6 @@ def RunSteps(
             )
 
         if build_lldb:
-            if api.platform.is_mac:
-                python3_rpath = "@loader_path/../python3"
-                python3_libraries = (
-                    f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.dylib"
-                )
-                options.append(
-                    # This is default, but LLDB CMake looks for it in the
-                    # system toolchain. We can't add a certificate to the
-                    # system toolchain without GUI access, but the toolchain
-                    # created earlier is on the search path, so setting this
-                    # explicitly works despite the warning.
-                    "-DLLDB_CODESIGN_IDENTITY=lldb_codesign",
-                )
-            else:
-                python3_rpath = "$ORIGIN/../python3/lib"
-                python3_libraries = (
-                    f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0"
-                )
             options.extend(
                 [
                     "-DFUCHSIA_ENABLE_LLDB=ON",
@@ -964,15 +932,12 @@ def RunSteps(
                     # character header check in LLDB does not include any
                     # library dependencies.
                     "-DLLDB_EDITLINE_USE_WCHAR=ON",
-                    f"-DCURSES_INCLUDE_DIRS={ncurses_install_dir}/include;{ncurses_install_dir}/include/ncurses",
-                    f"-DCURSES_LIBRARIES={ncurses_install_dir}/lib/libncurses.a",
-                    f"-DPANEL_LIBRARIES={ncurses_install_dir}/lib/libpanel.a",
+                    f"-DCursesAndPanel_ROOT={ncurses_install_dir}",
                     "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
-                    f"-DTerminfo_LIBRARIES={ncurses_install_dir}/lib/libncurses.a",
+                    f"-DTerminfo_ROOT={ncurses_install_dir}",
                     "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
                     "-DLLDB_ENABLE_LIBEDIT=ON",
-                    f"-DLibEdit_INCLUDE_DIRS={libedit_install_dir}/include",
-                    f"-DLibEdit_LIBRARIES={libedit_install_dir}/lib/libedit.a",
+                    f"-DLibEdit_ROOT={libedit_install_dir}",
                     "-DLLDB_ENABLE_PYTHON=ON",
                     "-DLLDB_EMBED_PYTHON_HOME=ON",
                     # Python directories are searched for in
@@ -983,9 +948,9 @@ def RunSteps(
                     # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
                     f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
                     f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
-                    f"-DPython3_LIBRARIES={python3_libraries}",
+                    f"-DPython3_LIBRARIES={cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0",
                     f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
-                    f"-DPython3_RPATH={python3_rpath}",
+                    "-DPython3_RPATH=$ORIGIN/../python3/lib",
                 ]
             )
 
@@ -1213,6 +1178,7 @@ def RunSteps(
                     "lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py",
                     "lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py",
                     # http://fxbug.dev/132374
+                    "lldb-api :: commands/target/basic/TestTargetCommand.py",
                     "lldb-api :: lang/c/global_variables/TestGlobalVariables.py",
                     "lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py",
                     # http://fxbug.dev/132375
@@ -1225,29 +1191,16 @@ def RunSteps(
                     # http://fxbug.dev/132431
                     "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
                 ]
-                filter_regexps = []
-                filter_out_regexps = [
+                filter_regexps = [
                     # Fail to build test application
                     "data-formatter-stl/(generic|libstdcpp)",
                     "functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py",
                     "iohandler/unicode/TestUnicode.py",
                 ]
-                if api.platform.is_linux:
-                    xfail_tests.extend(
-                        [
-                            # http://fxbug.dev/132374
-                            "lldb-api :: commands/target/basic/TestTargetCommand.py",
-                        ]
-                    )
-                elif api.platform.is_mac:
-                    # Just run a smoke test. See http://fxbug.dev/319159788.
-                    filter_regexps.append("commands/expression")
-
                 with api.context(
                     env={
                         "LIT_XFAIL": ";".join(xfail_tests),
-                        "LIT_FILTER": "|".join(filter_regexps),
-                        "LIT_FILTER_OUT": "|".join(filter_out_regexps),
+                        "LIT_FILTER_OUT": "|".join(filter_regexps),
                     }
                 ):
                     # Separately test lldb and upload it if those tests succeed.
@@ -1482,10 +1435,9 @@ def build_ncurses(api, arguments, destdir, manifest):
                     "--with-default-terminfo-dir=/usr/share/terminfo",
                     "--disable-stripping",
                     *COMMON_CONFIGURE_OPTIONS,
-                    "CPPFLAGS=--sysroot={host_sysroot}",
-                    "CFLAGS={cflags} -fPIC -O3",
-                    "CXXFLAGS={cxxflags} -fPIC -O3",
-                    "LDFLAGS=--sysroot={host_sysroot} {ldflags}",
+                    "CFLAGS=--sysroot={host_sysroot} -fPIC -O3",
+                    "CXXFLAGS=--sysroot={host_sysroot} -fPIC -O3",
+                    "LDFLAGS=--sysroot={host_sysroot}",
                 ]
             ],
         )
@@ -1522,16 +1474,13 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
                 option.format(**arguments)
                 for option in [
                     "--prefix=",
+                    "--with-sysroot={host_sysroot}",
                     "--disable-shared",
                     "--with-pic",
                     *COMMON_CONFIGURE_OPTIONS,
-                    # Note: --with-sysroot does not affect compilation tests,
-                    # so using it fails on MacOS.
-                    "CPPFLAGS=--sysroot={host_sysroot}"
-                    + f" -I{ncurses_install_dir.join('include')} -I{ncurses_install_dir.join('include', 'ncurses')}",
-                    "CFLAGS=-O3 {cflags}",
-                    "LDFLAGS=--sysroot={host_sysroot} {ldflags}"
-                    + f" -L{ncurses_install_dir.join('lib')}",
+                    "CFLAGS=-O3",
+                    f"CPPFLAGS=-I{ncurses_install_dir.join('include')} -I{ncurses_install_dir.join('include', 'ncurses')}",
+                    f"LDFLAGS=-L{ncurses_install_dir.join('lib')}",
                 ]
             ],
         )
@@ -1558,10 +1507,9 @@ def build_libffi(api, arguments, destdir, manifest):
                     "--disable-docs",
                     "--disable-shared",
                     *COMMON_CONFIGURE_OPTIONS,
-                    "CPPFLAGS=--sysroot={host_sysroot}",
                     # Use c89 because the library relies on prototypeless functions.
-                    "CFLAGS=-O3 -fPIC -std=c89 {cflags}",
-                    "LDFLAGS=--sysroot={host_sysroot} {ldflags}",
+                    "CFLAGS=--sysroot={host_sysroot} -O3 -fPIC -std=c89",
+                    "LDFLAGS=--sysroot={host_sysroot}",
                 ]
             ],
         )
@@ -1585,13 +1533,6 @@ def build_cpython(
         api, CPYTHON_GIT, "refs/tags/v" + CPYTHON_VERSION, src_dir, manifest
     )
 
-    # Rpath works differently on Darwin, and Python's Makefile already includes
-    # irrevocable handling of it that precludes a portable installation. Patch
-    # the Makefile to set up a relative dylib search.
-    if api.platform.is_mac:
-        with api.context(cwd=src_dir):
-            api.git.apply(api.resource("cpython-darwin.patch"))
-
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
 
@@ -1602,18 +1543,6 @@ def build_cpython(
         ncurses_install_dir,
         zlib_install_dir,
     ]
-
-    include_args = "--sysroot={host_sysroot} " + " ".join(
-        [f"-I{dep_dir.join('include')}" for dep_dir in dep_dirs]
-        + [f"-I{ncurses_install_dir.join('include').join('ncurses')}"]
-    )
-
-    cpython_ldflags = ""
-    if not api.platform.is_mac:
-        cpython_ldflags = "-Wl,-rpath,'$$ORIGIN'/../lib "
-    cpython_ldflags += "--sysroot={host_sysroot} " + " ".join(
-        [f"-L{dep_dir.join('lib')}" for dep_dir in dep_dirs]
-    )
 
     with api.context(cwd=build_dir):
         api.step(
@@ -1634,10 +1563,14 @@ def build_cpython(
                     "--enable-optimizations",
                     "--with-readline=editline",
                     *COMMON_CONFIGURE_OPTIONS,
-                    f"CPPFLAGS={include_args}",
-                    # On Darwin CPPFLAGS isn't forwarded to the module build.
-                    f"CFLAGS=-O3 {include_args}" + " {cflags}",
-                    f"LDFLAGS={cpython_ldflags}" + " {ldflags}",
+                    "CFLAGS=--sysroot={host_sysroot} -O3",
+                    "CPPFLAGS="
+                    + " ".join(
+                        [f"-I{dep_dir.join('include')}" for dep_dir in dep_dirs]
+                        + [f"-I{ncurses_install_dir.join('include').join('ncurses')}"]
+                    ),
+                    "LDFLAGS=--sysroot={host_sysroot} -Wl,-rpath,'$$ORIGIN'/../lib"
+                    + "".join([f" -L{dep_dir.join('lib')}" for dep_dir in dep_dirs]),
                 ]
             ],
         )
@@ -1647,60 +1580,6 @@ def build_cpython(
 
 # Derive the string "python<MAJOR>.<MINOR>" from the version.
 PYTHON_MAJOR_MINOR = f'python{".".join(CPYTHON_VERSION.split(".")[:2])}'
-
-
-# Make a "lldb" keychain containing a self-signing key "lldb_codesign". Both
-# LLDB's server and test binaries must be signed to allow attaching a debugger
-# in the test suite without GUI interaction. Making a new keychain is somewhat
-# circuitous compared to importing the key into the system or user keychain,
-# but both of those require GUI interaction, while this procedure can succeed
-# headlessly, and it still allows codesign to use the key.
-def make_lldb_keychain(api):
-    # Builders are not hermetic, so delete the keychain if it already exists.
-    api.step(
-        "delete keychain",
-        ["security", "delete-keychain", "lldb"],
-        ok_ret="any",
-    )
-    api.step(
-        "create keychain",
-        ["security", "create-keychain", "-p", "lldb_codesign", "lldb"],
-    )
-    api.step(
-        "add keychain to search list",
-        ["security", "list-keychains", "-s", "lldb"],
-    )
-    api.step(
-        "remove keychain default settings",
-        ["security", "set-keychain-settings", "lldb"],
-    )
-    api.step(
-        "import cert",
-        [
-            "security",
-            "import",
-            api.resource("lldb_codesign.p12"),
-            "-P",
-            "lldb_codesign",
-            "-k",
-            "lldb",
-            "-T",
-            "/usr/bin/codesign",
-        ],
-    )
-    api.step(
-        "set keychain ACL",
-        [
-            "security",
-            "set-key-partition-list",
-            "-S",
-            "apple-tool:,apple:",
-            "-s",
-            "-k",
-            "lldb_codesign",
-            "lldb",
-        ],
-    )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.

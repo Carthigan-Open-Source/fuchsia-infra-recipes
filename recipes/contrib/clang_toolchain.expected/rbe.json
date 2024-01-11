@@ -10569,10 +10569,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux",
-      "CFLAGS= -fPIC -O3",
-      "CXXFLAGS= -fPIC -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux "
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux -fPIC -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux -fPIC -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux"
     ],
     "cwd": "[START_DIR]/ncurses/build",
     "env": {
@@ -11919,6 +11918,7 @@
     "cmd": [
       "[START_DIR]/libedit/src/configure",
       "--prefix=",
+      "--with-sysroot=[START_DIR]/cipd/linux",
       "--disable-shared",
       "--with-pic",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -11929,9 +11929,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
-      "CFLAGS=-O3 ",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux  -L[START_DIR]/ncurses_install/lib"
+      "CFLAGS=-O3",
+      "CPPFLAGS=-I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
+      "LDFLAGS=-L[START_DIR]/ncurses_install/lib"
     ],
     "cwd": "[START_DIR]/libedit/build",
     "env": {
@@ -13190,9 +13190,8 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux",
-      "CFLAGS=-O3 -fPIC -std=c89 ",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux "
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux -O3 -fPIC -std=c89",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux"
     ],
     "cwd": "[START_DIR]/libffi/build",
     "env": {
@@ -14452,9 +14451,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux -I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses",
-      "CFLAGS=-O3 --sysroot=[START_DIR]/cipd/linux -I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses ",
-      "LDFLAGS=-Wl,-rpath,'$$ORIGIN'/../lib --sysroot=[START_DIR]/cipd/linux -L[START_DIR]/libedit_install/lib -L[START_DIR]/libffi_install/lib -L[START_DIR]/ncurses_install/lib -L[START_DIR]/zlib_install_target/lib "
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux -O3",
+      "CPPFLAGS=-I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux -Wl,-rpath,'$$ORIGIN'/../lib -L[START_DIR]/libedit_install/lib -L[START_DIR]/libffi_install/lib -L[START_DIR]/ncurses_install/lib -L[START_DIR]/zlib_install_target/lib"
     ],
     "cwd": "[START_DIR]/cpython/build",
     "env": {
@@ -15300,15 +15299,12 @@
       "-DFUCHSIA_ENABLE_LLDB=ON",
       "-DLLDB_ENABLE_CURSES=ON",
       "-DLLDB_EDITLINE_USE_WCHAR=ON",
-      "-DCURSES_INCLUDE_DIRS=[START_DIR]/ncurses_install/include;[START_DIR]/ncurses_install/include/ncurses",
-      "-DCURSES_LIBRARIES=[START_DIR]/ncurses_install/lib/libncurses.a",
-      "-DPANEL_LIBRARIES=[START_DIR]/ncurses_install/lib/libpanel.a",
+      "-DCursesAndPanel_ROOT=[START_DIR]/ncurses_install",
       "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
-      "-DTerminfo_LIBRARIES=[START_DIR]/ncurses_install/lib/libncurses.a",
+      "-DTerminfo_ROOT=[START_DIR]/ncurses_install",
       "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
       "-DLLDB_ENABLE_LIBEDIT=ON",
-      "-DLibEdit_INCLUDE_DIRS=[START_DIR]/libedit_install/include",
-      "-DLibEdit_LIBRARIES=[START_DIR]/libedit_install/lib/libedit.a",
+      "-DLibEdit_ROOT=[START_DIR]/libedit_install",
       "-DLLDB_ENABLE_PYTHON=ON",
       "-DLLDB_EMBED_PYTHON_HOME=ON",
       "-DLLDB_PYTHON_HOME=../python3",
@@ -16805,9 +16801,8 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER": "",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py",
-      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: commands/target/basic/TestTargetCommand.py",
+      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: commands/target/basic/TestTargetCommand.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
@@ -16859,9 +16854,8 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER": "",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py",
-      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: commands/target/basic/TestTargetCommand.py",
+      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: commands/target/basic/TestTargetCommand.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -16924,9 +16918,8 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER": "",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py",
-      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: commands/target/basic/TestTargetCommand.py",
+      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: commands/target/basic/TestTargetCommand.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
