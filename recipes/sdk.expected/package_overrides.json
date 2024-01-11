@@ -1977,9 +1977,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
       "create-cl",
       "-gerrit-host",
-      "chromium-review.googlesource.com",
+      "foo-review.googlesource.com",
       "-gerrit-project",
-      "chromium/src",
+      "repo",
       "-subject",
       "[test] Dryrun SDK version 8945511751514863184",
       "-json-output",
@@ -2004,16 +2004,16 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"abc123\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"number\": 123456,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"foo\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"abc123\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"number\": 1@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@gerrit_link@https://chromium-review.googlesource.com/c/chromium/src/+/123456@@@"
+      "@@@STEP_LINK@gerrit_link@https://foo-review.googlesource.com/c/repo/+/123456@@@"
     ]
   },
   {
@@ -2021,9 +2021,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
       "trigger-cq",
       "-gerrit-host",
-      "chromium-review.googlesource.com",
+      "foo-review.googlesource.com",
       "-gerrit-project",
-      "chromium/src",
+      "repo",
       "-change-num",
       "123456",
       "-dryrun"
@@ -2065,7 +2065,7 @@
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
       "-predicate",
-      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"chromium/src\"}]}"
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"a_builder\", \"project\": \"foo\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"foo-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"repo\"}]}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2083,7 +2083,7 @@
     "name": "run external tests.collect tryjobs.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:chromium\", \"id\": \"1234567890\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"chromium\"}]}, \"status\": \"SUCCESS\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"a_builder\", \"project\": \"foo\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:foo\", \"id\": \"1234567890\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"foo\"}]}, \"status\": \"SUCCESS\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@"
     ]
@@ -2154,11 +2154,11 @@
       "@@@STEP_LOG_LINE@json.output@      \"getBuild\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"bucket\": \"try\",@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"fuchsia_x64\",@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"project\": \"chromium\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"a_builder\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"project\": \"foo\"@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"createTime\": \"2018-05-25T23:50:17Z\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"project:chromium\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"project:foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"1234567890\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"resultdb\": {@@@",
@@ -2174,7 +2174,7 @@
       "@@@STEP_LOG_LINE@json.output@              \"change\": \"123456\",@@@",
       "@@@STEP_LOG_LINE@json.output@              \"host\": \"chromium-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@              \"patchset\": \"7\",@@@",
-      "@@@STEP_LOG_LINE@json.output@              \"project\": \"chromium\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"project\": \"foo\"@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          ]@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
@@ -2213,7 +2213,7 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.collect tryjobs.display.fuchsia_x64",
+    "name": "run external tests.collect tryjobs.display.a_builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@"
@@ -2224,9 +2224,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
       "abandon-cl",
       "-gerrit-host",
-      "chromium-review.googlesource.com",
+      "foo-review.googlesource.com",
       "-gerrit-project",
-      "chromium/src",
+      "repo",
       "-change-num",
       "123456"
     ],

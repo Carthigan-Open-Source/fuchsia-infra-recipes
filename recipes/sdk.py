@@ -752,13 +752,13 @@ def GenTests(api):
         + properties(
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
-                override_config_file="build/fuchsia/sdk_override.txt",
+                override_config_file="override_config",
             ),
             external_testing=api.presubmit_util.Options(
-                gerrit_host="chromium-review.googlesource.com",
-                gerrit_project="chromium/src",
+                gerrit_host="foo-review.googlesource.com",
+                gerrit_project="repo",
                 timeout_secs=7200,
-                tryjobs=["chromium/try/fuchsia_x64"],
+                tryjobs=["foo/try/a_builder"],
                 tryjobs_wait_secs=180,
             ),
         )
@@ -768,14 +768,14 @@ def GenTests(api):
         )
         + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs",
-            builders=["chromium/try/fuchsia_x64"],
+            builders=["foo/try/a_builder"],
         )
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
-            project="chromium",
+            project="foo",
             bucket="try",
-            builder="fuchsia_x64",
+            builder="a_builder",
         ),
     ]
     yield (
@@ -783,13 +783,13 @@ def GenTests(api):
         + properties(
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
-                override_config_file="build/fuchsia/sdk_override.txt",
+                override_config_file="override_config",
             ),
             external_testing=api.presubmit_util.Options(
-                gerrit_host="chromium-review.googlesource.com",
-                gerrit_project="chromium/src",
+                gerrit_host="foo-review.googlesource.com",
+                gerrit_project="repo",
                 timeout_secs=7200,
-                tryjobs=["chromium/try/fuchsia_x64"],
+                tryjobs=["foo/try/a_builder"],
                 trigger_tryjobs=True,
                 tryjobs_wait_secs=180,
             ),
@@ -799,8 +799,8 @@ def GenTests(api):
             "run external tests.create CL",
             test_data={
                 "number": 123456,
-                "current_revision": "foo",
-                "revisions": {"foo": {"number": 1}},
+                "current_revision": "abc123",
+                "revisions": {"abc123": {"number": 1}},
             },
         )
         + api.presubmit_util.trigger_tryjobs(
@@ -820,7 +820,7 @@ def GenTests(api):
             ),
             external_testing=api.presubmit_util.Options(
                 timeout_secs=7200,
-                tryjobs=["chromium/try/fuchsia_x64"],
+                tryjobs=["foo/try/a_builder"],
                 trigger_tryjobs=True,
             ),
             companion_images=companion_images,
@@ -843,9 +843,9 @@ def GenTests(api):
             ),
             companion_images=companion_images,
             external_testing=api.presubmit_util.Options(
-                gerrit_host="chromium-review.googlesource.com",
-                gerrit_project="chromium/src",
-                tryjobs=["chromium/try/fuchsia_x64"],
+                gerrit_host="foo-review.googlesource.com",
+                gerrit_project="repo",
+                tryjobs=["foo/try/a_builder"],
             ),
         )
         + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY)
@@ -854,13 +854,13 @@ def GenTests(api):
             "run external tests.create CL",
             test_data={
                 "number": 123456,
-                "current_revision": "foo",
-                "revisions": {"foo": {"number": 1}},
+                "current_revision": "abc123",
+                "revisions": {"abc123": {"number": 1}},
             },
         )
         + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs",
-            builders=["chromium/try/fuchsia_x64"],
+            builders=["foo/try/a_builder"],
         )
     )
     yield (
