@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/autocorrelator/${platform} git_revision:55882796b664f592f50730bf8c33a2f0714fc9fd
+fuchsia/infra/autocorrelator/${platform} git_revision:288c2887ec3cd50478dd72582c6b1506d2605cf5
