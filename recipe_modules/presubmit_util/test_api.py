@@ -14,28 +14,31 @@ from PB.recipe_modules.fuchsia.presubmit_util.options import Options
 class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
     Options = Options
 
-    def create_cl(self, step_name, test_data=None):
+    def create_cl(self, nesting=None, test_data=None):
+        step_prefix = nesting + "." if nesting else ""
         if not test_data:
             test_data = {
                 "number": 123456,
                 "current_revision": "foo",
                 "revisions": {"foo": {"number": 1}},
             }
-        return self.step_data(step_name, self.m.json.output(test_data))
+        return self.step_data(f"{step_prefix}create CL", self.m.json.output(test_data))
 
     def wait_for_cq(self, success=True):
         return self.step_data("wait for CQ", self.m.json.output(success))
 
-    def trigger_tryjobs(self, step_name, tryjob_msgs):
-        responses = [dict(schedule_build=m) for m in tryjob_msgs]
+    def trigger_tryjobs(self, tryjob_msgs, nesting=None):
+        step_prefix = nesting + "." if nesting else ""
+        responses = [{"schedule_build": m} for m in tryjob_msgs]
         return self.m.buildbucket.simulated_schedule_output(
             batch_response=builds_service_pb2.BatchResponse(responses=responses),
-            step_name=f"{step_name}.schedule",
+            step_name=f"{step_prefix}trigger tryjobs.schedule",
         )
 
     def collect_tryjobs(
-        self, step_name, builders=None, tryjob_msgs=None, status="SUCCESS"
+        self, nesting=None, builders=None, tryjob_msgs=None, status="SUCCESS"
     ):
+        step_prefix = nesting + "." if nesting else ""
         if builders:
             tryjob_msgs = []
             for idx, builder in enumerate(builders):
@@ -50,11 +53,11 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
                 tryjob_msgs.append(msg)
             search_results = self.m.buildbucket.simulated_search_results(
                 tryjob_msgs,
-                step_name=f"{step_name}.search",
+                step_name=f"{step_prefix}resolve triggered build IDs.search",
             )
         collect_data = self.m.buildbucket.simulated_collect_output(
             tryjob_msgs,
-            step_name=f"{step_name}.collect",
+            step_name=f"{step_prefix}collect tryjobs.collect",
         )
         if builders:
             return search_results + collect_data

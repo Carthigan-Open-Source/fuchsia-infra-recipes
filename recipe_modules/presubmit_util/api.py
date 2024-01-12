@@ -56,9 +56,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 ),
             ]
 
+        # Some downstream projects support setting gclient variables via build
+        # properties to modify the checkout contents. For those projects we need
+        # not create a CL.
         if not gclient_variables:
             change_info = self._create_cl(
-                "create CL",
                 options,
                 subject=cl_subject,
                 file_edits=file_edits,
@@ -67,61 +69,102 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             patchset_num = change_info["revisions"][change_info["current_revision"]][
                 "number"
             ]
+
         try:
-            # If we aren't explicitly triggering tryjobs, build IDs are resolved
-            # during collection.
-            build_ids = None
-            # If we are, build IDs are provided by the trigger output.
-            if options.trigger_tryjobs:
-                properties = None
-                if gclient_variables:
-                    properties = {
-                        "gclient_variables": gclient_variables,
-                    }
-                build_ids = [
-                    b.id
-                    for b in self._trigger_tryjobs(
-                        "trigger tryjobs",
-                        options,
-                        change_num=change_num,
-                        patchset_num=patchset_num,
-                        properties=properties,
-                    )
-                ]
-            else:
-                self._trigger_cq(
-                    "trigger CQ+1",
-                    options,
-                    change_num=change_num,
-                )
-            if not bool(options.tryjobs):
-                self._wait_for_cq(
-                    "wait for CQ",
-                    options,
-                    change_num=change_num,
-                )
-            else:
-                # Give tryjobs time to start after applying CQ label.
-                # This is only required in the case that we used CQ to trigger
-                # tryjobs, not when we have triggered the tryjobs explicitly.
-                if not options.trigger_tryjobs:
-                    self.m.time.sleep(options.tryjobs_wait_secs)
-                self._collect_tryjobs(
-                    "collect tryjobs",
-                    options,
-                    change_num=change_num,
-                    patchset_num=patchset_num,
-                    build_ids=build_ids,
-                )
+            self._run_downstream_builders(
+                options, gclient_variables, change_num, patchset_num
+            )
         finally:
             if change_num:
-                self._abandon_cl("abandon CL", options, change_num=change_num)
+                self._abandon_cl(options, change_num=change_num)
 
-    def _create_cl(self, step_name, options, subject, file_edits, presentation=None):
+    def _run_downstream_builders(
+        self, options, gclient_variables, change_num, patchset_num
+    ):
+        """Dry-run the downstream project's builders.
+
+        The builders run either against the specified Gerrit change, or with the
+        specific gclient variables set via properties in order to modify the
+        checkout contents.
+        """
+        if not options.tryjobs:
+            # If specific tryjobs are not listed, it's sufficient to trigger CQ
+            # and wait for CQ to finish rather than waiting on the individual
+            # builders.
+            assert (
+                not options.trigger_tryjobs
+            ), "'tryjobs' must be set if 'trigger_tryjobs' is set"
+            self._trigger_cq(options, change_num=change_num)
+            self._wait_for_cq(options, change_num=change_num)
+            return
+
+        if options.trigger_tryjobs:
+            # Trigger tryjobs directly, skipping CQ.
+            properties = {}
+            if gclient_variables:
+                properties["gclient_variables"] = gclient_variables
+            build_ids = self._trigger_tryjobs(
+                options,
+                change_num=change_num,
+                patchset_num=patchset_num,
+                properties=properties,
+            )
+        else:
+            # Trigger tryjobs via CQ.
+            self._trigger_cq(options, change_num=change_num)
+            # Give tryjobs time to start after applying the CQ label. There's
+            # some latency between the label being applied and CQ triggering the
+            # builds.
+            self.m.time.sleep(options.tryjobs_wait_secs)
+            build_ids = self._resolve_build_ids(options, change_num, patchset_num)
+
+        self._collect_tryjobs(options, change_num=change_num, build_ids=build_ids)
+
+    def _resolve_build_ids(self, options, change_num, patchset_num):
+        """Resolve IDs of builds triggered by CQ on a change."""
+        with self.m.step.nest("resolve triggered build IDs") as presentation:
+            assert (
+                change_num and patchset_num
+            ), "cannot search builders without a patchset"
+            predicates = []
+            for builder in options.tryjobs:
+                project, bucket, builder_name = builder.split("/")
+                predicate = builds_service_pb2.BuildPredicate(
+                    builder=builder_common_pb2.BuilderID(
+                        project=project,
+                        bucket=bucket,
+                        builder=builder_name,
+                    ),
+                    gerrit_changes=[
+                        common_pb2.GerritChange(
+                            host=options.tryjobs_gerrit_host or options.gerrit_host,
+                            project=options.gerrit_project,
+                            change=change_num,
+                            patchset=patchset_num,
+                        ),
+                    ],
+                )
+                predicates.append(predicate)
+            build_ids = [
+                b.id
+                for b in self.m.buildbucket.search(
+                    step_name="search",
+                    predicate=predicates,
+                )
+            ]
+            if len(build_ids) < len(options.tryjobs):
+                presentation.status = self.m.step.EXCEPTION
+                raise self.m.step.InfraFailure(
+                    f"expected search results to contain {len(options.tryjobs)} "
+                    f"builds, got {len(build_ids)}; builds may have failed to have "
+                    f"been scheduled, or the queried builders may not exist"
+                )
+            return build_ids
+
+    def _create_cl(self, options, subject, file_edits, presentation=None):
         """Create a CL.
 
         Args:
-          step_name (str): Name of the step.
           options (presubmit_util.Options): Presubmit options.
           subject (str): Commit message subject of CL.
           file_edits (seq((str, str))): A sequence of file edits, where each
@@ -142,7 +185,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             args += ["-file-edit", f"{filepath}:{contents}"]
         if options.ref:
             args += ["-ref", options.ref]
-        step = self._run(step_name, options, "create-cl", args, infra_step=True)
+        step = self._run("create CL", options, "create-cl", args, infra_step=True)
         change_info = step.json.output
         presentation = presentation or step.presentation
         presentation.links[
@@ -150,16 +193,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ] = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{int(change_info['number'])}"
         return change_info
 
-    def _trigger_cq(
-        self,
-        step_name,
-        options,
-        change_num,
-    ):
+    def _trigger_cq(self, options, change_num):
         """Trigger dryrun on a CL.
 
         Args:
-          step_name (str): Name of the step.
           options (presubmit_util.Options): Presubmit options.
           change_num (int): Gerrit change number.
         """
@@ -168,18 +205,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             change_num,
             "-dryrun",
         ]
-        self._run(step_name, options, "trigger-cq", args)
+        self._run("trigger CQ+1", options, "trigger-cq", args)
 
-    def _wait_for_cq(
-        self,
-        step_name,
-        options,
-        change_num,
-    ):
+    def _wait_for_cq(self, options, change_num):
         """Wait on a CQ attempt for completion and get its status.
 
         Args:
-          step_name (str): Name of the step.
           options (presubmit_util.Options): Presubmit options.
           change_num (int): Gerrit change number.
         """
@@ -191,7 +222,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             "-json-output",
             self.m.json.output(),
         ]
-        step = self._run(step_name, options, "wait-for-cq", args)
+        step = self._run("wait for CQ", options, "wait-for-cq", args)
         passed = step.json.output
         if not passed:
             gerrit_link = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{change_num}"
@@ -201,11 +232,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 step_text=f"CQ attempt failed. See [gerrit UI]({gerrit_link})",
             )
 
-    def _abandon_cl(self, step_name, options, change_num):
+    def _abandon_cl(self, options, change_num):
         """Abandon a CL.
 
         Args:
-          step_name (str): Name of the step.
           options (presubmit_util.Options): Presubmit options.
           change_num (int): Gerrit change number.
         """
@@ -213,11 +243,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             "-change-num",
             change_num,
         ]
-        self._run(step_name, options, "abandon-cl", args, infra_step=True)
+        self._run("abandon CL", options, "abandon-cl", args, infra_step=True)
 
     def _trigger_tryjobs(
         self,
-        step_name,
         options,
         change_num=None,
         patchset_num=None,
@@ -226,7 +255,6 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         """Trigger tryjobs on a Buildbucket-based presubmit.
 
         Args:
-            step_name (str): Name of the step.
             options (presubmit_util.Options): Presubmit options.
             change_num (int or None): Gerrit change number.
             patchset_num (int or None): Gerrit change's patchset number.
@@ -262,8 +290,8 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 priority=None,
             )
             reqs.append(req)
-        with self.m.step.nest(step_name):
-            return self.m.buildbucket.schedule(
+        with self.m.step.nest("trigger tryjobs"):
+            builds = self.m.buildbucket.schedule(
                 reqs,
                 step_name="schedule",
                 # Don't propagate ResultDB data from the tryjobs. It may be
@@ -272,23 +300,20 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 # ResultDB data with data from other projects.
                 include_sub_invs=False,
             )
+        return [b.id for b in builds]
 
     def _collect_tryjobs(
         self,
-        step_name,
         options,
         change_num=None,
-        patchset_num=None,
         build_ids=None,
         raise_on_failure=True,
     ):
         """Collect tryjobs on a Buildbucket-based presubmit.
 
         Args:
-          step_name (str): Name of the step.
           options (presubmit_util.Options): Presubmit options.
           change_num (int or None): Gerrit change number.
-          patchset_num (int or None): Gerrit change's patchset number.
           build_ids (seq(str)): A sequence of build ids to collect. Cannot be
             be combined with options.tryjobs.
           raise_on_failure (bool): Whether to raise on tryjob failure(s).
@@ -297,43 +322,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
           InfraFailure: One or more tryjobs completed with INFRA_FAILURE status.
           StepFailure: One or more tryjobs completed with FAILURE status.
         """
-        with self.m.step.nest(step_name) as presentation:
-            tryjobs = options.tryjobs if not build_ids else None
-            if tryjobs:
-                assert (
-                    change_num and patchset_num
-                ), "cannot search builders without a patchset"
-                predicates = []
-                for builder in tryjobs:
-                    project, bucket, builder_name = builder.split("/")
-                    predicate = builds_service_pb2.BuildPredicate(
-                        builder=builder_common_pb2.BuilderID(
-                            project=project,
-                            bucket=bucket,
-                            builder=builder_name,
-                        ),
-                        gerrit_changes=[
-                            common_pb2.GerritChange(
-                                host=options.tryjobs_gerrit_host or options.gerrit_host,
-                                project=options.gerrit_project,
-                                change=change_num,
-                                patchset=patchset_num,
-                            ),
-                        ],
-                    )
-                    predicates.append(predicate)
-                build_ids = [
-                    b.id
-                    for b in self.m.buildbucket.search(
-                        step_name="search",
-                        predicate=predicates,
-                    )
-                ]
-                if len(build_ids) < len(tryjobs):
-                    presentation.status = self.m.step.EXCEPTION
-                    raise self.m.step.InfraFailure(
-                        f"expected search results to contain {len(tryjobs)} builds, got {len(build_ids)}; builds may have failed to have been scheduled, or the queried builders may not exist",
-                    )
+        with self.m.step.nest("collect tryjobs"):
             builds = self.m.buildbucket.collect_builds(
                 step_name="collect",
                 build_ids=build_ids,

@@ -63,7 +63,7 @@ def RunSteps(
 
 
 def GenTests(api):
-    create_cl_test_data = api.presubmit_util.create_cl("create CL")
+    create_cl_test_data = api.presubmit_util.create_cl()
     tryjobs = ["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"]
     tryjob_msgs = [
         api.buildbucket.try_build_message(
@@ -78,11 +78,9 @@ def GenTests(api):
             use_gclient_override=True, tryjobs=tryjobs, trigger_tryjobs=True
         )
         + api.presubmit_util.trigger_tryjobs(
-            "trigger tryjobs",
             tryjob_msgs=tryjob_msgs,
         )
         + api.presubmit_util.collect_tryjobs(
-            "collect tryjobs",
             tryjob_msgs=tryjob_msgs,
         )
     )
@@ -101,9 +99,7 @@ def GenTests(api):
         api.test("failed_tryjobs", status="FAILURE")
         + create_cl_test_data
         + api.properties(tryjobs=tryjobs)
-        + api.presubmit_util.collect_tryjobs(
-            "collect tryjobs", builders=tryjobs, status="FAILURE"
-        )
+        + api.presubmit_util.collect_tryjobs(builders=tryjobs, status="FAILURE")
     )
     yield (
         api.test("missing_tryjob", status="INFRA_FAILURE")

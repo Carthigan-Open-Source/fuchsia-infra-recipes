@@ -491,7 +491,7 @@ def GenTests(api):
             "read cipd manifest cipd_manifest.json",
             cipd_manifest_data(),
         )
-        + api.presubmit_util.create_cl("create CL")
+        + api.presubmit_util.create_cl()
         + api.presubmit_util.wait_for_cq()
     )
 

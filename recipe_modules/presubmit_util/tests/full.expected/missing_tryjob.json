@@ -135,7 +135,7 @@
   },
   {
     "cmd": [],
-    "name": "collect tryjobs",
+    "name": "resolve triggered build IDs",
     "~followup_annotations": [
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -158,7 +158,7 @@
       "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}"
     ],
     "infra_step": true,
-    "name": "collect tryjobs.search",
+    "name": "resolve triggered build IDs.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"

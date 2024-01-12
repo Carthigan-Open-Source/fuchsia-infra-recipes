@@ -764,10 +764,10 @@ def GenTests(api):
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.presubmit_util.create_cl(
-            "run external tests.create CL",
+            nesting="run external tests",
         )
         + api.presubmit_util.collect_tryjobs(
-            "run external tests.collect tryjobs",
+            nesting="run external tests",
             builders=["foo/try/a_builder"],
         )
     )
@@ -796,7 +796,7 @@ def GenTests(api):
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.presubmit_util.create_cl(
-            "run external tests.create CL",
+            nesting="run external tests",
             test_data={
                 "number": 123456,
                 "current_revision": "abc123",
@@ -804,10 +804,10 @@ def GenTests(api):
             },
         )
         + api.presubmit_util.trigger_tryjobs(
-            "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
+            nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
         + api.presubmit_util.collect_tryjobs(
-            "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
+            nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
     )
     yield (
@@ -828,10 +828,10 @@ def GenTests(api):
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + ci_image_builds
         + api.presubmit_util.trigger_tryjobs(
-            "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
+            nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
         + api.presubmit_util.collect_tryjobs(
-            "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
+            nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
     )
     yield (
@@ -851,7 +851,7 @@ def GenTests(api):
         + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY)
         + ci_image_builds
         + api.presubmit_util.create_cl(
-            "run external tests.create CL",
+            nesting="run external tests",
             test_data={
                 "number": 123456,
                 "current_revision": "abc123",
@@ -859,7 +859,7 @@ def GenTests(api):
             },
         )
         + api.presubmit_util.collect_tryjobs(
-            "run external tests.collect tryjobs",
+            nesting="run external tests",
             builders=["foo/try/a_builder"],
         )
     )
