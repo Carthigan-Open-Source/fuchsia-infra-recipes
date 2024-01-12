@@ -1118,7 +1118,18 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            maybe_run_tests("test", projects)
+            # TODO(b/319105079): Re-enable test once it is fixed upstream.
+            filter_regexps = []
+            if host_triple == "x86_64-apple-darwin" and props.do_2stage:
+                filter_regexps = [
+                    r"discard\-value\-names\.ll",
+                ]
+            with api.context(
+                env={"LIT_FILTER_OUT": "|".join(filter_regexps)}
+                if len(filter_regexps) > 0
+                else None
+            ):
+                maybe_run_tests("test", projects)
 
         def maybe_upload(name, pkg_dir):
             if props.upload_package and clang_version:
