@@ -629,6 +629,13 @@ class CheckoutApi(recipe_api.RecipeApi):
             if resolved_revision:
                 cached_revision = resolved_revision
 
+        # TODO(https://fxbug.dev/319943920): Reenable on integration patches once bug is fixed.
+        has_integration_patch = False
+        for p in patches:
+            if p["project"] == "integration":
+                has_integration_patch = True
+                break
+        enable_submodules = False if has_integration_patch else enable_submodules
         self.m.jiri.init(
             directory=path,
             dissociate=use_incremental_cache,
@@ -958,16 +965,16 @@ class CheckoutApi(recipe_api.RecipeApi):
             # If we are patching project in integration, we need to make sure jiri projects are
             # updated based on the new manifest.
             jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
-            local_manifest = False
-            if patch_project == "integration":
-                local_manifest = True
+            local_manifest = patch_project == "integration"
             project_info = self.m.jiri.project(
                 name="jiri project submodule check patch",
                 local_manifest=local_manifest,
                 out=jiri_projects_path,
             ).json.output
 
-            if patch_project == "integration":
+            # TODO(https://fxbug.dev/319943920): Remove `nocover` once
+            # submodules are re-enabled on integration patches.
+            if patch_project == "integration":  # pragma: nocover
                 self._submodule_update(
                     path, patch_base_revision, jiri_projects_path=jiri_projects_path
                 )
@@ -1104,7 +1111,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             if not enable_submodules:
                 continue
 
-            for project in project_info:
+            # TODO(https://fxbug.dev/319943920): Remove `nocover` once
+            # submodules are re-enabled on integration patches.
+            for project in project_info:  # pragma: nocover
                 if project["name"] == patch_input.project and project.get(
                     "gitsubmoduleof"
                 ):
