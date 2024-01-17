@@ -7,7 +7,10 @@ DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/reported_step",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
     "recipe_engine/json",
+    "recipe_engine/path",
     "recipe_engine/raw_io",
+    "recipe_engine/service_account",
     "recipe_engine/step",
 ]

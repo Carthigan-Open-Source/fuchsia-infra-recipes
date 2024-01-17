@@ -35,6 +35,7 @@ CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
+ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
@@ -128,6 +129,38 @@ class _FuchsiaBuildResults:
         return self._api.path.abs_to_path(
             self._api.path.realpath(self.build_dir.join(bazel_sdk_info[0]["location"]))
         )
+
+    @functools.cached_property
+    def assembly_manifest(self):
+        """The main assembly manifest produced by the build.
+
+        Returns:
+            dict: Assembly Manifest.
+        """
+        assembly_manifests = self._api.file.read_json(
+            f"read {ASSEMBLY_MANIFESTS_JSON}",
+            self.build_dir.join(ASSEMBLY_MANIFESTS_JSON),
+            test_data=[
+                {
+                    "image_name": "fuchsia",
+                    "assembly_manifest_path": "assembly_manifest.json",
+                }
+            ],
+        )
+        fuchsia_manifest = None
+        for manifest_data in assembly_manifests:
+            name = manifest_data["image_name"]
+            path = manifest_data["assembly_manifest_path"]
+            # Read the file so that it will be visible and debugging in the LUCI output.
+            self._api.file.read_json(
+                f"read {name} assembly manifest",
+                self.build_dir.join(path),
+            )
+            if name == "fuchsia":
+                fuchsia_manifest = path
+        if not fuchsia_manifest:  # pragma: no cover
+            raise self._api.step.StepFailure("expected fuchsia assembly manifest")
+        return fuchsia_manifest
 
     @functools.cached_property
     def binary_sizes(self):
@@ -408,6 +441,43 @@ class _FuchsiaBuildResults:
                     )
             finally:
                 prepared_step.upload()
+
+    def diff_product_size(
+        self,
+        gitiles_remote,
+        base_commit,
+        ci_bucket,
+        ci_builder=None,
+    ):
+        """Attempts to compute the product size diff against the matching CI
+        builder and writes the results to stdout log.
+
+        Args:
+            gitiles_remote (str): Gitiles remote for base commit.
+            base_commit (str): Base commit as sha1.
+            ci_bucket (str): Bucket name of the CI builder to inspect.
+            ci_builder (str): Builder name of the CI builder to inspect.
+              Defaults to the current builder's name.
+
+        Output:
+            Writes results of product size diff to Stdout.
+        """
+
+        with self._api.step.nest("diff product size"):
+            # The diff will be available in stdout.
+            # The creep limit will be enforced in check_size_creep.
+            self._api.binary_size.diff_product_size(
+                self.assembly_manifest,
+                gitiles_remote,
+                base_commit,
+                builder_common_pb2.BuilderID(
+                    project=self._api.buildbucket.build.builder.project,
+                    bucket=ci_bucket,
+                    builder=ci_builder or self._api.buildbucket.build.builder.builder,
+                ),
+                self.tool("ffx"),
+                self.build_dir,
+            )
 
     def upload(self, gcs_bucket, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

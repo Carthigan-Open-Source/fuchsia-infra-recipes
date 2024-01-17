@@ -117,6 +117,11 @@ def RunSteps(
             gerrit_changes=api.buildbucket.build.input.gerrit_changes,
             size_creep_label="Size-Review",
         )
+        build_results.diff_product_size(
+            "https://fuchsia.googlesource.com/integration",
+            "basecommit",
+            size_diff_ci_bucket,
+        )
 
     build_results.upload(gcs_bucket=gcs_bucket)
 

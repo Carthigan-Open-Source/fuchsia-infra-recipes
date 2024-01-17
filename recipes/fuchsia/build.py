@@ -438,6 +438,12 @@ def run_build_steps(
             gerrit_changes=bb_input.gerrit_changes,
             size_creep_label=spec.build.size_creep_label,
         )
+        build_results.diff_product_size(
+            api.sso.sso_to_https(spec.checkout.remote),
+            checkout.integration_revision,
+            spec.build.size_diff_ci_bucket,
+            ci_builder=spec.build.size_diff_ci_builder,
+        )
 
 
 def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):

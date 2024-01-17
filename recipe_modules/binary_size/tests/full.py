@@ -31,6 +31,19 @@ def RunSteps(api):
         ),
         binary_sizes_json_input,
     )
+    assembly_manifests_json = api.path["start_dir"].join("assembly_manifests.json")
+    api.binary_size.diff_product_size(
+        assembly_manifests_json,
+        "https://fuchsia.googlesource.com/project",
+        "basecommit",
+        builder_common_pb2.BuilderID(
+            project="fuchsia",
+            bucket="ci",
+            builder="size-builder",
+        ),
+        "ffx",
+        api.path["start_dir"],
+    )
 
 
 def GenTests(api):

@@ -226,6 +226,70 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/size_diff/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/size_diff",
+      "manifest",
+      "-gitiles-remote",
+      "https://fuchsia.googlesource.com/project",
+      "-base-commit",
+      "basecommit",
+      "-builder",
+      "fuchsia/ci/size-builder"
+    ],
+    "name": "read base assembly_manifest_url property"
+  },
+  {
+    "cmd": [
+      "luci-auth",
+      "token",
+      "-scopes",
+      "https://www.googleapis.com/auth/cloud-platform",
+      "-lifetime",
+      "3m"
+    ],
+    "infra_step": true,
+    "name": "get access token for default account"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/usr/bin/bash\necho extra.secret.token.should.not.be.logged\n",
+      "[CLEANUP]/get_access_token.sh_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "write get_access_token.sh"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/get_access_token.sh_tmp_1"
+    ],
+    "name": "make bash script executable"
+  },
+  {
+    "cmd": [
+      "ffx",
+      "--config",
+      "assembly_enabled=true",
+      "assembly",
+      "size-check",
+      "product",
+      "--auth",
+      "[CLEANUP]/get_access_token.sh_tmp_1",
+      "--assembly-manifest",
+      "[START_DIR]/[START_DIR]/assembly_manifests.json",
+      "--base-assembly-manifest",
+      "test_assembly_manifest_url"
+    ],
+    "name": "run product size diff"
+  },
+  {
     "name": "$result"
   }
 ]

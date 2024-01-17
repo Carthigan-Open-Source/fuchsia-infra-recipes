@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
+
 
 class BinarySizeApi(recipe_api.RecipeApi):
     """APIs for checking and diffing binary sizes."""
@@ -122,6 +124,87 @@ class BinarySizeApi(recipe_api.RecipeApi):
             build_id=diff["baseline_build_id"]
         )
         return (step, diff)
+
+    def diff_product_size(
+        self,
+        assembly_manifest_path,
+        gitiles_remote,
+        base_commit,
+        ci_builder,
+        tool,
+        build_dir,
+    ):
+        """Compute product size diff based on current build's assembly manifest
+        against base commit build's assembly manifest.
+
+        Args:
+            assembly_manifest_path (str): Build path of the assembly manifest.
+            gitiles_remote (str): Gitiles remote for base commit.
+            base_commit (str): Base commit as sha1.
+            ci_builder (builder_pb2.BuilderID): CI builder to inspect.
+            tool (str): Path to ffx tool.
+            build_dir (str): Path to build directory of this build.
+
+        Output:
+            prints the diff to stdout log, and does not return anything.
+        """
+        args = [
+            "manifest",
+            "-gitiles-remote",
+            gitiles_remote,
+            "-base-commit",
+            base_commit,
+            "-builder",
+            self.m.buildbucket_util.full_builder_name(ci_builder),
+        ]
+        assembly_manifest_url = self._run_size_diff(
+            "read base assembly_manifest_url property",
+            args,
+            ok_ret=(0, self.CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE),
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "test_assembly_manifest_url"
+            ),
+        ).stdout
+        if not assembly_manifest_url:  # pragma: no cover
+            return
+        assembly_manifest_url = assembly_manifest_url.strip('"')
+
+        gcs_access_token = self.m.service_account.default().get_access_token(
+            scopes=["https://www.googleapis.com/auth/cloud-platform"]
+        )
+        get_access_token_script = self.m.path.mkstemp("get_access_token.sh")
+        self.m.file.write_text(
+            "write get_access_token.sh",
+            get_access_token_script,
+            f"#!/usr/bin/bash\necho {gcs_access_token}\n",
+            include_log=False,
+        )
+        self.m.step(
+            "make bash script executable",
+            ["chmod", "+x", get_access_token_script],
+        )
+
+        self.m.step(
+            "run product size diff",
+            [
+                tool,
+                "--config",
+                "assembly_enabled=true",
+                "assembly",
+                "size-check",
+                "product",
+                "--auth",
+                get_access_token_script,
+                "--assembly-manifest",
+                "%s/%s" % (build_dir, assembly_manifest_path),
+                "--base-assembly-manifest",
+                assembly_manifest_url,
+            ],
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "test product size diff"
+            ),
+        )
 
     @property
     def _size_check_tool(self):
