@@ -4582,6 +4582,7 @@
     "name": "compare perf test results without and with CL"
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "2 tests passed."
   }
 ]

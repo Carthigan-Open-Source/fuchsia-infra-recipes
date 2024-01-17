@@ -111,17 +111,16 @@ def RunSteps(
         retry_task_on_test_failure=False,
     )
 
-    # Upload test results
-    if upload_results:
-        skipped_shard_results = api.testing.test_results_from_skipped_shards(
-            orchestration_inputs.skipped_shards
-        )
+    skipped_shard_results = api.testing.test_results_from_skipped_shards(
+        orchestration_inputs.skipped_shards
+    )
 
-        final_results = [
-            task.attempts[-1].test_results
-            for task in testing_tasks
-            if task.attempts[-1].test_results
-        ] + skipped_shard_results
+    final_results = [
+        task.attempts[-1].test_results
+        for task in testing_tasks
+        if task.attempts[-1].test_results
+    ] + skipped_shard_results
+    if upload_results:
         for test_results in final_results:
             test_results.upload_results(
                 gcs_bucket=gcs_bucket,
@@ -132,6 +131,7 @@ def RunSteps(
             )
 
     api.testing.raise_failures(testing_tasks)
+    api.testing.passed_test_msg(final_results)
 
 
 def GenTests(api):
@@ -183,12 +183,12 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="fuchsia-skipped-0001",
                     dimensions=dict(device_type="QEMU"),
-                    summary={"tests": {"test1": "PASSED"}},
+                    summary={"tests": [{"name": "test1", "result": "PASSED"}]},
                 ),
                 api.testsharder.shard(
                     name="fuchsia-skipped-0002",
                     dimensions=dict(device_type="NUC"),
-                    summary={"tests": {"test2": "PASSED"}},
+                    summary={"tests": [{"name": "test2", "result": "PASSED"}]},
                 ),
             ],
         )

@@ -201,6 +201,10 @@ def RunSteps(api, props):
             guitar_test_filter_exprs=props.guitar_test_filter_exprs,
         )
 
+    if spec.build.run_tests:
+        message = api.testing.passed_test_msg(results_with_cl)
+        return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
+
 
 def run_build_steps(
     api,

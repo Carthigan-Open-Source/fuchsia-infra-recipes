@@ -1850,6 +1850,7 @@
     "name": "summary of perf test results"
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "1 test passed."
   }
 ]

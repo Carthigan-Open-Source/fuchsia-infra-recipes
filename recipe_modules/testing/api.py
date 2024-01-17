@@ -889,8 +889,18 @@ class TestingApi(recipe_api.RecipeApi):
         hidden_tests = len(failure_counts) - tests_to_present
         if hidden_tests > 0:
             error_lines.append(f"- ({int(hidden_tests)} more)")
-
         raise self.m.step.StepFailure("\n".join(error_lines))
+
+    def passed_test_msg(self, results):
+        """Returns a summary of passed tests for a list of FuchsiaTestResults.
+
+        Assumes that all tests passed.
+        """
+        passed_count = 0
+        for result in results:
+            passed_count += 1
+
+        return f"{pluralize('test', passed_count)} passed."
 
     def test_results_from_skipped_shards(self, shards):
         """Converts the given set of skipped shards to a set of test results.
