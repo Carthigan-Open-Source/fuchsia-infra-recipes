@@ -202,6 +202,27 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       }
     }
     """,
+    "location_filters": """
+    config_groups: {
+      verifiers: {
+        tryjob: {
+          builders: {
+            name: "fuchsia/foo/foo"
+            location_filters {
+              path_regexp: "only-run-on-this-path"
+            }
+          }
+          builders: {
+            name: "fuchsia/foo/bar"
+            location_filters {
+              path_regexp: "don't-run-on-this-path"
+              exclude: true
+            }
+          }
+        }
+      }
+    }
+    """,
     "empty": """
     submit_options: {
       max_burst: 4

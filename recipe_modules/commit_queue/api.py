@@ -22,6 +22,7 @@ class CommitQueueApi(recipe_api.RecipeApi):
         include_unrestricted=True,
         include_restricted=False,
         include_all_modes=False,
+        include_path_filtered=False,
         config_name=None,
     ):
         cfg = self._load(project, config_name=config_name)
@@ -51,6 +52,16 @@ class CommitQueueApi(recipe_api.RecipeApi):
                         not include_all_modes
                         # mode_allowlist includes "FULL_RUN" by default.
                         and "FULL_RUN" not in (builder.mode_allowlist or ("FULL_RUN",))
+                    ):
+                        continue
+                    # If the first location filter is not an exclude rule, then
+                    # the builder only runs on an allowlisted (likely very
+                    # small) set of file paths and should probably not be
+                    # included by default.
+                    if (
+                        not include_path_filtered
+                        and builder.location_filters
+                        and not builder.location_filters[0].exclude
                     ):
                         continue
 

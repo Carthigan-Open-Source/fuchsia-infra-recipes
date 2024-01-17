@@ -49,3 +49,8 @@ def GenTests(api):
         api.buildbucket_util.test("mode_allowlist", tryjob=True, project=project)
         + api.commit_queue.test_data(project, "mode_allowlist")
     )
+
+    yield (
+        api.buildbucket_util.test("location_filters", tryjob=True, project=project)
+        + api.commit_queue.test_data(project, "location_filters")
+    )
