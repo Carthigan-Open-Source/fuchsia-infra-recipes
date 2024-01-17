@@ -241,7 +241,14 @@ class JiriApi(recipe_api.RecipeApi):
     ):
         cmd = [
             "update",
+            # Recipes should always use the pinned version of Jiri for
+            # determinism and so that bugs introduced at HEAD don't immediately
+            # break infra, so disable auto-updates.
             "-autoupdate=false",
+            # Git retries are handled elsewhere in the Infra stack, there is not
+            # need for Jiri to independently retry Git operations. Additionally
+            # the Jiri attempts are strictly retry loops with no backoff which
+            # is considered suboptimal.
             "-attempts=1",
         ]
         env = {}
