@@ -1606,6 +1606,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/try/builder",
+      "BUILDBUCKET_ID": "led/user_example.com/abc123",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",

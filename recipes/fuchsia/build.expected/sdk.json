@@ -1649,6 +1649,10 @@
       "--symlink",
       "/proc/self/fd/1:/dev/stdout",
       "--env",
+      "BUILDBUCKET_BUILDER=fuchsia/ci/builder",
+      "--env",
+      "BUILDBUCKET_ID=8945511751514863184",
+      "--env",
       "HOME=/tmp",
       "--env",
       "PATH=/usr/bin:/bin",
@@ -2291,6 +2295,8 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2355,6 +2361,8 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2411,6 +2419,8 @@
       "/path/to/tmp/json"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2490,6 +2500,8 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2554,6 +2566,8 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2610,6 +2624,8 @@
       "/path/to/tmp/json"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2681,6 +2697,8 @@
       "[CLEANUP]/tmp_tmp_3"
     ],
     "env": {
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",

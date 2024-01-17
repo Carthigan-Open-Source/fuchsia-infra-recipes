@@ -1146,6 +1146,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "XDG_STATE_HOME",
         ]
         env = self.m.context.env
+        env["BUILDBUCKET_ID"] = self.m.buildbucket_util.id
+        env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
         fint_cmd = [
             fint_path,
             command,
