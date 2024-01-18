@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/size_diff/${platform} git_revision:62a85b3c6b67f4fa461a87807cf7b8241c7b801d
+fuchsia/infra/size_diff/${platform} git_revision:fbc1a8e1df594db6c9144c645c900d39d6ef38dc
