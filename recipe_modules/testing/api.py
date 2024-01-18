@@ -898,7 +898,7 @@ class TestingApi(recipe_api.RecipeApi):
         """
         passed_count = 0
         for result in results:
-            passed_count += 1
+            passed_count += len(result.passed_tests)
 
         return f"{pluralize('test', passed_count)} passed."
 
