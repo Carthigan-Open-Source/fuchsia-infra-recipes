@@ -360,6 +360,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     include_unrestricted=project_config.include_unrestricted,
                     include_restricted=project_config.include_restricted,
                     config_name=(project_config.cq_config_name or "commit-queue.cfg"),
+                    include_path_filtered=project_config.include_path_filtered,
                 )
             )
 

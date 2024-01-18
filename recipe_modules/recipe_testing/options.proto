@@ -24,6 +24,9 @@ message Project {
 
   // Builders to exclude from recipe testing. Uses glob-style matching.
   repeated string excluded_builders = 6;
+
+  // Include tryjobs where the first location filter is not an exclude rule.
+  bool include_path_filtered = 7;
 }
 
 message Options {
