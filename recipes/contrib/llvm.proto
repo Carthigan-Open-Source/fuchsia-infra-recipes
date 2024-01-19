@@ -24,4 +24,7 @@ message InputProperties {
 
   // Upload package to CIPD.
   bool upload_package = 6;
+
+  // Git revision.
+  string revision = 7;
 }

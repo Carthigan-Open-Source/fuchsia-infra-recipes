@@ -135,7 +135,7 @@ def RunSteps(api, props):
     pkg_dir = staging_dir.join("root")
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
-    llvm_dir, revision = api.git_checkout(props.repository)
+    llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
     if target_platform.is_fuchsia:
         # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
         _, sdk_cmake_generator = fetch_fuchsia_sdk_helper_scripts(api)
