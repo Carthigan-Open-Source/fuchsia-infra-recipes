@@ -100,7 +100,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             if ret.retcode:
                 ret.presentation.status = self.m.step.FAILURE
                 raise self.m.step.StepFailure(
-                    f"`lucicfg validate` failed:\n\n```{ret.stderr.strip()}```"
+                    f"`lucicfg validate` failed:\n\n```\n{ret.stderr.strip()}\n```"
                 )
 
     def _check_for_deployment_race_conditions(self, generated_dir):

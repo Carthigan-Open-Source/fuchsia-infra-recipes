@@ -1542,7 +1542,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "`lucicfg validate` failed:\n\n```error!```"
+      "humanReason": "`lucicfg validate` failed:\n\n```\nerror!\n```"
     },
     "name": "$result"
   }
