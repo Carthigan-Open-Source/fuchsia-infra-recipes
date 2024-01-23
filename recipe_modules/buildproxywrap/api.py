@@ -27,6 +27,10 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
         )
 
     @cached_property
+    def _socket_dir(self):
+        return self.m.path.mkdtemp("buildproxy_socket_dir")
+
+    @cached_property
     def config(self):
         result = self.m.python3(
             "render buildproxywrap config",
@@ -51,29 +55,25 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
         )
         return result.json.output
 
-    def env(self, socket_dir):
+    def env(self):
         """Constructs the set of environment variables used by buildproxywrap.
-
-        Args:
-            socket_dir (str): The directory to use for build sockets.
 
         Returns: A dictionary containing the new environment.
         """
         return {
             entry["socket_path_env_var"]: self.m.path.join(
-                socket_dir, entry["socket_file_name"]
+                self._socket_dir, entry["socket_file_name"]
             )
             for entry in self.config
         }
 
-    def proxied_step(self, step_name, inner_cmd, socket_dir, **kwargs):
+    def proxied_step(self, step_name, inner_cmd, **kwargs):
         """
         Constructs and returns a step that runs inner_cmd with buildproxywrap.
 
         Args:
             step_name(str): The name of the step.
             inner_cmd (list[str]): The command to run inside of buildproxywrap.
-            socket_dir (str): The directory to use for build sockets.
             **kwargs (dict): Passed through as kwargs to step.
 
         Returns: A step that runs the inner_cmd inside of buildproxywrap.
@@ -83,7 +83,7 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
             "-socat",
             self._socat_tool,
             "-socket_dir",
-            socket_dir,
+            self._socket_dir,
             "-cfg",
             self.m.json.input(self.config),
             "--",
@@ -93,4 +93,39 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
             step_name,
             cmd,
             **kwargs,
+        )
+
+    def auth_proxied_cmd(self, cmd):
+        """Wrap command cmd by a proxy server to forward ADC auth requests.
+
+        This is meant to be run during sandboxed builds because without it, ADC
+        auth requests won't pass through the sandbox. It wraps cmd invocation to
+        complete the setup needed inside the sandbox to communicate with the
+        setup completed outside the sandbox by buildproxywrap tool.
+        """
+        return [
+            self.resource("auth_wrapper.sh"),
+            self._socat_tool,
+        ] + cmd
+
+    def ro_mounts(self):
+        """Returns the read-only mounts needed for sandboxed builds."""
+        return map(
+            str,
+            [
+                # socat is used to create a proxy metadata server inside the sandbox
+                self._socat_tool,
+                # Wrapper script for proxying Bazel auth runs inside the sandbox
+                self.resource("auth_wrapper.sh"),
+            ],
+        )
+
+    def rw_mounts(self):
+        """Returns the read-write mounts needed for sandboxed builds."""
+        return map(
+            str,
+            [
+                self._socket_dir,
+                *self.env().values(),
+            ],
         )
