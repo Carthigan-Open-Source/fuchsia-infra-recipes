@@ -26,6 +26,7 @@ DEPS = [
     "fuchsia/platform_util",
     "fuchsia/python3",
     "fuchsia/rbe",
+    "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
     "fuchsia/zlib",
@@ -927,8 +928,7 @@ def RunSteps(
         ]:
             options.extend(
                 [
-                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s"
-                    % cipd_dir.join("model", "tensorflow"),
+                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % api.tensorflow.path,
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
                     % cipd_dir.join("model", "InlinerSizeModel.h"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
