@@ -892,7 +892,7 @@ class TestingApi(recipe_api.RecipeApi):
         raise self.m.step.StepFailure("\n".join(error_lines))
 
     def passed_test_msg(self, results):
-        """Returns a summary of passed tests for a list of FuchsiaTestResults.
+        """Returns a summary of passed and flaky tests for a list of FuchsiaTestResults.
 
         Assumes that all tests passed.
         """
@@ -900,7 +900,15 @@ class TestingApi(recipe_api.RecipeApi):
         for result in results:
             passed_count += len(result.passed_tests)
 
-        return f"{pluralize('test', passed_count)} passed."
+        flaked_count = 0
+        for result in results:
+            flaked_count += len(result.flaked_tests)
+        flakes_msg = ""
+
+        # TODO(danikay): Consider flakes across task attempts
+        if flaked_count > 0:  # pragma: no cover
+            flakes_msg = f"{pluralize('test', flaked_count)} flaked"
+        return f"{pluralize('test', passed_count)} passed{flakes_msg}."
 
     def test_results_from_skipped_shards(self, shards):
         """Converts the given set of skipped shards to a set of test results.
