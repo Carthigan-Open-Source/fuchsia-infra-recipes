@@ -2945,7 +2945,7 @@
       "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
       "-DLLVM_HOST_TRIPLE=x86_64-linux-gnu",
       "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
-      "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMAsmParser;LLVMBinaryFormat;LLVMBitReader;LLVMBitstreamReader;LLVMCodeGenTypes;LLVMCore;LLVMDebugInfoCodeView;LLVMDebugInfoDWARF;LLVMDemangle;LLVMIRReader;LLVMMC;LLVMMCDisassembler;LLVMMCParser;LLVMObject;LLVMRemarks;LLVMRISCVDesc;LLVMRISCVDisassembler;LLVMRISCVInfo;LLVMSupport;LLVMTargetParser;LLVMTextAPI;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info",
+      "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMAnalysis;LLVMAggressiveInstCombine;LLVMAsmParser;LLVMAsmPrinter;LLVMBinaryFormat;LLVMBitReader;LLVMBitWriter;LLVMBitstreamReader;LLVMCFGuard;LLVMCodeGen;LLVMCodeGenTypes;LLVMCore;LLVMCoroutines;LLVMDebugInfoCodeView;LLVMDebugInfoDWARF;LLVMDebugInfoMSF;LLVMDebugInfoPDB;LLVMDemangle;LLVMExecutionEngine;LLVMFrontendOffloading;LLVMFrontendOpenMP;LLVMGlobalISel;LLVMHipStdPar;LLVMInstCombine;LLVMInstrumentation;LLVMipo;LLVMIRPrinter;LLVMIRReader;LLVMLinker;LLVMMC;LLVMMCDisassembler;LLVMMCJIT;LLVMMCParser;LLVMObjCARCOpts;LLVMObject;LLVMOrcShared;LLVMOrcTargetProcess;LLVMPasses;LLVMProfileData;LLVMRemarks;LLVMRISCVDesc;LLVMRISCVDisassembler;LLVMRISCVInfo;LLVMRuntimeDyld;LLVMScalarOpts;LLVMSelectionDAG;LLVMSupport;LLVMSymbolize;LLVMTarget;LLVMTargetParser;LLVMTextAPI;LLVMTransformUtils;LLVMVectorize;LLVMX86CodeGen;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info",
       "-DLLVM_BUILD_LLVM_DYLIB=ON",
       "-DLLVM_ENABLE_PROJECTS=llvm",
       "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
