@@ -3505,9 +3505,9 @@
       "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_POLICY_DEFAULT_CMP0056=NEW;-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-DCMAKE_C_FLAGS=-I[START_DIR]/cipd/sdk/pkg/fdio/include -I[START_DIR]/cipd/sdk/pkg/zx/include",
       "-DCMAKE_CXX_FLAGS=-I[START_DIR]/cipd/sdk/pkg/fdio/include -I[START_DIR]/cipd/sdk/pkg/zx/include",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/cipd/sdk/arch/x64/lib -L[START_DIR]/sdk_build -ldl -lpthread -lfdio -lzircon -lzx",
-      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/cipd/sdk/arch/x64/lib -L[START_DIR]/sdk_build -ldl -lpthread -lfdio -lzircon -lzx",
-      "-DCMAKE_EXE_LINKER_FLAGS=-L[START_DIR]/cipd/sdk/arch/x64/lib -L[START_DIR]/sdk_build -ldl -lpthread -lfdio -lzircon -lzx"
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/cipd/sdk/arch/arm64/lib -L[START_DIR]/sdk_build -ldl -lpthread -lfdio -lzircon -lzx",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/cipd/sdk/arch/arm64/lib -L[START_DIR]/sdk_build -ldl -lpthread -lfdio -lzircon -lzx",
+      "-DCMAKE_EXE_LINKER_FLAGS=-L[START_DIR]/cipd/sdk/arch/arm64/lib -L[START_DIR]/sdk_build -ldl -lpthread -lfdio -lzircon -lzx"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

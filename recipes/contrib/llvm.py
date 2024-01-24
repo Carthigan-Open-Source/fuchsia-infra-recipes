@@ -271,9 +271,9 @@ def RunSteps(api, props):
             llvm_linker_flags = [
                 f"-DCMAKE_C_FLAGS=-I{fuchsia_sdk_dir}/pkg/fdio/include -I{fuchsia_sdk_dir}/pkg/zx/include",
                 f"-DCMAKE_CXX_FLAGS=-I{fuchsia_sdk_dir}/pkg/fdio/include -I{fuchsia_sdk_dir}/pkg/zx/include",
-                f"-DCMAKE_SHARED_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
-                f"-DCMAKE_MODULE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
-                f"-DCMAKE_EXE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/x64/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
+                f"-DCMAKE_SHARED_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/{target_arch}/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
+                f"-DCMAKE_MODULE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/{target_arch}/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
+                f"-DCMAKE_EXE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/{target_arch}/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
             ]
 
         # We only need a host build.
