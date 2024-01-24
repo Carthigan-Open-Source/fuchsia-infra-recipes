@@ -61,6 +61,21 @@
     "cmd": [
       "git",
       "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
+    "name": "checkout integration.checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
       "fetch.uriprotocols",
       "https"
     ],
@@ -159,6 +174,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "name": "checkout integration.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "checkout integration.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

@@ -62,6 +62,21 @@
     "cmd": [
       "git",
       "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]/-",
+    "infra_step": true,
+    "name": "checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
       "fetch.uriprotocols",
       "https"
     ],

@@ -179,6 +179,11 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 self.m.git.init(**kwargs)
             self.m.git.remote_add(remote or "origin", url)
 
+            # Enable the use of long paths to avoid path limit issues on Windows.
+            self.m.git.config(
+                "core.longpaths", "true", step_name="set core.longpaths", **kwargs
+            )
+
             if use_packfiles:
                 self._enable_packfiles(**kwargs)
 
@@ -205,6 +210,14 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             f"remote.{remote}.url" or "origin",
                             url,
                             step_name="remote set-url",
+                            **kwargs,
+                        )
+
+                        # Enable the use of long paths to avoid path limit issues on Windows.
+                        self.m.git.config(
+                            "core.longpaths",
+                            "true",
+                            step_name="set core.longpaths",
                             **kwargs,
                         )
 
