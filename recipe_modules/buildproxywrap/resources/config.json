@@ -19,8 +19,8 @@
   },
   {
     "name": "bazel-auth",
-    "socket_file_name": "bazel_auth.sock",
+    "socket_file_name": "auth.sock",
     "socket_path_env_var": "BAZEL_auth_socket_path",
-    "server_address": "${luci_gce_meta}"
+    "server_address": "${luci_context_host}:${luci_context_port}"
   }
 ]

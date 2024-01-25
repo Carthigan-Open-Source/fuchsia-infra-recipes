@@ -1226,9 +1226,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "-context",
             context_path,
         ]
+        bpw_socket_dir = ""
+        bpw_env = {}
         if use_buildproxywrap:
-            env.update(self.m.buildproxywrap.env())
-            fint_cmd = self.m.buildproxywrap.auth_proxied_cmd(fint_cmd)
+            bpw_socket_dir = str(self.m.path.mkdtemp("buildproxy_socket_dir"))
+            bpw_env = self.m.buildproxywrap.env(bpw_socket_dir)
+            env.update(bpw_env)
         # Never sandbox on macOS, because nsjail is Linux-specific.
         if use_sandboxing and not self.m.platform.is_mac:
             self.m.file.ensure_directory(
@@ -1258,11 +1261,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         # would be nice if we could have it invoke a vendored
                         # version instead, at which point we can remove this mount.
                         "/usr/bin/openssl",
-                        *(
-                            self.m.buildproxywrap.ro_mounts()
-                            if use_buildproxywrap
-                            else []
-                        ),
                     ],
                 ),
                 rw_mounts=filter(
@@ -1278,12 +1276,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         "/dev/null",
                         "/dev/urandom",
                         env.get("RBE_socket_path"),
-                        *(
-                            self.m.buildproxywrap.rw_mounts()
-                            if use_buildproxywrap
-                            else []
-                        ),
-                    ],
+                        bpw_socket_dir,
+                    ]
+                    + list(bpw_env.values()),
                 ),
                 use_linux_tools=True,
                 use_luci_git=True,
@@ -1299,6 +1294,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 step = self.m.buildproxywrap.proxied_step(
                     step_name,
                     inner_cmd=fint_cmd,
+                    socket_dir=bpw_socket_dir,
                     ok_ret="any",
                     timeout=timeout,
                     **kwargs,
