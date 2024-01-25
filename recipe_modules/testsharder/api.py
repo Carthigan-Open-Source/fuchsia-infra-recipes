@@ -49,9 +49,6 @@ class Shard:
     # The path to the shard specific package repository.
     pkg_repo = attr.ib(type=str, default="")
 
-    # A dictionary containing the images to override in this shard.
-    image_overrides = attr.ib(factory=dict)
-
     # The name of the product bundle to use for this shard.
     product_bundle = attr.ib(type=str, default="")
 
@@ -72,7 +69,6 @@ class Shard:
             netboot=jsond["environment"].get("netboot", False),
             timeout_secs=jsond.get("timeout_secs", 0),
             pkg_repo=jsond.get("pkg_repo", ""),
-            image_overrides=jsond.get("image_overrides", {}),
             product_bundle=jsond.get("product_bundle", ""),
             summary=jsond.get("summary", {}),
         )

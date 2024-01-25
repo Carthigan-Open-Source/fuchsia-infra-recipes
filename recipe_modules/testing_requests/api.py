@@ -193,10 +193,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
         # Non-bringup products require ssh access to the target. The bringup
-        # product and zbi tests require serial. A zbi test shard is
-        # distinguished by a non-empty image_overrides field.
+        # product and boot tests require serial. A boot test shard is
+        # distinguished by a non-empty product_bundle field.
         need_ssh = "bringup" not in build_results.set_metadata.product
-        need_serial = not need_ssh or bool(shard.image_overrides)
+        need_serial = not need_ssh or bool(shard.product_bundle)
 
         # This command spins up a metadata server that allows its subcommands to
         # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
@@ -311,33 +311,28 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 ]
             )
 
-            if not shard.product_bundle and shard.image_overrides:
-                cmd.extend(
-                    ["-image-overrides", self.m.json.dumps(shard.image_overrides)]
-                )
-
             cmd.extend(["-ffx", "./" + register_tool("ffx")])
             if test_spec.ffx_experiment_level > 0:
                 cmd.extend(
                     ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
                 )
-            if shard.product_bundle or not shard.image_overrides:
-                product_bundle_name = (
-                    shard.product_bundle or build_results.product_bundle_name
-                )
-                if not product_bundle_name:  # pragma: nocover
-                    raise self.m.step.StepFailure("missing product bundle name")
 
-                cmd.extend(
-                    [
-                        "-product-bundles",
-                        PRODUCT_BUNDLES_JSON,
-                        "-product-bundle-name",
-                        product_bundle_name,
-                    ]
-                )
-                if shard.product_bundle:
-                    cmd.append("-boot-test")
+            product_bundle_name = (
+                shard.product_bundle or build_results.product_bundle_name
+            )
+            if not product_bundle_name:  # pragma: nocover
+                raise self.m.step.StepFailure("missing product bundle name")
+
+            cmd.extend(
+                [
+                    "-product-bundles",
+                    PRODUCT_BUNDLES_JSON,
+                    "-product-bundle-name",
+                    product_bundle_name,
+                ]
+            )
+            if shard.product_bundle:
+                cmd.append("-boot-test")
 
             if shard.pkg_repo:
                 outputs.append(BLOB_DOWNLOAD_MANIFEST)

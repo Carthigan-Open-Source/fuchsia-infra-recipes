@@ -72,9 +72,6 @@ PROPERTIES = {
         help="Whether to enable using CAS delivery of images and blobs",
         default=False,
     ),
-    "use_image_overrides": Property(
-        kind=bool, help="Whether to use image_overrides", default=False
-    ),
     "use_product_bundle": Property(
         kind=bool, help="Whether to use a product bundle from the shard", default=False
     ),
@@ -98,7 +95,6 @@ def RunSteps(
     product,
     use_ffx_max,
     use_cas,
-    use_image_overrides,
     use_product_bundle,
     use_tcg,
 ):
@@ -170,13 +166,6 @@ def RunSteps(
         use_tcg=use_tcg,
     )
 
-    image_overrides = {}
-    if use_image_overrides:
-        image_overrides = {
-            "zbi_image": "zbi-image",
-            "vbmeta_image": "vbmeta-image",
-            "qemu_kernel": "qemu-kernel",
-        }
     shards = (
         api.testsharder.Shard(
             "NAME",
@@ -194,7 +183,6 @@ def RunSteps(
             service_account="foo@bar.com",
             timeout_secs=1800,
             pkg_repo="path/to/pkg/repo",
-            image_overrides=image_overrides,
             product_bundle="product_bundle" if use_product_bundle else "",
         ),
         api.testsharder.Shard(
@@ -213,7 +201,6 @@ def RunSteps(
             service_account="foo@bar.com",
             timeout_secs=1800,
             pkg_repo="path/to/pkg/repo",
-            image_overrides=image_overrides,
         ),
     )
     task_requests = api.testing_requests.task_requests(
@@ -306,13 +293,11 @@ def GenTests(api):
     yield api.buildbucket_util.test("emu_bringup") + api.properties(
         product="products/bringup.gni",
         pave=False,
-        use_image_overrides=True,
         variants=["host-asan", "asan"],
     )
 
     yield api.buildbucket_util.test("qemu") + api.properties(
         target_arch="x64",
-        use_image_overrides=True,
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
