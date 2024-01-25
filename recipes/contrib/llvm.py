@@ -73,6 +73,7 @@ DEFAULT_COMPONENTS = [
     "LLVMCodeGenTypes",
     "LLVMCore",
     "LLVMCoroutines",
+    "LLVMDebugInfoBTF",
     "LLVMDebugInfoCodeView",
     "LLVMDebugInfoDWARF",
     "LLVMDebugInfoMSF",
