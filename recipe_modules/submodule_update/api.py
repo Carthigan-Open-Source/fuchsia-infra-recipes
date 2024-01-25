@@ -8,20 +8,12 @@ from recipe_engine import recipe_api
 class SubmoduleUpdateApi(recipe_api.RecipeApi):
     """APIs for updating submodules across projects."""
 
-    # Tool location: google3/turquoise/infra/foundation/go/submodule_update/
-
     def integration_update(self, step_name, json_input, no_commit=False):
         """Find submodules that need updating.
 
         Args:
           step_name (str): Name of the step.
           json_input (Path): Path for input as JSON.
-          Need to pass all available flags in integration_update to json:
-          google3/turquoise/infra/foundation/go/submodule_update/integration_update.go
-
-
-        Returns:
-          TODO(yupingz): Add return json file containing submodules that needed updating.
         """
         args = [
             "integration_update",
@@ -40,11 +32,6 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
         Args:
           step_name (str): Name of the step.
           json_input (Path): Path for input as JSON.
-          Need to pass all available flags in submodule_update to json:
-          google3/turquoise/infra/foundation/go/submodule_update/submodule_update.go
-
-        Returns:
-          TODO(yupingz): Add return json file of submodules that have been updated.
         """
         args = [
             "submodule_update",
