@@ -151,6 +151,16 @@ class FuchsiaTestResults:
         return flaked_tests
 
     @property
+    def skipped_tests(self):
+        """All entries in |self._outputs| for tests that skipped."""
+        self._separate_tests_by_result()
+        skipped_tests = []
+        for name, tests in self._all_name_to_tests.items():
+            if self._all_name_to_tests[name][-1]["result"] != self._TEST_RESULT_SKIP:
+                skipped_tests.extend(tests)
+        return skipped_tests
+
+    @property
     def snapshot_path(self):
         """Returns the snapshot.zip path."""
         snapshot_zip = self.results_dir.join(self._api.testing_requests.SNAPSHOT_NAME)
@@ -905,10 +915,17 @@ class TestingApi(recipe_api.RecipeApi):
             flaked_count += len(result.flaked_tests)
         flakes_msg = ""
 
+        skipped_count = 0
+        for result in results:
+            skipped_count += len(result.skipped_tests)
+        skipped_msg = ""
+
         # TODO(danikay): Consider flakes across task attempts
         if flaked_count > 0:  # pragma: no cover
-            flakes_msg = f"{pluralize('test', flaked_count)} flaked"
-        return f"{pluralize('test', passed_count)} passed{flakes_msg}."
+            flakes_msg = f", {pluralize('test', flaked_count)} flaked"
+        if skipped_count > 0:
+            skipped_msg = f", {pluralize('test', skipped_count)} skipped"
+        return f"{pluralize('test', passed_count)} passed{flakes_msg}{skipped_msg}."
 
     def test_results_from_skipped_shards(self, shards):
         """Converts the given set of skipped shards to a set of test results.
