@@ -34,6 +34,15 @@ BUG_DESCRIPTION = """A new time zone data version was released: {version}.
 
 These need to be rolled, built and patched into all current and future Fuchsia
 releases.
+
+----
+This is a semi-automated process. It requires manual action, starting from the
+point in the link below.
+
+https://fuchsia.dev/internal/intree/development/update-time-zone-definitions?hl=en#2_update_pinned_versions
+
+As the process becomes more automated, the manual part will shrink and possibly
+disappear altogether.
 """
 
 
@@ -120,7 +129,7 @@ def GenTests(api):
     def properties(**kwargs):
         props = {
             "repo": "https://host/foo",
-            "tzdata_cipd_package_name": "fuchsia/third_party/zoneinfo",
+            "tzdata_cipd_package_name": "fuchsia/third_party/tzres",
             "icu_data_version": "44",
             "endianness": "le",
             "roll_options": {

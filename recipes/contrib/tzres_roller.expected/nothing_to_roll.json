@@ -515,7 +515,7 @@
       "-tag",
       "version",
       "-flexible-pkg",
-      "fuchsia/third_party/zoneinfo"
+      "fuchsia/third_party/tzres"
     ],
     "name": "resolve common tags",
     "~followup_annotations": [
@@ -531,7 +531,7 @@
   },
   {
     "cmd": [],
-    "name": "package fuchsia/third_party/zoneinfo with version 2022b already is in CIPD"
+    "name": "package fuchsia/third_party/tzres with version 2022b already is in CIPD"
   },
   {
     "name": "$result",

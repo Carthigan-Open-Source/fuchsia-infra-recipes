@@ -515,7 +515,7 @@
       "-tag",
       "version",
       "-flexible-pkg",
-      "fuchsia/third_party/zoneinfo"
+      "fuchsia/third_party/tzres"
     ],
     "name": "resolve common tags",
     "~followup_annotations": [
@@ -605,7 +605,7 @@
     "name": "cipd",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/zoneinfo\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/tzres\"@@@",
       "@@@SET_BUILD_PROPERTY@version@\"2022b\"@@@"
     ]
   },
@@ -614,7 +614,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/third_party.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/zoneinfo\", \"root\": \"[CLEANUP]/staging_dir\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/third_party.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/tzres\", \"root\": \"[CLEANUP]/staging_dir\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/third_party.pkg",
       "-hash-algo",
@@ -622,13 +622,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/third_party/zoneinfo",
+    "name": "cipd.build fuchsia/third_party/tzres",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/zoneinfo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/tzres\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -638,13 +638,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/zoneinfo",
+      "fuchsia/third_party/tzres",
       "-tag",
       "version:2022b",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/zoneinfo version:2022b",
+    "name": "cipd.cipd search fuchsia/third_party/tzres version:2022b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -667,17 +667,17 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.register fuchsia/third_party/zoneinfo",
+    "name": "cipd.register fuchsia/third_party/tzres",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/zoneinfo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/tzres\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/zoneinfo@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/zoneinfo/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/tzres@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/tzres/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -772,7 +772,7 @@
       "-summary",
       "action required: publish time zone update, version 2022b",
       "-description",
-      "A new time zone data version was released: 2022b.\n\nThese need to be rolled, built and patched into all current and future Fuchsia\nreleases.\n",
+      "A new time zone data version was released: 2022b.\n\nThese need to be rolled, built and patched into all current and future Fuchsia\nreleases.\n\n----\nThis is a semi-automated process. It requires manual action, starting from the\npoint in the link below.\n\nhttps://fuchsia.dev/internal/intree/development/update-time-zone-definitions?hl=en#2_update_pinned_versions\n\nAs the process becomes more automated, the manual part will shrink and possibly\ndisappear altogether.\n",
       "-component-id",
       "1360843"
     ],
