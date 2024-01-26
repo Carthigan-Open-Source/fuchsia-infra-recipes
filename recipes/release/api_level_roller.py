@@ -86,8 +86,22 @@ def GenTests(api):
 
     default_platform_version = (
         {
-            "in_development_api_level": 3,
-            "supported_fuchsia_api_levels": [1, 2],
+            "data": {
+                "api_levels": {
+                    "1": {
+                        "status": "unsupported",
+                    },
+                    "2": {
+                        "status": "supported",
+                    },
+                    "3": {
+                        "status": "supported",
+                    },
+                    "4": {
+                        "status": "in-development",
+                    },
+                }
+            }
         },
     )
     yield api.test("nothing_to_roll") + api.gitiles.fetch(
@@ -105,8 +119,25 @@ def GenTests(api):
         "resolve current API levels",
         api.file.read_json(
             {
-                "in_development_api_level": 4,
-                "supported_fuchsia_api_levels": [1, 2, 3],
-            },
+                "data": {
+                    "api_levels": {
+                        "1": {
+                            "status": "unsupported",
+                        },
+                        "2": {
+                            "status": "unsupported",
+                        },
+                        "3": {
+                            "status": "supported",
+                        },
+                        "4": {
+                            "status": "supported",
+                        },
+                        "5": {
+                            "status": "in-development",
+                        },
+                    }
+                }
+            }
         ),
     ) + default_props
