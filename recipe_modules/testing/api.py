@@ -135,7 +135,10 @@ class FuchsiaTestResults:
         for name, tests in self._fail_name_to_tests.items():
             # If the last run of the test did not pass, consider this a failed
             # test.
-            if self._all_name_to_tests[name][-1]["result"] != self._TEST_RESULT_PASS:
+            if self._all_name_to_tests[name][-1]["result"] not in [
+                self._TEST_RESULT_PASS,
+                self._TEST_RESULT_SKIP,
+            ]:
                 failed_tests.extend(tests)
         return failed_tests
 
@@ -156,7 +159,7 @@ class FuchsiaTestResults:
         self._separate_tests_by_result()
         skipped_tests = []
         for name, tests in self._all_name_to_tests.items():
-            if self._all_name_to_tests[name][-1]["result"] != self._TEST_RESULT_SKIP:
+            if self._all_name_to_tests[name][-1]["result"] == self._TEST_RESULT_SKIP:
                 skipped_tests.extend(tests)
         return skipped_tests
 
@@ -195,8 +198,6 @@ class FuchsiaTestResults:
             for test in tests:
                 if test["result"] == self._TEST_RESULT_TIMEOUT:
                     status = "timed out"
-                elif test["result"] == self._TEST_RESULT_SKIP:
-                    status = "skipped"
                 else:
                     status = "failed"
 

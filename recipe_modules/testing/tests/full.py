@@ -183,12 +183,12 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="fuchsia-skipped-0001",
                     dimensions=dict(device_type="QEMU"),
-                    summary={"tests": [{"name": "test1", "result": "PASSED"}]},
+                    summary={"tests": [{"name": "test1", "result": "SKIP"}]},
                 ),
                 api.testsharder.shard(
                     name="fuchsia-skipped-0002",
                     dimensions=dict(device_type="NUC"),
-                    summary={"tests": [{"name": "test2", "result": "PASSED"}]},
+                    summary={"tests": [{"name": "test2", "result": "SKIP"}]},
                 ),
             ],
         )
@@ -541,8 +541,7 @@ def GenTests(api):
         )
         + api.testing.test_step_data(
             shard_name="affected:fuchsia-0000",
-            # Cover the code path that handles skipped tests.
-            test_status="SKIP",
+            failure=True,
             iteration=1,
         )
         + api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2)

@@ -111,7 +111,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@        {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"name\": \"test1\",@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"result\": \"PASSED\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"result\": \"SKIP\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      ]@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
@@ -137,7 +137,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@        {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"name\": \"test2\",@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"result\": \"PASSED\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"result\": \"SKIP\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      ]@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
@@ -3262,7 +3262,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"tests\": [{\"name\": \"test1\", \"result\": \"PASSED\"}]}",
+      "{\"tests\": [{\"name\": \"test1\", \"result\": \"SKIP\"}]}",
       "[CLEANUP]/fuchsia-skipped-0001_tmp_1/summary.json"
     ],
     "infra_step": true,
@@ -3281,7 +3281,7 @@
     "name": "upload fuchsia-skipped-0001 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"test1\", \"result\": \"PASSED\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"test1\", \"result\": \"SKIP\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -3404,7 +3404,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"tests\": [{\"name\": \"test2\", \"result\": \"PASSED\"}]}",
+      "{\"tests\": [{\"name\": \"test2\", \"result\": \"SKIP\"}]}",
       "[CLEANUP]/fuchsia-skipped-0002_tmp_1/summary.json"
     ],
     "infra_step": true,
@@ -3423,7 +3423,7 @@
     "name": "upload fuchsia-skipped-0002 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"test2\", \"result\": \"PASSED\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"test2\", \"result\": \"SKIP\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
