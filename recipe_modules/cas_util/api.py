@@ -54,8 +54,11 @@ class CasUtilApi(recipe_api.RecipeApi):
             cas_digest = do_upload(step_name or "archive")
         return cas_digest
 
-    def download(self, digest, output_dir, step_name=None):
+    def download(self, digest, output_dir, step_name=None, cas_instance=None):
         """Downloads the archive with the CAS digest into output_dir."""
-        self.m.cas.download(
-            step_name or "download", digest=digest, output_dir=output_dir
-        )
+        if not cas_instance:
+            cas_instance = self.m.cas.instance
+        with self.m.cas.with_instance(cas_instance):
+            self.m.cas.download(
+                step_name or "download", digest=digest, output_dir=output_dir
+            )

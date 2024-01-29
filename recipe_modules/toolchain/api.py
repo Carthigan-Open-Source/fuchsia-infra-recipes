@@ -159,7 +159,10 @@ class ToolchainApi(recipe_api.RecipeApi):
                             "git_revision": git_revision_info,
                         },
                         "$fuchsia/checkout": {
-                            toolchain_name: {"cas_digest": digest},
+                            toolchain_name: {
+                                "cas_digest": digest,
+                                "cas_instance": self.m.cas.instance,
+                            },
                             "gitiles_commit": jsonpb.MessageToDict(
                                 common_pb2.GitilesCommit(
                                     host=fuchsia_host,

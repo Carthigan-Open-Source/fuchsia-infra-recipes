@@ -1246,6 +1246,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     step_name="download",
                     digest=toolchain.cas_digest,
                     output_dir=toolchain_dir,
+                    cas_instance=toolchain.cas_instance,
                 )
             elif toolchain.cipd_version:
                 pkgs = self.m.cipd.EnsureFile()

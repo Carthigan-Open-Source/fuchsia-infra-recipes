@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/git",
+    "recipe_engine/cas",
     "recipe_engine/json",
     "recipe_engine/scheduler",
     "recipe_engine/step",

@@ -116,7 +116,7 @@
       }
     },
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-arm64\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"clang_toolchain\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\"}, \"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-arm64\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"clang_toolchain\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}, \"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -132,7 +132,8 @@
       "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@input@                        \"$fuchsia/checkout\": {@@@",
       "@@@STEP_LOG_LINE@input@                            \"clang_toolchain\": {@@@",
-      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\"@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
       "@@@STEP_LOG_LINE@input@                            },@@@",
       "@@@STEP_LOG_LINE@input@                            \"gitiles_commit\": {@@@",
       "@@@STEP_LOG_LINE@input@                                \"host\": \"fuchsia.googlesource.com\",@@@",
@@ -184,7 +185,7 @@
       }
     },
     "name": "luci-scheduler.EmitTriggers (2)",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-x64\", \"project\": \"other_project\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"clang_toolchain\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\"}, \"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00002\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000003000000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-x64\", \"project\": \"other_project\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"clang_toolchain\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}, \"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00002\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000003000000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -200,7 +201,8 @@
       "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@input@                        \"$fuchsia/checkout\": {@@@",
       "@@@STEP_LOG_LINE@input@                            \"clang_toolchain\": {@@@",
-      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\"@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
       "@@@STEP_LOG_LINE@input@                            },@@@",
       "@@@STEP_LOG_LINE@input@                            \"gitiles_commit\": {@@@",
       "@@@STEP_LOG_LINE@input@                                \"host\": \"fuchsia.googlesource.com\",@@@",

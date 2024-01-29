@@ -44,8 +44,11 @@ message InputProperties {
     // is no way for a triggered build to "unset" a field set on the builder.
     string cas_digest = 1;
 
+    // CAS instance corresponding to the CAS digest.
+    string cas_instance = 2;
+
     // CIPD version string.
-    string cipd_version = 2;
+    string cipd_version = 3;
   }
 
   // clang toolchain used to build fuchsia.
