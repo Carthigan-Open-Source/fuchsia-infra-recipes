@@ -108,7 +108,11 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    build_lldb = target_platform in ["linux-amd64", "linux-arm64", "mac-amd64"]
+    build_lldb = host_platform == target_platform and target_platform in [
+        "linux-amd64",
+        "linux-arm64",
+        "mac-amd64",
+    ]
 
     manifest = Manifest()
     use_ninjatrace = False
