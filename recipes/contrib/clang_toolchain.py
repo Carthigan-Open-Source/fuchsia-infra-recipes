@@ -108,7 +108,7 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    build_lldb = target_platform in ["linux-amd64", "mac-amd64"]
+    build_lldb = target_platform in ["linux-amd64", "linux-arm64", "mac-amd64"]
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -1220,8 +1220,6 @@ def RunSteps(
                     "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
                     # http://fxbug.dev/132379
                     "lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py",
-                    # http://fxbug.dev/132425
-                    "lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
                     # http://fxbug.dev/132431
                     "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
                 ]
@@ -1242,6 +1240,33 @@ def RunSteps(
                 elif api.platform.is_mac:
                     # Just run a smoke test. See http://fxbug.dev/319159788.
                     filter_regexps.append("commands/expression")
+
+                if target_platform == "linux-arm64":
+                    xfail_tests.extend(
+                        [
+                            # http://fxbug.dev/322406146
+                            "lldb-api :: commands/expression/import-std-module/basic/TestImportStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/conflicts/TestStdModuleWithConflicts.py",
+                            "lldb-api :: commands/expression/import-std-module/forward_list-dbg-info-content/TestDbgInfoContentForwardListFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/forward_list/TestForwardListFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/iterator/TestIteratorFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/list-dbg-info-content/TestDbgInfoContentListFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/list/TestListFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/retry-with-std-module/TestRetryWithStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/shared_ptr-dbg-info-content/TestSharedPtrDbgInfoContentFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/shared_ptr/TestSharedPtrFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/sysroot/TestStdModuleSysroot.py",
+                            "lldb-api :: commands/expression/import-std-module/weak_ptr-dbg-info-content/TestDbgInfoContentWeakPtrFromStdModule.py",
+                            "lldb-api :: commands/expression/import-std-module/weak_ptr/TestWeakPtrFromStdModule.py",
+                        ]
+                    )
+                else:
+                    xfail_tests.extend(
+                        [
+                            # http://fxbug.dev/132425
+                            "lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
+                        ]
+                    )
 
                 with api.context(
                     env={
@@ -1559,8 +1584,7 @@ def build_libffi(api, arguments, destdir, manifest):
                     "--disable-shared",
                     *COMMON_CONFIGURE_OPTIONS,
                     "CPPFLAGS=--sysroot={host_sysroot}",
-                    # Use c89 because the library relies on prototypeless functions.
-                    "CFLAGS=-O3 -fPIC -std=c89 {cflags}",
+                    "CFLAGS=-O3 -fPIC -Wno-error=implicit-function-declaration {cflags}",
                     "LDFLAGS=--sysroot={host_sysroot} {ldflags}",
                 ]
             ],
