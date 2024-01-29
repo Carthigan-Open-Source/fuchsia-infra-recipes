@@ -91,4 +91,7 @@ message Options {
   // The push options to add to the `git push` command when uploading the roll
   // CL.
   repeated string push_options = 21;
+
+  // The number of times to retry CQ on the roll CL if it fails.
+  int32 cq_retries = 22;
 }

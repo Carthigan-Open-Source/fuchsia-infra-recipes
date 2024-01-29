@@ -355,6 +355,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
             change.cq_result = self._wait_for_cq(change, opts)
 
+        # However, if cq_retries is > 0, then try rerunning CQ if it failed.
+        for i in range(opts.cq_retries):
+            if not change.success:
+                self.m.gerrit.set_review(
+                    "retry CQ", change.id, labels=labels, host=change.host
+                )
+                change.cq_result = self._wait_for_cq(change, opts)
+            else:
+                break
+
         try:
             if not change.success and opts.cc_on_failure_emails:
                 self.m.gerrit.set_review(

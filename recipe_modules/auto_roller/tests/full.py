@@ -76,6 +76,7 @@ def GenTests(api):
         reviewer_emails=None,
         permit_recommended=False,
         wait_for_merge=False,
+        cq_retries=0,
         **kwargs,
     ):
         remote = "https://fuchsia.googlesource.com/integration"
@@ -102,6 +103,7 @@ def GenTests(api):
                 permit_recommended=permit_recommended,
                 wait_for_merge=wait_for_merge,
                 push_options=["opt1"],
+                cq_retries=cq_retries,
             ),
         }
         props.update(kwargs)
@@ -165,8 +167,9 @@ def GenTests(api):
                 common.StringPair(key="scheduler_job_id", value="fuchsia/trigger-123")
             ],
         )
-        + properties()
+        + properties(cq_retries=1)
         + api.auto_roller.failure()
+        + api.auto_roller.failure(name="check for completion (2).check if done ({})")
     )
 
     yield (
@@ -181,8 +184,12 @@ def GenTests(api):
             # Do not collide with other concurrent dryruns.
             create_unique_change_id=True,
             dry_run=True,
+            cq_retries=2,
         )
-        + api.auto_roller.dry_run_success()
+        + api.auto_roller.dry_run_failure()
+        + api.auto_roller.dry_run_success(
+            name="check for completion (2).check if done ({})"
+        )
     )
 
     yield (
