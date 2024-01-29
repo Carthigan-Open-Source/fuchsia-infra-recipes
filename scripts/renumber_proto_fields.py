@@ -22,7 +22,7 @@ def renumber_fields(lines):
     levels = []
     for i, line in enumerate(lines):
         stripped = line.split("//")[0].strip()
-        if stripped.startswith("//"):
+        if not stripped:
             continue
         if stripped.endswith("{"):
             if stripped.startswith("enum"):
@@ -42,12 +42,19 @@ def renumber_fields(lines):
             continue
 
         # A single line may contain multiple fields.
-        for match in re.finditer(r"(\w+ =|reserved) \d+(\s*(\[.*\])?);", stripped):
-            if match.group(1) == "reserved":
+        for match in re.finditer(
+            r"((?P<reserved>reserved\s+\w+(\s*(,|to\s)\s*\w+)*)|(?P<field>\w+ =) \d+(?P<option>\s*(\[.*\])?));",
+            stripped,
+        ):
+            if match.group("reserved"):
                 # Reserved fields are not necessary in recipe property protos.
                 newlines[i] = line.replace(match.group(0), "")
                 continue
-            new = "%s %d%s;" % (match.group(1), levels[-1], match.group(2) or "")
+            new = "%s %d%s;" % (
+                match.group("field"),
+                levels[-1],
+                match.group("option") or "",
+            )
             newlines[i] = line.replace(match.group(0), new)
             levels[-1] += 1
 
