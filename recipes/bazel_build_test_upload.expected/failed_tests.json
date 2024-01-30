@@ -504,7 +504,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--recurse-submodules"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
@@ -646,6 +647,7 @@
       "submodule",
       "update",
       "--init",
+      "--recursive",
       "--jobs",
       "4"
     ],

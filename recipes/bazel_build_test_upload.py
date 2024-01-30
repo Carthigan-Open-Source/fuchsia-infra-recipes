@@ -73,6 +73,7 @@ def RunSteps(api, props):
         props.remote,
         path=checkout_dir,
         ignore_build_input=bool(props.remote_under_test),
+        recursive=True,
     )
 
     if props.remote_under_test:
