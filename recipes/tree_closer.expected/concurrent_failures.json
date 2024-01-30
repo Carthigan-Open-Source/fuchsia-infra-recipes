@@ -230,7 +230,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::autogardener]/resources/cipd.ensure",
+      "RECIPE[fuchsia::tree_closer].resources/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,

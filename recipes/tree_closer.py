@@ -24,8 +24,8 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
 
 DEPS = [
-    "fuchsia/autogardener",
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_ensure",
     "fuchsia/gitiles",
     "fuchsia/issuetracker",
     "fuchsia/luci_config",
@@ -142,10 +142,10 @@ def RunSteps(api, props):
             )
 
         try:
-            culprit_ranking_text = api.autogardener.find_culprits(
-                [b.id for b in closure_reason.failed_builds()]
+            culprit_ranking_text = run_autogardener(
+                api, [b.id for b in closure_reason.failed_builds()]
             )
-        except Exception:  # pragma: no cover
+        except api.step.StepFailure:  # pragma: no cover
             # TODO(olivernewman): Raise autogardener exceptions at the end of
             # the build after closing the tree.
             culprit_ranking_text = ""
@@ -414,6 +414,36 @@ def last_n_builds(api, console_builder, n):
         predicate, limit=n, step_name=builder_name, fields=fields
     )
     return builds
+
+
+def run_autogardener(api, build_ids):
+    """Given IDs of failed buildbucket builds, run culprit analysis.
+
+    Args:
+        build_ids (seq of int): List of failing build IDs.
+
+    Returns: A markdown-formatting string containing a ranking of potential
+    culprit changes.
+    """
+    exe = api.cipd_ensure(
+        api.resource("cipd.ensure"),
+        "fuchsia/infra/autogardener/${platform}",
+    )
+    cmd = [
+        exe,
+        "culprit",
+        "-json-output",
+        api.json.output(),
+    ]
+    cmd.extend(build_ids)
+    return api.step(
+        "find culprits",
+        cmd,
+        step_test_data=lambda: api.json.test_api.output(
+            {"markdown_output": "1. foo\n2. bar"}
+        ),
+        timeout=datetime.timedelta(minutes=10),
+    ).json.output["markdown_output"]
 
 
 def file_bug(
