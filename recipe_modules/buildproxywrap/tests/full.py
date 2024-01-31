@@ -4,16 +4,18 @@
 
 DEPS = [
     "fuchsia/buildproxywrap",
-    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    api.buildproxywrap.env(api.path.mkdtemp())
-    api.buildproxywrap.proxied_step(
+    bpw = api.buildproxywrap.new_instance()
+    bpw.env()
+    bpw.ro_mounts()
+    bpw.rw_mounts()
+    bpw.auth_proxied_cmd(["foo", "bar"])
+    bpw.proxied_step(
         "proxied step",
         ["foo", "bar"],
-        api.path.mkdtemp("socket_dir"),
         ok_ret="any",
         timeout=60,
     )

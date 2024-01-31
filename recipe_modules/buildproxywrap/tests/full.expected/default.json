@@ -283,7 +283,7 @@
       "-socat",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
       "-socket_dir",
-      "[CLEANUP]/socket_dir_tmp_1",
+      "[CLEANUP]/buildproxy_socket_dir_tmp_1",
       "-cfg",
       "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",

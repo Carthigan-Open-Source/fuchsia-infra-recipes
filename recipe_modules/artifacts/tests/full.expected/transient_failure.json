@@ -1327,12 +1327,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "//",
-      "BUILDBUCKET_ID": "0",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -1346,12 +1342,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages.read ensure file",
@@ -1381,12 +1372,8 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "//",
-      "BUILDBUCKET_ID": "0",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -1400,12 +1387,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure package directory",
@@ -1427,12 +1409,8 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "//",
-      "BUILDBUCKET_ID": "0",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -1446,12 +1424,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure_installed",
@@ -1496,12 +1469,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "//",
-      "BUILDBUCKET_ID": "0",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -1515,12 +1484,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "build.ensure fuchsia/third_party/socat/${platform}.get packages.read ensure file",
@@ -1550,12 +1514,8 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "//",
-      "BUILDBUCKET_ID": "0",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -1569,12 +1529,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure package directory",
@@ -1596,12 +1551,8 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "//",
-      "BUILDBUCKET_ID": "0",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -1615,12 +1566,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure_installed",
@@ -1649,6 +1595,8 @@
       "-cfg",
       "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
       "--",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
