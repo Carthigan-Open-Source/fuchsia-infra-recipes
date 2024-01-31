@@ -425,11 +425,15 @@ def run_build_steps(
 
     if spec.build.report_binary_sizes:
         build_results.report_binary_sizes()
-    if spec.build.check_size_budgets:
-        build_results.check_size_budgets()
     if spec.build.report_binary_sizes and spec.build.size_diff_ci_bucket:
         # Run this check as late as possible to increase the odds that a
         # baseline CI build is found.
+        build_results.diff_product_size(
+            api.sso.sso_to_https(spec.checkout.remote),
+            checkout.integration_revision,
+            spec.build.size_diff_ci_bucket,
+            ci_builder=spec.build.size_diff_ci_builder,
+        )
         build_results.check_size_creep(
             api.sso.sso_to_https(spec.checkout.remote),
             checkout.integration_revision,
@@ -438,12 +442,10 @@ def run_build_steps(
             gerrit_changes=bb_input.gerrit_changes,
             size_creep_label=spec.build.size_creep_label,
         )
-        build_results.diff_product_size(
-            api.sso.sso_to_https(spec.checkout.remote),
-            checkout.integration_revision,
-            spec.build.size_diff_ci_bucket,
-            ci_builder=spec.build.size_diff_ci_builder,
-        )
+
+    # Run this last so that we still run a size diff even if the budgets have gone over.
+    if spec.build.check_size_budgets:
+        build_results.check_size_budgets()
 
 
 def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
