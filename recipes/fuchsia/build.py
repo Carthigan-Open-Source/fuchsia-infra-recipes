@@ -16,6 +16,9 @@ from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
+# This represents a map of tool name to CAS digest for the tools provided in the
+# cas_tools property. Must be kept in sync with sdk.py.
+CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
 
 DEPS = [
     "fuchsia/artifacts",
@@ -306,6 +309,19 @@ def run_build_steps(
                 api.step.active_result.presentation.properties[
                     BAZEL_SDK_OUTPUT_KEY
                 ] = bazel_sdk_digest
+
+    if props.cas_tools:
+        tools_cas_digests = {}
+        for tool in props.cas_tools:
+            tool_path = build_results.tool(tool)
+            tools_cas_digests[tool] = api.cas_util.upload(
+                api.path.dirname(tool_path),
+                [tool_path],
+                step_name=f"upload {tool} to CAS",
+            )
+        api.step.active_result.presentation.properties[
+            CAS_TOOLS_OUTPUT_KEY
+        ] = tools_cas_digests
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -836,7 +852,11 @@ def GenTests(api):
     yield (
         test("sdk", tryjob=False)
         + properties(
-            run_tests=False, sdk_subbuild=True, sdk_id="sdk-id", is_release_version=True
+            run_tests=False,
+            sdk_subbuild=True,
+            sdk_id="sdk-id",
+            is_release_version=True,
+            cas_tools=["tool1", "tool2"],
         )
         + api.release.ref_to_release_version(
             "releases/0.20191018.0.1", nesting="checkout.resolve release version"

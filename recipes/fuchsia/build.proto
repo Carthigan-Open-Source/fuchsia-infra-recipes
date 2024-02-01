@@ -39,4 +39,10 @@ message InputProperties {
 
   // If running as an SDK subbuild, the SDK version identifier.
   string sdk_id = 7;
+
+  // The tools to upload to CAS. This is used by the sdk recipe which gets the
+  // CAS digests from an output property and uses them in the package_overrides
+  // it uses for external testing. These tools must be separately configured to
+  // be built in the fint_params.
+  repeated string cas_tools = 8;
 }

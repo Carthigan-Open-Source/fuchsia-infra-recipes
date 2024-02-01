@@ -81,6 +81,10 @@ PRODUCT_BUNDLES_JSON = "product_bundles.json"
 # fuchsia/build.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
+# This represents a map of tool name to CAS digest for the tools listed in the
+# tool_overrides property and passed to the fuchsia/build.py recipe through the
+# cas_tools property. Needs to be kept in sync with fuchsia/build.py.
+CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
 
 PROPERTIES = InputProperties
 
@@ -111,8 +115,12 @@ def RunSteps(api, props):
         if update_ref:
             update_refs.append(update_ref)
 
+    cas_tools = []
+    if props.sdk_override_configs.tool_overrides:
+        for tool in props.sdk_override_configs.tool_overrides:
+            cas_tools.append(tool.tool_name)
     extra_properties = json_format.MessageToDict(
-        SubbuildProperties(sdk_id=sdk_id),
+        SubbuildProperties(sdk_id=sdk_id, cas_tools=cas_tools),
         preserving_proto_field_name=True,
     )
 
@@ -187,6 +195,10 @@ def RunSteps(api, props):
         core_sdk_archive_path or bazel_sdk_path
     ), "neither a core nor Bazel SDK were built"
 
+    tools_digests = None
+    if props.sdk_override_configs.tool_overrides:
+        tools_digests = api.subbuild.get_property(sdk_build, CAS_TOOLS_OUTPUT_KEY)
+
     pbv2_path = None
     package_overrides = {}
 
@@ -213,6 +225,7 @@ def RunSteps(api, props):
         props,
         core_sdk_archive_path,
         bazel_sdk_path,
+        tools_digests,
         pbv2_path,
         checkout,
         sdk_id,
@@ -474,6 +487,7 @@ def run_upload_steps(
     props,
     core_sdk_archive_path,
     bazel_sdk_path,
+    tools_digests,
     pbv2_path,
     checkout,
     sdk_id,
@@ -556,6 +570,10 @@ def run_upload_steps(
                 )
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
+
+    if tools_digests:
+        for tool in props.sdk_override_configs.tool_overrides:
+            package_overrides[tool.cipd_pkg_name] = tools_digests[tool.tool_name]
 
     pbv2_gcs_path = None
     if pbv2_path:
@@ -667,7 +685,7 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def sdk_subbuild(output_key):
+    def sdk_subbuild(output_key, cas_tools=()):
         b = api.subbuild.ci_build_message(
             build_id=123,
             builder="builder-subbuild",
@@ -677,6 +695,11 @@ def GenTests(api):
             status="SUCCESS",
         )
         b.output.properties[output_key] = "cas-digest"
+        tools_digests = {}
+        for i, tool in enumerate(cas_tools):
+            tools_digests[tool] = f"cas-digest/{i}"
+        if tools_digests:
+            b.output.properties[CAS_TOOLS_OUTPUT_KEY] = tools_digests
         return api.subbuild.child_build_steps(
             builds=[b],
             launch_step="SDK build",
@@ -840,6 +863,16 @@ def GenTests(api):
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 use_package_overrides=True,
+                tool_overrides=[
+                    {
+                        "tool_name": "tool1",
+                        "cipd_pkg_name": "fuchsia/tool1/${platform}",
+                    },
+                    {
+                        "tool_name": "tool2",
+                        "cipd_pkg_name": "fuchsia/tool2/${platform}",
+                    },
+                ],
             ),
             companion_images=companion_images,
             external_testing=api.presubmit_util.Options(
@@ -848,7 +881,7 @@ def GenTests(api):
                 tryjobs=["foo/try/a_builder"],
             ),
         )
-        + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY)
+        + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY, cas_tools=["tool1", "tool2"])
         + ci_image_builds
         + api.presubmit_util.create_cl(
             nesting="run external tests",
