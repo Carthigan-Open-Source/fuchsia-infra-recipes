@@ -981,6 +981,30 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_2/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1011,7 +1035,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_2/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/fint_params/docs-roller-x64.textproto",

@@ -1179,11 +1179,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             goma_job_count=self.m.goma.jobs,
         )
 
-    @functools.lru_cache(maxsize=None)
     def _fint_path(self, checkout):
         """Builds and returns the path to a fint executable."""
-        # TODO(olivernewman): Rebuild fint if the checkout hash changes (e.g.
-        # for perfcompare).
         fint_path = self.m.path.mkdtemp("fint").join("fint")
         bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])

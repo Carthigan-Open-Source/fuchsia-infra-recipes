@@ -4520,6 +4520,30 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_2/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "arm64-max.build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4690,7 +4714,7 @@
       "--bindmount",
       "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_2/fint",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_4",
       "--bindmount_ro",
@@ -4727,7 +4751,7 @@
       "XDG_STATE_HOME=/tmp",
       "--",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_2/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-arm64.textproto",
@@ -5176,7 +5200,7 @@
       "--",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_2/fint",
       "build",
       "-static",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-arm64.textproto",
@@ -6903,6 +6927,30 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_3/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64-default.build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -7073,7 +7121,7 @@
       "--bindmount",
       "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_3/fint",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_7",
       "--bindmount_ro",
@@ -7110,7 +7158,7 @@
       "XDG_STATE_HOME=/tmp",
       "--",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_3/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-x64.textproto",
@@ -7559,7 +7607,7 @@
       "--",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_3/fint",
       "build",
       "-static",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-x64.textproto",
@@ -9286,6 +9334,30 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_4/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64-max.build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -9456,7 +9528,7 @@
       "--bindmount",
       "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_4/fint",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_10",
       "--bindmount_ro",
@@ -9493,7 +9565,7 @@
       "XDG_STATE_HOME=/tmp",
       "--",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_4/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-x64.textproto",
@@ -9942,7 +10014,7 @@
       "--",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "[CLEANUP]/fint_tmp_1/fint",
+      "[CLEANUP]/fint_tmp_4/fint",
       "build",
       "-static",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-x64.textproto",
