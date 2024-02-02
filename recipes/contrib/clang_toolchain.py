@@ -1181,7 +1181,6 @@ def RunSteps(
             and not target_platform
             in [
                 "linux-arm64",
-                "mac-arm64",
                 "windows-amd64",
             ]
         ):
