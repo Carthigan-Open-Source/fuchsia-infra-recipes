@@ -3173,6 +3173,14 @@
   },
   {
     "cmd": [],
+    "name": "build.sponge links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build.incremental cache corrupted; purging",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

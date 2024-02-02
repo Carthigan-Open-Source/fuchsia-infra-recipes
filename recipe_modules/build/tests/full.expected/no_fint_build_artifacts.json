@@ -3054,6 +3054,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.sponge links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "Unrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"

@@ -3117,6 +3117,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.sponge links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "`fint build` emitted a failure summary but had a retcode of zero.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"

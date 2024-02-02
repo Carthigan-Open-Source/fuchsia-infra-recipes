@@ -1411,6 +1411,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "fuchsia.dev guide"
                 ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
 
+        with self.m.step.nest("sponge links") as presentation:
+            # Link to find all of the bazel subinvocations' sponge pages
+            presentation.links[
+                "sponge invocations"
+            ] = f"http://sponge/invocations/?q=BUILDBUCKET_ID:{self.m.buildbucket_util.id}"
+
     def _repro_line(self):
         # Adding the extra breakline characters to express a line break in markdown
         return f"\n\nYou can reproduce this build by running `fx repro {self.m.buildbucket_util.id}`"
