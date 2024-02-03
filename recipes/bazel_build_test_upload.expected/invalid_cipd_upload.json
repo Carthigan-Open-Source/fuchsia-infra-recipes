@@ -675,8 +675,7 @@
       "--jobs",
       "4",
       "origin",
-      "main",
-      "--recurse-submodules"
+      "main"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
@@ -818,7 +817,6 @@
       "submodule",
       "update",
       "--init",
-      "--recursive",
       "--jobs",
       "4"
     ],
@@ -1315,8 +1313,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/changes/56/123456/7",
-      "--recurse-submodules"
+      "refs/changes/56/123456/7"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
@@ -1458,7 +1455,6 @@
       "submodule",
       "update",
       "--init",
-      "--recursive",
       "--jobs",
       "4"
     ],
