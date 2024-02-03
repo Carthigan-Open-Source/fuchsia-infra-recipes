@@ -69,29 +69,7 @@ def RunSteps(api, props):
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
-    _, git_revision = api.git_checkout(
-        props.remote,
-        path=checkout_dir,
-        ignore_build_input=bool(props.remote_under_test),
-    )
-
-    if props.remote_under_test:
-        assert (
-            props.import_from and props.import_to
-        ), "import_from and import_to must be supplied alongside remote_under_test."
-        secondary_checkout_dir = api.path.mkdtemp("secondary_checkout")
-        _, git_revision = api.git_checkout(
-            props.remote_under_test, path=secondary_checkout_dir
-        )
-        api.file.rmtree(
-            f"remove {props.import_to}",
-            checkout_dir.join(props.import_to),
-        )
-        api.file.copytree(
-            f"copy {props.import_from} to {props.import_to}",
-            secondary_checkout_dir.join(props.import_from),
-            checkout_dir.join(props.import_to),
-        )
+    _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
     upload_namespace = api.buildbucket_util.id
 
@@ -413,30 +391,6 @@ def GenTests(api):
                 ],
             )
         )
-
-    yield (
-        api.buildbucket_util.test(
-            "orchestrate_e2e_integration",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-        )
-        + properties(
-            remote_under_test="https://fuchsia.googlesource.com/bar",
-            import_from="path/in/bar",
-            import_to="path/in/foo",
-        )
-        + api.step_data(
-            "read builder manifest",
-            api.file.read_proto(
-                BuilderManifest(
-                    cipd_manifests=["cipd_manifest.json"],
-                ),
-            ),
-        )
-        + api.step_data(
-            "read cipd manifest cipd_manifest.json",
-            cipd_manifest_data(),
-        )
-    )
 
     yield (
         api.buildbucket_util.test("fxt_tests", git_repo=default_remote)

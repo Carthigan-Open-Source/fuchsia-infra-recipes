@@ -45,24 +45,6 @@ message InputProperties {
 
   // Whether to upload artifacts to CIPD.
   bool upload_to_cipd = 11;
-
-  // Fields 12-14 are used to verify e2e integration from fuchsia.git by
-  // allowing @fuchsia//tools/orchestrate to be patched into
-  // @fuchsia_infra//infra/tools/orchestrate.
-
-  // A secondary repository to checkout. Files from this repository can be
-  // copied as `import_from` to `remote` via `import_to`.
-  // If specified, `remote` will always checkout at HEAD and we checkout the
-  // input commit on `remote_under_test`.
-  string remote_under_test = 12;
-
-  // Files to copy from `remote_under_test` to `import_to` in `remote`.
-  // Required when `remote_under_test` is specified; ignored otherwise.
-  string import_from = 13;
-
-  // Files to copy from `remote_under_test` via `import_from` in `remote`.
-  // Required when `remote_under_test` is specified; ignored otherwise.
-  string import_to = 14;
 }
 
 // Represents a collection of test and upload requests expected to be produced
