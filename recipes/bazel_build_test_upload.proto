@@ -51,16 +51,12 @@ message InputProperties {
 // Represents a collection of test and upload requests expected to be produced
 // by the build.
 message BuilderManifest {
-  // TODO(b/323726218): Remove after fxrev.dev/985813 rolls to all OOT repos.
-  // Paths to test manifests.
-  repeated string test_manifests = 1 [deprecated = true];
+  // Path to the aggregate testing manifest containing all test groups.
+  string testing_manifest = 1;
 
   // Paths to GCS upload manifests.
   repeated string gcs_manifests = 2;
 
   // Paths to CIPD upload manifests.
   repeated string cipd_manifests = 3;
-
-  // Path to the global test manifest.
-  string testing_manifest = 4;
 }

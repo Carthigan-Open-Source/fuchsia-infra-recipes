@@ -157,15 +157,10 @@ def RunSteps(api, props):
             codec="JSONPB",
         )
 
-        # TODO(b/323726218): Cleanup after fxrev.dev/985813 rolls to all OOT repos.
-        testing_manifest_path = (
-            builder_manifest.testing_manifest
-            or (builder_manifest.test_manifests or [None])[0]
-        )
-        if testing_manifest_path and props.testing_pool:
+        if builder_manifest.testing_manifest and props.testing_pool:
             testing_manifest = api.file.read_proto(
-                f"read test manifest {testing_manifest_path}",
-                checkout_dir.join(testing_manifest_path),
+                f"read test manifest {builder_manifest.testing_manifest}",
+                checkout_dir.join(builder_manifest.testing_manifest),
                 TestManifest,
                 codec="JSONPB",
             )
@@ -506,7 +501,7 @@ def GenTests(api):
             "read builder manifest",
             api.file.read_proto(
                 BuilderManifest(
-                    test_manifests=["test_manifest.json"],
+                    testing_manifest="test_manifest.json",
                 ),
             ),
         )

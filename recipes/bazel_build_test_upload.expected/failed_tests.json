@@ -834,9 +834,7 @@
     "name": "read builder manifest",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@builder_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@builder_manifest.json@  \"test_manifests\": [@@@",
-      "@@@STEP_LOG_LINE@builder_manifest.json@    \"test_manifest.json\"@@@",
-      "@@@STEP_LOG_LINE@builder_manifest.json@  ]@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@  \"testing_manifest\": \"test_manifest.json\"@@@",
       "@@@STEP_LOG_LINE@builder_manifest.json@}@@@",
       "@@@STEP_LOG_END@builder_manifest.json@@@"
     ]
