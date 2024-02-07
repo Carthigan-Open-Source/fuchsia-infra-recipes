@@ -157,26 +157,26 @@ def RunSteps(api, props):
             codec="JSONPB",
         )
 
-        test_manifests = [
-            api.file.read_proto(
-                f"read test manifest {test_manifest_path}",
-                checkout_dir.join(test_manifest_path),
+        # TODO(b/323726218): Cleanup after fxrev.dev/985813 rolls to all OOT repos.
+        testing_manifest_path = (
+            builder_manifest.testing_manifest
+            or (builder_manifest.test_manifests or [None])[0]
+        )
+        if testing_manifest_path and props.testing_pool:
+            testing_manifest = api.file.read_proto(
+                f"read test manifest {testing_manifest_path}",
+                checkout_dir.join(testing_manifest_path),
                 TestManifest,
                 codec="JSONPB",
             )
-            for test_manifest_path in builder_manifest.test_manifests
-        ]
-        if props.testing_pool:
-            # TODO(fxbug.dev/112403): Probably should not use a loop here.
-            for test_manifest in test_manifests:
-                with api.step.nest("upload test dependencies"):
-                    task_requests = create_task_requests(
-                        api,
-                        test_manifest,
-                        testing_pool=props.testing_pool,
-                        default_service_account=props.default_service_account,
-                    )
-                run_tests(api, task_requests)
+            with api.step.nest("upload test dependencies"):
+                task_requests = create_task_requests(
+                    api,
+                    testing_manifest,
+                    testing_pool=props.testing_pool,
+                    default_service_account=props.default_service_account,
+                )
+            run_tests(api, task_requests)
 
         gcs_manifests = [
             api.file.read_json(
@@ -247,14 +247,14 @@ def RunSteps(api, props):
 
 def create_task_requests(
     api,
-    test_manifest,
+    testing_manifest,
     testing_pool,
     default_service_account,
 ):
-    root_dir = api.path.abs_to_path(test_manifest.root_dir)
+    root_dir = api.path.abs_to_path(testing_manifest.root_dir)
 
     task_requests = []
-    for test_group in test_manifest.test_groups:
+    for test_group in testing_manifest.test_groups:
         cas_digest = api.cas_util.upload(
             staging_dir=root_dir,
             upload_paths=[root_dir.join(f) for f in test_group.runfiles],
