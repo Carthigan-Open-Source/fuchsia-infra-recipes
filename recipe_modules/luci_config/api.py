@@ -98,13 +98,6 @@ class LuciConfigApi(recipe_api.RecipeApi):
     def milo(self, **kwargs):
         return self.fetch_config("luci-milo.cfg", milo_pb2.Project, **kwargs)
 
-    def get_milo_console(self, console_name, **kwargs):
-        milo_cfg = self.milo(**kwargs)
-        for console in milo_cfg.consoles:
-            if console.id == console_name:
-                return console
-        return None
-
     def scheduler(self, **kwargs):
         return self.fetch_config(
             "luci-scheduler.cfg", scheduler_pb2.ProjectConfig, **kwargs

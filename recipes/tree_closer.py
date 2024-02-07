@@ -7,7 +7,6 @@ import datetime
 import hashlib
 import re
 import textwrap
-from urllib.parse import urlparse
 
 import attr
 
@@ -26,7 +25,6 @@ from PB.recipes.fuchsia.tree_closer import InputProperties
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_ensure",
-    "fuchsia/gitiles",
     "fuchsia/issuetracker",
     "fuchsia/luci_config",
     "fuchsia/tree_status",
@@ -97,15 +95,17 @@ def RunSteps(api, props):
                     status=common_pb2.SUCCESS,
                 )
 
-        console = api.luci_config.get_milo_console(
-            props.console_name, project=props.project
-        )
-        assert console, f"no console with name {props.console_name!r}"
+        consoles = []
+        milo_cfg = api.luci_config.milo(project=props.project)
+        for console_name in props.console_names or [props.console_name]:
+            matches = [c for c in milo_cfg.consoles if c.id == console_name]
+            assert matches, f"no console with name {console_name!r}"
+            consoles.append(matches[0])
 
         with api.step.nest("check console health"):
             summary_regexp_ignore = [re.compile(r) for r in props.summary_regexp_ignore]
             closure_reason = get_tree_closure_reason(
-                api, console, props.rules, summary_regexp_ignore
+                api, consoles, props.rules, summary_regexp_ignore
             )
 
         if not closure_reason:
@@ -156,11 +156,7 @@ def RunSteps(api, props):
             )
 
         bug_link = file_bug(
-            api,
-            console,
-            closure_reason,
-            props.bug_component_id,
-            culprit_ranking_text,
+            api, closure_reason, props.bug_component_id, culprit_ranking_text
         )
 
         message = f"Tree is closed: {bug_link}"
@@ -185,13 +181,8 @@ class TreeClosureReason:  # pragma: no cover
     def bug_title(self):
         raise NotImplementedError()
 
-    def bug_description(self, repo_head_url):
-        """Returns the description of the bug to file.
-
-        Takes a URL pointing to HEAD of the repo that triggered the tree
-        closure, for help with debugging. This commit will often be slightly
-        later than the commit(s) that triggered the failing builder(s).
-        """
+    def bug_description(self):
+        """Returns the description of the bug to file."""
         raise NotImplementedError()
 
     def failed_builds(self):
@@ -210,10 +201,8 @@ class ReasonConsecutiveFailures(TreeClosureReason):
     def bug_title(self):
         return f"{self._builder} failed {len(self._failed_builds)} times in a row"
 
-    def bug_description(self, repo_head_url):
+    def bug_description(self):
         description = f"""        The tree was closed because {self._builder} failed {len(self._failed_builds)} times in a row.
-
-        Latest commit: {repo_head_url}
 
         Full builder history: {builder_link(self._failed_builds[0].builder, limit=200)}
 
@@ -240,10 +229,8 @@ class ReasonConcurrentFailures(TreeClosureReason):
     def bug_title(self):
         return f"{len(self._failed_builds_by_builder)} builders are failing"
 
-    def bug_description(self, repo_head_url):
+    def bug_description(self):
         description = f"""        The tree was closed because {len(self._failed_builds_by_builder)} builders are failing.
-
-        Latest commit: {repo_head_url}
 
         Failing builders:
 
@@ -277,11 +264,11 @@ def formatted_summary_lines(build):
     return lines
 
 
-def get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
+def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
     """Determines if and why the tree should be closed.
 
     Args:
-        console (str): The Milo console to check the builders of.
+        consoles (seq of milo_pb2.Console): Milo consoles to check the builders of.
         rules (seq of Rule proto): The conditions under which the tree should
             be closed.
         summary_regexp_ignore (seq of re.Pattern): Any build whose summary matches
@@ -312,65 +299,69 @@ def get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
     # TODO(olivernewman): Combine the search requests into a single batch RPC
     # request rather than doing them serially. This will likely be
     # significantly more efficient.
-    for builder in console.builders:
-        builds = last_n_builds(api, builder, count_to_fetch)
-        # Rules only apply to builds that failed, so no need to even iterate
-        # over the rules if all of its builds passed.
-        if all(build.status == common_pb2.SUCCESS for build in builds):
-            continue
-
-        # The buildbucket API is supposed to return builds newest-first, but
-        # we'll sort again here just to be safe.
-        builds.sort(key=lambda b: b.start_time.seconds, reverse=True)
-
-        builds = [
-            b
-            for b in builds
-            if not any(r.search(b.summary_markdown) for r in summary_regexp_ignore)
-        ][:count_to_check]
-        if not builds:
-            # Either builder has no history, or all of its recent builds match
-            # one of summary_regexp_ignore.
-            continue
-
-        builder_name = builder.name.split("/")[-1]
-        latest_build = builds[0]
-
-        # Likewise, if a builder's most recent build passed, then there's no
-        # need to close the tree for this builder.
-        if latest_build.status == common_pb2.SUCCESS:
-            continue
-
-        builder_name = builder.name.split("/")[-1]
-        failing_builders[builder_name] = latest_build
-
-        for rule in consecutive_failures_rules:
-            if rule.builders_to_check and builder_name not in rule.builders_to_check:
-                # We're only checking this rule for a subset of builders, and
-                # this builder is not in that subset.
+    for console in consoles:
+        for builder in console.builders:
+            builds = last_n_builds(api, builder, count_to_fetch)
+            # Rules only apply to builds that failed, so no need to even iterate
+            # over the rules if all of its builds passed.
+            if all(build.status == common_pb2.SUCCESS for build in builds):
                 continue
 
-            if len(builds) < rule.consecutive_failures:
-                # This builder doesn't yet have enough history to determine whether
-                # it should be closed.
+            # The buildbucket API is supposed to return builds newest-first, but
+            # we'll sort again here just to be safe.
+            builds.sort(key=lambda b: b.start_time.seconds, reverse=True)
+
+            builds = [
+                b
+                for b in builds
+                if not any(r.search(b.summary_markdown) for r in summary_regexp_ignore)
+            ][:count_to_check]
+            if not builds:
+                # Either builder has no history, or all of its recent builds match
+                # one of summary_regexp_ignore.
                 continue
 
-            builds_to_check = builds[: rule.consecutive_failures]
-            rule_matched = True
-            for build in builds_to_check:
-                if build.status == common_pb2.SUCCESS:
-                    rule_matched = False
-                    break
-                failed_step = find_failed_step_match(build, rule.failed_step_regexp)
-                if not failed_step:
-                    rule_matched = False
-                    break
+            builder_name = builder.name.split("/")[-1]
+            latest_build = builds[0]
 
-            if rule_matched:
-                return ReasonConsecutiveFailures(
-                    builder=builder_name,
-                    failed_builds=builds_to_check,
-                )
+            # Likewise, if a builder's most recent build passed, then there's no
+            # need to close the tree for this builder.
+            if latest_build.status == common_pb2.SUCCESS:
+                continue
+
+            builder_name = builder.name.split("/")[-1]
+            failing_builders[builder_name] = latest_build
+
+            for rule in consecutive_failures_rules:
+                if (
+                    rule.builders_to_check
+                    and builder_name not in rule.builders_to_check
+                ):
+                    # We're only checking this rule for a subset of builders, and
+                    # this builder is not in that subset.
+                    continue
+
+                if len(builds) < rule.consecutive_failures:
+                    # This builder doesn't yet have enough history to determine whether
+                    # it should be closed.
+                    continue
+
+                builds_to_check = builds[: rule.consecutive_failures]
+                rule_matched = True
+                for build in builds_to_check:
+                    if build.status == common_pb2.SUCCESS:
+                        rule_matched = False
+                        break
+                    failed_step = find_failed_step_match(build, rule.failed_step_regexp)
+                    if not failed_step:
+                        rule_matched = False
+                        break
+
+                if rule_matched:
+                    return ReasonConsecutiveFailures(
+                        builder=builder_name,
+                        failed_builds=builds_to_check,
+                    )
 
     for rule in concurrent_failures_rules:
         matched_builders = {}
@@ -446,20 +437,13 @@ def run_autogardener(api, build_ids):
     ).json.output["markdown_output"]
 
 
-def file_bug(
-    api,
-    console,
-    closure_reason,
-    bug_component_id,
-    culprit_ranking,
-):
+def file_bug(api, closure_reason, bug_component_id, culprit_ranking):
     """Every tree closure needs a tracking bug linked from the tree status.
 
     Returns:
         The bug link.
     """
-    repo_head_url = get_head_url(api, console)
-    description = closure_reason.bug_description(repo_head_url)
+    description = closure_reason.bug_description()
     if culprit_ranking:
         description += "\n\nCulprit analysis:\n\n" + culprit_ranking
     return api.issuetracker.file_bug(
@@ -491,23 +475,6 @@ def during_working_hours(now):
     Working hours are 9 AM to 5 PM, Monday-Friday.
     """
     return 0 <= now.weekday() <= 4 and 9 <= now.hour < 17
-
-
-def get_head_url(api, console):
-    """Returns a URL pointing to HEAD of the repo tracked by the Milo console."""
-    project_name = urlparse(console.repo_url).path.lstrip("/")
-    with api.step.nest(f"get latest revision of {project_name}"):
-        # For simplicity, we assume that the console only tracks one ref and that
-        # the ref is an exact match rather than a regexp (although it might
-        # still have the "regexp:" prefix, since the default is
-        # "regexp:refs/heads/main").
-        ref = console.refs[0]
-        prefix = "regexp:"
-        if ref.startswith(prefix):
-            ref = ref[len(prefix) :]
-        log = api.gitiles.log(console.repo_url, ref, limit=1, step_name="log")
-        latest_revision = log[0]["id"]
-        return f"{console.repo_url}/+/{latest_revision}"
 
 
 def GenTests(api):
@@ -566,7 +533,6 @@ def GenTests(api):
 
         project = "fuchsia"
         bucket = "global.ci"
-        console_name = "global_ci"
         builder_name = "auto-closer"
 
         res = api.buildbucket_util.test(
@@ -575,7 +541,7 @@ def GenTests(api):
             project=project,
             builder=builder_name,
         ) + api.properties(
-            console_name=console_name,
+            console_names=["global_ci", "another_ci"],
             rules=rules,
             summary_regexp_ignore=list(summary_regexp_ignore),
             tree_status_host="example.com",
@@ -627,12 +593,21 @@ def GenTests(api):
         milo_cfg = milo_pb2.Project(
             consoles=[
                 milo_pb2.Console(
-                    id=console_name,
+                    id="global_ci",
                     name="global integration ci",
                     repo_url="https://fuchsia.googlesource.com/integration",
                     refs=["regexp:refs/heads/main"],
-                    builders=console_builders,
-                )
+                    # Split builders between the two consoles to test the
+                    # multi-console logic.
+                    builders=[console_builders[0]],
+                ),
+                milo_pb2.Console(
+                    id="another_ci",
+                    name="another ci",
+                    repo_url="https://fuchsia.googlesource.com/other-repo",
+                    refs=["regexp:refs/heads/main"],
+                    builders=console_builders[1:],
+                ),
             ]
         )
         res += api.luci_config.mock_config(project, "luci-milo.cfg", milo_cfg)
@@ -652,9 +627,6 @@ def GenTests(api):
                 search_results,
                 step_name=f"check console health.{builder}",
             )
-
-        if should_close_tree:
-            res += api.gitiles.log("get latest revision of integration.log", s="a", n=1)
 
         return res
 

@@ -9,26 +9,15 @@ DEPS = [
     "fuchsia/luci_config",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
-    "recipe_engine/properties",
 ]
 
-from recipe_engine.recipe_api import Property
+PROPERTIES = {}
 
 
-PROPERTIES = {
-    "console_exists": Property(
-        kind=bool,
-        default=True,
-        help="Whether the milo console exists in the mock data.",
-    )
-}
-
-
-def RunSteps(api, console_exists):
+def RunSteps(api):
     assert api.luci_config.commit_queue(local_dir=api.path["start_dir"])
     assert api.luci_config.buildbucket()
-    console = api.luci_config.get_milo_console("global_ci")
-    assert not console_exists or console
+    assert api.luci_config.milo()
     assert api.luci_config.scheduler()
 
 
@@ -44,14 +33,4 @@ def GenTests(api):
             "luci-milo.cfg",
             milo_pb2.Project(consoles=[milo_pb2.Console(id="global_ci")]),
         )
-    )
-
-    yield (
-        api.test("nonexistent_console")
-        + api.properties(console_exists=False)
-        + api.buildbucket.try_build("project")
-        + api.luci_config.mock_local_config(
-            "project", "commit-queue.cfg", cv_config_pb2.Config()
-        )
-        + api.luci_config.mock_config("project", "luci-milo.cfg", milo_pb2.Project())
     )

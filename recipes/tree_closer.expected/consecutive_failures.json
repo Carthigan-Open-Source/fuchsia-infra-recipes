@@ -87,7 +87,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"Y29uc29sZXMgewogIGlkOiAiZ2xvYmFsX2NpIgogIG5hbWU6ICJnbG9iYWwgaW50ZWdyYXRpb24gY2kiCiAgcmVwb191cmw6ICJodHRwczovL2Z1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbS9pbnRlZ3JhdGlvbiIKICBidWlsZGVycyB7CiAgICBuYW1lOiAiYnVpbGRidWNrZXQvbHVjaS5mdWNoc2lhLmdsb2JhbC5jaS9jb3JlLmFybTY0LWFzYW4iCiAgfQogIGJ1aWxkZXJzIHsKICAgIG5hbWU6ICJidWlsZGJ1Y2tldC9sdWNpLmZ1Y2hzaWEuZ2xvYmFsLmNpL2NvcmUueDY0LWFzYW4iCiAgfQogIHJlZnM6ICJyZWdleHA6cmVmcy9oZWFkcy9tYWluIgp9Cg==\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"Y29uc29sZXMgewogIGlkOiAiZ2xvYmFsX2NpIgogIG5hbWU6ICJnbG9iYWwgaW50ZWdyYXRpb24gY2kiCiAgcmVwb191cmw6ICJodHRwczovL2Z1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbS9pbnRlZ3JhdGlvbiIKICBidWlsZGVycyB7CiAgICBuYW1lOiAiYnVpbGRidWNrZXQvbHVjaS5mdWNoc2lhLmdsb2JhbC5jaS9jb3JlLmFybTY0LWFzYW4iCiAgfQogIHJlZnM6ICJyZWdleHA6cmVmcy9oZWFkcy9tYWluIgp9CmNvbnNvbGVzIHsKICBpZDogImFub3RoZXJfY2kiCiAgbmFtZTogImFub3RoZXIgY2kiCiAgcmVwb191cmw6ICJodHRwczovL2Z1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbS9vdGhlci1yZXBvIgogIGJ1aWxkZXJzIHsKICAgIG5hbWU6ICJidWlsZGJ1Y2tldC9sdWNpLmZ1Y2hzaWEuZ2xvYmFsLmNpL2NvcmUueDY0LWFzYW4iCiAgfQogIHJlZnM6ICJyZWdleHA6cmVmcy9oZWFkcy9tYWluIgp9Cg==\"@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]
@@ -340,195 +340,6 @@
   },
   {
     "cmd": [],
-    "name": "get latest revision of integration"
-  },
-  {
-    "cmd": [],
-    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::gitiles]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gitiles/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "infra/tools/luci/gitiles/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get latest revision of integration.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
-      "log",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-limit",
-      "1",
-      "https://fuchsia.googlesource.com/integration",
-      "refs/heads/main"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get latest revision of integration.log",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_a@fake_0.email.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake a\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"committer\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_a@fake_0.email.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake a\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"f1a1e156037174581c4690d966697628546f3f1d\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake a msg 0\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"420d6871097ba8a79275a230aa1bfb37dd2bbbce\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree\": \"fc07a6ce260f7d94c7661bb2e8e0991cf4f97a1c\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree_diff\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_id\": \"648bbfc404749f1bc922f9385030d117082081b9\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_mode\": 33188,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_path\": \"a.py\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_id\": \"0000000000000000000000000000000000000000\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_mode\": 0,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"type\": \"add\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure fuchsia/infra/issuetracker/${platform}"
   },
   {
@@ -655,7 +466,7 @@
       "-summary",
       "core.x64-asan failed 2 times in a row",
       "-description",
-      "The tree was closed because core.x64-asan failed 2 times in a row.\n\nLatest commit: https://fuchsia.googlesource.com/integration/+/f1a1e156037174581c4690d966697628546f3f1d\n\nFull builder history: https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan?limit=200\n\nFailed builds:\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/b68850688\n\n  > 5 tests failed\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/b66545664\n\n  > 5 tests failed\n\n\nCulprit analysis:\n\n1. foo\n2. bar",
+      "The tree was closed because core.x64-asan failed 2 times in a row.\n\nFull builder history: https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan?limit=200\n\nFailed builds:\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/b68850688\n\n  > 5 tests failed\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/b66545664\n\n  > 5 tests failed\n\n\nCulprit analysis:\n\n1. foo\n2. bar",
       "-component-id",
       "12345"
     ],

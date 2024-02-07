@@ -11,6 +11,7 @@ message InputProperties {
   string project = 1;
 
   // Name of the Milo console to check.
+  // TODO(olivernewman): Deprecated in favor of `console_names`.
   string console_name = 2;
 
   // Don't close the tree if the last status change was more recent than this
@@ -53,4 +54,7 @@ message InputProperties {
 
   // Component id to set for the IssueTracker tree closure bug.
   int32 bug_component_id = 9;
+
+  // Names of the Milo consoles to check.
+  repeated string console_names = 10;
 }

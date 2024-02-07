@@ -87,7 +87,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"Y29uc29sZXMgewogIGlkOiAiZ2xvYmFsX2NpIgogIG5hbWU6ICJnbG9iYWwgaW50ZWdyYXRpb24gY2kiCiAgcmVwb191cmw6ICJodHRwczovL2Z1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbS9pbnRlZ3JhdGlvbiIKICBidWlsZGVycyB7CiAgICBuYW1lOiAiYnVpbGRidWNrZXQvbHVjaS5mdWNoc2lhLmdsb2JhbC5jaS9jb3JlLmFybTY0LWFzYW4iCiAgfQogIHJlZnM6ICJyZWdleHA6cmVmcy9oZWFkcy9tYWluIgp9Cg==\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"Y29uc29sZXMgewogIGlkOiAiZ2xvYmFsX2NpIgogIG5hbWU6ICJnbG9iYWwgaW50ZWdyYXRpb24gY2kiCiAgcmVwb191cmw6ICJodHRwczovL2Z1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbS9pbnRlZ3JhdGlvbiIKICBidWlsZGVycyB7CiAgICBuYW1lOiAiYnVpbGRidWNrZXQvbHVjaS5mdWNoc2lhLmdsb2JhbC5jaS9jb3JlLmFybTY0LWFzYW4iCiAgfQogIHJlZnM6ICJyZWdleHA6cmVmcy9oZWFkcy9tYWluIgp9CmNvbnNvbGVzIHsKICBpZDogImFub3RoZXJfY2kiCiAgbmFtZTogImFub3RoZXIgY2kiCiAgcmVwb191cmw6ICJodHRwczovL2Z1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbS9vdGhlci1yZXBvIgogIHJlZnM6ICJyZWdleHA6cmVmcy9oZWFkcy9tYWluIgp9Cg==\"@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]
