@@ -29,7 +29,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja"
-GIT_BRANCH = "fuchsia-rfc-0153"
+GIT_BRANCH = "main"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
