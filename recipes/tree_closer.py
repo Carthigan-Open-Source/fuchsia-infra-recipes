@@ -97,7 +97,7 @@ def RunSteps(api, props):
 
         consoles = []
         milo_cfg = api.luci_config.milo(project=props.project)
-        for console_name in props.console_names or [props.console_name]:
+        for console_name in props.console_names:
             matches = [c for c in milo_cfg.consoles if c.id == console_name]
             assert matches, f"no console with name {console_name!r}"
             consoles.append(matches[0])
