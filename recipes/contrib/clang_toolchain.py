@@ -108,11 +108,8 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    build_lldb = target_platform in [
-        "linux-amd64",
-        "linux-arm64",
-        "mac-amd64",
-    ]
+    build_lldb = not api.platform.is_win
+    should_build_ncurses = build_lldb and target_platform != "mac-arm64"
     should_build_cpython = build_lldb and host_platform == target_platform
 
     manifest = Manifest()
@@ -665,29 +662,30 @@ def RunSteps(
             )
 
         if build_lldb:
-            with api.step.nest("ncurses"):
-                ncurses_install_dir = staging_dir.join("ncurses_install")
-                api.file.ensure_directory(
-                    "create ncurses install dir", ncurses_install_dir
-                )
-                build_ncurses(
-                    api,
-                    arguments,
-                    ncurses_install_dir,
-                    manifest,
-                )
-            with api.step.nest("libedit"):
-                libedit_install_dir = staging_dir.join("libedit_install")
-                api.file.ensure_directory(
-                    "create libedit install dir", libedit_install_dir
-                )
-                build_libedit(
-                    api,
-                    arguments,
-                    ncurses_install_dir,
-                    libedit_install_dir,
-                    manifest,
-                )
+            if should_build_ncurses:
+                with api.step.nest("ncurses"):
+                    ncurses_install_dir = staging_dir.join("ncurses_install")
+                    api.file.ensure_directory(
+                        "create ncurses install dir", ncurses_install_dir
+                    )
+                    build_ncurses(
+                        api,
+                        arguments,
+                        ncurses_install_dir,
+                        manifest,
+                    )
+                with api.step.nest("libedit"):
+                    libedit_install_dir = staging_dir.join("libedit_install")
+                    api.file.ensure_directory(
+                        "create libedit install dir", libedit_install_dir
+                    )
+                    build_libedit(
+                        api,
+                        arguments,
+                        ncurses_install_dir,
+                        libedit_install_dir,
+                        manifest,
+                    )
             if should_build_cpython:
                 with api.step.nest("libffi"):
                     libffi_install_dir = staging_dir.join("libffi_install")
@@ -967,29 +965,34 @@ def RunSteps(
             options.extend(
                 [
                     "-DFUCHSIA_ENABLE_LLDB=ON",
-                    "-D{BOOTSTRAP_}LLDB_ENABLE_CURSES=ON",
-                    # Libedit requires ncurses for terminfo, but the wide
-                    # character header check in LLDB does not include any
-                    # library dependencies.
-                    "-D{BOOTSTRAP_}LLDB_EDITLINE_USE_WCHAR=ON",
-                    "-D{BOOTSTRAP_}CURSES_INCLUDE_DIRS="
-                    + f"{ncurses_install_dir}/include;{ncurses_install_dir}/include/ncurses",
-                    "-D{BOOTSTRAP_}CURSES_LIBRARIES="
-                    + f"{ncurses_install_dir}/lib/libncurses.a",
-                    "-D{BOOTSTRAP_}PANEL_LIBRARIES="
-                    + f"{ncurses_install_dir}/lib/libpanel.a",
-                    "-D{BOOTSTRAP_}LLVM_ENABLE_TERMINFO=FORCE_ON",
-                    "-D{BOOTSTRAP_}Terminfo_LIBRARIES="
-                    + f"{ncurses_install_dir}/lib/libncurses.a",
-                    "-D{BOOTSTRAP_}LLVM_ENABLE_LIBEDIT=FORCE_ON",
-                    "-D{BOOTSTRAP_}LLDB_ENABLE_LIBEDIT=ON",
-                    "-D{BOOTSTRAP_}LibEdit_INCLUDE_DIRS="
-                    + f"{libedit_install_dir}/include",
-                    "-D{BOOTSTRAP_}LibEdit_LIBRARIES="
-                    + f"{libedit_install_dir}/lib/libedit.a",
                     f"-DLLDB_ENABLE_PYTHON={'ON' if should_build_cpython else 'OFF'}",
                 ]
             )
+            if should_build_ncurses:
+                options.extend(
+                    [
+                        "-D{BOOTSTRAP_}LLDB_ENABLE_CURSES=ON",
+                        # Libedit requires ncurses for terminfo, but the wide
+                        # character header check in LLDB does not include any
+                        # library dependencies.
+                        "-D{BOOTSTRAP_}LLDB_EDITLINE_USE_WCHAR=ON",
+                        "-D{BOOTSTRAP_}CURSES_INCLUDE_DIRS="
+                        + f"{ncurses_install_dir}/include;{ncurses_install_dir}/include/ncurses",
+                        "-D{BOOTSTRAP_}CURSES_LIBRARIES="
+                        + f"{ncurses_install_dir}/lib/libncurses.a",
+                        "-D{BOOTSTRAP_}PANEL_LIBRARIES="
+                        + f"{ncurses_install_dir}/lib/libpanel.a",
+                        "-D{BOOTSTRAP_}LLVM_ENABLE_TERMINFO=FORCE_ON",
+                        "-D{BOOTSTRAP_}Terminfo_LIBRARIES="
+                        + f"{ncurses_install_dir}/lib/libncurses.a",
+                        "-D{BOOTSTRAP_}LLVM_ENABLE_LIBEDIT=FORCE_ON",
+                        "-D{BOOTSTRAP_}LLDB_ENABLE_LIBEDIT=ON",
+                        "-D{BOOTSTRAP_}LibEdit_INCLUDE_DIRS="
+                        + f"{libedit_install_dir}/include",
+                        "-D{BOOTSTRAP_}LibEdit_LIBRARIES="
+                        + f"{libedit_install_dir}/lib/libedit.a",
+                    ]
+                )
             if should_build_cpython:
                 options.extend(
                     [
@@ -1143,6 +1146,7 @@ def RunSteps(
                     pkg_dir,
                     llvm_projects + llvm_runtimes,
                     libxml2_dir_target,
+                    should_build_ncurses,
                     should_build_cpython,
                     is_lldb=False,
                 )
@@ -1156,6 +1160,7 @@ def RunSteps(
                         lldb_pkg_dir,
                         ["clang", "llvm"],
                         libxml2_dir_target,
+                        should_build_ncurses,
                         should_build_cpython,
                         is_lldb=True,
                     )
@@ -1980,6 +1985,7 @@ def generate_license(
     pkg_dir,
     projects,
     libxml2_dir,
+    built_ncurses,
     built_cpython,
     is_lldb,
 ):
@@ -2019,16 +2025,17 @@ def generate_license(
     )
 
     if is_lldb:
-        license_args.extend(
-            [
-                "--extract",
-                api.path["start_dir"].join("ncurses", "src", "COPYING"),
-                "-",
-                "--extract",
-                api.path["start_dir"].join("libedit", "src", "COPYING"),
-                "-",
-            ]
-        )
+        if built_ncurses:
+            license_args.extend(
+                [
+                    "--extract",
+                    api.path["start_dir"].join("ncurses", "src", "COPYING"),
+                    "-",
+                    "--extract",
+                    api.path["start_dir"].join("libedit", "src", "COPYING"),
+                    "-",
+                ]
+            )
         if built_cpython:
             license_args.extend(
                 [
