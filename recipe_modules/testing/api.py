@@ -128,6 +128,15 @@ class FuchsiaTestResults:
         return passed_tests
 
     @property
+    def distinct_passed_tests(self):
+        """All entries in |self._outputs| for  distinct tests that passed."""
+        self._separate_tests_by_result()
+        passed_tests = []
+        for name in self._pass_name_to_tests:
+            passed_tests.append(name)
+        return passed_tests
+
+    @property
     def failed_tests(self):
         """All entries in |self._outputs| for tests that failed."""
         self._separate_tests_by_result()
@@ -909,7 +918,7 @@ class TestingApi(recipe_api.RecipeApi):
         """
         passed_count = 0
         for result in results:
-            passed_count += len(result.passed_tests)
+            passed_count += len(result.distinct_passed_tests)
 
         flaked_count = 0
         for result in results:
