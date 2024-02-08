@@ -108,11 +108,12 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    build_lldb = host_platform == target_platform and target_platform in [
+    build_lldb = target_platform in [
         "linux-amd64",
         "linux-arm64",
         "mac-amd64",
     ]
+    should_build_cpython = build_lldb and host_platform == target_platform
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -687,37 +688,38 @@ def RunSteps(
                     libedit_install_dir,
                     manifest,
                 )
-            with api.step.nest("libffi"):
-                libffi_install_dir = staging_dir.join("libffi_install")
-                api.file.ensure_directory(
-                    "create libffi install dir", libffi_install_dir
-                )
-                build_libffi(
-                    api,
-                    arguments,
-                    libffi_install_dir,
-                    manifest,
-                )
-            with api.step.nest("cpython"):
-                zlib_install_dir = (
-                    zlib_install_dir_host
-                    if host_triple != target_triple
-                    else zlib_install_dir_target
-                )
-                cpython_install_dir = lldb_pkg_dir.join("python3")
-                api.file.ensure_directory(
-                    "create cpython install dir", cpython_install_dir
-                )
-                build_cpython(
-                    api,
-                    arguments,
-                    libedit_install_dir,
-                    libffi_install_dir,
-                    ncurses_install_dir,
-                    zlib_install_dir,
-                    cpython_install_dir,
-                    manifest,
-                )
+            if should_build_cpython:
+                with api.step.nest("libffi"):
+                    libffi_install_dir = staging_dir.join("libffi_install")
+                    api.file.ensure_directory(
+                        "create libffi install dir", libffi_install_dir
+                    )
+                    build_libffi(
+                        api,
+                        arguments,
+                        libffi_install_dir,
+                        manifest,
+                    )
+                with api.step.nest("cpython"):
+                    zlib_install_dir = (
+                        zlib_install_dir_host
+                        if host_triple != target_triple
+                        else zlib_install_dir_target
+                    )
+                    cpython_install_dir = lldb_pkg_dir.join("python3")
+                    api.file.ensure_directory(
+                        "create cpython install dir", cpython_install_dir
+                    )
+                    build_cpython(
+                        api,
+                        arguments,
+                        libedit_install_dir,
+                        libffi_install_dir,
+                        ncurses_install_dir,
+                        zlib_install_dir,
+                        cpython_install_dir,
+                        manifest,
+                    )
             if api.platform.is_mac:
                 with api.step.nest("lldb keychain"):
                     make_lldb_keychain(api)
@@ -738,18 +740,19 @@ def RunSteps(
             if props.do_2stage:
                 lldb_build_dir = lldb_build_dir.join("tools", "clang", "stage2-bins")
 
-            api.file.copytree(
-                "copy python libraries to build dir",
-                cpython_install_dir,
-                lldb_build_dir.join("python3"),
-            )
-            api.file.copytree(
-                "copy python libraries to unit test dir",
-                cpython_install_dir,
-                lldb_build_dir.join(
-                    "tools", "lldb", "unittests", "ScriptInterpreter", "python3"
-                ),
-            )
+            if should_build_cpython:
+                api.file.copytree(
+                    "copy python libraries to build dir",
+                    cpython_install_dir,
+                    lldb_build_dir.join("python3"),
+                )
+                api.file.copytree(
+                    "copy python libraries to unit test dir",
+                    cpython_install_dir,
+                    lldb_build_dir.join(
+                        "tools", "lldb", "unittests", "ScriptInterpreter", "python3"
+                    ),
+                )
 
         arguments.update(
             {
@@ -943,19 +946,20 @@ def RunSteps(
 
         if build_lldb:
             if api.platform.is_mac:
-                python3_rpath = "@loader_path/../python3"
-                python3_libraries = (
-                    f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.dylib"
-                )
+                if should_build_cpython:
+                    python3_rpath = "@loader_path/../python3"
+                    python3_libraries = (
+                        f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.dylib"
+                    )
                 options.append(
                     # This is default, but LLDB CMake looks for it in the
                     # system toolchain. We can't add a certificate to the
                     # system toolchain without GUI access, but the toolchain
                     # created earlier is on the search path, so setting this
                     # explicitly works despite the warning.
-                    "-DLLDB_CODESIGN_IDENTITY=lldb_codesign",
+                    "-D{BOOTSTRAP_}LLDB_CODESIGN_IDENTITY=lldb_codesign",
                 )
-            else:
+            elif should_build_cpython:
                 python3_rpath = "$ORIGIN/../python3/lib"
                 python3_libraries = (
                     f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0"
@@ -963,35 +967,46 @@ def RunSteps(
             options.extend(
                 [
                     "-DFUCHSIA_ENABLE_LLDB=ON",
-                    "-DLLDB_ENABLE_CURSES=ON",
+                    "-D{BOOTSTRAP_}LLDB_ENABLE_CURSES=ON",
                     # Libedit requires ncurses for terminfo, but the wide
                     # character header check in LLDB does not include any
                     # library dependencies.
-                    "-DLLDB_EDITLINE_USE_WCHAR=ON",
-                    f"-DCURSES_INCLUDE_DIRS={ncurses_install_dir}/include;{ncurses_install_dir}/include/ncurses",
-                    f"-DCURSES_LIBRARIES={ncurses_install_dir}/lib/libncurses.a",
-                    f"-DPANEL_LIBRARIES={ncurses_install_dir}/lib/libpanel.a",
-                    "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
-                    f"-DTerminfo_LIBRARIES={ncurses_install_dir}/lib/libncurses.a",
-                    "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
-                    "-DLLDB_ENABLE_LIBEDIT=ON",
-                    f"-DLibEdit_INCLUDE_DIRS={libedit_install_dir}/include",
-                    f"-DLibEdit_LIBRARIES={libedit_install_dir}/lib/libedit.a",
-                    "-DLLDB_ENABLE_PYTHON=ON",
-                    "-DLLDB_EMBED_PYTHON_HOME=ON",
-                    # Python directories are searched for in
-                    # $PYTHONHOME/lib/python<MAJOR>.<MINOR>, relative to
-                    # liblldb
-                    "-DLLDB_PYTHON_HOME=../python3",
-                    # This is the path to install the LLDB python packages to relative to the prefix.
-                    # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
-                    f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
-                    f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
-                    f"-DPython3_LIBRARIES={python3_libraries}",
-                    f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
-                    f"-DPython3_RPATH={python3_rpath}",
+                    "-D{BOOTSTRAP_}LLDB_EDITLINE_USE_WCHAR=ON",
+                    "-D{BOOTSTRAP_}CURSES_INCLUDE_DIRS="
+                    + f"{ncurses_install_dir}/include;{ncurses_install_dir}/include/ncurses",
+                    "-D{BOOTSTRAP_}CURSES_LIBRARIES="
+                    + f"{ncurses_install_dir}/lib/libncurses.a",
+                    "-D{BOOTSTRAP_}PANEL_LIBRARIES="
+                    + f"{ncurses_install_dir}/lib/libpanel.a",
+                    "-D{BOOTSTRAP_}LLVM_ENABLE_TERMINFO=FORCE_ON",
+                    "-D{BOOTSTRAP_}Terminfo_LIBRARIES="
+                    + f"{ncurses_install_dir}/lib/libncurses.a",
+                    "-D{BOOTSTRAP_}LLVM_ENABLE_LIBEDIT=FORCE_ON",
+                    "-D{BOOTSTRAP_}LLDB_ENABLE_LIBEDIT=ON",
+                    "-D{BOOTSTRAP_}LibEdit_INCLUDE_DIRS="
+                    + f"{libedit_install_dir}/include",
+                    "-D{BOOTSTRAP_}LibEdit_LIBRARIES="
+                    + f"{libedit_install_dir}/lib/libedit.a",
+                    f"-DLLDB_ENABLE_PYTHON={'ON' if should_build_cpython else 'OFF'}",
                 ]
             )
+            if should_build_cpython:
+                options.extend(
+                    [
+                        "-DLLDB_EMBED_PYTHON_HOME=ON",
+                        # Python directories are searched for in
+                        # $PYTHONHOME/lib/python<MAJOR>.<MINOR>, relative to
+                        # liblldb
+                        "-DLLDB_PYTHON_HOME=../python3",
+                        # This is the path to install the LLDB python packages to relative to the prefix.
+                        # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
+                        f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
+                        f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
+                        f"-DPython3_LIBRARIES={python3_libraries}",
+                        f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
+                        f"-DPython3_RPATH={python3_rpath}",
+                    ]
+                )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
@@ -1128,6 +1143,7 @@ def RunSteps(
                     pkg_dir,
                     llvm_projects + llvm_runtimes,
                     libxml2_dir_target,
+                    should_build_cpython,
                     is_lldb=False,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
@@ -1140,6 +1156,7 @@ def RunSteps(
                         lldb_pkg_dir,
                         ["clang", "llvm"],
                         libxml2_dir_target,
+                        should_build_cpython,
                         is_lldb=True,
                     )
                     api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
@@ -1506,14 +1523,15 @@ def build_ncurses(api, arguments, destdir, manifest):
                 option.format(**arguments)
                 for option in [
                     "--prefix=",
+                    "--host={target_triple}",
                     "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
                     "--with-default-terminfo-dir=/usr/share/terminfo",
                     "--disable-stripping",
                     *COMMON_CONFIGURE_OPTIONS,
-                    "CPPFLAGS=--sysroot={host_sysroot}",
+                    "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}",
                     "CFLAGS={cflags} -fPIC -O3",
                     "CXXFLAGS={cxxflags} -fPIC -O3",
-                    "LDFLAGS=--sysroot={host_sysroot} {ldflags}",
+                    "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}",
                 ]
             ],
         )
@@ -1550,15 +1568,16 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
                 option.format(**arguments)
                 for option in [
                     "--prefix=",
+                    "--host={target_triple}",
                     "--disable-shared",
                     "--with-pic",
                     *COMMON_CONFIGURE_OPTIONS,
                     # Note: --with-sysroot does not affect compilation tests,
                     # so using it fails on MacOS.
-                    "CPPFLAGS=--sysroot={host_sysroot}"
+                    "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}"
                     + f" -I{ncurses_install_dir.join('include')} -I{ncurses_install_dir.join('include', 'ncurses')}",
                     "CFLAGS=-O3 {cflags}",
-                    "LDFLAGS=--sysroot={host_sysroot} {ldflags}"
+                    "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}"
                     + f" -L{ncurses_install_dir.join('lib')}",
                 ]
             ],
@@ -1583,12 +1602,13 @@ def build_libffi(api, arguments, destdir, manifest):
                 option.format(**arguments)
                 for option in [
                     "--prefix=",
+                    "--host={target_triple}",
                     "--disable-docs",
                     "--disable-shared",
                     *COMMON_CONFIGURE_OPTIONS,
-                    "CPPFLAGS=--sysroot={host_sysroot}",
+                    "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}",
                     "CFLAGS=-O3 -fPIC -Wno-error=implicit-function-declaration {cflags}",
-                    "LDFLAGS=--sysroot={host_sysroot} {ldflags}",
+                    "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}",
                 ]
             ],
         )
@@ -1960,6 +1980,7 @@ def generate_license(
     pkg_dir,
     projects,
     libxml2_dir,
+    built_cpython,
     is_lldb,
 ):
     license_args = ["--include"] + [
@@ -2006,14 +2027,19 @@ def generate_license(
                 "--extract",
                 api.path["start_dir"].join("libedit", "src", "COPYING"),
                 "-",
-                "--extract",
-                api.path["start_dir"].join("libffi", "src", "LICENSE"),
-                "-",
-                "--extract",
-                api.path["start_dir"].join("cpython", "src", "LICENSE"),
-                "-",
             ]
         )
+        if built_cpython:
+            license_args.extend(
+                [
+                    "--extract",
+                    api.path["start_dir"].join("libffi", "src", "LICENSE"),
+                    "-",
+                    "--extract",
+                    api.path["start_dir"].join("cpython", "src", "LICENSE"),
+                    "-",
+                ]
+            )
     api.step(
         "generate license",
         cmd=["python3", api.resource("generate_license.py")] + license_args,

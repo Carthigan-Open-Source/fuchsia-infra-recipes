@@ -8907,6 +8907,7 @@
     "cmd": [
       "[START_DIR]/ncurses/src/configure",
       "--prefix=",
+      "--host=x86_64-apple-darwin",
       "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
       "--with-default-terminfo-dir=/usr/share/terminfo",
       "--disable-stripping",
@@ -8918,10 +8919,10 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin",
       "CFLAGS=-mmacosx-version-min=10.13 -fPIC -O3",
       "CXXFLAGS=-mmacosx-version-min=10.13 -fPIC -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "LDFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/ncurses/build",
     "env": {
@@ -10016,6 +10017,7 @@
     "cmd": [
       "[START_DIR]/libedit/src/configure",
       "--prefix=",
+      "--host=x86_64-apple-darwin",
       "--disable-shared",
       "--with-pic",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -10026,9 +10028,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
+      "CPPFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
       "CFLAGS=-O3 -mmacosx-version-min=10.13",
-      "LDFLAGS=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a -L[START_DIR]/ncurses_install/lib"
+      "LDFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a -L[START_DIR]/ncurses_install/lib"
     ],
     "cwd": "[START_DIR]/libedit/build",
     "env": {
@@ -11049,6 +11051,7 @@
     "cmd": [
       "[START_DIR]/libffi/src/configure",
       "--prefix=",
+      "--host=x86_64-apple-darwin",
       "--disable-docs",
       "--disable-shared",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -11059,9 +11062,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin",
       "CFLAGS=-O3 -fPIC -Wno-error=implicit-function-declaration -mmacosx-version-min=10.13",
-      "LDFLAGS=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "LDFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/libffi/build",
     "env": {

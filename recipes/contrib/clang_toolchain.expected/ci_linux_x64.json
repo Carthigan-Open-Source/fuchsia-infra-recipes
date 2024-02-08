@@ -8935,6 +8935,7 @@
     "cmd": [
       "[START_DIR]/ncurses/src/configure",
       "--prefix=",
+      "--host=x86_64-unknown-linux-gnu",
       "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
       "--with-default-terminfo-dir=/usr/share/terminfo",
       "--disable-stripping",
@@ -8946,10 +8947,10 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux --target=x86_64-unknown-linux-gnu",
       "CFLAGS= -fPIC -O3",
       "CXXFLAGS= -fPIC -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux "
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux --target=x86_64-unknown-linux-gnu "
     ],
     "cwd": "[START_DIR]/ncurses/build",
     "env": {
@@ -10044,6 +10045,7 @@
     "cmd": [
       "[START_DIR]/libedit/src/configure",
       "--prefix=",
+      "--host=x86_64-unknown-linux-gnu",
       "--disable-shared",
       "--with-pic",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -10054,9 +10056,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux --target=x86_64-unknown-linux-gnu -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
       "CFLAGS=-O3 ",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux  -L[START_DIR]/ncurses_install/lib"
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux --target=x86_64-unknown-linux-gnu  -L[START_DIR]/ncurses_install/lib"
     ],
     "cwd": "[START_DIR]/libedit/build",
     "env": {
@@ -11077,6 +11079,7 @@
     "cmd": [
       "[START_DIR]/libffi/src/configure",
       "--prefix=",
+      "--host=x86_64-unknown-linux-gnu",
       "--disable-docs",
       "--disable-shared",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -11087,9 +11090,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux --target=x86_64-unknown-linux-gnu",
       "CFLAGS=-O3 -fPIC -Wno-error=implicit-function-declaration ",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux "
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux --target=x86_64-unknown-linux-gnu "
     ],
     "cwd": "[START_DIR]/libffi/build",
     "env": {
