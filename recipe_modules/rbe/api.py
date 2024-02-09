@@ -313,6 +313,7 @@ exec {wrapped_command} "$@\"
             # emulated GCE metadata server in all environments for uniformity.
             "RBE_use_application_default_credentials": "false",
             "RBE_use_gce_credentials": "true",
+            "RBE_experimental_credentials_helper": "",  # disable, override cfg
         }
         # TODO(fangism): sync docker image with that used in Fuchsia
         if self._policy_platform:
