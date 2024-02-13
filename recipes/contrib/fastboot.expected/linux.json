@@ -8644,7 +8644,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/v1.2.11"
+      "refs/tags/v1.3.1"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "infra_step": true,

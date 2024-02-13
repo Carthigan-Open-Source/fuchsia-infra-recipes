@@ -44,6 +44,6 @@ class ZlibApi(recipe_api.RecipeApi):
         """Checkout zlib."""
         checkout_dir, _ = self.m.git_checkout(
             "https://fuchsia.googlesource.com/third_party/zlib",
-            revision="refs/tags/v1.2.11",
+            revision="refs/tags/v1.3.1",
         )
         return checkout_dir
