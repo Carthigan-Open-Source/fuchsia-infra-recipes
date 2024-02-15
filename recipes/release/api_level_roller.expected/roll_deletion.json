@@ -527,15 +527,12 @@
       "@@@STEP_LOG_LINE@version_history.json@        \"status\": \"unsupported\"@@@",
       "@@@STEP_LOG_LINE@version_history.json@      },@@@",
       "@@@STEP_LOG_LINE@version_history.json@      \"2\": {@@@",
-      "@@@STEP_LOG_LINE@version_history.json@        \"status\": \"unsupported\"@@@",
+      "@@@STEP_LOG_LINE@version_history.json@        \"status\": \"supported\"@@@",
       "@@@STEP_LOG_LINE@version_history.json@      },@@@",
       "@@@STEP_LOG_LINE@version_history.json@      \"3\": {@@@",
       "@@@STEP_LOG_LINE@version_history.json@        \"status\": \"supported\"@@@",
       "@@@STEP_LOG_LINE@version_history.json@      },@@@",
       "@@@STEP_LOG_LINE@version_history.json@      \"4\": {@@@",
-      "@@@STEP_LOG_LINE@version_history.json@        \"status\": \"supported\"@@@",
-      "@@@STEP_LOG_LINE@version_history.json@      },@@@",
-      "@@@STEP_LOG_LINE@version_history.json@      \"5\": {@@@",
       "@@@STEP_LOG_LINE@version_history.json@        \"status\": \"in-development\"@@@",
       "@@@STEP_LOG_LINE@version_history.json@      }@@@",
       "@@@STEP_LOG_LINE@version_history.json@    }@@@",
@@ -551,14 +548,34 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/fuchsia/integration/fuchsia/ctf",
+      "*"
+    ],
+    "infra_step": true,
+    "name": "find CTF releases",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/integration/fuchsia/ctf/f1@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/integration/fuchsia/ctf/f2@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/integration/fuchsia/ctf/f3@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
-      "[{\"data\": {\"api_levels\": {\"1\": {\"status\": \"unsupported\"}, \"2\": {\"status\": \"supported\"}, \"3\": {\"status\": \"supported\"}, \"4\": {\"status\": \"in-development\"}}}}]",
+      "{\"data\": {\"api_levels\": {\"1\": {\"status\": \"unsupported\"}, \"2\": {\"status\": \"supported\"}, \"3\": {\"status\": \"supported\"}, \"4\": {\"status\": \"in-development\"}}}}",
       "[START_DIR]/fuchsia/integration/config/version_history.json"
     ],
     "infra_step": true,
     "name": "synchronize supported API levels",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@version_history.json@[{\"data\": {\"api_levels\": {\"1\": {\"status\": \"unsupported\"}, \"2\": {\"status\": \"supported\"}, \"3\": {\"status\": \"supported\"}, \"4\": {\"status\": \"in-development\"}}}}]@@@",
+      "@@@STEP_LOG_LINE@version_history.json@{\"data\": {\"api_levels\": {\"1\": {\"status\": \"unsupported\"}, \"2\": {\"status\": \"supported\"}, \"3\": {\"status\": \"supported\"}, \"4\": {\"status\": \"in-development\"}}}}@@@",
       "@@@STEP_LOG_END@version_history.json@@@"
     ]
   },
@@ -567,6 +584,41 @@
       "[START_DIR]/fuchsia/integration/config/generator.sh"
     ],
     "name": "generate configs"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia/integration/fuchsia/ctf"
+    ],
+    "infra_step": true,
+    "name": "ensure ctf directory exists"
+  },
+  {
+    "cmd": [],
+    "name": "delete CTF manifests for unsupported API levels"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/fuchsia/integration/fuchsia/ctf/f1"
+    ],
+    "infra_step": true,
+    "name": "delete CTF manifests for unsupported API levels.remove f1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
