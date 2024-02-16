@@ -464,27 +464,21 @@ exec {wrapped_command} "$@\"
             message=bq_pb, preserving_proto_field_name=True
         )
 
-        # "environment" is a map field and gets serialized to a JSON map.
-        # Unfortunately, this is incompatible with the corresponding BQ schema,
-        # which is a repeated field and thus expects a JSON array.
-        envs = bq_pb.stats.environment
-        bq_json_dict["stats"]["environment"] = [
-            {"key": k, "value": v} for k, v in sorted(envs.items())
-        ]
+        stats_compact = self.m.json.dumps(bq_json_dict["stats"])
+        stats_readable = self.m.json.dumps(bq_json_dict["stats"], indent=4)
+        bq_json_dict["stats"] = stats_compact
 
         step_result = self.m.bqupload.insert(
             step_name="upload metrics",
             project="fuchsia-engprod-metrics-prod",
             dataset="metrics",
-            table="rbe_client_metrics_v2",
+            table="rbe_client_metrics_raw",
             rows=[bq_json_dict],
             # TODO(fxbug.dev/114570): Send alerts to the build team.
             alert_emails=["olivernewman@google.com"],
         )
 
-        step_result.presentation.logs["json.output"] = self.m.json.dumps(
-            bq_json_dict["stats"], indent=4
-        ).splitlines()
+        step_result.presentation.logs["json.output"] = stats_readable.splitlines()
 
     def _upload_logs(self, working_dir):
         if not (self.m.buildbucket.builder_name and self.m.buildbucket_util.id):

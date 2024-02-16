@@ -25,7 +25,7 @@ class BquploadApi(recipe_api.RecipeApi):
             project (str): ID of the gcloud project.
             dataset (str): Name of the BigQuery dataset.
             table (str): Name of the BigQuery table.
-            rows (seq(dict)): Rows to insert insert into a BigQuery table.
+            rows (seq(dict)): Rows to insert into a BigQuery table.
             **kwargs (dict): Passed through to api.step().
         """
         kwargs.setdefault("infra_step", True)
