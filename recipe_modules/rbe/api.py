@@ -309,6 +309,8 @@ exec {wrapped_command} "$@\"
             "RBE_proxy_log_dir": working_dir,
             "RBE_server_address": f"unix://{working_dir.join('reproxy.sock')}",
             "RBE_socket_path": working_dir.join("reproxy.sock"),
+            # Pass build id to rewrapper --invocation_id.
+            "RBE_invocation_id": f"bbid:{self.m.buildbucket_util.id}",
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
             "RBE_use_application_default_credentials": "false",
@@ -508,7 +510,7 @@ exec {wrapped_command} "$@\"
 
         rows = [
             {
-                "build_id": self.m.buildbucket_util.id,
+                "build_id": self.m.buildbucket_util.id,  # TODO(b/325527122): remove this (redundant)
                 "log": record_to_bq_dict(record),
             }
             for record in log_dump.records
