@@ -32,6 +32,9 @@ COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 def RunSteps(api, props):
     checkout_dir = api.path["start_dir"].join("checkout")
     if props.checkout_with_repo:
+        assert (
+            not props.shallow_checkout
+        ), "shallow checkouts are not supported for repo"
         # For repo checkouts, Git must be configured to rewrite SSO URLs to
         # HTTPS.
         if props.remote.startswith("sso://"):
@@ -42,6 +45,9 @@ def RunSteps(api, props):
             fallback_ref=props.fallback_ref,
         )
     elif props.jiri_manifest:
+        assert (
+            not props.shallow_checkout
+        ), "shallow checkouts are not supported for Jiri"
         if props.fint_params_path:
             checkout = api.checkout.fuchsia_with_options(
                 path=checkout_dir,
@@ -64,6 +70,7 @@ def RunSteps(api, props):
             repo=props.remote,
             path=checkout_dir,
             fallback_ref=props.fallback_ref,
+            depth=1 if props.shallow_checkout else None,
         )
 
     tempdir = api.path.mkdtemp()
@@ -278,6 +285,7 @@ def GenTests(api):
         api.test("ci_upload")
         + api.properties(
             remote=remote,
+            shallow_checkout=True,
             script_configs=[
                 {
                     "script": "build-pkg.sh",

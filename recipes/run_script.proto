@@ -48,6 +48,11 @@ message InputProperties {
   // A path within a Fuchsia checkout to a fint parameters file. This should
   // only be used in conjunction with a jiri_manifest.
   string fint_params_path = 12;
+
+  // Whether to do a shallow checkout, useful for optimizing checkout times in
+  // repositories with very large histories. Doesn't support Jiri-based
+  // checkouts.
+  bool shallow_checkout = 13;
 }
 
 message ScriptConfig {

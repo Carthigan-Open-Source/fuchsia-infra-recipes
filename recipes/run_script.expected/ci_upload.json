@@ -383,7 +383,9 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--depth",
+      "1"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
@@ -504,7 +506,9 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--depth",
+      "1"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
