@@ -423,14 +423,16 @@ def main():
         "x86_64-unknown-linux-gnu",
         "thumbv6m-none-eabi",
         "thumbv7m-none-eabi",
-        "wasm32-unknown-unknown",
+        # FIXME(https://fxbug.dev/325488864): Enable once the build for this target is working again.
+        # "wasm32-unknown-unknown",
     ]
     if "apple" in host:
         default_targets.append("aarch64-apple-darwin")
         default_targets.append("x86_64-apple-darwin")
     else:
-        # TODO(http://fxbug.dev/128695): Enable for mac hosts.
-        default_targets.append("riscv32imc-unknown-none-elf")
+        # TODO(https://fxbug.dev/42079174): Enable for mac hosts.
+        # FIXME(https://fxbug.dev/326089386): Enable once the build for this target is working again.
+        # default_targets.append("riscv32imc-unknown-none-elf")
         default_targets.append("riscv64gc-unknown-linux-gnu")
     if "windows" in host:
         default_targets = ["x86_64-pc-windows-msvc"]
