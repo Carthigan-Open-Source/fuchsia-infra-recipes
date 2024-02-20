@@ -301,7 +301,7 @@ def RunSteps(api, props):
     if not props.local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
-        if host_platform in props.builders:
+        for host_platform, builders in props.builders.items():
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
@@ -309,7 +309,7 @@ def RunSteps(api, props):
                 props.repository,
                 revision,
                 digest,
-                builders=props.builders[host_platform],
+                builders=builders,
             )
 
     # package rust
