@@ -354,6 +354,14 @@ def generate_env(args):
             + (["-Clink-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
 
+    # FIXME(http://b/326089386): Rust appears to have an issue generating the
+    # right target triple for riscv32imc when compiling code with clang.
+    # Explicitly specify the target to get the build to work while we figure
+    # out how to fix upstream rust.
+    env[
+        "CFLAGS_riscv32imc_unknown_none_elf"
+    ] = "-ffunction-sections -fdata-sections --target=riscv32"
+
     for key, val in list(env.items()):
         if args.eval:
             print('export {}="{}"'.format(key, val).replace("\\", "/"))
@@ -431,8 +439,7 @@ def main():
         default_targets.append("x86_64-apple-darwin")
     else:
         # TODO(https://fxbug.dev/42079174): Enable for mac hosts.
-        # FIXME(https://fxbug.dev/326089386): Enable once the build for this target is working again.
-        # default_targets.append("riscv32imc-unknown-none-elf")
+        default_targets.append("riscv32imc-unknown-none-elf")
         default_targets.append("riscv64gc-unknown-linux-gnu")
     if "windows" in host:
         default_targets = ["x86_64-pc-windows-msvc"]
