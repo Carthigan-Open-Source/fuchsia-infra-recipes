@@ -353,8 +353,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     ]
                 )
 
-            # In the emulator case, serial is redirected to stdio.
-            if not is_emu_type:
+            # In the emulator case where we don't need to read/write to serial,
+            # serial output is redirected to a file through the qemu config.
+            if not is_emu_type or need_serial:
                 cmd.extend(["-serial-log-dir", serial_log_dir])
 
             if need_ssh:
@@ -413,7 +414,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         # Used to dynamically extend fvm.blk to fit downloaded
                         # test packages.
                         "fvm_tool": register_tool("fvm") if test_spec.pave else "",
-                        "logfile": serial_log_path,
+                        "logfile": serial_log_path if not need_serial else "",
                     }
                 ]
 
