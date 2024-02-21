@@ -509,16 +509,13 @@ exec {wrapped_command} "$@\"
             return
 
         rows = [
-            {
-                "build_id": self.m.buildbucket_util.id,  # TODO(b/325527122): remove this (redundant)
-                "log": record_to_bq_dict(record),
-            }
+            {"action": self.m.json.dumps(record_to_bq_dict(record))}
             for record in log_dump.records
         ]
         self.m.bqupload.insert(
             step_name="upload logs",
             project="fuchsia-engprod-metrics-prod",
             dataset="metrics",
-            table="rbe_client_command_logs_v2",
+            table="rbe_client_command_logs_raw",
             rows=rows,
         ).presentation.step_text = pluralize("row", rows)
