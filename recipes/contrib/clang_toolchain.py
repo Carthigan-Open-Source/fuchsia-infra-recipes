@@ -1254,6 +1254,8 @@ def RunSteps(
                     "data-formatter-stl/(generic|libstdcpp)",
                     "functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py",
                     "iohandler/unicode/TestUnicode.py",
+                    # TODO (fxbug.dev/326077194): Temporarily disable LLDB tests that requires Python.
+                    "lldb-api",
                 ]
                 if api.platform.is_linux:
                     xfail_tests.extend(
