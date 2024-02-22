@@ -12118,7 +12118,7 @@
   {
     "cmd": [
       "[START_DIR]/cpython/src/configure",
-      "--prefix=/.",
+      "--prefix=[START_DIR]/lldb_install/python3",
       "--enable-shared",
       "--enable-optimizations",
       "--with-readline=editline",
@@ -12196,8 +12196,7 @@
   {
     "cmd": [
       "make",
-      "install",
-      "DESTDIR=[START_DIR]/lldb_install/python3"
+      "install"
     ],
     "cwd": "[START_DIR]/cpython/build",
     "env": {
@@ -14324,7 +14323,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|lldb-api",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
@@ -14365,7 +14364,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|lldb-api",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
     },
     "env_prefixes": {
@@ -14417,7 +14416,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|lldb-api",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: lang/c/global_variables/TestGlobalVariables.py;lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
     },
     "env_prefixes": {

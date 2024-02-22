@@ -1254,8 +1254,6 @@ def RunSteps(
                     "data-formatter-stl/(generic|libstdcpp)",
                     "functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py",
                     "iohandler/unicode/TestUnicode.py",
-                    # TODO (fxbug.dev/326077194): Temporarily disable LLDB tests that requires Python.
-                    "lldb-api",
                 ]
                 if api.platform.is_linux:
                     xfail_tests.extend(
@@ -1676,14 +1674,12 @@ def build_cpython(
             + [
                 option.format(**arguments)
                 for option in [
-                    # CPython does not accept an empty or relative prefix. An
-                    # install will work relatively if copied to a different
-                    # directory. This sets the prefix to an absolute path such
-                    # that e.g. "${DESTDIR}${prefix}/lib" is
-                    # "${DESTDIR}/./lib". We could just set the prefix and
-                    # avoid DESTDIR, but that would bake paths from the build
-                    # environment into Python.
-                    "--prefix=/.",
+                    # While this leaks the destination directory into Python,
+                    # Python's build and install process currently requires a
+                    # real prefix to work properly. It's possible to fake the
+                    # prefix with "/.", but this breaks the later installation
+                    # of pip and setuptools.
+                    f"--prefix={destdir}",
                     "--enable-shared",
                     "--enable-optimizations",
                     "--with-readline=editline",
@@ -1696,7 +1692,7 @@ def build_cpython(
             ],
         )
         api.step("build", ["make", f"-j{api.platform.cpu_count}"])
-        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
+        api.step("install", ["make", "install"])
 
 
 # Derive the string "python<MAJOR>.<MINOR>" from the version.
