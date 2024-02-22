@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/size_check/linux-amd64
-	git_revision:288c2887ec3cd50478dd72582c6b1506d2605cf5
-	UX27peizqrFPmQbCj-x0tDtAkJWWKvX1EvnhE8mpgd8C
+	git_revision:e80a74c7f97d603283c7b502d4b4b369328bcd11
+	Ki5kFKYpGd74Xm0mkCV9qg4XyionIZ3AWZrFfuMhzAkC
 
 fuchsia/infra/size_check/mac-amd64
-	git_revision:288c2887ec3cd50478dd72582c6b1506d2605cf5
-	bmIIV8upRJ3GA3567AIOSzzwsigSJOXwFwcPAK6m2MIC
+	git_revision:e80a74c7f97d603283c7b502d4b4b369328bcd11
+	KwM4KI_J3Md3BQFsJdSJ2SjQH_vWzzUY07Tu2ES9I9MC
 
 fuchsia/infra/size_check/mac-arm64
-	git_revision:288c2887ec3cd50478dd72582c6b1506d2605cf5
-	i-zcCQKrbUUpzTPr5uCYKi33ksNewLXGYvz1IZ-0oIUC
+	git_revision:e80a74c7f97d603283c7b502d4b4b369328bcd11
+	TXJTApQAeDySdgt4gEVte3P3z1mheb17P27v-GNPfd4C
