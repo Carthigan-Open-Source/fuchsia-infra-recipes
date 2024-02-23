@@ -61,7 +61,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     @property
     def build_url(self):
         if self.m.led.launched_by_led:
-            return f"https://ci.chromium.org/swarming/task/{self.m.swarming.task_id}?server={self.m.buildbucket.build.infra.swarming.hostname}"
+            return f"https://ci.chromium.org/swarming/task/{self.m.swarming.task_id}?server={self.m.buildbucket.backend_hostname}"
         else:
             return f"https://ci.chromium.org/b/{int(self.m.buildbucket.build.id)}"
 
