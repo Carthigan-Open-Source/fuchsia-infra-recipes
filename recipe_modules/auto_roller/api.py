@@ -820,6 +820,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         #   service account to another, we don't want conflicts with a stale
         #   CL that the current task service account can't restore, update, or
         #   abandon.
+        tsa = self.m.buildbucket.swarming_task_service_account
         hash_inputs = [
             "\n".join(diff_lines),
             str(self.m.buildbucket.builder_name),
@@ -829,7 +830,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # can test the same recipe with led without stepping on each other's
             # toes.
             ("led" if self.m.led.launched_by_led else ""),
-            self.m.buildbucket.build.infra.swarming.task_service_account,
+            tsa if tsa else "",
         ]
         if create_unique_id:
             hash_inputs.append(self.m.buildbucket_util.id)
