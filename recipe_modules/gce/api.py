@@ -13,7 +13,7 @@ class GCEApi(recipe_api.RecipeApi):
 
     def _swarming_host(self):
         """Returns the swarming host this task is running on"""
-        swarming_url_elems = self.m.buildbucket.build.infra.swarming.hostname.split(".")
+        swarming_url_elems = self.m.buildbucket.backend_hostname.split(".")
         swarming_host = ""
         if swarming_url_elems:
             swarming_host = swarming_url_elems[0]
