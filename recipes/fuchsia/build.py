@@ -425,7 +425,7 @@ def run_build_steps(
                 spec.test.gce_mediator.endpoint,
                 spec.test.gce_mediator.cloud_project,
                 build_results.images,
-                api.buildbucket.build.infra.swarming.parent_run_id,
+                api.buildbucket.swarming_parent_run_id,
                 spec.artifact_gcs_bucket,
                 upload_namespace,
             )
