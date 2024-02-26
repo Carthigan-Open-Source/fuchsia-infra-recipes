@@ -1082,7 +1082,26 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json input@{@@@",
+      "@@@STEP_LOG_LINE@json input@  \"branch\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"commit_author_email\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"commit_author_name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"commit_message\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"current_revision\": \"h3ll0\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"host\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_2\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"project\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"snapshot_paths\": {@@@",
+      "@@@STEP_LOG_LINE@json input@    \"ensure\": \"[CLEANUP]/cipd.ensure\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"internal_ensure\": \"[CLEANUP]/cipd_internal.ensure\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"internal_version\": \"[CLEANUP]/cipd_internal.version\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"snapshot\": \"[CLEANUP]/cipd\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"version\": \"[CLEANUP]/cipd.version\"@@@",
+      "@@@STEP_LOG_LINE@json input@  },@@@",
+      "@@@STEP_LOG_LINE@json input@  \"superproject_path\": \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json input@}@@@",
+      "@@@STEP_LOG_END@json input@@@"
     ]
   },
   {

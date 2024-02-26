@@ -1485,7 +1485,26 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json input@{@@@",
+      "@@@STEP_LOG_LINE@json input@  \"branch\": \"refs/heads/main\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"commit_author_name\": \"global-integration-roller\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"commit_message\": \"[roll] roll change\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"project\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json input@  \"snapshot_paths\": {@@@",
+      "@@@STEP_LOG_LINE@json input@    \"ensure\": \"[CLEANUP]/cipd.ensure\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"internal_ensure\": \"[CLEANUP]/cipd_internal.ensure\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"internal_version\": \"[CLEANUP]/cipd_internal.version\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"snapshot\": \"[CLEANUP]/cipd\",@@@",
+      "@@@STEP_LOG_LINE@json input@    \"version\": \"[CLEANUP]/cipd.version\"@@@",
+      "@@@STEP_LOG_LINE@json input@  },@@@",
+      "@@@STEP_LOG_LINE@json input@  \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"@@@",
+      "@@@STEP_LOG_LINE@json input@}@@@",
+      "@@@STEP_LOG_END@json input@@@"
     ]
   },
   {

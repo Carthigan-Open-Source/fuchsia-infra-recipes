@@ -5,20 +5,27 @@
 DEPS = [
     "fuchsia/submodule_update",
     "recipe_engine/json",
-    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
     api.submodule_update.integration_update(
         "integration update",
-        api.path["start_dir"].join("integration_inputs.json"),
+        {"foo": "bar"},
         no_commit=True,
     )
 
 
 def GenTests(api):
-    yield api.test("basic") + api.step_data(
-        "integration update",
-        api.json.output({}),
+    yield (
+        api.test("basic")
+        + api.step_data(
+            "integration update",
+            api.json.output({}),
+        )
+    )
+
+    yield (
+        api.test("failure", status="FAILURE")
+        + api.step_data("integration update", retcode=1)
     )

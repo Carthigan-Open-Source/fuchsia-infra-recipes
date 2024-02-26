@@ -85,7 +85,7 @@ def RunSteps(api, props):
     # Calls the submodule_update tool integration update.
     # TODO(yupingz): returns a json file with submodules needed for updates.
     api.submodule_update.integration_update(
-        "integration update", api.json.input(inputs), no_commit=True
+        "integration update", inputs, no_commit=True
     )
 
     commit_message = write_commit_message(message)

@@ -864,7 +864,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         }
         # Create changes to update subdmoules based on integration
         return self.m.submodule_update.integration_update(
-            "integration update", self.m.json.input(inputs), no_commit=True
+            "integration update", inputs, no_commit=True
         )
 
     def project(self, project_name, checkout_root=None, **kwargs):

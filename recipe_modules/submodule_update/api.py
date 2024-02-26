@@ -13,18 +13,30 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
 
         Args:
           step_name (str): Name of the step.
-          json_input (Path): Path for input as JSON.
+          json_input (dict): Input as JSON.
         """
         args = [
             "integration_update",
             "-json-input",
-            json_input,
+            self.m.json.input(json_input),
             "-json-output",
             self.m.json.output(),
         ]
         if no_commit:
             args.append("-no-commit")
-        return self._run(step_name, args).json.output
+
+        step = None
+        try:
+            step = self._run(step_name, args)
+        except self.m.step.StepFailure as e:
+            step = e.result
+            raise
+        finally:
+            if step:
+                step.presentation.logs["json input"] = self.m.json.dumps(
+                    json_input, indent=2
+                )
+        return step.json.output
 
     @property
     def _submodule_update_tool(self):
