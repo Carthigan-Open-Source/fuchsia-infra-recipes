@@ -26,22 +26,6 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
             args.append("-no-commit")
         return self._run(step_name, args).json.output
 
-    def submodule_update(self, step_name, json_input):
-        """Update corresponding submodules.
-
-        Args:
-          step_name (str): Name of the step.
-          json_input (Path): Path for input as JSON.
-        """
-        args = [
-            "submodule_update",
-            "-json-input",
-            json_input,
-            "-json-output",
-            self.m.json.output(),
-        ]
-        return self._run(step_name, args).json.output
-
     @property
     def _submodule_update_tool(self):
         return self.m.cipd_ensure(

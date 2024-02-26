@@ -10,11 +10,6 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.submodule_update.submodule_update(
-        "update submodules",
-        api.path["start_dir"].join("submodule_inputs.json"),
-    )
-
     api.submodule_update.integration_update(
         "integration update",
         api.path["start_dir"].join("integration_inputs.json"),
@@ -23,14 +18,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield (
-        api.test("basic")
-        + api.step_data(
-            "update submodules",
-            api.json.output({}),
-        )
-        + api.step_data(
-            "integration update",
-            api.json.output({}),
-        )
+    yield api.test("basic") + api.step_data(
+        "integration update",
+        api.json.output({}),
     )

@@ -87,21 +87,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/submodule_update/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/submodule_update",
-      "submodule_update",
-      "-json-input",
-      "[START_DIR]/submodule_inputs.json",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "update submodules",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/submodule_update/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/submodule_update",
       "integration_update",
       "-json-input",
       "[START_DIR]/integration_inputs.json",
