@@ -431,8 +431,15 @@ exec {wrapped_command} "$@\"
                     ] = lines
 
     def _upload_metrics(self, working_dir):
-        if not (self.m.buildbucket.builder_name and self.m.buildbucket_util.id):
-            # Skip the upload if it does not have build input information.
+        if (
+            # Skip the upload if it does not have build input information...
+            not self.m.buildbucket.builder_name
+            or not self.m.buildbucket_util.id
+            # ... or if it's a led job.
+            # TODO(https://fxbug.dev/42073261): This will no longer be necessary once
+            # led jobs use Buildbucket.
+            or not self.m.buildbucket_util.id.isdigit()
+        ):
             return
 
         bq_pb = rbe_metrics.RbeMetrics()
