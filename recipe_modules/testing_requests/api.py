@@ -193,10 +193,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
         # Non-bringup products require ssh access to the target. The bringup
-        # product and boot tests require serial. A boot test shard is
+        # product requires serial, but boot tests which only need to read from
+        # serial do not require access to write to serial. A boot test shard is
         # distinguished by a non-empty product_bundle field.
         need_ssh = "bringup" not in build_results.set_metadata.product
-        need_serial = not need_ssh or bool(shard.product_bundle)
+        need_serial = not need_ssh and not bool(shard.product_bundle)
 
         # This command spins up a metadata server that allows its subcommands to
         # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
