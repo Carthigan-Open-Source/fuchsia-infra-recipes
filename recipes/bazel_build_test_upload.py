@@ -139,7 +139,7 @@ def RunSteps(api, props):
                 *props.build_options,
                 props.build_target,
                 "--starlark:expr",
-                "providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo').manifest.path",
+                "(providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo') or providers(target).get('@@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo')).manifest.path",
                 "--output",
                 "starlark",
             ],
