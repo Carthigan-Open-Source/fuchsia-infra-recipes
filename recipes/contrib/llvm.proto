@@ -27,4 +27,7 @@ message InputProperties {
 
   // Git revision.
   string revision = 7;
+
+  // Ignore test failure.
+  bool ignore_test_failure = 8;
 }

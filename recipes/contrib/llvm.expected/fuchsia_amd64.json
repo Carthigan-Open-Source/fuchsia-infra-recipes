@@ -901,7 +901,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "download-file",
       "https://fuchsia.googlesource.com/fuchsia",
-      "8b0498033261194094a625b9f43f7b182d4dfd76",
+      "fc62c2617856ee41e37c04d08ef598afee6d69f7",
       "scripts/clang/generate_cmake_sdk.py"
     ],
     "infra_step": true,
@@ -945,6 +945,56 @@
       }
     },
     "name": "write sdk cmake generator file"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
+      "download-file",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "fc62c2617856ee41e37c04d08ef598afee6d69f7",
+      "scripts/clang/fuchsia_test_runner.py"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch fuchsia test runner script",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[START_DIR]/fuchsia_test/fuchsia_test_runner.py"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write fuchsia test runner script"
   },
   {
     "cmd": [],
@@ -1710,6 +1760,8 @@
       "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "-DLLVM_GTEST_RUN_UNDER=[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3 [START_DIR]/fuchsia_test/fuchsia_test_runner.py run",
+      "-DLLVM_LIT_ARGS=-sv --no-gtest-sharding",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/sdk/arch/x64/sysroot",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-fuchsia",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-fuchsia",
@@ -3494,6 +3546,8 @@
       "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "-DLLVM_GTEST_RUN_UNDER=[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3 [START_DIR]/fuchsia_test/fuchsia_test_runner.py run",
+      "-DLLVM_LIT_ARGS=-sv --no-gtest-sharding",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/sdk/arch/x64/sysroot",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-fuchsia",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-fuchsia",
@@ -3589,6 +3643,163 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia_test/fuchsia_test_runner.py",
+      "start",
+      "--build-dir",
+      "[START_DIR]/staging/llvm_build_dir",
+      "--sdk",
+      "[START_DIR]/cipd/sdk",
+      "--toolchain-dir",
+      "[START_DIR]/cipd",
+      "--target",
+      "x86_64-fuchsia",
+      "--local-product-bundle-path",
+      "[START_DIR]/fuchsia_test/local_pb",
+      "--use-local-product-bundle-if-exists",
+      "--verbose"
+    ],
+    "cwd": "[START_DIR]/fuchsia_test",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "start Fuchsia emulator"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_build_dir",
+      "check-llvm-unit"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run unit tests",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia_test/tmp~/emulator_log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read emulator log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@emulator_log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia_test/tmp~/emulator_log.serial",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read emulator log (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@emulator_log.serial@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia_test/fuchsia_test_runner.py",
+      "stop"
+    ],
+    "cwd": "[START_DIR]/fuchsia_test",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "stop Fuchsia emulator"
   },
   {
     "cmd": [],

@@ -124,8 +124,9 @@ PROPERTIES = InputProperties
 
 FUCHSIA_REPO = "fuchsia.googlesource.com"
 FUCHSIA_PROJECT = "fuchsia"
-FUCHSIA_REF = "8b0498033261194094a625b9f43f7b182d4dfd76"
-FUCHSIA_PATH = "scripts/clang/generate_cmake_sdk.py"
+FUCHSIA_REF = "fc62c2617856ee41e37c04d08ef598afee6d69f7"
+FUCHSIA_CMAKE_GEN_PATH = "scripts/clang/generate_cmake_sdk.py"
+FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
 
 
 def RunSteps(api, props):
@@ -172,7 +173,11 @@ def RunSteps(api, props):
     llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
     if target_platform.is_fuchsia:
         # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
-        _, sdk_cmake_generator = fetch_fuchsia_sdk_helper_scripts(api)
+        (
+            fuchsia_test_dir,
+            sdk_cmake_generator,
+            fuchsia_test_runner,
+        ) = fetch_fuchsia_sdk_helper_scripts(api)
         fuchsia_sdk_dir = cipd_dir.join("sdk")
 
     # build llvm
@@ -210,6 +215,13 @@ def RunSteps(api, props):
                 if platform.is_fuchsia:
                     platform_sysroot = cipd_dir.join(
                         "sdk", "arch", target_arch, "sysroot"
+                    )
+                    python3_path = api.python3._python3_path
+                    options.extend(
+                        [
+                            f"-DLLVM_GTEST_RUN_UNDER={python3_path} {fuchsia_test_runner} run",
+                            "-DLLVM_LIT_ARGS=-sv --no-gtest-sharding",
+                        ]
                     )
                 elif platform.is_linux:
                     platform_sysroot = api.linux_sdk.sysroot
@@ -371,6 +383,26 @@ def RunSteps(api, props):
                 install_dir=pkg_dir,
             )
 
+        if target_platform.is_fuchsia:
+            with fuchsia_test_context(
+                api,
+                fuchsia_test_dir=fuchsia_test_dir,
+                runner_script=fuchsia_test_runner,
+                llvm_build_dir=build_dir,
+                fuchsia_sdk_dir=fuchsia_sdk_dir,
+                toolchain_dir=cipd_dir,
+                fuchsia_target_triple=target_triple,
+            ):
+                try:
+                    api.ninja(
+                        "run unit tests",
+                        build_dir=build_dir,
+                        ninja_args=["check-llvm-unit"],
+                    )
+                except api.step.StepFailure as e:
+                    if not props.ignore_test_failure:
+                        raise e
+
     include_dir = pkg_dir.join("include")
     step_result = api.file.read_text(
         "llvm-config.h",
@@ -395,14 +427,69 @@ def RunSteps(api, props):
         )
 
 
+@contextlib.contextmanager
+def fuchsia_test_context(
+    api,
+    fuchsia_test_dir,
+    runner_script,
+    llvm_build_dir,
+    fuchsia_sdk_dir,
+    toolchain_dir,
+    fuchsia_target_triple,
+):
+    with api.context(cwd=fuchsia_test_dir):
+        api.python3(
+            "start Fuchsia emulator",
+            [
+                runner_script,
+                "start",
+                "--build-dir",
+                llvm_build_dir,
+                "--sdk",
+                fuchsia_sdk_dir,
+                "--toolchain-dir",
+                toolchain_dir,
+                "--target",
+                fuchsia_target_triple,
+                "--local-product-bundle-path",
+                fuchsia_test_dir.join("local_pb"),
+                "--use-local-product-bundle-if-exists",
+                "--verbose",
+            ],
+        )
+    try:
+        yield
+    finally:
+        try:
+            api.file.read_text(
+                "read emulator log", fuchsia_test_dir.join("tmp~", "emulator_log")
+            )
+            api.file.read_text(
+                "read emulator log",
+                fuchsia_test_dir.join("tmp~", "emulator_log.serial"),
+            )
+        except api.step.StepFailure:  # pragma: no cover
+            # Ignore. Not a big deal.
+            pass
+        with api.context(cwd=fuchsia_test_dir):
+            api.python3(
+                "stop Fuchsia emulator",
+                [
+                    runner_script,
+                    "stop",
+                ],
+            )
+
+
 def fetch_fuchsia_sdk_helper_scripts(api):
     fuchsia_test_dir = api.path["start_dir"].join("fuchsia_test")
     sdk_cmake_generator = fuchsia_test_dir.join("generate_cmake_sdk.py")
+    fuchsia_test_runner = fuchsia_test_dir.join("fuchsia_test_runner.py")
     api.file.ensure_directory("create fuchsia test directory", fuchsia_test_dir)
     script_data = api.gitiles.fetch(
         host=FUCHSIA_REPO,
         project=FUCHSIA_PROJECT,
-        path=FUCHSIA_PATH,
+        path=FUCHSIA_CMAKE_GEN_PATH,
         ref=FUCHSIA_REF,
         step_name="fetch sdk cmake generator",
         test_data=b"",
@@ -410,7 +497,18 @@ def fetch_fuchsia_sdk_helper_scripts(api):
     api.file.write_raw(
         "write sdk cmake generator file", sdk_cmake_generator, script_data
     )
-    return (fuchsia_test_dir, sdk_cmake_generator)
+    script_data = api.gitiles.fetch(
+        host=FUCHSIA_REPO,
+        project=FUCHSIA_PROJECT,
+        path=FUCHSIA_TEST_RUNNER_PATH,
+        ref=FUCHSIA_REF,
+        step_name="fetch fuchsia test runner script",
+        test_data=b"",
+    )
+    api.file.write_raw(
+        "write fuchsia test runner script", fuchsia_test_runner, script_data
+    )
+    return (fuchsia_test_dir, sdk_cmake_generator, fuchsia_test_runner)
 
 
 def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
@@ -446,15 +544,35 @@ def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     for platform in PLATFORMS:
         host_os = "mac" if platform.startswith("mac") else "linux"
-        yield (
-            api.test(platform.replace("-", "_"))
-            + api.platform(host_os, 64)
-            + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-            + api.properties(platform=platform, upload_package=True)
-            + api.step_data(
-                "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
+        if platform.startswith("fuchsia"):
+            expect_fail = "arm64" in platform
+            yield (
+                api.test(
+                    platform.replace("-", "_"),
+                    status="FAILURE" if expect_fail else "SUCCESS",
+                )
+                + api.platform(host_os, 64)
+                + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
+                + api.properties(
+                    platform=platform,
+                    upload_package=True,
+                    ignore_test_failure=not expect_fail,
+                )
+                + api.step_data(
+                    "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
+                )
+                + api.step_data("run unit tests", retcode=1)
             )
-        )
+        else:
+            yield (
+                api.test(platform.replace("-", "_"))
+                + api.platform(host_os, 64)
+                + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
+                + api.properties(platform=platform, upload_package=True)
+                + api.step_data(
+                    "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
+                )
+            )
 
     yield (
         api.test("linux_arm64_rbe")
