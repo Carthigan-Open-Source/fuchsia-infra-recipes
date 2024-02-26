@@ -107,7 +107,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         ref = self.triggering_ref
         branch_prefix = "refs/heads/"
         if ref and ref.startswith(branch_prefix):
-            return ref[len(branch_prefix) :]
+            return ref.removeprefix(branch_prefix)
         return None
 
     def full_builder_name(self, builder=None, remove_shadow=False):

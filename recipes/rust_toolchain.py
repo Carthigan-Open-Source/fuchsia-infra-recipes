@@ -596,7 +596,7 @@ def upload_package(
     if pkg_info.rust_ref == "refs/heads/main":
         cipd_refs = ("latest",)
     elif pkg_info.rust_ref.startswith(upstream_prefix):
-        upstream_branch = pkg_info.rust_ref[len(upstream_prefix) :]
+        upstream_branch = pkg_info.rust_ref.removeprefix(upstream_prefix)
         cipd_refs = ("latest_" + upstream_branch,)
 
     # Convert PackageInfo to metadata and add "legacy" items.

@@ -86,7 +86,7 @@ def RunSteps(api, props):
                     submodule_path,
                     ok_ret="any",
                 )
-                submodule_section_name = submodule_config[: -len(".path")]
+                submodule_section_name = submodule_config.removesuffix(".path")
                 api.git.config(
                     "--file",
                     ".gitmodules",
@@ -195,7 +195,7 @@ def dedupe_gitmodules(api):
             # command removes _all_ copies of the section. Therefore, we need to
             # store one copy of the variables here, delete all copies, then add a
             # single copy.
-            submodule_section_name = submodule_config[: -len(".path")]
+            submodule_section_name = submodule_config.removesuffix(".path")
 
             # Retrieve the existing configuration values.
             raw_section_values = (

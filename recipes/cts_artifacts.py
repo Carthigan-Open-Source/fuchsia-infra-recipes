@@ -36,7 +36,7 @@ def RunSteps(api, props):
         release_version = api.release.get_current_release_version(integration_root)
         sdk_id = str(release_version) if release_version else None
 
-        cipd_package_ref = gitiles_commit.ref[len("refs/heads/releases/") :]
+        cipd_package_ref = gitiles_commit.ref.removeprefix("refs/heads/releases/")
 
     # TODO(87346): This allows us to soft-transition the canary CTS roller from
     # the 'latest' ref to the 'canary' ref.

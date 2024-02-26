@@ -120,10 +120,7 @@ def RunSteps(api, props):
                 local_manifest=True, output=lock.file, manifests=[lock.manifest]
             )
 
-    roller_name = api.buildbucket.builder_name
-    suffix = "-roller"
-    if roller_name.endswith(suffix):
-        roller_name = api.buildbucket.builder_name[: -len(suffix)]
+    roller_name = api.buildbucket.builder_name.removesuffix("-roller")
 
     multiply = ""
     if props.test_multipliers:

@@ -704,7 +704,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         prefix = "refs/heads/releases/"
         if commit_ref.startswith(prefix):
-            branch_name = commit_ref[len(prefix) :]
+            branch_name = commit_ref.removeprefix(prefix)
             master_name += "." + branch_name
         elif commit_ref != "refs/heads/main":
             # Unrecognized Git branch/tag name.  Disable uploading to Catapult

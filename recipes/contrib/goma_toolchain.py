@@ -97,8 +97,7 @@ def RunSteps(
         api.cipd.ensure(toolchain_dir, pkgs)
 
     timestamp = generate_time_stamp(api)
-    if version.startswith("git_revision:"):
-        version = version[len("git_revision:") :]
+    version = version.removeprefix("git_revision:")
 
     goma_temp_dir = api.path["cleanup"].join("goma")
     ensure_gomatools(api, goma_temp_dir)

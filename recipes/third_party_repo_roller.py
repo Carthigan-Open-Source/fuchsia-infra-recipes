@@ -169,8 +169,7 @@ def to_semantic_version_tuple(git_ref):
     ref_prefix = "refs/tags/v"
     if not git_ref.startswith(ref_prefix):
         return None
-    sem_ver_str = git_ref[len(ref_prefix) :]
-    sem_ver_parts = sem_ver_str.split(".")
+    sem_ver_parts = git_ref.removeprefix(ref_prefix).split(".")
     if len(sem_ver_parts) != 3:
         return None
     try:

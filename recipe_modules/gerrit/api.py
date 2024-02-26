@@ -13,14 +13,13 @@ class GerritApi(recipe_api.RecipeApi):
 
     def normalize_host(self, host):
         """Remove most elements if present, then add them back."""
-        host = host.rstrip("/")
-        if host.startswith("https://"):
-            host = host[len("https://") :]
-        if host.endswith(".googlesource.com"):
-            host = host[0 : -len(".googlesource.com")]
-        if host.endswith("-review"):
-            host = host[0 : -len("-review")]
-        return f"{host}-review.googlesource.com"
+        host_basename = (
+            host.rstrip("/")
+            .removeprefix("https://")
+            .removesuffix(".googlesource.com")
+            .removesuffix("-review")
+        )
+        return f"{host_basename}-review.googlesource.com"
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""

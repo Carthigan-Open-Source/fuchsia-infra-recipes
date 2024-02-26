@@ -55,7 +55,7 @@ def RunSteps(api, props):
         api.git.fetch("origin", tags=True)
 
     with api.step.nest("resolve release version"):
-        src_rev = mirror_footer_line[len(MIRROR_FOOTER_PREFIX) :]
+        src_rev = mirror_footer_line.removeprefix(MIRROR_FOOTER_PREFIX)
         release_version = api.release.ref_to_release_version(
             src_rev,
             src_checkout,

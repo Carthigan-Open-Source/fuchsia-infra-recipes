@@ -115,9 +115,7 @@ class GitApi(recipe_api.RecipeApi):
         for line in lines:
             branch = line.strip()
             if remotes:
-                prefix = "origin/"
-                if branch.startswith(prefix):
-                    branch = branch[len(prefix) :]
+                branch = branch.removeprefix("origin/")
             branches.append(branch)
         return branches
 
@@ -337,10 +335,7 @@ class GitApi(recipe_api.RecipeApi):
         "fuchsia-foo-bar".
         """
         url = urlparse(remote)
-        path = url.path
-        if path.endswith(".git"):  # https://host/foobar.git
-            path = path[: -len(".git")]
-        path = path.strip("/")
+        path = url.path.removesuffix(".git").strip("/")
         host = url.netloc.split(".")[0]
         return host + "-" + path.replace("/", "-")
 
@@ -1340,7 +1335,7 @@ class GitApi(recipe_api.RecipeApi):
         for line in reversed(commit_msg.splitlines()):
             for prefix in possible_prefixes:
                 if line.startswith(prefix):
-                    return line[len(prefix) :].strip()
+                    return line.removeprefix(prefix).strip()
         return None
 
     def get_remotes(self):

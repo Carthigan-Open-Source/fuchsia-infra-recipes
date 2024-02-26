@@ -71,7 +71,7 @@ def RunSteps(api, props):
             element_type="package",
             element_name=props.web_engine_element_name,
         )["version"]
-        chromium_branch = chromium_ref[len("version:") :]
+        chromium_branch = chromium_ref.removeprefix("version:")
 
     with api.step.nest("find ICU commit ID in chromium"):
         deps_contents = api.gitiles.fetch(

@@ -149,7 +149,7 @@ def reset_submodule_state(api, project_path):
                 submodule_path,
                 ok_ret="any",
             )
-            submodule_section_name = submodule_config[: -len(".path")]
+            submodule_section_name = submodule_config.removesuffix(".path")
             api.git.config(
                 "--file",
                 ".gitmodules",

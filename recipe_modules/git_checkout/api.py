@@ -261,7 +261,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 fetch_ref = ""
                 checkout_ref = ref
             elif ref.startswith("refs/heads/"):
-                fetch_ref = ref[len("refs/heads/") :]
+                fetch_ref = ref.removeprefix("refs/heads/")
                 checkout_ref = "FETCH_HEAD"
             else:
                 fetch_ref = ref
