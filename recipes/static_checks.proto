@@ -22,4 +22,7 @@ message InputProperties {
   // Relative paths to other projects within the checkout that contain shac.star
   // files to run.
   repeated string additional_shac_project_dirs = 5;
+
+  // Whether to use submodules for the checkout.
+  bool enable_submodules = 6;
 }

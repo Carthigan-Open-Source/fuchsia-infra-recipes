@@ -36,6 +36,7 @@ def RunSteps(api, props):
         manifest=props.manifest,
         remote=props.remote,
         use_incremental_cache=props.incremental_build,
+        enable_submodules=props.enable_submodules,
     )
 
     revision = checkout.integration_revision
