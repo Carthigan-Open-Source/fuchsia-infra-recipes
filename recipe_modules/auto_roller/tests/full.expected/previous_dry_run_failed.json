@@ -1014,6 +1014,13 @@
     "name": "no new changes to dry-run"
   },
   {
+    "cmd": [],
+    "name": "output gerrit change id",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "set-review",

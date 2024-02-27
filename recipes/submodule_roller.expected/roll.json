@@ -1074,6 +1074,13 @@
   },
   {
     "cmd": [],
+    "name": "output gerrit change id",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~Ib3673167bdf6845d0e9c028d26c86374fc037d45\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check for completion"
   },
   {

@@ -2983,6 +2983,13 @@
   },
   {
     "cmd": [],
+    "name": "output gerrit change id",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"host\": \"turquoise-internal-review.googlesource.com\"}]@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check for completion"
   },
   {

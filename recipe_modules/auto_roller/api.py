@@ -326,6 +326,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
             labels=labels,
         )
 
+        # TODO: If we ever have a roller that calls attempt_roll multiple times, change the
+        # logic below to append to gerrit_changes instead of overwriting it.
+        with self.m.step.nest("output gerrit change id") as pres:
+            pres.properties["gerrit_changes"] = [
+                {"host": change.host, "change_id": str(change.id)},
+            ]
+
         # If not setting Commit-Queue on upload we shouldn't try to clear it
         # in _ensure_abandoned(). By default we set Commit-Queue, so if it's
         # not explicitly mentioned assume we're setting it.
