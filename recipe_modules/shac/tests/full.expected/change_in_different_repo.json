@@ -1,0 +1,72 @@
+[
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[CLEANUP]/checkout_tmp_1/shac",
+      "check",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "baz=quux",
+      "--var",
+      "foo=bar",
+      "--all",
+      "--entrypoint",
+      "other_shac.star"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shac check",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all --entrypoint other_shac.star` to reproduce locally.@@@",
+      "@@@STEP_LOG_LINE@proto.output@{}@@@",
+      "@@@STEP_LOG_END@proto.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get changed files"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--get-regexp",
+      "^remote.*"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get changed files.get remotes",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

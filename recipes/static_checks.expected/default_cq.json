@@ -4191,6 +4191,42 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run shac checks.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--get-regexp",
+      "^remote.*"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run shac checks.get changed files.get remotes",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "diff-tree",
@@ -4219,10 +4255,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run shac checks.list affected files",
+    "name": "run shac checks.get changed files.git diff-tree",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",
@@ -4273,6 +4309,42 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run shac checks in vendor/foo.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--get-regexp",
+      "^remote.*"
+    ],
+    "cwd": "[START_DIR]/fuchsia/vendor/foo",
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run shac checks in vendor/foo.get changed files.get remotes",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "diff-tree",
@@ -4301,10 +4373,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run shac checks in vendor/foo.list affected files",
+    "name": "run shac checks in vendor/foo.get changed files.git diff-tree",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",

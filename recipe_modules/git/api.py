@@ -1342,7 +1342,7 @@ class GitApi(recipe_api.RecipeApi):
         """Get the remotes configured for a repository."""
         Remote = collections.namedtuple("Remote", "name url")
 
-        for line in self.config(
+        lines = self.config(
             "--get-regexp",
             "^remote.*",
             step_name="get remotes",
@@ -1353,7 +1353,10 @@ class GitApi(recipe_api.RecipeApi):
                 "remote.mirror.url https://fuchsia.googlesource.com/mirror\n"
                 "remote.mirror.url https://fuchsia.googlesource.com/mirror\n"
             ),
-        ).stdout.splitlines():
+        ).stdout.splitlines()
+        remotes = []
+        for line in lines:
             match = re.search(r"^remote.([^.]*).url\s+(.+)\s*$", line)
             if match:
-                yield Remote(name=match.group(1), url=match.group(2))
+                remotes.append(Remote(name=match.group(1), url=match.group(2)))
+        return remotes

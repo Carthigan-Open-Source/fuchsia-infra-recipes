@@ -31,10 +31,14 @@ def RunSteps(api):
 def GenTests(api):
     yield api.buildbucket_util.test("pass")
 
+    yield api.buildbucket_util.test(
+        "change_in_different_repo", repo="other_repo", tryjob=True
+    )
+
     yield (
         api.buildbucket_util.test("fail", tryjob=True, status="FAILURE")
         + api.git.get_changed_files(
-            "list affected files",
+            "get changed files.git diff-tree",
             ["src/script.py"],
         )
         + api.step_data(
@@ -252,7 +256,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("too_many_comments", tryjob=True, status="FAILURE")
         + api.git.get_changed_files(
-            "list affected files",
+            "get changed files.git diff-tree",
             ["src/script.py"],
         )
         + api.step_data(

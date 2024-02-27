@@ -1128,6 +1128,36 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "get changed files"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--get-regexp",
+      "^remote.*"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get changed files.get remotes",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "diff-tree",
@@ -1153,9 +1183,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "list affected files",
+    "name": "get changed files.git diff-tree",
     "timeout": 300.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"src/script.py\"@@@",
       "@@@STEP_LOG_LINE@files@]@@@",

@@ -3752,6 +3752,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run shac checks.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

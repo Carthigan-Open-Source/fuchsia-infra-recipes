@@ -37,6 +37,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "get changed files"
+  },
+  {
     "name": "$result"
   }
 ]

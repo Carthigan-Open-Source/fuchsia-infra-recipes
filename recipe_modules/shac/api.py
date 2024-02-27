@@ -89,12 +89,6 @@ class ShacApi(recipe_api.RecipeApi):
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
 
-        bb_input = self.m.buildbucket.build.input
-        changed_files = ()
-        if self.m.buildbucket_util.is_tryjob and bb_input.gerrit_changes:
-            with self.m.context(cwd=root):
-                changed_files = set(self.m.git.get_changed_files("list affected files"))
-
         comments = []
         # Mapping from check name to list of error messages.
         errors_by_check = collections.defaultdict(list)
@@ -155,6 +149,9 @@ class ShacApi(recipe_api.RecipeApi):
                 ]
                 comments.append(comment)
 
+        with self.m.step.nest("get changed files"):
+            changed_files = self._changed_files(root)
+
         # Only include comments for changed files or special files like
         # "/COMMIT_MESSAGE".
         comments = [
@@ -190,7 +187,7 @@ class ShacApi(recipe_api.RecipeApi):
             )
 
         if emit_comments and comments:
-            gerrit_change = bb_input.gerrit_changes[0]
+            gerrit_change = self.m.buildbucket.build.input.gerrit_changes[0]
 
             # List the comments that have already been added by previous
             # shac runs to avoid emitting duplicate comments. This isn't
@@ -292,3 +289,24 @@ class ShacApi(recipe_api.RecipeApi):
             "end_line": end_line,
             "end_character": max(region.end_column - 1, 0),
         }
+
+    def _changed_files(self, root):
+        changes = self.m.buildbucket.build.input.gerrit_changes
+        if not self.m.buildbucket_util.is_tryjob or not changes:
+            return set()
+
+        with self.m.context(cwd=root):
+            remotes = self.m.git.get_remotes()
+        remotes = [r for r in remotes if r.name == "origin"]
+        assert remotes, "no remote with name 'origin'"
+
+        remote = remotes[0].url
+        gerrit_host = self.m.gerrit.host_from_remote_url(remote)
+        gerrit_project = self.m.gerrit.project_from_remote_url(remote)
+        if (changes[0].host, changes[0].project) != (gerrit_host, gerrit_project):
+            # Don't consider any files to have changed if the repo being checked
+            # is not the same repo that the pending change is in.
+            return set()
+
+        with self.m.context(cwd=root):
+            return set(self.m.git.get_changed_files())
