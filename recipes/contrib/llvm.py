@@ -326,7 +326,7 @@ def RunSteps(api, props):
 
         llvm_extra_options = [
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-            f"-DLLVM_HOST_TRIPLE={target_triple}",
+            f"-DLLVM_HOST_TRIPLE={host_platform.triple}",
             "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
             "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
             "-DLLVM_BUILD_LLVM_DYLIB=ON",
