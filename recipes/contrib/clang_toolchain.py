@@ -61,6 +61,10 @@ LIBFFI_GIT = "https://llvm.googlesource.com/third_party/libffi"
 CPYTHON_GIT = "https://llvm.googlesource.com/third_party/cpython"
 CPYTHON_VERSION = "3.11.4"
 
+# TODO(https://fxbug.dev/327507421): Remove this temporary SDK version pin when
+# we have a concrete solution.
+FUCHSIA_SDK_VERSION = "f18"
+
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 # TODD(fxbug.dev/91157): Restore the file name once
@@ -123,9 +127,13 @@ def RunSteps(
             if (
                 api.platform.arch == "arm" and api.platform.bits == 64
             ) or api.platform.is_win:
-                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
+                pkgs.add_package(
+                    "fuchsia/sdk/core/linux-amd64", FUCHSIA_SDK_VERSION, "sdk"
+                )
             else:
-                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+                pkgs.add_package(
+                    "fuchsia/sdk/core/${platform}", FUCHSIA_SDK_VERSION, "sdk"
+                )
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:

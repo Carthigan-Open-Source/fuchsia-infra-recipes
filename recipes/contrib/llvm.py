@@ -128,6 +128,10 @@ FUCHSIA_REF = "fc62c2617856ee41e37c04d08ef598afee6d69f7"
 FUCHSIA_CMAKE_GEN_PATH = "scripts/clang/generate_cmake_sdk.py"
 FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
 
+# TODO(https://fxbug.dev/327507421): Remove this temporary SDK version pin when
+# we have a concrete solution.
+FUCHSIA_SDK_VERSION = "f18"
+
 
 def RunSteps(api, props):
     props.repository = props.repository or LLVM_PROJECT_GIT
@@ -163,7 +167,9 @@ def RunSteps(api, props):
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", props.version)
             if target_platform.is_fuchsia:
-                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+                pkgs.add_package(
+                    "fuchsia/sdk/core/${platform}", FUCHSIA_SDK_VERSION, "sdk"
+                )
             api.cipd.ensure(cipd_dir, pkgs)
 
     staging_dir = api.path["start_dir"].join("staging")
