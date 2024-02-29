@@ -261,6 +261,10 @@ def create_task_requests(
         # service account permission to create new ResultDB invocations.
         cmd = api.resultdb.wrap(list(test_group.command))
 
+        # Calculate the test output artifacts path by prepending `..` to get to
+        # the real swarming working directory since we use `.with_relative_cwd`.
+        test_out = api.path.relpath("out", test_group.exec_dir)
+
         request = (
             api.swarming.task_request()
             .with_name(test_group.name)
@@ -283,6 +287,10 @@ def create_task_requests(
                     "infra/tools/luci-auth/${platform}", "latest", subdir="luci-tools"
                 )
             )
+            .with_outputs([api.path.basename(test_out)])
+            # This environment variable is written to by the Orchestrate tool:
+            # https://cs.opensource.google/search?q=TEST_UNDECLARED_OUTPUTS_DIR&sq=&ss=fuchsia%2Ffuchsia:tools%2Forchestrate%2F
+            .with_env_vars(TEST_UNDECLARED_OUTPUTS_DIR=test_out)
             # The command constructed by `api.resultdb.wrap()` assumes that
             # `rdb` is on $PATH.
             .with_env_prefixes(PATH=["luci-tools"])
@@ -298,11 +306,18 @@ def create_task_requests(
 
 def run_tests(api, task_requests):
     tasks = [Task(request, api) for request in task_requests]
-    api.swarming_retry.run_and_present_tasks(tasks, max_attempts=1)
+    api.swarming_retry.run_and_present_tasks(
+        tasks, max_attempts=1, collect_output_dir=api.path.mkdtemp("testing_outputs")
+    )
 
 
 class Task(swarming_retry_api.TriggeredTask):
-    pass
+    def present_attempt(self, task_step_presentation, attempt, **kwargs):
+        if attempt.result.cas_outputs:
+            task_step_presentation.links[
+                "test artifacts"
+            ] = attempt.result.cas_outputs.url
+        super().present_attempt(task_step_presentation, attempt, **kwargs)
 
 
 def cipd_upload_from_manifest(
