@@ -398,12 +398,17 @@ class LedTask(Task):
             bbid = res.launch_result.build_id
             build = self._api.buildbucket.get(
                 bbid,
-                fields=("infra.swarming",),
+                fields=("infra.swarming", "infra.backend"),
                 test_data=build_pb2.Build(
                     id=bbid,
                     infra=dict(
-                        swarming=dict(
-                            task_id=f"{bbid}",
+                        backend=dict(
+                            task=dict(
+                                id=dict(
+                                    id=f"{bbid}",
+                                    target="swarming://swarming",
+                                ),
+                            ),
                             hostname=urlparse(self._api.swarming.current_server).netloc,
                         )
                     ),
@@ -411,8 +416,11 @@ class LedTask(Task):
             )
 
             assert build
+            task_id = self._api.buildbucket.backend_task_id_from_build(build)
             host = build.infra.swarming.hostname
-            task_id = build.infra.swarming.task_id
+            if not host:
+                assert "swarming" in build.infra.backend.task.id.target
+                host = build.infra.backend.hostname
 
         result = self._api.swarming_retry.Attempt(
             host=host,
