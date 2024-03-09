@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 from google.protobuf import json_format as jsonpb
+from google.protobuf import struct_pb2
 
 from recipe_engine import post_process
 from recipe_engine.config import List
@@ -148,6 +149,43 @@ def GenTests(api):
             "global_integration_tryjob", tryjob=True, repo="integration"
         )
         + api.checkout.source_info(source_info)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "smart_integration_tryjob_on_integration_patch",
+            tryjob=True,
+            repo="integration",
+            properties=jsonpb.ParseDict(
+                {
+                    "recipes_integration_ref_mapping": {
+                        "refs/heads/original": "refs/heads/mapped",
+                    },
+                },
+                struct_pb2.Struct(),
+            ),
+        )
+        + api.checkout.source_info(
+            [
+                {
+                    "name": "smart-integration",
+                    "remote": "https://fuchsia.googlesource.com/smart-integration",
+                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+                    "relativePath": "integration",
+                },
+            ]
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "branch": "original",
+                    "revisions": {
+                        "d4e5f6": {"_number": 7, "ref": "refs/changes/00/100/7"},
+                    },
+                }
+            ),
+        )
     )
 
     # The current patchset may not immediately be queryable in Gerrit if it was

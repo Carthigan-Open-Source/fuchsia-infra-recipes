@@ -130,7 +130,11 @@ class _CheckoutResults:
     def contains_integration_patch(self):
         """Returns whether we're testing an integration change."""
         changes = self._api.buildbucket.build.input.gerrit_changes
-        return changes and changes[0].project == self._project
+        return (
+            changes
+            and self._api.checkout.is_integration_project(changes[0].project)
+            and self._api.checkout.is_integration_project(self._project)
+        )
 
     def _upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
@@ -565,8 +569,17 @@ class CheckoutApi(recipe_api.RecipeApi):
                 build_input.gitiles_commit.id
                 and self._respect_gitiles_commit_with_gerrit_change
             ):
+                change_branch = change_details["branch"]
+                if "recipes_integration_ref_mapping" in build_input.properties:
+                    ref_mapping = build_input.properties[
+                        "recipes_integration_ref_mapping"
+                    ]
+                    if f"refs/heads/{change_branch}" in ref_mapping:
+                        change_branch = ref_mapping[
+                            f"refs/heads/{change_branch}"
+                        ].replace("refs/heads/", "")
                 base_manifest_revision = self._resolve_branch_head(
-                    remote, branch=change_details["branch"]
+                    remote, branch=change_branch
                 )
 
             if gerrit_change.project not in skip_patch_projects:
@@ -632,7 +645,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # TODO(https://fxbug.dev/319943920): Reenable on integration patches once bug is fixed.
         has_integration_patch = False
         for p in patches:
-            if p["project"] == "integration":
+            if self.is_integration_project(p["project"]):
                 has_integration_patch = True
                 break
         enable_submodules = False if has_integration_patch else enable_submodules
@@ -685,6 +698,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                     patch_base_revision = self._apply_patch(
                         path,
                         p["ref"],
+                        # TODO(https://fxbug.dev/328639365): This should point
+                        # to smart-integration once jiri knows how to apply an
+                        # integration patch to a smart-integration project.
                         p["project"],
                         gerrit_change,
                         change_details,
@@ -697,7 +713,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                     # Always allow skipping integration patches to support
                     # running tryjobs on infra config changes even when the
                     # tryjob's checkout doesn't include the integration repo.
-                    if allow_skipping_patch or p["project"] == "integration":
+                    if allow_skipping_patch or self.is_integration_project(
+                        p["project"]
+                    ):
                         self.m.step.empty("skipping patch", step_text=str(e))
                         continue
                     # Aside from the integration repo, there isn't a reason to
@@ -816,6 +834,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         # dashboards.
         self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
         return path
+
+    def is_integration_project(self, project):
+        return project in ("integration", "smart-integration")
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
         """Checks whether the git repository at repo_dir has any changes.
@@ -965,7 +986,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # If we are patching project in integration, we need to make sure jiri projects are
             # updated based on the new manifest.
             jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
-            local_manifest = patch_project == "integration"
+            local_manifest = self.is_integration_project(patch_project)
             project_info = self.m.jiri.project(
                 name="jiri project submodule check patch",
                 local_manifest=local_manifest,
@@ -974,7 +995,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             # TODO(https://fxbug.dev/319943920): Remove `nocover` once
             # submodules are re-enabled on integration patches.
-            if patch_project == "integration":  # pragma: nocover
+            if self.is_integration_project(patch_project):  # pragma: nocover
                 self._submodule_update(
                     path, patch_base_revision, jiri_projects_path=jiri_projects_path
                 )
