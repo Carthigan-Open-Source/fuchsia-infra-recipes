@@ -28,25 +28,37 @@ message InputProperties {
   string default_ref = 6;
 
   // Mapping from platform name to list of builders to trigger (Format:
-  // '<project>/<trigger name>').
+  // '<project>/<trigger name>'). Deprecated; see `canaries`.
   map<string, google.protobuf.ListValue> builders = 7;
 
+  // Canary builders to trigger.
+  repeated Canary canaries = 8;
+
   // The Rust test suites to run.
-  repeated string test_suites = 8;
+  repeated string test_suites = 9;
 
   // Whether to run tests on an emulated Fuchsia instance.
-  bool run_on_target = 9;
+  bool run_on_target = 10;
 
   // Whether the recipe is running in a local context.
-  bool local = 10;
+  bool local = 11;
 
   // Whether to upload the build results to CIPD.
-  bool upload_to_cipd = 11;
+  bool upload_to_cipd = 12;
 
   // Whether to download an upstream stage0 compiler for bootstrapping.
-  bool use_upstream_stage0 = 12;
+  bool use_upstream_stage0 = 13;
 
   // Don't fail the whole recipe if a cipd package that it attempts to upload
   // already exists
-  bool ignore_existing_package = 13;
+  bool ignore_existing_package = 14;
+}
+
+message Canary {
+  // Which triples must be present to run the canary builders. All triples must
+  // be present to trigger the builders.
+  repeated string required_triples = 1;
+
+  // Builder name of the canary, in the format '<project>/<builder name>'.
+  repeated string builders = 2;
 }

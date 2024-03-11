@@ -1042,6 +1042,44 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\fuchsia-third_party-rust\\src\\version",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Read version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@version@1.75.0@@@",
+      "@@@STEP_LOG_END@version@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure infra/3pp/tools/cpython3/${platform}"
   },
@@ -1190,6 +1228,44 @@
     "cmd": [
       "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
       "RECIPE[fuchsia::rust_toolchain].resources\\generate_config.py",
+      "targets"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get target list",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@x86_64-unknown-linux-gnu@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@aarch64-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@aarch64-unknown-linux-gnu@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@riscv32imc-unknown-none-elf@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@riscv64gc-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@thumbv7m-none-eabi@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[targets]@x86_64-unknown-fuchsia@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[targets]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "RECIPE[fuchsia::rust_toolchain].resources\\generate_config.py",
       "config_toml",
       "--clang-prefix",
       "[START_DIR]\\cipd",
@@ -1274,49 +1350,13 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]\\fuchsia-third_party-rust\\src\\version",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "Read version",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@version@1.75.0@@@",
-      "@@@STEP_LOG_END@version@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
       "[START_DIR]\\fuchsia-third_party-rust\\x.py",
       "install",
       "--config",
       "config.toml",
+      "--target",
+      "x86_64-unknown-linux-gnu",
       "--skip-stage0-validation"
     ],
     "cwd": "[START_DIR]\\staging\\build",
@@ -1347,7 +1387,318 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rust install"
+    "name": "rust install x86_64-unknown-linux-gnu"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "install",
+      "--config",
+      "config.toml",
+      "--host",
+      "",
+      "--target",
+      "aarch64-unknown-fuchsia",
+      "--skip-stage0-validation"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust install aarch64-unknown-fuchsia"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "install",
+      "--config",
+      "config.toml",
+      "--host",
+      "",
+      "--target",
+      "aarch64-unknown-linux-gnu",
+      "--skip-stage0-validation"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust install aarch64-unknown-linux-gnu"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "install",
+      "--config",
+      "config.toml",
+      "--host",
+      "",
+      "--target",
+      "riscv32imc-unknown-none-elf",
+      "--skip-stage0-validation"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust install riscv32imc-unknown-none-elf"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "install",
+      "--config",
+      "config.toml",
+      "--host",
+      "",
+      "--target",
+      "riscv64gc-unknown-fuchsia",
+      "--skip-stage0-validation"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust install riscv64gc-unknown-fuchsia"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "install",
+      "--config",
+      "config.toml",
+      "--host",
+      "",
+      "--target",
+      "thumbv7m-none-eabi",
+      "--skip-stage0-validation"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust install thumbv7m-none-eabi"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
+      "[START_DIR]\\fuchsia-third_party-rust\\x.py",
+      "install",
+      "--config",
+      "config.toml",
+      "--host",
+      "",
+      "--target",
+      "x86_64-unknown-fuchsia",
+      "--skip-stage0-validation"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust install x86_64-unknown-fuchsia"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[START_DIR]\\staging\\rust\\lib\\rustlib"
+    ],
+    "cwd": "[START_DIR]\\staging\\build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd",
+        "[START_DIR]\\cipd\\bin",
+        "[CLEANUP]\\tmp_tmp_1",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get built targets",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\install.log@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-aarch64-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-aarch64-unknown-linux-gnu@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-riscv32imc-unknown-none-elf@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-riscv64gc-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-thumbv7m-none-eabi@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-x86_64-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rust-std-x86_64-unknown-linux-gnu@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]\\staging\\rust\\lib\\rustlib\\manifest-rustc@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
   },
   {
     "cmd": [
@@ -1841,6 +2192,220 @@
       "@@@STEP_LOG_LINE@input@        }@@@",
       "@@@STEP_LOG_LINE@input@    ],@@@",
       "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000003000000@@@",
+      "@@@STEP_LOG_LINE@input@}@@@",
+      "@@@STEP_LOG_END@input@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "Trigger canaries"
+  },
+  {
+    "cmd": [],
+    "name": "Trigger canaries.Trigger fuchsia/fuchsia-x64-builder",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads/releases/canary"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Trigger canaries.Trigger fuchsia/fuchsia-x64-builder.git ls-remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Trigger canaries.Trigger fuchsia/fuchsia-x64-builder.luci-scheduler.EmitTriggers",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"fuchsia-x64-builder\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}, \"rust_toolchain\": {\"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}}, \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"deadbeef\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00003\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000004500000}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@input@{@@@",
+      "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
+      "@@@STEP_LOG_LINE@input@        {@@@",
+      "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"fuchsia-x64-builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }@@@",
+      "@@@STEP_LOG_LINE@input@            ],@@@",
+      "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",
+      "@@@STEP_LOG_LINE@input@                \"buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@input@                        \"$fuchsia/checkout\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"gitiles_commit\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"id\": \"h3ll0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"project\": \"integration\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"rust_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            }@@@",
+      "@@@STEP_LOG_LINE@input@                        },@@@",
+      "@@@STEP_LOG_LINE@input@                        \"rust_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\",@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }@@@",
+      "@@@STEP_LOG_LINE@input@                    },@@@",
+      "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
+      "@@@STEP_LOG_LINE@input@                    ]@@@",
+      "@@@STEP_LOG_LINE@input@                },@@@",
+      "@@@STEP_LOG_LINE@input@                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00003\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"title\": \"builder/0\"@@@",
+      "@@@STEP_LOG_LINE@input@            }@@@",
+      "@@@STEP_LOG_LINE@input@        }@@@",
+      "@@@STEP_LOG_LINE@input@    ],@@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000004500000@@@",
+      "@@@STEP_LOG_LINE@input@}@@@",
+      "@@@STEP_LOG_END@input@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "Trigger canaries.Trigger fuchsia/fuchsia-arm64-builder",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads/releases/canary"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Trigger canaries.Trigger fuchsia/fuchsia-arm64-builder.git ls-remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Trigger canaries.Trigger fuchsia/fuchsia-arm64-builder.luci-scheduler.EmitTriggers",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"fuchsia-arm64-builder\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}, \"rust_toolchain\": {\"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}}, \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"deadbeef\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00004\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000006000000}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@input@{@@@",
+      "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
+      "@@@STEP_LOG_LINE@input@        {@@@",
+      "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"fuchsia-arm64-builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }@@@",
+      "@@@STEP_LOG_LINE@input@            ],@@@",
+      "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",
+      "@@@STEP_LOG_LINE@input@                \"buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@input@                        \"$fuchsia/checkout\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"gitiles_commit\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"id\": \"h3ll0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"project\": \"integration\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"rust_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            }@@@",
+      "@@@STEP_LOG_LINE@input@                        },@@@",
+      "@@@STEP_LOG_LINE@input@                        \"rust_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\",@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }@@@",
+      "@@@STEP_LOG_LINE@input@                    },@@@",
+      "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
+      "@@@STEP_LOG_LINE@input@                    ]@@@",
+      "@@@STEP_LOG_LINE@input@                },@@@",
+      "@@@STEP_LOG_LINE@input@                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00004\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"title\": \"builder/0\"@@@",
+      "@@@STEP_LOG_LINE@input@            }@@@",
+      "@@@STEP_LOG_LINE@input@        }@@@",
+      "@@@STEP_LOG_LINE@input@    ],@@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000006000000@@@",
       "@@@STEP_LOG_LINE@input@}@@@",
       "@@@STEP_LOG_END@input@@@"
     ]

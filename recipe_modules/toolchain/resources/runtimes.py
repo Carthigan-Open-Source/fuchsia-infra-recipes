@@ -127,6 +127,8 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, dist_path, o
     if dist_path:
         os.makedirs(os.path.dirname(dist_path), exist_ok=True)
         # The binary we distribute must match the one in .build-id
+        if os.path.exists(dist_path):
+            os.remove(dist_path)
         os.link(build_id_path, dist_path)
         # The binary we build against needs its .rustc section preserved or
         # rustc will prefer to statically link our runtime binaries instead of
@@ -145,6 +147,11 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, dist_path, o
 def finalize_entry(dirname, build_id_repo, dist, readelf, dump_syms, objcopy, entry):
     pattern = entry["dist"]
     filenames = glob.glob(os.path.join(dirname, pattern))
+    if len(filenames) == 0:
+        print(
+            "WARN: No matches for pattern '%s'; skipping" % (pattern), file=sys.stderr
+        )
+        return None
     if len(filenames) != 1:
         raise ValueError(
             "Expected the pattern '%s' to match exactly one file, but got these matches: %r"
@@ -209,13 +216,15 @@ def main():
 
     runtimes = json.load(sys.stdin)
     jsonschema.validate(runtimes, schema=SCHEMA)
+    finalized_runtimes = []
     for configuration in runtimes:
         dump_syms = None
         # TODO(fxbug.dev/124084): dump_syms doesn't support RISC-V Fuchsia.
         if "riscv64-unknown-fuchsia" not in configuration["target"]:
             dump_syms = args.dump_syms
+        success = True
         for runtime in configuration["runtime"]:
-            runtime = finalize_entry(
+            if not finalize_entry(
                 args.dir,
                 args.build_id_repo,
                 args.dist,
@@ -223,9 +232,12 @@ def main():
                 dump_syms,
                 args.objcopy,
                 runtime,
-            )
+            ):
+                success = False
+        if success:
+            finalized_runtimes.append(configuration)
 
-    json.dump(runtimes, sys.stdout, indent=2, sort_keys=True)
+    json.dump(finalized_runtimes, sys.stdout, indent=2, sort_keys=True)
 
     return 0
 

@@ -137,12 +137,6 @@ def RunSteps(api, props):
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
-        # We use generate_config's default target list, which is all the targets
-        # needed for a Fuchsia build on the current host platform. We don't
-        # actually upload all of them, so some are just there to make sure they
-        # keep building (important for toolchain dev workflows and especially
-        # for Fuchsia targets). But each target std only adds about 90s-120s to
-        # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
         stage0_dir = cipd_dir.join("stage0")
         channel = (
@@ -151,6 +145,26 @@ def RunSteps(api, props):
                 "Read channel", rust_dir.join("src", "ci", "channel"), test_data="beta"
             ).strip()
         )
+        version = api.file.read_text(
+            "Read version", rust_dir.join("src", "version"), test_data="1.75.0"
+        ).strip()
+
+        # We use generate_config's default target list, which is all the targets
+        # needed for a Fuchsia build on the current host platform. We don't
+        # actually upload all of them, so some are just there to make sure they
+        # keep building (important for toolchain dev workflows and especially
+        # for Fuchsia targets). But each target std only adds about 90s-120s to
+        # the build, depending on the machine, so it's not that expensive.
+        target_data = api.python3(
+            "get target list",
+            [
+                api.resource("generate_config.py"),
+                "targets",
+            ],
+            stdout=api.raw_io.output_text(name="targets", add_output_log=True),
+        )
+        targets = target_data.stdout.splitlines()
+
         api.python3(
             "generate config.toml",
             [
@@ -229,22 +243,51 @@ def RunSteps(api, props):
             key, value = line.split("=", 1)
             env[key] = value
 
-        version = api.file.read_text(
-            "Read version", rust_dir.join("src", "version"), test_data="1.75.0"
-        ).strip()
+        deferred_exception = None
         env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin"), tool_symlink_dir]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
+            # Install the host artifacts and host target artifacts. If these
+            # fail we fail the entire build.
+            (host_target, other_targets) = (targets[0], targets[1:])
             api.python3(
-                "rust install",
+                "rust install " + host_target,
                 [
                     rust_dir.join("x.py"),
                     "install",
                     "--config",
                     config_file,
+                    "--target",
+                    host_target,
                 ]
                 # TODO: Remove this once all toolchains we build are above this version.
                 + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
             )
+
+            # Install the remaining target artifacts. If some of these fail, we
+            # defer the error until we can spawn off a subset of canaries.
+            for target in other_targets:
+                try:
+                    api.python3(
+                        "rust install " + target,
+                        [
+                            rust_dir.join("x.py"),
+                            "install",
+                            "--config",
+                            config_file,
+                            "--host",
+                            "",
+                            "--target",
+                            target,
+                        ]
+                        # TODO: Remove this once all toolchains we build are above this version.
+                        + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+                    )
+                except api.step.StepFailure as e:
+                    # If we encounter an error during one of the target builds,
+                    # save it and keep going so we can still kick off some
+                    # canaries.
+                    deferred_exception = e
+            built_triples = get_target_triples(api, pkg_dir)
 
             run_tests(
                 api,
@@ -312,6 +355,35 @@ def RunSteps(api, props):
                 builders=builders,
             )
 
+        with api.step.nest("Trigger canaries"):
+            for canary in props.canaries:
+                # Do a full integration build. This will use the just-built toolchain
+                # to build all of Fuchsia to check whether there are any regressions.
+                step_name = "Trigger " + ", ".join(canary.builders)
+                if all(
+                    required in built_triples for required in canary.required_triples
+                ):
+                    with api.step.nest(step_name):
+                        api.toolchain.trigger_build(
+                            "rust_toolchain",
+                            props.repository,
+                            revision,
+                            digest,
+                            builders=canary.builders,
+                        )
+                else:
+                    api.step.empty(
+                        step_name,
+                        "FAILURE",
+                        "Skipped: Not all triples were present: "
+                        + ", ".join(canary.required_triples),
+                        raise_on_failure=False,
+                    )
+
+    # If we encountered an error during one of the target builds, raise it now.
+    if deferred_exception is not None:
+        raise deferred_exception
+
     # package rust
     pkg_info = PackageInfo(
         rust_version=f"{version}-{channel}",
@@ -325,7 +397,13 @@ def RunSteps(api, props):
     fail_if_exists = not props.ignore_existing_package
     pretend = props.local or not props.upload_to_cipd
     upload_targets(
-        api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
+        api,
+        pkg_dir,
+        props.product or "rust",
+        pkg_info,
+        fail_if_exists,
+        pretend,
+        built_triples,
     )
     upload_host(
         api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
@@ -457,8 +535,19 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
     )
 
 
+def get_target_triples(api, pkg_dir):
+    entries = api.file.listdir(
+        "get built targets",
+        pkg_dir.join("lib", "rustlib"),
+    )
+    entries = [api.path.basename(ent) for ent in entries]
+    prefix = "manifest-rust-std-"
+    triples = [ent[len(prefix) :] for ent in entries if ent.startswith(prefix)]
+    return triples
+
+
 def upload_targets(
-    api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
+    api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend, built_triples
 ):
     """
     Depending on host platform, uploads necessary std library files
@@ -468,28 +557,11 @@ def upload_targets(
     target_triple_groups = []
     if "linux-amd64" == host_platform:
         # Upload everything.
-        entries = api.file.listdir(
-            "get built targets",
-            pkg_dir.join("lib", "rustlib"),
-            test_data=[
-                "install.log",
-                "manifest-rustc",
-                "manifest-rust-std-aarch64-unknown-fuchsia",
-                "manifest-rust-std-aarch64-unknown-linux-gnu",
-                "manifest-rust-std-riscv32imc-unknown-none-elf",
-                "manifest-rust-std-riscv64gc-unknown-fuchsia",
-                "manifest-rust-std-thumbv7m-none-eabi",
-                "manifest-rust-std-wasm32-unknown-unknown",
-                "manifest-rust-std-x86_64-unknown-fuchsia",
-                "manifest-rust-std-x86_64-unknown-linux-gnu",
-            ],
-        )
-        entries = [api.path.basename(ent) for ent in entries]
-        prefix = "manifest-rust-std-"
-        triples = [ent[len(prefix) :] for ent in entries if ent.startswith(prefix)]
         # Bundle Fuchsia triples into one package; separate everything else.
-        target_triple_groups.append(",".join(t for t in triples if "fuchsia" in t))
-        target_triple_groups.extend(t for t in triples if not "fuchsia" in t)
+        target_triple_groups.append(
+            ",".join(t for t in built_triples if "fuchsia" in t)
+        )
+        target_triple_groups.extend(t for t in built_triples if not "fuchsia" in t)
     else:
         target_triple_groups.extend(
             {
@@ -758,11 +830,47 @@ def GenTests(api):
                 "linux-amd64": ["fuchsia/linux-x64-builder"],
                 "mac-amd64": ["fuchsia/mac-x64-builder"],
             },
+            "canaries": [
+                {
+                    "required_triples": ["x86_64-unknown-fuchsia"],
+                    "builders": ["fuchsia/fuchsia-x64-builder"],
+                },
+                {
+                    "required_triples": ["aarch64-unknown-fuchsia"],
+                    "builders": ["fuchsia/fuchsia-arm64-builder"],
+                },
+            ],
             "upload_to_cipd": True,
             "use_upstream_stage0": True,
             "test_suites": ["tests/ui"],
         }
         return api.properties(**{**default_props, **kwargs})
+
+    def triples(triples=None, success=None, failed=None):
+        if triples is None:
+            triples = [
+                "x86_64-unknown-linux-gnu",
+                "aarch64-unknown-fuchsia",
+                "aarch64-unknown-linux-gnu",
+                "riscv32imc-unknown-none-elf",
+                "riscv64gc-unknown-fuchsia",
+                "thumbv7m-none-eabi",
+                "x86_64-unknown-fuchsia",
+            ]
+        if success is None:
+            if failed is not None:
+                success = [t for t in triples if t not in failed]
+            else:
+                success = triples
+        return api.step_data(
+            "get target list", stdout=api.raw_io.output_text("\n".join(triples))
+        ) + api.step_data(
+            "get built targets",
+            api.file.listdir(
+                ["install.log", "manifest-rustc"]
+                + [f"manifest-rust-std-{t}" for t in success]
+            ),
+        )
 
     for platform in ("linux", "mac", "win"):
         for arch in ("intel", "arm") if platform == "linux" else ("intel",):
@@ -780,6 +888,7 @@ def GenTests(api):
                         use_upstream_stage0=False,
                         channel="beta" if "beta" in branch else None,
                     )
+                    + triples()
                     + api.step_data(
                         "get LLVM repository",
                         stdout=api.raw_io.output_text(
@@ -801,6 +910,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(run_on_target=True)
+        + triples()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
     yield (
@@ -808,6 +918,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(product="rust_newllvm")
+        + triples()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
     # "compiling test" failures will still pass the build (see `run_on_target=False`)
@@ -816,6 +927,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties()
+        + triples()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
@@ -828,12 +940,24 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(run_on_target=True)
+        + triples()
         + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "failing_arm_target", repo="third_party/rust", status="FAILURE"
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties()
+        + triples(failed=["aarch64-unknown-fuchsia"])
+        + api.step_data("rust install aarch64-unknown-fuchsia", retcode=1)
     )
     yield (
         api.test("manual")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties()
+        + triples()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
