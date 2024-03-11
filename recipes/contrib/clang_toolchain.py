@@ -1020,7 +1020,12 @@ def RunSteps(
                 )
 
             # See https://fxbug.dev/328630937. For some reason this is needed even if Python isn't being built.
-            options.append("-DLLDB_TEST_USE_VENDOR_PACKAGES=ON")
+            options.extend(
+                [
+                    "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
+                    "-D{BOOTSTRAP_}LLDB_TEST_USE_VENDOR_PACKAGES=ON",
+                ]
+            )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")

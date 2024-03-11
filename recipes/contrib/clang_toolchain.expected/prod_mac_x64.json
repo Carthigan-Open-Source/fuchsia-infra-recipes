@@ -13033,6 +13033,7 @@
       "-DPython3_INCLUDE_DIRS=[START_DIR]/lldb_install/python3/include/python3.11",
       "-DPython3_RPATH=@loader_path/../python3",
       "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
+      "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],
