@@ -220,7 +220,7 @@ def RunSteps(api, props):
             package_overrides,
         )
 
-    pbv2_gcs_path = run_upload_steps(
+    run_upload_steps(
         api,
         props,
         core_sdk_archive_path,
@@ -252,7 +252,6 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 sdk_gcs_path=sdk_gcs_path,
-                pbv2_gcs_path=pbv2_gcs_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
@@ -575,7 +574,6 @@ def run_upload_steps(
         for tool in props.sdk_override_configs.tool_overrides:
             package_overrides[tool.cipd_pkg_name] = tools_digests[tool.tool_name]
 
-    pbv2_gcs_path = None
     if pbv2_path:
         with api.step.nest("upload PBv2 metadata"):
             pbv2_gcs_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
@@ -600,8 +598,6 @@ def run_upload_steps(
                 )
             else:
                 package_overrides[pbv2_cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)
-
-    return pbv2_gcs_path
 
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_root, release_version):
@@ -630,7 +626,6 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     sdk_gcs_path,
-    pbv2_gcs_path,
     package_overrides,
     sdk_override_configs,
     external_testing,
@@ -647,8 +642,6 @@ def run_external_tests(
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": sdk_gcs_path,
         }
-        if pbv2_gcs_path:
-            gclient_variables["product_bundles_v2_path"] = pbv2_gcs_path
     elif sdk_override_configs.override_config_file:
         file_edits = [
             (
