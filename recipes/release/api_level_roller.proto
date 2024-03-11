@@ -26,4 +26,7 @@ message InputProperties {
 
   // Path to script which generates configurations.
   string config_generator_path = 6;
+
+  // Path to script to generate CTF manifests.
+  string ctf_manifest_generator_path = 7;
 }
