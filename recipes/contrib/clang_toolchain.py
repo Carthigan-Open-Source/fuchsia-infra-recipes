@@ -1012,14 +1012,15 @@ def RunSteps(
                         # This is the path to install the LLDB python packages to relative to the prefix.
                         # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
                         f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
-                        # See https://fxbug.dev/328630937.
-                        "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
                         f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
                         f"-DPython3_LIBRARIES={python3_libraries}",
                         f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
                         f"-DPython3_RPATH={python3_rpath}",
                     ]
                 )
+
+            # See https://fxbug.dev/328630937. For some reason this is needed even if Python isn't being built.
+            options.append("-DLLDB_TEST_USE_VENDOR_PACKAGES=ON")
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")

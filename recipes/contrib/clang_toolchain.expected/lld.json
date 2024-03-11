@@ -13018,11 +13018,11 @@
       "-DLLDB_EMBED_PYTHON_HOME=ON",
       "-DLLDB_PYTHON_HOME=../python3",
       "-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/python3.11/site-packages",
-      "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
       "-DPython3_EXECUTABLE=[START_DIR]/lldb_install/python3/bin/python3",
       "-DPython3_LIBRARIES=[START_DIR]/lldb_install/python3/lib/libpython3.11.dylib",
       "-DPython3_INCLUDE_DIRS=[START_DIR]/lldb_install/python3/include/python3.11",
       "-DPython3_RPATH=@loader_path/../python3",
+      "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake"
     ],
