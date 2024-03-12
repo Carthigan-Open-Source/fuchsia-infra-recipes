@@ -393,7 +393,7 @@ def run_gn_sdk_steps(
         )
         if props.is_release_version:
             api.cipd_util.upload_package(
-                "%s/sdk/gn/${platform}" % props.cipd_root,
+                f"{props.cipd_root}/sdk/gn/{api.cipd_util.platform_name}",
                 gn_sdk_dir,
                 search_tag={"git_revision": revision},
                 repository=None,
@@ -540,7 +540,9 @@ def run_upload_steps(
                 archive_file=core_sdk_archive_path,
                 output=cipd_staging_dir,
             )
-            cipd_pkg = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
+            cipd_pkg = (
+                f"{props.cipd_root}/sdk/{props.sdk_name}/{api.cipd_util.platform_name}"
+            )
             if props.is_release_version:
                 api.cipd_util.upload_package(
                     cipd_pkg,
@@ -557,7 +559,7 @@ def run_upload_steps(
                 package_overrides[cipd_pkg] = api.cas_util.upload(cipd_staging_dir)
     if bazel_sdk_path:
         with api.step.nest("upload bazel SDK"):
-            cipd_pkg = "%s/sdk/core/fuchsia-bazel-rules/${platform}" % props.cipd_root
+            cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
             if props.is_release_version:
                 api.cipd_util.upload_package(
                     cipd_pkg,
@@ -572,7 +574,9 @@ def run_upload_steps(
 
     if tools_digests:
         for tool in props.sdk_override_configs.tool_overrides:
-            package_overrides[tool.cipd_pkg_name] = tools_digests[tool.tool_name]
+            package_overrides[
+                tool.cipd_pkg_name.replace("${platform}", api.cipd_util.platform_name)
+            ] = tools_digests[tool.tool_name]
 
     if pbv2_path:
         with api.step.nest("upload PBv2 metadata"):
