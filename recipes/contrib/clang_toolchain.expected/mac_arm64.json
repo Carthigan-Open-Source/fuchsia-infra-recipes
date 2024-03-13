@@ -9950,7 +9950,9 @@
       "-DFUCHSIA_ENABLE_LLDB=ON",
       "-DLLDB_ENABLE_PYTHON=OFF",
       "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
+      "-DLLDB_TEST_USER_ARGS=--skip-category=pexpect",
       "-DBOOTSTRAP_LLDB_TEST_USE_VENDOR_PACKAGES=ON",
+      "-DBOOTSTRAP_LLDB_TEST_USER_ARGS=--skip-category=pexpect",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],

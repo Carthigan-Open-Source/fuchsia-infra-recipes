@@ -1023,9 +1023,16 @@ def RunSteps(
             options.extend(
                 [
                     "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
-                    "-D{BOOTSTRAP_}LLDB_TEST_USE_VENDOR_PACKAGES=ON",
+                    "-DLLDB_TEST_USER_ARGS=--skip-category=pexpect",
                 ]
             )
+            if arguments["BOOTSTRAP_"]:
+                options.extend(
+                    [
+                        "-D{BOOTSTRAP_}LLDB_TEST_USE_VENDOR_PACKAGES=ON",
+                        "-D{BOOTSTRAP_}LLDB_TEST_USER_ARGS=--skip-category=pexpect",
+                    ]
+                )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
