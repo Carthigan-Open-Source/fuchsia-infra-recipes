@@ -415,13 +415,6 @@ def generate_runtimes_spec(args):
     print(json.dumps(runtimes))
 
 
-def print_targets(args):
-    print(args.host)
-    for target in args.targets:
-        if target != args.host:
-            print(target)
-
-
 def main():
     systems = {
         "Linux": "unknown-linux-gnu",
@@ -458,11 +451,6 @@ def main():
     parser_config = subparsers.add_parser("config_toml")
     parser_env = subparsers.add_parser("environment")
     parser_runtime = subparsers.add_parser("runtime")
-    parser_targets = subparsers.add_parser(
-        "targets", help="print the default targets to be built; host target first"
-    )
-
-    parser_targets.set_defaults(func=print_targets, targets=default_targets)
 
     for subcommand in [parser_config, parser_env]:
         subcommand.add_argument(
@@ -534,15 +522,15 @@ def main():
         action="store_true",
         help="format output for evaluating in a terminal",
     )
-    parser_env.set_defaults(func=generate_env)
 
+    parser_env.set_defaults(func=generate_env)
+    parser_runtime.set_defaults(func=generate_runtimes_spec)
     # TODO: http://fxbug.dev/318746783 - Maybe remove this option. It's
     # currently defaulted to reduce churn on the local workflow, but that could
     # be a bit error-prone.
     parser_runtime.add_argument(
         "--prefix", help="installation prefix", default="install/fuchsia-rust"
     )
-    parser_runtime.set_defaults(func=generate_runtimes_spec)
 
     args = parser.parse_args()
     args.func(args)
