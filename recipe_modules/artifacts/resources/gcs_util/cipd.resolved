@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/gcs-util/linux-amd64
-	git_revision:ca65f226aa2bf480e68eb85ab18ea92e673a7d8b
-	vgQWiN0bFJjPWf8lzdwqkVR-y2iSCXvnivPQMgula7IC
+	git_revision:1a3ebfb881ae2ad32c76a74d52376982b55a328e
+	r6BJYjsdMqgJh5dViQM4QH4uaLG32qyRhDYldWXRxnYC
 
 fuchsia/infra/gcs-util/mac-amd64
-	git_revision:ca65f226aa2bf480e68eb85ab18ea92e673a7d8b
-	XBHJFnqU_hkki3Ex7KpDIgqKH9jn7QEP47lpBomu4kcC
+	git_revision:1a3ebfb881ae2ad32c76a74d52376982b55a328e
+	ljGMjXJghfRSSd8E5FvolnJ_8tNEt1F4E0g5RUw1eYQC
 
 fuchsia/infra/gcs-util/mac-arm64
-	git_revision:ca65f226aa2bf480e68eb85ab18ea92e673a7d8b
-	MDSLG1aG2d_U2d_t6dZU38RkbakDRtIHx1lYHdt6jFsC
+	git_revision:1a3ebfb881ae2ad32c76a74d52376982b55a328e
+	PiEhIIzAUUXfktPBbCT6wPR0VGH1BowP53hfGocqtvUC
