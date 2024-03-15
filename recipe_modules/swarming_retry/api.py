@@ -369,8 +369,12 @@ class LedTask(Task):
         self._led_data = led_data
 
         build = led_data.result.buildbucket.bbagent_args.build
-        self._swarming_pb = build.infra.swarming
-        self._original_priority = self._swarming_pb.priority
+        self._infra_pb = build.infra
+        self._original_priority = (
+            build.infra.backend.config["priority"]
+            if "priority" in build.infra.backend.config
+            else build.infra.swarming.priority
+        )
 
     def launch(self, priority_boost_amount):
         assert self._led_data
@@ -381,7 +385,10 @@ class LedTask(Task):
         # Although we modify this data structure in place, one launch()
         # invocation should not affect later launch() invocations because this
         # 'priority' field is always overwritten.
-        self._swarming_pb.priority = new_priority
+        if "priority" in self._infra_pb.backend.config:
+            self._infra_pb.backend.config["priority"] = new_priority  # pragma: no cover
+        else:
+            self._infra_pb.swarming.priority = new_priority
         if priority_boost_amount != 0:
             with self._api.step.nest("increase priority") as pres:
                 pres.step_summary_text = (

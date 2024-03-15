@@ -491,7 +491,7 @@ def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
 def parent_build_url(api, parent_id):
     if parent_id.isdigit():
         return f"https://ci.chromium.org/b/{parent_id}"
-    return f"https://ci.chromium.org/swarming/task/{api.swarming.task_id}?server={api.buildbucket.build.infra.swarming.hostname}"
+    return f"https://ci.chromium.org/swarming/task/{api.swarming.task_id}?server={api.buildbucket.backend_hostname}"
 
 
 def get_commit_msg(api, bb_input, checkout):

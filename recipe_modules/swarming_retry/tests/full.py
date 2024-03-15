@@ -116,15 +116,21 @@ class LedTask(swarming_retry_api.LedTask):
         real_build_args = ("-real-build",) if real_build else ()
         ir = api.led("get-builder", *real_build_args, "project/bucket:builder")
         build_proto = ir.result.buildbucket.bbagent_args.build
+
         build_proto.infra.swarming.task_id = str(initial_task_id)
+        build_proto.infra.backend.task.id.id = str(initial_task_id)
         super().__init__(ir, api=api, **kwargs)
 
     def launch(self, priority_boost_amount):
         ret = super().launch(priority_boost_amount)
 
         build_proto = self._led_data.result.buildbucket.bbagent_args.build
+
         cur_id = int(build_proto.infra.swarming.task_id)
         build_proto.infra.swarming.task_id = str(cur_id + 1)
+
+        cur_id = int(build_proto.infra.backend.task.id.id)
+        build_proto.infra.backend.task.id.id = str(cur_id + 1)
 
         return ret
 

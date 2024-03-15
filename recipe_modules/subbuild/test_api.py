@@ -25,6 +25,8 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg = self.m.buildbucket.ci_build_message(
             builder=builder, project=project, **kwargs
         )
+        # TODO(danikay): Remove reference to infra.swarming.task_id once migration to real-build with led is complete
+        msg.infra.backend.task.id.id = "abc123"
         msg.infra.swarming.task_id = "abc123"
         msg.input.properties.update(input_props if input_props else {})
         msg.output.properties.update(output_props if output_props else {})
@@ -45,6 +47,8 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg = self.m.buildbucket.try_build_message(
             builder=builder, project=project, **kwargs
         )
+        # TODO(danikay): Remove reference to infra.swarming.task_id once migration to real-build with led is complete
+        msg.infra.backend.task.id.id = "abc123"
         msg.infra.swarming.task_id = "abc123"
         msg.input.properties.update(input_props if input_props else {})
         msg.output.properties.update(output_props if output_props else {})
@@ -100,6 +104,8 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             # build's launched swarming ID.
             jd = job_pb2.Definition()
             jd.buildbucket.bbagent_args.build.CopyFrom(build)
+            # TODO(danikay): Remove reference to infra.swarming.task_id once migration to real-build with led is complete
+            jd.buildbucket.bbagent_args.build.infra.backend.task.id.id = task_id
             jd.buildbucket.bbagent_args.build.infra.swarming.task_id = task_id
             step_data.append(
                 self.m.led.mock_get_builder(
