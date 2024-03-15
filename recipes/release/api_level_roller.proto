@@ -29,4 +29,7 @@ message InputProperties {
 
   // Path to script to generate CTF manifests.
   string ctf_manifest_generator_path = 7;
+
+  // Path to script to that updates prebuilt lockfiles.
+  string update_lockfiles_path = 8;
 }

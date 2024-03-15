@@ -539,6 +539,12 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/integration/update-lockfiles.sh"
+    ],
+    "name": "update lockfiles"
+  },
+  {
+    "cmd": [
       "git",
       "ls-files",
       "--modified",

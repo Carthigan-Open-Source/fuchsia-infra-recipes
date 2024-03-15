@@ -56,6 +56,10 @@ def RunSteps(api, props):
         "generate configs",
         [project_path.join(props.config_generator_path)],
     )
+    api.step(
+        "update lockfiles",
+        [project_path.join(props.update_lockfiles_path)],
+    )
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
@@ -73,6 +77,7 @@ def GenTests(api):
         platform_version_path="config/version_history.json",
         config_generator_path="config/generator.sh",
         ctf_manifest_generator_path="fuchsia/ctf/ctf_generate_manifest.py",
+        update_lockfiles_path="update-lockfiles.sh",
         roll_options=api.auto_roller.Options(
             remote="https://fuchsia.googlesource.com/integration",
         ),
