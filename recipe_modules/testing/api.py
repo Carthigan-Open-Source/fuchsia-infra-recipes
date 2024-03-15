@@ -488,7 +488,14 @@ class Task(swarming_retry_api.TriggeredTask):
             path=result.output_dir.join(
                 self._api.testing_requests.TEST_TASK_OUTPUT_FILE
             ),
-            data=result.output,
+            data=(
+                # TODO(https://fxbug.dev/329690757): Remove conditional once
+                # swarming PRPC CLI is rolled out and every task has
+                # `text_output_file` set.
+                self._api.file.read_raw("read task stdio", result.text_output_file)
+                if result.text_output_file
+                else result.output
+            ),
         )
         # infra_and_test_std_and_klog.txt (i.e. the swarming task stdio) is
         # returned via the Swarming API rather than being included in the CAS
