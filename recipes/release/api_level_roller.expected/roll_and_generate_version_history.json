@@ -539,7 +539,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/integration/update-lockfiles.sh"
+      "[START_DIR]/fuchsia/integration/update-lockfiles.sh",
+      "--jiri",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri"
     ],
     "name": "update lockfiles"
   },

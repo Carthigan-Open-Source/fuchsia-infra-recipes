@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/gitiles",
+    "fuchsia/jiri",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -58,7 +59,7 @@ def RunSteps(api, props):
     )
     api.step(
         "update lockfiles",
-        [project_path.join(props.update_lockfiles_path)],
+        [project_path.join(props.update_lockfiles_path), "--jiri", api.jiri.jiri],
     )
 
     change = api.auto_roller.attempt_roll(
