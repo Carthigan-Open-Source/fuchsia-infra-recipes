@@ -61,7 +61,7 @@ def RunSteps(api, props):
     with api.context(cwd=project_path):
         api.step(
             "update lockfiles",
-            [props.update_lockfiles_path, "--jiri", api.jiri.jiri],
+            [project_path.join(props.update_lockfiles_path), "--jiri", api.jiri.jiri],
         )
 
     change = api.auto_roller.attempt_roll(
