@@ -1049,7 +1049,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_1",
       "-output-dir",
       "[CLEANUP]/swarming_tmp_1",
       "-verbose",
@@ -1162,7 +1162,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "hello world!",
+      "[CLEANUP]/task-outputs_tmp_1/500.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.Shard1.read task stdio",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
       "[CLEANUP]/swarming_tmp_1/500/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
@@ -1205,7 +1234,6 @@
       }
     },
     "name": "launch/collect.0.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
-    "stdin": "hello world!",
     "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1553,7 +1581,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_2",
       "-output-dir",
       "[CLEANUP]/swarming_tmp_1",
       "-verbose",
@@ -1666,7 +1694,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "hello world!",
+      "[CLEANUP]/task-outputs_tmp_2/501.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.Shard1.read task stdio",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
       "[CLEANUP]/swarming_tmp_1/501/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
@@ -1709,7 +1766,6 @@
       }
     },
     "name": "launch/collect.1.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
-    "stdin": "hello world!",
     "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1936,7 +1992,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_3",
       "-output-dir",
       "[CLEANUP]/swarming_tmp_1",
       "-verbose",
@@ -2048,7 +2104,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "hello world!",
+      "[CLEANUP]/task-outputs_tmp_3/600.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.2.process results.Shard2.read task stdio",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
       "[CLEANUP]/swarming_tmp_1/600/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
@@ -2091,7 +2176,6 @@
       }
     },
     "name": "launch/collect.2.process results.Shard2.symbolize infra_and_test_std_and_klog.txt",
-    "stdin": "hello world!",
     "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -2424,7 +2508,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@task failed@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@@@@",
       "@@@STEP_LOG_END@summary.json@@@",
@@ -2452,7 +2536,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@task failed@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@@@@",
       "@@@STEP_LOG_END@summary.json@@@",
@@ -2490,7 +2574,7 @@
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",

@@ -246,7 +246,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_1",
       "-verbose",
       "-eager",
       "100",
@@ -339,7 +339,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_2",
       "-verbose",
       "-eager",
       "101"
@@ -512,7 +512,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_3",
       "-verbose",
       "-eager",
       "102"
@@ -685,7 +685,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_4",
       "-verbose",
       "-eager",
       "103"

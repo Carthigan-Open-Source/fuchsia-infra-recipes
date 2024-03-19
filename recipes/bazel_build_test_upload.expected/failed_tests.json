@@ -1361,7 +1361,7 @@
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
-      "json",
+      "dir:[CLEANUP]/task-outputs_tmp_1",
       "-output-dir",
       "[CLEANUP]/testing_outputs_tmp_1",
       "-verbose",

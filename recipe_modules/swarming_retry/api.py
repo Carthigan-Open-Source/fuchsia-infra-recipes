@@ -546,13 +546,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 output_dir=collect_output_dir,
                 eager=True,
                 verbose=True,
-                # TODO(https://fxbug.dev/329690757): Remove experiment handling
-                # once the experimental behavior is enabled everywhere.
-                task_output_stdout=(
-                    self.m.path.mkdtemp("task-outputs")
-                    if "swarming.prpc.cli" in self.m.buildbucket.build.input.experiments
-                    else "json"
-                ),
+                task_output_stdout=self.m.path.mkdtemp("task-outputs"),
             )
 
         # 'collect' takes a list of task IDs and returns a list specifying
