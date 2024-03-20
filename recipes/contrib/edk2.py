@@ -95,12 +95,12 @@ def RunSteps(api):
 
     # TODO(joshuaseaton): Report or fix bugs upstream where possible.
     with api.context(cwd=checkout_dir):
-        api.git.apply(api.resource("ld-notext.patch"))
-        api.git.apply(api.resource("no-maybe-uninitialized.patch"))
+        api.git.apply_patchfile(api.resource("ld-notext.patch"))
+        api.git.apply_patchfile(api.resource("no-maybe-uninitialized.patch"))
 
         # NOTE: Ideally we would use the GCCNOLTO toolchain, but there is
         # no RISCV64 version of that yet.
-        api.git.apply(api.resource("no-lto.patch"))
+        api.git.apply_patchfile(api.resource("no-lto.patch"))
 
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.step.nest("ensure packages"):

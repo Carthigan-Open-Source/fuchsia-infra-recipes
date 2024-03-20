@@ -1665,7 +1665,7 @@ def build_cpython(
     # the Makefile to set up a relative dylib search.
     if api.platform.is_mac:
         with api.context(cwd=src_dir):
-            api.git.apply(api.resource("cpython-darwin.patch"))
+            api.git.apply_patchfile(api.resource("cpython-darwin.patch"))
 
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)

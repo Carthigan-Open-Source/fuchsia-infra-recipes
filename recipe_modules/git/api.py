@@ -78,7 +78,7 @@ class GitApi(recipe_api.RecipeApi):
                         if self.m.path.isfile(log):
                             self.m.file.read_text(self.m.path.basename(log), log)
 
-    def apply(self, patch, **kwargs):
+    def apply_patchfile(self, patch, **kwargs):
         """Apply the specified git patch file.
 
         Args:

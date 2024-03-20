@@ -221,7 +221,7 @@ def RunSteps(
         api.git.log(fmt="%H")
 
         # Apply a patch.
-        api.git.apply(patch=patch_file)
+        api.git.apply_patchfile(patch=patch_file)
 
         api.git.upload_cl(
             labels={
