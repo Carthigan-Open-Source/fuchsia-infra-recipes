@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/tools/rdb/linux-amd64
-	git_revision:2e9f0d1a6616e55602568afe566cb86b1b240347
-	unzOZTPbhM8yzZla44MHVVLD70lnbdAiBjwUGVv1_KYC
+	git_revision:46f8acdac2ab013fdeb87c9d539fb94e3290a178
+	SzeNmk5yuHj3fQTWicXckxyEW7ykFqha4isICHBWJscC
 
 infra/tools/rdb/mac-amd64
-	git_revision:2e9f0d1a6616e55602568afe566cb86b1b240347
-	KDCTWO9pupqARe4PU_vDdH0ssgX6wjyM-wLPZ0E0RusC
+	git_revision:46f8acdac2ab013fdeb87c9d539fb94e3290a178
+	BnBKFbKaQ2m-vlBvuiY7vH3Lhl9ueL1zuNJjJfl3sdMC
 
 infra/tools/rdb/mac-arm64
-	git_revision:2e9f0d1a6616e55602568afe566cb86b1b240347
-	2y85lNbmlt7_y3Y7KsTSmJcg0EgHqdQQra7yO8BTJPIC
+	git_revision:46f8acdac2ab013fdeb87c9d539fb94e3290a178
+	JZHaAfEXFKxsZp794asIJLK9auHhjrR4jGBrwb9y8A8C
