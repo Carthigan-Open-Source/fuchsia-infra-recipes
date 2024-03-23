@@ -922,7 +922,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # causes more error cases.
         #
         # Read more at:
-        # https://gerrit-review.googlesource.com/Documentation/rest-self.m-changes.html#get-change-detail
+        # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#get-change-detail
 
         if details["status"] == "ABANDONED":
             return CQResult.ABANDONED
