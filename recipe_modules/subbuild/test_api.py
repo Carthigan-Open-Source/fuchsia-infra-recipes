@@ -118,14 +118,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             task_results.append(
                 self.m.swarming.task_result(id=task_id, name=build.builder.builder)
             )
-            step_data.append(
-                self.step_data(
-                    f"{collect_step}.read build.proto.json{suffix}",
-                    self.m.file.read_proto(build),
-                )
-            )
-        ret = self.step_data(
-            f"{collect_step}.collect", self.m.swarming.collect(task_results)
+        ret = self.m.buildbucket.simulated_collect_output(
+            step_name=f"{collect_step}.collect",
+            builds=builds,
         )
         for s in step_data:
             ret += s

@@ -462,7 +462,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         with self.m.step.nest("collect builds"):
             results = self.m.subbuild.collect(
                 build_ids=build_ids,
-                launched_by_led=False,
             )
             self.m.buildbucket_util.display_builds(
                 "check builds",

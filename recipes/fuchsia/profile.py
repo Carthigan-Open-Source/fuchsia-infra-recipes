@@ -40,7 +40,6 @@ DEPS = [
     "fuchsia/testing",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
-    "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -78,18 +77,8 @@ def RunSteps(api, props):
         fint_params_path=props.fint_params_path,
     )
 
-    launched_by_led = api.led.launched_by_led
-    if props.child_build_ids:
-        # Try to determine whether the build_ids are buildbucket build ids or
-        # led swarming task ids. Buildbucket build ids are only composed of
-        # digits, but swarming task ids can contain letters as well. This will
-        # not work in the case that the build_ids happen to all be swarming task
-        # ids with only digits, but it should be good enough in most cases.
-        launched_by_led = any(
-            not build_id.isdigit() for build_id in props.child_build_ids
-        )
     with api.step.nest("collect builds"):
-        subbuilds = api.subbuild.collect(build_ids, launched_by_led)
+        subbuilds = api.subbuild.collect(build_ids)
         builds = [s.build_proto for s in subbuilds.values()]
 
     profile_file_list = []

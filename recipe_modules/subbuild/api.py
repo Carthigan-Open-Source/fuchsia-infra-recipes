@@ -162,21 +162,22 @@ class SubbuildApi(recipe_api.RecipeApi):
             builder = self.split_builder(builder_name)
             led_data = self.m.led(
                 "get-builder",
+                "-real-build",
                 # By default, led reduces the priority of tasks from their
                 # values in buildbucket which we do not want.
                 "-adjust-priority",
                 "0",
-                f"{builder.project}/{builder.bucket}/{builder.name}",
+                f"{builder.project}/{builder.bucket.replace('.shadow', '')}/{builder.name}",
             )
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:
                 led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
             led_data = self.m.led.inject_input_recipes(led_data)
-            launch_res = led_data.then("launch", "-modernize")
-            task_id = launch_res.launch_result.task_id
-            build_url = f"https://ci.chromium.org/swarming/task/{task_id}?server={launch_res.launch_result.swarming_hostname}"
+            launch_res = led_data.then("launch", "-modernize", "-bound-to-parent")
             builds[builder_name] = SubbuildResult(
-                builder=builder_name, build_id=task_id, url=build_url
+                builder=builder_name,
+                build_id=launch_res.launch_result.build_id,
+                url=launch_res.launch_result.build_url,
             )
         return builds
 
@@ -221,27 +222,19 @@ class SubbuildApi(recipe_api.RecipeApi):
             )
         return builds
 
-    def collect(self, build_ids, launched_by_led=None, extra_fields=frozenset()):
+    def collect(self, build_ids, extra_fields=frozenset()):
         """Collects builds with the provided build_ids.
 
         Args:
           build_ids (list(str)): The list of build ids to collect results for.
           presentation (StepPresentation): The presentation to add logs to.
-          launched_by_led (bool|None): Whether the builds to collect were
-              launched by led. If None, then this value will be determined by
-              whether the current task was launched by led.
           extra_fields (set): Extra fields to include in the buildbucket
             response.
 
         Returns:
           A map from build IDs to the corresponding SubbuildResult.
         """
-        if launched_by_led is None:
-            launched_by_led = self.m.led.launched_by_led
-        if launched_by_led:
-            builds = self._collect_from_led(build_ids)
-        else:
-            builds = self._collect_from_buildbucket(build_ids, extra_fields)
+        builds = self._collect_from_buildbucket(build_ids, extra_fields)
         return collections.OrderedDict(
             sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
         )
@@ -258,25 +251,6 @@ class SubbuildApi(recipe_api.RecipeApi):
             raise self.m.step.InfraFailure(
                 f"Subbuild did not set the {property_name!r} output property"
             )
-
-    def _collect_from_led(self, task_ids):
-        swarming_results = self.m.swarming.collect(
-            "collect", task_ids, output_dir=self.m.path["cleanup"]
-        )
-        builds = {}
-        for result in swarming_results:
-            task_id = result.id
-            # Led launch ensures this file is present in the task root dir.
-            build_proto_path = result.output_dir.join("build.proto.json")
-            build_proto = self.m.file.read_proto(
-                "read build.proto.json", build_proto_path, build_pb2.Build, "JSONPB"
-            )
-            builds[task_id] = SubbuildResult(
-                builder=build_proto.builder.builder,
-                build_id=task_id,
-                build_proto=build_proto,
-            )
-        return builds
 
     def _collect_from_buildbucket(self, build_ids, extra_fields):
         bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}).union(

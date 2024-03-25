@@ -51,7 +51,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -139,17 +138,7 @@ def RunSteps(api, props):
         # append the paths to the checkout root to make them absolute.
         instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
 
-    launched_by_led = api.led.launched_by_led
-    if props.child_build_ids:
-        # Try to determine whether the build_ids are buildbucket build ids or
-        # led swarming task ids. Buildbucket build ids are only composed of
-        # digits, but swarming task ids can contain letters as well. This will
-        # not work in the case that the build_ids happen to all be swarming task
-        # ids with only digits, but it should be good enough in most cases.
-        launched_by_led = any(
-            not build_id.isdigit() for build_id in props.child_build_ids
-        )
-    builds = collect_builds(api, build_ids, launched_by_led)
+    builds = collect_builds(api, build_ids)
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
@@ -209,10 +198,6 @@ def RunSteps(api, props):
         build_ids_file = api.path.mkstemp()
         api.artifacts.gcs_bucket = get_output_property(build, "artifact_gcs_bucket")
         api.artifacts.namespace = build.id
-        if launched_by_led and "$recipe_engine/led" in build.input.properties:
-            api.artifacts.namespace = build.input.properties["$recipe_engine/led"][
-                "led_run_id"
-            ]
         api.artifacts.download(
             "get build-ids.json",
             "build-ids.json",
@@ -393,9 +378,9 @@ def get_builds(api, builder_names, affected_tests_only=False, collect_absolute=F
     return [build.build_id for build in builds.values()]
 
 
-def collect_builds(api, build_ids, launched_by_led):
+def collect_builds(api, build_ids):
     with api.step.nest("collect builds"):
-        builds = api.subbuild.collect(build_ids, launched_by_led)
+        builds = api.subbuild.collect(build_ids)
         return [build.build_proto for build in builds.values()]
 
 
