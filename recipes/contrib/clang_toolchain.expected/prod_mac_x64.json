@@ -914,12 +914,31 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure XCode 12d4e"
+    "cmd": [
+      "sw_vers",
+      "-productVersion"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "find macOS version"
   },
   {
     "cmd": [],
-    "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain",
+    "name": "ensure XCode 14e222b"
+  },
+  {
+    "cmd": [],
+    "name": "ensure XCode 14e222b.install infra/tools/mac_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -949,7 +968,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain.ensure package directory",
+    "name": "ensure XCode 14e222b.install infra/tools/mac_toolchain.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -980,7 +999,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain.ensure_installed",
+    "name": "ensure XCode 14e222b.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1003,7 +1022,7 @@
       "-kind",
       "ios",
       "-xcode-version",
-      "12d4e",
+      "14e222b",
       "-output-dir",
       "[CACHE]/macos_sdk/XCode.app"
     ],
@@ -1020,7 +1039,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure XCode 12d4e.install XCode 12d4e",
+    "name": "ensure XCode 14e222b.install XCode 14e222b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1045,7 +1064,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure XCode 12d4e.select XCode 12d4e",
+    "name": "ensure XCode 14e222b.select XCode 14e222b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1070,7 +1089,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure XCode 12d4e.xcrun",
+    "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",

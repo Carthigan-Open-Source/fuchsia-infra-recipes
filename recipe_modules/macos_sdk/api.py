@@ -100,7 +100,15 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             return
         self._enabled = True
         if not self._sdk_version:
-            current_os = self.m.platform.mac_release
+            find_os = self.m.step(
+                "find macOS version",
+                ["sw_vers", "-productVersion"],
+                stdout=self.m.raw_io.output_text(),
+                step_test_data=(
+                    lambda: self.m.raw_io.test_api.stream_output_text("14.4")
+                ),
+            )
+            current_os = self.m.version.parse(find_os.stdout.strip())
             for target_os, xcode in reversed(DEFAULT_MAC_OS_SDK_VERSIONS):
                 if current_os >= self.m.version.parse(target_os):
                     self._sdk_version = xcode
