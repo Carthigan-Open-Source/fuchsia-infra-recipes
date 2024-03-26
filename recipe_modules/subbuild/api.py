@@ -45,6 +45,9 @@ PASS_THROUGH_PROPERTIES = {
     # bundle and execute it. A led subbuild should use the same recipe bundle
     # version as its parent.
     "led_cas_recipe_bundle",
+    # Normally set in the builder properties. If using led to provide this property,
+    # this should be inherited by the subbuild.
+    "recipe_integration_remote",
 }
 
 
