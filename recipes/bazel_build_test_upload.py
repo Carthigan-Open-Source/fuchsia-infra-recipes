@@ -261,10 +261,6 @@ def create_task_requests(
         # service account permission to create new ResultDB invocations.
         cmd = api.resultdb.wrap(list(test_group.command))
 
-        # Calculate the test output artifacts path by prepending `..` to get to
-        # the real swarming working directory since we use `.with_relative_cwd`.
-        test_out = api.path.relpath("out", test_group.exec_dir)
-
         request = (
             api.swarming.task_request()
             .with_name(test_group.name)
@@ -287,10 +283,9 @@ def create_task_requests(
                     "infra/tools/luci-auth/${platform}", "latest", subdir="luci-tools"
                 )
             )
-            .with_outputs([api.path.basename(test_out)])
             # This environment variable is written to by the Orchestrate tool:
             # https://cs.opensource.google/search?q=TEST_UNDECLARED_OUTPUTS_DIR&sq=&ss=fuchsia%2Ffuchsia:tools%2Forchestrate%2F
-            .with_env_vars(TEST_UNDECLARED_OUTPUTS_DIR=test_out)
+            .with_env_vars(TEST_UNDECLARED_OUTPUTS_DIR="${ISOLATED_OUTDIR}")
             # The command constructed by `api.resultdb.wrap()` assumes that
             # `rdb` is on $PATH.
             .with_env_prefixes(PATH=["luci-tools"])
