@@ -52,6 +52,7 @@ def RunSteps(
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         trigger_tryjobs=trigger_tryjobs,
         tryjobs_wait_secs=60,
+        presubmit_status_gerrit_label="Verified",
     )
     api.presubmit_util.orchestrate(
         options=options,

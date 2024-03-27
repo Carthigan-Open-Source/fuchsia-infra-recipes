@@ -146,7 +146,9 @@
       "-timeout",
       "1800s",
       "-json-output",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "-gerrit-label",
+      "Verified"
     ],
     "name": "wait for CQ",
     "~followup_annotations": [

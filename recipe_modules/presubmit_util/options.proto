@@ -30,4 +30,7 @@ message Options {
 
   // Test against this ref.
   string ref = 8;
+
+  // Gerrit label to check for presumbmit status.
+  string presubmit_status_gerrit_label = 9;
 }

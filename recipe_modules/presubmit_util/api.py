@@ -222,6 +222,8 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             "-json-output",
             self.m.json.output(),
         ]
+        if options.presubmit_status_gerrit_label:
+            args.extend(["-gerrit-label", options.presubmit_status_gerrit_label])
         step = self._run("wait for CQ", options, "wait-for-cq", args)
         passed = step.json.output
         if not passed:
