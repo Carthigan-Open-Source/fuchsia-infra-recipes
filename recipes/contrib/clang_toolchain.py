@@ -1277,6 +1277,9 @@ def RunSteps(
                     "data-formatter-stl/(generic|libstdcpp)",
                     "functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py",
                     "iohandler/unicode/TestUnicode.py",
+                    # TODO(fxbug.dev/331486430): TestConcurrentVFork potentially leave a few process without
+                    # cleaning up, causing the test to time out. Disable it for now.
+                    "functionalities/fork/concurrent_vfork/TestConcurrentVFork.py",
                 ]
                 if api.platform.is_linux:
                     xfail_tests.extend(
