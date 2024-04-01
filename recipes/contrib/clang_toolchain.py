@@ -1016,20 +1016,6 @@ def RunSteps(
                         f"-DPython3_LIBRARIES={python3_libraries}",
                         f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
                         f"-DPython3_RPATH={python3_rpath}",
-                    ]
-                )
-
-            # See https://fxbug.dev/328630937. For some reason this is needed even if Python isn't being built.
-            options.extend(
-                [
-                    "-DLLDB_TEST_USE_VENDOR_PACKAGES=ON",
-                    "-DLLDB_TEST_USER_ARGS=--skip-category=pexpect",
-                ]
-            )
-            if arguments["BOOTSTRAP_"]:
-                options.extend(
-                    [
-                        "-D{BOOTSTRAP_}LLDB_TEST_USE_VENDOR_PACKAGES=ON",
                         "-D{BOOTSTRAP_}LLDB_TEST_USER_ARGS=--skip-category=pexpect",
                     ]
                 )
