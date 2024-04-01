@@ -705,7 +705,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('checkout.jiri patch')"
+      "humanReason": "Step('checkout.jiri patch') (retcode: 1)"
     },
     "name": "$result"
   }

@@ -769,7 +769,7 @@ class JiriApi(recipe_api.RecipeApi):
             )
         except self.m.step.StepFailure as e:
             step = self.m.step.active_result
-            msg = e.reason_message()
+            msg = e.reason
             # The last line of stderr generally indicates the root cause of the
             # failure, propagate it to the build summary.
             if step.stderr:

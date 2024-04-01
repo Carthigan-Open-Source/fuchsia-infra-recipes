@@ -908,7 +908,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('jiri patch'):\n\nERROR: patch failed"
+      "humanReason": "Step('jiri patch') (retcode: 1):\n\nERROR: patch failed"
     },
     "name": "$result"
   }
