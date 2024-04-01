@@ -126,8 +126,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"invocation\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          },@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"priority\": 30,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"task_id\": \"fake-task-id-1\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        },@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
@@ -181,7 +180,7 @@
       }
     },
     "name": "build.led edit",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"builder-subbuild\",\n          \"project\": \"fuchsia\"\n        },\n        \"create_time\": \"2018-05-25T23:50:17Z\",\n        \"created_by\": \"project:fuchsia\",\n        \"id\": \"8945511751514863184\",\n        \"infra\": {\n          \"backend\": {\n            \"task\": {\n              \"id\": {\n                \"id\": \"fake-task-id-1\"\n              }\n            }\n          },\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          },\n          \"swarming\": {\n            \"priority\": 30,\n            \"task_id\": \"fake-task-id-1\"\n          }\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"chromium-review.googlesource.com\",\n              \"patchset\": \"7\",\n              \"project\": \"fuchsia\"\n            }\n          ]\n        },\n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\",\n            \"integration-revision-count\": 1.0,\n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        },\n        \"status\": \"FAILURE\",\n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\",\n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"builder-subbuild\",\n          \"project\": \"fuchsia\"\n        },\n        \"create_time\": \"2018-05-25T23:50:17Z\",\n        \"created_by\": \"project:fuchsia\",\n        \"id\": \"8945511751514863184\",\n        \"infra\": {\n          \"backend\": {\n            \"task\": {\n              \"id\": {\n                \"id\": \"fake-task-id-1\"\n              }\n            }\n          },\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          },\n          \"swarming\": {\n            \"priority\": 30\n          }\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"chromium-review.googlesource.com\",\n              \"patchset\": \"7\",\n              \"project\": \"fuchsia\"\n            }\n          ]\n        },\n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\",\n            \"integration-revision-count\": 1.0,\n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        },\n        \"status\": \"FAILURE\",\n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\",\n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -208,8 +207,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"invocation\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          },@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"priority\": 30,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"task_id\": \"fake-task-id-1\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        },@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
@@ -265,7 +263,7 @@
       }
     },
     "name": "build.led edit-cr-cl",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"builder-subbuild\",\n          \"project\": \"fuchsia\"\n        },\n        \"create_time\": \"2018-05-25T23:50:17Z\",\n        \"created_by\": \"project:fuchsia\",\n        \"id\": \"8945511751514863184\",\n        \"infra\": {\n          \"backend\": {\n            \"task\": {\n              \"id\": {\n                \"id\": \"fake-task-id-1\"\n              }\n            }\n          },\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          },\n          \"swarming\": {\n            \"priority\": 30,\n            \"task_id\": \"fake-task-id-1\"\n          }\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"chromium-review.googlesource.com\",\n              \"patchset\": \"7\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"parent_id\": \"led/user_example.com/abc123\"\n          }\n        },\n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\",\n            \"integration-revision-count\": 1.0,\n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        },\n        \"status\": \"FAILURE\",\n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\",\n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"builder-subbuild\",\n          \"project\": \"fuchsia\"\n        },\n        \"create_time\": \"2018-05-25T23:50:17Z\",\n        \"created_by\": \"project:fuchsia\",\n        \"id\": \"8945511751514863184\",\n        \"infra\": {\n          \"backend\": {\n            \"task\": {\n              \"id\": {\n                \"id\": \"fake-task-id-1\"\n              }\n            }\n          },\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          },\n          \"swarming\": {\n            \"priority\": 30\n          }\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"chromium-review.googlesource.com\",\n              \"patchset\": \"7\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"parent_id\": \"led/user_example.com/abc123\"\n          }\n        },\n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\",\n            \"integration-revision-count\": 1.0,\n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        },\n        \"status\": \"FAILURE\",\n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\",\n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -292,8 +290,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"invocation\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          },@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"priority\": 30,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"task_id\": \"fake-task-id-1\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        },@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
@@ -351,7 +348,7 @@
       }
     },
     "name": "build.led launch",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"builder-subbuild\",\n          \"project\": \"fuchsia\"\n        },\n        \"create_time\": \"2018-05-25T23:50:17Z\",\n        \"created_by\": \"project:fuchsia\",\n        \"id\": \"8945511751514863184\",\n        \"infra\": {\n          \"backend\": {\n            \"task\": {\n              \"id\": {\n                \"id\": \"fake-task-id-1\"\n              }\n            }\n          },\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          },\n          \"swarming\": {\n            \"priority\": 30,\n            \"task_id\": \"fake-task-id-1\"\n          }\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"fuchsia-review.googlesource.com\",\n              \"patchset\": \"7\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"parent_id\": \"led/user_example.com/abc123\"\n          }\n        },\n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\",\n            \"integration-revision-count\": 1.0,\n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        },\n        \"status\": \"FAILURE\",\n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\",\n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"builder-subbuild\",\n          \"project\": \"fuchsia\"\n        },\n        \"create_time\": \"2018-05-25T23:50:17Z\",\n        \"created_by\": \"project:fuchsia\",\n        \"id\": \"8945511751514863184\",\n        \"infra\": {\n          \"backend\": {\n            \"task\": {\n              \"id\": {\n                \"id\": \"fake-task-id-1\"\n              }\n            }\n          },\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          },\n          \"swarming\": {\n            \"priority\": 30\n          }\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"fuchsia-review.googlesource.com\",\n              \"patchset\": \"7\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"parent_id\": \"led/user_example.com/abc123\"\n          }\n        },\n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\",\n            \"integration-revision-count\": 1.0,\n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        },\n        \"status\": \"FAILURE\",\n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\",\n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -448,8 +445,7 @@
       "@@@STEP_LOG_LINE@json.output@            \"invocation\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.output@          },@@@",
       "@@@STEP_LOG_LINE@json.output@          \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@            \"priority\": 30,@@@",
-      "@@@STEP_LOG_LINE@json.output@            \"taskId\": \"abc123\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"input\": {@@@",

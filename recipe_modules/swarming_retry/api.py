@@ -363,87 +363,10 @@ class TriggeredTask(Task):
         )
 
 
-class LedTask(Task):
-    def __init__(self, led_data, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._led_data = led_data
-
-        build = led_data.result.buildbucket.bbagent_args.build
-        self._infra_pb = build.infra
-        self._original_priority = (
-            build.infra.backend.config["priority"]
-            if "priority" in build.infra.backend.config
-            else build.infra.swarming.priority
-        )
-
-    def launch(self, priority_boost_amount):
-        assert self._led_data
-
-        # For Swarming tasks, numerically lower priority values are logically
-        # higher priorities, so use subtraction here.
-        new_priority = self._original_priority - priority_boost_amount
-        # Although we modify this data structure in place, one launch()
-        # invocation should not affect later launch() invocations because this
-        # 'priority' field is always overwritten.
-        if "priority" in self._infra_pb.backend.config:
-            self._infra_pb.backend.config["priority"] = new_priority  # pragma: no cover
-        else:
-            self._infra_pb.swarming.priority = new_priority
-        if priority_boost_amount != 0:
-            with self._api.step.nest("increase priority") as pres:
-                pres.step_summary_text = (
-                    f"from {int(self._original_priority)} to {int(new_priority)}"
-                )
-
-        res = self._led_data.then("launch", "-modernize")
-
-        if res.launch_result.task_id:
-            host = res.launch_result.swarming_hostname
-            task_id = res.launch_result.task_id
-
-        else:
-            bbid = res.launch_result.build_id
-            build = self._api.buildbucket.get(
-                bbid,
-                fields=("infra.swarming", "infra.backend"),
-                test_data=build_pb2.Build(
-                    id=bbid,
-                    infra=dict(
-                        backend=dict(
-                            task=dict(
-                                id=dict(
-                                    id=f"{bbid}",
-                                    target="swarming://swarming",
-                                ),
-                            ),
-                            hostname=urlparse(self._api.swarming.current_server).netloc,
-                        )
-                    ),
-                ),
-            )
-
-            assert build
-            task_id = self._api.buildbucket.backend_task_id_from_build(build)
-            host = build.infra.swarming.hostname
-            if not host:
-                assert "swarming" in build.infra.backend.task.id.target
-                host = build.infra.backend.hostname
-
-        result = self._api.swarming_retry.Attempt(
-            host=host,
-            task_id=task_id,
-            # Use Milo since this task is running a recipe.
-            task_ui_link=f"https://luci-milo.appspot.com/swarming/task/{task_id}?server={host}",
-        )
-
-        return result
-
-
 class RetrySwarmingApi(recipe_api.RecipeApi):
     """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
     Task = Task  # pylint: disable=invalid-name
-    LedTask = LedTask  # pylint: disable=invalid-name
     TriggeredTask = TriggeredTask  # pylint: disable=invalid-name
 
     Attempt = Attempt  # pylint: disable=invalid-name

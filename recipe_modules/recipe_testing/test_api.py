@@ -93,7 +93,11 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
         job = job_pb2.Definition()
         build = self.m.buildbucket.ci_build_message(
-            priority=34500, project=project, bucket=bucket, builder=name
+            priority=34500,
+            project=project,
+            bucket=bucket,
+            builder=name,
+            on_backend=True,
         )
         build.input.properties["recipe"] = recipe
 
@@ -107,8 +111,6 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         # to set the task ID on the input to `led launch`, which, for recipe
         # testing, is the `led get-builder` response.
         build.id = fake_id
-        # TODO(danikay): Remove reference to infra.swarming.task_id once migration to real-build with led is complete
-        build.infra.swarming.task_id = str(fake_id)
         build.infra.backend.task.id.id = str(fake_id)
 
         job.buildbucket.bbagent_args.build.CopyFrom(build)
