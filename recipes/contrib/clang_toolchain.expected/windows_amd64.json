@@ -8855,6 +8855,458 @@
       "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\lldb_install\\python3"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create cpython install dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\msi"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create python download dir"
+  },
+  {
+    "cmd": [],
+    "name": "fetch cpython"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]\\resources\\pycurl.py",
+      "--url",
+      "https://www.python.org/ftp/python/3.11.4/amd64/core.msi",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "[START_DIR]\\msi\\core.msi"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch cpython.Download core.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]\\resources\\pycurl.py",
+      "--url",
+      "https://www.python.org/ftp/python/3.11.4/amd64/dev.msi",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "[START_DIR]\\msi\\dev.msi"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch cpython.Download dev.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]\\resources\\pycurl.py",
+      "--url",
+      "https://www.python.org/ftp/python/3.11.4/amd64/doc.msi",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "[START_DIR]\\msi\\doc.msi"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch cpython.Download doc.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]\\resources\\pycurl.py",
+      "--url",
+      "https://www.python.org/ftp/python/3.11.4/amd64/exe.msi",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "[START_DIR]\\msi\\exe.msi"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch cpython.Download exe.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]\\resources\\pycurl.py",
+      "--url",
+      "https://www.python.org/ftp/python/3.11.4/amd64/lib.msi",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "[START_DIR]\\msi\\lib.msi"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch cpython.Download lib.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "extract cpython"
+  },
+  {
+    "cmd": [
+      "msiexec.exe",
+      "/a",
+      "[START_DIR]\\msi\\core.msi",
+      "targetdir=[START_DIR]\\lldb_install\\python3",
+      "/quiet"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract cpython.install [START_DIR]\\msi\\core.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "msiexec.exe",
+      "/a",
+      "[START_DIR]\\msi\\dev.msi",
+      "targetdir=[START_DIR]\\lldb_install\\python3",
+      "/quiet"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract cpython.install [START_DIR]\\msi\\dev.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "msiexec.exe",
+      "/a",
+      "[START_DIR]\\msi\\doc.msi",
+      "targetdir=[START_DIR]\\lldb_install\\python3",
+      "/quiet"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract cpython.install [START_DIR]\\msi\\doc.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "msiexec.exe",
+      "/a",
+      "[START_DIR]\\msi\\exe.msi",
+      "targetdir=[START_DIR]\\lldb_install\\python3",
+      "/quiet"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract cpython.install [START_DIR]\\msi\\exe.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "msiexec.exe",
+      "/a",
+      "[START_DIR]\\msi\\lib.msi",
+      "targetdir=[START_DIR]\\lldb_install\\python3",
+      "/quiet"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract cpython.install [START_DIR]\\msi\\lib.msi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "{\n  \"directories\": {\n    \"[START_DIR]\\\\boringssl\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"infra/3pp/tools/git/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:2@2.35.1\"\n        },\n        \"infra/3pp/tools/swig/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\focal\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/focal\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:fa7\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/windows-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-f18-------------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cpp-httplib\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/cpp-httplib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\curl\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\libxml2_target\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\yasm\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/yasm\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]\\llvm_install\\source_manifest.json"
@@ -9009,6 +9461,78 @@
       }
     },
     "name": "create llvm build dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]\\lldb_install\\python3",
+      "[START_DIR]\\llvm_build\\python3"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "copy python libraries to build dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]\\lldb_install\\python3",
+      "[START_DIR]\\llvm_build\\tools\\lldb\\unittests\\ScriptInterpreter\\python3"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "copy python libraries to unit test dir"
   },
   {
     "cmd": [
@@ -9330,7 +9854,17 @@
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",
       "-DFUCHSIA_ENABLE_LLDB=ON",
-      "-DLLDB_ENABLE_PYTHON=OFF",
+      "-DLLDB_ENABLE_PYTHON=ON",
+      "-DLLDB_EMBED_PYTHON_HOME=ON",
+      "-DLLDB_PYTHON_HOME=../python3",
+      "-DPython3_LIBRARIES=[START_DIR]/lldb_install/python3/libs/python311.lib",
+      "-DPython3_RPATH=$ORIGIN/../python3/lib",
+      "-DLLDB_TEST_USER_ARGS=--skip-category=pexpect",
+      "-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/site-packages",
+      "-DPython3_EXECUTABLE=[START_DIR]/lldb_install/python3/python.exe",
+      "-DPython3_INCLUDE_DIRS=[START_DIR]/lldb_install/python3/include",
+      "-DSWIG_DIR=[START_DIR]/cipd/Lib",
+      "-DSWIG_EXECUTABLE=[START_DIR]/cipd/swig.exe",
       "-C",
       "[START_DIR]\\llvm-llvm-project\\clang\\cmake\\caches\\Fuchsia-stage2.cmake"
     ],
@@ -9979,6 +10513,47 @@
       }
     },
     "name": "clang.install (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\lldb_install\\python3\\python311.dll",
+      "[START_DIR]\\lldb_install\\bin\\python311.dll"
+    ],
+    "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.copy python.dll",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
