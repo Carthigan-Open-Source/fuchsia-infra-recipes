@@ -42,7 +42,6 @@ DEPS = [
     "recipe_engine/raw_io",
     "recipe_engine/resultdb",
     "recipe_engine/step",
-    "recipe_engine/url",
 ]
 
 TARGET_TO_ARCH = {
@@ -113,7 +112,6 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    # TODO: Make build_lldb an infra configurable option
     build_lldb = True
     should_build_ncurses = (
         build_lldb
@@ -124,11 +122,6 @@ def RunSteps(
         build_lldb
         and host_platform == target_platform
         and target_platform != "windows-amd64"
-    )
-    should_fetch_cpython = (
-        build_lldb
-        and host_platform == target_platform
-        and target_platform == "windows-amd64"
     )
 
     manifest = Manifest()
@@ -714,15 +707,6 @@ def RunSteps(
                         libedit_install_dir,
                         manifest,
                     )
-            if should_fetch_cpython:
-                cpython_install_dir = lldb_pkg_dir.join("python3")
-                api.file.ensure_directory(
-                    "create cpython install dir", cpython_install_dir
-                )
-                fetch_and_extract_windows_python(
-                    api, CPYTHON_VERSION, cpython_install_dir
-                )
-
             if should_build_cpython:
                 with api.step.nest("libffi"):
                     libffi_install_dir = staging_dir.join("libffi_install")
@@ -775,7 +759,7 @@ def RunSteps(
             if props.do_2stage:
                 lldb_build_dir = lldb_build_dir.join("tools", "clang", "stage2-bins")
 
-            if should_build_cpython or should_fetch_cpython:
+            if should_build_cpython:
                 api.file.copytree(
                     "copy python libraries to build dir",
                     cpython_install_dir,
@@ -994,18 +978,15 @@ def RunSteps(
                     # explicitly works despite the warning.
                     "-D{BOOTSTRAP_}LLDB_CODESIGN_IDENTITY=lldb_codesign",
                 )
-            elif should_build_cpython or should_fetch_cpython:
+            elif should_build_cpython:
                 python3_rpath = "$ORIGIN/../python3/lib"
-                if api.platform.is_win:
-                    python3_libraries = f"{cpython_install_dir}/libs/{PYTHON_MAJOR_MINOR.replace('.','')}.lib"
-                else:
-                    python3_libraries = (
-                        f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0"
-                    )
+                python3_libraries = (
+                    f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0"
+                )
             options.extend(
                 [
                     "-DFUCHSIA_ENABLE_LLDB=ON",
-                    f"-DLLDB_ENABLE_PYTHON={'ON' if (should_build_cpython or should_fetch_cpython) else 'OFF'}",
+                    f"-DLLDB_ENABLE_PYTHON={'ON' if should_build_cpython else 'OFF'}",
                 ]
             )
             if should_build_ncurses:
@@ -1033,7 +1014,7 @@ def RunSteps(
                         + f"{libedit_install_dir}/lib/libedit.a",
                     ]
                 )
-            if should_build_cpython or should_fetch_cpython:
+            if should_build_cpython:
                 options.extend(
                     [
                         "-DLLDB_EMBED_PYTHON_HOME=ON",
@@ -1041,38 +1022,16 @@ def RunSteps(
                         # $PYTHONHOME/lib/python<MAJOR>.<MINOR>, relative to
                         # liblldb
                         "-DLLDB_PYTHON_HOME=../python3",
+                        # This is the path to install the LLDB python packages to relative to the prefix.
+                        # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
+                        f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
+                        f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
                         f"-DPython3_LIBRARIES={python3_libraries}",
+                        f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
                         f"-DPython3_RPATH={python3_rpath}",
                         "-D{BOOTSTRAP_}LLDB_TEST_USER_ARGS=--skip-category=pexpect",
                     ]
                 )
-                if should_build_cpython:
-                    options.extend(
-                        [
-                            # This is the path to install the LLDB python packages to relative to the prefix.
-                            # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
-                            f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
-                            f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
-                            f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
-                        ]
-                    )
-                if should_fetch_cpython:
-                    options.extend(
-                        [
-                            # This is the path to install the LLDB python packages to relative to the prefix.
-                            # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
-                            "-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/site-packages",
-                            f"-DPython3_EXECUTABLE={cpython_install_dir}/python.exe",
-                            f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include",
-                        ]
-                    )
-                if api.platform.is_win:
-                    options.extend(
-                        [
-                            f"-DSWIG_DIR={cipd_dir.join('Lib')}",
-                            f"-DSWIG_EXECUTABLE={cipd_dir.join('swig.exe')}",
-                        ]
-                    )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
@@ -1189,15 +1148,6 @@ def RunSteps(
                             ),
                         ],
                         build_dir=build_dir,
-                    )
-                if api.platform.is_win:
-                    # Copy python.dll to lldb.exe directory due to Windows
-                    # DLL search path limitations.
-                    dllname = f"{PYTHON_MAJOR_MINOR.replace('.','')}.dll"
-                    api.file.copy(
-                        "copy python.dll",
-                        cpython_install_dir.join(dllname),
-                        lldb_pkg_dir.join("bin", dllname),
                     )
 
             # Upload toolchain to CAS before running clang tests.
@@ -1431,38 +1381,6 @@ def upload_to_resultdb(api, build_dir):
         "resultdb",
         api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
     )
-
-
-def fetch_and_extract_windows_python(api, py_version, install_dir):
-    list_of_installers = [
-        f"https://www.python.org/ftp/python/{py_version}/amd64/core.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/dev.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/doc.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/exe.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/lib.msi",
-    ]
-    download_dir = api.path["start_dir"].join("msi")
-    api.file.ensure_directory("create python download dir", download_dir)
-    downloaded_installer = []
-    with api.step.nest("fetch cpython"):
-        for item in list_of_installers:
-            filename = item.split("/")[-1].strip()
-            file_path = download_dir.join(filename)
-            api.url.get_file(item, file_path, step_name=f"Download {filename}")
-            downloaded_installer.append(file_path)
-    with api.step.nest("extract cpython"):
-        for item in downloaded_installer:
-            filename = str(item)
-            api.step(
-                f"install {filename}",
-                [
-                    "msiexec.exe",
-                    "/a",
-                    item,
-                    f"targetdir={install_dir}",
-                    "/quiet",
-                ],
-            )
 
 
 def build_libxml2(
