@@ -181,7 +181,7 @@ def RunSteps(
                     "fuchsia/tools/ninjatrace/${platform}", "latest", "ninjatrace"
                 )
             if build_lldb:
-                if should_build_cpython:
+                if should_build_cpython or should_build_ncurses:
                     # There is no make for Windows in CIPD.
                     # Current Windows LLDB setup also doesn't need GNU make.
                     pkgs.add_package(
