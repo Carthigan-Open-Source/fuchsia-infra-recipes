@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/autogardener/linux-amd64
-	git_revision:1fea5a5fe41098053f751873c23f9ddd86fcf9dc
-	_FC9SHSM769HrzB_9HsBSyYcQcpvJAnr3uHBro9ViIMC
+	git_revision:25399c580357b36e8cf823e055f5e8e9d98de081
+	540TGfkb8mT5FgmeXJ8ngE4qQPjR6L9nM2gDp4e7tXIC
 
 fuchsia/infra/autogardener/mac-amd64
-	git_revision:1fea5a5fe41098053f751873c23f9ddd86fcf9dc
-	-xBnS4jyjFA54LzwZ0eV_IHuD1uKtj27psOlcwQ1FlgC
+	git_revision:25399c580357b36e8cf823e055f5e8e9d98de081
+	BlUKkfbzyBqY5CIIuoGFpR_us2dDF1590Ii4PJejFUwC
 
 fuchsia/infra/autogardener/mac-arm64
-	git_revision:1fea5a5fe41098053f751873c23f9ddd86fcf9dc
-	vknYTjjLIpYF1jgiL-f23lQeKlzQFJ0EzVlPgLqfzkgC
+	git_revision:25399c580357b36e8cf823e055f5e8e9d98de081
+	BxXe9wemTHJgUMvi2ua5xII4hax-CUvE82PdYO9RArEC
