@@ -112,9 +112,17 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    build_lldb = not api.platform.is_win
-    should_build_ncurses = build_lldb and target_platform != "mac-arm64"
-    should_build_cpython = build_lldb and host_platform == target_platform
+    build_lldb = True
+    should_build_ncurses = (
+        build_lldb
+        and target_platform != "mac-arm64"
+        and target_platform != "windows-amd64"
+    )
+    should_build_cpython = (
+        build_lldb
+        and host_platform == target_platform
+        and target_platform != "windows-amd64"
+    )
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -173,7 +181,12 @@ def RunSteps(
                     "fuchsia/tools/ninjatrace/${platform}", "latest", "ninjatrace"
                 )
             if build_lldb:
-                pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+                if should_build_cpython:
+                    # There is no make for Windows in CIPD.
+                    # Current Windows LLDB setup also doesn't need GNU make.
+                    pkgs.add_package(
+                        "fuchsia/third_party/make/${platform}", "version:4.3"
+                    )
                 pkgs.add_package("infra/3pp/tools/swig/${platform}", "latest")
             if api.platform.is_linux:
                 # TODO: Remove this once we update compiler-rt to no longer assume binutils.
@@ -1236,7 +1249,8 @@ def RunSteps(
                     fuchsia_ref="refs/heads/main",
                 )
 
-        if build_lldb:
+        # TODO(https://fxbug.dev/42074681): Enable LLDB tests on Windows once python binding is working.
+        if build_lldb and not api.platform.is_win:
             with api.step.nest("lldb"):
                 xfail_tests = [
                     # http://fxbug.dev/132371
