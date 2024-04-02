@@ -599,13 +599,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # it wasn't already resolved in the previous section.
         if not base_manifest_revision and build_input.gitiles_commit.id:
             commit = build_input.gitiles_commit
-            manifest_remote_url = urlparse(remote)
-            host = commit.host
-            # When using sso we only specify the lowest subdomain, by convention.
-            if manifest_remote_url.scheme == "sso":
-                host = host.split(".")[0]
-            commit_remote = f"{manifest_remote_url.scheme}://{host}/{commit.project}"
-            is_manifest_commit = commit_remote == remote
+            is_manifest_commit = commit.project == project
             if is_manifest_commit:
                 base_manifest_revision = commit.id
             else:
@@ -621,6 +615,14 @@ class CheckoutApi(recipe_api.RecipeApi):
                 #    is the same as commit.project.
                 # 2. The hope that the URL scheme of the commit remote is the
                 #    same as that of the manifest remote.
+                manifest_remote_url = urlparse(remote)
+                host = commit.host
+                # When using sso we only specify the lowest subdomain, by convention.
+                if manifest_remote_url.scheme == "sso":
+                    host = host.split(".")[0]
+                commit_remote = (
+                    f"{manifest_remote_url.scheme}://{host}/{commit.project}"
+                )
                 overrides.append(
                     {
                         "project": commit.project,  # See 1. above

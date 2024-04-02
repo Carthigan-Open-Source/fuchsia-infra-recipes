@@ -33,7 +33,7 @@ PROPERTIES = {
     "remote": Property(
         kind=str,
         help="The remote URL of the manifest repo",
-        default="https://fuchsia.googlesource.com/integration",
+        default="https://fuchsia.googlesource.com/manifest",
     ),
     "manifest": Property(
         kind=str,
