@@ -715,7 +715,7 @@ def RunSteps(api, props):
 
     saved_policy_dir = model_dir.join("saved_policy")
 
-    if api.buildbucket.builder_id.bucket == "prod":
+    if api.buildbucket.build.builder.bucket == "prod":
         api.cipd_util.upload_package(
             "fuchsia/model/inlining",
             saved_policy_dir,
@@ -774,7 +774,7 @@ def RunSteps(api, props):
                     inliner_model_dir, step_name="archive inliner model"
                 )
 
-                if api.buildbucket.builder_id.bucket == "prod":
+                if api.buildbucket.build.builder.bucket == "prod":
                     api.cipd_util.upload_package(
                         f"fuchsia/model/inlining/{platform}",
                         inliner_model_dir,

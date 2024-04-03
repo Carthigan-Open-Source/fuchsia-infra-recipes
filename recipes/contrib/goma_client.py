@@ -63,7 +63,7 @@ flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})
 
 def RunSteps(api, repository, revision, skip_test, dry_run):
     if not revision:
-        gitiles_commit = api.buildbucket.build_input.gitiles_commit
+        gitiles_commit = api.buildbucket.build.input.gitiles_commit
         if f"https://{gitiles_commit.host}/{gitiles_commit.project}" == repository:
             revision = gitiles_commit.id
         else:

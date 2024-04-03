@@ -121,7 +121,7 @@ def RunSteps(api, props):
     # Upload the installation to CAS.
     api.cas_util.upload(install_dir, output_property="isolated")
 
-    if api.buildbucket.builder_id.bucket == "prod":
+    if api.buildbucket.build.builder.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
             f"fuchsia/third_party/yasm/{target_platform}",

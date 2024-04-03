@@ -20,7 +20,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    gitiles_commit = api.buildbucket.build_input.gitiles_commit
+    gitiles_commit = api.buildbucket.build.input.gitiles_commit
     if (
         gitiles_commit
         and gitiles_commit.host

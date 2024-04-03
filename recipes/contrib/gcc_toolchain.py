@@ -71,7 +71,7 @@ def RunSteps(api, props):
         compile_jobs = api.platform.cpu_count
         goma_context = contextlib.nullcontext()
 
-    prod = api.buildbucket.builder_id.bucket == "prod"
+    prod = api.buildbucket.build.builder.bucket == "prod"
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 

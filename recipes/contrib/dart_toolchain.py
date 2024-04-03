@@ -55,7 +55,7 @@ GN_CIPD_CPU_MAP = {
 
 
 def RunSteps(api, repository, revision, host_cpu, host_os):
-    gitiles_commit = api.buildbucket.build_input.gitiles_commit
+    gitiles_commit = api.buildbucket.build.input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project:
         repository = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
 

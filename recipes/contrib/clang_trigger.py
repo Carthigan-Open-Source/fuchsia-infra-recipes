@@ -37,7 +37,7 @@ def RunSteps(api, props):
     parsed = urlparse(props.repo)
     git_host, git_project = parsed.hostname, parsed.path.strip("/")
     if not props.repo:
-        gitiles_commit = api.buildbucket.build_input.gitiles_commit
+        gitiles_commit = api.buildbucket.build.input.gitiles_commit
         git_host = gitiles_commit.host
         git_project = gitiles_commit.project
     repo_url = f"https://{git_host}/{git_project}"

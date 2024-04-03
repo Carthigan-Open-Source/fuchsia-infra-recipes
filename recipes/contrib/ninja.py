@@ -269,7 +269,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
     # Upload the installation to CAS.
     api.cas_util.upload(pkg_dir, [ninja, copied_ninja], output_property="isolated")
 
-    if api.buildbucket.builder_id.bucket == "prod":
+    if api.buildbucket.build.builder.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
             f"fuchsia/third_party/ninja/{target_platform}",

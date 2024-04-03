@@ -233,13 +233,9 @@ class FuchsiaTestResults:
         # There's recipe overhead that makes step creation slow, which we mitigate
         # by cramming all the passed tests into a single step. We also skip
         # presenting stdio since it's generally only useful if the test failed.
-        with self._api.step.nest("all passed tests") as passed_tests_step:
-            passed_tests_step.presentation.step_summary_text = pluralize(
-                "passed test", self.passed_tests
-            )
-            passed_tests_step.presentation.step_text = self._passed_tests_text(
-                self.passed_tests
-            )
+        with self._api.step.nest("all passed tests") as pres:
+            pres.step_summary_text = pluralize("passed test", self.passed_tests)
+            pres.step_text = self._passed_tests_text(self.passed_tests)
 
     def _passed_tests_text(self, tests):
         """Format test names for presentation in Milo.

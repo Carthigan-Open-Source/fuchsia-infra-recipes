@@ -47,9 +47,9 @@ class CasUtilApi(recipe_api.RecipeApi):
         # the same. Combine the two paths once we confirm there are no
         # dependencies on the step names.
         if output_property:
-            with self.m.step.nest(step_name or "cas") as step:
+            with self.m.step.nest(step_name or "cas") as pres:
                 cas_digest = do_upload("archive")
-                step.presentation.properties[output_property] = cas_digest
+                pres.properties[output_property] = cas_digest
         else:
             cas_digest = do_upload(step_name or "archive")
         return cas_digest

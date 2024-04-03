@@ -244,20 +244,18 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             failures = []
             infra_failures = []
             for b in builds:
-                with self.m.step.nest(b.builder.builder) as display_step:
-                    display_step.presentation.links[
-                        str(b.id)
-                    ] = self.m.buildbucket.build_url(build_id=b.id)
+                with self.m.step.nest(b.builder.builder) as pres:
+                    pres.links[str(b.id)] = self.m.buildbucket.build_url(build_id=b.id)
                     if b.status == common_pb2.INFRA_FAILURE:
-                        display_step.presentation.status = self.m.step.EXCEPTION
+                        pres.status = self.m.step.EXCEPTION
                         infra_failures.append(b)
                     elif b.status == common_pb2.FAILURE:
-                        display_step.presentation.status = self.m.step.FAILURE
+                        pres.status = self.m.step.FAILURE
                         failures.append(b)
                     else:
                         if b.status != common_pb2.SUCCESS:
                             # For any other status, use warning color.
-                            display_step.presentation.status = self.m.step.WARNING
+                            pres.status = self.m.step.WARNING
                         continue
 
             num_failed = len(failures) + len(infra_failures)

@@ -256,7 +256,7 @@ def build(
         )
 
     api.cas_util.upload(install_dir, output_property="isolated")
-    if api.buildbucket.builder_id.bucket == "prod":
+    if api.buildbucket.build.builder.bucket == "prod":
         api.cipd_util.upload_package(
             f"fuchsia/third_party/{name}/{api.cipd_util.platform_name}",
             install_dir,

@@ -49,7 +49,7 @@ def RunSteps(api):
     # TODO(mcgrathr): gold and gdb test suites not happy.  Maybe care later.
     run_tests = False
 
-    prod = api.buildbucket.builder_id.bucket == "prod"
+    prod = api.buildbucket.build.builder.bucket == "prod"
 
     binutils_dir, binutils_revision = api.git_checkout(
         BINUTILS_GIT, fallback_ref=BINUTILS_REF
