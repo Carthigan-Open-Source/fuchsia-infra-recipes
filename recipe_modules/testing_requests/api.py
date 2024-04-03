@@ -466,7 +466,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     test_spec.gce_mediator.endpoint,
                     test_spec.gce_mediator.cloud_project,
                     test_spec.gce_mediator.machine_shape,
-                    self.m.buildbucket.swarming_parent_run_id,
+                    self.m.buildbucket.backend_task_id_from_build(buildbucket_build),
                     build_results.build_dir.join(config_basename),
                 )
                 cleanup_upload_paths.append(

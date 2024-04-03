@@ -35,7 +35,7 @@ def GenTests(api):
     yield api.test("basic") + api.buildbucket.build(
         build_pb2.Build(
             infra=build_pb2.BuildInfra(
-                swarming=build_pb2.BuildInfra.Swarming(
+                backend=build_pb2.BuildInfra.Backend(
                     hostname="chrome-swarming.appspot.com",
                 )
             )

@@ -5,7 +5,6 @@
 
 from recipe_engine import post_process
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_engine.result import RawResult
@@ -425,7 +424,7 @@ def run_build_steps(
                 spec.test.gce_mediator.endpoint,
                 spec.test.gce_mediator.cloud_project,
                 build_results.images,
-                api.buildbucket.swarming_parent_run_id,
+                api.buildbucket.backend_task_id_from_build(buildbucket_build),
                 spec.artifact_gcs_bucket,
                 upload_namespace,
             )
@@ -900,16 +899,6 @@ def GenTests(api):
                 endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
             ),
             test_on_gce=True,
-        )
-        + api.buildbucket.build(
-            build_pb2.Build(
-                infra=build_pb2.BuildInfra(
-                    swarming=build_pb2.BuildInfra.Swarming(
-                        hostname="chrome-swarming.appspot.com",
-                        parent_run_id=" 50a11839dfdb5911",
-                    )
-                )
-            )
         )
         + api.build.create_shards()
     )

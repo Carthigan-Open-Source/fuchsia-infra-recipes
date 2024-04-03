@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
@@ -327,29 +326,11 @@ def GenTests(api):
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.dev.tests",
-    ) + api.buildbucket.build(
-        build_pb2.Build(
-            infra=build_pb2.BuildInfra(
-                swarming=build_pb2.BuildInfra.Swarming(
-                    hostname="chrome-swarming.appspot.com",
-                    parent_run_id="50a11839dfdb5911",
-                )
-            )
-        )
     )
     yield api.buildbucket_util.test("gce_prod") + api.properties(
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.tests",
-    ) + api.buildbucket.build(
-        build_pb2.Build(
-            infra=build_pb2.BuildInfra(
-                swarming=build_pb2.BuildInfra.Swarming(
-                    hostname="chrome-swarming.appspot.com",
-                    parent_run_id="50a11839dfdb5911",
-                )
-            )
-        )
     )
     yield api.buildbucket_util.test("cas_delivery_enabled") + api.properties(
         use_cas=True

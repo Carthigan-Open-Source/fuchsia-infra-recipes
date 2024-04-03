@@ -29,11 +29,6 @@ class Build:
 
         build = led_data.result.buildbucket.bbagent_args.build
         self._infra_pb = build.infra
-        self._original_priority = (
-            build.infra.backend.config["priority"]
-            if "priority" in build.infra.backend.config
-            else build.infra.swarming.priority
-        )
 
     def include_cl(self, cl):
         self._led_data = self._led_data.then("edit-gerrit-cl", cl)

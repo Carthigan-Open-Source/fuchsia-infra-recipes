@@ -90,13 +90,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         i = 0
         for build in builds:
             i += 1
-            suffix = ""
-            if i > 1:
-                suffix = f" ({int(i)})"
-
             task_id = f"fake-task-id-{int(i)}"
 
-            # led launch mock will take ....infra.swarming.task_id as this
+            # led launch mock will take ....infra.backend.task.id.id as this
             # build's launched swarming ID.
             jd = job_pb2.Definition()
             jd.buildbucket.bbagent_args.build.CopyFrom(build)
