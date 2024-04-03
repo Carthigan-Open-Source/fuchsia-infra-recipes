@@ -24,15 +24,22 @@ class FxtApi(recipe_api.RecipeApi):
                 guitar_test_filter_exprs=guitar_test_filter_exprs,
                 presentation=presentation,
             )
-            self._monitor(
-                "monitor",
-                workspace=resp["workspace"],
-                change_num=resp["change_num"],
-                presubmit_token=resp["presubmit_token"],
-                tap_request_id=resp["tap_request_id"],
-                guitar_project_request_ids=resp["guitar_project_request_ids"],
-                options=options,
-            )
+
+            try:
+                self._monitor(
+                    "monitor",
+                    workspace=resp["workspace"],
+                    change_num=resp["change_num"],
+                    presubmit_token=resp["presubmit_token"],
+                    tap_request_id=resp["tap_request_id"],
+                    guitar_project_request_ids=resp["guitar_project_request_ids"],
+                    options=options,
+                )
+            finally:
+                if resp["workspace"]:
+                    self._cleanup(
+                        "cleanup", workspace=resp["workspace"], options=options
+                    )
 
     def _launch(
         self,
@@ -157,6 +164,15 @@ class FxtApi(recipe_api.RecipeApi):
                     f"\n\nand/or [Critique UI](http://cl/{change_num}/analysis)"
                 )
             raise self.m.step.StepFailure(error_msg)
+
+    def _cleanup(self, step_name, workspace, options):
+        """Cleanup external workspace."""
+        args = [
+            "cleanup",
+            "-workspace",
+            workspace,
+        ]
+        self._run(step_name, args, options, infra_step=True)
 
     def _run(self, step_name, args, options, **kwargs):
         cmd = [self._fxt_client] + args
