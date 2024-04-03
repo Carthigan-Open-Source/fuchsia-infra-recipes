@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/cl-util/linux-amd64
-	git_revision:25399c580357b36e8cf823e055f5e8e9d98de081
-	M6Jt1kAqSN9z_C9-7Qdp5EtzT7qHwUnDzMYsJ93t4iwC
+	git_revision:03dc20e41a8a4396f1a15a8d695191e4e478bda6
+	Xofi9h_WQy6W_ZmfetjNXan4RS-6OHBbULR68gSxb18C
 
 fuchsia/infra/cl-util/mac-amd64
-	git_revision:25399c580357b36e8cf823e055f5e8e9d98de081
-	nCqFmzsSTlrVnvQH-NrUKG5IiqbCO_i9CSJpFS7pqJAC
+	git_revision:03dc20e41a8a4396f1a15a8d695191e4e478bda6
+	76jlphLUJ0i9aVGw5apUnayv870G5JyPk7IwicWPk3YC
 
 fuchsia/infra/cl-util/mac-arm64
-	git_revision:25399c580357b36e8cf823e055f5e8e9d98de081
-	rEpIKQXl0kkUwEw4ml3N57dx0s1_G9L4q6LBgcyUXy8C
+	git_revision:03dc20e41a8a4396f1a15a8d695191e4e478bda6
+	dZSTOEZ2K6axm7yGeNsv9MzTnFuTwTJHw7C8W_O9KBEC
