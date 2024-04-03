@@ -2,16 +2,21 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
 import functools
+from typing import List, Optional, Sequence, Union
 
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+DEFAULT_SEARCH_TIMEOUT = datetime.timedelta(minutes=5)
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
@@ -20,6 +25,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     # The maximum number of bytes allowed in a Buildbucket build's summary
     # markdown.
     MAX_SUMMARY_SIZE = 4000
+
+    DEFAULT_SEARCH_TIMEOUT = DEFAULT_SEARCH_TIMEOUT
 
     @property
     def id(self):
@@ -135,27 +142,27 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def last_n_builds(
         self,
-        project=None,
-        bucket=None,
-        builder=None,
-        fields=None,
-        status=None,
-        n=1,
-    ):
+        project: Optional[str] = None,
+        bucket: Optional[str] = None,
+        builder: Optional[str] = None,
+        fields: Optional[Sequence[str]] = None,
+        status: Optional[common_pb2.Status] = None,
+        n: int = 1,
+        timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
+    ) -> List[build_pb2.Build]:
         """Returns the build protos for a builder's most recent builds.
 
         Args:
-          project (str): LUCI project. If None, defaults to current build's
-              project.
-          bucket (str): BuildBucket bucket. If None, defaults to current build's
+          project: LUCI project. If None, defaults to current build's project.
+          bucket: BuildBucket bucket. If None, defaults to current build's
               bucket.
-          builder (str): BuildBucket builder. If None, defaults to current
-              build's builder name.
-          fields (seq of str): BuildBucket Build proto message fields to include in
-              the result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
-          status (common_pb2.Status enum member): If set, will return the
-              last build with this status.
-          n (int): Number of builds to retrieve.
+          builder: BuildBucket builder. If None, defaults to current build's
+              builder name.
+          fields: BuildBucket Build proto message fields to include in the
+              result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
+          status: If set, will return the last build with this status.
+          n: Number of builds to retrieve.
+          timeout: Timeout for buildbucket query.
         """
         predicate = builds_service_pb2.BuildPredicate()
         predicate.builder.project = project or self.m.buildbucket.build.builder.project
@@ -165,12 +172,35 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             predicate.status = status
 
         fields = fields or self.m.buildbucket.DEFAULT_FIELDS
-        return self.m.buildbucket.search(predicate, limit=n, fields=fields)
+        return self.m.buildbucket.search(
+            predicate,
+            limit=n,
+            fields=fields,
+            timeout=timeout,
+        )
 
     def last_build(
-        self, project=None, bucket=None, builder=None, fields=None, status=None
-    ):
-        """Returns the build proto for a builder's most recent build."""
+        self,
+        project: Optional[str] = None,
+        bucket: Optional[str] = None,
+        builder: Optional[str] = None,
+        fields: Optional[Sequence[str]] = None,
+        status: Optional[common_pb2.Status] = None,
+        timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
+    ) -> Optional[build_pb2.Build]:
+        """Returns the build proto for a builder's most recent build.
+
+        Args:
+          project: LUCI project. If None, defaults to current build's project.
+          bucket: BuildBucket bucket. If None, defaults to current build's
+              bucket.
+          builder: BuildBucket builder. If None, defaults to current build's
+              builder name.
+          fields: BuildBucket Build proto message fields to include in the
+              result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
+          status: If set, will return the last build with this status.
+          timeout: Timeout for buildbucket query.
+        """
         builds = self.last_n_builds(
             project=project,
             bucket=bucket,
@@ -178,6 +208,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             fields=fields,
             status=status,
             n=1,
+            timeout=timeout,
         )
 
         if not builds:

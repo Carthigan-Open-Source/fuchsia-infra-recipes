@@ -152,6 +152,7 @@
       }
     },
     "name": "buildbucket.search",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]

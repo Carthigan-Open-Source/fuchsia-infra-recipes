@@ -367,6 +367,7 @@
       }
     },
     "name": "get builders.fuchsia/try/cobalt-x64-linux.buildbucket.search",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"
