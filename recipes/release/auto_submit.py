@@ -16,6 +16,7 @@ from PB.recipes.fuchsia.release.cherry_pick import (
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/gerrit_auto_submit",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
@@ -36,6 +37,8 @@ def RunSteps(api, props):
                 max_attempts=1,
             )
             changes.extend([(gerrit_host, c) for c in changes_for_host])
+
+    cherry_pick_builds = []
 
     # For now, handle submission sequentially to avoid races. This could be
     # parallelized across branches in the future.
@@ -62,7 +65,11 @@ def RunSteps(api, props):
                     cherry_pick_properties, preserving_proto_field_name=True
                 ),
             )
-            api.buildbucket.run([request], raise_if_unsuccessful=True)
+            cherry_pick_builds.extend(api.buildbucket.run([request]))
+
+    api.buildbucket_util.display_builds(
+        "cherry-pick builds", cherry_pick_builds, raise_on_failure=True
+    )
 
     return RawResult(
         summary_markdown=f"cherry-picked {pluralize('change', changes)}",

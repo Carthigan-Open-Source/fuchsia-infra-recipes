@@ -343,6 +343,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cherry-pick builds"
+  },
+  {
+    "cmd": [],
+    "name": "cherry-pick builds.",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@8922054662172514000@https://cr-buildbucket.appspot.com/build/8922054662172514000@@@"
+    ]
+  },
+  {
     "name": "$result",
     "summaryMarkdown": "cherry-picked 1 change"
   }
