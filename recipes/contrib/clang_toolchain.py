@@ -130,6 +130,7 @@ def RunSteps(
         and host_platform == target_platform
         and target_platform == "windows-amd64"
     )
+    should_run_lldb_test = should_build_cpython
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -1303,7 +1304,7 @@ def RunSteps(
                 )
 
         # TODO(https://fxbug.dev/42074681): Enable LLDB tests on Windows once python binding is working.
-        if build_lldb and not api.platform.is_win:
+        if build_lldb:
             with api.step.nest("lldb"):
                 xfail_tests = [
                     # http://fxbug.dev/132371
@@ -1371,17 +1372,17 @@ def RunSteps(
                             "lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
                         ]
                     )
-
-                with api.context(
-                    env={
-                        "LIT_XFAIL": ";".join(xfail_tests),
-                        "LIT_FILTER": "|".join(filter_regexps),
-                        "LIT_FILTER_OUT": "|".join(filter_out_regexps),
-                    }
-                ):
-                    # Separately test lldb and upload it if those tests succeed.
-                    # If this step fails, it prevents uploading lldb but not clang.
-                    maybe_run_tests("test", ["lldb"])
+                if should_run_lldb_test:
+                    with api.context(
+                        env={
+                            "LIT_XFAIL": ";".join(xfail_tests),
+                            "LIT_FILTER": "|".join(filter_regexps),
+                            "LIT_FILTER_OUT": "|".join(filter_out_regexps),
+                        }
+                    ):
+                        # Separately test lldb and upload it if those tests succeed.
+                        # If this step fails, it prevents uploading lldb but not clang.
+                        maybe_run_tests("test", ["lldb"])
                 maybe_upload("lldb", lldb_pkg_dir)
 
 

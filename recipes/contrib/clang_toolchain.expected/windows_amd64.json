@@ -11005,6 +11005,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "lldb"
+  },
+  {
     "cmd": [
       "taskkill.exe",
       "/f",
