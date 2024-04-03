@@ -4,8 +4,9 @@
 """Check the status of builders."""
 
 import dataclasses
+import datetime
 import functools
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Union
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -13,6 +14,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     common as common_pb2,
 )
 from recipe_engine import recipe_api
+import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
 
 
 @dataclasses.dataclass
@@ -72,6 +74,9 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         n: int = 10,
         include_incomplete: bool = True,
+        timeout: Union[datetime.timedelta, int, float] = (
+            buildbucket_util.DEFAULT_SEARCH_TIMEOUT
+        ),
     ) -> BuilderStatus:  # pylint: disable=undefined-variable
         this_builder: builder_common_pb2.BuilderID = self.m.buildbucket.build.builder
         project: str = project or this_builder.project
@@ -94,6 +99,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     status=status,
                     n=n,
                     fields=("status",),
+                    timeout=timeout,
                 )
             )
 
