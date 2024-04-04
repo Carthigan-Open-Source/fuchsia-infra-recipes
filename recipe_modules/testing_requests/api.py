@@ -518,6 +518,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             ),
             # TODO(fxb/38517): s/bootserver_new/bootserver.
             bootserver_path=register_tool("bootserver_new"),
+            integration_revision=build_results.checkout.integration_revision,
         )
 
         cas_input_root = self.m.cas_util.upload(
@@ -601,6 +602,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         release_version,
         llvm_symbolizer_path,
         bootserver_path,
+        integration_revision,
     ):
         # Note that this will sometimes point to the wrong commit for tryjobs,
         # which re-resolve HEAD on the fly rather than respecting the input
@@ -644,6 +646,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 TSAN_OPTIONS="external_symbolizer_path=" + llvm_symbolizer_path,
                 UBSAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
             )
+
+        is_internal = commit_host == "turquoise-internal.googlesource.com"
+        if integration_revision and is_internal:
+            # Used for uploading to Chromeperf/Catapult in a way that is
+            # compatible with Skia Perf
+            env_vars.update(INTEGRATION_INTERNAL_GIT_COMMIT=integration_revision)
+
         env_vars.update(
             self._get_catapult_dashboard_env_vars(
                 catapult_dashboard_master, catapult_dashboard_bot, commit_ref

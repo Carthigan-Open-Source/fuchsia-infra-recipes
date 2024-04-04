@@ -98,6 +98,14 @@ def RunSteps(
     use_tcg,
 ):
     unit_tests(api)
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+    ]
 
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path["start_dir"]
@@ -107,7 +115,7 @@ def RunSteps(
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_branch=None,
         release_version="0.20200531.0.1",
-        source_info={},
+        source_info=source_info,
     )
     build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(
@@ -338,4 +346,42 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("use_tcg_enabled") + api.properties(
         target_arch="riscv64", use_tcg=True
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "try_job_commit_id_public",
+            tryjob=True,
+            revision="base-revision",
+            repo="integration",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "ci_commit_id_public",
+            tryjob=False,
+            revision="base-revision",
+            repo="integration",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "try_job_commit_id_internal",
+            tryjob=True,
+            revision="base-revision",
+            repo="integration",
+            git_repo="https://turquoise-internal.googlesource.com/integration",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "ci_commit_id_internal",
+            tryjob=False,
+            revision="base-revision",
+            repo="integration",
+            git_repo="https://turquoise-internal.googlesource.com/integration",
+        )
     )

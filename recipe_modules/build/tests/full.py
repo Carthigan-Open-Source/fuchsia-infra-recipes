@@ -64,6 +64,15 @@ def RunSteps(
     incremental,
     size_diff_ci_bucket,
 ):
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+    ]
+
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
         root_dir=checkout_root,
@@ -71,7 +80,7 @@ def RunSteps(
         snapshot_file=checkout_root.join("snapshot"),
         release_branch=release_branch,
         release_version=release_version,
-        source_info={},
+        source_info=source_info,
     )
 
     build_results = api.build.with_options(

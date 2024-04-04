@@ -49,6 +49,15 @@ def RunSteps(
     max_attempts,
 ):
     upload_results = bool(gcs_bucket)
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+    ]
+
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -57,7 +66,7 @@ def RunSteps(
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_branch=None,
         release_version=None,
-        source_info={},
+        source_info=source_info,
     )
     build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(
