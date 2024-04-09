@@ -2,9 +2,20 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine import recipe_api
+# TODO: fxbug.dev/332707272 - Use dict[], list[], |, etc. instead of these.
+from typing import (
+    Dict,
+    List,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+)
+
+from recipe_engine import config_types, recipe_api
 
 from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
+from RECIPE_MODULES.recipe_engine.cipd.api import InstallMode, Metadata
 
 
 class HardlinkTree(SymlinkTree):
@@ -19,7 +30,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
 
     @property
-    def platform_name(self):
+    def platform_name(self) -> str:
         """Returns CIPD's name for the current platform.
 
         This is the value that the CIPD CLI will substitute for ${platform}
@@ -33,48 +44,42 @@ class CIPDUtilApi(recipe_api.RecipeApi):
 
     def upload_package(
         self,
-        pkg_name,
-        pkg_root,
-        search_tag,
-        pkg_paths=None,
-        repository=None,
-        install_mode="copy",
-        refs=("latest",),
-        metadata=None,
-        add_version_file=True,
-        name=None,
-        step_name="cipd",
-        verification_timeout=None,
-        fail_if_exists=False,
-    ):
+        pkg_name: str,
+        pkg_root: config_types.Path,
+        search_tag: Dict[str, str],
+        pkg_paths: List[config_types.Path] | None = None,
+        repository: Optional[str] = None,
+        install_mode: Optional[InstallMode] = "copy",
+        refs: Sequence[str] = ("latest",),
+        metadata: Optional[List[Union[Tuple[str, str], Metadata]]] = None,
+        add_version_file: bool = True,
+        name: Optional[str] = None,
+        step_name: str = "cipd",
+        verification_timeout: Optional[str] = None,
+        fail_if_exists: bool = False,
+    ) -> str:
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
         The tool is published to CIPD under the path pkg_name.
 
         Args:
-            pkg_name (basestr): The CIPD package to publish to.
-            pkg_root (Path): The absolute path to the parent directory of the
-                package.
-            search_tag (dict): The tag to search for the CIPD pin with. This
-                should contain one element and be either `git_revision` or
-                `version`.
-            pkg_paths (list(Path)): A list of Path objects which specify the
-                paths to directories or files to upload. Defaults to [pkg_root].
-            repository (str or None): The git repository where code for the
-                package lives.
-            install_mode (str or None): The install mode for the package.
-            refs (str): Refs to set on the package.
-            metadata (list of pair/Metadata or None): Metadata to add to the
-                package.
-            add_version_file (bool): Include a .cipd_version file in the
-                package.
-            name (str or None): Logical name of the package. Defaults to
-                second-to-last part of pkg_name.
-            step_name (str): Name of the step.
-            verification_timeout(str or None): Passed through to
-                self.m.cipd.register().
-            fail_if_exists (bool): Fails the build if a package
-                already exists in CIPD with this tag.
+            pkg_name: The CIPD package to publish to.
+            pkg_root: The absolute path to the parent directory of the package.
+            search_tag: The tag to search for the CIPD pin with. This should contain one
+                element and be either `git_revision` or `version`.
+            pkg_paths: A list of Path objects which specify the paths to directories
+                or files to upload. Defaults to [pkg_root].
+            repository: The git repository where code for the package lives.
+            install_mode: The install mode for the package.
+            refs: Refs to set on the package.
+            metadata: Metadata to add to the package.
+            add_version_file (bool): Include a .cipd_version file in the package.
+            name: Logical name of the package. Defaults to second-to-last
+                part of pkg_name.
+            step_name: Name of the step.
+            verification_timeout: Passed through to self.m.cipd.register().
+            fail_if_exists: Fails the build if a package already exists in CIPD
+                with this tag.
 
         Returns:
             The CIPDApi.Pin instance_id.
@@ -199,7 +204,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
 
     # TODO(https://crbug.com/903435): This will become unnecessary if and when
     # CIPD supports resolving symlinks that point outside the package root.
-    def hardlink_tree(self, root):
+    def hardlink_tree(self, root: config_types.Path) -> HardlinkTree:
         """Creates a HardlinkTree, given a root directory.
 
         This is useful for constructing a self-contained tree of files that can
@@ -207,7 +212,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         symlinks outside the tree root, which the cipd CLI doesn't support.
 
         Args:
-            root (Path): root of a tree of hardlinks.
+            root: root of a tree of hardlinks.
         """
         # Pass in the file module to include all necessary deps for SymlinkTree
         # which HardlinkTree is a child of.
