@@ -24,22 +24,19 @@ class FxtApi(recipe_api.RecipeApi):
                 guitar_test_filter_exprs=guitar_test_filter_exprs,
                 presentation=presentation,
             )
-
-            try:
-                self._monitor(
-                    "monitor",
-                    workspace=resp["workspace"],
-                    change_num=resp["change_num"],
-                    presubmit_token=resp["presubmit_token"],
-                    tap_request_id=resp["tap_request_id"],
-                    guitar_project_request_ids=resp["guitar_project_request_ids"],
-                    options=options,
-                )
-            finally:
-                if resp["workspace"]:
-                    self._cleanup(
-                        "cleanup", workspace=resp["workspace"], options=options
-                    )
+            self._monitor(
+                "monitor",
+                workspace=resp["workspace"],
+                change_num=resp["change_num"],
+                presubmit_token=resp["presubmit_token"],
+                tap_request_id=resp["tap_request_id"],
+                guitar_project_request_ids=resp["guitar_project_request_ids"],
+                options=options,
+            )
+            # Don't clean up the workspace if the tests failed, so it can be
+            # inspected to help debug the failures.
+            if resp["workspace"]:
+                self._cleanup("cleanup", workspace=resp["workspace"], options=options)
 
     def _launch(
         self,

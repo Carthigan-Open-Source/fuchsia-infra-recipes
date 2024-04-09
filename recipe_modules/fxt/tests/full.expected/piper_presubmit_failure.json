@@ -164,20 +164,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia_internal/infra/fxt/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/fxt",
-      "cleanup",
-      "-workspace",
-      "test-ws",
-      "-use-staging-host"
-    ],
-    "infra_step": true,
-    "name": "run external tests.cleanup",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
       "humanReason": "external tests failed\n\nsee [Tap tests UI](http://test/tap-id)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id1)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id2)\n\nsee [Fusion UI](http://fusion2/presubmit/12345)\n\nand/or [Critique UI](http://cl/12345/analysis)"
