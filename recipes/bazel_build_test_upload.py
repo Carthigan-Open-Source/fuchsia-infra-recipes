@@ -30,12 +30,15 @@ Interacting with each project only via such a target has severalbenefits:
   https://fuchsia.dev/fuchsia-src/contribute/governance/rfcs/0148_ci_guidelines
 """
 
+from typing import Dict, Generator, Optional
+
 from google.protobuf import json_format as jsonpb
 
 from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
 from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 from PB.infra.build_test_upload.test_manifest import TestManifest
 
+from recipe_engine import config_types, recipe_api, recipe_test_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [
@@ -65,7 +68,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
@@ -316,15 +319,15 @@ class Task(swarming_retry_api.TriggeredTask):
 
 
 def cipd_upload_from_manifest(
-    api,
-    cipd_package,
-    cipd_manifest,
-    build_dir,
-    repository,
-    git_revision,
-    upload_to_cipd,
-    cas_digests,
-):
+    api: recipe_api.RecipeScriptApi,
+    cipd_package: str,
+    cipd_manifest: CIPDUploadManifest,
+    build_dir: config_types.Path,
+    repository: Optional[str],
+    git_revision: str,
+    upload_to_cipd: bool,
+    cas_digests: Dict[str, str],
+) -> None:
     staging_dir = api.path.mkdtemp("cipd")
     tree = api.cipd_util.hardlink_tree(staging_dir)
 
@@ -371,7 +374,7 @@ def cipd_upload_from_manifest(
         cas_digests[cipd_package] = api.cas_util.upload(staging_dir)
 
 
-def GenTests(api):
+def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
     default_remote = "https://fuchsia.googlesource.com/foo"
 
     def properties(**kwargs):
