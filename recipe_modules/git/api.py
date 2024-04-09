@@ -131,13 +131,12 @@ class GitApi(recipe_api.RecipeApi):
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self("git init", *args, **kwargs)
 
-    def config(self, *args, **kwargs):
+    def config(self, *args, step_name="config", **kwargs):
         """Set a config.
 
         Args:
           args (list of str): Command-line arguments to 'git config'.
         """
-        step_name = kwargs.pop("step_name", "config")
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, "config", *args, **kwargs)
 
@@ -1360,3 +1359,28 @@ class GitApi(recipe_api.RecipeApi):
             if match:
                 remotes.append(Remote(name=match.group(1), url=match.group(2)))
         return remotes
+
+    def list_submodules(self, test_data=None):
+        """Parses .gitmodules to return a dict of submodule names to respective url's and paths."""
+        step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(test_data)
+
+        lines = self.config(
+            "--list",
+            "--file",
+            ".gitmodules",
+            step_name="list submodules",
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=step_test_data,
+        ).stdout.splitlines()
+
+        submodule_dict = {}
+
+        for line in lines:
+            line = line.strip()
+            key, value = line.split("=")
+            key = key.removeprefix("submodule.")
+            submodule_name, field_name = key.rsplit(".", 1)
+            submodule_info = submodule_dict.setdefault(submodule_name, {})
+            submodule_info[field_name] = value
+
+        return submodule_dict

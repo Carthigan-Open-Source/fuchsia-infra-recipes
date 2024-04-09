@@ -949,12 +949,24 @@ class CheckoutApi(recipe_api.RecipeApi):
         submodule_update,
     ):
         target_branch = change_details["branch"]
-        project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
+
+        change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
+        try:
+            project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
+        except self.m.jiri.NoSuchProjectError:
+            submodule_dict = self.m.git.list_submodules()
+            submodule_path = None
+            for _, info in submodule_dict.items():
+                if info.get("url") == change_remote:
+                    submodule_path = info.get("path")
+                    break
+            if not submodule_path:
+                raise
+            project_dir = path.join(submodule_path)
 
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
-                url, ref = self.m.gerrit.resolve_change(gerrit_change)
-                self.m.git.fetch(url, ref)
+                self.m.git.fetch(change_remote, change_ref)
                 self.m.git.cherry_pick("FETCH_HEAD")
                 # The repo would normally be in a detached head state after the
                 # cherry-pick, which would cause a subsequent `jiri update` (if
@@ -964,13 +976,19 @@ class CheckoutApi(recipe_api.RecipeApi):
                     branch=f"change/{gerrit_change.change}/{gerrit_change.patchset}"
                 )
         else:
-            self.m.jiri.patch(
-                patch_ref,
-                host=f"https://{gerrit_change.host}",
-                project=patch_project,
-                rebase=True,
-                rebase_branch=target_branch,
-            )
+            try:
+                self.m.jiri.patch(
+                    patch_ref,
+                    host=f"https://{gerrit_change.host}",
+                    project=patch_project,
+                    rebase=True,
+                    rebase_branch=target_branch,
+                )
+            except self.m.jiri.NoSuchProjectError:
+                with self.m.context(cwd=project_dir):
+                    self.m.git.fetch(change_remote, change_ref)
+                    self.m.git.raw_checkout(ref="FETCH_HEAD")
+                    self.m.git.rebase(ref=f"remotes/origin/{target_branch}")
 
         with self.m.context(cwd=project_dir):
             # Resolve the revision that we patched on top of, which is the tip

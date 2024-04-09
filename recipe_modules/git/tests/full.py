@@ -265,6 +265,19 @@ def RunSteps(
             push=True,
         )
 
+    api.git.list_submodules(
+        "\n".join(
+            [
+                "submodule.third_party/foobar.path=third_party/foobar",
+                "submodule.third_party/foobar.url=https://fuchsia.googlesource.com/third_party/github.com/foobar/foobar",
+                "submodule.third_party/foobar.unknown_field=foobar",
+                "submodule.build/secondary/third_party/foobaz.path=build/secondary/third_party/foobaz",
+                "submodule.build/secondary/third_party/foobaz.url=https://fuchsia.googlesource.com/foobaz-gn",
+                "submodule.build/secondary/third_party/foobaz.unknown_field=foobaz",
+            ]
+        )
+    )
+
 
 def GenTests(api):
     yield api.test("basic") + api.git.get_changed_files(

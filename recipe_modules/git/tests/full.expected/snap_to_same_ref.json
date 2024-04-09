@@ -3433,6 +3433,62 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "list submodules"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--list",
+      "--file",
+      ".gitmodules"
+    ],
+    "env": {
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_57/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_DAPPER_TRACE.log",
+      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_57/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_PACKET.log"
+    },
+    "name": "list submodules.list submodules",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_57/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_DAPPER_TRACE.log",
+      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_57/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_PACKET.log"
+    },
+    "infra_step": true,
+    "name": "list submodules.GIT_TRACE.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@GIT_TRACE.log@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

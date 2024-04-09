@@ -22,6 +22,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
 ]
 
 PROPERTIES = {
@@ -133,7 +134,6 @@ def GenTests(api):
             revision="base-revision",
             repo="integration",
         )
-        + api.checkout.source_info(source_info)
         + api.properties(
             **{
                 "$fuchsia/checkout": {
@@ -221,24 +221,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "global_integration_tryjob_bad_cipd_change",
-            tryjob=True,
-            status="FAILURE",
-            repo="integration",
-        )
-        + api.step_data(
-            "checkout.jiri run-hooks",
-            retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test("global_integration_ci", repo="integration")
-        + api.checkout.source_info(source_info)
-    )
-
-    yield (
-        api.buildbucket_util.test(
             "global_integration_release_ci",
             tryjob=False,
             repo="integration",
@@ -282,41 +264,12 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "local_integration_tryjob", tryjob=True, repo="fuchsia"
-        )
-        + api.checkout.source_info(source_info)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "local_integration_tryjob_patch_failure",
-            tryjob=True,
-            repo="fuchsia",
-            status="FAILURE",
-        )
-        + api.step_data("checkout.jiri patch", retcode=1)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "local_integration_tryjob_patch_rebase_failure",
-            tryjob=True,
-            repo="fuchsia",
-            status="FAILURE",
-        )
-        + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
-    )
-
-    yield (
-        api.buildbucket_util.test(
             "local_integration_tryjob_patch_no_such_project",
             tryjob=True,
             repo="fuchsia",
             status="FAILURE",
         )
-        + api.step_data(
-            "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
-        )
+        + api.step_data("checkout.jiri project", api.json.output([]))
     )
 
     yield (
@@ -480,8 +433,6 @@ def GenTests(api):
         )
         + api.properties(enable_submodules=True)
         + api.checkout.source_info(source_info)
-        # + api.step_data("checkout.git diff", retcode=1)
-        # + api.step_data("checkout.git diff (2)", retcode=1)
     )
 
     yield (
@@ -585,3 +536,34 @@ def GenTests(api):
 
     # No gerrit_changes or gitiles_commit.
     yield api.test("empty_build_input") + api.checkout.source_info(source_info)
+
+    yield (
+        api.buildbucket_util.test(
+            "local_integration_tryjob_patch_submodule",
+            tryjob=True,
+            repo="third_party/github.com/foobar/foobar",
+            status="SUCCESS",
+        )
+        + api.checkout.source_info(source_info)
+        + api.step_data(
+            "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
+        )
+        + api.step_data("checkout.jiri project", api.json.output([]))
+        + api.step_data(
+            "checkout.list submodules",
+            api.raw_io.stream_output_text(
+                "\n".join(
+                    [
+                        "submodule.third_party/foobar.path=third_party/foobar",
+                        "submodule.third_party/foobar.url=https://fuchsia.googlesource.com/third_party/github.com/foobar/foobar",
+                        "submodule.third_party/foobar.name=third_party/foobar",
+                        "submodule.third_party/foobar.ignore=all",
+                        "submodule.build/secondary/third_party/foobaz.path=build/secondary/third_party/foobaz",
+                        "submodule.build/secondary/third_party/foobaz.url=https://fuchsia.googlesource.com/foobaz-gn",
+                        "submodule.build/secondary/third_party/foobaz.name=foobaz-gn",
+                        "submodule.build/secondary/third_party/foobaz.ignore=all",
+                    ]
+                )
+            ),
+        )
+    )

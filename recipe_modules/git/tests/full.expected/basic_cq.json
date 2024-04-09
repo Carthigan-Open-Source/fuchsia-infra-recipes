@@ -1555,6 +1555,29 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "--list",
+      "--file",
+      ".gitmodules"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "list submodules",
+    "timeout": 300.0
+  },
+  {
     "name": "$result"
   }
 ]

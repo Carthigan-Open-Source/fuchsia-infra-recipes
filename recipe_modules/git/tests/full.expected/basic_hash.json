@@ -812,6 +812,17 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "--list",
+      "--file",
+      ".gitmodules"
+    ],
+    "name": "list submodules",
+    "timeout": 300.0
+  },
+  {
     "name": "$result"
   }
 ]
