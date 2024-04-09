@@ -4,8 +4,8 @@
 
 syntax = "proto3";
 
-// `from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest`
-package infra.build_test_upload.upload_manifest;
+// `from PB.recipe_modules.fuchsia.cipd_util import CIPDUploadManifest`
+package recipe_modules.fuchsia.cipd_util;
 
 option go_package = "recipes";
 

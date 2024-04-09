@@ -14,6 +14,7 @@ from typing import (
 
 from recipe_engine import config_types, recipe_api
 
+from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
 from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
 from RECIPE_MODULES.recipe_engine.cipd.api import InstallMode, Metadata
 
@@ -217,3 +218,69 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         # Pass in the file module to include all necessary deps for SymlinkTree
         # which HardlinkTree is a child of.
         return HardlinkTree(root, self.m.file.m, self.resource("hardlink.py"))
+
+    def upload_from_manifest(
+        self,
+        cipd_package: str,
+        cipd_manifest: CIPDUploadManifest,
+        build_dir: config_types.Path,
+        repository: Optional[str],
+        git_revision: str,
+        upload_to_cipd: bool,
+        cas_digests: Dict[str, str],
+    ) -> None:
+        """Upload files from cipd_manifest to CIPD as cipd_package.
+
+        Args:
+            cipd_package: Destination of the CIPD package.
+            cipd_manifest: Files to include in the package.
+            build_dir: Prefix for the paths in cipd_manifest.
+            repository: Remote URL for checkout, used as CIPD metadata.
+            git_revision: Commit hash of checkout, used as CIPD search tag.
+            upload_to_cipd: Whether to upload to CIPD (alternatively uploads to CAS).
+            cas_digests: Output location to put hash from CAS.
+        """
+        staging_dir = self.m.path.mkdtemp("cipd")
+        tree = self.hardlink_tree(staging_dir)
+
+        for f in cipd_manifest.files:
+            # We should generally not be uploading artifacts from outside the build
+            # directory, in order to ensure everything flows through the
+            # checkout->build->upload pipeline. So disallow uploading files from
+            # outside the build directory.
+            #
+            # Links to files outside the build directory are still allowed.
+            if ".." in f.source.split("/"):
+                raise self.m.step.StepFailure(
+                    f"CIPD upload file source must within the build directory: {f.source}"
+                )
+            abs_source = build_dir.join(*f.source.split("/"))
+
+            # For convenience, projects can specify dest="." to upload an entire
+            # directory as the contents of the package.
+            if f.dest == ".":
+                if len(cipd_manifest.files) > 1:  # pragma: no cover
+                    raise self.m.step.StepFailure(
+                        "Only one CIPD manifest entry is allowed if any entry's destination is '.'"
+                    )
+                # No need for a tree of symlinks anymore, we can just treat the
+                # source directory as the staging directory.
+                staging_dir = abs_source
+                tree = None
+                break
+
+            abs_dest = tree.root.join(*f.dest.split("/"))
+            tree.register_link(abs_source, linkname=abs_dest)
+
+        if tree:
+            tree.create_links("create hardlinks")
+
+        if upload_to_cipd:
+            self.upload_package(
+                cipd_package,
+                staging_dir,
+                search_tag={"git_revision": git_revision},
+                repository=repository,
+            )
+        else:
+            cas_digests[cipd_package] = self.m.cas_util.upload(staging_dir)

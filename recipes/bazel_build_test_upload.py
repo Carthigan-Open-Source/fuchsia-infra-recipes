@@ -30,13 +30,13 @@ Interacting with each project only via such a target has severalbenefits:
   https://fuchsia.dev/fuchsia-src/contribute/governance/rfcs/0148_ci_guidelines
 """
 
-from typing import Dict, Generator, Optional
+from typing import Generator
 
 from google.protobuf import json_format as jsonpb
 
-from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
-from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 from PB.infra.build_test_upload.test_manifest import TestManifest
+from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
+from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
 
 from recipe_engine import config_types, recipe_api, recipe_test_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
@@ -210,8 +210,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
             if not props.upload_to_cipd:
                 step_name += " (dry run)"
             with api.step.nest(step_name):
-                cipd_upload_from_manifest(
-                    api,
+                api.cipd_util.upload_from_manifest(
                     cipd_manifest.pkg_name,
                     cipd_manifest,
                     build_dir=build_dir,
@@ -316,62 +315,6 @@ class Task(swarming_retry_api.TriggeredTask):
                 "test artifacts"
             ] = attempt.result.cas_outputs.url
         super().present_attempt(task_step_presentation, attempt, **kwargs)
-
-
-def cipd_upload_from_manifest(
-    api: recipe_api.RecipeScriptApi,
-    cipd_package: str,
-    cipd_manifest: CIPDUploadManifest,
-    build_dir: config_types.Path,
-    repository: Optional[str],
-    git_revision: str,
-    upload_to_cipd: bool,
-    cas_digests: Dict[str, str],
-) -> None:
-    staging_dir = api.path.mkdtemp("cipd")
-    tree = api.cipd_util.hardlink_tree(staging_dir)
-
-    for f in cipd_manifest.files:
-        # We should generally not be uploading artifacts from outside the build
-        # directory, in order to ensure everything flows through the
-        # checkout->build->upload pipeline. So disallow uploading files from
-        # outside the build directory.
-        #
-        # Links to files outside the build directory are still allowed.
-        if ".." in f.source.split("/"):
-            raise api.step.StepFailure(
-                f"CIPD upload file source must within the build directory: {f.source}"
-            )
-        abs_source = build_dir.join(*f.source.split("/"))
-
-        # For convenience, projects can specify dest="." to upload an entire
-        # directory as the contents of the package.
-        if f.dest == ".":
-            if len(cipd_manifest.files) > 1:  # pragma: no cover
-                raise api.step.StepFailure(
-                    "Only one CIPD manifest entry is allowed if any entry's destination is '.'"
-                )
-            # No need for a tree of symlinks anymore, we can just treat the
-            # source directory as the staging directory.
-            staging_dir = abs_source
-            tree = None
-            break
-
-        abs_dest = tree.root.join(*f.dest.split("/"))
-        tree.register_link(abs_source, linkname=abs_dest)
-
-    if tree:
-        tree.create_links("create hardlinks")
-
-    if upload_to_cipd:
-        api.cipd_util.upload_package(
-            cipd_package,
-            staging_dir,
-            search_tag={"git_revision": git_revision},
-            repository=repository,
-        )
-    else:
-        cas_digests[cipd_package] = api.cas_util.upload(staging_dir)
 
 
 def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
