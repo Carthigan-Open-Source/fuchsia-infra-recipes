@@ -51,9 +51,11 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
                     status=status,
                 )
                 tryjob_msgs.append(msg)
-            search_results = self.m.buildbucket.simulated_search_results(
-                tryjob_msgs,
-                step_name=f"{step_prefix}resolve triggered build IDs.search",
+            search_results = (
+                self.m.buildbucket.simulated_multi_predicates_search_results(
+                    tryjob_msgs,
+                    step_name=f"{step_prefix}resolve triggered build IDs.search",
+                )
             )
         collect_data = self.m.buildbucket.simulated_collect_output(
             tryjob_msgs,

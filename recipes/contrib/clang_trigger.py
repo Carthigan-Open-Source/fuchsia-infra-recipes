@@ -73,7 +73,7 @@ def RunSteps(api, props):
                 include_experimental=True,
             )
             build_predicate_list.append(build_predicate)
-        builds = api.buildbucket.search(
+        builds = api.buildbucket.search_with_multiple_predicates(
             predicate=build_predicate_list, step_name="lookup existing builds"
         )
         commit_status_map = parse_builds(api, builds)
@@ -91,7 +91,7 @@ def RunSteps(api, props):
         )  # pragma: no cover
     # TODO(haowei): Change it to the trigger builder once this change
     # lands.
-    prod_builds = api.buildbucket.search(
+    prod_builds = api.buildbucket.search_with_multiple_predicates(
         predicate=[
             builds_service_pb2.BuildPredicate(
                 builder=builder_common_pb2.BuilderID(
@@ -225,7 +225,7 @@ def GenTests(api):
     gitiles_step_data = api.step_data(
         "read commit history", api.json.output(gitiles_json_test_data)
     )
-    mock_search_data = api.buildbucket.simulated_search_results(
+    mock_search_data = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="lookup build history.lookup existing builds",
         builds=[
             gen_build_message(api, 0, "clang-linux-x64", "1" * 40),
@@ -238,7 +238,7 @@ def GenTests(api):
         ],
     )
 
-    mock_search_data_prod = api.buildbucket.simulated_search_results(
+    mock_search_data_prod = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="check scheduled tasks",
         builds=[gen_build_message(api, 7, "clang-linux-x64", "4" * 40, bucket="prod")],
     )

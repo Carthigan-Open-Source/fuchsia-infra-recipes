@@ -147,7 +147,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 predicates.append(predicate)
             build_ids = [
                 b.id
-                for b in self.m.buildbucket.search(
+                for b in self.m.buildbucket.search_with_multiple_predicates(
                     step_name="search",
                     predicate=predicates,
                 )
