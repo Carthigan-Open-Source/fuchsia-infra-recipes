@@ -14,6 +14,8 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+from urllib.parse import urlparse
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
@@ -84,6 +86,7 @@ def RunSteps(api, props):
             gitiles_commit=common_pb2.GitilesCommit(
                 id=revision,
                 project=props.project,
+                host=urlparse(https_remote).hostname,
             ),
         ),
         project=props.project,

@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for training ML inliner model for Clang."""
 
-from google.protobuf import json_format as jsonpb
+from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -109,6 +109,7 @@ def RunSteps(api, props):
             gitiles_commit=common_pb2.GitilesCommit(
                 id=props.revision,
                 project=props.project,
+                host=urlparse(api.sso.sso_to_https(props.remote)).hostname,
             ),
         ),
         project=props.project,

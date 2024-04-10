@@ -11,6 +11,8 @@ integration.git, based on the revision of R that's pinned on branch B of
 integration.git.
 """
 
+from urllib.parse import urlparse
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
@@ -39,9 +41,10 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
 
+    https_remote = api.sso.sso_to_https(props.remote)
     revision = api.git.get_remote_branch_head(
         step_name="get target branch HEAD",
-        url=api.sso.sso_to_https(props.remote),
+        url=https_remote,
         branch=props.target_branch,
     )
     checkout = api.checkout.fuchsia_with_options(
@@ -49,6 +52,7 @@ def RunSteps(api, props):
             gitiles_commit=common_pb2.GitilesCommit(
                 id=revision,
                 project=props.project,
+                host=urlparse(https_remote).hostname,
             ),
         ),
         project=props.project,

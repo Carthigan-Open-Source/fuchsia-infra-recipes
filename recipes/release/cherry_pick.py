@@ -102,6 +102,7 @@ def RunSteps(api, props):
             gitiles_commit=common_pb2.GitilesCommit(
                 id=branch_revision,
                 project=props.project,
+                host=urlparse(https_remote).hostname,
             ),
         ),
         project=props.project,
