@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
-    "fuchsia/recipe_wrapper",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -26,7 +25,6 @@ def RunSteps(api, fail_if_exists=False):
     assert api.cipd_util.platform_name == "linux-amd64"
 
     source_dir = api.path["start_dir"]
-    ensure_file = source_dir.join("cipd.ensure")
     upload_paths = [
         source_dir,
         source_dir.join("my_file"),
@@ -46,14 +44,12 @@ def RunSteps(api, fail_if_exists=False):
 def GenTests(api):
     pkg = "fuchsia/foo/${platform}"
     revision = "abc1234"
-    platforms = ["linux-amd64", "linux-arm64", "mac-amd64"]
 
     yield (
         api.buildbucket_util.test("basic")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(deferred_steps_dir=api.path["cleanup"].join("random", "path"))
     )
 
     yield api.buildbucket_util.test("tryjob", tryjob=True)
@@ -64,14 +60,6 @@ def GenTests(api):
             f"cipd.cipd search {pkg} git_revision:{revision}",
             api.cipd.example_search(pkg),
         )
-    )
-
-    yield (
-        api.buildbucket_util.test("deferred_steps_dir")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.recipe_wrapper.properties(deferred_steps_dir="[CLEANUP]/random/path")
     )
 
     yield (
