@@ -950,6 +950,89 @@
   },
   {
     "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "--symbol-cache",
+      "[CACHE]/symbol"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.Linux.symbolize infra_and_test_std_and_klog.txt",
+    "timeout": 300,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "--symbol-cache",
+      "[CACHE]/symbol"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.Linux.symbolize syslog.txt",
+    "stdin": "extra log contents",
+    "timeout": 300,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "--symbol-cache",
+      "[CACHE]/symbol"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.Linux.symbolize serial_log.txt",
+    "stdin": "extra log contents",
+    "timeout": 300,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

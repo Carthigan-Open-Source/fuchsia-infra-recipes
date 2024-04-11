@@ -530,11 +530,13 @@ class Task(swarming_retry_api.TriggeredTask):
             os_name in result.name.lower() for os_name in ("linux", "mac")
         )
 
+        targets_linux = "linux" in result.name.lower()
+
         for log in to_process:
-            # Non-Fuchsia should already be symbolized, and attempting to use
+            # Some non-Fuchsia should already be symbolized, and attempting to use
             # the symbolizer may fail, if e.g. it was built on Mac and this is
-            # running on Linux.
-            if targets_fuchsia:
+            # running on Linux. For linux and Fuchsia symbolizing should not fail.
+            if targets_fuchsia or targets_linux:
                 log.data = self._api.symbolize(
                     symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
                     data=log.data,
