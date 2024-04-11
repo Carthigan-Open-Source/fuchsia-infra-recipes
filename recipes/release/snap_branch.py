@@ -31,6 +31,7 @@ DEPS = [
     "fuchsia/lkg",
     "fuchsia/release",
     "fuchsia/sso",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -42,7 +43,11 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-SNAP_MESSAGE = "{prefix} Snap to {revision}"
+SNAP_MESSAGE = """\
+{prefix} Snap to {revision}{maybe_equal_revision}
+
+Release-Operation-Build: {build_url}
+"""
 PROJECTS_TEST_DATA_TEMPLATE = [
     {
         "name": "foo",
@@ -232,18 +237,21 @@ def RunSteps(api, props):
                     )
 
     with api.step.nest("snap integration"), api.context(infra_steps=True):
-        snap_message = SNAP_MESSAGE.format(
-            prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            revision=api.release.shorten_revision(revision),
-        )
         # If the source revision has an associated release version, add it
         # to the commit message.
         source_version = api.release.ref_to_release_version(
             ref=revision,
             repo_path=integration_root,
         )
+        maybe_equal_revision = ""
         if source_version:
-            snap_message = f"{snap_message} (equal to {source_version})"
+            maybe_equal_revision = f" (equal to {source_version})"
+        snap_message = SNAP_MESSAGE.format(
+            prefix=api.release._COMMIT_MESSAGE_PREFIX,
+            revision=api.release.shorten_revision(revision),
+            maybe_equal_revision=maybe_equal_revision,
+            build_url=api.buildbucket.build_url(),
+        )
         # Snap to target revision.
         api.git.snap_branch(
             snap_ref=revision,
@@ -347,6 +355,8 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
             snap_message = SNAP_MESSAGE.format(
                 prefix=api.release._COMMIT_MESSAGE_PREFIX,
                 revision=api.release.shorten_revision(project["revision"]),
+                maybe_equal_revision="",
+                build_url=api.buildbucket.build_url(),
             )
             # Snap to target project revision.
             api.git.snap_branch(

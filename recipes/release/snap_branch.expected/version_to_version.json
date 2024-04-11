@@ -597,7 +597,7 @@
       "ours",
       "origin/releases/targetbranch",
       "--message",
-      "[release] Snap to foo (equal to 0.20200101.0.1)"
+      "[release] Snap to foo (equal to 0.20200101.0.1)\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0\n"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
@@ -765,7 +765,7 @@
       "ours",
       "origin/releases/targetbranch",
       "--message",
-      "[release] Snap to snapme"
+      "[release] Snap to snapme\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0\n"
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
