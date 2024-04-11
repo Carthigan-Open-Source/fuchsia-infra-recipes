@@ -41,7 +41,7 @@ def RunSteps(api, props):
 
     manifest = Manifest()
 
-    src_dir = api.path["start_dir"].join("src", "yasm")
+    src_dir = api.path.start_dir.join("src", "yasm")
     _, revision = api.git_checkout(
         GIT_URL, path=src_dir, fallback_ref="refs/heads/upstream/master"
     )
@@ -50,7 +50,7 @@ def RunSteps(api, props):
     git_checkout.revision = revision
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
@@ -100,8 +100,8 @@ def RunSteps(api, props):
                 ]
             )
 
-        build_dir = api.path["start_dir"].join("src", "yasm-build")
-        install_dir = api.path["start_dir"].join("yasm")
+        build_dir = api.path.start_dir.join("src", "yasm-build")
+        install_dir = api.path.start_dir.join("yasm")
         api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_dir=build_dir,
@@ -131,7 +131,7 @@ def RunSteps(api, props):
 
 
 def relpath(api, path):
-    return str(api.path.relpath(path, api.path["start_dir"]))
+    return str(api.path.relpath(path, api.path.start_dir))
 
 
 def slashes(api, path):

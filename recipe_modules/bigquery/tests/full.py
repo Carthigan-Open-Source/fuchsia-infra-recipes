@@ -13,7 +13,7 @@ def RunSteps(api):
     api.bigquery.query(
         "run query",
         "SELECT id FROM table",
-        api.path["start_dir"].join("out.json"),
+        api.path.start_dir.join("out.json"),
     )
 
 

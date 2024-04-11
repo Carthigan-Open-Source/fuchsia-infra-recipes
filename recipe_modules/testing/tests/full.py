@@ -59,11 +59,11 @@ def RunSteps(
     ]
 
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
-    checkout_root = api.path["start_dir"]
+    checkout_root = api.path.start_dir
     checkout = api.checkout.CheckoutResults(
         checkout_root,
         project="integration",
-        snapshot_file=api.path["start_dir"].join("snapshot"),
+        snapshot_file=api.path.start_dir.join("snapshot"),
         release_branch=None,
         release_version=None,
         source_info=source_info,

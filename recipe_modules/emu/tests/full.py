@@ -20,7 +20,7 @@ def RunSteps(api):
     api.emu.is_emulator_type("QEMU")
 
     ensure_file = api.cipd.EnsureFile()
-    checkout_root = api.path["start_dir"]
+    checkout_root = api.path.start_dir
 
     api.emu.add_aemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="aemu")
     api.emu.add_qemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="qemu")
@@ -34,7 +34,7 @@ def RunSteps(api):
     checkout = api.checkout.CheckoutResults(
         checkout_root,
         project="integration",
-        snapshot_file=api.path["start_dir"].join("snapshot"),
+        snapshot_file=api.path.start_dir.join("snapshot"),
         release_branch=None,
         release_version=None,
         source_info={},

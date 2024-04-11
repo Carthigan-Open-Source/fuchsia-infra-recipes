@@ -32,7 +32,7 @@ PROPERTIES = {
 def RunSteps(api, enabled_analyzers, suggest_fx):
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
-        path=api.path["start_dir"].join("checkout"),
+        path=api.path.start_dir.join("checkout"),
         remote="https://fuchsia.googlesource.com/fuchsia",
     )
     api.tricium_analyze.build_results = api.build.with_options(

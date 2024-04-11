@@ -104,7 +104,7 @@ def RunSteps(
     # Checkouts should not be allowed to be rooted in start_dir.
     with api.assertions.assertRaises(ValueError):
         api.checkout.with_options(
-            manifest=manifest, remote=remote, path=api.path["start_dir"]
+            manifest=manifest, remote=remote, path=api.path.start_dir
         )
 
     # manifest and remote are required.

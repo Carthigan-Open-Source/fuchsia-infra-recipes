@@ -48,7 +48,7 @@ disappear altogether.
 
 def RunSteps(api, props):
     # Check out timezone data.
-    tmp_root_dir = api.path["cleanup"]
+    tmp_root_dir = api.path.cleanup_dir
     repo_dir, rev = api.git_checkout(repo=props.repo)
     tzdata_dirs = repo_dir.join("tzdata", "icunew")
     # Directory names in tzdata_dirs are the tzdata versions we're after.

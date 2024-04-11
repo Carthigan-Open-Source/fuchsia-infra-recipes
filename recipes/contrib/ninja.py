@@ -73,7 +73,7 @@ def RunSteps(api, props):
     api.step.empty("ninja version", step_text=ninja_version)
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
@@ -100,7 +100,7 @@ def RunSteps(api, props):
         googletest_src_dir, _ = api.git_checkout(
             GOOGLETEST_GIT_URL, fallback_ref=GOOGLETEST_REVISION
         )
-        googletest_install_dir = api.path["start_dir"].join("googletest_install")
+        googletest_install_dir = api.path.start_dir.join("googletest_install")
 
         arguments = {}
         with api.macos_sdk(), api.windows_sdk():

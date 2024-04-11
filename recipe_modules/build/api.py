@@ -1168,7 +1168,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
                 for path in checkout.changed_files()
             ],
-            cache_dir=str(self.m.path["cache"]),
+            cache_dir=str(self.m.path.cache_dir),
             release_version=(
                 str(checkout.release_version) if checkout.release_version else ""
             ),
@@ -1267,7 +1267,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         # TODO(rudymathu): Move the checkout dir to readonly
                         # mounts once we account for affected test analysis.
                         context.checkout_dir,
-                        str(self.m.path["cache"]),
+                        str(self.m.path.cache_dir),
                         context.artifact_dir,
                         context.build_dir,
                         "/dev/null",
@@ -1282,7 +1282,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ctx = contextlib.nullcontext()
         else:
             for env_var in xdg_env_vars:
-                env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
+                env[env_var] = env.get("TMPDIR", str(self.m.path.cleanup_dir))
             ctx = self.m.context(env=env)
 
         with ctx:

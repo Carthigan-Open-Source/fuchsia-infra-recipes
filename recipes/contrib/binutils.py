@@ -85,7 +85,7 @@ def RunSteps(api):
             )
         if api.platform.name == "linux":
             pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest")
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         api.cipd.ensure(cipd_dir, pkgs)
 
     # This is a no-op on non-Mac.  Do it just once around all the logic that
@@ -101,7 +101,7 @@ def RunSteps(api):
         else:  # pragma: no cover
             assert False, "what platform?"
 
-        staging_dir = api.path["start_dir"].join("staging")
+        staging_dir = api.path.start_dir.join("staging")
         pkg_name = f"binutils-gdb-{api.platform.name.replace('mac', 'darwin')}"
         pkg_dir = staging_dir.join(pkg_name)
         api.file.ensure_directory("create pkg dir", pkg_dir)
@@ -160,7 +160,7 @@ exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroo
                 ["chmod", "+x", script],
             )
 
-        lib_install_dir = api.path["start_dir"].join("libs")
+        lib_install_dir = api.path.start_dir.join("libs")
         host_cflags = "-O3"
         # pylint: disable=condition-evals-to-constant
         if api.platform.name != "mac":  # pragma: no cover
@@ -230,13 +230,13 @@ exec %s --embed "$@"
         )
 
         with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
-            lib_install_dir = api.path["start_dir"].join("libs")
+            lib_install_dir = api.path.start_dir.join("libs")
             api.file.ensure_directory("create libs dir", lib_install_dir)
 
             def build_lib(name, configure_args=[], libtool=True):
                 with api.step.nest(name):
                     src_dir = cipd_dir.join("source", name)
-                    build_dir = api.path["start_dir"].join(name)
+                    build_dir = api.path.start_dir.join(name)
                     api.file.ensure_directory("create build dir", build_dir)
                     try:
                         with api.context(cwd=build_dir):

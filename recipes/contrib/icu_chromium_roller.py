@@ -99,7 +99,7 @@ def RunSteps(api, props):
 
     cipd_packages_with_icu = props.cipd_packages_with_icu
     if len(cipd_packages_with_icu) > 1:
-        start_dir_path = api.path["start_dir"]
+        start_dir_path = api.path.start_dir
         with api.step.nest("Checking CIPD packages with ICU"):
             pkgs = api.cipd.EnsureFile()
             # Ensuring the "sdk" package might last a while.

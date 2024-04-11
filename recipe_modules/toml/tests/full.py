@@ -10,7 +10,7 @@ DEPS = [
 
 def RunSteps(api):
     api.toml.read_file(
-        "read test.toml", api.path["cleanup"].join("test.toml"), test_data={}
+        "read test.toml", api.path.cleanup_dir.join("test.toml"), test_data={}
     )
 
 

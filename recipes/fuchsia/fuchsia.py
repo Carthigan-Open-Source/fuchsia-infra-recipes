@@ -418,7 +418,7 @@ def collect_test_orchestration_inputs(api, build_proto, without_cl):
 def display_performance_results(
     api, perfcompare_tool_dir, results_without_cl, results_with_cl
 ):
-    dest_dir = api.path["cleanup"].join("perf_dataset")
+    dest_dir = api.path.cleanup_dir.join("perf_dataset")
     with_cl_dir = dest_dir.join("with_cl")
     without_cl_dir = dest_dir.join("without_cl")
     if results_without_cl:

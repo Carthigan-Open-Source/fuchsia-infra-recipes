@@ -324,7 +324,7 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
     """
     with api.context(cwd=checkout_root):
         # Format test data with start directory.
-        start_dir = api.path["start_dir"]
+        start_dir = api.path.start_dir
         for project in PROJECTS_TEST_DATA_TEMPLATE:
             project["path"] = project["path"].format(start_dir=start_dir)
         projects = api.jiri.project(

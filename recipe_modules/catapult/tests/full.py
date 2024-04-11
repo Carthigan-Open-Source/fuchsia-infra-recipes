@@ -9,7 +9,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.catapult.upload_test_outputs(api.path["start_dir"])
+    api.catapult.upload_test_outputs(api.path.start_dir)
 
 
 def GenTests(api):

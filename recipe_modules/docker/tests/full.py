@@ -26,10 +26,10 @@ def RunSteps(api):
     with api.docker.create(
         "gcr.io/goma-fuchsia/gomatools", name="temp_copy"
     ) as temp_copy:
-        api.docker.copy(temp_copy, ["/opt/goma/bin/setup_cmd"], api.path["cleanup"])
+        api.docker.copy(temp_copy, ["/opt/goma/bin/setup_cmd"], api.path.cleanup_dir)
     with api.docker.create("gcr.io/goma-fuchsia/gomatools") as temp_copy:
         api.docker.copy(temp_copy, ["/opt/goma/bin/auth_server"], "")
-    with api.context(cwd=api.path["cleanup"]):
+    with api.context(cwd=api.path.cleanup_dir):
         api.docker.build(
             dockerfile="Dockerfile",
             cache_from="gcr.io/goma-fuchsia/gomatools",

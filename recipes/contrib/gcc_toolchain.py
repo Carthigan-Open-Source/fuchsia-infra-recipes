@@ -75,8 +75,8 @@ def RunSteps(api, props):
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
-    binutils_dir = api.path["start_dir"].join("binutils-gdb")
-    gcc_dir = api.path["start_dir"].join("gcc")
+    binutils_dir = api.path.start_dir.join("binutils-gdb")
+    gcc_dir = api.path.start_dir.join("gcc")
 
     _, binutils_revision = api.git_checkout(
         repo=BINUTILS_GIT,
@@ -134,7 +134,7 @@ def RunSteps(api, props):
             pkgs.add_package("fuchsia/third_party/texinfo/${platform}", "version:6.8.0")
             if api.platform.name == "linux":
                 pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest")
-            cipd_dir = api.path["start_dir"].join("cipd")
+            cipd_dir = api.path.start_dir.join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
 
     # This is a no-op on non-Mac.  Do it just once around all the logic that
@@ -150,7 +150,7 @@ def RunSteps(api, props):
         else:  # pragma: no cover
             assert False, "what platform?"
 
-        staging_dir = api.path["start_dir"].join("staging")
+        staging_dir = api.path.start_dir.join("staging")
         pkg_name = f"gcc-{api.platform.name.replace('mac', 'darwin')}"
         pkg_dir = staging_dir.join(pkg_name)
         api.file.ensure_directory("create pkg dir", pkg_dir)
@@ -290,9 +290,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             )
 
         with api.step.nest("zstd"):
-            zstd_build_dir = api.path["start_dir"].join("zstd_build")
+            zstd_build_dir = api.path.start_dir.join("zstd_build")
             api.file.ensure_directory("create zstd_build", zstd_build_dir)
-            zstd_install_dir = api.path["start_dir"].join("zstd_install")
+            zstd_install_dir = api.path.start_dir.join("zstd_install")
             api.file.ensure_directory("create zstd_install", zstd_install_dir)
             api.zstd.build(
                 cmake_extra_args=platform_cmake_options + ["-DZSTD_BUILD_SHARED=OFF"],

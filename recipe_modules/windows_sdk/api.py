@@ -66,7 +66,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
 
         Returns the directory where the SDK package has been installed.
         """
-        sdk_dir = self.m.path["cache"].join("windows_sdk")
+        sdk_dir = self.m.path.cache_dir.join("windows_sdk")
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package(self._cipd_package, self._cipd_version)
         self.m.cipd.ensure(sdk_dir, pkgs)

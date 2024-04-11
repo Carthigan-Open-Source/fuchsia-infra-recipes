@@ -461,8 +461,8 @@ def process_coverage(
     plasa_list=None,
     use_authenticated_url=False,
 ):
-    output_dir = api.path["cleanup"].join("coverage")
-    report_dir = api.path["cleanup"].join("metadata")
+    output_dir = api.path.cleanup_dir.join("coverage")
+    report_dir = api.path.cleanup_dir.join("metadata")
     temp_dir = api.path.mkdtemp("covargs")
 
     # TODO(fxbug.dev/86596): Once llvm tools are statically linked, we can just
@@ -502,7 +502,7 @@ def process_coverage(
         "-symbol-server",
         debug_symbol_url,
         "-symbol-cache",
-        api.path["cache"].join("symbol"),
+        api.path.cache_dir.join("symbol"),
         # TODO(phosek): remove this flag when debugging phase is over.
         "-save-temps",
         temp_dir,

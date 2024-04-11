@@ -57,7 +57,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
@@ -73,7 +73,7 @@ def RunSteps(api, props):
         )
         api.cipd.ensure(cipd_dir, pkgs)
 
-    pkg_dir = api.path["start_dir"].join("pkgconfig")
+    pkg_dir = api.path.start_dir.join("pkgconfig")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
     variables = {
@@ -338,7 +338,7 @@ def configure(
 def meson(
     api, cipd_dir, platform, _host, _optimize, cflags=(), cxxflags=(), ldflags=()
 ):
-    cross_file = api.path["start_dir"].join("%s.txt" % platform.triple)
+    cross_file = api.path.start_dir.join("%s.txt" % platform.triple)
     api.file.write_text(
         "write cross-file",
         cross_file,
@@ -434,7 +434,7 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = BZIP2_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path["start_dir"].join("bzip2")
+    build_dir = api.path.start_dir.join("bzip2")
     api.file.ensure_directory("bzip2", build_dir)
 
     with api.context(cwd=src_dir):
@@ -467,7 +467,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = PIXMAN_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path["start_dir"].join("pixman")
+    build_dir = api.path.start_dir.join("pixman")
     api.file.ensure_directory("pixman", build_dir)
 
     with api.context(
@@ -513,7 +513,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = LIBFFI_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path["start_dir"].join("libffi")
+    build_dir = api.path.start_dir.join("libffi")
     api.file.ensure_directory("libffi", build_dir)
 
     with api.context(cwd=src_dir, env={"M4": cipd_dir.join("bin", "m4")}):
@@ -568,7 +568,7 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
     for package in ["gettext-tools", "gettext-runtime"]:
         with api.step.nest(package):
             src_dir = cipd_dir.join("source", "gettext", package)
-            build_dir = api.path["start_dir"].join("gettext", package)
+            build_dir = api.path.start_dir.join("gettext", package)
             api.file.ensure_directory("gettext", build_dir)
 
             with api.context(cwd=build_dir):
@@ -640,7 +640,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = GLIB_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path["start_dir"].join("glib")
+    build_dir = api.path.start_dir.join("glib")
     api.file.ensure_directory("glib", build_dir)
 
     with api.context(
@@ -691,7 +691,7 @@ def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = LIBSLIRP_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path["start_dir"].join("libslirp")
+    build_dir = api.path.start_dir.join("libslirp")
     api.file.ensure_directory("libslirp", build_dir)
 
     with api.context(
@@ -747,9 +747,9 @@ def build_qemu(
     Returns:
         Path: Path to install directory.
     """
-    build_dir = api.path["start_dir"].join("qemu", "build")
+    build_dir = api.path.start_dir.join("qemu", "build")
     api.file.ensure_directory("qemu/build", build_dir)
-    install_dir = api.path["start_dir"].join("qemu", "install")
+    install_dir = api.path.start_dir.join("qemu", "install")
     api.file.ensure_directory("qemu/install", install_dir)
 
     sysroot = [
@@ -1038,7 +1038,7 @@ exec %s "${args[@]}"
 """
         % clang
     )
-    wrapper = api.path["tmp_base"].join("clang-wrapper.sh")
+    wrapper = api.path.tmp_base_dir.join("clang-wrapper.sh")
     api.file.write_text(f"write {api.path.basename(wrapper)}", wrapper, contents)
     api.step(
         f"make {api.path.basename(wrapper)} executable",

@@ -17,7 +17,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    with api.rbe(reclient_path=api.path["cleanup"].join("rbe")):
+    with api.rbe(reclient_path=api.path.cleanup_dir.join("rbe")):
         # build something using rbe.
         api.step("build", ["echo", "Mission Complete!"])
         api.step(
@@ -42,7 +42,7 @@ def RunSteps(api):
                 ],
             )
 
-    with api.rbe(config_path=api.path["cleanup"].join("configs")):
+    with api.rbe(config_path=api.path.cleanup_dir.join("configs")):
         # build something using rbe.
         api.step("build", ["echo", "Misison Accomplished!"])
 

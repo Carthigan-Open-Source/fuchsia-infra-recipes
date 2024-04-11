@@ -162,7 +162,7 @@ def RunSteps(api, props):
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
-            cipd_dir = api.path["start_dir"].join("cipd")
+            cipd_dir = api.path.start_dir.join("cipd")
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", props.version)
@@ -172,7 +172,7 @@ def RunSteps(api, props):
                 )
             api.cipd.ensure(cipd_dir, pkgs)
 
-    staging_dir = api.path["start_dir"].join("staging")
+    staging_dir = api.path.start_dir.join("staging")
     pkg_dir = staging_dir.join("root")
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
@@ -488,7 +488,7 @@ def fuchsia_test_context(
 
 
 def fetch_fuchsia_sdk_helper_scripts(api):
-    fuchsia_test_dir = api.path["start_dir"].join("fuchsia_test")
+    fuchsia_test_dir = api.path.start_dir.join("fuchsia_test")
     sdk_cmake_generator = fuchsia_test_dir.join("generate_cmake_sdk.py")
     fuchsia_test_runner = fuchsia_test_dir.join("fuchsia_test_runner.py")
     api.file.ensure_directory("create fuchsia test directory", fuchsia_test_dir)
@@ -518,7 +518,7 @@ def fetch_fuchsia_sdk_helper_scripts(api):
 
 
 def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
-    sdk_build_dir = api.path["start_dir"].join("sdk_build")
+    sdk_build_dir = api.path.start_dir.join("sdk_build")
     cmake_options = cmake_options[:]
     api.file.ensure_directory("create build dir for Fuchsia SDK", sdk_build_dir)
     cmake_output_path = fuchsia_sdk_dir.join("CMakeLists.txt")

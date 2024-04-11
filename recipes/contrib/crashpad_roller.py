@@ -56,7 +56,7 @@ def RunSteps(api, props):
         api.jiri.import_manifest(props.manifest, props.remote, props.project)
         api.jiri.update(run_hooks=False)
 
-    manifest_repo = api.path["start_dir"].join(*props.project.split("/"))
+    manifest_repo = api.path.start_dir.join(*props.project.split("/"))
     manifest_path = manifest_repo.join(*props.import_in.split("/"))
 
     revision = props.revision

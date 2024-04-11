@@ -18,7 +18,7 @@ class KytheApi(recipe_api.RecipeApi):
             return
 
         # Fetch kythe binaries from CIPD
-        start_dir = self.m.path["start_dir"]
+        start_dir = self.m.path.start_dir
         kythe_dir = start_dir.join("kythe")
         kythe_libs_dir = start_dir.join("kythe-libs")
         # Can't use parens around with statement arguments.
@@ -114,7 +114,7 @@ class KytheApi(recipe_api.RecipeApi):
         self._ensure()
 
         # Run `runextractor` on compile_commands.json
-        kzip_dir = self.m.path["start_dir"].join("kythe-output")
+        kzip_dir = self.m.path.start_dir.join("kythe-output")
         self.m.file.ensure_directory("kzip directory", kzip_dir)
         env = {
             "KYTHE_CORPUS": corpus,

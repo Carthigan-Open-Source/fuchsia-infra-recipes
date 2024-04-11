@@ -40,9 +40,9 @@ def RunSteps(
     snap_ref,
     snap_path,
 ):
-    absolute_path = api.path["start_dir"].join(path) if path else None
+    absolute_path = api.path.start_dir.join(path) if path else None
 
-    root_dir = absolute_path or api.path["start_dir"].join("fuchsia")
+    root_dir = absolute_path or api.path.start_dir.join("fuchsia")
 
     api.git.remote_alias(URL + ".git")
 
@@ -194,7 +194,7 @@ def RunSteps(
         # Revert the commit.
         api.git.revert("abcdef", strategy_option="ours")
 
-        patch_file = api.path["tmp_base"].join("git.patch")
+        patch_file = api.path.tmp_base_dir.join("git.patch")
         # Take the diff.
         api.git.diff()
 
@@ -261,7 +261,7 @@ def RunSteps(
             snap_ref=snap_ref,
             branch=branch,
             message="example snap",
-            path=api.path["start_dir"].join(snap_path) if snap_path else None,
+            path=api.path.start_dir.join(snap_path) if snap_path else None,
             push=True,
         )
 

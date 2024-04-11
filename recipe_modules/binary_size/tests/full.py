@@ -15,7 +15,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    binary_sizes_json_input = api.path["start_dir"].join("binary_sizes.json")
+    binary_sizes_json_input = api.path.start_dir.join("binary_sizes.json")
     api.binary_size.check_budgets(
         "check budgets",
         binary_sizes_json_input,
@@ -31,7 +31,7 @@ def RunSteps(api):
         ),
         binary_sizes_json_input,
     )
-    assembly_manifests_json = api.path["start_dir"].join("assembly_manifests.json")
+    assembly_manifests_json = api.path.start_dir.join("assembly_manifests.json")
     api.binary_size.diff_product_size(
         assembly_manifests_json,
         "https://fuchsia.googlesource.com/project",
@@ -42,7 +42,7 @@ def RunSteps(api):
             builder="size-builder",
         ),
         "ffx",
-        api.path["start_dir"],
+        api.path.start_dir,
     )
 
 

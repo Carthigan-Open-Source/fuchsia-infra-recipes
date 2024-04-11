@@ -138,9 +138,9 @@ class DockerApi(recipe_api.RecipeApi):
         E.g. copy(
                  'gomatools',
                  ['/opt/goma/bin/setup_cmd'],
-                 api.path['cleanup'])
+                 api.path.cleanup_dir)
             will copy file '/opt/goma/bin/setup_cmd' from container 'gomatools' and
-            save it to api.path['cleanup'] directory.
+            save it to api.path.cleanup_dir directory.
 
         Args:
           * name (str) - The name of the docker container.

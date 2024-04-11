@@ -32,9 +32,9 @@ def RunSteps(api, props):
             url = URL_TEMPLATE.format(
                 props.version, platform.split("-")[0], PLATFORMS_TO_TARGETS[platform]
             )
-            sdk_tarball = api.path["start_dir"].join(f"vulkansdk-{platform}.tar.gz")
+            sdk_tarball = api.path.start_dir.join(f"vulkansdk-{platform}.tar.gz")
             api.url.get_file(url, sdk_tarball, step_name="fetch sdk")
-            sdk_path = api.path["start_dir"].join(f"vulkansdk-{platform}")
+            sdk_path = api.path.start_dir.join(f"vulkansdk-{platform}")
             api.archive.extract("extract sdk", sdk_tarball, sdk_path)
 
             pkg_dir = sdk_path.join(

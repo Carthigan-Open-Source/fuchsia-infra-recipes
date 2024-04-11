@@ -83,7 +83,7 @@ def RunSteps(api, props):
             )
 
     # Download all artifacts from the build.
-    download_root = api.path["cleanup"].join(bid)
+    download_root = api.path.cleanup_dir.join(bid)
     api.file.ensure_directory("ensure download dir", download_root)
 
     args = [
@@ -113,7 +113,7 @@ def RunSteps(api, props):
     # to CIPD.
     pkg_to_path = {}
     for cipd_path in props.cipd_pkg_paths:
-        pkg_root = api.path["cleanup"].join(cipd_path.replace("/", "_"))
+        pkg_root = api.path.cleanup_dir.join(cipd_path.replace("/", "_"))
         api.file.ensure_directory(f"ensure CIPD dir {pkg_root}", pkg_root)
         pkg_to_path[cipd_path] = pkg_root
 
@@ -204,7 +204,7 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
             file_src = api.path.join(download_root, artifact.target, fp)
 
             if artifact.extract:
-                ext_root = api.path["cleanup"].join(f"{artifact.target}_{fp}")
+                ext_root = api.path.cleanup_dir.join(f"{artifact.target}_{fp}")
 
                 api.file.ensure_directory(
                     f"ensure extraction directory {ext_root}", ext_root

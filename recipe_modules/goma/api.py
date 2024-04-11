@@ -32,7 +32,7 @@ class GomaApi(recipe_api.RecipeApi):
             env={
                 # Allow user to override from the command line.
                 "GOMA_TMP_DIR": self.m.context.env.get(
-                    "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
+                    "GOMA_TMP_DIR", self.m.path.cleanup_dir.join("goma")
                 ),
                 "GOMA_USE_LOCAL": False,
             }
@@ -66,7 +66,7 @@ class GomaApi(recipe_api.RecipeApi):
         return self.m.path.join(self.goma_dir, "goma_stats.json")
 
     def initialize(self):
-        self._goma_log_dir = self.m.path["cleanup"]
+        self._goma_log_dir = self.m.path.cleanup_dir
         if self.m.platform.is_win:
             self._enable_arbitrary_toolchains = True
 
@@ -78,7 +78,7 @@ class GomaApi(recipe_api.RecipeApi):
             return
 
         with self.m.step.nest("ensure goma"), self.m.context(infra_steps=True):
-            self._goma_dir = self.m.path["cache"].join("goma", "client")
+            self._goma_dir = self.m.path.cache_dir.join("goma", "client")
             self.m.cipd.ensure(
                 self._goma_dir,
                 self.m.cipd.EnsureFile().add_package(
@@ -90,9 +90,9 @@ class GomaApi(recipe_api.RecipeApi):
         """Run a goma_ctl.py subcommand."""
         env = {
             "GLOG_log_dir": self._goma_log_dir,
-            "GOMA_CACHE_DIR": self.m.path["cache"].join("goma"),
+            "GOMA_CACHE_DIR": self.m.path.cache_dir.join("goma"),
             "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-            "GOMA_LOCAL_OUTPUT_CACHE_DIR": self.m.path["cache"].join(
+            "GOMA_LOCAL_OUTPUT_CACHE_DIR": self.m.path.cache_dir.join(
                 "goma", "localoutputcache"
             ),
             "GOMA_STORE_LOCAL_RUN_OUTPUT": True,

@@ -199,7 +199,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         self._run_luci_analyzers,
                         enabled_luci_analyzers,
                         # cwd is None if we're still in start_dir.
-                        checkout_dir=self.m.context.cwd or self.m.path["start_dir"],
+                        checkout_dir=self.m.context.cwd or self.m.path.start_dir,
                         filenames=filenames,
                     )
 
@@ -556,7 +556,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self.m.step.nest("clang-tidy"):
             clang_tidy = self.build_results.tool("clang-tidy")
             clang_tidy_diff = self.build_results.tool("clang-tidy-diff")
-            warnings_file = self.m.path["cleanup"].join("clang_tidy_fixes.yaml")
+            warnings_file = self.m.path.cleanup_dir.join("clang_tidy_fixes.yaml")
 
             diff = self.m.git(
                 "get file diff",

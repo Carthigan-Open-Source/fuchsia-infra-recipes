@@ -31,7 +31,7 @@ RUST_HOST_PKG = ("fuchsia/third_party/rust/host/${platform}", "latest")
 
 
 def RunSteps(api, props):
-    cipd_dir = api.path["start_dir"].join("cipd")
+    cipd_dir = api.path.start_dir.join("cipd")
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
         "arm64-apple-darwin", "aarch64-apple-darwin"
@@ -54,8 +54,8 @@ def RunSteps(api, props):
 
     src_dir, revision = api.git_checkout(props.remote)
 
-    install_dir = api.path["start_dir"].join("install")
-    tmp_dir = api.path["start_dir"].join("tmp")
+    install_dir = api.path.start_dir.join("install")
+    tmp_dir = api.path.start_dir.join("tmp")
     api.file.ensure_directory("ensure tmp directory", tmp_dir)
 
     additional_env = {
@@ -119,7 +119,7 @@ def RunSteps(api, props):
                 )
 
                 # generate config.toml to specify linker script with sysroot
-                cargo_config_dir = api.path["start_dir"].join(".cargo")
+                cargo_config_dir = api.path.start_dir.join(".cargo")
                 api.file.ensure_directory("ensure .cargo directory", cargo_config_dir)
                 cargo_config_path = cargo_config_dir.join("config.toml")
                 api.file.write_text(

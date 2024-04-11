@@ -180,17 +180,17 @@ def GenTests(api):
         )
 
     yield api.test("preserve_root") + props(preserve_root=True) + api.path.exists(
-        api.path["start_dir"].join("fuchsia", "super", ".gitmodules")
+        api.path.start_dir.join("fuchsia", "super", ".gitmodules")
     ) + api.checkout.source_info(source_info)
 
     yield api.test("no_diff") + props() + api.checkout.source_info(
         source_info
-    ) + api.path.exists(api.path["start_dir"].join("fuchsia", "super", ".gitmodules"))
+    ) + api.path.exists(api.path.start_dir.join("fuchsia", "super", ".gitmodules"))
 
     yield api.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
     ) + api.path.exists(
-        api.path["start_dir"].join("fuchsia", "super", ".gitmodules")
+        api.path.start_dir.join("fuchsia", "super", ".gitmodules")
     ) + api.checkout.source_info(
         source_info
     ) + api.step_data(

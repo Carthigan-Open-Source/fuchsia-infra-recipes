@@ -70,7 +70,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         DEPOT_TOOLS_GIT, submodules=False, step_name="depot_tools"
     )
 
-    dart_dir = api.path["start_dir"].join("dart")
+    dart_dir = api.path.start_dir.join("dart")
     sdk_dir = dart_dir.join("sdk")
 
     _, revision = api.git_checkout(
@@ -178,7 +178,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             )
 
     with api.step.nest("install"):
-        pkg_dir = api.path["cleanup"].join("dart-sdk")
+        pkg_dir = api.path.cleanup_dir.join("dart-sdk")
         api.file.copytree(
             "install dart-sdk",
             out_dir(host_cpu).join("dart-sdk"),

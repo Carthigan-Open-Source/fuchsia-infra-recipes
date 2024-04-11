@@ -10,7 +10,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    dir_path = api.path["cleanup"].join("dir-to-upload")
+    dir_path = api.path.cleanup_dir.join("dir-to-upload")
     tree = api.file.symlink_tree(dir_path)
     temp_dir = api.path.mkdtemp()
     tree.register_link(
@@ -26,7 +26,7 @@ def RunSteps(api):
     ]
     api.cas_util.upload(tree.root)
     api.cas_util.upload(tree.root, upload_paths, output_property="digest")
-    api.cas_util.download("", api.path["cleanup"].join("output_dir"))
+    api.cas_util.download("", api.path.cleanup_dir.join("output_dir"))
 
 
 def GenTests(api):

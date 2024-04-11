@@ -157,8 +157,8 @@ def RunSteps(
             raise api.step.InfraFailure(
                 f"address not found in {ip_name}"
             )  # pragma no cover
-        api_config_yaml = api.path["cleanup"].join("api_config.yaml")
-        service_pb = api.path["cleanup"].join("service_descriptor.pb")
+        api_config_yaml = api.path.cleanup_dir.join("api_config.yaml")
+        service_pb = api.path.cleanup_dir.join("service_descriptor.pb")
         generate_yaml_from_template(
             api,
             endpoints_dir.join("api_config.yaml.in"),
@@ -172,7 +172,7 @@ def RunSteps(
             api.url.join(domain, toolchain_project, "frontend") + ":" + "latest"
         ) as temp_copy:
             api.docker.copy(
-                temp_copy, ["/opt/goma/etc/service_descriptor.pb"], api.path["cleanup"]
+                temp_copy, ["/opt/goma/etc/service_descriptor.pb"], api.path.cleanup_dir
             )
         api.gcloud("endpoints", "services", "deploy", api_config_yaml, service_pb)
 
@@ -279,7 +279,7 @@ def deploy_nginx_ssl(api, project, cluster):
     if kube_result.retcode == 0:
         return
     # Generate new SSL certs.
-    gomatools_dir = api.path["cleanup"].join("goma")
+    gomatools_dir = api.path.cleanup_dir.join("goma")
     ensure_gomatools(api, gomatools_dir)
     with api.context(cwd=gomatools_dir):
         api.step(

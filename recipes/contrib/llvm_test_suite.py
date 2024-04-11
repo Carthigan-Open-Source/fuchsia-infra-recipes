@@ -28,7 +28,7 @@ def RunSteps(api, props):
     target_platform = props.platform or api.cipd_util.platform_name
 
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package(
@@ -55,7 +55,7 @@ def RunSteps(api, props):
         or "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
     )
 
-    build_dir = api.path["start_dir"].join("test-suite-build")
+    build_dir = api.path.start_dir.join("test-suite-build")
     api.file.ensure_directory("create test-suite-build dir", build_dir)
 
     with api.step.nest("test-suite"):

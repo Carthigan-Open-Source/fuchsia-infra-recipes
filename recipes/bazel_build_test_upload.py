@@ -89,7 +89,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     ]
     env = api.context.env
     for env_var in xdg_env_vars:
-        env[env_var] = env.get("TMPDIR", str(api.path["cleanup"]))
+        env[env_var] = env.get("TMPDIR", str(api.path.cleanup_dir))
 
     # TODO(fxbug.dev/112403): Repos that use Bazel should pass the release
     # version via a `--config` flag instead of an env var.

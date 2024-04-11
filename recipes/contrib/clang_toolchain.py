@@ -137,7 +137,7 @@ def RunSteps(
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
-            cipd_dir = api.path["start_dir"].join("cipd")
+            cipd_dir = api.path.start_dir.join("cipd")
             pkgs = api.cipd.EnsureFile()
             # We don't have SDK for linux-arm64 or win, but we only need sysroot.
             if (
@@ -212,7 +212,7 @@ def RunSteps(
                     directory.cipd_package[pin.package].instance_id = pin.instance_id
 
     with api.step.nest("update sdk"):
-        sdk_dir = api.path["start_dir"].join("sdk")
+        sdk_dir = api.path.start_dir.join("sdk")
         api.file.copytree("copy sdk", cipd_dir.join("sdk"), sdk_dir)
         api.file.chmod(
             "chmod pkg/sysroot/meta.json",
@@ -220,7 +220,7 @@ def RunSteps(
             "0644",
         )
 
-    staging_dir = api.path["start_dir"]
+    staging_dir = api.path.start_dir
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
     if build_lldb:
@@ -393,7 +393,7 @@ def RunSteps(
                     "cflags": "-mmacosx-version-min=10.13",
                     "cxxflags": "-mmacosx-version-min=10.13",
                     "ldflags": "-nostdlib++ "
-                    + str(api.path["start_dir"].join("cipd", "lib", "libc++.a")),
+                    + str(api.path.start_dir.join("cipd", "lib", "libc++.a")),
                 }
             )
         else:
@@ -417,7 +417,7 @@ def RunSteps(
             system_processor = arch.replace("amd64", "x86_64").replace(
                 "arm64", "aarch64"
             )
-            toolchain_file = api.path["start_dir"].join("ToolChain.cmake")
+            toolchain_file = api.path.start_dir.join("ToolChain.cmake")
             api.file.write_text(
                 "write CMake toolchain file",
                 toolchain_file,
@@ -1205,7 +1205,7 @@ def RunSteps(
                     )
 
             # Upload toolchain to CAS before running clang tests.
-            with api.context(cwd=api.path["start_dir"]):
+            with api.context(cwd=api.path.start_dir):
                 clang_version = read_clang_version_from_build(
                     api, build_dir, props.do_2stage
                 )
@@ -1445,7 +1445,7 @@ def fetch_and_extract_windows_python(api, py_version, install_dir):
         f"https://www.python.org/ftp/python/{py_version}/amd64/exe.msi",
         f"https://www.python.org/ftp/python/{py_version}/amd64/lib.msi",
     ]
-    download_dir = api.path["start_dir"].join("msi")
+    download_dir = api.path.start_dir.join("msi")
     api.file.ensure_directory("create python download dir", download_dir)
     downloaded_installer = []
     with api.step.nest("fetch cpython"):
@@ -1487,7 +1487,7 @@ def build_libxml2(
         for option in options
     ]
 
-    libxml2_dir = api.path["start_dir"].join("libxml2%s" % dir_suffix)
+    libxml2_dir = api.path.start_dir.join("libxml2%s" % dir_suffix)
     src_dir = libxml2_dir.join("src")
     checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
     build_dir = libxml2_dir.join("build")
@@ -1515,7 +1515,7 @@ def build_libxml2(
 
 
 def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path["start_dir"].join("boringssl")
+    base_dir = api.path.start_dir.join("boringssl")
     src_dir = base_dir.join("src")
     checkout_source(
         api,
@@ -1539,7 +1539,7 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
 
 
 def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path["start_dir"].join("curl")
+    base_dir = api.path.start_dir.join("curl")
     src_dir = base_dir.join("src")
     checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
     build_dir = base_dir.join("build")
@@ -1560,7 +1560,7 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
 
 
 def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path["start_dir"].join("yasm")
+    base_dir = api.path.start_dir.join("yasm")
     src_dir = base_dir.join("src")
     checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
 
@@ -1585,7 +1585,7 @@ def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, ma
         for option in options
     ]
 
-    base_dir = api.path["start_dir"].join("cpp-httplib")
+    base_dir = api.path.start_dir.join("cpp-httplib")
     src_dir = base_dir.join("src")
     checkout_source(api, CPP_HTTPLIB_GIT, "refs/tags/v0.12.2", src_dir, manifest)
     build_dir = base_dir.join("build")
@@ -1625,7 +1625,7 @@ COMMON_CONFIGURE_OPTIONS = [
 
 
 def build_ncurses(api, arguments, destdir, manifest):
-    base_dir = api.path["start_dir"].join("ncurses")
+    base_dir = api.path.start_dir.join("ncurses")
     src_dir = base_dir.join("src")
     checkout_source(api, NCURSES_GIT, "refs/tags/v6.4", src_dir, manifest)
 
@@ -1658,7 +1658,7 @@ def build_ncurses(api, arguments, destdir, manifest):
 
 
 def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
-    base_dir = api.path["start_dir"].join("libedit")
+    base_dir = api.path.start_dir.join("libedit")
     src_dir = base_dir.join("src")
     checkout_source(api, LIBEDIT_GIT, "refs/tags/v20221030-3.1", src_dir, manifest)
 
@@ -1704,7 +1704,7 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
 
 
 def build_libffi(api, arguments, destdir, manifest):
-    base_dir = api.path["start_dir"].join("libffi")
+    base_dir = api.path.start_dir.join("libffi")
     src_dir = base_dir.join("src")
     checkout_source(api, LIBFFI_GIT, "refs/tags/v3.4.4", src_dir, manifest)
 
@@ -1743,7 +1743,7 @@ def build_cpython(
     destdir,
     manifest,
 ):
-    base_dir = api.path["start_dir"].join("cpython")
+    base_dir = api.path.start_dir.join("cpython")
     src_dir = base_dir.join("src")
     checkout_source(
         api, CPYTHON_GIT, "refs/tags/v" + CPYTHON_VERSION, src_dir, manifest
@@ -2126,10 +2126,10 @@ def generate_license(
             api.zlib.checkout.join("zlib.h"),
             "4-22",
             "--extract",
-            api.path["start_dir"].join("boringssl", "src", "LICENSE"),
+            api.path.start_dir.join("boringssl", "src", "LICENSE"),
             "-",
             "--extract",
-            api.path["start_dir"].join("curl", "src", "COPYING"),
+            api.path.start_dir.join("curl", "src", "COPYING"),
             "-",
         ]
     )
@@ -2139,10 +2139,10 @@ def generate_license(
             license_args.extend(
                 [
                     "--extract",
-                    api.path["start_dir"].join("ncurses", "src", "COPYING"),
+                    api.path.start_dir.join("ncurses", "src", "COPYING"),
                     "-",
                     "--extract",
-                    api.path["start_dir"].join("libedit", "src", "COPYING"),
+                    api.path.start_dir.join("libedit", "src", "COPYING"),
                     "-",
                 ]
             )
@@ -2150,10 +2150,10 @@ def generate_license(
             license_args.extend(
                 [
                     "--extract",
-                    api.path["start_dir"].join("libffi", "src", "LICENSE"),
+                    api.path.start_dir.join("libffi", "src", "LICENSE"),
                     "-",
                     "--extract",
-                    api.path["start_dir"].join("cpython", "src", "LICENSE"),
+                    api.path.start_dir.join("cpython", "src", "LICENSE"),
                     "-",
                 ]
             )

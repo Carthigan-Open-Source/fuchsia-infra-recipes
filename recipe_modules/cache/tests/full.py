@@ -27,7 +27,7 @@ def RunSteps(api):
 
     # It shouldn't be allowed to enter a cache context while cwd is set to the
     # cache's directory.
-    with api.context(cwd=api.path["cache"].join("cwd_cache")):
+    with api.context(cwd=api.path.cache_dir.join("cwd_cache")):
         try:
             with api.cache.guard(cache="cwd_cache"):
                 assert False  # pragma: no cover
@@ -37,5 +37,5 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.test("default") + api.path.exists(
-        api.path["cache"].join("example", ".GUARD_FILE")
+        api.path.cache_dir.join("example", ".GUARD_FILE")
     )

@@ -60,7 +60,7 @@ def RunSteps(api, props):
                     name=manifest_config.project,
                 )
             api.jiri.update(run_hooks=False)
-            with api.context(cwd=api.path["start_dir"]):
+            with api.context(cwd=api.path.start_dir):
                 api.jiri.run_hooks()
 
     deps_info = api.jiri.package([props.orchestrator_package])
@@ -142,7 +142,7 @@ def RunSteps(api, props):
     # The "project" property points to the location of the project containing
     # the changes and we need to move to that directory for the roller to pick
     # up the changes.
-    project_dir = api.path["start_dir"].join(*props.project.split("/"))
+    project_dir = api.path.start_dir.join(*props.project.split("/"))
     with api.context(cwd=project_dir):
         change = api.auto_roller.attempt_roll(
             api.auto_roller.Options(

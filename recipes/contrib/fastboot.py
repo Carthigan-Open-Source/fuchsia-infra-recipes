@@ -51,7 +51,7 @@ FASTBOOT_CIPD_PKG = "fuchsia/third_party/fastboot/${platform}"
 
 def RunSteps(api):
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
@@ -62,7 +62,7 @@ def RunSteps(api):
             )
         api.cipd.ensure(cipd_dir, pkgs)
 
-    src_dir = api.path["start_dir"].join("android", "src")
+    src_dir = api.path.start_dir.join("android", "src")
     api.file.ensure_directory("ensure source directory", src_dir)
 
     with api.step.nest("clone android repos"), api.context(infra_steps=True):

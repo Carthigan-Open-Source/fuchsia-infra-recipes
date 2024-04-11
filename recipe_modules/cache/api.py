@@ -36,13 +36,13 @@ class CacheApi(recipe_api.RecipeApi):
 
         self._enabled.add(cache)
 
-        cache_path = self.m.path["cache"].join(cache)
+        cache_path = self.m.path.cache_dir.join(cache)
 
         # The cache directory will be deleted in case of a failure, which would
         # break the recipe engine's assumption that the cwd always exists. So
         # prevent recipes from using a cache context *after* entering the cache
         # dir. It's fine to enter the cache dir within the cache context.
-        cwd = self.m.context.cwd or self.m.path["start_dir"]
+        cwd = self.m.context.cwd or self.m.path.start_dir
         if cache_path == cwd or cache_path.is_parent_of(cwd):
             raise ValueError(f"cwd is within the {cache} cache")
 

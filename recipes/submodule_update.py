@@ -50,7 +50,7 @@ def RunSteps(api, props):
         api.jiri.project(out=jiri_projects_path)
         # We are checking in cipd files to the superproject, so renaming the
         # files with basename "cipd". Snapshot (named "cipd") here is not currently used.
-        snapshot_files = api.jiri.snapshot(api.path["cleanup"].join("cipd"), cipd=True)
+        snapshot_files = api.jiri.snapshot(api.path.cleanup_dir.join("cipd"), cipd=True)
         with api.context(checkout.root_dir.join("integration")):
             author_name = api.git.get_author_name(commit=revision)
             author_email = api.git.get_author_email(commit=revision)

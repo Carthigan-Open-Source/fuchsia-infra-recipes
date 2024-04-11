@@ -17,7 +17,7 @@ def RunSteps(api):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            cipd_dir = api.path["start_dir"].join("cipd")
+            cipd_dir = api.path.start_dir.join("cipd")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/tools/breakpad/${platform}", "latest", "breakpad")
 

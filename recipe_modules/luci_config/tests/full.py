@@ -15,7 +15,7 @@ PROPERTIES = {}
 
 
 def RunSteps(api):
-    assert api.luci_config.commit_queue(local_dir=api.path["start_dir"])
+    assert api.luci_config.commit_queue(local_dir=api.path.start_dir)
     assert api.luci_config.buildbucket()
     assert api.luci_config.milo()
     assert api.luci_config.scheduler()

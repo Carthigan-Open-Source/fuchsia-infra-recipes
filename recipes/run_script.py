@@ -30,7 +30,7 @@ COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 
 
 def RunSteps(api, props):
-    checkout_dir = api.path["start_dir"].join("checkout")
+    checkout_dir = api.path.start_dir.join("checkout")
     if props.checkout_with_repo:
         assert (
             not props.shallow_checkout

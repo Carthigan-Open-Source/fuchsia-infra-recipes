@@ -394,9 +394,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             A _CheckoutResults containing details of the checkout.
         """
         if path is None:
-            path = self.m.path["start_dir"].join("fuchsia")
+            path = self.m.path.start_dir.join("fuchsia")
             if use_incremental_cache:
-                path = self.m.path["cache"].join("incremental")
+                path = self.m.path.cache_dir.join("incremental")
 
         with self._incremental_cache_ctx(use_incremental_cache):
             self.with_options(
@@ -413,7 +413,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         with self.m.context(infra_steps=True, cwd=path):
             source_info = self.m.jiri.project(name="source-info").json.output
 
-            snapshot_file = self.m.path["cleanup"].join("jiri_snapshot.xml")
+            snapshot_file = self.m.path.cleanup_dir.join("jiri_snapshot.xml")
             self.m.jiri.snapshot(snapshot_file)
             # Always log snapshot contents (even if uploading to GCS) to help debug
             # things like tryjob failures during roller-commits.
@@ -455,7 +455,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         Args: see _with_options().
         """
         if path is None:
-            path = self.m.path["start_dir"].join(self.m.git.remote_alias(remote))
+            path = self.m.path.start_dir.join(self.m.git.remote_alias(remote))
         self.m.file.ensure_directory("ensure checkout dir", path)
 
         with self.m.context(infra_steps=True, cwd=path):
@@ -520,7 +520,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
 
-        if path == self.m.path["start_dir"]:
+        if path == self.m.path.start_dir:
             # start_dir tends to be a dumping ground, so to keep the checkout
             # clean it's best to use a dedicated directory.
             raise ValueError("checkout must not be rooted at start_dir")
@@ -863,7 +863,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
             self.m.jiri.project(out=jiri_projects_path)
         snapshot_files = self.m.jiri.snapshot(
-            self.m.path["cleanup"].join("cipd"), cipd=True
+            self.m.path.cleanup_dir.join("cipd"), cipd=True
         )
         # Submodule_update requires commit information for updating CLs.
         # Currently, we are using tool to make sure submodules are up to date

@@ -208,8 +208,8 @@ class RbeApi(recipe_api.RecipeApi):
         """Path that contains all files needed for remote execution."""
         return os.path.commonpath(
             [
-                str(self.m.path["start_dir"]),
-                str(self.m.path["cache"]),
+                str(self.m.path.start_dir),
+                str(self.m.path.cache_dir),
             ]
         )
 
@@ -284,7 +284,7 @@ exec {wrapped_command} "$@\"
         return self._platform
 
     def _environment(self, working_dir):
-        cache_dir = self.m.path["cache"].join("rbe")
+        cache_dir = self.m.path.cache_dir.join("rbe")
         deps_cache_dir = cache_dir.join("deps")
         self.m.file.ensure_directory("create rbe cache dir", deps_cache_dir)
         # Environment. The source of truth for remote execution configuration

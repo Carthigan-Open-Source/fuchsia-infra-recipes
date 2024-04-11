@@ -50,7 +50,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
             # in reality is a GCS URL hosting debug symbols indexed by build ID.
             symbolizer_cmd.extend(["--symbol-server", debug_symbol_url])
             symbolizer_cmd.extend(
-                ["--symbol-cache", self.m.path["cache"].join("symbol")]
+                ["--symbol-cache", self.m.path.cache_dir.join("symbol")]
             )
 
         if json_output:

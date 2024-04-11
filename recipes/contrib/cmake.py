@@ -48,7 +48,7 @@ def RunSteps(api, props):
     manifest = Manifest()
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if target_platform.is_win:
@@ -108,7 +108,7 @@ def RunSteps(api, props):
             )
 
         with api.step.nest("boringssl"):
-            boringssl_src_dir = api.path["start_dir"].join("src", "boringssl")
+            boringssl_src_dir = api.path.start_dir.join("src", "boringssl")
             _, revision = api.git_checkout(
                 BORINGSSL_GIT_URL,
                 path=boringssl_src_dir,
@@ -122,8 +122,8 @@ def RunSteps(api, props):
             git_checkout.repo_url = BORINGSSL_GIT_URL
             git_checkout.revision = revision
 
-            boringssl_build_dir = api.path["start_dir"].join("src", "boringssl-build")
-            boringssl_install_dir = api.path["start_dir"].join("boringssl")
+            boringssl_build_dir = api.path.start_dir.join("src", "boringssl-build")
+            boringssl_install_dir = api.path.start_dir.join("boringssl")
             api.cmake.build_with_ninja(
                 src_dir=boringssl_src_dir,
                 build_dir=boringssl_build_dir,
@@ -143,7 +143,7 @@ def RunSteps(api, props):
                 + options,
             )
 
-        src_dir = api.path["start_dir"].join("src", "cmake")
+        src_dir = api.path.start_dir.join("src", "cmake")
         _, revision = api.git_checkout(
             GIT_URL, path=src_dir, fallback_ref="refs/heads/master"
         )
@@ -151,8 +151,8 @@ def RunSteps(api, props):
         git_checkout.repo_url = GIT_URL
         git_checkout.revision = revision
 
-        build_dir = api.path["start_dir"].join("src", "cmake-build")
-        install_dir = api.path["start_dir"].join("cmake")
+        build_dir = api.path.start_dir.join("src", "cmake-build")
+        install_dir = api.path.start_dir.join("cmake")
         api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_dir=build_dir,
@@ -206,7 +206,7 @@ def RunSteps(api, props):
 
 
 def relpath(api, path):
-    return str(api.path.relpath(path, api.path["start_dir"]))
+    return str(api.path.relpath(path, api.path.start_dir))
 
 
 def GenTests(api):

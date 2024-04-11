@@ -41,7 +41,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             # exist, so we shouldn't need to re-ensure it in order to call
             # `mkdtemp()`. Figure out why the cleanup directory doesn't already
             # exist, and remove this step if possible.
-            self.m.file.ensure_directory("ensure cleanup dir", self.m.path["cleanup"])
+            self.m.file.ensure_directory("ensure cleanup dir", self.m.path.cleanup_dir)
             lucicfg_dir = self.m.path.mkdtemp("lucicfg")
             self.m.cipd.ensure(
                 lucicfg_dir,

@@ -122,7 +122,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True), self.m.step.nest(
                 f"ensure XCode {self._sdk_version}"
             ):
-                cache_dir = self.m.path["cache"].join("macos_sdk")
+                cache_dir = self.m.path.cache_dir.join("macos_sdk")
                 if not self._mac_toolchain:
                     self._mac_toolchain = self.m.cipd.ensure_tool(
                         self._cipd_package, self._cipd_version

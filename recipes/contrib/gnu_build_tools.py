@@ -24,7 +24,7 @@ DEPS = [
 def RunSteps(api):
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
-            cipd_dir = api.path["start_dir"].join("cipd")
+            cipd_dir = api.path.start_dir.join("cipd")
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             if api.platform.is_linux:
@@ -199,7 +199,7 @@ def build(
     cxxflags=(),
     ldflags=(),
 ):
-    work_dir = api.path["start_dir"].join(name)
+    work_dir = api.path.start_dir.join(name)
 
     with api.context(infra_steps=True):
         src_dir = work_dir.join("source")

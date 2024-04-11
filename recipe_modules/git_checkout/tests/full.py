@@ -31,7 +31,7 @@ def RunSteps(api, ignore_build_input):
 
     # Checkouts should not be allowed to be rooted in start_dir.
     with api.assertions.assertRaises(ValueError):
-        api.git_checkout(REMOTE, path=api.path["start_dir"])
+        api.git_checkout(REMOTE, path=api.path.start_dir)
 
 
 def GenTests(api):

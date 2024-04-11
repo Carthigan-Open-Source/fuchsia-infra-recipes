@@ -11,7 +11,7 @@ DEPS = [
 def RunSteps(api):
     api.dpi.upload(
         "upload",
-        api.path["start_dir"].join("build"),
+        api.path.start_dir.join("build"),
         api.dpi.Options(
             repo_hostname="test.fuchsia-update.googleusercontent.com",
             gcs_bucket="discover-cloud.appspot.com",
@@ -21,8 +21,8 @@ def RunSteps(api):
 
     api.dpi.fetch(
         "fetch",
-        api.path["start_dir"].join("artifact_lock.json"),
-        api.path["start_dir"].join("output"),
+        api.path.start_dir.join("artifact_lock.json"),
+        api.path.start_dir.join("output"),
     )
 
 

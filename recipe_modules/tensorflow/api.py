@@ -28,7 +28,7 @@ class TensorFlowApi(recipe_api.RecipeApi):
     @cached_property
     def _venv_dir(self):
         """Path to the root of the virtualenv containing TensorFlow."""
-        return self.m.path["cleanup"].join("tensorflow-venv")
+        return self.m.path.cleanup_dir.join("tensorflow-venv")
 
     @lru_cache
     def _install(self):

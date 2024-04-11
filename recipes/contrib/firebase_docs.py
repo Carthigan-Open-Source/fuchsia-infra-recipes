@@ -34,7 +34,7 @@ def RunSteps(api, props):
     if not props.generators:
         props.generators.extend(GENERATORS)
 
-    cipd_dir = api.path["start_dir"].join("cipd")
+    cipd_dir = api.path.start_dir.join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()

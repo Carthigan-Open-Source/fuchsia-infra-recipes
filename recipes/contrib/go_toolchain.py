@@ -58,7 +58,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package(
             "fuchsia/third_party/clang/${platform}",

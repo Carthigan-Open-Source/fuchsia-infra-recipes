@@ -43,7 +43,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    cipd_dir = api.path["start_dir"].join("cipd")
+    cipd_dir = api.path.start_dir.join("cipd")
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         for pkg in CIPD_DEPENDENCIES:
@@ -99,7 +99,7 @@ def RunSteps(api, props):
         with api.step.nest("zlib"):
             zlib_path = api.zlib.build(
                 platform=api.platform_util.host,
-                install_dir=api.path["start_dir"].join("zlib"),
+                install_dir=api.path.start_dir.join("zlib"),
             )
             zlib_include = zlib_path.join("usr", "local", "include")
             zlib_lib = zlib_path.join("usr", "local", "lib")
@@ -109,7 +109,7 @@ def RunSteps(api, props):
             api.file.rmglob("remove libz.so*", zlib_lib, "libz.so*")
 
         with api.step.nest("zstd"):
-            zstd_path = api.path["start_dir"].join("zstd")
+            zstd_path = api.path.start_dir.join("zstd")
             api.zstd.build(
                 cmake_extra_args=[
                     "-DCMAKE_INSTALL_PREFIX=%s" % zstd_path,
@@ -212,7 +212,7 @@ def checkout_breakpad(api, url, ref):
     )
 
     # Use gclient to fetch the DEPS.
-    tree_root_dir = api.path["start_dir"].join("breakpad")
+    tree_root_dir = api.path.start_dir.join("breakpad")
 
     api.file.ensure_directory("makedirs breakpad", tree_root_dir)
 

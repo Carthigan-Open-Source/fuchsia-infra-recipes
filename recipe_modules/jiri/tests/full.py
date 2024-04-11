@@ -72,7 +72,7 @@ def RunSteps(api, override):
         )
 
     # Download all projects.
-    with api.context(cwd=api.path["start_dir"]):
+    with api.context(cwd=api.path.start_dir):
         api.jiri.update(
             gc=True,
             snapshot="snapshot",
@@ -97,7 +97,7 @@ def RunSteps(api, override):
         local_manifest=True,
         enable_project_lock=True,
         enable_package_lock=True,
-        output=api.path["cleanup"],
+        output=api.path.cleanup_dir,
         manifests=["minimal"],
     )
 
@@ -120,14 +120,14 @@ def RunSteps(api, override):
 
     # Run hooks separately.
     api.jiri.update(rebase_tracked=True, run_hooks=False)
-    with api.context(cwd=api.path["start_dir"]):
+    with api.context(cwd=api.path.start_dir):
         api.jiri.run_hooks(
             local_manifest=True, fetch_packages=False, hook_timeout_secs=60
         )
         api.jiri.run_hooks(packages_to_skip=("a", "b"))
 
     # Fetch packages separately.
-    with api.context(cwd=api.path["start_dir"]):
+    with api.context(cwd=api.path.start_dir):
         api.jiri.update(rebase_tracked=True, fetch_packages=False)
     api.jiri.fetch_packages(local_manifest=True, packages_to_skip=("a", "b"))
 

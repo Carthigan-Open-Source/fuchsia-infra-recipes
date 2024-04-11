@@ -35,10 +35,10 @@ def RunSteps(api, props):
 
     checkout_root, revision = api.git_checkout(repo, rebase_merges=True)
 
-    build_dir = api.path["start_dir"].join("bloaty_build")
+    build_dir = api.path.start_dir.join("bloaty_build")
     api.file.ensure_directory("ensure build dir", build_dir)
 
-    cipd_dir = api.path["start_dir"].join("cipd")
+    cipd_dir = api.path.start_dir.join("cipd")
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package(

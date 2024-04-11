@@ -92,18 +92,18 @@ def RunSteps(
     pkgs = api.cipd.EnsureFile()
     for platform in preprocess_platforms:
         pkgs.add_package(api.url.join(package, platform), version, platform)
-    toolchain_dir = api.path["cleanup"].join("toolchain")
+    toolchain_dir = api.path.cleanup_dir.join("toolchain")
     with api.step.nest("ensure toolchain"):
         api.cipd.ensure(toolchain_dir, pkgs)
 
     timestamp = generate_time_stamp(api)
     version = version.removeprefix("git_revision:")
 
-    goma_temp_dir = api.path["cleanup"].join("goma")
+    goma_temp_dir = api.path.cleanup_dir.join("goma")
     ensure_gomatools(api, goma_temp_dir)
     with api.step.nest("preprocess toolchain"):
         if toolchain in ("clang", "gcc"):
-            dest_dir = api.path["cleanup"].join("toolchain_copy")
+            dest_dir = api.path.cleanup_dir.join("toolchain_copy")
             api.step(
                 f"preprocess {toolchain}",
                 cmd=[
@@ -166,14 +166,14 @@ def build_goma_base_image(api, dockerfile, image, timestamp=None):
     api.file.copy(
         "copy dockerfile",
         api.resource(dockerfile),
-        api.path["cleanup"].join(dockerfile),
+        api.path.cleanup_dir.join(dockerfile),
     )
     tags = [image]
     if timestamp:
         tags.append(image + ":" + timestamp)
-    with api.context(cwd=api.path["cleanup"]):
+    with api.context(cwd=api.path.cleanup_dir):
         api.docker.build(
-            dockerfile=api.path["cleanup"].join(dockerfile),
+            dockerfile=api.path.cleanup_dir.join(dockerfile),
             tags=tags,
         )
     api.docker("push", image)

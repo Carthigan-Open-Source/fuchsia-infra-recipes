@@ -79,6 +79,6 @@ class GoApi(recipe_api.RecipeApi):
             pkgs = self.m.cipd.EnsureFile()
             pkgs.add_package(GO_CIPD_PACKAGE, GO_CIPD_VERSION)
             pkgs.add_package(CLANG_CIPD_PACKAGE, CLANG_CIPD_VERSION, "clang")
-            dest = self.m.path["start_dir"].join("cipd", "go")
+            dest = self.m.path.start_dir.join("cipd", "go")
             self.m.cipd.ensure(dest, pkgs)
             return dest

@@ -24,7 +24,7 @@ PROPERTIES = {
 def RunSteps(api, fail_if_exists=False):
     assert api.cipd_util.platform_name == "linux-amd64"
 
-    source_dir = api.path["start_dir"]
+    source_dir = api.path.start_dir
     upload_paths = [
         source_dir,
         source_dir.join("my_file"),

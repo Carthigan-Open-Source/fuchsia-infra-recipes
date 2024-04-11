@@ -78,7 +78,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
         depot_tools_path, _ = api.git_checkout(DEPOT_TOOLS_GIT)
     # Fetch goma-client
     with api.step.nest("fetch goma-client"), api.context(env=env):
-        goma_client_path = api.path["start_dir"].join("goma")
+        goma_client_path = api.path.start_dir.join("goma")
         goma_src_path = goma_client_path.join("client")
         api.file.ensure_directory("makedirs goma", goma_client_path)
 
@@ -172,7 +172,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
                 "--target_dir",
                 build_target,
                 "--dist_dir",
-                api.path["tmp_base"],
+                api.path.tmp_base_dir,
             ],
         )
 

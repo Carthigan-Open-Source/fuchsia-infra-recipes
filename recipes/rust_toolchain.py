@@ -82,7 +82,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("update sdk"):
-        sdk_dir = api.path["start_dir"].join("sdk")
+        sdk_dir = api.path.start_dir.join("sdk")
         api.file.copytree("copy sdk", cipd_dir.join("sdk"), sdk_dir)
         api.file.chmod(
             "chmod pkg/sysroot/meta.json",
@@ -116,7 +116,7 @@ def RunSteps(api, props):
         ).stdout.strip()
 
     # build rust
-    staging_dir = api.path["start_dir"].join("staging")
+    staging_dir = api.path.start_dir.join("staging")
     build_dir = staging_dir.join("build")
     api.file.ensure_directory("build", build_dir)
     pkg_dir = staging_dir.join("rust")
@@ -415,7 +415,7 @@ def fetch_cipd_packages(
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
                 )
-            cipd_dir = api.path["start_dir"].join("cipd")
+            cipd_dir = api.path.start_dir.join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
             return cipd_dir
 

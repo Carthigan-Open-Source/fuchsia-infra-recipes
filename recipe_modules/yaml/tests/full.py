@@ -10,11 +10,11 @@ DEPS = [
 
 def RunSteps(api):
     api.yaml.read_file(
-        "read test.yaml", api.path["cleanup"].join("test.yaml"), test_data={}
+        "read test.yaml", api.path.cleanup_dir.join("test.yaml"), test_data={}
     )
     api.yaml.write_file(
         "write test.yaml",
-        api.path["cleanup"].join("test.yaml"),
+        api.path.cleanup_dir.join("test.yaml"),
         {"testdata": ["value1", "value2"]},
     )
 

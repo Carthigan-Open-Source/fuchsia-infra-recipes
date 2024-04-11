@@ -103,7 +103,7 @@ def RunSteps(api, props):
         "refs/heads/releases/canary",
     )
     # Incremental cache is not used, checkout.root_dir will be located
-    # under api.path["start_dir"]
+    # under api.path.start_dir
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(
             gitiles_commit=common_pb2.GitilesCommit(
@@ -145,7 +145,7 @@ def RunSteps(api, props):
         clang_version = package_data[0]["version"].split(":", 1)[1]
 
     with api.step.nest("prerequisites"):
-        cipd_dir = api.path["start_dir"].join("cipd")
+        cipd_dir = api.path.start_dir.join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
         pkgs.add_package(
@@ -171,8 +171,8 @@ def RunSteps(api, props):
             CPUINFO_REPOSITORY,
             revision=CPUINFO_TAG,
         )
-        cpuinfo_build_dir = api.path["start_dir"].join("cpuinfo_build")
-        cpuinfo_install_dir = api.path["start_dir"].join("cpuinfo_install")
+        cpuinfo_build_dir = api.path.start_dir.join("cpuinfo_build")
+        cpuinfo_install_dir = api.path.start_dir.join("cpuinfo_install")
         api.step(
             "configure",
             [
@@ -209,8 +209,8 @@ def RunSteps(api, props):
             RUY_REPOSITORY,
             revision=RUY_TAG,
         )
-        ruy_build_dir = api.path["start_dir"].join("ruy_build")
-        ruy_install_dir = api.path["start_dir"].join("ruy_install")
+        ruy_build_dir = api.path.start_dir.join("ruy_build")
+        ruy_install_dir = api.path.start_dir.join("ruy_install")
         api.step(
             "configure",
             [
@@ -248,8 +248,8 @@ def RunSteps(api, props):
             ABSEIL_REPOSITORY,
             revision=ABSEIL_TAG,
         )
-        absl_build_dir = api.path["start_dir"].join("absl_build")
-        absl_install_dir = api.path["start_dir"].join("absl_install")
+        absl_build_dir = api.path.start_dir.join("absl_build")
+        absl_install_dir = api.path.start_dir.join("absl_install")
         api.step(
             "configure",
             [
@@ -285,8 +285,8 @@ def RunSteps(api, props):
             EIGEN_REPOSITORY,
             revision=EIGEN_TAG,
         )
-        eigen_build_dir = api.path["start_dir"].join("eigen_build")
-        eigen_install_dir = api.path["start_dir"].join("eigen_install")
+        eigen_build_dir = api.path.start_dir.join("eigen_build")
+        eigen_install_dir = api.path.start_dir.join("eigen_install")
         api.step(
             "configure",
             [
@@ -322,8 +322,8 @@ def RunSteps(api, props):
             NEON_2_SSE_REPOSITORY,
             revision=NEON_2_SSE_TAG,
         )
-        neon2sse_build_dir = api.path["start_dir"].join("neon2sse_build")
-        neon2sse_install_dir = api.path["start_dir"].join("neon2sse_install")
+        neon2sse_build_dir = api.path.start_dir.join("neon2sse_build")
+        neon2sse_install_dir = api.path.start_dir.join("neon2sse_install")
         api.step(
             "configure",
             [
@@ -357,8 +357,8 @@ def RunSteps(api, props):
             FLATBUFFERS_REPOSITORY,
             revision=FLATBUFFERS_TAG,
         )
-        flatbuffers_build_dir = api.path["start_dir"].join("flatbuffers_build")
-        flatbuffers_install_dir = api.path["start_dir"].join("flatbuffers_install")
+        flatbuffers_build_dir = api.path.start_dir.join("flatbuffers_build")
+        flatbuffers_install_dir = api.path.start_dir.join("flatbuffers_install")
         api.step(
             "configure",
             [
@@ -407,8 +407,8 @@ def RunSteps(api, props):
             TENSORFLOW_REPOSITORY,
             revision=TENSORFLOW_TAG,
         )
-        tensorflow_build_dir = api.path["start_dir"].join("tensorflow_build")
-        tensorflow_install_dir = api.path["start_dir"].join("tensorflow_install")
+        tensorflow_build_dir = api.path.start_dir.join("tensorflow_build")
+        tensorflow_install_dir = api.path.start_dir.join("tensorflow_install")
         api.step(
             "configure",
             [
@@ -457,8 +457,8 @@ def RunSteps(api, props):
             PROTOBUF_REPOSITORY,
             revision=PROTOBUF_TAG,
         )
-        protobuf_build_dir = api.path["start_dir"].join("protobuf_build")
-        protobuf_install_dir = api.path["start_dir"].join("protobuf_install")
+        protobuf_build_dir = api.path.start_dir.join("protobuf_build")
+        protobuf_install_dir = api.path.start_dir.join("protobuf_install")
         api.step(
             "configure",
             [
@@ -493,7 +493,7 @@ def RunSteps(api, props):
             "https://llvm.googlesource.com/llvm-project",
             revision=clang_version,
         )
-        llvm_build_dir = api.path["start_dir"].join("llvm_build")
+        llvm_build_dir = api.path.start_dir.join("llvm_build")
         api.step(
             "configure",
             [
@@ -543,7 +543,7 @@ def RunSteps(api, props):
         )
 
         # Create the Clang toolchain.
-        clang_dir = api.path["start_dir"].join("clang")
+        clang_dir = api.path.start_dir.join("clang")
         with api.context(env={"DESTDIR": clang_dir}):
             api.step(
                 "install",
@@ -575,7 +575,7 @@ def RunSteps(api, props):
         checkout.clang_toolchain_dir = clang_dir
 
     with api.step.nest("corpus"):
-        corpus_dir = api.path["start_dir"].join("corpus")
+        corpus_dir = api.path.start_dir.join("corpus")
 
         for target_arch, fint_params_path in props.fint_params_paths.items():
             with api.step.nest(target_arch):
@@ -633,10 +633,10 @@ def RunSteps(api, props):
         api.cas_util.upload(corpus_dir, step_name="archive corpus")
 
     with api.step.nest("trace"):
-        vocab_dir = api.path["start_dir"].join("vocab")
+        vocab_dir = api.path.start_dir.join("vocab")
         api.file.ensure_directory("ensure vocab directory", vocab_dir)
 
-        default_trace_dir = api.path["start_dir"].join("default_trace")
+        default_trace_dir = api.path.start_dir.join("default_trace")
 
         docker_run(
             api,
@@ -670,7 +670,7 @@ def RunSteps(api, props):
     with api.step.nest("warmstart"):
         # Train a behavioral cloning model based on the above trace, that mimics
         # default inlining behavior. This is the 'warmstart' model.
-        warmstart_dir = api.path["start_dir"].join("warmstart")
+        warmstart_dir = api.path.start_dir.join("warmstart")
 
         docker_run(
             api,
@@ -687,7 +687,7 @@ def RunSteps(api, props):
 
     with api.step.nest("train"):
         # Starting from the 'warmstart' model, train the optimized model.
-        model_dir = api.path["start_dir"].join("model")
+        model_dir = api.path.start_dir.join("model")
 
         args = [
             f"--root_dir={model_dir}",
@@ -730,9 +730,7 @@ def RunSteps(api, props):
     with api.step.nest("generate"):
         for platform in sorted(PLATFORM_TO_TARGET.keys()):
             with api.step.nest(platform):
-                inliner_model_dir = api.path["start_dir"].join(
-                    "inliner_model", platform
-                )
+                inliner_model_dir = api.path.start_dir.join("inliner_model", platform)
                 api.file.ensure_directory("ensure dir", inliner_model_dir)
 
                 docker_run(
@@ -784,7 +782,7 @@ def RunSteps(api, props):
 
     with api.step.nest("evaluate"):
         # Evaluate trained policy on a corpus.
-        performance_report = api.path["start_dir"].join("performance_report")
+        performance_report = api.path.start_dir.join("performance_report")
         docker_run(
             api,
             pyscript="compiler_opt/tools/generate_default_trace.py",
@@ -801,7 +799,7 @@ def RunSteps(api, props):
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
         )
         api.cas_util.upload(
-            api.path["start_dir"],
+            api.path.start_dir,
             [performance_report],
             step_name="archive performance report",
         )
@@ -811,12 +809,10 @@ def RunSteps(api, props):
         # TODO(phosek): This logic is largely the same as the one during the corpus
         # extraction, we should deduplicate it by extracting the code into a subroutine.
         with api.step.nest("llvm"):
-            inliner_model_dir = api.path["start_dir"].join(
-                "inliner_model", "linux-amd64"
-            )
+            inliner_model_dir = api.path.start_dir.join("inliner_model", "linux-amd64")
 
             # Run CMake to configure Clang build.
-            build_dir = api.path["start_dir"].join("llvm_build")
+            build_dir = api.path.start_dir.join("llvm_build")
             api.step(
                 "configure",
                 [
@@ -862,7 +858,7 @@ def RunSteps(api, props):
             )
 
             # Create the Clang toolchain.
-            clang_dir = api.path["start_dir"].join("clang")
+            clang_dir = api.path.start_dir.join("clang")
             with api.context(env={"DESTDIR": clang_dir}):
                 api.step(
                     "install",
@@ -896,7 +892,7 @@ def RunSteps(api, props):
             api.cas_util.upload(clang_dir, step_name="archive clang")
 
         with api.step.nest("fuchsia"):
-            corpus_dir = api.path["start_dir"].join("corpus")
+            corpus_dir = api.path.start_dir.join("corpus")
 
             for target_arch, fint_params_path in props.fint_params_paths.items():
                 with api.step.nest(target_arch):
@@ -928,9 +924,9 @@ def docker_run(api, pyscript, args=None, env=None, **kwargs):
         image=REGISTRY_URL + "/" + IMAGE_NAME + ":" + ML_COMPILER_OPT_TAG,
         cmd_args=cmd,
         dir_mapping=[
-            (api.path["start_dir"], api.path["start_dir"]),
+            (api.path.start_dir, api.path.start_dir),
             (
-                api.path["start_dir"].join("vocab"),
+                api.path.start_dir.join("vocab"),
                 "/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
             ),
         ],

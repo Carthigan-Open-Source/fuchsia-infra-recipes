@@ -102,7 +102,7 @@ def RunSteps(api):
         # no RISCV64 version of that yet.
         api.git.apply_patchfile(api.resource("no-lto.patch"))
 
-    cipd_dir = api.path["start_dir"].join("cipd")
+    cipd_dir = api.path.start_dir.join("cipd")
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -152,7 +152,7 @@ def RunSteps(api):
     # We need to build BaseTools before building the firmware.
     #
 
-    pkg_dir = api.path["start_dir"].join("pkgconfig")
+    pkg_dir = api.path.start_dir.join("pkgconfig")
     pkg_bin_dir = pkg_dir.join("bin")
     api.file.ensure_directory("create pkg directory", pkg_dir)
 

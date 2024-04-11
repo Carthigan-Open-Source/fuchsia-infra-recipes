@@ -42,7 +42,7 @@ LINUX_SYSROOT_PKG = (
 
 
 def RunSteps(api, props):
-    cipd_dir = api.path["start_dir"].join("cipd")
+    cipd_dir = api.path.start_dir.join("cipd")
     with api.context(infra_steps=True):
         to_ensure = list(CIPD_DEPENDENCIES)
         if api.platform.is_linux:
@@ -55,7 +55,7 @@ def RunSteps(api, props):
 
     src_dir, revision = api.git_checkout(JQ_REPO_URL, recursive=True, submodules=True)
 
-    install_dir = api.path["start_dir"].join("install")
+    install_dir = api.path.start_dir.join("install")
     with api.macos_sdk(), api.context(
         cwd=src_dir,
         env_prefixes={"PATH": [cipd_dir.join("bin")]},

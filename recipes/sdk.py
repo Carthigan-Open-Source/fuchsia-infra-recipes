@@ -279,7 +279,7 @@ def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
             digest = api.subbuild.get_property(build_proto, output_key)
         except api.step.InfraFailure:
             return None
-        output_path = api.path["cleanup"].join(output_key)
+        output_path = api.path.cleanup_dir.join(output_key)
         api.cas_util.download(digest=digest, output_dir=output_path)
         return output_path
 
@@ -357,9 +357,9 @@ def run_gn_sdk_steps(
         # Generate a GN workspace along with its tests.
         # These tests are being run for every SDK flavor.
         generate_gn_path = checkout.root_dir.join("scripts", "sdk", "gn", "generate.py")
-        gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
-        gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
-        test_workspace_dir = api.path["cleanup"].join("tests")
+        gn_sdk_dir = api.path.cleanup_dir.join("sdk-gn")
+        gn_sdk_archive = api.path.cleanup_dir.join("gn.tar.gz")
+        test_workspace_dir = api.path.cleanup_dir.join("tests")
 
         run_python(
             "create gn sdk",
@@ -511,7 +511,7 @@ def run_upload_steps(
             # path that api.fuchsia copied it to. This uses a path based on the hash of
             # the SDK artifact, not based on the hash of the snapshot itself. Clients
             # can use this to find the snapshot used to build a specific SDK artifact.
-            snapshot_file = api.path["cleanup"].join("jiri.snapshot")
+            snapshot_file = api.path.cleanup_dir.join("jiri.snapshot")
             with api.context(cwd=checkout.root_dir):
                 api.jiri.snapshot(snapshot_file)
             api.gsutil.upload(
@@ -533,7 +533,7 @@ def run_upload_steps(
                 )
 
             # Extract archive to a directory for CIPD processing.
-            cipd_staging_dir = api.path["cleanup"].join(props.sdk_name)
+            cipd_staging_dir = api.path.cleanup_dir.join(props.sdk_name)
             api.file.ensure_directory("create SDK dir", cipd_staging_dir)
             api.archive.extract(
                 step_name="unpack SDK archive",

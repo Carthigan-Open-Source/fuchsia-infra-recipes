@@ -61,9 +61,9 @@ def RunSteps(
     # Ensure protoc for pb file generation.
     pkgs = api.cipd.EnsureFile()
     pkgs.add_package("infra/tools/protoc/linux-amd64", PROTOC_VERSION)
-    api.cipd.ensure(api.path["start_dir"].join("cipd"), pkgs)
+    api.cipd.ensure(api.path.start_dir.join("cipd"), pkgs)
     # Checkout Goma source
-    go_path_dir = api.path["start_dir"].join("go")
+    go_path_dir = api.path.start_dir.join("go")
     goma_server_dir = go_path_dir.join("src").join(*(source_root.split("/")))
     _, git_revision = api.git_checkout(
         repository, path=goma_server_dir, fallback_ref=revision
@@ -118,7 +118,7 @@ def RunSteps(
             api.step(
                 "generate service_descriptor.pb",
                 [
-                    api.path["start_dir"].join("cipd", "protoc"),
+                    api.path.start_dir.join("cipd", "protoc"),
                     "-I.",
                     "--include_imports",
                     "--include_source_info",
