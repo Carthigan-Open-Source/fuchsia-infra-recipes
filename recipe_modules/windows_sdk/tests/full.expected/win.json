@@ -69,7 +69,7 @@
       "out/Release"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -85,7 +85,7 @@
       "out/Release"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [

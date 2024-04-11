@@ -1064,7 +1064,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1111,7 +1111,7 @@
       "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1150,7 +1150,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1201,7 +1201,7 @@
       "beta"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1245,7 +1245,7 @@
       "[CACHE]\\windows_sdk"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1284,7 +1284,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1325,7 +1325,7 @@
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1391,7 +1391,7 @@
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1457,7 +1457,7 @@
       "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [

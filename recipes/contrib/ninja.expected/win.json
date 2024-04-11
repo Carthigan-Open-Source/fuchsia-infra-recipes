@@ -1562,7 +1562,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1609,7 +1609,7 @@
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1648,7 +1648,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1710,7 +1710,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1757,7 +1757,7 @@
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1796,7 +1796,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1851,7 +1851,7 @@
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/googletest_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1884,7 +1884,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1917,7 +1917,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2086,7 +2086,7 @@
       "-DGTEST_ROOT=[START_DIR]/googletest_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2116,7 +2116,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2147,7 +2147,7 @@
     "env": {
       "DESTDIR": "[CLEANUP]\\ninja_tmp_1\\ninja",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2177,7 +2177,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [

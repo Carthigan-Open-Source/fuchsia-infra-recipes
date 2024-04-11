@@ -975,7 +975,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1024,7 +1024,7 @@
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1065,7 +1065,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1120,7 +1120,7 @@
       "[START_DIR]\\zlib_build_target"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1160,7 +1160,7 @@
       "[START_DIR]\\zlib_install_target"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1207,7 +1207,7 @@
       "[START_DIR]\\fuchsia-third_party-zlib"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1241,7 +1241,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1279,7 +1279,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1316,7 +1316,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1353,7 +1353,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1401,7 +1401,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1442,7 +1442,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1477,7 +1477,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1514,7 +1514,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1551,7 +1551,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1588,7 +1588,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1627,7 +1627,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1667,7 +1667,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1709,7 +1709,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1749,7 +1749,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1790,7 +1790,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1829,7 +1829,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1866,7 +1866,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1902,7 +1902,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1940,7 +1940,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -1983,7 +1983,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2022,7 +2022,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2076,7 +2076,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2125,7 +2125,7 @@
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2166,7 +2166,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2238,7 +2238,7 @@
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2273,7 +2273,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2309,7 +2309,7 @@
     "env": {
       "DESTDIR": "[START_DIR]\\zlib_install_target",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2352,7 +2352,7 @@
       "[START_DIR]\\zstd_build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2392,7 +2392,7 @@
       "[START_DIR]\\zstd_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2439,7 +2439,7 @@
       "[START_DIR]\\fuchsia-third_party-zstd"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2473,7 +2473,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2511,7 +2511,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2548,7 +2548,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2585,7 +2585,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2633,7 +2633,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2674,7 +2674,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2709,7 +2709,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2746,7 +2746,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2783,7 +2783,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2820,7 +2820,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2859,7 +2859,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2898,7 +2898,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2940,7 +2940,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -2980,7 +2980,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3021,7 +3021,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3058,7 +3058,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3095,7 +3095,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3131,7 +3131,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3169,7 +3169,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3212,7 +3212,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3251,7 +3251,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3314,7 +3314,7 @@
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3349,7 +3349,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3385,7 +3385,7 @@
     "env": {
       "DESTDIR": "[START_DIR]\\zstd_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3428,7 +3428,7 @@
       "[START_DIR]\\libxml2_install_target"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3475,7 +3475,7 @@
       "[START_DIR]\\libxml2_target\\src"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3509,7 +3509,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3547,7 +3547,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3584,7 +3584,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3621,7 +3621,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3669,7 +3669,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3710,7 +3710,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3745,7 +3745,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3782,7 +3782,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3819,7 +3819,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3856,7 +3856,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3895,7 +3895,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3935,7 +3935,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -3977,7 +3977,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4017,7 +4017,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4058,7 +4058,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4097,7 +4097,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4134,7 +4134,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4170,7 +4170,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4208,7 +4208,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4251,7 +4251,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4290,7 +4290,7 @@
     ],
     "cwd": "[START_DIR]\\libxml2_target\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4331,7 +4331,7 @@
       "[START_DIR]\\libxml2_target\\build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4401,7 +4401,7 @@
       "-DLIBXML2_WITH_ZLIB=OFF"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4436,7 +4436,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4471,7 +4471,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4514,7 +4514,7 @@
       "[START_DIR]\\yasm_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4561,7 +4561,7 @@
       "[START_DIR]\\yasm\\src"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4595,7 +4595,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4633,7 +4633,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4670,7 +4670,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4707,7 +4707,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4755,7 +4755,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4796,7 +4796,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4831,7 +4831,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4868,7 +4868,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4905,7 +4905,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4942,7 +4942,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -4981,7 +4981,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5021,7 +5021,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5063,7 +5063,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5103,7 +5103,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5144,7 +5144,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5183,7 +5183,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5220,7 +5220,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5256,7 +5256,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5294,7 +5294,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5337,7 +5337,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5376,7 +5376,7 @@
     ],
     "cwd": "[START_DIR]\\yasm\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5417,7 +5417,7 @@
       "[START_DIR]\\yasm\\build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5477,7 +5477,7 @@
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5512,7 +5512,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5548,7 +5548,7 @@
     "env": {
       "DESTDIR": "[START_DIR]\\yasm_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5591,7 +5591,7 @@
       "[START_DIR]\\boringssl_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5639,7 +5639,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5703,7 +5703,7 @@
       "[START_DIR]\\boringssl\\src"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5737,7 +5737,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5775,7 +5775,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5812,7 +5812,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5849,7 +5849,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5897,7 +5897,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5938,7 +5938,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -5973,7 +5973,7 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6010,7 +6010,7 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6047,7 +6047,7 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6084,7 +6084,7 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6123,7 +6123,7 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6163,7 +6163,7 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6205,7 +6205,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6245,7 +6245,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6286,7 +6286,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6324,7 +6324,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6361,7 +6361,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6397,7 +6397,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6435,7 +6435,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6478,7 +6478,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6517,7 +6517,7 @@
     ],
     "cwd": "[START_DIR]\\boringssl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6558,7 +6558,7 @@
       "[START_DIR]\\boringssl\\build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6621,7 +6621,7 @@
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6656,7 +6656,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6692,7 +6692,7 @@
     "env": {
       "DESTDIR": "[START_DIR]\\boringssl_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6735,7 +6735,7 @@
       "[START_DIR]\\curl_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6782,7 +6782,7 @@
       "[START_DIR]\\curl\\src"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6816,7 +6816,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6854,7 +6854,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6891,7 +6891,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6928,7 +6928,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -6976,7 +6976,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7017,7 +7017,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7052,7 +7052,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7089,7 +7089,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7126,7 +7126,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7163,7 +7163,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7202,7 +7202,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7242,7 +7242,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7284,7 +7284,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7324,7 +7324,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7365,7 +7365,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7404,7 +7404,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7441,7 +7441,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7477,7 +7477,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7515,7 +7515,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7558,7 +7558,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7597,7 +7597,7 @@
     ],
     "cwd": "[START_DIR]\\curl\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7638,7 +7638,7 @@
       "[START_DIR]\\curl\\build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7704,7 +7704,7 @@
       "-DCURL_USE_OPENSSL=ON"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7739,7 +7739,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7775,7 +7775,7 @@
     "env": {
       "DESTDIR": "[START_DIR]\\curl_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7818,7 +7818,7 @@
       "[START_DIR]\\cpp_httplib_install"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7865,7 +7865,7 @@
       "[START_DIR]\\cpp-httplib\\src"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7899,7 +7899,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7937,7 +7937,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -7974,7 +7974,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8011,7 +8011,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8059,7 +8059,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8100,7 +8100,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8135,7 +8135,7 @@
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8172,7 +8172,7 @@
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8209,7 +8209,7 @@
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8246,7 +8246,7 @@
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8285,7 +8285,7 @@
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8325,7 +8325,7 @@
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8367,7 +8367,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8407,7 +8407,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8448,7 +8448,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8487,7 +8487,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8524,7 +8524,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8560,7 +8560,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8598,7 +8598,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8641,7 +8641,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8680,7 +8680,7 @@
     ],
     "cwd": "[START_DIR]\\cpp-httplib\\src",
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8721,7 +8721,7 @@
       "[START_DIR]\\cpp-httplib\\build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8787,7 +8787,7 @@
       "-DHTTPLIB_REQUIRE_ZLIB=ON"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8822,7 +8822,7 @@
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8861,7 +8861,7 @@
       "[START_DIR]\\lldb_install\\python3"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8898,7 +8898,7 @@
       "[START_DIR]\\msi"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8939,7 +8939,7 @@
       "[START_DIR]\\msi\\core.msi"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -8978,7 +8978,7 @@
       "[START_DIR]\\msi\\dev.msi"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9017,7 +9017,7 @@
       "[START_DIR]\\msi\\doc.msi"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9056,7 +9056,7 @@
       "[START_DIR]\\msi\\exe.msi"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9095,7 +9095,7 @@
       "[START_DIR]\\msi\\lib.msi"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9134,7 +9134,7 @@
       "/quiet"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9169,7 +9169,7 @@
       "/quiet"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9204,7 +9204,7 @@
       "/quiet"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9239,7 +9239,7 @@
       "/quiet"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9274,7 +9274,7 @@
       "/quiet"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9312,7 +9312,7 @@
       "[START_DIR]\\llvm_install\\source_manifest.json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9438,7 +9438,7 @@
       "[START_DIR]\\llvm_build"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9474,7 +9474,7 @@
       "[START_DIR]\\llvm_build\\tools\\clang\\stage2-bins\\python3"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9510,7 +9510,7 @@
       "[START_DIR]\\llvm_build\\tools\\clang\\stage2-bins\\tools\\lldb\\unittests\\ScriptInterpreter\\python3"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9542,7 +9542,7 @@
       "RECIPE_MODULE[fuchsia::tensorflow]\\resources\\get_tensorflow.py"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9581,7 +9581,7 @@
       "*install*"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9627,7 +9627,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9676,7 +9676,7 @@
       "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\cas\\33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9717,7 +9717,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9769,7 +9769,7 @@
       "[[\"[START_DIR]\", \"lldb_install\"]]"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9871,7 +9871,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9911,7 +9911,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -9952,7 +9952,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10013,7 +10013,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10064,7 +10064,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10107,7 +10107,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10157,7 +10157,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10221,7 +10221,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10272,7 +10272,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10315,7 +10315,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10369,7 +10369,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10413,7 +10413,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10453,7 +10453,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]\\llvm_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10491,7 +10491,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]\\lldb_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10531,7 +10531,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10572,7 +10572,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10617,7 +10617,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10683,7 +10683,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10733,7 +10733,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10795,7 +10795,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10845,7 +10845,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10890,7 +10890,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10928,7 +10928,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
@@ -10978,7 +10978,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [

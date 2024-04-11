@@ -5,7 +5,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/tmp_tmp_1/path/to/file\": [\"[CLEANUP]/dir-to-upload/temp2\"]}"
+      "{\"[CLEANUP]/tmp_tmp_1/path/to/file\": [\"[CLEANUP]/dir-to-upload/temp\", \"[CLEANUP]/dir-to-upload/temp2\"]}"
     ],
     "infra_step": true,
     "name": "create links"
