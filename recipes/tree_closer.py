@@ -398,9 +398,7 @@ def last_n_builds(api, console_builder, n):
         ),
         status=common_pb2.ENDED_MASK,  # Include only completed builds.
     )
-    fields = api.buildbucket.DEFAULT_FIELDS.union(
-        {"steps.*.name", "steps.*.status", "summary_markdown"}
-    )
+    fields = api.buildbucket.DEFAULT_FIELDS.union({"steps", "summary_markdown"})
     builds = api.buildbucket.search(
         predicate, limit=n, step_name=builder_name, fields=fields
     )
