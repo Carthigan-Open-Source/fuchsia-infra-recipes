@@ -334,6 +334,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
             if shard.product_bundle:
                 cmd.append("-boot-test")
+            if shard.bootup_timeout_secs:
+                cmd.extend(["-bootup-timeout", f"{shard.bootup_timeout_secs}s"])
 
             if shard.pkg_repo:
                 outputs.append(BLOB_DOWNLOAD_MANIFEST)

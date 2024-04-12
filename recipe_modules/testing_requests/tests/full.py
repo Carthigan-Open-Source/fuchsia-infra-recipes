@@ -191,6 +191,7 @@ def RunSteps(
             timeout_secs=1800,
             pkg_repo="path/to/pkg/repo",
             product_bundle="product_bundle" if use_product_bundle else "",
+            bootup_timeout_secs=600 if use_product_bundle else 0,
         ),
         api.testsharder.Shard(
             "NAME2",

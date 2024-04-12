@@ -52,6 +52,9 @@ class Shard:
     # The name of the product bundle to use for this shard.
     product_bundle = attr.ib(type=str, default="")
 
+    # The timeout to wait for the specified product bundle images to boot.
+    bootup_timeout_secs = attr.ib(type=int, default=0)
+
     # A summary containing the test results of this shard. This is only
     # populated if all the contained tests were skipped.
     summary = attr.ib(factory=dict)
@@ -70,6 +73,7 @@ class Shard:
             timeout_secs=jsond.get("timeout_secs", 0),
             pkg_repo=jsond.get("pkg_repo", ""),
             product_bundle=jsond.get("product_bundle", ""),
+            bootup_timeout_secs=jsond.get("bootup_timeout_secs", 0),
             summary=jsond.get("summary", {}),
         )
 
