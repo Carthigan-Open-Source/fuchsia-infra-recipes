@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and publishing CIPD prebuilts."""
 
-from PB.recipes.fuchsia.prebuilt_host_tool import InputProperties
+from PB.recipes.fuchsia.publish_build_artifacts import InputProperties
 
 DEPS = [
     "fuchsia/build",

@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipes.fuchsia.prebuilt_host_tool;
+package recipes.fuchsia.publish_build_artifacts;
 
 message InputProperties {
   // Jiri manifest to use.
