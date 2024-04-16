@@ -952,7 +952,6 @@ def build_qemu(
                     "-Dusb_redir=disabled",
                     "-Dvde=disabled",
                     "-Dvdi=disabled",
-                    "-Dvhost_kernel=disabled",
                     "-Dvhost_net=disabled",
                     "-Dvhost_user=disabled",
                     "-Dvhost_crypto=disabled",
