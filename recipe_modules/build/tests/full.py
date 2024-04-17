@@ -108,9 +108,14 @@ def RunSteps(
     build_results.cts_artifacts
     build_results.vnames_json_path
     build_results.product_bundle_name
+    build_results.package_archive("foo", "x64")
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
+        pass
+    try:
+        build_results.package_archive("does-not-exist", "arm64")
+    except api.build.NoSuchPackageArchive:
         pass
     # pylint: enable=pointless-statement
 
@@ -417,6 +422,19 @@ def GenTests(api):
                         "os": "linux",
                         "path": "linux_x64/other_foo",
                     },
+                ]
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("duplicate_package_archive", status="FAILURE")
+        + api.step_data(
+            "read package_archives manifest list",
+            api.file.read_json(
+                [
+                    "foo/bar.json",
+                    "foo/baz.json",
                 ]
             ),
         )

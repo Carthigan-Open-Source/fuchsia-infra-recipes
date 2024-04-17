@@ -3493,6 +3493,73 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/package_archives.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read package_archives manifest list",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@package_archives.json@[@@@",
+      "@@@STEP_LOG_LINE@package_archives.json@  \"foo/bar/baz.json\"@@@",
+      "@@@STEP_LOG_LINE@package_archives.json@]@@@",
+      "@@@STEP_LOG_END@package_archives.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/foo/bar/baz.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read package archive manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@baz.json@{@@@",
+      "@@@STEP_LOG_LINE@baz.json@  \"api_level\": -1,@@@",
+      "@@@STEP_LOG_LINE@baz.json@  \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@baz.json@  \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@baz.json@  \"path\": \"linux_x64/foo.far\"@@@",
+      "@@@STEP_LOG_LINE@baz.json@}@@@",
+      "@@@STEP_LOG_END@baz.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/cipd_assembly_artifacts.json",
       "/path/to/tmp/"
     ],

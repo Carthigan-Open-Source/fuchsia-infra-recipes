@@ -38,6 +38,7 @@ DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
+PACKAGE_ARCHIVES_JSON = "package_archives.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 VNAMES_CONFIG_JSON = "vnames_config.json"
 
@@ -62,6 +63,13 @@ class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
         super().__init__(
             f"no such tool in {TOOL_PATHS_JSON}: (name={name!r}, cpu={cpu!r}, os={os!r})"
+        )
+
+
+class NoSuchPackageArchive(Exception):
+    def __init__(self, name, cpu):
+        super().__init__(
+            f"no such package in {PACKAGE_ARCHIVES_JSON}: (name={name!r}, cpu={cpu!r})"
         )
 
 
@@ -306,6 +314,10 @@ class _FuchsiaBuildResults:
     def tool(self, name, cpu=None, os=None, **kwargs):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
+
+    def package_archive(self, name, cpu, **kwargs):
+        """The paths of a package archive for all api levels built given a name and cpu."""
+        return self.gn_results.package_archive(name, cpu, **kwargs)
 
     def upload_artifacts(self, sign_artifacts=False):
         """Upload artifacts to GCS based on the manifest emitted by the
@@ -630,6 +642,62 @@ class _GNResults:
             tools[key] = tool["path"]
         return tools
 
+    def package_archive(self, name, cpu):
+        """Returns a mapping of all of the api levels built for the specified
+        package variant to their corresponding far file paths.
+
+        Args:
+            name (str): The archived package's name, as referenced to by
+                package_archives.json.
+            cpu (str): The package's target cpu arch.
+        """
+        try:
+            return self._package_archives[name, cpu]
+        except KeyError:
+            raise NoSuchPackageArchive(name, cpu)
+
+    @functools.cached_property
+    def _package_archives(self):
+        # Get a list of individual package archive metadata JSON files.
+        package_archive_manifests = self._api.file.read_json(
+            "read package_archives manifest list",
+            self.build_dir.join(PACKAGE_ARCHIVES_JSON),
+            test_data=[
+                "foo/bar/baz.json",
+            ],
+        )
+
+        # Get a list of package archive variants and their paths.
+        package_archives = [
+            self._api.file.read_json(
+                "read package archive manifest",
+                self.build_dir.join(manifest),
+                test_data={
+                    "name": "foo",
+                    "cpu": "x64",
+                    "api_level": -1,
+                    "path": "linux_x64/foo.far",
+                },
+            )
+            for manifest in package_archive_manifests
+        ]
+
+        # Create a mapping of {(package_name, target_cpu): {api_level: far_path}}.
+        path_by_api_level_by_key = {}
+        for package_archive in package_archives:
+            key = (package_archive["name"], package_archive["cpu"])
+            path_by_api_level = path_by_api_level_by_key.setdefault(key, {})
+            api_level = package_archive["api_level"]
+            far_path = self.build_dir.join(package_archive["path"])
+            if api_level in path_by_api_level:
+                raise self._api.step.StepFailure(
+                    f"{PACKAGE_ARCHIVES_JSON} @ {key} contains duplicate "
+                    + f"configurations for api_level {api_level}, paths are "
+                    + f"{path_by_api_level[api_level]!r} and {far_path!r}"
+                )
+            path_by_api_level[api_level] = far_path
+        return path_by_api_level_by_key
+
     @functools.cached_property
     def triage_sources(self):
         """Returns the absolute paths of the files defined in the triage_sources
@@ -693,6 +761,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
+    NoSuchPackageArchive = NoSuchPackageArchive
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -998,9 +1067,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     # included in the build graph, in which case there would never
                     # be any affected tests even in CQ with changed files. But it's
                     # simplest if we just configure the mock affected tests here.
-                    affected_tests=["test1", "test2"]
-                    if checkout.changed_files()
-                    else [],
+                    affected_tests=(
+                        ["test1", "test2"] if checkout.changed_files() else []
+                    ),
                     built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
                 ),
             )
