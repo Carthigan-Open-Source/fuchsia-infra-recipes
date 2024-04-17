@@ -139,17 +139,9 @@ def RunSteps(
         with api.context(infra_steps=True):
             cipd_dir = api.path.start_dir.join("cipd")
             pkgs = api.cipd.EnsureFile()
-            # We don't have SDK for linux-arm64 or win, but we only need sysroot.
-            if (
-                api.platform.arch == "arm" and api.platform.bits == 64
-            ) or api.platform.is_win:
-                pkgs.add_package(
-                    "fuchsia/sdk/core/linux-amd64", FUCHSIA_SDK_VERSION, "sdk"
-                )
-            else:
-                pkgs.add_package(
-                    "fuchsia/sdk/core/${platform}", FUCHSIA_SDK_VERSION, "sdk"
-                )
+            # Use Linux x64 SDK on all platforms. We only need the sysroot, we
+            # don't use any tools so the host architecture is irrelevant.
+            pkgs.add_package("fuchsia/sdk/core/linux-amd64", FUCHSIA_SDK_VERSION, "sdk")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:
