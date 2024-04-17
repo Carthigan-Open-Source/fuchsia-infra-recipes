@@ -393,7 +393,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-fetch-optional=",
+      "-fetch-optional=foo-package",
       "-enable-submodules=false",
       "[START_DIR]/fuchsia"
     ],

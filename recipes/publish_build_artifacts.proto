@@ -16,6 +16,14 @@ message InputProperties {
   // A path within the checkout to a fint parameters file.
   string fint_params_path = 3;
 
+  // Jiri <package> attribute values indicating additional packages to fetch
+  // from the input manifest. By default, packages with attribute tags are
+  // skipped unless one or more of the attribute values are specified here.
+  repeated string checkout_attributes = 4;
+
+  // Whether to run builds in a nsjail sandbox.
+  bool enable_build_sandboxing = 5;
+
   message Tool {
     // Name of the tool as it appears in tool_paths.json.
     string name = 1;
@@ -44,7 +52,7 @@ message InputProperties {
     string cipd_package = 3;
   }
 
-  repeated Tool tools = 4;
+  repeated Tool tools = 6;
 
-  repeated PackageArchive package_archives = 5;
+  repeated PackageArchive package_archives = 7;
 }

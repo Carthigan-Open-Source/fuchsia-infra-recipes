@@ -24,11 +24,15 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote
+        manifest=props.manifest,
+        remote=props.remote,
+        attributes=props.checkout_attributes,
     )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=props.fint_params_path
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
+        use_sandboxing=props.enable_build_sandboxing,
     )
 
     if not api.buildbucket_util.is_dev_or_try:
@@ -128,6 +132,8 @@ def GenTests(api):
             manifest="flower",
             remote=repo,
             fint_params_path="host-prebuilts.textproto",
+            checkout_attributes=["foo-package"],
+            enable_build_sandboxing=True,
             tools=[
                 InputProperties.Tool(name="foo", cipd_package="tools/foo/${platform}"),
                 InputProperties.Tool(
