@@ -535,6 +535,13 @@ class CheckoutApi(recipe_api.RecipeApi):
         # patches and overrides on top of the checkout determined by this
         # version of the manifest repository.
         base_manifest_revision = None
+        # If the base_manifest_revision is manually provided in the properties
+        # when using led to run the build, use that revision instead of trying
+        # to resolve a new one. An example in which case one might want to set
+        # this property is if the manifest repo differs from the gitiles commit
+        # repo and you want to test at a specific manifest revision.
+        if "base_manifest_revision" in build_input.properties:
+            base_manifest_revision = build_input.properties["base_manifest_revision"]
 
         commit = None
         gerrit_change = None
@@ -565,7 +572,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             #
             # Only skip this resolution if we are specifically allowing a
             # Gitiles commit to be combined with a Gerrit change.
-            if not (
+            if not base_manifest_revision and not (
                 build_input.gitiles_commit.id
                 and self._respect_gitiles_commit_with_gerrit_change
             ):
@@ -597,7 +604,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # Only use the Gitiles commit to resolve the base manifest revision if
         # it wasn't already resolved in the previous section.
-        if not base_manifest_revision and build_input.gitiles_commit.id:
+        if build_input.gitiles_commit.id:
             commit = build_input.gitiles_commit
             manifest_remote_url = urlparse(remote)
             host = commit.host
@@ -609,7 +616,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             if is_manifest_commit:
                 base_manifest_revision = commit.id
             else:
-                base_manifest_revision = self._resolve_branch_head(remote, "main")
+                if not base_manifest_revision:
+                    base_manifest_revision = self._resolve_branch_head(remote, "main")
                 # In order to identify a project to override, jiri keys on both
                 # the project name and the remote source repository (not to be
                 # confused with `remote`, the manifest repository). Doing this

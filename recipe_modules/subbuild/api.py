@@ -48,6 +48,8 @@ PASS_THROUGH_PROPERTIES = {
     # Normally set in the builder properties. If using led to provide this property,
     # this should be inherited by the subbuild.
     "recipe_integration_remote",
+    # Only set when using led to test a build at a specific manifest revision.
+    "base_manifest_revision",
 }
 
 
@@ -155,10 +157,20 @@ class SubbuildApi(recipe_api.RecipeApi):
         for k, v in sorted(properties.items()):
             edit_args.extend(["-p", f"{k}={self.m.json.dumps(v)}"])
         edit_cr_cl_arg = None
+        edit_gitiles_commit_args = []
         bb_input = self.m.buildbucket.build.input
         if bb_input.gerrit_changes:
             gerrit_change = bb_input.gerrit_changes[0]
             edit_cr_cl_arg = f"https://{gerrit_change.host}/c/{gerrit_change.project}/+/{int(gerrit_change.change)}/{int(gerrit_change.patchset)}"
+        elif bb_input.gitiles_commit:
+            commit = bb_input.gitiles_commit
+            edit_gitiles_commit_args.extend(
+                [
+                    "-ref",
+                    f"{commit.ref}",
+                    f"https://{commit.host}/{commit.project}/+/{commit.id}",
+                ]
+            )
 
         builds = {}
         for builder_name in builder_names:
@@ -175,6 +187,10 @@ class SubbuildApi(recipe_api.RecipeApi):
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:
                 led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
+            if edit_gitiles_commit_args:
+                led_data = led_data.then(
+                    "edit-gitiles-commit", *edit_gitiles_commit_args
+                )
             led_data = self.m.led.inject_input_recipes(led_data)
             launch_res = led_data.then("launch", "-modernize", "-bound-to-parent")
             builds[builder_name] = SubbuildResult(

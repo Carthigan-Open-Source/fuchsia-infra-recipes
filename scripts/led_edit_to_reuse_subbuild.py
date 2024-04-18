@@ -10,7 +10,7 @@ Useful for testing recipe changes that only touch the testing part.
 Example of suggested usage:
 
 export BUILDER="fuchsia/try:core.x64-asan"
-led get-builder ${BUILDER} | led edit-recipe-bundle | /bin/bash -c $(scripts/led_edit_to_reuse_subbuild.py ${BUILDER}) | led launch
+led get-builder -real-build ${BUILDER} | led edit-recipe-bundle | /bin/bash -c $(scripts/led_edit_to_reuse_subbuild.py ${BUILDER}) | led launch
 """
 
 import json

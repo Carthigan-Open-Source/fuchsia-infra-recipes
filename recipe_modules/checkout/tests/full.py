@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "recipe_engine/assertions",
+    "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -64,6 +65,11 @@ PROPERTIES = {
         help="Whether to enable submodules in the checkout",
         default=False,
     ),
+    "base_manifest_revision": Property(
+        kind=str,
+        help="The manifest revision to set in the input properties",
+        default=None,
+    ),
 }
 
 
@@ -77,7 +83,13 @@ def RunSteps(
     use_incremental_cache,
     allow_skipping_patch,
     enable_submodules,
+    base_manifest_revision,
 ):
+    if base_manifest_revision:
+        api.buildbucket.build.input.properties[
+            "base_manifest_revision"
+        ] = base_manifest_revision
+
     checkout_spec = Fuchsia.Checkout(
         project=project,
         remote=remote,
@@ -274,8 +286,11 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "local_integration_ci", tryjob=False, repo="not-fuchsia"
+            "local_integration_ci",
+            tryjob=False,
+            repo="not-fuchsia",
         )
+        + api.properties(base_manifest_revision="base_revision")
         + api.checkout.source_info(source_info)
     )
 
