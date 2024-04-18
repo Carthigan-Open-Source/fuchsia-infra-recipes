@@ -404,13 +404,9 @@ def fetch_cipd_packages(
                 "fuchsia/third_party/sysroot/focal", "latest", "ubuntu20.04"
             )
 
-            # We don't have SDK for linux-arm64 or win, but we only need sysroot.
-            if (
-                api.platform.arch == "arm" and api.platform.bits == 64
-            ) or api.platform.is_win:
-                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
-            else:
-                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+            # Use Linux x64 SDK on all platforms. We only need the sysroot, we
+            # don't use any tools so the host architecture is irrelevant.
+            pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             if use_breakpad:
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
