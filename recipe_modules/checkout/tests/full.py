@@ -70,6 +70,11 @@ PROPERTIES = {
         help="The manifest revision to set in the input properties",
         default=None,
     ),
+    "do_not_rebase_patch": Property(
+        kind=bool,
+        help="Whether to rebase patch o top of HEAD",
+        default=False,
+    ),
 }
 
 
@@ -84,6 +89,7 @@ def RunSteps(
     allow_skipping_patch,
     enable_submodules,
     base_manifest_revision,
+    do_not_rebase_patch,
 ):
     if base_manifest_revision:
         api.buildbucket.build.input.properties[
@@ -98,6 +104,7 @@ def RunSteps(
         attributes=attributes,
         allow_skipping_patch=allow_skipping_patch,
         enable_submodules=enable_submodules,
+        do_not_rebase_patch=do_not_rebase_patch,
     )
     checkout = api.checkout.from_spec(
         checkout_spec,
@@ -417,7 +424,7 @@ def GenTests(api):
             repo="libc-tests",
             status="SUCCESS",
         )
-        + api.properties(enable_submodules=True)
+        + api.properties(enable_submodules=True, do_not_rebase_patch=True)
         + api.checkout.source_info(source_info)
         + api.step_data(
             "checkout.jiri project submodule check patch",

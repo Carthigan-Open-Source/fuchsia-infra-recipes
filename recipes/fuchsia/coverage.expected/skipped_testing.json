@@ -848,7 +848,6 @@
       "fuchsia",
       "-delete=true",
       "-force=true",
-      "-rebase=true",
       "-rebase-branch",
       "main",
       "refs/changes/00/100/3"

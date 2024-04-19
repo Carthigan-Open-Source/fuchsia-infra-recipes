@@ -355,6 +355,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             is_release_version=checkout_spec.is_release_version,
             allow_skipping_patch=checkout_spec.allow_skipping_patch,
             enable_submodules=checkout_spec.enable_submodules,
+            rebase_patch=not checkout_spec.do_not_rebase_patch,
             **kwargs,
         )
 
@@ -477,6 +478,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         use_incremental_cache=False,
         allow_skipping_patch=False,
         submodule_update=True,
+        rebase_patch=True,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -514,6 +516,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 checkout.
             submodule_update (bool): Whether or not to reconcile differences between
                 integration and submodules.
+            rebase_patch (bool): Whether or not to rebase the patch on top of HEAD.
 
         Returns: A Path to the checkout root.
         """
@@ -714,6 +717,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         timeout_secs,
                         enable_submodules,
                         submodule_update,
+                        rebase=rebase_patch,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
                     # Always allow skipping integration patches to support
@@ -953,6 +957,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout_secs,
         enable_submodules,
         submodule_update,
+        rebase,
     ):
         target_branch = change_details["branch"]
 
@@ -987,7 +992,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     patch_ref,
                     host=f"https://{gerrit_change.host}",
                     project=patch_project,
-                    rebase=True,
+                    rebase=rebase,
                     rebase_branch=target_branch,
                 )
             except self.m.jiri.NoSuchProjectError:

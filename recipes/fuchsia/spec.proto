@@ -62,6 +62,13 @@ message Fuchsia {
 
     // Whether to enable submodules in jiri checkout.
     bool enable_submodules = 7;
+
+    // Whether to not rebase the patch on top of HEAD. This is useful for
+    // coverage builders which would want to collect data based on the line
+    // numbers of the uploaded patchset as is instead of having it rebased on
+    // top of HEAD which could change the line numbers and make the coverage
+    // data not align.
+    bool do_not_rebase_patch = 8;
   }
 
   // Describes how to build Fuchsia.

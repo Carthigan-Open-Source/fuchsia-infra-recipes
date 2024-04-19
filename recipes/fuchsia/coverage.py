@@ -116,7 +116,9 @@ def RunSteps(api, props):
     assert build_ids, "failed to get builds"
 
     checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote
+        manifest=props.manifest,
+        remote=props.remote,
+        rebase_patch=not api.buildbucket_util.is_tryjob,
     )
 
     # Need to run api.build.gen() to generate the tool_paths.json to access the
