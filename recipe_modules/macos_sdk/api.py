@@ -217,7 +217,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 add_output_log=True,
             ),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "/some/xcode/path"
+                str(self.m.path.start_dir / "xcode")
             ),
         )
-        return step.stdout.strip()
+        return self.m.path.abs_to_path(step.stdout.strip())

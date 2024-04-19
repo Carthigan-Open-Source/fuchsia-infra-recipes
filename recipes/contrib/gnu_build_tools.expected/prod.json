@@ -224,7 +224,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -325,11 +325,11 @@
       "--disable-silent-rules",
       "--disable-dependency-tracking",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/make/build",
     "env": {
@@ -841,11 +841,11 @@
       "--disable-silent-rules",
       "--disable-dependency-tracking",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3 -Wno-incompatible-function-pointer-types",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3 -Wno-incompatible-function-pointer-types",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/m4/build",
     "env": {
@@ -1302,11 +1302,11 @@
       "--prefix=",
       "--disable-silent-rules",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/autoconf/build",
     "env": {
@@ -1773,11 +1773,11 @@
       "--prefix=",
       "--disable-silent-rules",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/automake/build",
     "env": {
@@ -2212,11 +2212,11 @@
       "--prefix=",
       "--disable-silent-rules",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/help2man/build",
     "env": {
@@ -2707,11 +2707,11 @@
       "--enable-ltdl-install",
       "--enable-static",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/libtool/build",
     "env": {
@@ -3172,11 +3172,11 @@
       "--with-system-include-path=",
       "--with-system-library-path=",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3 -Wno-int-conversion",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3 -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3 -framework CoreFoundation -framework CoreServices"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3 -framework CoreFoundation -framework CoreServices"
     ],
     "cwd": "[START_DIR]/pkg-config/build",
     "env": {
@@ -3642,11 +3642,11 @@
       "--disable-rpath",
       "--disable-nls",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3 -Wno-incompatible-function-pointer-types",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3 -Wno-incompatible-function-pointer-types",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/bison/build",
     "env": {
@@ -4122,11 +4122,11 @@
       "--disable-rpath",
       "--disable-nls",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/flex/build",
     "env": {
@@ -4658,11 +4658,11 @@
       "--disable-perl-xs",
       "--disable-perl-api-texi-build",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/texinfo/build",
     "env": {
@@ -5154,11 +5154,11 @@
       "--disable-rpath",
       "--disable-nls",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/dejagnu/build",
     "env": {

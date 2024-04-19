@@ -1632,7 +1632,7 @@
     "name": "googletest.ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -1899,7 +1899,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
       "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
@@ -2765,7 +2765,7 @@
     "name": "rpmalloc.ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -2790,7 +2790,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--target=arm64-apple-darwin --sysroot=/some/xcode/path",
+      "CFLAGS": "--target=arm64-apple-darwin --sysroot=[START_DIR]/xcode",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "LDFLAGS": "--target=arm64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     },
@@ -2820,7 +2820,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--target=arm64-apple-darwin --sysroot=/some/xcode/path",
+      "CFLAGS": "--target=arm64-apple-darwin --sysroot=[START_DIR]/xcode",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "LDFLAGS": "--target=arm64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -3033,7 +3033,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -3052,7 +3052,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
       "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",

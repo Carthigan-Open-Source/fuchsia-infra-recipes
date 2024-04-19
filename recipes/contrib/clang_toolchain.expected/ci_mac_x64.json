@@ -1114,7 +1114,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -2616,7 +2616,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -3664,7 +3664,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -4716,7 +4716,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -5838,7 +5838,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -6890,7 +6890,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -7946,7 +7946,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -8960,10 +8960,10 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin",
       "CFLAGS=-mmacosx-version-min=10.13 -fPIC -O3",
       "CXXFLAGS=-mmacosx-version-min=10.13 -fPIC -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "LDFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/ncurses/build",
     "env": {
@@ -10069,9 +10069,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -I[START_DIR]/ncurses_install/include -I[START_DIR]/ncurses_install/include/ncurses",
       "CFLAGS=-O3 -mmacosx-version-min=10.13",
-      "LDFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a -L[START_DIR]/ncurses_install/lib"
+      "LDFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a -L[START_DIR]/ncurses_install/lib"
     ],
     "cwd": "[START_DIR]/libedit/build",
     "env": {
@@ -11103,9 +11103,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin",
       "CFLAGS=-O3 -fPIC -Wno-error=implicit-function-declaration -mmacosx-version-min=10.13",
-      "LDFLAGS=--sysroot=/some/xcode/path --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "LDFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/libffi/build",
     "env": {
@@ -12171,9 +12171,9 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "CPPFLAGS=--sysroot=/some/xcode/path -I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses",
-      "CFLAGS=-O3 --sysroot=/some/xcode/path -I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses -mmacosx-version-min=10.13",
-      "LDFLAGS=--sysroot=/some/xcode/path -L[START_DIR]/libedit_install/lib -L[START_DIR]/libffi_install/lib -L[START_DIR]/ncurses_install/lib -L[START_DIR]/zlib_install_target/lib -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses",
+      "CFLAGS=-O3 --sysroot=[START_DIR]/xcode -I[START_DIR]/libedit_install/include -I[START_DIR]/libffi_install/include -I[START_DIR]/ncurses_install/include -I[START_DIR]/zlib_install_target/include -I[START_DIR]/ncurses_install/include/ncurses -mmacosx-version-min=10.13",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -L[START_DIR]/libedit_install/lib -L[START_DIR]/libffi_install/lib -L[START_DIR]/ncurses_install/lib -L[START_DIR]/zlib_install_target/lib -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/cpython/build",
     "env": {
@@ -13016,7 +13016,7 @@
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
       "-DZLIB_INCLUDE_DIR=[START_DIR]/zlib_install_target/include",
       "-DZLIB_LIBRARY=[START_DIR]/zlib_install_target/lib/libz.a",
@@ -13042,7 +13042,7 @@
       "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DFUCHSIA_SDK=[START_DIR]/sdk",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
-      "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_OSX_SYSROOT=/some/xcode/path;-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a;-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a;-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_OSX_SYSROOT=[START_DIR]/xcode;-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a;-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a;-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DLLVM_ENABLE_LTO=False",
       "-DLLVM_ENABLE_ASSERTIONS=True",
       "-DLLVM_ENABLE_BACKTRACES=True",

@@ -921,7 +921,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -2231,7 +2231,7 @@
       "-DCMAKE_DSYMUTIL=[START_DIR]/cipd/bin/dsymutil",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=x86_64-apple-darwin",
@@ -3070,7 +3070,7 @@
       "-DCMAKE_DSYMUTIL=[START_DIR]/cipd/bin/dsymutil",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=x86_64-apple-darwin",
@@ -3192,7 +3192,7 @@
       "-DCMAKE_DSYMUTIL=[START_DIR]/cipd/bin/dsymutil",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=x86_64-apple-darwin",

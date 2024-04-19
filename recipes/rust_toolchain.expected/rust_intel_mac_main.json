@@ -1244,7 +1244,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -1545,7 +1545,7 @@
       "--prefix",
       "[START_DIR]/staging/rust",
       "--host-sysroot",
-      "/some/xcode/path",
+      "[START_DIR]/xcode",
       "--channel",
       "beta",
       "--stage0",
@@ -1593,7 +1593,7 @@
       "--stage0",
       "[START_DIR]/cipd/stage0",
       "--darwin-sysroot",
-      "/some/xcode/path"
+      "[START_DIR]/xcode"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1780,7 +1780,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "l/some/xcode/pathi/some/xcode/pathb",
+      "[START_DIR]/xcode/lib",
       "--test-args",
       "--target-rustcflags",
       "--test-args",
@@ -1846,7 +1846,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "l/some/xcode/pathi/some/xcode/pathb",
+      "[START_DIR]/xcode/lib",
       "--test-args",
       "--target-rustcflags",
       "--test-args",

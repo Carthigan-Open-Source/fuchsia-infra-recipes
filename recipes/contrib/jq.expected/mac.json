@@ -556,7 +556,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -587,11 +587,11 @@
       "--disable-shared",
       "--enable-all-static",
       "CC=clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "CPPFLAGS=--sysroot=[START_DIR]/xcode -O3",
       "CXX=clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "CXXFLAGS=--sysroot=[START_DIR]/xcode -O3",
+      "LDFLAGS=--sysroot=[START_DIR]/xcode -O3"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-jqlang-jq",
     "env": {

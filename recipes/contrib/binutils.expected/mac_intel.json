@@ -975,7 +975,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -1033,7 +1033,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec  [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\"\n",
+      "#!/bin/sh\nexec  [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/xcode \"$@\"\n",
       "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
@@ -1052,7 +1052,7 @@
     "name": "write host-cc script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cc@exec  [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cc@exec  [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/xcode \"$@\"@@@",
       "@@@STEP_LOG_END@host-cc@@@"
     ]
   },
@@ -1084,7 +1084,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nextra+=(-Wno-enum-constexpr-conversion)\nexec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
+      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nextra+=(-Wno-enum-constexpr-conversion)\nexec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/xcode \"$@\" \"${extra[@]}\"\n",
       "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
@@ -1113,7 +1113,7 @@
       "@@@STEP_LOG_LINE@host-cxx@  esac@@@",
       "@@@STEP_LOG_LINE@host-cxx@done@@@",
       "@@@STEP_LOG_LINE@host-cxx@extra+=(-Wno-enum-constexpr-conversion)@@@",
-      "@@@STEP_LOG_LINE@host-cxx@exec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
+      "@@@STEP_LOG_LINE@host-cxx@exec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/xcode \"$@\" \"${extra[@]}\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
     ]
   },

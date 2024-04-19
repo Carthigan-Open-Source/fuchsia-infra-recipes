@@ -1429,7 +1429,7 @@
     "name": "ensure XCode 14e222b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
       "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
@@ -1692,7 +1692,7 @@
       "-v",
       "--mode=release",
       "--goma",
-      "--target-sysroot=simarm64_x64=/some/xcode/path,simriscv64_x64=/some/xcode/path,x64=/some/xcode/path",
+      "--target-sysroot=simarm64_x64=[START_DIR]/xcode,simriscv64_x64=[START_DIR]/xcode,x64=[START_DIR]/xcode",
       "--arch=x64",
       "--platform-sdk"
     ],
@@ -1721,7 +1721,7 @@
       "-v",
       "--mode=release",
       "--goma",
-      "--target-sysroot=simarm64_x64=/some/xcode/path,simriscv64_x64=/some/xcode/path,x64=/some/xcode/path",
+      "--target-sysroot=simarm64_x64=[START_DIR]/xcode,simriscv64_x64=[START_DIR]/xcode,x64=[START_DIR]/xcode",
       "--arch=simarm64_x64"
     ],
     "cwd": "[START_DIR]/dart/sdk",
@@ -1749,7 +1749,7 @@
       "-v",
       "--mode=release",
       "--goma",
-      "--target-sysroot=simarm64_x64=/some/xcode/path,simriscv64_x64=/some/xcode/path,x64=/some/xcode/path",
+      "--target-sysroot=simarm64_x64=[START_DIR]/xcode,simriscv64_x64=[START_DIR]/xcode,x64=[START_DIR]/xcode",
       "--arch=simriscv64_x64"
     ],
     "cwd": "[START_DIR]/dart/sdk",
