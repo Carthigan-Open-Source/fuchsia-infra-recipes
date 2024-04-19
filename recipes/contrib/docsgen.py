@@ -40,7 +40,7 @@ def RunSteps(api, props):
         reference_docs_dir, _ = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
 
     gen_docs_dict = api.file.read_json(
-        "read generated_docs.json", build_results.build_dir.join("generated_docs.json")
+        "read generated_docs.json", build_results.build_dir / "generated_docs.json"
     )
     for doc_params in gen_docs_dict:
         with api.step.nest(doc_params["name"]):
@@ -80,8 +80,8 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
     branch_name = branch_name.split("/")[-1]
 
     if "archive" in doc_params:
-        out_dir = out_dir.join("archive")
-        arch_path = build_dir.join(doc_params["archive"]["origin_file"])
+        out_dir = out_dir / "archive"
+        arch_path = build_dir / doc_params["archive"]["origin_file"]
         api.path.mock_add_paths(arch_path)
         if not api.path.exists(arch_path):
             return  # pragma: no cover
@@ -89,7 +89,7 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
         # Decompress file to get all ref docs and handle base folder if exists
         api.archive.extract(f"decompress {doc_name}", arch_path, out_dir)
         if "base_folder" in doc_params["archive"]:
-            output_path = out_dir.join(doc_params["archive"]["base_folder"])
+            output_path = out_dir / doc_params["archive"]["base_folder"]
         else:
             output_path = out_dir
     else:
@@ -97,12 +97,12 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
             basename = api.path.basename(origin_file)
             api.file.copy(
                 name=f"copy {origin_file}",
-                source=build_dir.join(origin_file),
-                dest=out_dir.join(basename),
+                source=build_dir / origin_file,
+                dest=out_dir / basename,
             )
         output_path = out_dir
 
-    reference_docs_outdir = reference_docs_dir.join(
+    reference_docs_outdir = reference_docs_dir.joinpath(
         branch_name, doc_params["dest_folder"]
     )
     # Clear the prior ref docs and move results in.

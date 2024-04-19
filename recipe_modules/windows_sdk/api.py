@@ -66,7 +66,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
 
         Returns the directory where the SDK package has been installed.
         """
-        sdk_dir = self.m.path.cache_dir.join("windows_sdk")
+        sdk_dir = self.m.path.cache_dir / "windows_sdk"
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package(self._cipd_package, self._cipd_version)
         self.m.cipd.ensure(sdk_dir, pkgs)
@@ -96,7 +96,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         filename = "SetEnv.%s.json" % {32: "x86", 64: "x64"}[self.m.platform.bits]
         data = self.m.file.read_json(
             f"read {filename}",
-            sdk_dir.join("Windows Kits", "10", "bin", filename),
+            sdk_dir.joinpath("Windows Kits", "10", "bin", filename),
             test_data={
                 "env": {
                     "PATH": [["Windows Kits", "10", "bin", "x64"]],
@@ -107,7 +107,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         for key in data:
             results = []
             for value in data[key]:
-                results.append(f"{sdk_dir.join(*value)}")
+                results.append(f"{sdk_dir.joinpath(*value)}")
 
             # PATH is special-cased because we don't want to overwrite other things
             # like C:\Windows\System32. Others are replacements because prepending

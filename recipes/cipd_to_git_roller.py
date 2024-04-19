@@ -45,7 +45,7 @@ def RunSteps(api, props):
         version = candidate_versions[0]
         ensure_file = api.cipd.EnsureFile()
         for package in props.packages:
-            package_dir = checkout_dir.join(package.subdir)
+            package_dir = checkout_dir / package.subdir
             api.path.mock_add_paths(package_dir)
             if api.path.exists(package_dir):
                 # Wipe the subdirectory to avoid accumulating stale files from

@@ -418,9 +418,9 @@ def collect_test_orchestration_inputs(api, build_proto, without_cl):
 def display_performance_results(
     api, perfcompare_tool_dir, results_without_cl, results_with_cl
 ):
-    dest_dir = api.path.cleanup_dir.join("perf_dataset")
-    with_cl_dir = dest_dir.join("with_cl")
-    without_cl_dir = dest_dir.join("without_cl")
+    dest_dir = api.path.cleanup_dir / "perf_dataset"
+    with_cl_dir = dest_dir / "with_cl"
+    without_cl_dir = dest_dir / "without_cl"
     if results_without_cl:
         dir_to_upload = dest_dir
         dirs_to_display = [without_cl_dir, with_cl_dir]
@@ -456,7 +456,7 @@ def display_performance_results(
             # .vpython file gets used for specifying Python and library
             # versions.
             "vpython3",
-            perfcompare_tool_dir.join("perfcompare.py"),
+            perfcompare_tool_dir / "perfcompare.py",
             "compare_perf",
         ]
         + dirs_to_display,
@@ -466,14 +466,14 @@ def display_performance_results(
 # Convert test results into the directory layout accepted by the
 # perfcompare.py tool for a multi-boot dataset.
 def make_perfcompare_dataset_dir(api, dest_dir, all_results):
-    by_boot_dir = dest_dir.join("by_boot")
+    by_boot_dir = dest_dir / "by_boot"
     api.file.ensure_directory("make results directory", by_boot_dir)
     for boot_idx, test_results in enumerate(all_results):
         if not test_results.skipped:
             api.file.copytree(
                 "copy perf test results",
                 test_results.results_dir,
-                by_boot_dir.join(f"boot{int(boot_idx):06}"),
+                by_boot_dir.joinpath(f"boot{int(boot_idx):06}"),
             )
 
 

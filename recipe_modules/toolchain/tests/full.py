@@ -17,14 +17,14 @@ def RunSteps(api):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            cipd_dir = api.path.start_dir.join("cipd")
+            cipd_dir = api.path.start_dir / "cipd"
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/tools/breakpad/${platform}", "latest", "breakpad")
 
     # Where we'll build our toolchain
     staging_dir = api.path.mkdtemp("clang")
-    pkg_dir = staging_dir.join("clang")
-    runtime_dir = pkg_dir.join("lib")
+    pkg_dir = staging_dir / "clang"
+    runtime_dir = pkg_dir / "lib"
 
     # Build toolchain here.
     api.file.ensure_directory("create package dirs", runtime_dir)
@@ -55,11 +55,11 @@ def RunSteps(api):
     api.toolchain.strip_runtimes(
         "generate runtime.json",
         spec=runtimes_spec,
-        path=pkg_dir.join("lib"),
+        path=pkg_dir / "lib",
         build_id_subpath="debug/.build-id",
-        readelf=cipd_dir.join("bin", "llvm-readelf"),
-        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
-        dump_syms=cipd_dir.join("breakpad", "dump_syms", "dump_syms"),
+        readelf=cipd_dir.joinpath("bin", "llvm-readelf"),
+        objcopy=cipd_dir.joinpath("bin", "llvm-objcopy"),
+        dump_syms=cipd_dir.joinpath("breakpad", "dump_syms", "dump_syms"),
         dist="dist",
     )
 

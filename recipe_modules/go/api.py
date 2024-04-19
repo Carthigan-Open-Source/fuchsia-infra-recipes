@@ -48,7 +48,7 @@ class GoApi(recipe_api.RecipeApi):
     def _run(self, step_name, args, **kwargs):
         env = {
             "GOROOT": self.go_root,
-            "CC": self.go_root.join("clang", "bin", "clang"),
+            "CC": self.go_root.joinpath("clang", "bin", "clang"),
         }
         with self.m.linux_sdk():
             if self.m.context.env.get("GOOS", self.m.platform.name) == "linux":
@@ -65,7 +65,7 @@ class GoApi(recipe_api.RecipeApi):
 
     @property
     def go_bin(self):
-        return self.go_root.join("bin")
+        return self.go_root / "bin"
 
     @functools.cached_property
     def go_root(self):
@@ -79,6 +79,6 @@ class GoApi(recipe_api.RecipeApi):
             pkgs = self.m.cipd.EnsureFile()
             pkgs.add_package(GO_CIPD_PACKAGE, GO_CIPD_VERSION)
             pkgs.add_package(CLANG_CIPD_PACKAGE, CLANG_CIPD_VERSION, "clang")
-            dest = self.m.path.start_dir.join("cipd", "go")
+            dest = self.m.path.start_dir.joinpath("cipd", "go")
             self.m.cipd.ensure(dest, pkgs)
             return dest

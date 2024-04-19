@@ -32,14 +32,16 @@ PROPERTIES = {
 def RunSteps(api, enabled_analyzers, suggest_fx):
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
-        path=api.path.start_dir.join("checkout"),
+        path=api.path.start_dir / "checkout",
         remote="https://fuchsia.googlesource.com/fuchsia",
     )
     api.tricium_analyze.build_results = api.build.with_options(
         checkout=checkout, fint_params_path="fint_params/tricium.textproto"
     )
     api.path.mock_add_paths(
-        checkout.root_dir.join("tools", "mdlint", "rules", "respectful_code_words.json")
+        checkout.root_dir.joinpath(
+            "tools", "mdlint", "rules", "respectful_code_words.json"
+        )
     )
 
     api.tricium_analyze.suggest_fx = suggest_fx

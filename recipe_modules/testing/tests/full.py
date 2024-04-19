@@ -63,12 +63,12 @@ def RunSteps(
     checkout = api.checkout.CheckoutResults(
         checkout_root,
         project="integration",
-        snapshot_file=api.path.start_dir.join("snapshot"),
+        snapshot_file=api.path.start_dir / "snapshot",
         release_branch=None,
         release_version=None,
         source_info=source_info,
     )
-    build_dir = checkout_root.join("out", "not-default")
+    build_dir = checkout_root.joinpath("out", "not-default")
     gn_results = api.build.gn_results(
         build_dir,
         fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts(

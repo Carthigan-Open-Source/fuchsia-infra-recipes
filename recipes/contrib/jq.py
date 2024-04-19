@@ -42,7 +42,7 @@ LINUX_SYSROOT_PKG = (
 
 
 def RunSteps(api, props):
-    cipd_dir = api.path.start_dir.join("cipd")
+    cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         to_ensure = list(CIPD_DEPENDENCIES)
         if api.platform.is_linux:
@@ -55,12 +55,12 @@ def RunSteps(api, props):
 
     src_dir, revision = api.git_checkout(JQ_REPO_URL, recursive=True, submodules=True)
 
-    install_dir = api.path.start_dir.join("install")
+    install_dir = api.path.start_dir / "install"
     with api.macos_sdk(), api.context(
         cwd=src_dir,
-        env_prefixes={"PATH": [cipd_dir.join("bin")]},
+        env_prefixes={"PATH": [cipd_dir / "bin"]},
         # TODO(fxbug.dev/58251): remove environment variable when possible.
-        env={"M4": cipd_dir.join("bin", "m4")},
+        env={"M4": cipd_dir.joinpath("bin", "m4")},
     ):
         api.step(
             "autoreconf",
@@ -117,7 +117,7 @@ def RunSteps(api, props):
                 try:
                     api.file.read_text(
                         "test-suite.log",
-                        src_dir.join("test-suite.log"),
+                        src_dir / "test-suite.log",
                         test_data="",
                     )
                 except api.step.StepFailure:  # pragma: no cover
@@ -139,7 +139,7 @@ def RunSteps(api, props):
 
 def sysroot(api, cipd_dir):
     if api.platform.is_linux:
-        return cipd_dir.join(LINUX_SYSROOT_PKG[-1])
+        return cipd_dir / LINUX_SYSROOT_PKG[-1]
     elif api.platform.is_mac:
         # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
         return api.macos_sdk.sysroot

@@ -61,10 +61,10 @@ def RunSteps(
     # Ensure protoc for pb file generation.
     pkgs = api.cipd.EnsureFile()
     pkgs.add_package("infra/tools/protoc/linux-amd64", PROTOC_VERSION)
-    api.cipd.ensure(api.path.start_dir.join("cipd"), pkgs)
+    api.cipd.ensure(api.path.start_dir / "cipd", pkgs)
     # Checkout Goma source
-    go_path_dir = api.path.start_dir.join("go")
-    goma_server_dir = go_path_dir.join("src").join(*(source_root.split("/")))
+    go_path_dir = api.path.start_dir / "go"
+    goma_server_dir = go_path_dir.joinpath("src").joinpath(*(source_root.split("/")))
     _, git_revision = api.git_checkout(
         repository, path=goma_server_dir, fallback_ref=revision
     )
@@ -73,7 +73,7 @@ def RunSteps(
     with api.step.nest("build gomatools"):
         for item in api.file.listdir(
             name="list gomatools binaries",
-            source=goma_server_dir.join("cmd"),
+            source=goma_server_dir / "cmd",
             test_data=["auth_server", "setup_cmd"],
         ):
             binary_name = api.path.basename(item)
@@ -84,7 +84,7 @@ def RunSteps(
                     "GOOS": "linux",
                     "GOARCH": "amd64",
                     "GOPATH": str(go_path_dir),
-                    "GOCACHE": str(go_path_dir.join(".cache", "go-build")),
+                    "GOCACHE": str(go_path_dir.joinpath(".cache", "go-build")),
                 },
             ):
                 api.go.install(
@@ -100,37 +100,37 @@ def RunSteps(
                 "GOOS": "windows",
                 "GOARCH": "amd64",
                 "GOPATH": str(go_path_dir),
-                "GOCACHE": str(go_path_dir.join(".cache", "go-build")),
+                "GOCACHE": str(go_path_dir.joinpath(".cache", "go-build")),
             },
         ):
             api.go.build(
                 [
                     "-o",
-                    go_path_dir.join("bin", "run.exe"),
+                    go_path_dir.joinpath("bin", "run.exe"),
                     "remoteexec/winsupport/run.go",
                 ],
                 step_name="build windows wrapper",
             )
         # Generate service_descriptor.pb
         with api.context(
-            cwd=goma_server_dir.join("proto"), env={"GOPATH": str(go_path_dir)}
+            cwd=goma_server_dir / "proto", env={"GOPATH": str(go_path_dir)}
         ):
             api.step(
                 "generate service_descriptor.pb",
                 [
-                    api.path.start_dir.join("cipd", "protoc"),
+                    api.path.start_dir.joinpath("cipd", "protoc"),
                     "-I.",
                     "--include_imports",
                     "--include_source_info",
                     "--descriptor_set_out",
-                    go_path_dir.join("bin", "service_descriptor.pb"),
+                    go_path_dir.joinpath("bin", "service_descriptor.pb"),
                     "exec/exec_service.proto",
                     "file/file_service.proto",
                     "execlog/log_service.proto",
                 ],
             )
     # Upload gomatools to CIPD
-    pkg_dir = go_path_dir.join("bin")
+    pkg_dir = go_path_dir / "bin"
     if not dry_run:
         api.cipd_util.upload_package(
             package_prefix + "/gomatools/linux-amd64",
@@ -144,27 +144,27 @@ def RunSteps(
         api.file.copy(
             "copy Dockerfile server-base",
             api.resource("Dockerfile.server-base"),
-            go_path_dir.join("Dockerfile.server-base"),
+            go_path_dir / "Dockerfile.server-base",
         )
         api.file.copy(
             "copy Dockerfile server",
             api.resource("Dockerfile.server"),
-            go_path_dir.join("Dockerfile.server"),
+            go_path_dir / "Dockerfile.server",
         )
         api.file.copy(
             "copy Dockerfile frontend",
             api.resource("Dockerfile.frontend"),
-            go_path_dir.join("Dockerfile.frontend"),
+            go_path_dir / "Dockerfile.frontend",
         )
         api.file.copy(
             "copy Dockerfile gomatools",
             api.resource("Dockerfile.gomatools"),
-            go_path_dir.join("Dockerfile.gomatools"),
+            go_path_dir / "Dockerfile.gomatools",
         )
     with api.step.nest("build goma cluster images"):
         with api.context(cwd=go_path_dir):
             api.docker.build(
-                dockerfile=go_path_dir.join("Dockerfile.server-base"),
+                dockerfile=go_path_dir / "Dockerfile.server-base",
                 tags=["goma-server-base"],
             )
             for cmd in [

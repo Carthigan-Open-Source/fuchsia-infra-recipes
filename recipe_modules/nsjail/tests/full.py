@@ -17,7 +17,7 @@ def RunSteps(api):
         env={"HOME": "$tmpdir"},
         symlinks={"/usr/bin/bash": "/usr/bin/sh"},
         ro_mounts=[
-            str(api.path.cache_dir.join("incremental")),
+            str(api.path.cache_dir / "incremental"),
             "/dev/urandom",
             "/usr/bin/openssl",
             "/first/level/second",

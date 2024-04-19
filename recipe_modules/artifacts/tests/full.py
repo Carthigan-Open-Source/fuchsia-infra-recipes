@@ -47,7 +47,7 @@ def RunSteps(api):
         sign_artifacts=True,
         timeout_secs=UPLOAD_TIMEOUT,
     )
-    api.artifacts.download("download artifact", "src", api.path.start_dir.join("dest"))
+    api.artifacts.download("download artifact", "src", api.path.start_dir / "dest")
     api.artifacts.debug_symbol_url()
     api.artifacts.package_repo_url()
     api.artifacts.package_repo_url(host="127.0.0.1")

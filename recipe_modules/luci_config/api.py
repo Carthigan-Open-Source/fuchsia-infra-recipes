@@ -46,7 +46,7 @@ class LuciConfigApi(recipe_api.RecipeApi):
 
         if local_dir:
             text = self.m.file.read_text(
-                f"read {project} {config_name}", local_dir.join(config_name)
+                f"read {project} {config_name}", local_dir / config_name
             )
         else:
             with self.m.step.nest(f"fetch {project} {config_name}"):

@@ -122,7 +122,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True), self.m.step.nest(
                 f"ensure XCode {self._sdk_version}"
             ):
-                cache_dir = self.m.path.cache_dir.join("macos_sdk")
+                cache_dir = self.m.path.cache_dir / "macos_sdk"
                 if not self._mac_toolchain:
                     self._mac_toolchain = self.m.cipd.ensure_tool(
                         self._cipd_package, self._cipd_version
@@ -160,7 +160,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
           Path to the installed XCode bundle.
         """
         assert kind in ("mac", "ios"), "invalid kind"
-        sdk_dir = dir.join("XCode.app")
+        sdk_dir = dir / "XCode.app"
         self.m.step(
             f"install XCode {version}",
             [
@@ -185,7 +185,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
           xcode_version (str): The XCode version that contains the SDK.
           cache_dir (str): The directory to install XCode into.
         """
-        xcode_dir = cache_dir.join(xcode_version)
+        xcode_dir = cache_dir / xcode_version
         sdk_path_part = [
             "Contents",
             "Developer",
@@ -194,12 +194,12 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             "Developer",
             "SDKs",
         ]
-        sdk_path = cache_dir.join("XCode.app", *sdk_path_part).join(sdk_version)
+        sdk_path = cache_dir.joinpath("XCode.app", *sdk_path_part).joinpath(sdk_version)
         if not self.m.path.exists(sdk_path):
             self._ensure_xcode(kind, xcode_version, xcode_dir)
             self.m.file.symlink(
                 f"install {sdk_version}",
-                xcode_dir.join("XCode.app", *sdk_path_part).join("MacOSX.sdk"),
+                xcode_dir.joinpath("XCode.app", *sdk_path_part).joinpath("MacOSX.sdk"),
                 sdk_path,
             )
 

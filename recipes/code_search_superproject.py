@@ -41,7 +41,7 @@ def RunSteps(api, props):
             api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
 
     with api.step.nest("checkout super manifest project"):
-        super_manifest_project_path = fuchsia_checkout.root_dir.join("super")
+        super_manifest_project_path = fuchsia_checkout.root_dir / "super"
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
         _, base_revision = api.git_checkout(
@@ -180,17 +180,17 @@ def GenTests(api):
         )
 
     yield api.test("preserve_root") + props(preserve_root=True) + api.path.exists(
-        api.path.start_dir.join("fuchsia", "super", ".gitmodules")
+        api.path.start_dir.joinpath("fuchsia", "super", ".gitmodules")
     ) + api.checkout.source_info(source_info)
 
     yield api.test("no_diff") + props() + api.checkout.source_info(
         source_info
-    ) + api.path.exists(api.path.start_dir.join("fuchsia", "super", ".gitmodules"))
+    ) + api.path.exists(api.path.start_dir.joinpath("fuchsia", "super", ".gitmodules"))
 
     yield api.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
     ) + api.path.exists(
-        api.path.start_dir.join("fuchsia", "super", ".gitmodules")
+        api.path.start_dir.joinpath("fuchsia", "super", ".gitmodules")
     ) + api.checkout.source_info(
         source_info
     ) + api.step_data(

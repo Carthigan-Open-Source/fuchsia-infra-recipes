@@ -32,7 +32,7 @@ class GomaApi(recipe_api.RecipeApi):
             env={
                 # Allow user to override from the command line.
                 "GOMA_TMP_DIR": self.m.context.env.get(
-                    "GOMA_TMP_DIR", self.m.path.cleanup_dir.join("goma")
+                    "GOMA_TMP_DIR", self.m.path.cleanup_dir / "goma"
                 ),
                 "GOMA_USE_LOCAL": False,
             }
@@ -78,7 +78,7 @@ class GomaApi(recipe_api.RecipeApi):
             return
 
         with self.m.step.nest("ensure goma"), self.m.context(infra_steps=True):
-            self._goma_dir = self.m.path.cache_dir.join("goma", "client")
+            self._goma_dir = self.m.path.cache_dir.joinpath("goma", "client")
             self.m.cipd.ensure(
                 self._goma_dir,
                 self.m.cipd.EnsureFile().add_package(
@@ -90,9 +90,9 @@ class GomaApi(recipe_api.RecipeApi):
         """Run a goma_ctl.py subcommand."""
         env = {
             "GLOG_log_dir": self._goma_log_dir,
-            "GOMA_CACHE_DIR": self.m.path.cache_dir.join("goma"),
+            "GOMA_CACHE_DIR": self.m.path.cache_dir / "goma",
             "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-            "GOMA_LOCAL_OUTPUT_CACHE_DIR": self.m.path.cache_dir.join(
+            "GOMA_LOCAL_OUTPUT_CACHE_DIR": self.m.path.cache_dir.joinpath(
                 "goma", "localoutputcache"
             ),
             "GOMA_STORE_LOCAL_RUN_OUTPUT": True,
@@ -184,7 +184,7 @@ class GomaApi(recipe_api.RecipeApi):
 
         self._goma_started = False
 
-        compiler_proxy_warning_log_path = self._goma_log_dir.join(
+        compiler_proxy_warning_log_path = self._goma_log_dir.joinpath(
             "compiler_proxy.WARNING"
         )
         # Not all builds use goma, so it might not exist.

@@ -49,7 +49,7 @@ def RunSteps(api, props):
     if props.cipd_packages:
         with api.step.nest("ensure_packages"):
             with api.context(infra_steps=True):
-                cipd_dir = checkout.root_dir.join("cipd")
+                cipd_dir = checkout.root_dir / "cipd"
                 pkgs = api.cipd.EnsureFile()
                 for package in props.cipd_packages:
                     pkgs.add_package(
@@ -70,8 +70,8 @@ def RunSteps(api, props):
                 )
                 # Only these tools are being downloaded from CIPD, so directly set the
                 # paths if cipd_packages is defined.
-                api.tricium_analyze.go = cipd_dir.join("go", platform, "bin", "go")
-                api.tricium_analyze.gofmt = cipd_dir.join(
+                api.tricium_analyze.go = cipd_dir.joinpath("go", platform, "bin", "go")
+                api.tricium_analyze.gofmt = cipd_dir.joinpath(
                     "go", platform, "bin", "gofmt"
                 )
 
@@ -94,7 +94,7 @@ def RunSteps(api, props):
             paths = filter_by_git_attrs(api, paths)
 
         api.tricium_analyze.suggest_fx = api.path.exists(
-            checkout.root_dir.join("scripts", "fx")
+            checkout.root_dir.joinpath("scripts", "fx")
         )
         api.tricium_analyze.checkout = checkout
         api.tricium_analyze(

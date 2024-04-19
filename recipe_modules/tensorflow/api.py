@@ -13,7 +13,7 @@ class TensorFlowApi(recipe_api.RecipeApi):
     @property
     def aot_compiler(self):
         self._install()
-        return self._venv_dir.join("bin", "saved_model_cli")
+        return self._venv_dir.joinpath("bin", "saved_model_cli")
 
     @property
     def path(self):
@@ -28,7 +28,7 @@ class TensorFlowApi(recipe_api.RecipeApi):
     @cached_property
     def _venv_dir(self):
         """Path to the root of the virtualenv containing TensorFlow."""
-        return self.m.path.cleanup_dir.join("tensorflow-venv")
+        return self.m.path.cleanup_dir / "tensorflow-venv"
 
     @lru_cache
     def _install(self):
@@ -44,7 +44,7 @@ class TensorFlowApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(add_output_log=True),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                 str(
-                    self._venv_dir.join(
+                    self._venv_dir.joinpath(
                         "lib", "python3.8", "site-packages", "tensorflow"
                     )
                 )

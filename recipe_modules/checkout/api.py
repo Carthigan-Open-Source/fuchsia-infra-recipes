@@ -159,7 +159,7 @@ class _CheckoutResults:
                 subpath=self._api.path.basename(self.snapshot_file),
                 namespace=namespace,
             )
-            with self._api.context(cwd=self._root_dir.join("integration")):
+            with self._api.context(cwd=self._root_dir / "integration"):
                 presentation.properties[
                     REVISION_COUNT_PROPERTY
                 ] = self._api.git.rev_list_count(
@@ -227,7 +227,7 @@ class _CheckoutResults:
                             "name": project,
                             "path": self._api.path.abspath(self._root_dir)
                             if project == "project"
-                            else self._api.path.abspath(self._root_dir.join(project)),
+                            else self._api.path.abspath(self._root_dir / project),
                         }
                     ]
                     try:
@@ -395,9 +395,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             A _CheckoutResults containing details of the checkout.
         """
         if path is None:
-            path = self.m.path.start_dir.join("fuchsia")
+            path = self.m.path.start_dir / "fuchsia"
             if use_incremental_cache:
-                path = self.m.path.cache_dir.join("incremental")
+                path = self.m.path.cache_dir / "incremental"
 
         with self._incremental_cache_ctx(use_incremental_cache):
             self.with_options(
@@ -414,7 +414,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         with self.m.context(infra_steps=True, cwd=path):
             source_info = self.m.jiri.project(name="source-info").json.output
 
-            snapshot_file = self.m.path.cleanup_dir.join("jiri_snapshot.xml")
+            snapshot_file = self.m.path.cleanup_dir / "jiri_snapshot.xml"
             self.m.jiri.snapshot(snapshot_file)
             # Always log snapshot contents (even if uploading to GCS) to help debug
             # things like tryjob failures during roller-commits.
@@ -456,7 +456,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         Args: see _with_options().
         """
         if path is None:
-            path = self.m.path.start_dir.join(self.m.git.remote_alias(remote))
+            path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(remote))
         self.m.file.ensure_directory("ensure checkout dir", path)
 
         with self.m.context(infra_steps=True, cwd=path):
@@ -875,7 +875,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
             self.m.jiri.project(out=jiri_projects_path)
         snapshot_files = self.m.jiri.snapshot(
-            self.m.path.cleanup_dir.join("cipd"), cipd=True
+            self.m.path.cleanup_dir / "cipd", cipd=True
         )
         # Submodule_update requires commit information for updating CLs.
         # Currently, we are using tool to make sure submodules are up to date

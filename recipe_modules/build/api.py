@@ -116,18 +116,18 @@ class _FuchsiaBuildResults:
 
     @property
     def authorized_key(self):
-        return self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
+        return self.checkout.root_dir / CHECKOUT_AUTHORIZED_KEY
 
     @property
     def private_key(self):
-        return self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
+        return self.checkout.root_dir / CHECKOUT_PRIVATE_KEY
 
     @functools.cached_property
     def bazel_sdk_path(self):
         """The Bazel SDK path relative to the build output directory."""
         bazel_sdk_info = self._api.file.read_json(
             f"read {BAZEL_SDK_INFO_JSON}",
-            self.build_dir.join(BAZEL_SDK_INFO_JSON),
+            self.build_dir / BAZEL_SDK_INFO_JSON,
             test_data=[{"location": "gen/bazel_sdk"}],
         )
         if len(bazel_sdk_info) != 1:  # pragma: no cover
@@ -135,7 +135,7 @@ class _FuchsiaBuildResults:
                 f"expected exactly 1 Bazel SDK entry, got {len(bazel_sdk_info)}"
             )
         return self._api.path.abs_to_path(
-            self._api.path.realpath(self.build_dir.join(bazel_sdk_info[0]["location"]))
+            self._api.path.realpath(self.build_dir / bazel_sdk_info[0]["location"])
         )
 
     @functools.cached_property
@@ -147,7 +147,7 @@ class _FuchsiaBuildResults:
         """
         assembly_manifests = self._api.file.read_json(
             f"read {ASSEMBLY_MANIFESTS_JSON}",
-            self.build_dir.join(ASSEMBLY_MANIFESTS_JSON),
+            self.build_dir / ASSEMBLY_MANIFESTS_JSON,
             test_data=[
                 {
                     "image_name": "fuchsia",
@@ -162,7 +162,7 @@ class _FuchsiaBuildResults:
             # Read the file so that it will be visible and debugging in the LUCI output.
             self._api.file.read_json(
                 f"read {name} assembly manifest",
-                self.build_dir.join(path),
+                self.build_dir / path,
             )
             if name == "fuchsia":
                 fuchsia_manifest = path
@@ -179,7 +179,7 @@ class _FuchsiaBuildResults:
         """
         detailed_size_checker_data_items = self._api.file.read_json(
             f"read {DETAILED_SIZE_CHECKER_DATA_JSON}",
-            self.build_dir.join(DETAILED_SIZE_CHECKER_DATA_JSON),
+            self.build_dir / DETAILED_SIZE_CHECKER_DATA_JSON,
             test_data=[{"name": "size_budgets", "path": "size_budgets.json"}],
         )
         for detailed_size_checker_data in detailed_size_checker_data_items:
@@ -187,12 +187,12 @@ class _FuchsiaBuildResults:
             path = detailed_size_checker_data["path"]
             self._api.file.read_json(
                 f"read {name}: ({path})",
-                self.build_dir.join(path),
+                self.build_dir / path,
             )
 
         size_report_paths = self._api.file.read_json(
             f"read {GERRIT_SIZE_REPORT_JSON}",
-            self.build_dir.join(GERRIT_SIZE_REPORT_JSON),
+            self.build_dir / GERRIT_SIZE_REPORT_JSON,
             test_data=["size_report.json"],
         )
         if len(size_report_paths) != 1:  # pragma: no cover
@@ -201,7 +201,7 @@ class _FuchsiaBuildResults:
             )
         return self._api.file.read_json(
             f"read {size_report_paths[0]}",
-            self.build_dir.join(size_report_paths[0]),
+            self.build_dir / size_report_paths[0],
             test_data={"component": 1},
         )
 
@@ -210,12 +210,12 @@ class _FuchsiaBuildResults:
         """The paths to CTS artifacts relative to the checkout root."""
         relpaths = self._api.file.read_json(
             "read cts artifacts manifest",
-            self.build_dir.join(CTF_ARTIFACTS_JSON),
+            self.build_dir / CTF_ARTIFACTS_JSON,
             test_data=["foo.far", "bar.far"],
         )
         return [
             self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(relpath))
+                self._api.path.realpath(self.build_dir / relpath)
             )
             for relpath in relpaths
         ]
@@ -235,7 +235,7 @@ class _FuchsiaBuildResults:
 
         def abspath(relpath_in_build_dir):
             return self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(relpath_in_build_dir))
+                self._api.path.realpath(self.build_dir / relpath_in_build_dir)
             )
 
         assembly_manifests = [
@@ -281,7 +281,7 @@ class _FuchsiaBuildResults:
         for path in self.gn_results.generated_sources:
             try:
                 abspath = self._api.path.abs_to_path(
-                    self._api.path.realpath(self.build_dir.join(path.lstrip("/")))
+                    self._api.path.realpath(self.build_dir.joinpath(path.lstrip("/")))
                 )
             except ValueError:  # pragma: no cover
                 raise self._api.step.StepFailure(
@@ -502,7 +502,7 @@ class _FuchsiaBuildResults:
         assert gcs_bucket
         with self._api.step.nest("upload build results"):
             for archive in self.archives:
-                path = self.build_dir.join(archive["path"])
+                path = self.build_dir / archive["path"]
 
                 # Upload the archive
                 self._api.gsutil.upload_namespaced_file(
@@ -560,7 +560,7 @@ class _GNResults:
         """
         return self._api.file.read_json(
             "read generated sources",
-            self.build_dir.join("generated_sources.json"),
+            self.build_dir / "generated_sources.json",
             test_data=["generated_header.h"],
         )
 
@@ -569,13 +569,13 @@ class _GNResults:
         """Returns a list of absolute paths to the SDK archives."""
         archives = self._api.file.read_json(
             "read sdk_archives.json",
-            self.build_dir.join("sdk_archives.json"),
+            self.build_dir / "sdk_archives.json",
             test_data=[{"path": "sdk_archives/foo_sdk.tar.gz"}],
         )
         return [
             self._api.path.abs_to_path(
                 self._api.path.realpath(
-                    self.build_dir.join(archive["path"].lstrip("/"))
+                    self.build_dir.joinpath(archive["path"].lstrip("/"))
                 )
             )
             for archive in archives
@@ -616,7 +616,7 @@ class _GNResults:
             # Use normpath to not expand symlinks, this matters for llvm tools
             # which should be called through their symlink.
             return self._api.path.abs_to_path(
-                self._api.path.normpath(self.build_dir.join(tool_relpath))
+                self._api.path.normpath(self.build_dir / tool_relpath)
             )
         except ValueError:  # pragma: no cover
             raise self._api.step.StepFailure(
@@ -628,7 +628,7 @@ class _GNResults:
         tools = {}
         tool_paths_manifest = self._api.file.read_json(
             "read tool_paths manifest",
-            self.build_dir.join(TOOL_PATHS_JSON),
+            self.build_dir / TOOL_PATHS_JSON,
             test_data=[
                 {"name": "foo", "cpu": "x64", "os": "linux", "path": "linux_x64/foo"}
             ],
@@ -661,7 +661,7 @@ class _GNResults:
         # Get a list of individual package archive metadata JSON files.
         package_archive_manifests = self._api.file.read_json(
             "read package_archives manifest list",
-            self.build_dir.join(PACKAGE_ARCHIVES_JSON),
+            self.build_dir / PACKAGE_ARCHIVES_JSON,
             test_data=[
                 "foo/bar/baz.json",
             ],
@@ -671,7 +671,7 @@ class _GNResults:
         package_archives = [
             self._api.file.read_json(
                 "read package archive manifest",
-                self.build_dir.join(manifest),
+                self.build_dir / manifest,
                 test_data={
                     "name": "foo",
                     "cpu": "x64",
@@ -688,7 +688,7 @@ class _GNResults:
             key = (package_archive["name"], package_archive["cpu"])
             path_by_api_level = path_by_api_level_by_key.setdefault(key, {})
             api_level = package_archive["api_level"]
-            far_path = self.build_dir.join(package_archive["path"])
+            far_path = self.build_dir / package_archive["path"]
             if api_level in path_by_api_level:
                 raise self._api.step.StepFailure(
                     f"{PACKAGE_ARCHIVES_JSON} @ {key} contains duplicate "
@@ -704,13 +704,11 @@ class _GNResults:
         manifest."""
         triage_sources_manifest = self._api.file.read_json(
             "read triage_sources manifest",
-            self.build_dir.join(TRIAGE_SOURCES_JSON),
+            self.build_dir / TRIAGE_SOURCES_JSON,
             test_data=self._api.build.test_api.mock_triage_sources_manifest(),
         )
         return [
-            self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(source))
-            )
+            self._api.path.abs_to_path(self._api.path.realpath(self.build_dir / source))
             for source in triage_sources_manifest
         ]
 
@@ -720,12 +718,12 @@ class _GNResults:
         the Fuchsia source tree."""
         rbe_config_manifest = self._api.file.read_json(
             "read rbe_config manifest",
-            self.build_dir.join(RBE_CONFIG_JSON),
+            self.build_dir / RBE_CONFIG_JSON,
             test_data=[{"path": "../../path/to/rbe/config.cfg"}],
         )
         assert len(rbe_config_manifest) == 1
         rbe_config_path = self._api.path.abs_to_path(
-            self._api.path.realpath(self.build_dir.join(rbe_config_manifest[0]["path"]))
+            self._api.path.realpath(self.build_dir / rbe_config_manifest[0]["path"])
         )
         return rbe_config_path
 
@@ -735,20 +733,18 @@ class _GNResults:
         the Fuchsia source tree."""
         vnames_config_manifest = self._api.file.read_json(
             "read vnames_config manifest",
-            self.build_dir.join(VNAMES_CONFIG_JSON),
+            self.build_dir / VNAMES_CONFIG_JSON,
             test_data=[{"path": "../../path/to/infra/vnames.json"}],
         )
         assert len(vnames_config_manifest) == 1
         vnames_json_path = self._api.path.abs_to_path(
-            self._api.path.realpath(
-                self.build_dir.join(vnames_config_manifest[0]["path"])
-            )
+            self._api.path.realpath(self.build_dir / vnames_config_manifest[0]["path"])
         )
         return vnames_json_path
 
     @property
     def compdb_path(self):
-        return self.build_dir.join(GN_COMPDB_FILENAME)
+        return self.build_dir / GN_COMPDB_FILENAME
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
@@ -812,7 +808,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ) as presentation, self.m.macos_sdk(), cache_ctx:
             fint_params = self.m.file.read_text(
                 "read fint params",
-                checkout.root_dir.join(fint_params_path),
+                checkout.root_dir / fint_params_path,
                 test_data='field: "value"',
             )
             presentation.logs["fint_params"] = fint_params
@@ -832,7 +828,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             # Upload tests.json to Logdog so it's available to aid in debugging.
             self.m.file.read_text(
-                "read tests.json", gn_results.build_dir.join("tests.json")
+                "read tests.json", gn_results.build_dir / "tests.json"
             )
 
             if (
@@ -891,7 +887,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # We choose the path to be intentionally different from
             # "out/default" because that is what most developers use locally and we
             # want to prevent the build from relying on those directory names.
-            build_dir = checkout.root_dir.join("out", "not-default")
+            build_dir = checkout.root_dir.joinpath("out", "not-default")
 
         # with_options() normally handles setting up the macOS SDK, but we need
         # to ensure it's set up here to support recipes that call `gen()`
@@ -910,7 +906,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "gn gen",
                 "set",
                 fint_path,
-                checkout.root_dir.join(fint_params_path),
+                checkout.root_dir / fint_params_path,
                 context,
                 use_sandboxing=use_sandboxing,
             )
@@ -975,7 +971,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_dir,
                 artifacts,
                 fint_path=fint_path,
-                fint_params_path=checkout.root_dir.join(fint_params_path),
+                fint_params_path=checkout.root_dir / fint_params_path,
                 fint_context=context,
             )
 
@@ -1122,7 +1118,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 for df in fint_build_artifacts.debug_files:
                     tree.register_link(
                         self.m.path.abs_to_path(df.path),
-                        linkname=tree.root.join(df.upload_dest),
+                        linkname=tree.root / df.upload_dest,
                     )
                 tree.create_links("create symlinks")
                 upload_step = self.m.gsutil.upload_namespaced_directory(
@@ -1251,7 +1247,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def _fint_path(self, checkout):
         """Builds and returns the path to a fint executable."""
         fint_path = self.m.path.mkdtemp("fint").join("fint")
-        bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
+        bootstrap_path = checkout.root_dir.joinpath(
+            "tools", "integration", "bootstrap.sh"
+        )
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
 

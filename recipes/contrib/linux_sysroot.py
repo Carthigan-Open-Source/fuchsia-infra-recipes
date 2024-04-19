@@ -31,7 +31,7 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    lockfile = checkout.root_dir.join(
+    lockfile = checkout.root_dir.joinpath(
         "tools", "debroot", "cmd", f"{props.release or 'packages'}.lock"
     )
     sysroot_dir = api.path.mkdtemp("sysroot")

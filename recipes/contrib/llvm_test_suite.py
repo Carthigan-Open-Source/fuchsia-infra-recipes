@@ -28,7 +28,7 @@ def RunSteps(api, props):
     target_platform = props.platform or api.cipd_util.platform_name
 
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package(
@@ -55,21 +55,21 @@ def RunSteps(api, props):
         or "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
     )
 
-    build_dir = api.path.start_dir.join("test-suite-build")
+    build_dir = api.path.start_dir / "test-suite-build"
     api.file.ensure_directory("create test-suite-build dir", build_dir)
 
     with api.step.nest("test-suite"):
         api.cmake.build_with_ninja(
             src_dir=test_suite_dir,
             build_dir=build_dir,
-            cache=test_suite_dir.join("cmake", "caches", "O3.cmake"),
+            cache=test_suite_dir.joinpath("cmake", "caches", "O3.cmake"),
             extra_args=[
                 f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-                f"-DCMAKE_C_COMPILER={clang_dir.join('bin', 'clang')}",
-                f"-DCMAKE_CXX_COMPILER={clang_dir.join('bin', 'clang++')}",
+                f"-DCMAKE_C_COMPILER={clang_dir.joinpath('bin', 'clang')}",
+                f"-DCMAKE_CXX_COMPILER={clang_dir.joinpath('bin', 'clang++')}",
                 "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread",
                 "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread",
-                f"-DCMAKE_SYSROOT={cipd_dir.join(target_platform)}",
+                f"-DCMAKE_SYSROOT={cipd_dir / target_platform}",
                 "-DTEST_SUITE_CXX_ABI=libc++",
             ],
         )
@@ -79,7 +79,7 @@ def RunSteps(api, props):
                 "vpython3",
                 api.resource("llvm-lit.py"),
                 "-o",
-                api.json.output(leak_to=build_dir.join("results.json")),
+                api.json.output(leak_to=build_dir / "results.json"),
                 build_dir,
             ],
         )

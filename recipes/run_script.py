@@ -30,7 +30,7 @@ COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 
 
 def RunSteps(api, props):
-    checkout_dir = api.path.start_dir.join("checkout")
+    checkout_dir = api.path.start_dir / "checkout"
     if props.checkout_with_repo:
         assert (
             not props.shallow_checkout
@@ -74,7 +74,7 @@ def RunSteps(api, props):
         )
 
     tempdir = api.path.mkdtemp()
-    commit_msg_file = tempdir.join("commit_message.txt")
+    commit_msg_file = tempdir / "commit_message.txt"
     env = {COMMIT_MESSAGE_FILE_ENV: commit_msg_file}
     with api.context(cwd=checkout_dir, env=env):
         script_configs = []
@@ -99,7 +99,7 @@ def RunSteps(api, props):
                 )
             repo_dir = checkout_dir
             if props.roll_dir:
-                repo_dir = repo_dir.join(props.roll_dir)
+                repo_dir = repo_dir / props.roll_dir
             change = api.auto_roller.attempt_roll(
                 props.roll_options,
                 repo_dir=repo_dir,
@@ -109,7 +109,7 @@ def RunSteps(api, props):
 
 
 def process_script(api, script_config, props, checkout_dir):
-    cmd = [checkout_dir.join(script_config.script)]
+    cmd = [checkout_dir / script_config.script]
 
     cmd.extend(script_config.script_args)
 
@@ -201,7 +201,7 @@ def upload_to_cipd(
         final_tags = dict(tags)
         final_tags.update(metadata.get("tags", {}))
         api.cipd.create_from_yaml(
-            checkout_dir.join(metadata["path"]),
+            checkout_dir / metadata["path"],
             refs=["latest"] + metadata.get("refs", []),
             tags=final_tags,
         )

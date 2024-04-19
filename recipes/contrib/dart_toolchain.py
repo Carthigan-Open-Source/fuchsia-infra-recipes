@@ -70,8 +70,8 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         DEPOT_TOOLS_GIT, submodules=False, step_name="depot_tools"
     )
 
-    dart_dir = api.path.start_dir.join("dart")
-    sdk_dir = dart_dir.join("sdk")
+    dart_dir = api.path.start_dir / "dart"
+    sdk_dir = dart_dir / "sdk"
 
     _, revision = api.git_checkout(
         repository, path=sdk_dir, submodules=False, step_name="dart-sdk"
@@ -120,7 +120,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     build_cpu = "x64"
 
     def out_dir(cpu):
-        return sdk_dir.join(
+        return sdk_dir.joinpath(
             "xcodebuild" if api.platform.is_mac else "out",
             "Release"
             + ("X" if host_cpu == cpu and host_cpu != build_cpu else "")
@@ -178,7 +178,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             )
 
     with api.step.nest("install"):
-        pkg_dir = api.path.cleanup_dir.join("dart-sdk")
+        pkg_dir = api.path.cleanup_dir / "dart-sdk"
         api.file.copytree(
             "install dart-sdk",
             out_dir(host_cpu).join("dart-sdk"),
@@ -191,14 +191,14 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             if target_cpu.startswith("sim"):
                 target_cpu = target_cpu[3:]
             for tool in ["gen_snapshot", "gen_snapshot_product"]:
-                src = exe_dir.join(tool + ("" if is_host else "_fuchsia"))
+                src = exe_dir.joinpath(tool + ("" if is_host else "_fuchsia"))
                 dst_name = f"{tool}.{host_os if is_host else 'fuchsia'}-{target_cpu}"
-                dst = pkg_dir.join("bin", dst_name)
+                dst = pkg_dir.joinpath("bin", dst_name)
                 api.file.copy(f"install {dst_name}", src, dst)
 
     dart_sdk_version = api.file.read_text(
         "read dart-sdk version",
-        pkg_dir.join("version"),
+        pkg_dir / "version",
         test_data="2.0.0-edge." + revision + "\n",
     ).strip()
 

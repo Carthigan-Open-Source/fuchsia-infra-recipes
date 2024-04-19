@@ -66,14 +66,14 @@ def RunSteps(api, props):
     git_checkout.revision = revision
     version_data = api.file.read_text(
         "read ninja revision",
-        src_dir.join("src", "version.cc"),
+        src_dir.joinpath("src", "version.cc"),
         test_data='\nconst char* kNinjaVersion = "1.10.2.git";\n',
     )
     ninja_version = read_revision(api, version_data)
     api.step.empty("ninja version", step_text=ninja_version)
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
@@ -84,14 +84,14 @@ def RunSteps(api, props):
             )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
-            directory = manifest.directories[str(cipd_dir.join(subdir))]
+            directory = manifest.directories[str(cipd_dir / subdir)]
             directory.cipd_server_host = CIPD_SERVER_HOST
             for pin in pins:
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
 
     api.file.write_proto(
         "source manifest",
-        src_dir.join("source_manifest.json"),
+        src_dir / "source_manifest.json",
         manifest,
         "JSONPB",
     )
@@ -100,7 +100,7 @@ def RunSteps(api, props):
         googletest_src_dir, _ = api.git_checkout(
             GOOGLETEST_GIT_URL, fallback_ref=GOOGLETEST_REVISION
         )
-        googletest_install_dir = api.path.start_dir.join("googletest_install")
+        googletest_install_dir = api.path.start_dir / "googletest_install"
 
         arguments = {}
         with api.macos_sdk(), api.windows_sdk():
@@ -155,7 +155,7 @@ def RunSteps(api, props):
                 env = {
                     "CC": config["cc"],
                     "CXX": config["cxx"],
-                    "AR": f"{cipd_dir.join('bin', 'llvm-ar')}",
+                    "AR": f"{cipd_dir.joinpath('bin', 'llvm-ar')}",
                     "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
                 }
                 env["LDFLAGS"] = triple
@@ -169,7 +169,7 @@ def RunSteps(api, props):
                         "configure",
                         [
                             "python3",
-                            rpmalloc_src_dir.join("configure.py"),
+                            rpmalloc_src_dir / "configure.py",
                             "-c",
                             "release",
                             "-a",
@@ -199,9 +199,9 @@ def RunSteps(api, props):
                     api.ninja("ninja", [rpmalloc_static_lib])
 
     staging_dir = api.path.mkdtemp("ninja")
-    build_dir = staging_dir.join("ninja_build_dir")
+    build_dir = staging_dir / "ninja_build_dir"
     api.file.ensure_directory("create build dir", build_dir)
-    pkg_dir = staging_dir.join("ninja")
+    pkg_dir = staging_dir / "ninja"
     api.file.ensure_directory("create pkg dir", pkg_dir)
     cmake_src_dir = src_dir
 
@@ -209,9 +209,9 @@ def RunSteps(api, props):
         # Building Ninja with rpmalloc without modifying the upstream project.
         # See https://github.com/ninja-build/ninja/pull/2071
         # In a nutshell, generate a tiny CMakeList.txt file in a different directory
-        cmake_src_dir = staging_dir.join("rpmalloc_link_src_dir")
+        cmake_src_dir = staging_dir / "rpmalloc_link_src_dir"
         api.file.ensure_directory("create rpmalloc_link source dir", cmake_src_dir)
-        cmakelists_txt_file = cmake_src_dir.join("CMakeLists.txt")
+        cmakelists_txt_file = cmake_src_dir / "CMakeLists.txt"
         cmake_ninja_src_dir = api.path.relpath(src_dir, cmake_src_dir)
         cmake_rpmalloc_lib = api.path.abspath(
             api.path.join(rpmalloc_src_dir, rpmalloc_static_lib)
@@ -260,10 +260,10 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         if target_platform == host_platform:
             api.ninja("test", ["test"], build_dir=build_dir)
 
-    ninja = pkg_dir.join("bin", f"ninja{'.exe' if api.platform.is_win else ''}")
+    ninja = pkg_dir.joinpath("bin", f"ninja{'.exe' if api.platform.is_win else ''}")
 
     # TODO(fxbug.dev/86997): Remove the duplicated ninja binary after transition completes
-    copied_ninja = pkg_dir.join("ninja" + (".exe" if api.platform.is_win else ""))
+    copied_ninja = pkg_dir.joinpath("ninja" + (".exe" if api.platform.is_win else ""))
     api.file.copy("duplicate ninja binary", ninja, copied_ninja)
 
     # Upload the installation to CAS.
@@ -291,7 +291,7 @@ def read_revision(api, source):
 
 def get_sysroot(api, cipd_dir, platform):
     if platform.is_linux:
-        return cipd_dir.join("sysroot")
+        return cipd_dir / "sysroot"
     if platform.is_mac:
         return api.macos_sdk.sysroot
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
@@ -304,21 +304,21 @@ def get_build_config(api, cipd_dir, platform):
     if platform.is_win:
         config.update(
             {
-                "cc": cipd_dir.join("bin", "clang-cl.exe"),
-                "cxx": cipd_dir.join("bin", "clang-cl.exe"),
+                "cc": cipd_dir.joinpath("bin", "clang-cl.exe"),
+                "cxx": cipd_dir.joinpath("bin", "clang-cl.exe"),
                 "sysroot": api.windows_sdk.sdk_dir,
             }
         )
     else:
         config.update(
             {
-                "cc": cipd_dir.join("bin", "clang"),
-                "cxx": cipd_dir.join("bin", "clang++"),
+                "cc": cipd_dir.joinpath("bin", "clang"),
+                "cxx": cipd_dir.joinpath("bin", "clang++"),
                 "sysroot": get_sysroot(api, cipd_dir, platform),
             }
         )
     if platform.is_mac:
-        config["link_flags"] = f"-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+        config["link_flags"] = f"-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
 
     return config
 

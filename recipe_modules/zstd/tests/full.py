@@ -11,7 +11,7 @@ DEPS = [
 def RunSteps(api):
     api.zstd.build(
         cmake_extra_args=["-CMAKE_ARG=foo"],
-        install_dir=api.path.start_dir.join("install"),
+        install_dir=api.path.start_dir / "install",
     )
 
 

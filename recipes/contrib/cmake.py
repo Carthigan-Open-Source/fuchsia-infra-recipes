@@ -48,7 +48,7 @@ def RunSteps(api, props):
     manifest = Manifest()
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if target_platform.is_win:
@@ -58,7 +58,7 @@ def RunSteps(api, props):
             )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
-            directory = manifest.directories[relpath(api, cipd_dir.join(subdir))]
+            directory = manifest.directories[relpath(api, cipd_dir / subdir)]
             directory.cipd_server_host = CIPD_SERVER_HOST
             for pin in pins:
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
@@ -68,9 +68,9 @@ def RunSteps(api, props):
         if target_platform.is_win:
             options.extend(
                 [
-                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
                     f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                     f"-DCMAKE_SYSROOT={api.windows_sdk.sdk_dir}",
                     "-DCMAKE_MT=mt.exe",
@@ -80,9 +80,9 @@ def RunSteps(api, props):
         else:
             options.extend(
                 [
-                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
                     f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                 ]
             )
@@ -92,7 +92,7 @@ def RunSteps(api, props):
             options.extend(
                 [f"-DCMAKE_SYSROOT={api.macos_sdk.sysroot}"]
                 + [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
@@ -108,7 +108,7 @@ def RunSteps(api, props):
             )
 
         with api.step.nest("boringssl"):
-            boringssl_src_dir = api.path.start_dir.join("src", "boringssl")
+            boringssl_src_dir = api.path.start_dir.joinpath("src", "boringssl")
             _, revision = api.git_checkout(
                 BORINGSSL_GIT_URL,
                 path=boringssl_src_dir,
@@ -122,8 +122,8 @@ def RunSteps(api, props):
             git_checkout.repo_url = BORINGSSL_GIT_URL
             git_checkout.revision = revision
 
-            boringssl_build_dir = api.path.start_dir.join("src", "boringssl-build")
-            boringssl_install_dir = api.path.start_dir.join("boringssl")
+            boringssl_build_dir = api.path.start_dir.joinpath("src", "boringssl-build")
+            boringssl_install_dir = api.path.start_dir / "boringssl"
             api.cmake.build_with_ninja(
                 src_dir=boringssl_src_dir,
                 build_dir=boringssl_build_dir,
@@ -131,11 +131,11 @@ def RunSteps(api, props):
                 build_type="Release",
                 extra_args=[
                     "-DCMAKE_INSTALL_PREFIX=",
-                    f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}",
+                    f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ]
                 + (
                     [
-                        f"-DCMAKE_ASM_NASM_COMPILER={cipd_dir.join('bin', 'yasm.exe')}",
+                        f"-DCMAKE_ASM_NASM_COMPILER={cipd_dir.joinpath('bin', 'yasm.exe')}",
                     ]
                     if target_platform.is_win
                     else []
@@ -143,7 +143,7 @@ def RunSteps(api, props):
                 + options,
             )
 
-        src_dir = api.path.start_dir.join("src", "cmake")
+        src_dir = api.path.start_dir.joinpath("src", "cmake")
         _, revision = api.git_checkout(
             GIT_URL, path=src_dir, fallback_ref="refs/heads/master"
         )
@@ -151,8 +151,8 @@ def RunSteps(api, props):
         git_checkout.repo_url = GIT_URL
         git_checkout.revision = revision
 
-        build_dir = api.path.start_dir.join("src", "cmake-build")
-        install_dir = api.path.start_dir.join("cmake")
+        build_dir = api.path.start_dir.joinpath("src", "cmake-build")
+        install_dir = api.path.start_dir / "cmake"
         api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_dir=build_dir,
@@ -163,7 +163,7 @@ def RunSteps(api, props):
                 "-DCMAKE_INSTALL_PREFIX=",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                 "-DCMAKE_USE_OPENSSL=ON",
-                f"-DOpenSSL_DIR={boringssl_install_dir.join('lib', 'cmake', 'OpenSSL')}",
+                f"-DOpenSSL_DIR={boringssl_install_dir.joinpath('lib', 'cmake', 'OpenSSL')}",
                 "-DCMake_BUILD_LTO=ON",
                 # TODO(phosek): build ncurses?
                 "-DBUILD_CursesDialog=OFF",
@@ -172,7 +172,7 @@ def RunSteps(api, props):
         )
         version_data = api.file.read_text(
             "read cmake revision",
-            build_dir.join("Source", "cmVersionConfig.h"),
+            build_dir.joinpath("Source", "cmVersionConfig.h"),
             test_data='\n#define CMake_VERSION "3.22.20211015-gc5ae200"\n',
         )
         regex = re.compile(r"CMake\_VERSION (\"[a-z0-9.-]+\")")
@@ -186,7 +186,7 @@ def RunSteps(api, props):
 
     api.file.write_proto(
         "source manifest",
-        install_dir.join("source_manifest.json"),
+        install_dir / "source_manifest.json",
         manifest,
         "JSONPB",
     )

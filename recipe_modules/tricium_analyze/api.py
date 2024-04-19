@@ -244,7 +244,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # recipes check out that repo. Therefore, we default to the hard-coded
         # version and use the canonical one if present.
         inclusive_word_replacements = INCLUSIVE_WORD_REPLACEMENTS
-        inclusive_file = self.checkout.root_dir.join(
+        inclusive_file = self.checkout.root_dir.joinpath(
             "tools", "mdlint", "rules", "respectful_code_words.json"
         )
         if self.m.path.exists(inclusive_file):
@@ -556,7 +556,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self.m.step.nest("clang-tidy"):
             clang_tidy = self.build_results.tool("clang-tidy")
             clang_tidy_diff = self.build_results.tool("clang-tidy-diff")
-            warnings_file = self.m.path.cleanup_dir.join("clang_tidy_fixes.yaml")
+            warnings_file = self.m.path.cleanup_dir / "clang_tidy_fixes.yaml"
 
             diff = self.m.git(
                 "get file diff",
@@ -601,7 +601,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 errors = self._parse_warnings(warnings_file)
 
                 self.m.path.mock_add_paths(
-                    self.checkout.root_dir.join("path", "to", "file.cpp")
+                    self.checkout.root_dir.joinpath("path", "to", "file.cpp")
                 )
                 # We iterate through all produced error sets...
                 for check in errors:
@@ -609,7 +609,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     for err in errors[check]:
                         # ...and extract the information from that error for a comment.
                         error_filepath = self.m.path.abspath(
-                            self.build_results.build_dir.join(
+                            self.build_results.build_dir.joinpath(
                                 err["DiagnosticMessage"]["FilePath"]
                             )
                         )

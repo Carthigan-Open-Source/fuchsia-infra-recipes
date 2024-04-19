@@ -18,7 +18,7 @@ DEPS = [
 
 def RunSteps(api):
     checkout_dir = api.path.mkdtemp("checkout")
-    shac_path = checkout_dir.join("shac")
+    shac_path = checkout_dir / "shac"
     api.shac.check(
         root=checkout_dir,
         shac_path=shac_path,

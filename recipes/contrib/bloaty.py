@@ -35,10 +35,10 @@ def RunSteps(api, props):
 
     checkout_root, revision = api.git_checkout(repo, rebase_merges=True)
 
-    build_dir = api.path.start_dir.join("bloaty_build")
+    build_dir = api.path.start_dir / "bloaty_build"
     api.file.ensure_directory("ensure build dir", build_dir)
 
-    cipd_dir = api.path.start_dir.join("cipd")
+    cipd_dir = api.path.start_dir / "cipd"
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package(
@@ -52,16 +52,16 @@ def RunSteps(api, props):
         api.cipd.ensure(cipd_dir, pkgs)
 
     with api.goma():
-        env = {"RUSTC": cipd_dir.join("bin", "rustc")}
+        env = {"RUSTC": cipd_dir.joinpath("bin", "rustc")}
         with api.linux_sdk(), api.macos_sdk(), api.context(env=env):
             options = (
                 [
-                    f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-                    f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-                    f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-                    f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-                    f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-                    f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+                    f"-DCMAKE_LINKER={cipd_dir.joinpath('bin', 'ld.lld')}",
+                    f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
+                    f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
+                    f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
+                    f"-DCMAKE_RANLIB={cipd_dir.joinpath('bin', 'llvm-ranlib')}",
+                    f"-DCMAKE_STRIP={cipd_dir.joinpath('bin', 'llvm-strip')}",
                     "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
                 ]
                 if target_platform.is_linux
@@ -73,13 +73,13 @@ def RunSteps(api, props):
                 build_type="Release",
                 ninja_jobs=api.goma.jobs,
                 extra_args=[
-                    f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir / 'gomacc'}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
                     f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
-                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={api.goma.goma_dir / 'gomacc'}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
                     f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
-                    f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir.join('bin')}",
+                    f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir / 'bin'}",
                 ]
                 + options,
             )
@@ -93,7 +93,7 @@ def RunSteps(api, props):
         api.cipd_util.upload_package(
             pkg_name=f"fuchsia/third_party/bloaty/{target_platform}",
             pkg_root=build_dir,
-            pkg_paths=[build_dir.join("bloaty")],
+            pkg_paths=[build_dir / "bloaty"],
             search_tag={"git_revision": revision},
             repository=repo,
         )

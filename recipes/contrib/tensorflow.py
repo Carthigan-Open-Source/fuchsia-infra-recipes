@@ -34,9 +34,9 @@ def RunSteps(api, props):
             pkg_url = URL_TEMPLATE.format(
                 PLATFORMS_TO_TARGETS[platform], props.version, extension
             )
-            pkg_file = api.path.start_dir.join(f"libtensorflow-{platform}.{extension}")
+            pkg_file = api.path.start_dir / f"libtensorflow-{platform}.{extension}"
             api.url.get_file(pkg_url, pkg_file, step_name="fetch libtensorflow")
-            pkg_dir = api.path.start_dir.join(f"libtensorflow-{platform}")
+            pkg_dir = api.path.start_dir / f"libtensorflow-{platform}"
             api.archive.extract("extract libtensorflow", pkg_file, pkg_dir)
 
             api.cipd_util.upload_package(

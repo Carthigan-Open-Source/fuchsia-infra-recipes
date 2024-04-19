@@ -63,7 +63,7 @@ class JiriApi(recipe_api.RecipeApi):
             "-analytics-opt=false",
             "-rewrite-sso-to-https=true",
             "-cache",
-            self.m.path.cache_dir.join("git"),
+            self.m.path.cache_dir / "git",
             f"-fetch-optional={','.join(attributes)}",
         ]
         if dissociate:
@@ -177,9 +177,9 @@ class JiriApi(recipe_api.RecipeApi):
                     "name": p,
                     # Specify a path under start_dir to satisfy consumers that expect a
                     # "realistic" path, such as LUCI's PathApi.abs_to_path.
-                    "path": str(self.m.path.start_dir.join("path", "to", p)),
+                    "path": str(self.m.path.start_dir.joinpath("path", "to", p)),
                     "version": "git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337",
-                    "manifest": str(self.m.path.start_dir.join(p, "manifest")),
+                    "manifest": str(self.m.path.start_dir.joinpath(p, "manifest")),
                 }
                 for p in packages
             ]

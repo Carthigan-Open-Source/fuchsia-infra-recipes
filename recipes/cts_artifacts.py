@@ -32,7 +32,7 @@ def RunSteps(api, props):
     if gitiles_commit.project == "integration" and gitiles_commit.ref.startswith(
         "refs/heads/releases/"
     ):
-        integration_root = checkout.root_dir.join("integration")
+        integration_root = checkout.root_dir / "integration"
         release_version = api.release.get_current_release_version(integration_root)
         sdk_id = str(release_version) if release_version else None
 

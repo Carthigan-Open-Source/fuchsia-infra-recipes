@@ -26,10 +26,10 @@ def RunSteps(api, props):
         project=props.project,
     )
 
-    project_dir = checkout_dir.join(props.project)
+    project_dir = checkout_dir / props.project
     lockfile_script = props.lockfile_script or "update-lockfiles.sh"
 
-    lockfile_script_path = project_dir.join(lockfile_script)
+    lockfile_script_path = project_dir / lockfile_script
     with api.context(cwd=project_dir):
         api.step(
             f"run {lockfile_script}", [lockfile_script_path, "--jiri", api.jiri.jiri]

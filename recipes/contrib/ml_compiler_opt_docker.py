@@ -37,7 +37,7 @@ def RunSteps(api, props):
     with api.context(cwd=ml_dir):
         try:
             api.docker.build(
-                dockerfile=ml_dir.join("Dockerfile"),
+                dockerfile=ml_dir / "Dockerfile",
                 tags=[
                     container_tag,
                     container_tag + ":" + revision,

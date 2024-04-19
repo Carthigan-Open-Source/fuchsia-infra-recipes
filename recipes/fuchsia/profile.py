@@ -111,7 +111,7 @@ def RunSteps(api, props):
     # Upload the profile to cas/cipd
     with api.step.nest("merge profile data and upload to CAS and CIPD"):
         profile_dir = api.path.mkdtemp("profdata")
-        profile_path = profile_dir.join("fuchsia.profdata")
+        profile_path = profile_dir / "fuchsia.profdata"
         # TODO(fxbug.dev/124414): Rust and C/C++ use different versions of llvm in fuchsia builds.
         # It's possible the profile data & llvm-profdata tool are incompatible between versions.
         # For now only C/C++ code is instrumented in the fuchsia profile variant.

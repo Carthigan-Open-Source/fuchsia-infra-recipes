@@ -175,7 +175,7 @@ class FuchsiaTestResults:
     @property
     def snapshot_path(self):
         """Returns the snapshot.zip path."""
-        snapshot_zip = self.results_dir.join(self._api.testing_requests.SNAPSHOT_NAME)
+        snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         if self._api.path.exists(snapshot_zip):
             return snapshot_zip
         return None  # pragma: no cover
@@ -272,7 +272,7 @@ class FuchsiaTestResults:
         if output_path not in self._outputs:
             self._outputs[output_path] = self._api.file.read_text(
                 f"read {output_path}",
-                self.results_dir.join(output_path),
+                self.results_dir / output_path,
                 # We're returning the log contents to be attached to other
                 # steps, so no need to log them here.
                 include_log=False,
@@ -296,7 +296,7 @@ class FuchsiaTestResults:
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.
-                summary_path = upload_dir.join(TEST_SUMMARY_JSON)
+                summary_path = upload_dir / TEST_SUMMARY_JSON
                 assert not self._api.path.exists(
                     summary_path
                 ), f"test output files should not be named {TEST_SUMMARY_JSON}"
@@ -318,20 +318,20 @@ class FuchsiaTestResults:
                 self._api.file.move(
                     "move snapshot to output dir",
                     snapshot_zip,
-                    upload_dir.join(self._api.testing_requests.SNAPSHOT_NAME),
+                    upload_dir / self._api.testing_requests.SNAPSHOT_NAME,
                 )
 
             # If an output was important enough to present (meaning it's in _outputs),
             # we should upload it so it can be shown in Sponge, etc.
             with self._api.step.nest("move test outputs"):
                 for output in sorted(self._outputs):
-                    dest = upload_dir.join(output)
+                    dest = upload_dir / output
                     self._api.file.ensure_directory(
                         "mkdir", self._api.path.dirname(dest)
                     )
                     self._api.file.move(
                         "mv",
-                        self.results_dir.join(output),
+                        self.results_dir / output,
                         dest,
                     )
             self._upload_outputs(gcs_bucket, upload_dir)
@@ -377,7 +377,7 @@ class FuchsiaTestResults:
         )
 
     def run_triage(self, triage_tool, triage_sources):
-        snapshot_zip = self.results_dir.join(self._api.testing_requests.SNAPSHOT_NAME)
+        snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
             return
@@ -402,7 +402,8 @@ class FuchsiaTestResults:
                 ok_ret="any",
                 stdout=self._api.raw_io.output_text(
                     # Write to the results_dir so it gets uploaded to ResultDB.
-                    leak_to=self.results_dir.join(output_file)
+                    leak_to=self.results_dir
+                    / output_file
                 ),
                 step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
                     "triage info"
@@ -481,7 +482,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
         swarming_output = _LogToProcess(
             name=self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
-            path=result.output_dir.join(
+            path=result.output_dir.joinpath(
                 self._api.testing_requests.TEST_TASK_OUTPUT_FILE
             ),
             data=self._api.file.read_raw("read task stdio", result.text_output_file),
@@ -560,11 +561,11 @@ class Task(swarming_retry_api.TriggeredTask):
         # test_results_dir to upload to ResultDB.
         for log in to_process:
             self._api.file.copy(
-                f"copy {log.name}", log.path, test_results_dir.join(log.name)
+                f"copy {log.name}", log.path, test_results_dir / log.name
             )
 
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
-        summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
+        summary_json_path = test_results_dir / TEST_SUMMARY_JSON
 
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
@@ -745,7 +746,7 @@ class TestingApi(recipe_api.RecipeApi):
                 self.m.testing_requests.TEST_RESULTS_DIR_NAME + "/"
             ):
                 test_results_path = str(
-                    task_result.output_dir.join(
+                    task_result.output_dir.joinpath(
                         self.m.testing_requests.TEST_RESULTS_DIR_NAME
                     )
                 )
@@ -765,7 +766,7 @@ class TestingApi(recipe_api.RecipeApi):
         # existence of the paths it returns, so we must add it separately.
         # We add summary_path because we check for its existence in
         # FuchsiaTestResults._parse_summary().
-        summary_path = test_results_dir.join(TEST_SUMMARY_JSON)
+        summary_path = test_results_dir / TEST_SUMMARY_JSON
         outputs = self.m.file.listdir("get extracted files", test_results_dir)
         if summary_path in outputs:
             self.m.path.mock_add_paths(summary_path)

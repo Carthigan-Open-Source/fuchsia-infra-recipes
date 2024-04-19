@@ -260,7 +260,7 @@ class ShacApi(recipe_api.RecipeApi):
             # Gerrit has no shortcut for regions that apply to the entire file, we
             # must read the whole file to determine what the end line and column
             # should be.
-            lines = self.m.file.read_text(f"read {path}", root.join(path)).split("\n")
+            lines = self.m.file.read_text(f"read {path}", root / path).split("\n")
             region = sarif_pb2.Region(
                 start_line=1,
                 start_column=1,

@@ -146,18 +146,18 @@ def RunSteps(api, props):
             disable_builder_settings(
                 api,
                 settings_name="incremental",
-                settings_path=integration_root.join(props.incremental_settings_path),
+                settings_path=integration_root / props.incremental_settings_path,
             )
         if props.size_creep_settings_path:
             disable_builder_settings(
                 api,
                 settings_name="size creep",
-                settings_path=integration_root.join(props.size_creep_settings_path),
+                settings_path=integration_root / props.size_creep_settings_path,
             )
         if props.incremental_settings_path or props.size_creep_settings_path:
             api.step(
                 "generate configs",
-                [integration_root.join(props.config_generator_path)],
+                [integration_root / props.config_generator_path],
             )
 
         # Create commit to mark the creation of the branch, possibly including

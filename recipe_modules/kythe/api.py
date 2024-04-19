@@ -19,8 +19,8 @@ class KytheApi(recipe_api.RecipeApi):
 
         # Fetch kythe binaries from CIPD
         start_dir = self.m.path.start_dir
-        kythe_dir = start_dir.join("kythe")
-        kythe_libs_dir = start_dir.join("kythe-libs")
+        kythe_dir = start_dir / "kythe"
+        kythe_libs_dir = start_dir / "kythe-libs"
         # Can't use parens around with statement arguments.
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
@@ -35,7 +35,7 @@ class KytheApi(recipe_api.RecipeApi):
 
     def _merge_kzips(self, name, kzips, output_path):
         cmd = [
-            self.kythe_dir.join("tools", "kzip"),
+            self.kythe_dir.joinpath("tools", "kzip"),
             "merge",
             "-encoding",
             "PROTO",
@@ -50,10 +50,10 @@ class KytheApi(recipe_api.RecipeApi):
         self.m.step(
             "extract C++ kzips",
             [
-                self.kythe_dir.join("tools", "runextractor"),
+                self.kythe_dir.joinpath("tools", "runextractor"),
                 "compdb",
                 "-extractor",
-                self.kythe_dir.join("extractors", "cxx_extractor"),
+                self.kythe_dir.joinpath("extractors", "cxx_extractor"),
                 "-path",
                 compdb_path,
             ],
@@ -69,11 +69,11 @@ class KytheApi(recipe_api.RecipeApi):
         self.m.step(
             "extract Rust kzips",
             [
-                self.kythe_dir.join("extractors", "fuchsia_rust_extractor"),
+                self.kythe_dir.joinpath("extractors", "fuchsia_rust_extractor"),
                 "--basedir",
                 build_dir,
                 "--inputdir",
-                build_dir.join("save-analysis-temp"),
+                build_dir / "save-analysis-temp",
                 "--output",
                 kzip_dir,
                 "--revisions",
@@ -84,7 +84,7 @@ class KytheApi(recipe_api.RecipeApi):
     def _validate(self, kzip_path):
         info = self.m.step(
             "validate kzip",
-            [self.kythe_dir.join("tools", "kzip"), "info", "--input", kzip_path],
+            [self.kythe_dir.joinpath("tools", "kzip"), "info", "--input", kzip_path],
             stdout=self.m.json.output(),
         ).stdout
         if info is None:
@@ -109,12 +109,12 @@ class KytheApi(recipe_api.RecipeApi):
         vnames_path=None,
     ):
         if compdb_path is None:
-            compdb_path = build_dir.join("compile_commands.json")
+            compdb_path = build_dir / "compile_commands.json"
 
         self._ensure()
 
         # Run `runextractor` on compile_commands.json
-        kzip_dir = self.m.path.start_dir.join("kythe-output")
+        kzip_dir = self.m.path.start_dir / "kythe-output"
         self.m.file.ensure_directory("kzip directory", kzip_dir)
         env = {
             "KYTHE_CORPUS": corpus,
@@ -132,7 +132,7 @@ class KytheApi(recipe_api.RecipeApi):
 
         # Merge kzips
         kzips = self.m.file.glob_paths("glob kzips", kzip_dir, "*.kzip")
-        kzip_path = kzip_dir.join("merged.kzip")
+        kzip_path = kzip_dir / "merged.kzip"
 
         # First merge kzips in groups of 10k, to avoid overflowing the allowed
         # buffer for command line arguments.
@@ -142,7 +142,7 @@ class KytheApi(recipe_api.RecipeApi):
         while partitions * partition_size < len(kzips):
             already_merged = partitions * partition_size
             to_be_merged = already_merged + partition_size
-            intermediary_kzip = kzip_dir.join(f"intermediate_{partitions}.kzip")
+            intermediary_kzip = kzip_dir / f"intermediate_{partitions}.kzip"
             intermediary_kzips.append(intermediary_kzip)
             self._merge_kzips(
                 f"merge next {partition_size} kzips (total {to_be_merged})",

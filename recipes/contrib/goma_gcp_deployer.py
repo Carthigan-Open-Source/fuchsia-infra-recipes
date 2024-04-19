@@ -103,21 +103,23 @@ def RunSteps(
     api.gcloud("config", "set", "project", project, step_name="set gcloud project")
     # checkout
     infra_config_dir, _ = api.git_checkout(repository, submodules=False, cache=False)
-    goma_config_dir = infra_config_dir.join(config_root)
+    goma_config_dir = infra_config_dir / config_root
 
     # for recipe tests, add mock files.
-    api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))
-    api.path.mock_add_paths(goma_config_dir.join("gke-res", "rbe-dev", "storage.yaml"))
+    api.path.mock_add_paths(goma_config_dir.joinpath("gke", "rbe-dev", "cluster.yaml"))
+    api.path.mock_add_paths(
+        goma_config_dir.joinpath("gke-res", "rbe-dev", "storage.yaml")
+    )
     if gke_operation:
-        gke_res_dir = goma_config_dir.join("gke-res", cluster)
-        gke_dir = goma_config_dir.join("gke", cluster)
+        gke_res_dir = goma_config_dir.joinpath("gke-res", cluster)
+        gke_dir = goma_config_dir.joinpath("gke", cluster)
         api.gcloud(
             "deployment-manager",
             "deployments",
             gke_operation,
             f"{cluster}-global-addr",
             "--config",
-            gke_res_dir.join("global-addr.yaml"),
+            gke_res_dir / "global-addr.yaml",
             step_name="deploy-global-addr",
         )
         api.gcloud(
@@ -126,7 +128,7 @@ def RunSteps(
             gke_operation,
             f"{cluster}-storage",
             "--config",
-            gke_res_dir.join("storage.yaml"),
+            gke_res_dir / "storage.yaml",
             step_name="deploy-storage",
         )
         api.gcloud(
@@ -135,12 +137,12 @@ def RunSteps(
             gke_operation,
             cluster,
             "--config",
-            gke_dir.join("cluster.yaml"),
+            gke_dir / "cluster.yaml",
             step_name="deploy-cluster",
         )
 
     if deploy_endpoint:
-        endpoints_dir = goma_config_dir.join("endpoints")
+        endpoints_dir = goma_config_dir / "endpoints"
         ip_name = f"{cluster}-endpoints-address"
         addr = api.gcloud(
             "compute",
@@ -157,11 +159,11 @@ def RunSteps(
             raise api.step.InfraFailure(
                 f"address not found in {ip_name}"
             )  # pragma no cover
-        api_config_yaml = api.path.cleanup_dir.join("api_config.yaml")
-        service_pb = api.path.cleanup_dir.join("service_descriptor.pb")
+        api_config_yaml = api.path.cleanup_dir / "api_config.yaml"
+        service_pb = api.path.cleanup_dir / "service_descriptor.pb"
         generate_yaml_from_template(
             api,
-            endpoints_dir.join("api_config.yaml.in"),
+            endpoints_dir / "api_config.yaml.in",
             api_config_yaml,
             project,
             cluster,
@@ -193,7 +195,7 @@ def RunSteps(
         api.kubectl(
             "apply",
             "-f",
-            str(goma_config_dir.join("k8s", cluster, "goma")),
+            str(goma_config_dir.joinpath("k8s", cluster, "goma")),
             step_name="deploy-goma",
         )
         api.kubectl(
@@ -207,13 +209,13 @@ def RunSteps(
         api.kubectl(
             "apply",
             "-f",
-            str(goma_config_dir.join("k8s", cluster, "backend-config")),
+            str(goma_config_dir.joinpath("k8s", cluster, "backend-config")),
             step_name="deploy-backend-config",
         )
         api.kubectl(
             "apply",
             "-f",
-            str(goma_config_dir.join("k8s", cluster, "ingress")),
+            str(goma_config_dir.joinpath("k8s", cluster, "ingress")),
             step_name="deploy-ingress",
         )
         deploy_nginx_ssl(api, project, cluster)
@@ -229,7 +231,7 @@ def RunSteps(
 
 
 def get_region_for_cluster(api, goma_config_dir, cluster):
-    storage_yaml = goma_config_dir.join("gke-res", cluster, "storage.yaml")
+    storage_yaml = goma_config_dir.joinpath("gke-res", cluster, "storage.yaml")
     if not api.path.exists(storage_yaml):
         raise api.step.StepFailure(f"unknown cluster name {cluster}")  # pragma no cover
     data = api.yaml.read_file(
@@ -279,32 +281,34 @@ def deploy_nginx_ssl(api, project, cluster):
     if kube_result.retcode == 0:
         return
     # Generate new SSL certs.
-    gomatools_dir = api.path.cleanup_dir.join("goma")
+    gomatools_dir = api.path.cleanup_dir / "goma"
     ensure_gomatools(api, gomatools_dir)
     with api.context(cwd=gomatools_dir):
         api.step(
             "gen nginx certs",
             [
-                gomatools_dir.join("tlscert"),
+                gomatools_dir / "tlscert",
                 "-ip",
                 f"{cluster}.endpoints.{project}.cloud.goog",
             ],
         )
     api.file.move(
-        "rename key.pem", gomatools_dir.join("key.pem"), gomatools_dir.join("nginx.key")
+        "rename key.pem",
+        gomatools_dir.joinpath("key.pem"),
+        gomatools_dir.joinpath("nginx.key"),
     )
     api.file.move(
         "rename cert.pem",
-        gomatools_dir.join("cert.pem"),
-        gomatools_dir.join("nginx.crt"),
+        gomatools_dir / "cert.pem",
+        gomatools_dir / "nginx.crt",
     )
     api.kubectl(
         "create",
         "secret",
         "generic",
         "nginx-ssl",
-        f"--from-file={str(gomatools_dir.join('nginx.crt'))}",
-        f"--from-file={str(gomatools_dir.join('nginx.key'))}",
+        f"--from-file={str(gomatools_dir / 'nginx.crt')}",
+        f"--from-file={str(gomatools_dir / 'nginx.key')}",
     )
 
 

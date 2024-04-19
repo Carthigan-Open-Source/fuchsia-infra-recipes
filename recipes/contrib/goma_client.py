@@ -78,7 +78,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
         depot_tools_path, _ = api.git_checkout(DEPOT_TOOLS_GIT)
     # Fetch goma-client
     with api.step.nest("fetch goma-client"), api.context(env=env):
-        goma_client_path = api.path.start_dir.join("goma")
+        goma_client_path = api.path.start_dir / "goma"
         goma_src_path = goma_client_path.join("client")
         api.file.ensure_directory("makedirs goma", goma_client_path)
 
@@ -178,7 +178,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
 
     # Upload to CIPD
     if not dry_run:
-        pkg_dir = build_dir.join(f"goma-{api.platform.name}")
+        pkg_dir = build_dir / f"goma-{api.platform.name}"
         api.cipd_util.upload_package(
             GOMA_CLIENT_CIPD_PATH,
             pkg_dir,

@@ -109,7 +109,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             upload_paths.append(path)
             return self.m.path.relpath(path, start=relative_to)
 
-        test_manifest = build_results.build_dir.join(shard.name + "_tests.json")
+        test_manifest = build_results.build_dir.joinpath(shard.name + "_tests.json")
         self.m.file.write_json(
             "write test manifest",
             test_manifest,
@@ -449,13 +449,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
                 self.m.file.write_json(
                     "write qemu config",
-                    build_results.build_dir.join(config_basename),
+                    build_results.build_dir / config_basename,
                     qemu_config,
                     indent=2,
                 )
-                cleanup_upload_paths.append(
-                    build_results.build_dir.join(config_basename)
-                )
+                cleanup_upload_paths.append(build_results.build_dir / config_basename)
             elif is_gce_type:
                 ensure_file.add_package(
                     gce_api.GCEM_CLIENT_CIPD_PATH,
@@ -469,11 +467,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     test_spec.gce_mediator.cloud_project,
                     test_spec.gce_mediator.machine_shape,
                     self.m.buildbucket.backend_task_id_from_build(buildbucket_build),
-                    build_results.build_dir.join(config_basename),
+                    build_results.build_dir / config_basename,
                 )
-                cleanup_upload_paths.append(
-                    build_results.build_dir.join(config_basename)
-                )
+                cleanup_upload_paths.append(build_results.build_dir / config_basename)
             cmd.extend(["-config", config])
 
         else:
@@ -485,7 +481,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             upload_paths.extend(
                 self.m.path.abs_to_path(
                     # Use abspath() to collapse ".." elements in the dep path.
-                    self.m.path.abspath(build_results.build_dir.join(dep))
+                    self.m.path.abspath(build_results.build_dir / dep)
                 )
                 for dep in shard.deps
             )

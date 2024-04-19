@@ -31,7 +31,7 @@ RUST_HOST_PKG = ("fuchsia/third_party/rust/host/${platform}", "latest")
 
 
 def RunSteps(api, props):
-    cipd_dir = api.path.start_dir.join("cipd")
+    cipd_dir = api.path.start_dir / "cipd"
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
         "arm64-apple-darwin", "aarch64-apple-darwin"
@@ -54,21 +54,21 @@ def RunSteps(api, props):
 
     src_dir, revision = api.git_checkout(props.remote)
 
-    install_dir = api.path.start_dir.join("install")
-    tmp_dir = api.path.start_dir.join("tmp")
+    install_dir = api.path.start_dir / "install"
+    tmp_dir = api.path.start_dir / "tmp"
     api.file.ensure_directory("ensure tmp directory", tmp_dir)
 
     additional_env = {
-        "CC": tmp_dir.join("cc-wrapper"),
-        "CXX": tmp_dir.join("cxx-wrapper"),
-        "AR": cipd_dir.join("bin", "llvm-ar"),
-        "ASM": tmp_dir.join("asm-wrapper"),
-        "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-        "LD": tmp_dir.join("linker-wrapper"),
+        "CC": tmp_dir / "cc-wrapper",
+        "CXX": tmp_dir / "cxx-wrapper",
+        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+        "ASM": tmp_dir / "asm-wrapper",
+        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+        "LD": tmp_dir / "linker-wrapper",
     }
     with api.step.nest("build"), api.macos_sdk(), api.context(
         cwd=src_dir,
-        env_prefixes={"PATH": [cipd_dir.join("bin")]},
+        env_prefixes={"PATH": [cipd_dir / "bin"]},
         env=additional_env,
     ):
         target_platform = api.platform_util.host
@@ -78,14 +78,14 @@ def RunSteps(api, props):
         with api.step.nest("set up wrapper scripts"):
             # pairs of executable
             wrapped_executables = [
-                ("cc-wrapper", cipd_dir.join("bin", "clang")),
-                ("cxx-wrapper", cipd_dir.join("bin", "clang++")),
-                ("asm-wrapper", cipd_dir.join("bin", "clang")),
+                ("cc-wrapper", cipd_dir.joinpath("bin", "clang")),
+                ("cxx-wrapper", cipd_dir.joinpath("bin", "clang++")),
+                ("asm-wrapper", cipd_dir.joinpath("bin", "clang")),
             ]
 
             for pair in wrapped_executables:
                 (name, binary) = pair
-                path = tmp_dir.join(name)
+                path = tmp_dir / name
                 api.file.write_text(
                     f"write wrapper {name}",
                     path,
@@ -93,7 +93,7 @@ def RunSteps(api, props):
                 )
                 api.file.chmod(f"make {name} executable", path, "0755")
 
-            linker_wrapper_path = tmp_dir.join("linker-wrapper")
+            linker_wrapper_path = tmp_dir / "linker-wrapper"
             api.file.write_text(
                 "write wrapper linker-wrapper",
                 linker_wrapper_path,
@@ -106,9 +106,9 @@ def RunSteps(api, props):
         if api.platform.is_linux:
             with api.step.nest("linux-specific linker/cargo config setup"):
                 # generate linker script
-                linker_script_path = tmp_dir.join("linker-script")
-                linker = cipd_dir.join("bin", "clang++")
-                sysroot = cipd_dir.join("sysroot")
+                linker_script_path = tmp_dir / "linker-script"
+                linker = cipd_dir.joinpath("bin", "clang++")
+                sysroot = cipd_dir / "sysroot"
                 api.file.write_text(
                     "write linker script",
                     linker_script_path,
@@ -119,9 +119,9 @@ def RunSteps(api, props):
                 )
 
                 # generate config.toml to specify linker script with sysroot
-                cargo_config_dir = api.path.start_dir.join(".cargo")
+                cargo_config_dir = api.path.start_dir / ".cargo"
                 api.file.ensure_directory("ensure .cargo directory", cargo_config_dir)
-                cargo_config_path = cargo_config_dir.join("config.toml")
+                cargo_config_path = cargo_config_dir / "config.toml"
                 api.file.write_text(
                     "write cargo config.toml",
                     cargo_config_path,
@@ -142,8 +142,8 @@ def RunSteps(api, props):
         api.file.ensure_directory("ensure the install directory exists", install_dir)
         api.file.move(
             "move binary to install directory",
-            src_dir.join("target/release/" + props.bin_name),
-            install_dir.join(props.bin_name),
+            src_dir.joinpath("target/release/" + props.bin_name),
+            install_dir / props.bin_name,
         )
 
     if props.dry_run:
@@ -158,7 +158,7 @@ def RunSteps(api, props):
 
 def get_sysroot(api, cipd_dir, platform):
     if platform.is_linux:
-        return cipd_dir.join("sysroot")
+        return cipd_dir / "sysroot"
     if platform.is_mac:
         return api.macos_sdk.sysroot
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover

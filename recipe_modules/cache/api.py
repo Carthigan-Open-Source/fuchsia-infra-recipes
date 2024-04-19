@@ -36,7 +36,7 @@ class CacheApi(recipe_api.RecipeApi):
 
         self._enabled.add(cache)
 
-        cache_path = self.m.path.cache_dir.join(cache)
+        cache_path = self.m.path.cache_dir / cache
 
         # The cache directory will be deleted in case of a failure, which would
         # break the recipe engine's assumption that the cwd always exists. So

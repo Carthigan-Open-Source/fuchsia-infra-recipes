@@ -27,7 +27,7 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
         for package in packages:
             # Give each package a namespace to avoid tarball filename collisions.
             ensure_file.add_package(package, version, subdir=package)
-            build_id_dirs.append(base_dir.join(package))
+            build_id_dirs.append(base_dir / package)
         self.m.cipd.ensure(base_dir, ensure_file)
         self.upload(
             step_name="upload debug symbols",

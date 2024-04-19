@@ -244,7 +244,7 @@ def run_build_steps(
             # have been built.
             missing_ok=not spec.build.assembly_artifacts_cipd_package,
         ).items():
-            tree.register_link(source, tree.root.join(dest))
+            tree.register_link(source, tree.root / dest)
         # Unconditionally create links to validate that the assembly artifacts
         # manifest contents are valid even if we're not going to upload to CIPD.
         tree.create_links("create links")
@@ -467,7 +467,7 @@ def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
-        integration_repo = checkout.root_dir.join("integration")
+        integration_repo = checkout.root_dir / "integration"
         assert checkout.release_version, "failed to resolve release version"
         cipd_ref = resolve_cipd_ref_to_update(
             api,
@@ -506,7 +506,7 @@ def get_commit_msg(api, bb_input, checkout):
             if relpath == ".":
                 project_dir = checkout.root_dir
             else:
-                project_dir = checkout.root_dir.join(relpath)
+                project_dir = checkout.root_dir / relpath
             break
     if not project_dir:
         return ""

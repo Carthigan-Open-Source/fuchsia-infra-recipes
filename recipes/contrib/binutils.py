@@ -85,7 +85,7 @@ def RunSteps(api):
             )
         if api.platform.name == "linux":
             pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest")
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         api.cipd.ensure(cipd_dir, pkgs)
 
     # This is a no-op on non-Mac.  Do it just once around all the logic that
@@ -101,9 +101,9 @@ def RunSteps(api):
         else:  # pragma: no cover
             assert False, "what platform?"
 
-        staging_dir = api.path.start_dir.join("staging")
+        staging_dir = api.path.start_dir / "staging"
         pkg_name = f"binutils-gdb-{api.platform.name.replace('mac', 'darwin')}"
-        pkg_dir = staging_dir.join(pkg_name)
+        pkg_dir = staging_dir / pkg_name
         api.file.ensure_directory("create pkg dir", pkg_dir)
 
         # Some of the makefile logic splits $CC at its first word and injects
@@ -112,14 +112,14 @@ def RunSteps(api):
         # CFLAGS and other checks with CFLAGS but not CPPFLAGS.  The sysroot
         # is necessary for all cases, so fold that into the script too so it's
         # impossible to omit it in any $CC or $CXX invocation.
-        cc_path = staging_dir.join("host-cc")
-        cxx_path = staging_dir.join("host-cxx")
-        gomacc_path = api.goma.goma_dir.join("gomacc") if use_goma else ""
+        cc_path = staging_dir / "host-cc"
+        cxx_path = staging_dir / "host-cxx"
+        gomacc_path = api.goma.goma_dir / "gomacc" if use_goma else ""
         for script, compiler, trailing_switches in [
             (cc_path, "clang", []),
             (cxx_path, "clang++", ["-Wno-enum-constexpr-conversion"]),
         ]:
-            compiler_path = cipd_dir.join("bin", compiler)
+            compiler_path = cipd_dir.joinpath("bin", compiler)
             if api.platform.name == "mac" and compiler == "clang++":
                 # Our host toolchain for Mac provides static libc++ but doesn't
                 # know how to link it in by itself.  Things in LIBS or LDFLAGS
@@ -142,7 +142,7 @@ done
 extra+=(%s)
 exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 """ % (
-                    cipd_dir.join("lib", "libc++.a"),
+                    cipd_dir.joinpath("lib", "libc++.a"),
                     " ".join(trailing_switches),
                     gomacc_path,
                     compiler_path,
@@ -160,7 +160,7 @@ exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroo
                 ["chmod", "+x", script],
             )
 
-        lib_install_dir = api.path.start_dir.join("libs")
+        lib_install_dir = api.path.start_dir / "libs"
         host_cflags = "-O3"
         # pylint: disable=condition-evals-to-constant
         if api.platform.name != "mac":  # pragma: no cover
@@ -174,26 +174,26 @@ exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroo
             "CXX": f"{cxx_path}",
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cxxflags,
-            "CPPFLAGS": f"-I{lib_install_dir.join('include')} -I{lib_install_dir.join('include', 'ncursesw')}",
-            "AR": cipd_dir.join("bin", "llvm-ar"),
-            "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-            "LDFLAGS": f"-L{lib_install_dir.join('lib')}",
-            "M4": f"{cipd_dir.join('bin', 'm4')}",
+            "CPPFLAGS": f"-I{lib_install_dir.joinpath('include')} -I{lib_install_dir.joinpath('include', 'ncursesw')}",
+            "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+            "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+            "LDFLAGS": f"-L{lib_install_dir / 'lib'}",
+            "M4": f"{cipd_dir.joinpath('bin', 'm4')}",
         }
         host_compiler_env = {"CPPFLAGS": host_compiler_args["CPPFLAGS"]}
 
         if api.platform.name.startswith("linux"):
             host_compiler_args.update(
                 {
-                    "AR": cipd_dir.join("bin", "llvm-ar"),
-                    "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-                    "NM": cipd_dir.join("bin", "llvm-nm"),
-                    "STRIP": cipd_dir.join("bin", "llvm-strip"),
-                    "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+                    "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+                    "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+                    "NM": cipd_dir.joinpath("bin", "llvm-nm"),
+                    "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
+                    "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
                 }
             )
 
-            python_wrapper_path = cipd_dir.join("bin", "python-config-wrapper")
+            python_wrapper_path = cipd_dir.joinpath("bin", "python-config-wrapper")
             api.file.write_text(
                 "write python-config-wrapper script",
                 python_wrapper_path,
@@ -201,7 +201,7 @@ exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroo
 shift
 exec %s --embed "$@"
 """
-                % cipd_dir.join(
+                % cipd_dir.joinpath(
                     "usr",
                     "bin",
                     "%s-linux-gnu-python3.8-config"
@@ -229,21 +229,21 @@ exec %s --embed "$@"
             "%s=%s" % item for item in host_compiler_args.items()
         )
 
-        with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
-            lib_install_dir = api.path.start_dir.join("libs")
+        with goma_context, api.context(env_prefixes={"PATH": [cipd_dir / "bin"]}):
+            lib_install_dir = api.path.start_dir / "libs"
             api.file.ensure_directory("create libs dir", lib_install_dir)
 
             def build_lib(name, configure_args=[], libtool=True):
                 with api.step.nest(name):
-                    src_dir = cipd_dir.join("source", name)
-                    build_dir = api.path.start_dir.join(name)
+                    src_dir = cipd_dir.joinpath("source", name)
+                    build_dir = api.path.start_dir / name
                     api.file.ensure_directory("create build dir", build_dir)
                     try:
                         with api.context(cwd=build_dir):
                             api.step(
                                 "configure",
                                 [
-                                    src_dir.join("configure"),
+                                    src_dir / "configure",
                                     "--prefix=",
                                     "--disable-silent-rules",
                                     "--disable-dependency-tracking",
@@ -261,7 +261,7 @@ exec %s --embed "$@"
                             if libtool:
                                 api.file.remove(
                                     "remove .la file",
-                                    lib_install_dir.join("lib", f"lib{name}.la"),
+                                    lib_install_dir.joinpath("lib", f"lib{name}.la"),
                                 )
                     finally:
                         # Whatever happened, publish some configure-generated
@@ -275,7 +275,7 @@ exec %s --embed "$@"
                                 step_result.presentation.logs[
                                     log_file
                                 ] = api.file.read_text(
-                                    log_file, build_dir.join(log_file)
+                                    log_file, build_dir / log_file
                                 ).splitlines()
                             except:  # pragma: no cover
                                 pass
@@ -300,14 +300,14 @@ exec %s --embed "$@"
                 libtool=False,
             )
 
-            binutils_build_dir = staging_dir.join("build_dir")
+            binutils_build_dir = staging_dir / "build_dir"
             api.file.ensure_directory("create build dir", binutils_build_dir)
             with api.context(cwd=binutils_build_dir):
                 try:
                     api.step(
                         "configure",
                         [
-                            binutils_dir.join("configure"),
+                            binutils_dir / "configure",
                             f"--with-pkgversion={binutils_pkgversion}",
                             "--disable-silent-rules",
                             # We're building a relocatable package.
@@ -353,7 +353,7 @@ exec %s --embed "$@"
                     )
                 except api.step.StepFailure as error:
                     log = api.file.read_text(
-                        "config.log", binutils_build_dir.join("config.log")
+                        "config.log", binutils_build_dir / "config.log"
                     ).splitlines()
                     api.step.empty("binutils configure failure").presentation.logs[
                         "config.log"
@@ -389,7 +389,7 @@ exec %s --embed "$@"
                             log_file = f"{subdir}/config.log"
                             logs[log_file] = api.file.read_text(
                                 log_file,
-                                binutils_build_dir.join(subdir, "config.log"),
+                                binutils_build_dir.joinpath(subdir, "config.log"),
                             ).splitlines()
                         except:  # pragma: no cover
                             pass
@@ -413,7 +413,7 @@ exec %s --embed "$@"
                         ]:
                             try:
                                 logs[l[0]] = api.file.read_text(
-                                    "/".join(l), binutils_build_dir.join(*l)
+                                    "/".join(l), binutils_build_dir.joinpath(*l)
                                 ).splitlines()
                             except:
                                 pass
@@ -426,7 +426,7 @@ exec %s --embed "$@"
 
     binutils_version = api.file.read_text(
         "binutils version",
-        binutils_dir.join("bfd", "version.m4"),
+        binutils_dir.joinpath("bfd", "version.m4"),
         test_data="m4_define([BFD_VERSION], [2.27.0])",
     )
     m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
@@ -437,7 +437,9 @@ exec %s --embed "$@"
 
     # Copy the license file to the canonical name at the root of the package.
     api.file.copy(
-        "copy license file", binutils_dir.join("COPYING3"), pkg_dir.join("LICENSE")
+        "copy license file",
+        binutils_dir.joinpath("COPYING3"),
+        pkg_dir.joinpath("LICENSE"),
     )
 
     cipd_git_repository = BINUTILS_GIT

@@ -36,7 +36,7 @@ def RunSteps(api, props):
             api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
 
     with api.step.nest("checkout super manifest project"):
-        super_manifest_project_path = checkout.root_dir.join("super")
+        super_manifest_project_path = checkout.root_dir / "super"
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
         _, base_revision = api.git_checkout(

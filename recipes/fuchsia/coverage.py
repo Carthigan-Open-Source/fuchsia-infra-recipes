@@ -132,13 +132,13 @@ def RunSteps(api, props):
     if is_ctf_coverage(api):
         profile_source_list = api.file.read_json(
             "read profile source list",
-            gn_results.build_dir.join(SDK_SOURCE_LIST),
+            gn_results.build_dir / SDK_SOURCE_LIST,
             test_data=["file1", "file2"],
         )
         # The file paths are relative to the checkout root, but they should
         # either be absolute paths or relative to the build directory, so we
         # append the paths to the checkout root to make them absolute.
-        instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
+        instrumentation_files = [checkout.root_dir / f for f in profile_source_list]
 
     builds = collect_builds(api, build_ids)
     # Get orchestration_inputs from any build. The artifacts used from here
@@ -270,11 +270,11 @@ def RunSteps(api, props):
                     task_result=result,
                 )
                 summary_files[version_type].append(
-                    results_dir.join(api.testing.TEST_SUMMARY_JSON)
+                    results_dir / api.testing.TEST_SUMMARY_JSON
                 )
                 covargs_inputs_tree.register_link(
                     target=results_dir,
-                    linkname=covargs_inputs_tree.root.join(
+                    linkname=covargs_inputs_tree.root.joinpath(
                         f"{build.builder.builder}-{result.name}"
                     ),
                 )
@@ -286,7 +286,7 @@ def RunSteps(api, props):
     # relative filepaths to the build dir. The build dir is expected to be
     # "checkout_root/out/not-default" as set in api.build.gen().
     build_dir = "out/not-default"
-    abs_build_dir = checkout.root_dir.join(build_dir)
+    abs_build_dir = checkout.root_dir / build_dir
     api.file.ensure_directory("ensure build directory", abs_build_dir)
     with api.context(cwd=abs_build_dir):
         try:
@@ -463,8 +463,8 @@ def process_coverage(
     plasa_list=None,
     use_authenticated_url=False,
 ):
-    output_dir = api.path.cleanup_dir.join("coverage")
-    report_dir = api.path.cleanup_dir.join("metadata")
+    output_dir = api.path.cleanup_dir / "coverage"
+    report_dir = api.path.cleanup_dir / "metadata"
     temp_dir = api.path.mkdtemp("covargs")
 
     # TODO(fxbug.dev/86596): Once llvm tools are statically linked, we can just
@@ -472,12 +472,12 @@ def process_coverage(
     for tool in [covargs_path, llvm_cov]:
         covargs_inputs_tree.register_link(
             target=tool,
-            linkname=covargs_inputs_tree.root.join(api.path.basename(tool)),
+            linkname=covargs_inputs_tree.root.joinpath(api.path.basename(tool)),
         )
     for version, tool in llvm_profdata.items():
         covargs_inputs_tree.register_link(
             target=tool,
-            linkname=covargs_inputs_tree.root.join(f"llvm-profdata-{version}"),
+            linkname=covargs_inputs_tree.root / f"llvm-profdata-{version}",
         )
 
     cmd = [
@@ -489,7 +489,7 @@ def process_coverage(
         COVARGS_LOG_LEVEL,
         "-json-output",
         api.json.output(
-            name=COVARGS_OUTPUT_JSON, leak_to=temp_dir.join(COVARGS_OUTPUT_JSON)
+            name=COVARGS_OUTPUT_JSON, leak_to=temp_dir / COVARGS_OUTPUT_JSON
         ),
         "-output-dir",
         output_dir,
@@ -504,7 +504,7 @@ def process_coverage(
         "-symbol-server",
         debug_symbol_url,
         "-symbol-cache",
-        api.path.cache_dir.join("symbol"),
+        api.path.cache_dir / "symbol",
         # TODO(phosek): remove this flag when debugging phase is over.
         "-save-temps",
         temp_dir,
@@ -513,7 +513,7 @@ def process_coverage(
         "-base",
         checkout_root,
         "-compilation-dir",
-        checkout_root.join(build_dir),
+        checkout_root / build_dir,
     ]
 
     # TODO(gulfem): When debuginfod is supported in internal builders, remove internal
@@ -524,7 +524,7 @@ def process_coverage(
                 "-debuginfod-server",
                 api.gsutil.http_url(gcs_bucket, "", unauthenticated_url=True),
                 "-debuginfod-cache",
-                temp_dir.join("debuginfod"),
+                temp_dir / "debuginfod",
             ]
         )
 
@@ -654,20 +654,20 @@ def process_coverage(
             api.file.move("move test coverage to output dir", test_coverage, output_dir)
             api.file.move(
                 "move source list to output dir",
-                checkout_root.join(build_dir, SDK_SOURCE_LIST),
+                checkout_root.joinpath(build_dir, SDK_SOURCE_LIST),
                 output_dir,
             )
             if fidl_api_mapping_list is not None:
                 api.file.move(
                     "move FIDL API mapping list to output dir",
                     fidl_api_mapping_list,
-                    output_dir.join(FIDL_API_MAPPING_LIST),
+                    output_dir / FIDL_API_MAPPING_LIST,
                 )
             if plasa_list is not None:
                 api.file.move(
                     "move PlaSA list to output dir",
                     plasa_list,
-                    output_dir.join(PLASA_LIST),
+                    output_dir / PLASA_LIST,
                 )
         api.gsutil.upload(
             name="upload coverage",
@@ -695,7 +695,7 @@ def process_coverage(
     with api.step.nest("check malformed binaries"):
         malformed = api.file.read_text(
             "read malformed binaries",
-            temp_dir.join("malformed_binaries.txt"),
+            temp_dir / "malformed_binaries.txt",
         ).splitlines()
         malformed_test_labels = [
             # The labels are in the form of //path/to/target($toolchain). Strip

@@ -34,8 +34,8 @@ def RunSteps(api, props):
     if not props.generators:
         props.generators.extend(GENERATORS)
 
-    cipd_dir = api.path.start_dir.join("cipd")
-    node_modules_dir = cipd_dir.join("node_modules")
+    cipd_dir = api.path.start_dir / "cipd"
+    node_modules_dir = cipd_dir / "node_modules"
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
@@ -57,7 +57,7 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    docs_dir = checkout.root_dir.join("firebase")
+    docs_dir = checkout.root_dir / "firebase"
 
     api.file.rmtree("remove old docs", docs_dir)
     api.file.copytree("copy resources", resources_dir, docs_dir)
@@ -71,11 +71,11 @@ def RunSteps(api, props):
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
     if not props.dry_run and props.output_name == "all":
-        with api.context(cwd=docs_dir, env={"PATH": cipd_dir.join("bin")}):
+        with api.context(cwd=docs_dir, env={"PATH": cipd_dir / "bin"}):
             api.step(
                 "firebase deploy",
                 [
-                    node_modules_dir.join(".bin", "firebase"),
+                    node_modules_dir.joinpath(".bin", "firebase"),
                     "deploy",
                     "--only",
                     "hosting",
@@ -97,7 +97,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
 
     default_targets = api.file.read_json(
         "read list of rust targets",
-        build_dir.join("cargo/rustdoc_targets.json"),
+        build_dir / "cargo/rustdoc_targets.json",
         test_data=[
             {
                 "label": "//src/target:lib",
@@ -113,7 +113,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     )
     host_targets = api.file.read_json(
         "read list of rust targets",
-        build_dir.join("cargo/rustdoc_host_targets.json"),
+        build_dir / "cargo/rustdoc_host_targets.json",
         test_data=[
             {
                 "label": "//src/target:lib(//build/toolchain:host_x64)",
@@ -127,7 +127,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     with api.step.nest("build docs"):
         for rust_target in rust_targets:
             target = rust_target["label"]
-            cargo_toml_path = build_dir.join(
+            cargo_toml_path = build_dir.joinpath(
                 "cargo", rust_target["cargo_manifest_dir"], "Cargo.toml"
             )
             # don't build docs for wasm targets, it's a very small proportion of our
@@ -148,7 +148,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
                     api.python3(
                         f"rustdoc {target}",
                         [
-                            checkout_root.join(
+                            checkout_root.joinpath(
                                 "tools/devshell/contrib/lib/rust/rustdoc.py",
                             ),
                             cargo_toml_path,
@@ -160,21 +160,21 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
             except api.step.StepFailure:
                 pass
 
-    cargo_dir = checkout_root.join("out", "cargo_target")
+    cargo_dir = checkout_root.joinpath("out", "cargo_target")
     # Move the output to the docs directory.
     api.file.move(
         "move output to docs",
-        cargo_dir.join("x86_64-fuchsia", "doc"),
-        docs_dir.join("public", "rust"),
+        cargo_dir.joinpath("x86_64-fuchsia", "doc"),
+        docs_dir.joinpath("public", "rust"),
     )
     api.file.rmtree(
         "remove crate named 'host'",
-        cargo_dir.join("x86_64-fuchsia", "doc", "host"),
+        cargo_dir.joinpath("x86_64-fuchsia", "doc", "host"),
     )
     api.file.move(
         "move host output to docs",
-        cargo_dir.join("doc"),
-        docs_dir.join("public", "rust", "host"),
+        cargo_dir / "doc",
+        docs_dir.joinpath("public", "rust", "host"),
     )
 
 
@@ -249,7 +249,7 @@ def gen_clang_doc(api, docs_dir, build_results):
             [
                 build_results.tool("clang-doc"),
                 "--output",
-                docs_dir.join("public", "cpp"),
+                docs_dir.joinpath("public", "cpp"),
                 "--public",
                 "--format=html",
                 api.json.input(compdb_filtered),

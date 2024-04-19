@@ -10,12 +10,12 @@ DEPS = [
 
 def RunSteps(api):
     api.cmake.build_with_ninja(
-        src_dir=api.path.start_dir.join("src"),
+        src_dir=api.path.start_dir / "src",
         build_type="Release",
-        cache=api.path.start_dir.join("src", "Cache.cmake"),
+        cache=api.path.start_dir.joinpath("src", "Cache.cmake"),
         cache_entries=["CMAKE_INSTALL_PREFIX=/usr"],
-        build_dir=api.path.start_dir.join("build"),
-        install_dir=api.path.start_dir.join("install"),
+        build_dir=api.path.start_dir / "build",
+        install_dir=api.path.start_dir / "install",
     )
 
 

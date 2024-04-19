@@ -58,7 +58,7 @@ class DpiAPI(recipe_api.RecipeApi):
         args = [
             self._dpi_tool,
             "upload",
-            build_dir.join(options.manifest_path),
+            build_dir / options.manifest_path,
             access_token_path,
             "--build-dir",
             build_dir,

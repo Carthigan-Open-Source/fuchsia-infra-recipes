@@ -45,7 +45,7 @@ def RunSteps(api, props):
         api.platform.name.replace("win", "windows"),
         {"intel": "x64", "arm": "arm64"}[api.platform.arch],
     )
-    go_exe = checkout.root_dir.join(
+    go_exe = checkout.root_dir.joinpath(
         "prebuilt", "third_party", "go", platform, "bin", "go"
     )
     api.path.mock_add_paths(go_exe)

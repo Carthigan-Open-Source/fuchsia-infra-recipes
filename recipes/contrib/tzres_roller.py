@@ -50,7 +50,7 @@ def RunSteps(api, props):
     # Check out timezone data.
     tmp_root_dir = api.path.cleanup_dir
     repo_dir, rev = api.git_checkout(repo=props.repo)
-    tzdata_dirs = repo_dir.join("tzdata", "icunew")
+    tzdata_dirs = repo_dir.joinpath("tzdata", "icunew")
     # Directory names in tzdata_dirs are the tzdata versions we're after.
     # Let's find the latest one.
     tzdata_versions = []
@@ -86,14 +86,14 @@ def RunSteps(api, props):
 
     # Build the cipd package.
     # Copy the files to a temporary directory.
-    staging_dir = tmp_root_dir.join("staging_dir")
+    staging_dir = tmp_root_dir / "staging_dir"
     api.file.ensure_directory(
         name="create staging dir",
         dest=staging_dir,
     )
 
-    license_file_src = repo_dir.join("LICENSE")
-    license_file_dest = staging_dir.join("LICENSE")
+    license_file_src = repo_dir / "LICENSE"
+    license_file_dest = staging_dir / "LICENSE"
     api.file.copy(
         name="staging LICENSE",
         source=license_file_src,
@@ -102,8 +102,8 @@ def RunSteps(api, props):
 
     tzdata_dir = tzdata_dirs.join(latest_version)
     for file in ["metaZones.res", "timezoneTypes.res", "zoneinfo64.res"]:
-        src_file = tzdata_dir.join(props.icu_data_version, props.endianness, file)
-        dest_file = staging_dir.join(file)
+        src_file = tzdata_dir.joinpath(props.icu_data_version, props.endianness, file)
+        dest_file = staging_dir / file
 
         api.file.copy(name="staging: {}".format(file), source=src_file, dest=dest_file)
 

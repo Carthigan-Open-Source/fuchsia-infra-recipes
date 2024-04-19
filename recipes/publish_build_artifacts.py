@@ -91,12 +91,12 @@ def upload_to_cipd(api, name, cipd_pkg, path, checkout_root, remote, revision):
     # file and README.fuchsia file in every CIPD package.
     api.file.copy(
         name="add LICENSE file to build artifact directory",
-        source=checkout_root.join("LICENSE"),
+        source=checkout_root / "LICENSE",
         dest=pkg_root,
     )
     api.file.write_text(
         name="add README.fuchsia file to build artifact directory",
-        dest=pkg_root.join("README.fuchsia"),
+        dest=pkg_root / "README.fuchsia",
         text_data=f"""\
 Name: {name}
 URL: {api.sso.sso_to_https(remote)}

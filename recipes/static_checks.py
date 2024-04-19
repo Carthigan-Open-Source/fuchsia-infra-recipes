@@ -66,7 +66,7 @@ def RunSteps(api, props):
                 env={"FUCHSIA_DIR": checkout.root_dir}
             ):
                 api.shac.check(
-                    root=checkout.root_dir.join(project_dir),
+                    root=checkout.root_dir / project_dir,
                     shac_path=build_results.tool("shac"),
                     revision=revision,
                     runtime_vars={
@@ -145,7 +145,7 @@ def check_metadata(api, checkout):
             # read_text expects an absolute path.
             txt = api.file.read_text(
                 f"read {f}",
-                checkout.root_dir.join(f),
+                checkout.root_dir / f,
             )
             try:
                 api.proto.decode(txt, Metadata, "TEXTPB")

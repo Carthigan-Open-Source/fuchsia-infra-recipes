@@ -166,7 +166,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 a CDN.
         """
         if path is None:
-            path = self.m.path.start_dir.join(self.m.git.remote_alias(url))
+            path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(url))
         elif path == self.m.path.start_dir:
             raise ValueError("checkout must not be rooted at start_dir")
 
@@ -191,7 +191,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 with self.m.step.nest("cache"), self.m.cache.guard("git"):
                     o = urlparse(url)
                     dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
-                    cache_path = self.m.path.cache_dir.join("git", dirname)
+                    cache_path = self.m.path.cache_dir.joinpath("git", dirname)
 
                     self.m.file.ensure_directory("makedirs", cache_path)
 

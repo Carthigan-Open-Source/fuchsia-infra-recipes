@@ -45,12 +45,12 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             lucicfg_dir = self.m.path.mkdtemp("lucicfg")
             self.m.cipd.ensure(
                 lucicfg_dir,
-                checkout_root.join(opts.lucicfg_ensure_file),
+                checkout_root / opts.lucicfg_ensure_file,
                 "install lucicfg",
             )
             # Assumes that the ensure file installs lucicfg in the root of the CIPD
             # directory.
-            lucicfg_path = lucicfg_dir.join("lucicfg")
+            lucicfg_path = lucicfg_dir / "lucicfg"
         else:
             lucicfg_path = self.m.cipd.ensure_tool(
                 LUCICFG_CIPD_PACKAGE, DEFAULT_LUCICFG_VERSION
@@ -75,7 +75,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         if opts.generated_dir and self.m.buildbucket_util.triggering_branch == "main":
             with self.m.step.nest("check for config deployment race conditions"):
                 self._check_for_deployment_race_conditions(
-                    checkout_root.join(opts.generated_dir)
+                    checkout_root / opts.generated_dir
                 )
 
     def _validate(self, checkout_root, lucicfg_path, rel_starlark_path):
@@ -132,8 +132,8 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         rare) and it would be annoying if that always required two separate
         changes.
         """
-        self.m.path.mock_add_directory(generated_dir.join("fuchsia"))
-        self.m.path.mock_add_directory(generated_dir.join("fuchsia_internal"))
+        self.m.path.mock_add_directory(generated_dir / "fuchsia")
+        self.m.path.mock_add_directory(generated_dir / "fuchsia_internal")
 
         # Our luci configs are set up such that each LUCI project's config files
         # are in a subdirectory of the "generated" directory whose name is the same
@@ -158,21 +158,21 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             all_live_builders.update(self._all_builder_names(project, live_bb_config))
 
             local_bb_config = self.m.luci_config.buildbucket(
-                project=project, local_dir=project_dir.join("luci")
+                project=project, local_dir=project_dir / "luci"
             )
             all_local_builders.update(self._all_builder_names(project, local_bb_config))
 
         for project_dir in project_dirs:
             project = self.m.path.basename(project_dir)
 
-            cq_config_path = project_dir.join("luci", "commit-queue.cfg")
+            cq_config_path = project_dir.joinpath("luci", "commit-queue.cfg")
             self.m.path.mock_add_paths(cq_config_path)
             if not self.m.path.exists(cq_config_path):  # pragma: no cover
                 # Skip projects that don't have CQ set up.
                 continue
 
             local_cq_config = self.m.luci_config.commit_queue(
-                project=project, local_dir=project_dir.join("luci")
+                project=project, local_dir=project_dir / "luci"
             )
 
             # Make sure that the new CQ config won't try to trigger non-existent builders.

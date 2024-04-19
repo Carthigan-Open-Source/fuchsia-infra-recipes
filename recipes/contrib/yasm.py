@@ -41,7 +41,7 @@ def RunSteps(api, props):
 
     manifest = Manifest()
 
-    src_dir = api.path.start_dir.join("src", "yasm")
+    src_dir = api.path.start_dir.joinpath("src", "yasm")
     _, revision = api.git_checkout(
         GIT_URL, path=src_dir, fallback_ref="refs/heads/upstream/master"
     )
@@ -50,7 +50,7 @@ def RunSteps(api, props):
     git_checkout.revision = revision
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
@@ -61,7 +61,7 @@ def RunSteps(api, props):
             )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
-            directory = manifest.directories[relpath(api, cipd_dir.join(subdir))]
+            directory = manifest.directories[relpath(api, cipd_dir / subdir)]
             directory.cipd_server_host = CIPD_SERVER_HOST
             for pin in pins:
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
@@ -71,9 +71,9 @@ def RunSteps(api, props):
         if target_platform.is_win:
             options.extend(
                 [
-                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
                     f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                     f"-DCMAKE_SYSROOT={api.windows_sdk.sdk_dir}",
                     "-DCMAKE_MT=mt.exe",
@@ -83,25 +83,25 @@ def RunSteps(api, props):
         else:
             options.extend(
                 [
-                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
                     f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                 ]
             )
         if target_platform.is_linux:
-            options.extend([f"-DCMAKE_SYSROOT={cipd_dir.join('sysroot')}"])
+            options.extend([f"-DCMAKE_SYSROOT={cipd_dir / 'sysroot'}"])
         if target_platform.is_mac:
             options.extend(
                 [f"-DCMAKE_SYSROOT={api.macos_sdk.sysroot}"]
                 + [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
 
-        build_dir = api.path.start_dir.join("src", "yasm-build")
-        install_dir = api.path.start_dir.join("yasm")
+        build_dir = api.path.start_dir.joinpath("src", "yasm-build")
+        install_dir = api.path.start_dir / "yasm"
         api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_dir=build_dir,
@@ -115,7 +115,7 @@ def RunSteps(api, props):
         )
 
     api.file.write_proto(
-        "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
+        "source manifest", install_dir / "source_manifest.json", manifest, "JSONPB"
     )
 
     # Upload the installation to CAS.

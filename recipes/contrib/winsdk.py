@@ -36,7 +36,7 @@ def RunSteps(api, props):
     api.file.copy(
         "copy dockerfile",
         api.resource("Dockerfile"),
-        winsdk_temp_dir.join("Dockerfile"),
+        winsdk_temp_dir / "Dockerfile",
     )
     # Logging wrapper from MS. Though we don't keep these logs
     # but docker build will fail with error code 3010 if this
@@ -44,7 +44,7 @@ def RunSteps(api, props):
     api.file.copy(
         "copy install.cmd",
         api.resource("Install.cmd"),
-        winsdk_temp_dir.join("Install.cmd"),
+        winsdk_temp_dir / "Install.cmd",
     )
 
     # Fetch winsdk packer tool from CIPD
@@ -60,23 +60,23 @@ def RunSteps(api, props):
         test_data=b"",
     )
     api.file.write_raw(
-        "write winsdk script file", winsdk_temp_dir.join("winsdk.go"), script_data
+        "write winsdk script file", winsdk_temp_dir / "winsdk.go", script_data
     )
 
     api.step(
         "build winsdk script",
         [
-            winsdk_temp_dir.join("bin", "go.exe"),
+            winsdk_temp_dir.joinpath("bin", "go.exe"),
             "build",
             "-o",
-            winsdk_temp_dir.join("winsdk.exe"),
-            winsdk_temp_dir.join("winsdk.go"),
+            winsdk_temp_dir / "winsdk.exe",
+            winsdk_temp_dir / "winsdk.go",
         ],
     )
 
     with api.context(cwd=winsdk_temp_dir):
         api.docker.build(
-            dockerfile=winsdk_temp_dir.join("Dockerfile"),
+            dockerfile=winsdk_temp_dir / "Dockerfile",
             tags=["vs2022"],
             docker_args=[
                 "-m",
@@ -96,10 +96,10 @@ def RunSteps(api, props):
         api.docker.cleanup()
 
     if not props.dry_run:
-        sdk_dir = winsdk_temp_dir.join("winsdk")
+        sdk_dir = winsdk_temp_dir / "winsdk"
         lockfile = api.file.read_json(
             name="read lockfile",
-            source=sdk_dir.join("content.lock"),
+            source=sdk_dir / "content.lock",
             test_data={
                 "updated": "2022-07-22T15:30:52.3133295-07:00",
                 "hash": "3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73",

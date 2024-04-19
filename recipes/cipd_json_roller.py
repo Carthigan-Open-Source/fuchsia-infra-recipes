@@ -34,7 +34,7 @@ def RunSteps(api, props):
     for cmd in props.postprocess_commands:
         api.step(
             f"run {cmd.path}",
-            [checkout_root.join(cmd.path)] + list(cmd.args),
+            [checkout_root / cmd.path] + list(cmd.args),
         )
 
     commit_message = props.commit_message

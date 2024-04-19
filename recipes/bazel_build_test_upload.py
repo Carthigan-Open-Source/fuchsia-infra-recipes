@@ -104,15 +104,15 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     env["BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN"] = "1"
 
     build_dir = api.path.mkdtemp("build")
-    output_user_root_dir = build_dir.join("user_root")
+    output_user_root_dir = build_dir / "user_root"
     with api.context(cwd=checkout_dir, env=env):
         # Invoke well-known bootstrapping script which should install a pinned
         # version of Bazel from CIPD at tools/bazel.
         api.step(
             "bootstrap bazel",
-            [checkout_dir.join("scripts", "bootstrap.sh")],
+            [checkout_dir.joinpath("scripts", "bootstrap.sh")],
         )
-        bazel_path = checkout_dir.join("tools", "bazel")
+        bazel_path = checkout_dir.joinpath("tools", "bazel")
         # TODO(fxbug.dev/112403): Explicitly fetch dependencies first rather
         # than implicitly depending on `bazel build` to fetch dependencies.
         # Then, run `bazel build` in a sandbox.
@@ -152,7 +152,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
             ),
         )
         query_step.presentation.logs["stdout"] = query_step.stdout
-        builder_manifest_path = checkout_dir.join(query_step.stdout.strip())
+        builder_manifest_path = checkout_dir.joinpath(query_step.stdout.strip())
         builder_manifest = api.file.read_proto(
             "read builder manifest",
             builder_manifest_path,
@@ -163,7 +163,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         if builder_manifest.testing_manifest and props.testing_pool:
             testing_manifest = api.file.read_proto(
                 f"read test manifest {builder_manifest.testing_manifest}",
-                checkout_dir.join(builder_manifest.testing_manifest),
+                checkout_dir / builder_manifest.testing_manifest,
                 TestManifest,
                 codec="JSONPB",
             )
@@ -179,7 +179,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         gcs_manifests = [
             api.file.read_json(
                 f"read gcs manifest {gcs_manifest_path}",
-                checkout_dir.join(gcs_manifest_path),
+                checkout_dir / gcs_manifest_path,
             )
             for gcs_manifest_path in builder_manifest.gcs_manifests
         ]
@@ -197,7 +197,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         cipd_manifests = [
             api.file.read_proto(
                 f"read cipd manifest {cipd_manifest_path}",
-                checkout_dir.join(cipd_manifest_path),
+                checkout_dir / cipd_manifest_path,
                 CIPDUploadManifest,
                 codec="JSONPB",
             )
@@ -254,7 +254,7 @@ def create_task_requests(
     for test_group in testing_manifest.test_groups:
         cas_digest = api.cas_util.upload(
             staging_dir=root_dir,
-            upload_paths=[root_dir.join(f) for f in test_group.runfiles],
+            upload_paths=[root_dir / f for f in test_group.runfiles],
             step_name=f"upload files for {test_group.name}",
         )
 

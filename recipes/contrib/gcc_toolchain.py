@@ -75,8 +75,8 @@ def RunSteps(api, props):
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
-    binutils_dir = api.path.start_dir.join("binutils-gdb")
-    gcc_dir = api.path.start_dir.join("gcc")
+    binutils_dir = api.path.start_dir / "binutils-gdb"
+    gcc_dir = api.path.start_dir / "gcc"
 
     _, binutils_revision = api.git_checkout(
         repo=BINUTILS_GIT,
@@ -117,7 +117,9 @@ def RunSteps(api, props):
         # the isl makefile unconditionally tries to regenerate them without
         # requiring --enable-maintainer-mode.
         for isl_file in ["aclocal.m4", "configure", "Makefile.in", "isl_config.h.in"]:
-            api.step(f"touch isl/{isl_file}", ["touch", gcc_dir.join("isl", isl_file)])
+            api.step(
+                f"touch isl/{isl_file}", ["touch", gcc_dir.joinpath("isl", isl_file)]
+            )
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -134,7 +136,7 @@ def RunSteps(api, props):
             pkgs.add_package("fuchsia/third_party/texinfo/${platform}", "version:6.8.0")
             if api.platform.name == "linux":
                 pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest")
-            cipd_dir = api.path.start_dir.join("cipd")
+            cipd_dir = api.path.start_dir / "cipd"
             api.cipd.ensure(cipd_dir, pkgs)
 
     # This is a no-op on non-Mac.  Do it just once around all the logic that
@@ -150,9 +152,9 @@ def RunSteps(api, props):
         else:  # pragma: no cover
             assert False, "what platform?"
 
-        staging_dir = api.path.start_dir.join("staging")
+        staging_dir = api.path.start_dir / "staging"
         pkg_name = f"gcc-{api.platform.name.replace('mac', 'darwin')}"
-        pkg_dir = staging_dir.join(pkg_name)
+        pkg_dir = staging_dir / pkg_name
         api.file.ensure_directory("create pkg dir", pkg_dir)
 
         # Some of the makefile logic splits $CC at its first word and injects
@@ -161,11 +163,11 @@ def RunSteps(api, props):
         # CFLAGS and other checks with CFLAGS but not CPPFLAGS.  The sysroot
         # is necessary for all cases, so fold that into the script too so it's
         # impossible to omit it in any $CC or $CXX invocation.
-        cc_path = staging_dir.join("host-cc")
-        cxx_path = staging_dir.join("host-cxx")
-        gomacc_path = api.goma.goma_dir.join("gomacc") if use_goma else ""
+        cc_path = staging_dir / "host-cc"
+        cxx_path = staging_dir / "host-cxx"
+        gomacc_path = api.goma.goma_dir / "gomacc" if use_goma else ""
         for script, compiler in [(cc_path, "clang"), (cxx_path, "clang++")]:
-            compiler_path = cipd_dir.join("bin", compiler)
+            compiler_path = cipd_dir.joinpath("bin", compiler)
             if api.platform.name == "mac" and compiler == "clang++":
                 # Our host toolchain for Mac provides static libc++ but doesn't
                 # know how to link it in by itself.  Things in LIBS or LDFLAGS
@@ -187,7 +189,7 @@ for arg; do
 done
 exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 """ % (
-                    cipd_dir.join("lib", "libc++.a"),
+                    cipd_dir.joinpath("lib", "libc++.a"),
                     gomacc_path,
                     compiler_path,
                     host_sysroot,
@@ -222,9 +224,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "CXX": f"{cxx_path}",
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cflags,
-            "AR": cipd_dir.join("bin", "llvm-ar"),
-            "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-            "M4": f"{cipd_dir.join('bin', 'm4')}",
+            "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+            "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+            "M4": f"{cipd_dir.joinpath('bin', 'm4')}",
         }
 
         if api.platform.name != "mac":
@@ -239,12 +241,12 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "-GNinja",
             "-DCMAKE_MAKE_PROGRAM=%s" % api.ninja.path,
             "-DCMAKE_INSTALL_PREFIX=",
-            "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-            "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
+            "-DCMAKE_C_COMPILER=%s" % cipd_dir.joinpath("bin", "clang"),
+            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.joinpath("bin", "clang++"),
+            "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.joinpath("bin", "clang"),
         ]
         if use_goma:  # pragma: no cover
-            gomacc_path = api.goma.goma_dir.join("gomacc")
+            gomacc_path = api.goma.goma_dir / "gomacc"
             platform_cmake_options.extend(
                 [
                     f"-DCMAKE_C_COMPILER_LAUNCHER={gomacc_path}",
@@ -256,18 +258,19 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         platform_cmake_options.extend(
             {
                 "linux": [
-                    "-DCMAKE_AR=%s" % cipd_dir.join("bin", "llvm-ar"),
-                    "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
-                    "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
-                    "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
-                    "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
-                    "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
-                    "-DCMAKE_READELF=%s" % cipd_dir.join("bin", "llvm-readelf"),
-                    "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
+                    "-DCMAKE_AR=%s" % cipd_dir.joinpath("bin", "llvm-ar"),
+                    "-DCMAKE_LINKER=%s" % cipd_dir.joinpath("bin", "ld.lld"),
+                    "-DCMAKE_NM=%s" % cipd_dir.joinpath("bin", "llvm-nm"),
+                    "-DCMAKE_OBJCOPY=%s" % cipd_dir.joinpath("bin", "llvm-objcopy"),
+                    "-DCMAKE_OBJDUMP=%s" % cipd_dir.joinpath("bin", "llvm-objdump"),
+                    "-DCMAKE_RANLIB=%s" % cipd_dir.joinpath("bin", "llvm-ranlib"),
+                    "-DCMAKE_READELF=%s" % cipd_dir.joinpath("bin", "llvm-readelf"),
+                    "-DCMAKE_STRIP=%s" % cipd_dir.joinpath("bin", "llvm-strip"),
                 ],
                 "mac": [
-                    "-DCMAKE_LIBTOOL=%s" % cipd_dir.join("bin", "llvm-libtool-darwin"),
-                    "-DCMAKE_LIPO=%s" % cipd_dir.join("bin", "llvm-lipo"),
+                    "-DCMAKE_LIBTOOL=%s"
+                    % cipd_dir.joinpath("bin", "llvm-libtool-darwin"),
+                    "-DCMAKE_LIPO=%s" % cipd_dir.joinpath("bin", "llvm-lipo"),
                 ],
             }[api.platform.name]
         )
@@ -281,7 +284,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         )
         if api.platform.is_mac:
             platform_cmake_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
-            libcxx_path = cipd_dir.join("lib", "libc++.a")
+            libcxx_path = cipd_dir.joinpath("lib", "libc++.a")
             platform_cmake_options.extend(
                 [
                     f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {libcxx_path}"
@@ -290,9 +293,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             )
 
         with api.step.nest("zstd"):
-            zstd_build_dir = api.path.start_dir.join("zstd_build")
+            zstd_build_dir = api.path.start_dir / "zstd_build"
             api.file.ensure_directory("create zstd_build", zstd_build_dir)
-            zstd_install_dir = api.path.start_dir.join("zstd_install")
+            zstd_install_dir = api.path.start_dir / "zstd_install"
             api.file.ensure_directory("create zstd_install", zstd_install_dir)
             api.zstd.build(
                 cmake_extra_args=platform_cmake_options + ["-DZSTD_BUILD_SHARED=OFF"],
@@ -319,14 +322,14 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         # just-built compiler building target code (i.e. libgcc).  So mock up a
         # little include directory that contains just an empty <limits.h> for
         # it to find.
-        mock_include_dir = staging_dir.join("mock-include")
+        mock_include_dir = staging_dir / "mock-include"
         api.file.ensure_directory("create mock include dir", mock_include_dir)
         api.file.write_text(
-            "write tmp <limits.h>", mock_include_dir.join("limits.h"), "/* tmp */"
+            "write tmp <limits.h>", mock_include_dir / "limits.h", "/* tmp */"
         )
 
         with goma_context, api.context(
-            env_prefixes={"PATH": [cipd_dir.join("bin")]}, env=zstd_env
+            env_prefixes={"PATH": [cipd_dir / "bin"]}, env=zstd_env
         ):
             for target, enable_targets in [
                 ("aarch64", "arm-eabi"),
@@ -357,7 +360,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 
                 # build binutils
                 with api.step.nest(f"{target} binutils"):
-                    binutils_build_dir = staging_dir.join(
+                    binutils_build_dir = staging_dir.joinpath(
                         f"binutils_{target}_build_dir"
                     )
                     api.file.ensure_directory("create build dir", binutils_build_dir)
@@ -389,7 +392,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             api.step(
                                 "configure",
                                 [
-                                    binutils_dir.join("configure"),
+                                    binutils_dir / "configure",
                                     f"--with-pkgversion={binutils_pkgversion}",
                                     "--enable-deterministic-archives",  # more deterministic builds
                                     "--enable-textrel-check=error",
@@ -400,7 +403,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             )
                         except api.step.StepFailure as error:
                             log = api.file.read_text(
-                                "config.log", binutils_build_dir.join("config.log")
+                                "config.log", binutils_build_dir / "config.log"
                             ).splitlines()
                             api.step.empty(
                                 "binutils configure failure"
@@ -411,7 +414,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         except api.step.StepFailure as error:
                             logs = {
                                 l[0]: api.file.read_text(
-                                    "/".join(l), binutils_build_dir.join(*l)
+                                    "/".join(l), binutils_build_dir.joinpath(*l)
                                 ).splitlines()
                                 for l in [
                                     ("gas", "config.log"),
@@ -442,7 +445,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         except api.step.StepFailure as error:
                             logs = {
                                 l[0]: api.file.read_text(
-                                    "/".join(l), binutils_build_dir.join(*l)
+                                    "/".join(l), binutils_build_dir.joinpath(*l)
                                 ).splitlines()
                                 for l in [
                                     ("gas", "testsuite", "gas.log"),
@@ -461,11 +464,11 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 
                 # build gcc
                 with api.step.nest(f"{target} gcc"):
-                    gcc_build_dir = staging_dir.join(f"gcc_{target}_build_dir")
+                    gcc_build_dir = staging_dir / f"gcc_{target}_build_dir"
                     api.file.ensure_directory("create build dir", gcc_build_dir)
 
                     with api.context(
-                        cwd=gcc_build_dir, env_prefixes={"PATH": [pkg_dir.join("bin")]}
+                        cwd=gcc_build_dir, env_prefixes={"PATH": [pkg_dir / "bin"]}
                     ):
                         gcc_goals = ["gcc", "target-libgcc"]
 
@@ -492,7 +495,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         api.step(
                             "configure",
                             [
-                                gcc_dir.join("configure"),
+                                gcc_dir / "configure",
                                 f"--with-pkgversion={gcc_pkgversion}",
                                 "--enable-languages=c,c++",
                                 "--disable-lto",
@@ -524,7 +527,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             logs = {
                                 l[-1]: api.file.read_text(
                                     f"gcc {target} {'/'.join(l)}",
-                                    gcc_build_dir.join(*l),
+                                    gcc_build_dir.joinpath(*l),
                                 ).splitlines()
                                 for l in [
                                     ("gcc", "config.log"),
@@ -544,7 +547,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 logs = {
                                     l[-1]: api.file.read_text(
                                         f"gcc {target} {'/'.join(l)}",
-                                        gcc_build_dir.join(*l),
+                                        gcc_build_dir.joinpath(*l),
                                     ).splitlines()
                                     for l in [
                                         ("gcc", "testsuite", "gcc", "gcc.log"),
@@ -563,7 +566,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 
     binutils_version = api.file.read_text(
         "binutils version",
-        binutils_dir.join("bfd", "version.m4"),
+        binutils_dir.joinpath("bfd", "version.m4"),
         test_data="m4_define([BFD_VERSION], [2.27.0])",
     )
     m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
@@ -572,13 +575,13 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
     ), f"bfd/version.m4 has unexpected format: {binutils_version!r}"
     binutils_version = m.group(1)
     gcc_version = api.file.read_text(
-        "gcc version", gcc_dir.join("gcc", "BASE-VER")
+        "gcc version", gcc_dir.joinpath("gcc", "BASE-VER")
     ).rstrip()
     version = f"{gcc_version},{binutils_version}"
 
     # Copy the license file to the canonical name at the root of the package.
     api.file.copy(
-        "copy license file", gcc_dir.join("COPYING3"), pkg_dir.join("LICENSE")
+        "copy license file", gcc_dir.joinpath("COPYING3"), pkg_dir.joinpath("LICENSE")
     )
 
     cipd_git_repository = f"{GCC_GIT},{BINUTILS_GIT}"

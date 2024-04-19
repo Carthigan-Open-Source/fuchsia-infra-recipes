@@ -33,7 +33,7 @@ def RunSteps(api, props):
         fint_params_path=props.fint_params_path,
         # This path will eventually be present in code search so it should
         # follow what a user would expect to be the default.
-        build_dir=checkout.root_dir.join("out", "default"),
+        build_dir=checkout.root_dir.joinpath("out", "default"),
     )
 
     with api.context(cwd=checkout.root_dir):

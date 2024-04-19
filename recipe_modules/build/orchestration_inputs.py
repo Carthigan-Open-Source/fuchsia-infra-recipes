@@ -175,7 +175,7 @@ class _TestOrchestrationInputs:
             skipped_shards_json = (
                 api.file.read_json(
                     "load skipped shards",
-                    download_dir.join(SKIPPED_SHARDS_JSON),
+                    download_dir / SKIPPED_SHARDS_JSON,
                 )
                 or []
             )
@@ -186,7 +186,7 @@ class _TestOrchestrationInputs:
             task_requests_json = (
                 api.file.read_json(
                     "load task requests",
-                    download_dir.join(TASK_REQUESTS_JSON),
+                    download_dir / TASK_REQUESTS_JSON,
                 )
                 or []
             )
@@ -196,7 +196,7 @@ class _TestOrchestrationInputs:
 
             kwargs["fint_set_metadata"] = api.file.read_proto(
                 "load fint set metadata",
-                download_dir.join(FINT_SET_METADATA_JSON),
+                download_dir / FINT_SET_METADATA_JSON,
                 fint_set_artifacts_pb2.SetArtifacts.Metadata,
                 codec="JSONPB",
                 test_proto=fint_set_artifacts_pb2.SetArtifacts.Metadata(
@@ -207,7 +207,7 @@ class _TestOrchestrationInputs:
                 ),
             )
 
-            generated_sources_root = download_dir.join(GENERATED_SOURCES_DIR)
+            generated_sources_root = download_dir / GENERATED_SOURCES_DIR
             generated_sources = []
             for path in api.file.listdir(
                 "load generated sources",
@@ -225,14 +225,12 @@ class _TestOrchestrationInputs:
             triage_sources_json = (
                 api.file.read_json(
                     "load triage sources",
-                    download_dir.join(TRIAGE_SOURCES_JSON),
+                    download_dir / TRIAGE_SOURCES_JSON,
                 )
                 or []
             )
             kwargs.update(
-                triage_sources=[
-                    download_dir.join(path) for path in triage_sources_json
-                ],
+                triage_sources=[download_dir / path for path in triage_sources_json],
                 triage_sources_root=download_dir,
             )
 
@@ -240,7 +238,7 @@ class _TestOrchestrationInputs:
             tool_kwargs = attrib.metadata.get("tool_kwargs")
             if not tool_kwargs:
                 continue
-            kwargs[attrib.name.lstrip("_")] = download_dir.join(tool_kwargs["name"])
+            kwargs[attrib.name.lstrip("_")] = download_dir / tool_kwargs["name"]
 
         return cls(**kwargs)
 
@@ -271,38 +269,38 @@ class _TestOrchestrationInputs:
 
         for path in self.generated_sources:
             symlink_tree.register_link(
-                linkname=root.join(GENERATED_SOURCES_DIR, path),
-                target=self.generated_sources_root.join(path),
+                linkname=root.joinpath(GENERATED_SOURCES_DIR, path),
+                target=self.generated_sources_root / path,
             )
         for path in self.triage_sources:
             symlink_tree.register_link(
-                linkname=root.join(path),
-                target=self.triage_sources_root.join(path),
+                linkname=root / path,
+                target=self.triage_sources_root / path,
             )
 
         self._api.file.write_json(
             f"write {SKIPPED_SHARDS_JSON}",
             data=[s.to_jsonish() for s in self.skipped_shards],
-            dest=root.join(SKIPPED_SHARDS_JSON),
+            dest=root / SKIPPED_SHARDS_JSON,
             indent=2,
         )
 
         self._api.file.write_json(
             f"write {TASK_REQUESTS_JSON}",
             data=[r.to_jsonish() for r in self.task_requests],
-            dest=root.join(TASK_REQUESTS_JSON),
+            dest=root / TASK_REQUESTS_JSON,
             indent=2,
         )
         self._api.file.write_proto(
             f"write {FINT_SET_METADATA_JSON}",
             proto_msg=self.fint_set_metadata,
-            dest=root.join(FINT_SET_METADATA_JSON),
+            dest=root / FINT_SET_METADATA_JSON,
             codec="JSONPB",
         )
         self._api.file.write_json(
             f"write {TRIAGE_SOURCES_JSON}",
             data=self.triage_sources,
-            dest=root.join(TRIAGE_SOURCES_JSON),
+            dest=root / TRIAGE_SOURCES_JSON,
             indent=2,
         )
 
@@ -314,7 +312,7 @@ class _TestOrchestrationInputs:
             self._api.path.mock_add_paths(target_path)
             if self._api.path.exists(target_path):
                 symlink_tree.register_link(
-                    linkname=root.join(tool_kwargs["name"]), target=target_path
+                    linkname=root / tool_kwargs["name"], target=target_path
                 )
 
         symlink_tree.create_links("create links")

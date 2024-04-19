@@ -51,7 +51,7 @@ def RunSteps(
         api.url.join(domain, project, root, "remoteexec-platform"),
         step_name="push windows base image",
     )
-    seq_file = api.path.cleanup_dir.join("seq")
+    seq_file = api.path.cleanup_dir / "seq"
     api.file.remove("remove toolchain config timestamp file", seq_file)
     api.file.write_text("write toolchain config timestamp file", seq_file, timestamp)
 

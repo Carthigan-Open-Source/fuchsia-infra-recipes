@@ -43,7 +43,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    cipd_dir = api.path.start_dir.join("cipd")
+    cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         for pkg in CIPD_DEPENDENCIES:
@@ -70,18 +70,18 @@ def RunSteps(api, props):
     )
 
     env = {
-        "CC": f"{str(cipd_dir.join('bin', 'clang'))}",
-        "CXX": f"{str(cipd_dir.join('bin', 'clang++'))}",
-        "AR": f"{str(cipd_dir.join('bin', 'llvm-ar'))}",
-        "LINKER": f"{str(cipd_dir.join('bin', 'ld.lld'))}",
-        "RANLIB": f"{str(cipd_dir.join('bin', 'llvm-ranlib'))}",
-        "RUSTC": f"{str(cipd_dir.join('bin', 'rustc'))}",
+        "CC": f"{str(cipd_dir.joinpath('bin', 'clang'))}",
+        "CXX": f"{str(cipd_dir.joinpath('bin', 'clang++'))}",
+        "AR": f"{str(cipd_dir.joinpath('bin', 'llvm-ar'))}",
+        "LINKER": f"{str(cipd_dir.joinpath('bin', 'ld.lld'))}",
+        "RANLIB": f"{str(cipd_dir.joinpath('bin', 'llvm-ranlib'))}",
+        "RUSTC": f"{str(cipd_dir.joinpath('bin', 'rustc'))}",
         "CFLAGS": f"--sysroot={sysroot_dir}",
         "CXXFLAGS": f"--sysroot={sysroot_dir}",
         "LDFLAGS": f"--sysroot={sysroot_dir}",
         "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": f"-Clink-arg=--sysroot={sysroot_dir}",
     }
-    with api.context(env=env, env_prefixes={"PATH": [cipd_dir.join("bin")]}):
+    with api.context(env=env, env_prefixes={"PATH": [cipd_dir / "bin"]}):
         build_rustc_demangle(api, rustc_demangle_src, RUSTC_DEMANGLE_TARGET)
         rustc_demangle_include = rustc_demangle_src.join("crates", "capi", "include")
         rustc_demangle_lib = rustc_demangle_src.join(
@@ -99,7 +99,7 @@ def RunSteps(api, props):
         with api.step.nest("zlib"):
             zlib_path = api.zlib.build(
                 platform=api.platform_util.host,
-                install_dir=api.path.start_dir.join("zlib"),
+                install_dir=api.path.start_dir / "zlib",
             )
             zlib_include = zlib_path.join("usr", "local", "include")
             zlib_lib = zlib_path.join("usr", "local", "lib")
@@ -109,7 +109,7 @@ def RunSteps(api, props):
             api.file.rmglob("remove libz.so*", zlib_lib, "libz.so*")
 
         with api.step.nest("zstd"):
-            zstd_path = api.path.start_dir.join("zstd")
+            zstd_path = api.path.start_dir / "zstd"
             api.zstd.build(
                 cmake_extra_args=[
                     "-DCMAKE_INSTALL_PREFIX=%s" % zstd_path,
@@ -123,11 +123,9 @@ def RunSteps(api, props):
     # `make`. `make` targets must be relative paths.
     build_dir_relpath = ["src", "tools", api.platform.name]
     dump_syms_relpath = build_dir_relpath + ["dump_syms", "dump_syms"]
-    build_dir = breakpad_src_dir.join(*build_dir_relpath)
-    dump_syms_file = breakpad_src_dir.join(*dump_syms_relpath)
-    with api.context(
-        cwd=breakpad_src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
-    ):
+    build_dir = breakpad_src_dir.joinpath(*build_dir_relpath)
+    dump_syms_file = breakpad_src_dir.joinpath(*dump_syms_relpath)
+    with api.context(cwd=breakpad_src_dir, env_prefixes={"PATH": [cipd_dir / "bin"]}):
         # The --with-rustc-demangle flag in the breakpad tools build makes
         # assumptions about where the lib directory is, as well as prefers
         # dynamic linking so we just drive it directly here.
@@ -212,7 +210,7 @@ def checkout_breakpad(api, url, ref):
     )
 
     # Use gclient to fetch the DEPS.
-    tree_root_dir = api.path.start_dir.join("breakpad")
+    tree_root_dir = api.path.start_dir / "breakpad"
 
     api.file.ensure_directory("makedirs breakpad", tree_root_dir)
 
@@ -230,7 +228,7 @@ def checkout_breakpad(api, url, ref):
 
         # The code is pulled by gclient sync inside breakpad/src, which is then
         # pinned to the specified revision.
-        src_dir = tree_root_dir.join("src")
+        src_dir = tree_root_dir / "src"
         with api.context(cwd=src_dir):
             api.step("pin git", ["git", "checkout", revision])
 

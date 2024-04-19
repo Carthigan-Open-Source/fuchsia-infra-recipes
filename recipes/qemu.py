@@ -44,7 +44,7 @@ def RunSteps(api, props):
         },
     )
     qemu_version = api.file.read_text(
-        "read qemu version", checkout_dir.join("VERSION")
+        "read qemu version", checkout_dir / "VERSION"
     ).strip()
 
     git_checkout = manifest.directories[str(checkout_dir)].git_checkout
@@ -57,7 +57,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
@@ -73,7 +73,7 @@ def RunSteps(api, props):
         )
         api.cipd.ensure(cipd_dir, pkgs)
 
-    pkg_dir = api.path.start_dir.join("pkgconfig")
+    pkg_dir = api.path.start_dir / "pkgconfig"
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
     variables = {
@@ -84,16 +84,16 @@ def RunSteps(api, props):
         "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
         "PKG_CONFIG_LIBDIR": ":".join(
             [
-                str(pkg_dir.join("share", "pkgconfig")),
-                str(pkg_dir.join("lib", "pkgconfig")),
-                str(pkg_dir.join("lib64", "pkgconfig")),
+                str(pkg_dir.joinpath("share", "pkgconfig")),
+                str(pkg_dir.joinpath("lib", "pkgconfig")),
+                str(pkg_dir.joinpath("lib64", "pkgconfig")),
             ]
         ),
     }
 
     with api.linux_sdk(), api.macos_sdk(), api.context(
         env=variables,
-        env_prefixes={"PATH": [cipd_dir.join("bin"), pkg_dir.join("bin")]},
+        env_prefixes={"PATH": [cipd_dir.joinpath("bin"), pkg_dir.joinpath("bin")]},
     ):
         with api.step.nest("meson"):
             build_meson(api, pkg_dir)
@@ -209,7 +209,7 @@ def RunSteps(api, props):
             )
 
     api.file.write_proto(
-        "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
+        "source manifest", install_dir / "source_manifest.json", manifest, "JSONPB"
     )
 
     cas_digest = api.cas_util.upload(install_dir, output_property="isolated")
@@ -239,18 +239,18 @@ def cmake_args(api, cipd_dir, platform):
     # TODO(b/270963251): Enable optimizations for cmake.
     args = [
         f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-        f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+        f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
         f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
-        f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+        f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
         f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
         f"-DCMAKE_SYSROOT={platform_sysroot(api, platform)}",
         "-DCMAKE_INSTALL_PREFIX=",
-        f"-DCMAKE_LINKER={'/usr/bin/ld' if platform.is_mac else cipd_dir.join('bin', 'ld.lld')}",
-        f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-        f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-        f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-        f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-        f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+        f"-DCMAKE_LINKER={'/usr/bin/ld' if platform.is_mac else cipd_dir.joinpath('bin', 'ld.lld')}",
+        f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
+        f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
+        f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
+        f"-DCMAKE_RANLIB={cipd_dir.joinpath('bin', 'llvm-ranlib')}",
+        f"-DCMAKE_STRIP={cipd_dir.joinpath('bin', 'llvm-strip')}",
     ]
     return args
 
@@ -281,18 +281,18 @@ def environment(
         if platform.is_linux:
             opt.extend(["-flto", "-fwhole-program-vtables"])
     variables = {
-        "CC": cipd_dir.join("bin", "clang"),
-        "CXX": cipd_dir.join("bin", "clang++"),
-        "LD": cipd_dir.join("bin", "ld.lld"),
+        "CC": cipd_dir.joinpath("bin", "clang"),
+        "CXX": cipd_dir.joinpath("bin", "clang++"),
+        "LD": cipd_dir.joinpath("bin", "ld.lld"),
         "CFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CPPFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CXXFLAGS": " ".join(sysroot + target + opt + list(cxxflags)),
         "LDFLAGS": " ".join(sysroot + target + opt + list(ldflags)),
-        "AR": cipd_dir.join("bin", "llvm-ar"),
-        "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-        "NM": cipd_dir.join("bin", "llvm-nm"),
-        "STRIP": cipd_dir.join("bin", "llvm-strip"),
-        "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+        "NM": cipd_dir.joinpath("bin", "llvm-nm"),
+        "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
+        "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
         # The context API interprets bare percent signs as formatting
         # directives so they must be escaped.
         "NINJA": str(api.ninja.path).replace("%", "%%"),
@@ -329,7 +329,7 @@ def configure(
         )
     return api.step(
         step_name,
-        [src_dir.join("configure")]
+        [src_dir / "configure"]
         + flags
         + sorted(f"{k}={v}" for k, v in variables.items()),
     )
@@ -338,7 +338,7 @@ def configure(
 def meson(
     api, cipd_dir, platform, _host, _optimize, cflags=(), cxxflags=(), ldflags=()
 ):
-    cross_file = api.path.start_dir.join("%s.txt" % platform.triple)
+    cross_file = api.path.start_dir.joinpath("%s.txt" % platform.triple)
     api.file.write_text(
         "write cross-file",
         cross_file,
@@ -360,15 +360,15 @@ libdir = 'lib'
 # pkg_config_libdir = /some/path
 
 [binaries]
-c = '{str(cipd_dir.join("bin", "clang"))}'
+c = '{str(cipd_dir.joinpath("bin", "clang"))}'
 c_ld = 'lld'
-objc = '{str(cipd_dir.join("bin", "clang"))}'
+objc = '{str(cipd_dir.joinpath("bin", "clang"))}'
 objc_ld = 'lld'
-cpp = '{str(cipd_dir.join("bin", "clang++"))}'
+cpp = '{str(cipd_dir.joinpath("bin", "clang++"))}'
 cpp_ld = 'lld'
-ar = '{str(cipd_dir.join("bin", "llvm-ar"))}'
-strip = '{str(cipd_dir.join("bin", "llvm-strip"))}'
-pkgconfig = '{str(cipd_dir.join("bin", "pkg-config"))}'
+ar = '{str(cipd_dir.joinpath("bin", "llvm-ar"))}'
+strip = '{str(cipd_dir.joinpath("bin", "llvm-strip"))}'
+pkgconfig = '{str(cipd_dir.joinpath("bin", "pkg-config"))}'
 # exe_wrapper = 'qemu-aarch64'
 
 [host_machine]
@@ -386,15 +386,15 @@ def build_meson(api, pkg_dir):
     MESON_GIT = "https://qemu.googlesource.com/meson"
     src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.2.1")
 
-    bin_dir = pkg_dir.join("bin")
+    bin_dir = pkg_dir / "bin"
     api.file.ensure_directory("bin", bin_dir)
-    outfile = bin_dir.join("meson.pyz")
+    outfile = bin_dir / "meson.pyz"
 
     api.step(
         "create zipapp",
         [
             "vpython3",
-            src_dir.join("packaging", "create_zipapp.py"),
+            src_dir.joinpath("packaging", "create_zipapp.py"),
             "--outfile",
             outfile,
             "--interpreter",
@@ -434,7 +434,7 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = BZIP2_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path.start_dir.join("bzip2")
+    build_dir = api.path.start_dir / "bzip2"
     api.file.ensure_directory("bzip2", build_dir)
 
     with api.context(cwd=src_dir):
@@ -454,7 +454,9 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={build_dir}", *var],
         )
         api.file.copy(
-            "copy libbz2.a", build_dir.join("lib", "libbz2.a"), pkg_dir.join("lib")
+            "copy libbz2.a",
+            build_dir.joinpath("lib", "libbz2.a"),
+            pkg_dir.joinpath("lib"),
         )
 
 
@@ -467,7 +469,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = PIXMAN_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path.start_dir.join("pixman")
+    build_dir = api.path.start_dir / "pixman"
     api.file.ensure_directory("pixman", build_dir)
 
     with api.context(
@@ -478,7 +480,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             api.step(
                 "setup",
                 [
-                    pkg_dir.join("bin", "meson.pyz"),
+                    pkg_dir.joinpath("bin", "meson.pyz"),
                     "setup",
                     "--default-library=static",
                     "--prefix=%s" % pkg_dir,
@@ -497,7 +499,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             try:
                 api.file.read_text(
                     "meson-log.txt",
-                    build_dir.join("meson-logs", "meson-log.txt"),
+                    build_dir.joinpath("meson-logs", "meson-log.txt"),
                     test_data="The Meson build system\nVersion: 1.0.0",
                 )
             except api.step.StepFailure:  # pragma: no cover
@@ -513,11 +515,11 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = LIBFFI_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path.start_dir.join("libffi")
+    build_dir = api.path.start_dir / "libffi"
     api.file.ensure_directory("libffi", build_dir)
 
-    with api.context(cwd=src_dir, env={"M4": cipd_dir.join("bin", "m4")}):
-        api.step("autogen", [src_dir.join("autogen.sh")])
+    with api.context(cwd=src_dir, env={"M4": cipd_dir.joinpath("bin", "m4")}):
+        api.step("autogen", [src_dir / "autogen.sh"])
     with api.context(cwd=build_dir):
         try:
             configure(
@@ -548,7 +550,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             try:
                 api.file.read_text(
                     "config.log",
-                    build_dir.join("config.log"),
+                    build_dir / "config.log",
                     test_data="# libffi configure log",
                 )
             except api.step.StepFailure:  # pragma: no cover
@@ -567,8 +569,8 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
     # overwrite the runtimes installation.
     for package in ["gettext-tools", "gettext-runtime"]:
         with api.step.nest(package):
-            src_dir = cipd_dir.join("source", "gettext", package)
-            build_dir = api.path.start_dir.join("gettext", package)
+            src_dir = cipd_dir.joinpath("source", "gettext", package)
+            build_dir = api.path.start_dir.joinpath("gettext", package)
             api.file.ensure_directory("gettext", build_dir)
 
             with api.context(cwd=build_dir):
@@ -640,7 +642,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = GLIB_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path.start_dir.join("glib")
+    build_dir = api.path.start_dir / "glib"
     api.file.ensure_directory("glib", build_dir)
 
     with api.context(
@@ -651,8 +653,8 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             platform,
             host,
             optimize,
-            cflags=["-I%s" % pkg_dir.join("include")],
-            ldflags=["-L%s" % pkg_dir.join("lib")],
+            cflags=["-I%s" % pkg_dir.joinpath("include")],
+            ldflags=["-L%s" % pkg_dir.joinpath("lib")],
         ),
     ):
         try:
@@ -660,7 +662,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             api.step(
                 "setup",
                 [
-                    pkg_dir.join("bin", "meson.pyz"),
+                    pkg_dir.joinpath("bin", "meson.pyz"),
                     "setup",
                     "--default-library=static",
                     "--prefix=%s" % pkg_dir,
@@ -676,7 +678,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             try:
                 api.file.read_text(
                     "meson-log.txt",
-                    build_dir.join("meson-logs", "meson-log.txt"),
+                    build_dir.joinpath("meson-logs", "meson-log.txt"),
                     test_data="The Meson build system\nVersion: 1.0.0",
                 )
             except api.step.StepFailure:  # pragma: no cover
@@ -691,7 +693,7 @@ def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout.repo_url = LIBSLIRP_GIT
     git_checkout.revision = revision
 
-    build_dir = api.path.start_dir.join("libslirp")
+    build_dir = api.path.start_dir / "libslirp"
     api.file.ensure_directory("libslirp", build_dir)
 
     with api.context(
@@ -702,7 +704,7 @@ def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             api.step(
                 "setup",
                 [
-                    pkg_dir.join("bin", "meson.pyz"),
+                    pkg_dir.joinpath("bin", "meson.pyz"),
                     "setup",
                     "--default-library=static",
                     "--prefix=%s" % pkg_dir,
@@ -718,7 +720,7 @@ def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             try:
                 api.file.read_text(
                     "meson-log.txt",
-                    build_dir.join("meson-logs", "meson-log.txt"),
+                    build_dir.joinpath("meson-logs", "meson-log.txt"),
                     test_data="The Meson build system\nVersion: 1.0.0",
                 )
             except api.step.StepFailure:  # pragma: no cover
@@ -747,9 +749,9 @@ def build_qemu(
     Returns:
         Path: Path to install directory.
     """
-    build_dir = api.path.start_dir.join("qemu", "build")
+    build_dir = api.path.start_dir.joinpath("qemu", "build")
     api.file.ensure_directory("qemu/build", build_dir)
-    install_dir = api.path.start_dir.join("qemu", "install")
+    install_dir = api.path.start_dir.joinpath("qemu", "install")
     api.file.ensure_directory("qemu/install", install_dir)
 
     sysroot = [
@@ -762,7 +764,7 @@ def build_qemu(
     )
     # TODO: QEMU builds fails to find zlib headers without an explicit -I which
     # is a bug.
-    includes = ["-I%s" % pkg_dir.join("include")]
+    includes = ["-I%s" % pkg_dir.joinpath("include")]
     opt = [
         # TODO: Remove these once we upgrade the host Linux sysroot.
         "-DHWCAP_ATOMICS=256",
@@ -771,11 +773,11 @@ def build_qemu(
     if target_platform.arch == "amd64":
         opt.append("-mcx16")
     variables = {
-        "AR": cipd_dir.join("bin", "llvm-ar"),
-        "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-        "NM": cipd_dir.join("bin", "llvm-nm"),
-        "STRIP": cipd_dir.join("bin", "llvm-strip"),
-        "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+        "NM": cipd_dir.joinpath("bin", "llvm-nm"),
+        "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
+        "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
         "QEMU_PKG_CONFIG_FLAGS": "--static",
         "CFLAGS": " ".join(sysroot + opt + target + includes),
         "CXXFLAGS": " ".join(sysroot + opt + target + includes),
@@ -788,7 +790,7 @@ def build_qemu(
         )
     if target_platform.is_mac:
         variables["LDFLAGS"] = " ".join(
-            sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
+            sysroot + target + ["-nostdlib++ %s" % cipd_dir.joinpath("lib", "libc++.a")]
         )
 
     # NOTE: We don't want to pass --static to configure since we still link libc
@@ -818,7 +820,7 @@ def build_qemu(
     if target_platform.is_mac:
         configure_options.extend(
             [
-                f"--objcc={cipd_dir.join('bin', 'clang')}",
+                f"--objcc={cipd_dir.joinpath('bin', 'clang')}",
                 "--enable-cocoa",
                 f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
                 f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
@@ -827,7 +829,7 @@ def build_qemu(
                 % " ".join(
                     sysroot
                     + target
-                    + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
+                    + ["-nostdlib++ %s" % cipd_dir.joinpath("lib", "libc++.a")]
                 ),
             ]
         )
@@ -846,10 +848,10 @@ def build_qemu(
             api.step(
                 "configure qemu",
                 [
-                    checkout_dir.join("configure"),
-                    f"--cc={cipd_dir.join('bin', 'clang')}",
+                    checkout_dir / "configure",
+                    f"--cc={cipd_dir.joinpath('bin', 'clang')}",
                     # See function docstring for justification and associated bug.
-                    f"--cxx={wrap_clang(api, cipd_dir.join('bin', 'clang++'))}",
+                    f"--cxx={wrap_clang(api, cipd_dir.joinpath('bin', 'clang++'))}",
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
                     "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
@@ -861,7 +863,7 @@ def build_qemu(
             try:
                 api.file.read_text(
                     "config.log",
-                    build_dir.join("config.log"),
+                    build_dir / "config.log",
                     test_data="# QEMU configure log",
                 )
             except api.step.StepFailure:  # pragma: no cover
@@ -881,7 +883,7 @@ def build_qemu(
             api.step(
                 "setup",
                 [
-                    pkg_dir.join("bin", "meson.pyz"),
+                    pkg_dir.joinpath("bin", "meson.pyz"),
                     "setup",
                     "--default-library=static",
                     "--prefix=%s" % install_dir,
@@ -976,7 +978,7 @@ def build_qemu(
             try:
                 api.file.read_text(
                     "meson-log.txt",
-                    build_dir.join("meson-logs", "meson-log.txt"),
+                    build_dir.joinpath("meson-logs", "meson-log.txt"),
                     test_data="The Meson build system\nVersion: 1.0.0",
                 )
             except api.step.StepFailure:  # pragma: no cover
@@ -985,7 +987,7 @@ def build_qemu(
         # config-host.h is a generated header consisting of #-defines detailing
         # configuration settings, including whether certain features are
         # enabled. It serves as an important diagnostic.
-        config_host = build_dir.join("config-host.h")
+        config_host = build_dir / "config-host.h"
         config = api.file.read_text(
             "config-host.h",
             config_host,
@@ -1003,7 +1005,7 @@ def build_qemu(
         api.step(
             "compile",
             [
-                pkg_dir.join("bin", "meson.pyz"),
+                pkg_dir.joinpath("bin", "meson.pyz"),
                 "compile",
                 "-C",
                 build_dir,
@@ -1012,7 +1014,7 @@ def build_qemu(
         api.step(
             "install",
             [
-                pkg_dir.join("bin", "meson.pyz"),
+                pkg_dir.joinpath("bin", "meson.pyz"),
                 "install",
                 "-C",
                 build_dir,
@@ -1037,7 +1039,7 @@ exec %s "${args[@]}"
 """
         % clang
     )
-    wrapper = api.path.tmp_base_dir.join("clang-wrapper.sh")
+    wrapper = api.path.tmp_base_dir / "clang-wrapper.sh"
     api.file.write_text(f"write {api.path.basename(wrapper)}", wrapper, contents)
     api.step(
         f"make {api.path.basename(wrapper)} executable",

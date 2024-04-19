@@ -97,7 +97,7 @@ def RunSteps(api, props):
                         # extension.
                         if goos == "windows":
                             binary_name += ".exe"
-                        binary_path = staging_dir.join(binary_name)
+                        binary_path = staging_dir / binary_name
                         api.go.build(
                             [
                                 "-buildvcs=false",

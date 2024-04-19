@@ -33,7 +33,7 @@ def RunSteps(api, props):
     for ensure_file, packages in props.packages_by_ensure_file.items():
         platforms = api.cipd_ensure.get_platforms(
             f"get platforms for {ensure_file}",
-            ensure_file=checkout_dir.join(ensure_file),
+            ensure_file=checkout_dir / ensure_file,
         )
         all_packages += api.cipd_ensure.expand_packages_by_platforms(
             packages=packages,
@@ -52,11 +52,11 @@ def RunSteps(api, props):
     for ensure_file, packages in props.packages_by_ensure_file.items():
         api.cipd_ensure.update_packages(
             f"update {ensure_file}",
-            ensure_file=checkout_dir.join(ensure_file),
+            ensure_file=checkout_dir / ensure_file,
             packages=packages,
             version=version,
         )
-        api.cipd.ensure_file_resolve(checkout_dir.join(ensure_file))
+        api.cipd.ensure_file_resolve(checkout_dir / ensure_file)
 
     commit_message = api.auto_roller.generate_package_roll_message(
         packages=all_packages,

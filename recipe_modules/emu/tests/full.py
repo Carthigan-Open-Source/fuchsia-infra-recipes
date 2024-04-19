@@ -26,7 +26,7 @@ def RunSteps(api):
     api.emu.add_qemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="qemu")
     api.emu.add_edk2_to_ensure_file(ensure_file, checkout=checkout_root, subdir="edk2")
 
-    build_dir = checkout_root.join("out", "not-default")
+    build_dir = checkout_root.joinpath("out", "not-default")
     gn_results = api.build.gn_results(
         build_dir, fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts()
     )
@@ -34,7 +34,7 @@ def RunSteps(api):
     checkout = api.checkout.CheckoutResults(
         checkout_root,
         project="integration",
-        snapshot_file=api.path.start_dir.join("snapshot"),
+        snapshot_file=api.path.start_dir / "snapshot",
         release_branch=None,
         release_version=None,
         source_info={},

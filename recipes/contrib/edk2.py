@@ -102,7 +102,7 @@ def RunSteps(api):
         # no RISCV64 version of that yet.
         api.git.apply_patchfile(api.resource("no-lto.patch"))
 
-    cipd_dir = api.path.start_dir.join("cipd")
+    cipd_dir = api.path.start_dir / "cipd"
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -145,15 +145,15 @@ def RunSteps(api):
 
             api.cipd.ensure(cipd_dir, pkgs)
 
-    bin_dir = cipd_dir.join("bin")
-    sysroot = cipd_dir.join("sysroot")
+    bin_dir = cipd_dir / "bin"
+    sysroot = cipd_dir / "sysroot"
 
     #
     # We need to build BaseTools before building the firmware.
     #
 
-    pkg_dir = api.path.start_dir.join("pkgconfig")
-    pkg_bin_dir = pkg_dir.join("bin")
+    pkg_dir = api.path.start_dir / "pkgconfig"
+    pkg_bin_dir = pkg_dir / "bin"
     api.file.ensure_directory("create pkg directory", pkg_dir)
 
     with api.context(
@@ -164,30 +164,30 @@ def RunSteps(api):
             "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
             "PKG_CONFIG_LIBDIR": ":".join(
                 [
-                    str(pkg_dir.join("share", "pkgconfig")),
-                    str(pkg_dir.join("lib", "pkgconfig")),
-                    str(pkg_dir.join("lib64", "pkgconfig")),
+                    str(pkg_dir.joinpath("share", "pkgconfig")),
+                    str(pkg_dir.joinpath("lib", "pkgconfig")),
+                    str(pkg_dir.joinpath("lib64", "pkgconfig")),
                 ]
             ),
             # TODO(fxbug.dev/58251): remove environment variable when possible.
-            "M4": bin_dir.join("m4"),
+            "M4": bin_dir / "m4",
         },
         env_prefixes={"PATH": [bin_dir, pkg_bin_dir]},
     ):
         # The BaseTools build requires libuuid, and the uuid build requires
         # autopoint.
-        BuildGettext(api, cipd_dir.join("source/gettext"), pkg_dir, sysroot)
+        BuildGettext(api, cipd_dir / "source/gettext", pkg_dir, sysroot)
         BuildUuid(api, pkg_dir, sysroot)
 
-        base_tools_dir = checkout_dir.join("BaseTools")
+        base_tools_dir = checkout_dir / "BaseTools"
         optflags = [
             f"--sysroot={sysroot}",
-            f"-I{pkg_dir.join('include')}",
+            f"-I{pkg_dir / 'include'}",
             "-Wno-deprecated-non-prototype",
         ]
         ldflags = [
             f"--sysroot={sysroot}",
-            f"-L{pkg_dir.join('lib')}",
+            f"-L{pkg_dir / 'lib'}",
         ]
         env = Environment(sysroot)
         env.update(
@@ -205,8 +205,8 @@ def RunSteps(api):
     # This copy happens as part of a `source edksetup.sh`, which is not
     # recipe-kosher - so we copy them manually.
     for basename in ["build_rule", "tools_def", "target"]:
-        src = base_tools_dir.join("Conf", basename + ".template")
-        dest = checkout_dir.join("Conf", basename + ".txt")
+        src = base_tools_dir.joinpath("Conf", basename + ".template")
+        dest = checkout_dir.joinpath("Conf", basename + ".txt")
         api.file.copy(f"install {api.path.basename(dest)}", src, dest)
 
     with api.context(
@@ -223,14 +223,14 @@ def RunSteps(api):
         },
         env_prefixes={
             "PATH": [
-                base_tools_dir.join("BinWrappers", "PosixLike"),
+                base_tools_dir.joinpath("BinWrappers", "PosixLike"),
                 bin_dir,
                 pkg_bin_dir,
             ],
         },
     ):
         staging_dir = api.path.mkdtemp("staging")
-        build_dir = checkout_dir.join("Build")
+        build_dir = checkout_dir / "Build"
         for pkg in Packages(checkout_dir):
             with api.step.nest(f"build {pkg.name}"):
                 api.step(
@@ -251,12 +251,12 @@ def RunSteps(api):
                 )
 
                 # Where the corresponding firmware volume images are found.
-                fv_dir = build_dir.join(
+                fv_dir = build_dir.joinpath(
                     pkg.build_subdir,
                     f"{BUILDTARGET}_{TOOLCHAIN_TAGNAME}",
                     "FV",
                 )
-                dest_dir = staging_dir.join(pkg.staging_subdir)
+                dest_dir = staging_dir / pkg.staging_subdir
                 api.file.copytree(
                     "stage",
                     fv_dir,
@@ -270,7 +270,7 @@ def RunSteps(api):
                         [
                             api.resource("resize.py"),
                             "--file",
-                            dest_dir.join(constraint.volume),
+                            dest_dir / constraint.volume,
                             "--size-mb",
                             constraint.size_mb,
                         ],
@@ -278,8 +278,8 @@ def RunSteps(api):
 
     api.file.copy(
         "stage License.txt",
-        checkout_dir.join("License.txt"),
-        staging_dir.join("License.txt"),
+        checkout_dir / "License.txt",
+        staging_dir / "License.txt",
     )
 
     # Unconditionally upload to CAS; this gives a simple view into the layout
@@ -302,7 +302,7 @@ def Packages(checkout_dir):
         Package(
             name="OvmfPkg",
             arch="X64",
-            platform=checkout_dir.join("OvmfPkg", "OvmfPkgX64.dsc"),
+            platform=checkout_dir.joinpath("OvmfPkg", "OvmfPkgX64.dsc"),
             build_subdir="OvmfX64",
             staging_subdir="qemu-x64",
             size_constraints=[],
@@ -310,7 +310,7 @@ def Packages(checkout_dir):
         Package(
             name="ArmVirtPkg",
             arch="AARCH64",
-            platform=checkout_dir.join("ArmVirtPkg", "ArmVirtQemu.dsc"),
+            platform=checkout_dir.joinpath("ArmVirtPkg", "ArmVirtQemu.dsc"),
             build_subdir="ArmVirtQemu-AARCH64",
             staging_subdir="qemu-arm64",
             # Undocumented "virt" machine restriction that these volumes should
@@ -333,7 +333,7 @@ def BuildGettext(api, src_dir, pkg_dir, sysroot):
     with api.step.nest("build gettext"):
         ConfigureAndMake(
             api,
-            src_dir.join("gettext-tools"),
+            src_dir / "gettext-tools",
             pkg_dir,
             sysroot,
             configure_flags=[
@@ -408,7 +408,7 @@ def ConfigureAndMake(
             api.step(
                 "configure",
                 [
-                    src_dir.join("configure"),
+                    src_dir / "configure",
                     f"--prefix={pkg_dir}",
                 ]
                 + configure_flags
@@ -419,7 +419,7 @@ def ConfigureAndMake(
         finally:
             api.file.read_text(
                 "config.log",
-                pkg_dir.join("config.log"),
+                pkg_dir / "config.log",
                 test_data="error",
             )
         api.step("make", ["make", f"-j{int(api.platform.cpu_count)}"])

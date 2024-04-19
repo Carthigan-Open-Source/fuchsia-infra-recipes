@@ -43,7 +43,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         cipd_manifests = [
             api.file.read_proto(
                 f"read cipd manifest {cipd_manifest_path}",
-                checkout_dir.join(cipd_manifest_path),
+                checkout_dir / cipd_manifest_path,
                 CIPDUploadManifest,
                 codec="JSONPB",
             )

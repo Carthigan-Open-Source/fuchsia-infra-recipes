@@ -37,8 +37,8 @@ def RunSteps(api, props):
     )
 
     staging_dir = api.path.mkdtemp("ffmpeg")
-    pkg_dir = staging_dir.join("pkg")
-    debug_dir = staging_dir.join("debug")
+    pkg_dir = staging_dir / "pkg"
+    debug_dir = staging_dir / "debug"
     prebuilt_variants = set()
 
     # Build and archive for all targets before uploading any to avoid an
@@ -59,59 +59,59 @@ def RunSteps(api, props):
                 build_results.upload_artifacts()
 
             with api.context(infra_steps=True):
-                shared_build_dir = build_results.build_dir.join(
+                shared_build_dir = build_results.build_dir.joinpath(
                     f"{build.target}-novariant-shared"
                 )
-                lib_dir = pkg_dir.join(build.profile, build.target, "lib")
+                lib_dir = pkg_dir.joinpath(build.profile, build.target, "lib")
                 api.file.ensure_directory("create lib dir", lib_dir)
                 api.file.copy(
-                    "copy libffmpeg.so", shared_build_dir.join("libffmpeg.so"), lib_dir
+                    "copy libffmpeg.so", shared_build_dir / "libffmpeg.so", lib_dir
                 )
                 build_id = api.file.read_text(
                     "read stamp file",
-                    shared_build_dir.join("libffmpeg.so.build-id.stamp"),
+                    shared_build_dir / "libffmpeg.so.build-id.stamp",
                     test_data="f01cc36fed7d1a4f",
                 )
-                build_id_dir = debug_dir.join(build_id[:2])
+                build_id_dir = debug_dir / build_id[:2]
                 api.file.ensure_directory("create debug dir", build_id_dir)
                 api.file.copy(
                     "copy libffmpeg.so (debug)",
-                    shared_build_dir.join("lib.unstripped", "libffmpeg.so"),
-                    build_id_dir.join(build_id[2:] + ".debug"),
+                    shared_build_dir.joinpath("lib.unstripped", "libffmpeg.so"),
+                    build_id_dir.joinpath(build_id[2:] + ".debug"),
                 )
 
                 for variant in build_results.set_metadata.variants:
                     prebuilt_variants.add(variant)
                     with api.step.nest(variant):
-                        shared_variant_build_dir = build_results.build_dir.join(
+                        shared_variant_build_dir = build_results.build_dir.joinpath(
                             f"{build.target}-{variant}-shared"
                         )
-                        lib_variant_dir = lib_dir.join(variant)
+                        lib_variant_dir = lib_dir / variant
                         api.file.ensure_directory("create lib dir", lib_variant_dir)
                         api.file.copy(
                             "copy libffmpeg.so",
-                            shared_variant_build_dir.join("libffmpeg.so"),
+                            shared_variant_build_dir / "libffmpeg.so",
                             lib_variant_dir,
                         )
                         build_id = api.file.read_text(
                             "read stamp file",
-                            shared_variant_build_dir.join(
+                            shared_variant_build_dir.joinpath(
                                 "libffmpeg.so.build-id.stamp"
                             ),
                             test_data="f01cc36fed7d1a4f",
                         )
-                        build_id_dir = debug_dir.join(build_id[:2])
+                        build_id_dir = debug_dir / build_id[:2]
                         api.file.ensure_directory("create debug dir", build_id_dir)
                         api.file.copy(
                             "copy libffmpeg.so (debug)",
-                            shared_variant_build_dir.join(
+                            shared_variant_build_dir.joinpath(
                                 "lib.unstripped", "libffmpeg.so"
                             ),
-                            build_id_dir.join(build_id[2:] + ".debug"),
+                            build_id_dir.joinpath(build_id[2:] + ".debug"),
                         )
 
-    ffmpeg_src_dir = checkout.root_dir.join("third_party", "ffmpeg", "src")
-    include_dir = pkg_dir.join("pkg", "ffmpeg", "include")
+    ffmpeg_src_dir = checkout.root_dir.joinpath("third_party", "ffmpeg", "src")
+    include_dir = pkg_dir.joinpath("pkg", "ffmpeg", "include")
 
     # Copy include files from third_party/ffmpeg/src (Chromium ffmpeg repo).
     with api.step.nest("copy headers"):
@@ -128,17 +128,17 @@ def RunSteps(api, props):
             if api.path.isdir(srcpath):  # pragma: no cover
                 continue
             relpath = api.path.relpath(srcpath, ffmpeg_src_dir)
-            dstpath = include_dir.join(relpath)
+            dstpath = include_dir / relpath
             dirname = api.path.dirname(dstpath)
             if not dirname in ensured:
                 api.file.ensure_directory(f"ensure {dirname}", dirname)
                 ensured.add(dirname)
             api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
-    ffmpeg_secondary_dir = checkout.root_dir.join(
+    ffmpeg_secondary_dir = checkout.root_dir.joinpath(
         "build", "secondary", "third_party", "ffmpeg"
     )
-    include_fuchsia_dir = pkg_dir.join("pkg", "ffmpeg", "include", "fuchsia")
+    include_fuchsia_dir = pkg_dir.joinpath("pkg", "ffmpeg", "include", "fuchsia")
 
     # Copy include files from build/secondary/third_party/ffmpeg (Fuchsia ffmpeg repo).
     # We copy to ffmpeg/include/fuchsia (rather than ffmpeg/include) to match the previous
@@ -157,30 +157,30 @@ def RunSteps(api, props):
             if api.path.isdir(srcpath):  # pragma: no cover
                 continue
             relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
-            dstpath = include_fuchsia_dir.join(relpath)
+            dstpath = include_fuchsia_dir / relpath
             if not dirname in ensured:
                 dirname = api.path.dirname(dstpath)
                 api.file.ensure_directory(f"ensure {dirname}", dirname)
             api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
-    docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
+    docs_dir = pkg_dir.joinpath("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)
 
     # Copy CREDITS.fuchsia and LICENSE.md from build/secondary/third_party/ffmpeg. If the Fuchsia
     # ffmpeg repo moves to third_party/ffmpeg, this must be changed to third_party/ffmpeg.
     api.file.copy(
         "copy credits",
-        ffmpeg_secondary_dir.join("CREDITS.fuchsia"),
-        docs_dir.join("CREDITS.fuchsia"),
+        ffmpeg_secondary_dir / "CREDITS.fuchsia",
+        docs_dir / "CREDITS.fuchsia",
     )
     api.file.copy(
         "copy license",
-        ffmpeg_secondary_dir.join("LICENSE.md"),
-        docs_dir.join("LICENSE.md"),
+        ffmpeg_secondary_dir / "LICENSE.md",
+        docs_dir / "LICENSE.md",
     )
 
     # Create prebuilt_variants.json that includes a list of prebuilt variants.
-    prebuilt_variants_dest = pkg_dir.join("prebuilt_variants.json")
+    prebuilt_variants_dest = pkg_dir / "prebuilt_variants.json"
     api.file.write_json(
         "create prebuilt_variants.json",
         prebuilt_variants_dest,

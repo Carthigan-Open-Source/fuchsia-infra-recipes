@@ -82,15 +82,15 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("update sdk"):
-        sdk_dir = api.path.start_dir.join("sdk")
-        api.file.copytree("copy sdk", cipd_dir.join("sdk"), sdk_dir)
+        sdk_dir = api.path.start_dir / "sdk"
+        api.file.copytree("copy sdk", cipd_dir / "sdk", sdk_dir)
         api.file.chmod(
             "chmod pkg/sysroot/meta.json",
-            sdk_dir.join("pkg", "sysroot", "meta.json"),
+            sdk_dir.joinpath("pkg", "sysroot", "meta.json"),
             "0644",
         )
 
-    with api.context(cwd=rust_dir.join("src", "llvm-project")):
+    with api.context(cwd=rust_dir.joinpath("src", "llvm-project")):
         if llvm_head:
             llvm_repository = props.llvm_repository
             llvm_ref = props.llvm_ref
@@ -116,19 +116,19 @@ def RunSteps(api, props):
         ).stdout.strip()
 
     # build rust
-    staging_dir = api.path.start_dir.join("staging")
-    build_dir = staging_dir.join("build")
+    staging_dir = api.path.start_dir / "staging"
+    build_dir = staging_dir / "build"
     api.file.ensure_directory("build", build_dir)
-    pkg_dir = staging_dir.join("rust")
+    pkg_dir = staging_dir / "rust"
     api.file.ensure_directory("create pkg_dir", pkg_dir)
     # TODO(josephry): remove when https://github.com/rust-lang/rust/pull/116349 lands
     # on beta. might have to wait for it to reach stable depending on whether a
     # beta-backport is approved
-    api.file.ensure_directory("create sysconf_dir", pkg_dir.join("etc"))
+    api.file.ensure_directory("create sysconf_dir", pkg_dir / "etc")
 
     with api.macos_sdk(), api.windows_sdk(), goma_context:
         if api.platform.name == "linux":
-            host_sysroot = cipd_dir.join("linux")
+            host_sysroot = cipd_dir / "linux"
         elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             host_sysroot = api.macos_sdk.sysroot
@@ -144,11 +144,13 @@ def RunSteps(api, props):
         # for Fuchsia targets). But each target std only adds about 90s-120s to
         # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
-        stage0_dir = cipd_dir.join("stage0")
+        stage0_dir = cipd_dir / "stage0"
         channel = (
             props.channel
             or api.file.read_text(
-                "Read channel", rust_dir.join("src", "ci", "channel"), test_data="beta"
+                "Read channel",
+                rust_dir.joinpath("src", "ci", "channel"),
+                test_data="beta",
             ).strip()
         )
         api.python3(
@@ -169,7 +171,7 @@ def RunSteps(api, props):
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
             + (["--llvm-is-vanilla"] if llvm_head else []),
             stdout=api.raw_io.output_text(
-                leak_to=build_dir.join(config_file), add_output_log=True
+                leak_to=build_dir / config_file, add_output_log=True
             ),
         )
 
@@ -187,11 +189,11 @@ def RunSteps(api, props):
                 "--revision",
                 revision,
                 "--linux-amd64-sysroot",
-                cipd_dir.join("linux"),
+                cipd_dir / "linux",
                 "--linux-arm64-sysroot",
-                cipd_dir.join("linux"),
+                cipd_dir / "linux",
                 "--linux-riscv64-sysroot",
-                cipd_dir.join("ubuntu20.04"),
+                cipd_dir / "ubuntu20.04",
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
@@ -218,8 +220,8 @@ def RunSteps(api, props):
                 for tool in ["ar", "strip"]:
                     api.file.symlink(
                         f"create {tool}".format(tool),
-                        cipd_dir.join("bin", f"llvm-{tool}".format(tool)),
-                        tool_symlink_dir.join(tool),
+                        cipd_dir.joinpath("bin", f"llvm-{tool}".format(tool)),
+                        tool_symlink_dir / tool,
                     )
 
         env = {
@@ -230,14 +232,14 @@ def RunSteps(api, props):
             env[key] = value
 
         version = api.file.read_text(
-            "Read version", rust_dir.join("src", "version"), test_data="1.75.0"
+            "Read version", rust_dir.joinpath("src", "version"), test_data="1.75.0"
         ).strip()
-        env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin"), tool_symlink_dir]}
+        env_prefixes = {"PATH": [cipd_dir, cipd_dir / "bin", tool_symlink_dir]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
             api.python3(
                 "rust install",
                 [
-                    rust_dir.join("x.py"),
+                    rust_dir / "x.py",
                     "install",
                     "--config",
                     config_file,
@@ -273,12 +275,12 @@ def RunSteps(api, props):
         api.toolchain.strip_runtimes(
             "generate runtime.json",
             spec=runtime_result.stdout,
-            path=pkg_dir.join("lib"),
+            path=pkg_dir / "lib",
             build_id_subpath="debug/.build-id",
-            readelf=cipd_dir.join("bin", "llvm-readelf"),
-            objcopy=cipd_dir.join("bin", "llvm-objcopy"),
+            readelf=cipd_dir.joinpath("bin", "llvm-readelf"),
+            objcopy=cipd_dir.joinpath("bin", "llvm-objcopy"),
             dump_syms=(
-                cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+                cipd_dir.joinpath("breakpad", "dump_syms", "dump_syms")
                 if use_breakpad
                 else None
             ),
@@ -292,10 +294,10 @@ def RunSteps(api, props):
         )
         api.file.copy(
             "distribute llvm-profdata",
-            source=build_dir.join(
+            source=build_dir.joinpath(
                 "fuchsia-build", host_triple, "llvm", "bin", "llvm-profdata"
             ),
-            dest=pkg_dir.join("bin"),
+            dest=pkg_dir / "bin",
         )
 
     if not props.local:
@@ -369,7 +371,7 @@ def fetch_cipd_packages(
 
                 stage0_compiler = api.file.read_json(
                     "read stage0 version info",
-                    rust_dir.join("src").join("stage0.json"),
+                    rust_dir.joinpath("src").joinpath("stage0.json"),
                     test_data={"compiler": {"date": "01-01-1970", "version": "beta"}},
                 )["compiler"]
                 stage0_date = stage0_compiler["date"]
@@ -411,7 +413,7 @@ def fetch_cipd_packages(
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
                 )
-            cipd_dir = api.path.start_dir.join("cipd")
+            cipd_dir = api.path.start_dir / "cipd"
             api.cipd.ensure(cipd_dir, pkgs)
             return cipd_dir
 
@@ -434,7 +436,7 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
         "manifest-rustfmt-preview",
         "manifest-rust-src",
     ]
-    extra_files = [pkg_dir.join("bin", "llvm-profdata")]
+    extra_files = [pkg_dir.joinpath("bin", "llvm-profdata")]
     version_name = "rust"
     step_name = f"generate host manifest file paths for {host_platform}"
     pkg_name = f"fuchsia/third_party/{product}/host/{host_platform}"
@@ -466,7 +468,7 @@ def upload_targets(
         # Upload everything.
         entries = api.file.listdir(
             "get built targets",
-            pkg_dir.join("lib", "rustlib"),
+            pkg_dir.joinpath("lib", "rustlib"),
             test_data=[
                 "install.log",
                 "manifest-rustc",
@@ -511,10 +513,10 @@ def upload_targets(
             # Fuchsia targets are bundled in one... just call triple "fuchsia"
             target_name = "fuchsia"
             # Fuchsia targets need metadata and separate debuginfo for runtime libraries.
-            extra_files.append(pkg_dir.join("lib", "debug", ".build-id"))
-            extra_files.append(pkg_dir.join("lib", "runtime.json"))
+            extra_files.append(pkg_dir.joinpath("lib", "debug", ".build-id"))
+            extra_files.append(pkg_dir.joinpath("lib", "runtime.json"))
             # Targets include fully-stripped binaries in lib/dist
-            extra_files.append(pkg_dir.join("lib", "dist"))
+            extra_files.append(pkg_dir.joinpath("lib", "dist"))
 
         version_name = f"target_{target_name}"
         step_name = f"generate target manifest file paths for {target_name}"
@@ -561,7 +563,7 @@ def upload_package_from_toolchain_manifests(
 
     pkg_file_paths = []
     for line in manifest_file_step.stdout.splitlines():
-        absolute_file_path = pkg_dir.join(line.strip())
+        absolute_file_path = pkg_dir.joinpath(line.strip())
         pkg_file_paths.append(absolute_file_path)
     pkg_file_paths.extend(extra_files)
 
@@ -630,7 +632,7 @@ def run_tests(
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
 
-    test_toolchain_script = rust_dir.join(
+    test_toolchain_script = rust_dir.joinpath(
         "src", "ci", "docker", "scripts", "fuchsia-test-runner.py"
     )
 
@@ -650,7 +652,7 @@ def run_tests(
                     test_toolchain_script,
                     "start",
                     "--rust-build",
-                    pkg_dir.join("fuchsia-build"),
+                    pkg_dir / "fuchsia-build",
                     "--sdk",
                     sdk_dir,
                     "--target",
@@ -679,14 +681,14 @@ def run_tests(
                 target_flags += [env_target_flag]
 
         # Getting host rustc flags...
-        host_sysroot_lib_path = host_sysroot.join("lib")
+        host_sysroot_lib_path = host_sysroot / "lib"
         host_flags = [
             "-L",
             str(host_sysroot_lib_path),
         ]
 
         cmd = [
-            rust_dir.join("x.py"),
+            rust_dir / "x.py",
             "test",
             " ".join(test_suites),
             "--config",

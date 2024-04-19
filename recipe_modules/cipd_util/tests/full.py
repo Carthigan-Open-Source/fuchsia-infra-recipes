@@ -27,7 +27,7 @@ def RunSteps(api, fail_if_exists=False):
     source_dir = api.path.start_dir
     upload_paths = [
         source_dir,
-        source_dir.join("my_file"),
+        source_dir / "my_file",
     ]
     api.cipd_util.upload_package(
         "fuchsia/foo/${platform}",

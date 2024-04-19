@@ -70,7 +70,7 @@ def RunSteps(api, props):
     )
 
     workdir = api.path.mkdtemp("workdir")
-    test_manifest_path = workdir.join("test_manifest.json")
+    test_manifest_path = workdir / "test_manifest.json"
     api.bigquery.project = BIGQUERY_PROJECT
     api.bigquery.query(
         "query test names",
@@ -80,7 +80,7 @@ def RunSteps(api, props):
     if props.dry_run:
         api.file.read_text("log test_manifest.json", test_manifest_path)
 
-    owners_path = workdir.join("test_owners.json")
+    owners_path = workdir / "test_owners.json"
     with api.context(cwd=checkout_dir):
         api.step(
             "find owners",

@@ -34,7 +34,7 @@ def RunSteps(api, props):
         manifest=props.manifest,
         remote=props.remote,
     )
-    docs_dir = checkout.root_dir.join("docs", "gen")
+    docs_dir = checkout.root_dir.joinpath("docs", "gen")
 
     gn_args_files = []
 
@@ -52,9 +52,7 @@ def RunSteps(api, props):
             gn_args_files.append(gn_args_file)
 
     with api.step.nest("gndoc"), api.context(cwd=checkout.root_dir):
-        gndoc(
-            api, gndoc_path, gn_args_files, out_file=docs_dir.join("build_arguments.md")
-        )
+        gndoc(api, gndoc_path, gn_args_files, out_file=docs_dir / "build_arguments.md")
 
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(

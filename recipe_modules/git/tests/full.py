@@ -40,9 +40,9 @@ def RunSteps(
     snap_ref,
     snap_path,
 ):
-    absolute_path = api.path.start_dir.join(path) if path else None
+    absolute_path = api.path.start_dir / path if path else None
 
-    root_dir = absolute_path or api.path.start_dir.join("fuchsia")
+    root_dir = absolute_path or api.path.start_dir / "fuchsia"
 
     api.git.remote_alias(URL + ".git")
 
@@ -108,10 +108,8 @@ def RunSteps(
         api.git.get_remote_tag(url=URL, tag="testtag")
 
         # Add a new file.
-        api.file.write_text(
-            "drop file", root_dir.join("time.txt"), str(api.time.time())
-        )
-        api.git.add(pathspec=root_dir.join("time.txt"), only_tracked=True)
+        api.file.write_text("drop file", root_dir / "time.txt", str(api.time.time()))
+        api.git.add(pathspec=root_dir / "time.txt", only_tracked=True)
 
         # Add with options.
         api.git.add(add_all=True, intent_to_add=True, force=True)
@@ -152,7 +150,7 @@ def RunSteps(
         api.git.commit("example change 1", no_verify=True)
 
         # Commit the change with the file named explicitly
-        api.git.commit("example change 2", files=[root_dir.join("time.txt")])
+        api.git.commit("example change 2", files=[root_dir / "time.txt"])
 
         # Commit the change with all tracked files
         api.git.commit("example change 3", all_tracked=True)
@@ -194,7 +192,7 @@ def RunSteps(
         # Revert the commit.
         api.git.revert("abcdef", strategy_option="ours")
 
-        patch_file = api.path.tmp_base_dir.join("git.patch")
+        patch_file = api.path.tmp_base_dir / "git.patch"
         # Take the diff.
         api.git.diff()
 
@@ -261,7 +259,7 @@ def RunSteps(
             snap_ref=snap_ref,
             branch=branch,
             message="example snap",
-            path=api.path.start_dir.join(snap_path) if snap_path else None,
+            path=api.path.start_dir / snap_path if snap_path else None,
             push=True,
         )
 

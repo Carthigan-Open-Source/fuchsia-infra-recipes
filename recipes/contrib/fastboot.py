@@ -51,7 +51,7 @@ FASTBOOT_CIPD_PKG = "fuchsia/third_party/fastboot/${platform}"
 
 def RunSteps(api):
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
@@ -62,7 +62,7 @@ def RunSteps(api):
             )
         api.cipd.ensure(cipd_dir, pkgs)
 
-    src_dir = api.path.start_dir.join("android", "src")
+    src_dir = api.path.start_dir.joinpath("android", "src")
     api.file.ensure_directory("ensure source directory", src_dir)
 
     with api.step.nest("clone android repos"), api.context(infra_steps=True):
@@ -70,7 +70,7 @@ def RunSteps(api):
             for repo_path in REPO_PATHS:
                 repo_name = "/".join(repo_path)
                 repo_url = repo_url_for(repo_name)
-                repo_full_path = src_dir.join(*repo_path)
+                repo_full_path = src_dir.joinpath(*repo_path)
                 api.git_checkout(
                     repo_url,
                     path=repo_full_path,
@@ -236,7 +236,7 @@ def RunSteps(api):
     }
     fastboot_objs.extend(arch_specific_fastboot_objs[target_platform.platform])
 
-    fastboot_dir = src_dir.join("system", "core", "fastboot")
+    fastboot_dir = src_dir.joinpath("system", "core", "fastboot")
     with api.context(cwd=fastboot_dir):
         repository = api.git.get_remote_url("origin")
         revision = api.git.get_hash()
@@ -246,7 +246,7 @@ def RunSteps(api):
     # Generate a suitable platform_tools_version.h in the root of out_dir
     platform_tools_template = api.file.read_text(
         "read platform tools version",
-        src_dir.join("development", "sdk", "plat_tools_source.prop_template"),
+        src_dir.joinpath("development", "sdk", "plat_tools_source.prop_template"),
         test_data="Pkg.UserSrc=false\nPkg.Revision=34.0.5\n",
     )
     version_re = re.compile(r"Pkg.Revision=(\d+\.\d+\.\d+)")
@@ -254,7 +254,7 @@ def RunSteps(api):
     version = match.group(1)
     api.file.write_text(
         "write platform_tools_version.h",
-        out_dir.join("platform_tools_version.h"),
+        out_dir / "platform_tools_version.h",
         f'#define PLATFORM_TOOLS_VERSION "{version}"\n',
     )
 
@@ -266,12 +266,12 @@ def RunSteps(api):
                     target_platform.platform
                 ]
                 zlib_root = api.path.mkdtemp("zlib")
-                zlib_build_dir = zlib_root.join("build")
+                zlib_build_dir = zlib_root / "build"
                 api.file.ensure_directory("create zlib_build_dir", zlib_build_dir)
-                zlib_install_dir = zlib_root.join("install")
+                zlib_install_dir = zlib_root / "install"
                 api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
-                cc = cipd_dir.join("bin", "clang")
-                cxx = cipd_dir.join("bin", "clang++")
+                cc = cipd_dir.joinpath("bin", "clang")
+                cxx = cipd_dir.joinpath("bin", "clang++")
                 ninja = api.ninja.path
                 api.zlib.build(
                     cmake_extra_args=[
@@ -292,7 +292,7 @@ def RunSteps(api):
                     install_dir=zlib_install_dir,
                 )
 
-        boringssl_include = src_dir.join("external", "boringssl", "src", "include")
+        boringssl_include = src_dir.joinpath("external", "boringssl", "src", "include")
         cflags = [
             "-O2",
             "-c",
@@ -303,34 +303,34 @@ def RunSteps(api):
 
         def boringssl_build_cmd(src_elems, obj):
             return [
-                cipd_dir.join("bin", "clang"),
+                cipd_dir.joinpath("bin", "clang"),
                 *cflags,
                 "-o",
-                out_dir.join(obj),
-                src_dir.join(*src_elems),
+                out_dir / obj,
+                src_dir.joinpath(*src_elems),
             ]
 
         include_dirs = [
-            src_dir.join("build", "soong", "cc", "libbuildversion", "include"),
-            src_dir.join("external", "avb"),
-            src_dir.join("external", "boringssl", "src", "include"),
-            src_dir.join("external", "fmtlib", "include"),
-            src_dir.join("external", "googletest", "googletest", "include"),
-            src_dir.join("system", "core", "diagnose_usb", "include"),
-            src_dir.join("system", "core", "fs_mgr", "liblp", "include"),
-            src_dir.join("system", "core", "fs_mgr", "libstorage_literals"),
-            src_dir.join("system", "core", "libcutils", "include"),
-            src_dir.join("system", "core", "libsparse", "include"),
-            src_dir.join("system", "extras", "ext4_utils", "include"),
-            src_dir.join("system", "libbase", "include"),
-            src_dir.join("system", "libziparchive", "incfs_support", "include"),
-            src_dir.join("system", "libziparchive", "include"),
-            src_dir.join("system", "logging", "liblog", "include"),
-            src_dir.join("system", "tools", "mkbootimg", "include", "bootimg"),
+            src_dir.joinpath("build", "soong", "cc", "libbuildversion", "include"),
+            src_dir.joinpath("external", "avb"),
+            src_dir.joinpath("external", "boringssl", "src", "include"),
+            src_dir.joinpath("external", "fmtlib", "include"),
+            src_dir.joinpath("external", "googletest", "googletest", "include"),
+            src_dir.joinpath("system", "core", "diagnose_usb", "include"),
+            src_dir.joinpath("system", "core", "fs_mgr", "liblp", "include"),
+            src_dir.joinpath("system", "core", "fs_mgr", "libstorage_literals"),
+            src_dir.joinpath("system", "core", "libcutils", "include"),
+            src_dir.joinpath("system", "core", "libsparse", "include"),
+            src_dir.joinpath("system", "extras", "ext4_utils", "include"),
+            src_dir.joinpath("system", "libbase", "include"),
+            src_dir.joinpath("system", "libziparchive", "incfs_support", "include"),
+            src_dir.joinpath("system", "libziparchive", "include"),
+            src_dir.joinpath("system", "logging", "liblog", "include"),
+            src_dir.joinpath("system", "tools", "mkbootimg", "include", "bootimg"),
             out_dir,  # for platform_tools_version.h
         ]
         if api.platform.is_linux:
-            include_dirs.append(zlib_install_dir.join("include"))  # for zlib.h
+            include_dirs.append(zlib_install_dir / "include")  # for zlib.h
 
         cxx_include = [f"-I{include_dir}" for include_dir in include_dirs]
         cxxflags = [
@@ -352,11 +352,11 @@ def RunSteps(api):
 
         def fastboot_build_cmd(src_elems, obj):
             return [
-                cipd_dir.join("bin", "clang++"),
+                cipd_dir.joinpath("bin", "clang++"),
                 *cxxflags,
                 "-o",
-                out_dir.join(obj),
-                src_dir.join(*src_elems),
+                out_dir / obj,
+                src_dir.joinpath(*src_elems),
             ]
 
         def fastboot_link_cmd(objs, destfile):
@@ -364,7 +364,7 @@ def RunSteps(api):
             if api.platform.is_mac:
                 LDFLAGS.extend(
                     [
-                        cipd_dir.join("lib", "libc++.a"),
+                        cipd_dir.joinpath("lib", "libc++.a"),
                         "-framework",
                         "CoreFoundation",
                         "-framework",
@@ -375,12 +375,12 @@ def RunSteps(api):
             elif api.platform.is_linux:
                 LDFLAGS.extend(
                     [
-                        zlib_install_dir.join("lib", "libz.a"),
+                        zlib_install_dir.joinpath("lib", "libz.a"),
                         "-lc++",
                     ]
                 )
             return [
-                cipd_dir.join("bin", "clang++"),
+                cipd_dir.joinpath("bin", "clang++"),
                 "-std=c++20",
                 "--sysroot",
                 sysroot_dir,
@@ -404,12 +404,12 @@ def RunSteps(api):
                 build_cmd = fastboot_build_cmd(src_path_elems, obj_path)
                 api.step(f"build {obj_path}", build_cmd)
 
-            out_bin_dir = out_dir.join("bin")
+            out_bin_dir = out_dir / "bin"
             api.file.ensure_directory("ensure fastboot bin directory", out_bin_dir)
             all_objfiles = [
-                out_dir.join(item[1]) for item in [*boringssl_objs, *fastboot_objs]
+                out_dir / item[1] for item in [*boringssl_objs, *fastboot_objs]
             ]
-            fastboot = out_bin_dir.join("fastboot")
+            fastboot = out_bin_dir / "fastboot"
             link_cmd = fastboot_link_cmd(all_objfiles, fastboot)
             api.step("link fastboot", link_cmd)
 
@@ -435,7 +435,7 @@ def repo_url_for(path):
 
 def get_sysroot(api, cipd_dir, platform):
     if platform.is_linux:
-        return cipd_dir.join("sysroot")
+        return cipd_dir / "sysroot"
     if platform.is_mac:
         return api.macos_sdk.sysroot
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover

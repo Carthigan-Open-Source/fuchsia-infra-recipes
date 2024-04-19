@@ -10,7 +10,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.python3("run script.py", [api.path.start_dir.join("script.py")])
+    api.python3("run script.py", [api.path.start_dir / "script.py"])
 
 
 def GenTests(api):

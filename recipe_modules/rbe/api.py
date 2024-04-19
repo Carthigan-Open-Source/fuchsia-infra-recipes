@@ -262,7 +262,7 @@ class RbeApi(recipe_api.RecipeApi):
         # we stuff a multi-token command prefix into a single shell script.
         generated_script_dir = self.m.path.mkdtemp("cxx-rbe")
         wrapped_command = " ".join(self.cxx_compiler_wrapper_command())
-        cxx_wrapper_script_path = generated_script_dir.join(RECLIENT_CXX_WRAPPER)
+        cxx_wrapper_script_path = generated_script_dir / RECLIENT_CXX_WRAPPER
         wrapper_script_text = f"""#!/bin/sh
 exec {wrapped_command} "$@\"
 """
@@ -284,8 +284,8 @@ exec {wrapped_command} "$@\"
         return self._platform
 
     def _environment(self, working_dir):
-        cache_dir = self.m.path.cache_dir.join("rbe")
-        deps_cache_dir = cache_dir.join("deps")
+        cache_dir = self.m.path.cache_dir / "rbe"
+        deps_cache_dir = cache_dir / "deps"
         self.m.file.ensure_directory("create rbe cache dir", deps_cache_dir)
         # Environment. The source of truth for remote execution configuration
         # is the Fuchsia tree (see $FUCHSIA_OUT_DIR/rbe_config.json). These
@@ -307,8 +307,8 @@ exec {wrapped_command} "$@\"
             "RBE_log_dir": working_dir,
             "RBE_output_dir": working_dir,
             "RBE_proxy_log_dir": working_dir,
-            "RBE_server_address": f"unix://{working_dir.join('reproxy.sock')}",
-            "RBE_socket_path": working_dir.join("reproxy.sock"),
+            "RBE_server_address": f"unix://{working_dir / 'reproxy.sock'}",
+            "RBE_socket_path": working_dir / "reproxy.sock",
             # Pass build id to rewrapper --invocation_id.
             "RBE_invocation_id": f"bbid:{self.m.buildbucket_util.id}",
             # Use GCE credentials by default. Infrastructure presents an
@@ -385,7 +385,7 @@ exec {wrapped_command} "$@\"
                 ]
 
                 for output in diagnostic_outputs:
-                    path = working_dir.join(output)
+                    path = working_dir / output
                     # Not all builds use rbe, so it might not exist.
                     self.m.path.mock_add_paths(path)
                     if self.m.path.exists(path):

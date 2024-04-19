@@ -124,13 +124,17 @@ def RunSteps(
     timestamp = generate_time_stamp(api)
     # checkout
     infra_config_dir, _ = api.git_checkout(repository, submodules=False, cache=False)
-    goma_config_dir = infra_config_dir.join(config_root)
+    goma_config_dir = infra_config_dir / config_root
     # for recipe tests, add mock files.
-    api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))
-    api.path.mock_add_paths(goma_config_dir.join("gke-res", "rbe-dev", "storage.yaml"))
+    api.path.mock_add_paths(goma_config_dir.joinpath("gke", "rbe-dev", "cluster.yaml"))
+    api.path.mock_add_paths(
+        goma_config_dir.joinpath("gke-res", "rbe-dev", "storage.yaml")
+    )
 
     with api.step.nest("configurate goma GCP backend"):
-        api.path.mock_add_paths(goma_config_dir.join("gke", cluster, "cluster.yaml"))
+        api.path.mock_add_paths(
+            goma_config_dir.joinpath("gke", cluster, "cluster.yaml")
+        )
         config_cluster(
             api,
             goma_config_dir,
@@ -196,7 +200,7 @@ def generate_time_stamp(api):
 
 
 def get_region_for_cluster(api, goma_config_dir, cluster):
-    storage_yaml = goma_config_dir.join("gke-res", cluster, "storage.yaml")
+    storage_yaml = goma_config_dir.joinpath("gke-res", cluster, "storage.yaml")
     if not api.path.exists(storage_yaml):
         raise api.step.StepFailure(f"unknown cluster name {cluster}")  # pragma no cover
     data = api.yaml.read_file(
@@ -432,8 +436,8 @@ def generate_k8s_yaml_from_template_on_directory(
             templates_root,
             "*/*yaml*",
             test_data=[
-                templates_root.join("goma", "deploy_auth-server.yaml.custom.in"),
-                templates_root.join("goma", "deploy_cmd-cache-server.yaml"),
+                templates_root.joinpath("goma", "deploy_auth-server.yaml.custom.in"),
+                templates_root.joinpath("goma", "deploy_cmd-cache-server.yaml"),
             ],
         ):
             output_file = template_to_output(api, item, templates_root, k8s_config_root)
@@ -485,24 +489,26 @@ def config_cluster(
     # We only support RBE
     cluster_template = "rbe"
 
-    k8s_config_root = config_dir.join("k8s").join(cluster)
+    k8s_config_root = config_dir.joinpath("k8s").joinpath(cluster)
 
     with api.step.nest("Remove existing k8s configurations"):
         for item in api.file.glob_paths(
             "glob existing configurations",
-            k8s_config_root.join(cluster),
+            k8s_config_root / cluster,
             "*/*.yaml",
             test_data=[
-                k8s_config_root.join(
+                k8s_config_root.joinpath(
                     "rbe-dev", "goma", "configmap_nginx-extra-conf.yaml"
                 )
             ],
         ):
             api.file.remove(f"remove {item}", item)
 
-    templates_root = config_dir.join("k8s").join(f"templates-{cluster_template}")
-    cluster_templates_root = config_dir.join("k8s").join(cluster, "templates")
-    project_templates_root = config_dir.join("k8s").join(
+    templates_root = config_dir.joinpath("k8s").joinpath(
+        f"templates-{cluster_template}"
+    )
+    cluster_templates_root = config_dir.joinpath("k8s").joinpath(cluster, "templates")
+    project_templates_root = config_dir.joinpath("k8s").joinpath(
         cluster, f"templates-{cluster_project}"
     )
     with api.step.nest("process yamls"):
@@ -560,15 +566,15 @@ def config_cluster(
                 f"glob yaml dir {str(k8s_config_root)}",
                 k8s_config_root,
                 "*/*.yaml",
-                test_data=[k8s_config_root.join("goma", "deploy_exec-server.yaml")],
+                test_data=[k8s_config_root.joinpath("goma", "deploy_exec-server.yaml")],
             ):
                 item_rel = api.path.relpath(item, k8s_config_root)
                 for patch_file in api.file.glob_paths(
-                    f"glob patch dir {str(k8s_config_root.join('patches'))}",
-                    k8s_config_root.join("patches"),
+                    f"glob patch dir {str(k8s_config_root / 'patches')}",
+                    k8s_config_root / "patches",
                     item_rel + ".*",
                     test_data=[
-                        k8s_config_root.join(
+                        k8s_config_root.joinpath(
                             "patches",
                             "goma",
                             "deploy_exec-server.yaml.replica.strategic",
@@ -580,7 +586,7 @@ def config_cluster(
     with api.step.nest("generate memory store"):
         api.file.write_text(
             "write configmap-memorystore.yaml file",
-            k8s_config_root.join("goma", "configmap-memorystore.yaml"),
+            k8s_config_root.joinpath("goma", "configmap-memorystore.yaml"),
             gen_configmap_memorystore(api, config_dir, cluster_project, cluster),
         )
 

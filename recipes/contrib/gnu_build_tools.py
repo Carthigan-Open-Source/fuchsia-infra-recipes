@@ -24,7 +24,7 @@ DEPS = [
 def RunSteps(api):
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
-            cipd_dir = api.path.start_dir.join("cipd")
+            cipd_dir = api.path.start_dir / "cipd"
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             if api.platform.is_linux:
@@ -148,7 +148,7 @@ def RunSteps(api):
                 # Every package has access to all packages built before it.
                 env={
                     "PKG_CONFIG_PATH": "",
-                    "PKG_CONFIG_SYSROOT_DIR": cipd_dir.join("sysroot"),
+                    "PKG_CONFIG_SYSROOT_DIR": cipd_dir / "sysroot",
                     "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
                     "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
                     "PKG_CONFIG_LIBDIR": ":".join(
@@ -181,7 +181,7 @@ def RunSteps(api):
 
 def sysroot(api, cipd_dir):
     if api.platform.is_linux:
-        return cipd_dir.join("sysroot")
+        return cipd_dir / "sysroot"
     elif api.platform.is_mac:  # pragma: no cover
         # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
         return api.macos_sdk.sysroot
@@ -199,16 +199,16 @@ def build(
     cxxflags=(),
     ldflags=(),
 ):
-    work_dir = api.path.start_dir.join(name)
+    work_dir = api.path.start_dir / name
 
     with api.context(infra_steps=True):
-        src_dir = work_dir.join("source")
+        src_dir = work_dir / "source"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package(f"fuchsia/third_party/source/{name}", f"version:{version}")
         api.cipd.ensure(src_dir, pkgs)
 
-    build_dir = work_dir.join("build")
-    install_dir = work_dir.join("install")
+    build_dir = work_dir / "build"
+    install_dir = work_dir / "install"
 
     api.file.ensure_directory("create build dir", build_dir)
     with api.context(cwd=build_dir):
@@ -217,8 +217,8 @@ def build(
             # TODO: LTO is currently failing on macOS
             flags.append("-flto")
         variables = {
-            "CC": cipd_dir.join("bin", "clang"),
-            "CXX": cipd_dir.join("bin", "clang++"),
+            "CC": cipd_dir.joinpath("bin", "clang"),
+            "CXX": cipd_dir.joinpath("bin", "clang++"),
             "CFLAGS": " ".join(flags + list(cflags)),
             "CPPFLAGS": " ".join(flags + list(cflags)),
             "CXXFLAGS": " ".join(flags + list(cxxflags)),
@@ -227,11 +227,11 @@ def build(
         if api.platform.is_linux:
             variables.update(
                 {
-                    "AR": cipd_dir.join("bin", "llvm-ar"),
-                    "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-                    "NM": cipd_dir.join("bin", "llvm-nm"),
-                    "STRIP": cipd_dir.join("bin", "llvm-strip"),
-                    "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+                    "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+                    "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+                    "NM": cipd_dir.joinpath("bin", "llvm-nm"),
+                    "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
+                    "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
                 }
             )
         for patch in patches:
@@ -241,7 +241,7 @@ def build(
             )
         api.step(
             "configure",
-            [src_dir.join("configure"), "--prefix=", "--disable-silent-rules"]
+            [src_dir / "configure", "--prefix=", "--disable-silent-rules"]
             + list(options)
             + sorted([f"{k}={v}" for k, v in variables.items()]),
         )

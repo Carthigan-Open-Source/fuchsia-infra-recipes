@@ -13,7 +13,7 @@ DEPS = [
 def RunSteps(api):
     ensure_file = api.cipd.EnsureFile()
     ensure_file.add_package("infra/tool/${platform}", "version:1")
-    ensure_file_path = api.path.start_dir.join("cipd.ensure")
+    ensure_file_path = api.path.start_dir / "cipd.ensure"
 
     api.cipd_ensure.get_packages("get packages", ensure_file_path)
     api.cipd_ensure.get_platforms("get platforms", ensure_file_path)
@@ -30,7 +30,7 @@ def RunSteps(api):
     )
     api.cipd_ensure(ensure_file_path, "infra/tool/${platform}")
 
-    roller_metadata_path = api.path.start_dir.join("roller_metadata.json")
+    roller_metadata_path = api.path.start_dir / "roller_metadata.json"
     api.cipd_ensure.get_roller_metadata(roller_metadata_path)
 
 

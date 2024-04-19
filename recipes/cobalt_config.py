@@ -40,12 +40,12 @@ def RunSteps(api, props):
             test_data=[
                 {
                     "name": "cobalt-registry",
-                    "path": str(checkout.root_dir.join("cobalt-registry")),
+                    "path": str(checkout.root_dir / "cobalt-registry"),
                     "remote": "https://fuchsia.googlesource.com/cobalt-registry",
                 },
                 {
                     "name": "cobalt-registry",
-                    "path": str(checkout.root_dir.join("other/cobalt-registry")),
+                    "path": str(checkout.root_dir / "other/cobalt-registry"),
                     "remote": "https://not-fuchsia.googlesource.com/cobalt-registry",
                 },
             ],
@@ -66,7 +66,7 @@ def RunSteps(api, props):
     )
 
     # Root of the cobalt repo as checked out by the manifest.
-    cobalt_src_dir = checkout.root_dir.join("third_party/cobalt")
+    cobalt_src_dir = checkout.root_dir / "third_party/cobalt"
 
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.
@@ -79,7 +79,7 @@ def RunSteps(api, props):
             [
                 config_parser_bin,
                 "--output_file",
-                checkout.root_dir.join("new_config"),
+                checkout.root_dir / "new_config",
                 "--config_dir",
                 config_src_dir,
                 "--allow_empty_output",
@@ -94,7 +94,7 @@ def RunSteps(api, props):
             [
                 config_parser_bin,
                 "--output_file",
-                checkout.root_dir.join("old_config"),
+                checkout.root_dir / "old_config",
                 "--config_dir",
                 config_src_dir,
                 "--allow_empty_output",
@@ -116,9 +116,9 @@ def RunSteps(api, props):
             [
                 build_results.tool("config_change_validator"),
                 "--old_config",
-                checkout.root_dir.join("old_config"),
+                checkout.root_dir / "old_config",
                 "--new_config",
-                checkout.root_dir.join("new_config"),
+                checkout.root_dir / "new_config",
                 "--commit_msg",
                 commit_msg,
             ],

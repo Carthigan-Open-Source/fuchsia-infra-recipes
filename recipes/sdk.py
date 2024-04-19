@@ -279,7 +279,7 @@ def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
             digest = api.subbuild.get_property(build_proto, output_key)
         except api.step.InfraFailure:
             return None
-        output_path = api.path.cleanup_dir.join(output_key)
+        output_path = api.path.cleanup_dir / output_key
         api.cas_util.download(digest=digest, output_dir=output_path)
         return output_path
 
@@ -330,9 +330,7 @@ def run_gn_sdk_steps(
         # checkout.
         python3 = gn_results.tool("python3")
         python_dir = api.path.mkdtemp("python")
-        api.file.symlink(
-            "symlink python3 to python", python3, python_dir.join("python")
-        )
+        api.file.symlink("symlink python3 to python", python3, python_dir / "python")
         # As per RFC-0129, "Python scripts intended to be directly invoked MUST
         # contain a shebang which ultimately references the vendored Python".
         # This applies to all Python GN build scripts, some of which are
@@ -342,7 +340,7 @@ def run_gn_sdk_steps(
         api.file.symlink(
             "symlink python3 to fuchsia-vendored-python",
             python3,
-            python_dir.join("fuchsia-vendored-python"),
+            python_dir / "fuchsia-vendored-python",
         )
 
     def run_python(step_name, cmd, **kwargs):
@@ -356,10 +354,12 @@ def run_gn_sdk_steps(
     with api.step.nest("generate gn sdk"):
         # Generate a GN workspace along with its tests.
         # These tests are being run for every SDK flavor.
-        generate_gn_path = checkout.root_dir.join("scripts", "sdk", "gn", "generate.py")
-        gn_sdk_dir = api.path.cleanup_dir.join("sdk-gn")
-        gn_sdk_archive = api.path.cleanup_dir.join("gn.tar.gz")
-        test_workspace_dir = api.path.cleanup_dir.join("tests")
+        generate_gn_path = checkout.root_dir.joinpath(
+            "scripts", "sdk", "gn", "generate.py"
+        )
+        gn_sdk_dir = api.path.cleanup_dir / "sdk-gn"
+        gn_sdk_archive = api.path.cleanup_dir / "gn.tar.gz"
+        test_workspace_dir = api.path.cleanup_dir / "tests"
 
         run_python(
             "create gn sdk",
@@ -378,7 +378,7 @@ def run_gn_sdk_steps(
     with api.step.nest("test gn sdk"):
         run_python(
             "run gn tests",
-            [test_workspace_dir.join("run.py")],
+            [test_workspace_dir / "run.py"],
             timeout=datetime.timedelta(hours=1),
         )
 
@@ -448,7 +448,7 @@ def run_companion_image_steps(
             gcs_bucket=artifact_gcs_bucket,
             out_dir=pbv2_dir,
         )
-        pbv2_path = pbv2_dir.join(PRODUCT_BUNDLES_JSON)
+        pbv2_path = pbv2_dir / PRODUCT_BUNDLES_JSON
 
     if props.relocate_image_archives:
         # Relocate the image archives into a well-known layout based on the
@@ -511,7 +511,7 @@ def run_upload_steps(
             # path that api.fuchsia copied it to. This uses a path based on the hash of
             # the SDK artifact, not based on the hash of the snapshot itself. Clients
             # can use this to find the snapshot used to build a specific SDK artifact.
-            snapshot_file = api.path.cleanup_dir.join("jiri.snapshot")
+            snapshot_file = api.path.cleanup_dir / "jiri.snapshot"
             with api.context(cwd=checkout.root_dir):
                 api.jiri.snapshot(snapshot_file)
             api.gsutil.upload(
@@ -533,7 +533,7 @@ def run_upload_steps(
                 )
 
             # Extract archive to a directory for CIPD processing.
-            cipd_staging_dir = api.path.cleanup_dir.join(props.sdk_name)
+            cipd_staging_dir = api.path.cleanup_dir / props.sdk_name
             api.file.ensure_directory("create SDK dir", cipd_staging_dir)
             api.archive.extract(
                 step_name="unpack SDK archive",

@@ -56,8 +56,8 @@ def RunSteps(api, props):
         api.jiri.import_manifest(props.manifest, props.remote, props.project)
         api.jiri.update(run_hooks=False)
 
-    manifest_repo = api.path.start_dir.join(props.project)
-    manifest_path = manifest_repo.join(props.import_in)
+    manifest_repo = api.path.start_dir / props.project
+    manifest_path = manifest_repo / props.import_in
 
     revision = props.revision
     if not revision:
@@ -145,7 +145,7 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
         # Checkout the Crashpad revision that we are rolling to in order to view
         # its sub-dependencies which are defined in the Crashpad repo's DEPS file
         crashpad_dir, _ = api.git_checkout(CRASHPAD_REMOTE, revision=crashpad_revision)
-        crashpad_deps_path = crashpad_dir.join("DEPS")
+        crashpad_deps_path = crashpad_dir / "DEPS"
         mini_chromium_revision = extract_revision_from_deps(
             api, crashpad_deps_path, "mini_chromium"
         )

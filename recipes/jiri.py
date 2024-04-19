@@ -44,7 +44,7 @@ def RunSteps(api, props):
     staging_dir = api.path.mkdtemp("jiri")
 
     with api.context(
-        cwd=checkout_dir.join("go/src/fuchsia.googlesource.com/jiri"),
+        cwd=checkout_dir / "go/src/fuchsia.googlesource.com/jiri",
         env_prefixes={"PATH": [api.go.go_bin]},
     ):
         # Run all the tests.
@@ -59,7 +59,7 @@ def RunSteps(api, props):
                 with api.step.nest(platform):
                     args = [
                         "-o",
-                        staging_dir.join("jiri"),
+                        staging_dir / "jiri",
                     ]
 
                     if not api.buildbucket_util.is_dev_or_try:
@@ -80,7 +80,7 @@ def RunSteps(api, props):
                     api.cipd_util.upload_package(
                         f"fuchsia/tools/jiri/{platform}",
                         staging_dir,
-                        pkg_paths=[staging_dir.join("jiri")],
+                        pkg_paths=[staging_dir / "jiri"],
                         search_tag={"git_revision": revision},
                         repository=props.remote,
                     )
@@ -88,7 +88,7 @@ def RunSteps(api, props):
                     if not api.buildbucket_util.is_dev_or_try:
                         api.gsutil.upload(
                             "fuchsia-build",
-                            staging_dir.join("jiri"),
+                            staging_dir / "jiri",
                             api.gsutil.join("jiri", f"{goos}-{goarch}", revision),
                             unauthenticated_url=True,
                             ok_ret=(0, 1),

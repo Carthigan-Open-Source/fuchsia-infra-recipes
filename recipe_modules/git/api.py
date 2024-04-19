@@ -55,7 +55,7 @@ class GitApi(recipe_api.RecipeApi):
                 "GIT_SSH_COMMAND"
             ] = "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO"
             for var in variables:
-                log = trace_dir.join(f"{var}.log")
+                log = trace_dir / f"{var}.log"
                 env[var] = log
                 logs.append(log)
 

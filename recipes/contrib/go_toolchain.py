@@ -58,7 +58,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-        cipd_dir = api.path.start_dir.join("cipd")
+        cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package(
             "fuchsia/third_party/clang/${platform}",
@@ -75,8 +75,8 @@ def RunSteps(api, props):
             for tool in ["ar"]:
                 api.file.symlink(
                     f"create {tool}".format(tool),
-                    cipd_dir.join("bin", f"llvm-{tool}".format(tool)),
-                    tool_symlink_dir.join(tool),
+                    cipd_dir.joinpath("bin", f"llvm-{tool}".format(tool)),
+                    tool_symlink_dir / tool,
                 )
 
     cipd_os, cipd_cpu = target_platform.split("-")
@@ -89,8 +89,8 @@ def RunSteps(api, props):
     # with a cgo toolchain, so feed it `CC` and `AR` to make those happy. Also
     # see additional comments about `ar` above.
     env = {
-        "AR": cipd_dir.join("bin", "llvm-ar"),
-        "CC": cipd_dir.join("bin", "clang"),
+        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+        "CC": cipd_dir.joinpath("bin", "clang"),
         "CGO_ENABLED": 0,
         "GOOS": goos,
         "GOARCH": goarch,
@@ -98,33 +98,33 @@ def RunSteps(api, props):
     }
 
     with api.macos_sdk(), api.context(
-        cwd=go_dir.join("src"),
+        cwd=go_dir / "src",
         env=env,
-        env_prefixes={"PATH": [cipd_dir.join("bin"), tool_symlink_dir]},
+        env_prefixes={"PATH": [cipd_dir / "bin", tool_symlink_dir]},
     ):
         with api.step.nest("pre-build file removal"):
             for filename in PREBUILD_CLEAN_FILES:
-                api.file.remove(filename, go_dir.join(filename))
+                api.file.remove(filename, go_dir / filename)
             for dirname in PREBUILD_CLEAN_DIRS:
-                api.file.rmtree(dirname, go_dir.join(dirname))
+                api.file.rmtree(dirname, go_dir / dirname)
 
-        api.step("build", [go_dir.join("src", "make.bash")])
+        api.step("build", [go_dir.joinpath("src", "make.bash")])
 
         if host_platform == target_platform:
-            with api.context(env_prefixes={"PATH": [go_dir.join("bin")]}):
+            with api.context(env_prefixes={"PATH": [go_dir / "bin"]}):
                 api.step(
                     "test",
                     [
-                        go_dir.join("src", "run.bash"),
+                        go_dir.joinpath("src", "run.bash"),
                     ],
                 )
 
     # Remove after testing, as some tests may rely on the contents.
     with api.step.nest("post-build file removal"):
         for filename in POSTBUILD_CLEAN_FILES:
-            api.file.remove(filename, go_dir.join(filename))
+            api.file.remove(filename, go_dir / filename)
         for dirname in POSTBUILD_CLEAN_DIRS:
-            api.file.rmtree(dirname, go_dir.join(dirname))
+            api.file.rmtree(dirname, go_dir / dirname)
 
     # The builders cross-compile for arm64, which results in the bin/go binary
     # being x86 with the actual arm binary at bin/linux_arm64/go.
@@ -133,16 +133,16 @@ def RunSteps(api, props):
         with api.step.nest("post-build linux-arm64 modifications"):
             api.file.move(
                 "move bin/linux-arm64/go to bin/go",
-                go_dir.join("bin/linux_arm64/go"),
-                go_dir.join("bin/go"),
+                go_dir / "bin/linux_arm64/go",
+                go_dir / "bin/go",
             )
-            api.file.rmtree("remove bin/linux_arm64/", go_dir.join("bin/linux_arm64"))
+            api.file.rmtree("remove bin/linux_arm64/", go_dir / "bin/linux_arm64")
 
     if api.buildbucket_util.is_dev_or_try:
         return
 
     go_version = api.file.read_text(
-        "read go version", go_dir.join("VERSION"), test_data="go1.8"
+        "read go version", go_dir / "VERSION", test_data="go1.8"
     ).strip()
     assert go_version, "Cannot determine Go version"
 

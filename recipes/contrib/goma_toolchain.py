@@ -92,18 +92,18 @@ def RunSteps(
     pkgs = api.cipd.EnsureFile()
     for platform in preprocess_platforms:
         pkgs.add_package(api.url.join(package, platform), version, platform)
-    toolchain_dir = api.path.cleanup_dir.join("toolchain")
+    toolchain_dir = api.path.cleanup_dir / "toolchain"
     with api.step.nest("ensure toolchain"):
         api.cipd.ensure(toolchain_dir, pkgs)
 
     timestamp = generate_time_stamp(api)
     version = version.removeprefix("git_revision:")
 
-    goma_temp_dir = api.path.cleanup_dir.join("goma")
+    goma_temp_dir = api.path.cleanup_dir / "goma"
     ensure_gomatools(api, goma_temp_dir)
     with api.step.nest("preprocess toolchain"):
         if toolchain in ("clang", "gcc"):
-            dest_dir = api.path.cleanup_dir.join("toolchain_copy")
+            dest_dir = api.path.cleanup_dir / "toolchain_copy"
             api.step(
                 f"preprocess {toolchain}",
                 cmd=[
@@ -116,9 +116,9 @@ def RunSteps(
             )
             toolchain_dir = dest_dir
         for platform in preprocess_platforms:
-            api.archive.package(toolchain_dir.join(platform)).archive(
+            api.archive.package(toolchain_dir / platform).archive(
                 f"pack toolchain package for {platform}",
-                goma_temp_dir.join(f"{toolchain}-{platform}.tgz"),
+                goma_temp_dir / f"{toolchain}-{platform}.tgz",
             )
 
     ensure_goma_base_images(
@@ -166,14 +166,14 @@ def build_goma_base_image(api, dockerfile, image, timestamp=None):
     api.file.copy(
         "copy dockerfile",
         api.resource(dockerfile),
-        api.path.cleanup_dir.join(dockerfile),
+        api.path.cleanup_dir / dockerfile,
     )
     tags = [image]
     if timestamp:
         tags.append(image + ":" + timestamp)
     with api.context(cwd=api.path.cleanup_dir):
         api.docker.build(
-            dockerfile=api.path.cleanup_dir.join(dockerfile),
+            dockerfile=api.path.cleanup_dir / dockerfile,
             tags=tags,
         )
     api.docker("push", image)
@@ -266,11 +266,11 @@ def push_toolchain_to_goma(
             stamp = generate_time_stamp(api)  # pragma: no cover
         api.file.rmtree(
             "remove descriptors directory if it already exists",
-            goma_temp_dir.join("goma", "cmdstorage"),
+            goma_temp_dir.joinpath("goma", "cmdstorage"),
         )
         api.file.rmtree(
             "remove sha256 directory if it already exists",
-            goma_temp_dir.join("goma", "sha256"),
+            goma_temp_dir.joinpath("goma", "sha256"),
         )
         # extract-goma-files
         with api.docker.create(container_tag + ":" + container_version) as temp_copy:
@@ -279,12 +279,12 @@ def push_toolchain_to_goma(
             )
         api.file.move(
             "rename cmdstorage",
-            goma_temp_dir.join("goma", "cmdstorage"),
-            goma_temp_dir.join("goma", "sha256"),
+            goma_temp_dir.joinpath("goma", "cmdstorage"),
+            goma_temp_dir.joinpath("goma", "sha256"),
         )
         api.file.remove(
             "remove dockerfile if it exists",
-            goma_temp_dir.join("Dockerfile_fuchsia_toolchain_push_test"),
+            goma_temp_dir / "Dockerfile_fuchsia_toolchain_push_test",
         )
         api.file.copy(
             "copy dockerfile",
@@ -296,7 +296,7 @@ def push_toolchain_to_goma(
         # Set env
         with api.context(cwd=goma_temp_dir):
             api.docker.build(
-                dockerfile=goma_temp_dir.join("Dockerfile_fuchsia_toolchain_push_test"),
+                dockerfile=goma_temp_dir / "Dockerfile_fuchsia_toolchain_push_test",
                 tags=[f"{container_tag}_test", f"{local_toolchain_tag}_test"],
             )
         # run test
@@ -310,7 +310,7 @@ def push_toolchain_to_goma(
         # store-files
         api.gsutil.upload(
             bucket=f"{project_id}-files",
-            src=goma_temp_dir.join("goma", "sha256"),
+            src=goma_temp_dir.joinpath("goma", "sha256"),
             dst="",
             recursive=True,
             multithreaded=True,
@@ -318,18 +318,18 @@ def push_toolchain_to_goma(
 
         api.gsutil.upload(
             bucket=f"{project_id}-toolchain-config",
-            src=goma_temp_dir.join("descriptors"),
+            src=goma_temp_dir / "descriptors",
             dst=f"{root}/{toolchain_tag}/",
             recursive=True,
             multithreaded=True,
         )
 
-        api.file.remove("remove seq file", goma_temp_dir.join("seq"))
-        api.file.write_text("write seq file", goma_temp_dir.join("seq"), stamp)
+        api.file.remove("remove seq file", goma_temp_dir / "seq")
+        api.file.write_text("write seq file", goma_temp_dir / "seq", stamp)
 
         api.gsutil.upload(
             bucket=f"{project_id}-toolchain-config",
-            src=goma_temp_dir.join("seq"),
+            src=goma_temp_dir / "seq",
             dst=f"{root}/seq",
             recursive=False,
             multithreaded=True,
@@ -346,16 +346,16 @@ def build_and_push_goma_toolchain(
         dockerfile_platform = platform.replace("-", "_")
         dockerfile = f"Dockerfile_fuchsia_toolchain_{dockerfile_platform}"
         api.file.copy(
-            "copy dockerfile", api.resource(dockerfile), goma_temp_dir.join(dockerfile)
+            "copy dockerfile", api.resource(dockerfile), goma_temp_dir / dockerfile
         )
         setupfile = f"setup_fuchsia_{toolchain}_{dockerfile_platform}"
         # On CI bots, file.copy complains error 13 if the setup file already
         # exists. Remove it first to avoid this issue.
-        api.file.remove("remove existing setup file", goma_temp_dir.join("setup"))
+        api.file.remove("remove existing setup file", goma_temp_dir / "setup")
         api.file.copy(
             "copy toolchain setup file",
             api.resource(setupfile),
-            goma_temp_dir.join("setup"),
+            goma_temp_dir / "setup",
         )
         with api.context(cwd=goma_temp_dir):
             api.docker.build(

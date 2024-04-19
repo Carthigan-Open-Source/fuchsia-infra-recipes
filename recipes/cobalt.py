@@ -24,7 +24,7 @@ def RunSteps(api, props):
     )
 
     # Start the cobalt build process.
-    with api.context(cwd=checkout.root_dir.join("cobalt")):
+    with api.context(cwd=checkout.root_dir / "cobalt"):
         api.step("setup", ["./cobaltb.py", "setup"])
         with api.goma():
             api.step(

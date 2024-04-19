@@ -162,7 +162,7 @@ def RunSteps(api, props):
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
-            cipd_dir = api.path.start_dir.join("cipd")
+            cipd_dir = api.path.start_dir / "cipd"
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/third_party/clang/${platform}", props.version)
@@ -172,8 +172,8 @@ def RunSteps(api, props):
                 )
             api.cipd.ensure(cipd_dir, pkgs)
 
-    staging_dir = api.path.start_dir.join("staging")
-    pkg_dir = staging_dir.join("root")
+    staging_dir = api.path.start_dir / "staging"
+    pkg_dir = staging_dir / "root"
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
     llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
@@ -184,12 +184,12 @@ def RunSteps(api, props):
             sdk_cmake_generator,
             fuchsia_test_runner,
         ) = fetch_fuchsia_sdk_helper_scripts(api)
-        fuchsia_sdk_dir = cipd_dir.join("sdk")
+        fuchsia_sdk_dir = cipd_dir / "sdk"
 
     # build llvm
     with api.macos_sdk(), api.linux_sdk(), remote_build_context:
         target_triple = target_platform.triple
-        build_dir = staging_dir.join("llvm_build_dir")
+        build_dir = staging_dir / "llvm_build_dir"
         api.file.ensure_directory("create llvm build dir", build_dir)
         target_arch = ARCH_TO_TARGET[target_triple.split("-")[0]]
 
@@ -197,9 +197,9 @@ def RunSteps(api, props):
         base_options = [
             f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
             "-DCMAKE_INSTALL_PREFIX=",
-            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-            f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+            f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+            f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
+            f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
         ]
 
         def add_platform_options(platform):
@@ -208,18 +208,18 @@ def RunSteps(api, props):
                 # Linux and Fuchsia shared options.
                 options.extend(
                     [
-                        f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
-                        f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-                        f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-                        f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-                        f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-                        f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-                        f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+                        f"-DCMAKE_AR={cipd_dir.joinpath('bin', 'llvm-ar')}",
+                        f"-DCMAKE_LINKER={cipd_dir.joinpath('bin', 'ld.lld')}",
+                        f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
+                        f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
+                        f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
+                        f"-DCMAKE_RANLIB={cipd_dir.joinpath('bin', 'llvm-ranlib')}",
+                        f"-DCMAKE_STRIP={cipd_dir.joinpath('bin', 'llvm-strip')}",
                     ]
                 )
 
                 if platform.is_fuchsia:
-                    platform_sysroot = cipd_dir.join(
+                    platform_sysroot = cipd_dir.joinpath(
                         "sdk", "arch", target_arch, "sysroot"
                     )
                     python3_path = api.python3._python3_path
@@ -234,9 +234,9 @@ def RunSteps(api, props):
             else:  # is_mac
                 options.extend(
                     [
-                        f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
-                        f"-DCMAKE_LIBTOOL={cipd_dir.join('bin', 'llvm-libtool-darwin')}",
-                        f"-DCMAKE_LIPO={cipd_dir.join('bin', 'llvm-lipo')}",
+                        f"-DCMAKE_DSYMUTIL={cipd_dir.joinpath('bin', 'dsymutil')}",
+                        f"-DCMAKE_LIBTOOL={cipd_dir.joinpath('bin', 'llvm-libtool-darwin')}",
+                        f"-DCMAKE_LIPO={cipd_dir.joinpath('bin', 'llvm-lipo')}",
                     ]
                 )
                 # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
@@ -253,7 +253,7 @@ def RunSteps(api, props):
             if props.use_rbe:
                 compiler_launcher = api.rbe.cxx_compiler_wrapper()
             elif use_goma:
-                compiler_launcher = api.goma.goma_dir.join("gomacc")
+                compiler_launcher = api.goma.goma_dir / "gomacc"
             if compiler_launcher:
                 options.extend(
                     [
@@ -275,7 +275,7 @@ def RunSteps(api, props):
             ]
         elif target_platform.is_mac:
             llvm_linker_flags = [
-                f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                 for mode in ["SHARED", "MODULE", "EXE"]
             ]
         elif target_platform.is_fuchsia:
@@ -353,9 +353,9 @@ def RunSteps(api, props):
             # default toolchains like gcc.
             native_options = [
                 "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW",
-                f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-                f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-                f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+                f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+                f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
+                f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
             ]
             if host_platform.is_linux:
                 native_options.append(f"-DCMAKE_SYSROOT={api.linux_sdk.sysroot}")
@@ -380,7 +380,7 @@ def RunSteps(api, props):
         llvm_extra_options.extend(llvm_linker_flags)
         with api.step.nest(target_triple):
             api.cmake.build_with_ninja(
-                src_dir=llvm_dir.join("llvm"),
+                src_dir=llvm_dir / "llvm",
                 build_dir=build_dir,
                 extra_args=llvm_extra_options,
                 build_args=["distribution"],
@@ -409,17 +409,19 @@ def RunSteps(api, props):
                     if not props.ignore_test_failure:
                         raise e
 
-    include_dir = pkg_dir.join("include")
+    include_dir = pkg_dir / "include"
     step_result = api.file.read_text(
         "llvm-config.h",
-        include_dir.join("llvm", "Config", "llvm-config.h"),
+        include_dir.joinpath("llvm", "Config", "llvm-config.h"),
         test_data='#define LLVM_VERSION_STRING "7.0.0svn"',
     )
     m = re.search(r'LLVM_VERSION_STRING "([a-zA-Z0-9.-]+)"', step_result)
     assert m, "Cannot determine LLVM version"
     llvm_version = m.group(1)
 
-    api.file.copy("copy license file", llvm_dir.join("llvm", "LICENSE.TXT"), pkg_dir)
+    api.file.copy(
+        "copy license file", llvm_dir.joinpath("llvm", "LICENSE.TXT"), pkg_dir
+    )
 
     api.cas_util.upload(pkg_dir)
 
@@ -458,7 +460,7 @@ def fuchsia_test_context(
                 "--target",
                 fuchsia_target_triple,
                 "--local-product-bundle-path",
-                fuchsia_test_dir.join("local_pb"),
+                fuchsia_test_dir / "local_pb",
                 "--use-local-product-bundle-if-exists",
                 "--verbose",
             ],
@@ -468,11 +470,11 @@ def fuchsia_test_context(
     finally:
         try:
             api.file.read_text(
-                "read emulator log", fuchsia_test_dir.join("tmp~", "emulator_log")
+                "read emulator log", fuchsia_test_dir.joinpath("tmp~", "emulator_log")
             )
             api.file.read_text(
                 "read emulator log",
-                fuchsia_test_dir.join("tmp~", "emulator_log.serial"),
+                fuchsia_test_dir.joinpath("tmp~", "emulator_log.serial"),
             )
         except api.step.StepFailure:  # pragma: no cover
             # Ignore. Not a big deal.
@@ -488,9 +490,9 @@ def fuchsia_test_context(
 
 
 def fetch_fuchsia_sdk_helper_scripts(api):
-    fuchsia_test_dir = api.path.start_dir.join("fuchsia_test")
-    sdk_cmake_generator = fuchsia_test_dir.join("generate_cmake_sdk.py")
-    fuchsia_test_runner = fuchsia_test_dir.join("fuchsia_test_runner.py")
+    fuchsia_test_dir = api.path.start_dir / "fuchsia_test"
+    sdk_cmake_generator = fuchsia_test_dir / "generate_cmake_sdk.py"
+    fuchsia_test_runner = fuchsia_test_dir / "fuchsia_test_runner.py"
     api.file.ensure_directory("create fuchsia test directory", fuchsia_test_dir)
     script_data = api.gitiles.fetch(
         host=FUCHSIA_REPO,
@@ -518,10 +520,10 @@ def fetch_fuchsia_sdk_helper_scripts(api):
 
 
 def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
-    sdk_build_dir = api.path.start_dir.join("sdk_build")
+    sdk_build_dir = api.path.start_dir / "sdk_build"
     cmake_options = cmake_options[:]
     api.file.ensure_directory("create build dir for Fuchsia SDK", sdk_build_dir)
-    cmake_output_path = fuchsia_sdk_dir.join("CMakeLists.txt")
+    cmake_output_path = fuchsia_sdk_dir / "CMakeLists.txt"
     gen_args = [
         gen_script_path,
         "--sdk-dir",

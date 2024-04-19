@@ -137,7 +137,7 @@ def RunSteps(
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
-            cipd_dir = api.path.start_dir.join("cipd")
+            cipd_dir = api.path.start_dir / "cipd"
             pkgs = api.cipd.EnsureFile()
             # Use Linux x64 SDK on all platforms. We only need the sysroot, we
             # don't use any tools so the host architecture is irrelevant.
@@ -198,25 +198,25 @@ def RunSteps(
 
             ensured = api.cipd.ensure(cipd_dir, pkgs)
             for subdir, pins in ensured.items():
-                directory = manifest.directories[str(cipd_dir.join(subdir))]
+                directory = manifest.directories[str(cipd_dir / subdir)]
                 directory.cipd_server_host = CIPD_SERVER_HOST
                 for pin in pins:
                     directory.cipd_package[pin.package].instance_id = pin.instance_id
 
     with api.step.nest("update sdk"):
-        sdk_dir = api.path.start_dir.join("sdk")
-        api.file.copytree("copy sdk", cipd_dir.join("sdk"), sdk_dir)
+        sdk_dir = api.path.start_dir / "sdk"
+        api.file.copytree("copy sdk", cipd_dir / "sdk", sdk_dir)
         api.file.chmod(
             "chmod pkg/sysroot/meta.json",
-            sdk_dir.join("pkg", "sysroot", "meta.json"),
+            sdk_dir.joinpath("pkg", "sysroot", "meta.json"),
             "0644",
         )
 
     staging_dir = api.path.start_dir
-    pkg_dir = staging_dir.join("llvm_install")
+    pkg_dir = staging_dir / "llvm_install"
     api.file.ensure_directory("create pkg dir", pkg_dir)
     if build_lldb:
-        lldb_pkg_dir = staging_dir.join("lldb_install")
+        lldb_pkg_dir = staging_dir / "lldb_install"
         api.file.ensure_directory("create lldb pkg dir", lldb_pkg_dir)
 
     llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
@@ -234,15 +234,17 @@ def RunSteps(
     clang_version = ""
     if api.platform.is_win:
         # Add git's tools to PATH.
-        env_prefixes = {"PATH": [cipd_dir.join("usr", "bin"), cipd_dir.join("bin")]}
+        env_prefixes = {
+            "PATH": [cipd_dir.joinpath("usr", "bin"), cipd_dir.joinpath("bin")]
+        }
     else:
-        env_prefixes = {"PATH": [cipd_dir.join("bin")]}
+        env_prefixes = {"PATH": [cipd_dir / "bin"]}
 
     with api.macos_sdk(
         kind="ios"
     ), api.windows_sdk(), remote_build_context, api.context(env_prefixes=env_prefixes):
         if api.platform.name == "linux":
-            target_sysroot = host_sysroot = cipd_dir.join("linux")
+            target_sysroot = host_sysroot = cipd_dir / "linux"
         elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             target_sysroot = host_sysroot = api.macos_sdk.sysroot
@@ -256,51 +258,51 @@ def RunSteps(
             "host_triple": host_triple,
             "target_sysroot": target_sysroot,
             "host_sysroot": host_sysroot,
-            "linux_sysroot": cipd_dir.join("linux"),
+            "linux_sysroot": cipd_dir / "linux",
             "fuchsia_sdk": sdk_dir,
             "ninja": api.ninja.path,
         }
         arguments.update(
             {
                 "win": {
-                    "cc": cipd_dir.join("bin", "clang-cl.exe"),
-                    "cxx": cipd_dir.join("bin", "clang-cl.exe"),
-                    "ar": cipd_dir.join("bin", "llvm-lib.exe"),
-                    "ld": cipd_dir.join("bin", "lld-link.exe"),
-                    "mt": cipd_dir.join("bin", "llvm-mt.exe"),
-                    "nm": cipd_dir.join("bin", "llvm-nm.exe"),
-                    "objcopy": cipd_dir.join("bin", "llvm-objcopy.exe"),
-                    "objdump": cipd_dir.join("bin", "llvm-objdump.exe"),
-                    "ranlib": cipd_dir.join("bin", "llvm-ranlib.exe"),
-                    "rc": cipd_dir.join("bin", "llvm-rc.exe"),
-                    "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
-                    "strip": cipd_dir.join("bin", "llvm-strip.exe"),
+                    "cc": cipd_dir.joinpath("bin", "clang-cl.exe"),
+                    "cxx": cipd_dir.joinpath("bin", "clang-cl.exe"),
+                    "ar": cipd_dir.joinpath("bin", "llvm-lib.exe"),
+                    "ld": cipd_dir.joinpath("bin", "lld-link.exe"),
+                    "mt": cipd_dir.joinpath("bin", "llvm-mt.exe"),
+                    "nm": cipd_dir.joinpath("bin", "llvm-nm.exe"),
+                    "objcopy": cipd_dir.joinpath("bin", "llvm-objcopy.exe"),
+                    "objdump": cipd_dir.joinpath("bin", "llvm-objdump.exe"),
+                    "ranlib": cipd_dir.joinpath("bin", "llvm-ranlib.exe"),
+                    "rc": cipd_dir.joinpath("bin", "llvm-rc.exe"),
+                    "readelf": cipd_dir.joinpath("bin", "llvm-readelf.exe"),
+                    "strip": cipd_dir.joinpath("bin", "llvm-strip.exe"),
                 },
                 "mac": {
-                    "cc": cipd_dir.join("bin", "clang"),
-                    "cxx": cipd_dir.join("bin", "clang++"),
-                    "ar": cipd_dir.join("bin", "llvm-ar"),
+                    "cc": cipd_dir.joinpath("bin", "clang"),
+                    "cxx": cipd_dir.joinpath("bin", "clang++"),
+                    "ar": cipd_dir.joinpath("bin", "llvm-ar"),
                     "ld": "/usr/bin/ld",
-                    "libtool": cipd_dir.join("bin", "llvm-libtool-darwin"),
-                    "lipo": cipd_dir.join("bin", "llvm-lipo"),
-                    "nm": cipd_dir.join("bin", "llvm-nm"),
-                    "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
-                    "objdump": cipd_dir.join("bin", "llvm-objdump"),
-                    "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
-                    "readelf": cipd_dir.join("bin", "llvm-readelf"),
-                    "strip": cipd_dir.join("bin", "llvm-strip"),
+                    "libtool": cipd_dir.joinpath("bin", "llvm-libtool-darwin"),
+                    "lipo": cipd_dir.joinpath("bin", "llvm-lipo"),
+                    "nm": cipd_dir.joinpath("bin", "llvm-nm"),
+                    "objcopy": cipd_dir.joinpath("bin", "llvm-objcopy"),
+                    "objdump": cipd_dir.joinpath("bin", "llvm-objdump"),
+                    "ranlib": cipd_dir.joinpath("bin", "llvm-ranlib"),
+                    "readelf": cipd_dir.joinpath("bin", "llvm-readelf"),
+                    "strip": cipd_dir.joinpath("bin", "llvm-strip"),
                 },
                 "linux": {
-                    "cc": cipd_dir.join("bin", "clang"),
-                    "cxx": cipd_dir.join("bin", "clang++"),
-                    "ar": cipd_dir.join("bin", "llvm-ar"),
-                    "ld": cipd_dir.join("bin", "ld.lld"),
-                    "nm": cipd_dir.join("bin", "llvm-nm"),
-                    "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
-                    "objdump": cipd_dir.join("bin", "llvm-objdump"),
-                    "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
-                    "readelf": cipd_dir.join("bin", "llvm-readelf"),
-                    "strip": cipd_dir.join("bin", "llvm-strip"),
+                    "cc": cipd_dir.joinpath("bin", "clang"),
+                    "cxx": cipd_dir.joinpath("bin", "clang++"),
+                    "ar": cipd_dir.joinpath("bin", "llvm-ar"),
+                    "ld": cipd_dir.joinpath("bin", "ld.lld"),
+                    "nm": cipd_dir.joinpath("bin", "llvm-nm"),
+                    "objcopy": cipd_dir.joinpath("bin", "llvm-objcopy"),
+                    "objdump": cipd_dir.joinpath("bin", "llvm-objdump"),
+                    "ranlib": cipd_dir.joinpath("bin", "llvm-ranlib"),
+                    "readelf": cipd_dir.joinpath("bin", "llvm-readelf"),
+                    "strip": cipd_dir.joinpath("bin", "llvm-strip"),
                 },
             }[api.platform.name]
         )
@@ -313,7 +315,7 @@ def RunSteps(
                 # {"compiler_wrapper": ";".join(api.rbe.cxx_compiler_wrapper_command())}
             )
         elif use_goma:
-            arguments.update({"compiler_wrapper": api.goma.goma_dir.join("gomacc")})
+            arguments.update({"compiler_wrapper": api.goma.goma_dir / "gomacc"})
 
         options = [
             "-GNinja",
@@ -376,7 +378,7 @@ def RunSteps(
             platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
             platform_options.extend(
                 [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
@@ -385,7 +387,7 @@ def RunSteps(
                     "cflags": "-mmacosx-version-min=10.13",
                     "cxxflags": "-mmacosx-version-min=10.13",
                     "ldflags": "-nostdlib++ "
-                    + str(api.path.start_dir.join("cipd", "lib", "libc++.a")),
+                    + str(api.path.start_dir.joinpath("cipd", "lib", "libc++.a")),
                 }
             )
         else:
@@ -409,7 +411,7 @@ def RunSteps(
             system_processor = arch.replace("amd64", "x86_64").replace(
                 "arm64", "aarch64"
             )
-            toolchain_file = api.path.start_dir.join("ToolChain.cmake")
+            toolchain_file = api.path.start_dir / "ToolChain.cmake"
             api.file.write_text(
                 "write CMake toolchain file",
                 toolchain_file,
@@ -427,9 +429,9 @@ def RunSteps(
             platform_options_target.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
 
         with api.step.nest("zlib"):
-            zlib_build_dir_target = staging_dir.join("zlib_build_target")
+            zlib_build_dir_target = staging_dir / "zlib_build_target"
             api.file.ensure_directory("create zlib_build_dir", zlib_build_dir_target)
-            zlib_install_dir_target = staging_dir.join("zlib_install_target")
+            zlib_install_dir_target = staging_dir / "zlib_install_target"
             api.file.ensure_directory(
                 "create zlib_install_dir", zlib_install_dir_target
             )
@@ -462,9 +464,9 @@ def RunSteps(
             ]
 
             if host_triple != target_triple:
-                zlib_build_dir_host = staging_dir.join("zlib_build_host")
+                zlib_build_dir_host = staging_dir / "zlib_build_host"
                 api.file.ensure_directory("create zlib_build_dir", zlib_build_dir_host)
-                zlib_install_dir_host = staging_dir.join("zlib_install_host")
+                zlib_install_dir_host = staging_dir / "zlib_install_host"
                 api.file.ensure_directory(
                     "create zlib_install_dir", zlib_install_dir_host
                 )
@@ -496,9 +498,9 @@ def RunSteps(
                 ]
 
         with api.step.nest("zstd"):
-            zstd_build_dir = staging_dir.join("zstd_build")
+            zstd_build_dir = staging_dir / "zstd_build"
             api.file.ensure_directory("create zstd", zstd_build_dir)
-            zstd_install_dir = staging_dir.join("zstd_install")
+            zstd_install_dir = staging_dir / "zstd_install"
             api.file.ensure_directory("create zstd_install_dir", zstd_install_dir)
             api.zstd.build(
                 cmake_extra_args=[
@@ -523,7 +525,7 @@ def RunSteps(
             )
 
         with api.step.nest("libxml2"):
-            libxml2_install_dir_target = staging_dir.join("libxml2_install_target")
+            libxml2_install_dir_target = staging_dir / "libxml2_install_target"
             api.file.ensure_directory(
                 "create libxml2_install_dir", libxml2_install_dir_target
             )
@@ -550,7 +552,7 @@ def RunSteps(
                 dir_suffix="_target",
             )
             if host_triple != target_triple:
-                libxml2_install_dir_host = staging_dir.join("libxml2_install_host")
+                libxml2_install_dir_host = staging_dir / "libxml2_install_host"
                 api.file.ensure_directory(
                     "create libxml2_install_dir for host", libxml2_install_dir_host
                 )
@@ -579,7 +581,7 @@ def RunSteps(
 
         if api.platform.is_win:
             with api.step.nest("yasm"):
-                yasm_install_dir = staging_dir.join("yasm_install")
+                yasm_install_dir = staging_dir / "yasm_install"
                 api.file.ensure_directory("create yasm install dir", yasm_install_dir)
                 build_yasm(
                     api,
@@ -599,14 +601,14 @@ def RunSteps(
                 )
 
         with api.step.nest("boringssl"):
-            boringssl_install_dir = staging_dir.join("boringssl_install")
+            boringssl_install_dir = staging_dir / "boringssl_install"
             api.file.ensure_directory(
                 "create boringssl_install_dir", boringssl_install_dir
             )
             nasm_option = []
             if api.platform.is_win:
                 nasm_option = [
-                    f"-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir.join('bin', 'yasm.exe')}"
+                    f"-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir.joinpath('bin', 'yasm.exe')}"
                 ]
             boringssl_pic_option = []
             if build_lldb:
@@ -621,7 +623,7 @@ def RunSteps(
                     f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
-                + [f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"]
+                + [f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}"]
                 + nasm_option
                 + boringssl_pic_option,
                 arguments,
@@ -632,7 +634,7 @@ def RunSteps(
             )
 
         with api.step.nest("curl"):
-            curl_install_dir = staging_dir.join("curl_install")
+            curl_install_dir = staging_dir / "curl_install"
             api.file.ensure_directory("create curl install dir", curl_install_dir)
             curl_cmake_dir = build_curl(
                 api,
@@ -657,7 +659,7 @@ def RunSteps(
             )
 
         with api.step.nest("cpp-httplib"):
-            cpp_httplib_install_dir = staging_dir.join("cpp_httplib_install")
+            cpp_httplib_install_dir = staging_dir / "cpp_httplib_install"
             api.file.ensure_directory(
                 "create cpp-httplib install dir", cpp_httplib_install_dir
             )
@@ -685,7 +687,7 @@ def RunSteps(
         if build_lldb:
             if should_build_ncurses:
                 with api.step.nest("ncurses"):
-                    ncurses_install_dir = staging_dir.join("ncurses_install")
+                    ncurses_install_dir = staging_dir / "ncurses_install"
                     api.file.ensure_directory(
                         "create ncurses install dir", ncurses_install_dir
                     )
@@ -696,7 +698,7 @@ def RunSteps(
                         manifest,
                     )
                 with api.step.nest("libedit"):
-                    libedit_install_dir = staging_dir.join("libedit_install")
+                    libedit_install_dir = staging_dir / "libedit_install"
                     api.file.ensure_directory(
                         "create libedit install dir", libedit_install_dir
                     )
@@ -708,7 +710,7 @@ def RunSteps(
                         manifest,
                     )
             if should_fetch_cpython:
-                cpython_install_dir = lldb_pkg_dir.join("python3")
+                cpython_install_dir = lldb_pkg_dir / "python3"
                 api.file.ensure_directory(
                     "create cpython install dir", cpython_install_dir
                 )
@@ -718,7 +720,7 @@ def RunSteps(
 
             if should_build_cpython:
                 with api.step.nest("libffi"):
-                    libffi_install_dir = staging_dir.join("libffi_install")
+                    libffi_install_dir = staging_dir / "libffi_install"
                     api.file.ensure_directory(
                         "create libffi install dir", libffi_install_dir
                     )
@@ -734,7 +736,7 @@ def RunSteps(
                         if host_triple != target_triple
                         else zlib_install_dir_target
                     )
-                    cpython_install_dir = lldb_pkg_dir.join("python3")
+                    cpython_install_dir = lldb_pkg_dir / "python3"
                     api.file.ensure_directory(
                         "create cpython install dir", cpython_install_dir
                     )
@@ -753,11 +755,11 @@ def RunSteps(
                     make_lldb_keychain(api)
 
         api.file.write_proto(
-            "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
+            "source manifest", pkg_dir / "source_manifest.json", manifest, "JSONPB"
         )
 
         # build clang+llvm
-        build_dir = staging_dir.join("llvm_build")
+        build_dir = staging_dir / "llvm_build"
         api.file.ensure_directory("create llvm build dir", build_dir)
 
         # The LLDB Python host looks for libraries relative to the executable,
@@ -766,18 +768,20 @@ def RunSteps(
         if build_lldb:
             lldb_build_dir = build_dir
             if props.do_2stage:
-                lldb_build_dir = lldb_build_dir.join("tools", "clang", "stage2-bins")
+                lldb_build_dir = lldb_build_dir.joinpath(
+                    "tools", "clang", "stage2-bins"
+                )
 
             if should_build_cpython or should_fetch_cpython:
                 api.file.copytree(
                     "copy python libraries to build dir",
                     cpython_install_dir,
-                    lldb_build_dir.join("python3"),
+                    lldb_build_dir / "python3",
                 )
                 api.file.copytree(
                     "copy python libraries to unit test dir",
                     cpython_install_dir,
-                    lldb_build_dir.join(
+                    lldb_build_dir.joinpath(
                         "tools", "lldb", "unittests", "ScriptInterpreter", "python3"
                     ),
                 )
@@ -807,7 +811,7 @@ def RunSteps(
                 ),
                 "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
                 "-D{BOOTSTRAP_}zstd_DIR=%s"
-                % zstd_install_dir.join("lib", "cmake", "zstd"),
+                % zstd_install_dir.joinpath("lib", "cmake", "zstd"),
                 "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
                 # Note that the LibXml2 spelling has to match the spelling used in
                 # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
@@ -825,7 +829,8 @@ def RunSteps(
             options.extend(
                 [
                     "-DLLVM_WINSYSROOT=%s" % win_sdk_dir,
-                    "-DLLVM_VFSOVERLAY=%s" % win_sdk_dir.join("llvm-vfsoverlay.yaml"),
+                    "-DLLVM_VFSOVERLAY=%s"
+                    % win_sdk_dir.joinpath("llvm-vfsoverlay.yaml"),
                 ]
             )
         if api.platform.name == "linux":
@@ -854,12 +859,12 @@ def RunSteps(
                     [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                        % (mode, build_dir.join("lib", "libc++.a"))
+                        % (mode, build_dir.joinpath("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                     + [
                         # Unprefixed flags are used by the first stage compiler.
-                        f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                        f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                     + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not props.enable_lld else [])
@@ -869,7 +874,7 @@ def RunSteps(
                     [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                        % (mode, cipd_dir.join("lib", "libc++.a"))
+                        % (mode, cipd_dir.joinpath("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
@@ -910,7 +915,7 @@ def RunSteps(
                 "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_riscv64-unknown-linux-gnu_SYSROOT=%s"
-                % cipd_dir.join("focal"),
+                % cipd_dir.joinpath("focal"),
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
                 "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v" % RESULTDB_JSON,
@@ -927,7 +932,7 @@ def RunSteps(
         if api.platform.is_mac:
             cross_native_flags.extend(
                 [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
@@ -965,9 +970,9 @@ def RunSteps(
                 [
                     "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % api.tensorflow.path,
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
-                    % cipd_dir.join("model", "InlinerSizeModel.h"),
+                    % cipd_dir.joinpath("model", "InlinerSizeModel.h"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
-                    % cipd_dir.join("model", "InlinerSizeModel.o"),
+                    % cipd_dir.joinpath("model", "InlinerSizeModel.o"),
                     "-D{STAGE2_}LLVM_RAEVICT_MODEL_PATH=none",
                 ]
             )
@@ -1065,20 +1070,20 @@ def RunSteps(
                     # configure it.
                     options.extend(
                         [
-                            "-DSWIG_DIR=" + f"{cipd_dir.join('Lib')}",
-                            "-DSWIG_EXECUTABLE=" + f"{cipd_dir.join('swig.exe')}",
+                            "-DSWIG_DIR=" + f"{cipd_dir / 'Lib'}",
+                            "-DSWIG_EXECUTABLE=" + f"{cipd_dir / 'swig.exe'}",
                         ]
                     )
 
         # Directory name for storing clang reproducers during clang build
-        crash_report_dir = build_dir.join("clang-crashreports")
+        crash_report_dir = build_dir / "clang-crashreports"
         env = {
             "CLANG_MODULE_CACHE_PATH": "",
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
         if api.platform.is_linux:
-            env_prefixes = {"PATH": [cipd_dir.join("binutils-gdb", "bin")]}
+            env_prefixes = {"PATH": [cipd_dir.joinpath("binutils-gdb", "bin")]}
         else:
             env_prefixes = {}
 
@@ -1115,12 +1120,12 @@ def RunSteps(
         with api.step.nest("clang"), api.context(env=env):
             api.cmake(
                 step_name="configure",
-                src_dir=llvm_dir.join("llvm"),
+                src_dir=llvm_dir / "llvm",
                 build_dir=build_dir,
                 extra_args=[option.format(**arguments) for option in options]
                 + [
                     "-C",
-                    llvm_dir.join(
+                    llvm_dir.joinpath(
                         "clang",
                         "cmake",
                         "caches",
@@ -1130,7 +1135,7 @@ def RunSteps(
             )
             api.file.read_text(
                 "read CMakeConfigureLog.yaml",
-                build_dir.join("CMakeFiles", "CMakeConfigureLog.yaml"),
+                build_dir.joinpath("CMakeFiles", "CMakeConfigureLog.yaml"),
             )
 
             targets = ["{stage2_}toolchain-distribution".format(**arguments)]
@@ -1192,8 +1197,8 @@ def RunSteps(
                     dllname = f"{PYTHON_MAJOR_MINOR.replace('.','')}.dll"
                     api.file.copy(
                         "copy python.dll",
-                        cpython_install_dir.join(dllname),
-                        lldb_pkg_dir.join("bin", dllname),
+                        cpython_install_dir / dllname,
+                        lldb_pkg_dir.joinpath("bin", dllname),
                     )
 
             # Upload toolchain to CAS before running clang tests.
@@ -1396,9 +1401,7 @@ def resultdb_context(api, build_dir):
 def upload_to_resultdb(api, build_dir):
     if not api.resultdb.enabled:
         return  # pragma: no cover
-    test_data = (
-        f"{build_dir.join(RESULTDB_JSON)}\n{build_dir.join('test', RESULTDB_JSON)}\n"
-    )
+    test_data = f"{build_dir.joinpath(RESULTDB_JSON)}\n{build_dir.joinpath('test', RESULTDB_JSON)}\n"
     # api.path.glob does not handle long path on
     # windows, use a python3 script to mitigate
     # this issue. fxbug.dev/98099
@@ -1437,13 +1440,13 @@ def fetch_and_extract_windows_python(api, py_version, install_dir):
         f"https://www.python.org/ftp/python/{py_version}/amd64/exe.msi",
         f"https://www.python.org/ftp/python/{py_version}/amd64/lib.msi",
     ]
-    download_dir = api.path.start_dir.join("msi")
+    download_dir = api.path.start_dir / "msi"
     api.file.ensure_directory("create python download dir", download_dir)
     downloaded_installer = []
     with api.step.nest("fetch cpython"):
         for item in list_of_installers:
             filename = item.split("/")[-1].strip()
-            file_path = download_dir.join(filename)
+            file_path = download_dir / filename
             api.url.get_file(item, file_path, step_name=f"Download {filename}")
             downloaded_installer.append(file_path)
     with api.step.nest("extract cpython"):
@@ -1479,10 +1482,10 @@ def build_libxml2(
         for option in options
     ]
 
-    libxml2_dir = api.path.start_dir.join("libxml2%s" % dir_suffix)
-    src_dir = libxml2_dir.join("src")
+    libxml2_dir = api.path.start_dir.joinpath("libxml2%s" % dir_suffix)
+    src_dir = libxml2_dir / "src"
     checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
-    build_dir = libxml2_dir.join("build")
+    build_dir = libxml2_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
     api.cmake.build_with_ninja(
         src_dir=src_dir,
@@ -1503,12 +1506,12 @@ def build_libxml2(
         ],
         ninja_jobs=ninja_jobs,
     )
-    return destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
+    return destdir.joinpath("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
 
 
 def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path.start_dir.join("boringssl")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "boringssl"
+    src_dir = base_dir / "src"
     checkout_source(
         api,
         BORINGSSL_GIT,
@@ -1517,7 +1520,7 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
         manifest,
     )
 
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
     api.cmake.build_with_ninja(
         src_dir=src_dir,
@@ -1527,14 +1530,14 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
         extra_args=[option.format(**arguments) for option in options],
         ninja_jobs=ninja_jobs,
     )
-    return destdir.join("lib", "cmake", "OpenSSL")
+    return destdir.joinpath("lib", "cmake", "OpenSSL")
 
 
 def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path.start_dir.join("curl")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "curl"
+    src_dir = base_dir / "src"
     checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
     api.cmake.build_with_ninja(
         src_dir=src_dir,
@@ -1548,15 +1551,15 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         ],
         ninja_jobs=ninja_jobs,
     )
-    return destdir.join("lib", "cmake", "CURL")
+    return destdir.joinpath("lib", "cmake", "CURL")
 
 
 def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path.start_dir.join("yasm")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "yasm"
+    src_dir = base_dir / "src"
     checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
 
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
     api.cmake.build_with_ninja(
         src_dir=src_dir,
@@ -1577,10 +1580,10 @@ def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, ma
         for option in options
     ]
 
-    base_dir = api.path.start_dir.join("cpp-httplib")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "cpp-httplib"
+    src_dir = base_dir / "src"
     checkout_source(api, CPP_HTTPLIB_GIT, "refs/tags/v0.12.2", src_dir, manifest)
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
     api.cmake(
         step_name="configure",
@@ -1601,7 +1604,7 @@ def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, ma
         ["install"],
         build_dir=build_dir,
     )
-    return destdir.join("lib", "cmake", "httplib")
+    return destdir.joinpath("lib", "cmake", "httplib")
 
 
 COMMON_CONFIGURE_OPTIONS = [
@@ -1617,17 +1620,17 @@ COMMON_CONFIGURE_OPTIONS = [
 
 
 def build_ncurses(api, arguments, destdir, manifest):
-    base_dir = api.path.start_dir.join("ncurses")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "ncurses"
+    src_dir = base_dir / "src"
     checkout_source(api, NCURSES_GIT, "refs/tags/v6.4", src_dir, manifest)
 
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
 
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [src_dir.join("configure")]
+            [src_dir / "configure"]
             + [
                 option.format(**arguments)
                 for option in [
@@ -1650,11 +1653,11 @@ def build_ncurses(api, arguments, destdir, manifest):
 
 
 def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
-    base_dir = api.path.start_dir.join("libedit")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "libedit"
+    src_dir = base_dir / "src"
     checkout_source(api, LIBEDIT_GIT, "refs/tags/v20221030-3.1", src_dir, manifest)
 
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
 
     with api.context(cwd=build_dir):
@@ -1664,15 +1667,15 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
             "touch generated files",
             [
                 "touch",
-                src_dir.join("aclocal.m4"),
-                src_dir.join("configure"),
-                src_dir.join("config.h.in"),
+                src_dir / "aclocal.m4",
+                src_dir / "configure",
+                src_dir / "config.h.in",
                 *api.file.glob_paths("find makefiles", src_dir, "**/Makefile.in"),
             ],
         )
         api.step(
             "configure",
-            [src_dir.join("configure")]
+            [src_dir / "configure"]
             + [
                 option.format(**arguments)
                 for option in [
@@ -1684,10 +1687,10 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
                     # Note: --with-sysroot does not affect compilation tests,
                     # so using it fails on MacOS.
                     "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}"
-                    + f" -I{ncurses_install_dir.join('include')} -I{ncurses_install_dir.join('include', 'ncurses')}",
+                    + f" -I{ncurses_install_dir.joinpath('include')} -I{ncurses_install_dir.joinpath('include', 'ncurses')}",
                     "CFLAGS=-O3 {cflags}",
                     "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}"
-                    + f" -L{ncurses_install_dir.join('lib')}",
+                    + f" -L{ncurses_install_dir / 'lib'}",
                 ]
             ],
         )
@@ -1696,17 +1699,17 @@ def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
 
 
 def build_libffi(api, arguments, destdir, manifest):
-    base_dir = api.path.start_dir.join("libffi")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "libffi"
+    src_dir = base_dir / "src"
     checkout_source(api, LIBFFI_GIT, "refs/tags/v3.4.4", src_dir, manifest)
 
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
 
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [src_dir.join("configure")]
+            [src_dir / "configure"]
             + [
                 option.format(**arguments)
                 for option in [
@@ -1735,8 +1738,8 @@ def build_cpython(
     destdir,
     manifest,
 ):
-    base_dir = api.path.start_dir.join("cpython")
-    src_dir = base_dir.join("src")
+    base_dir = api.path.start_dir / "cpython"
+    src_dir = base_dir / "src"
     checkout_source(
         api, CPYTHON_GIT, "refs/tags/v" + CPYTHON_VERSION, src_dir, manifest
     )
@@ -1748,7 +1751,7 @@ def build_cpython(
         with api.context(cwd=src_dir):
             api.git.apply_patchfile(api.resource("cpython-darwin.patch"))
 
-    build_dir = base_dir.join("build")
+    build_dir = base_dir / "build"
     api.file.ensure_directory("make build dir", build_dir)
 
     # These directories have their include and lib directories added formulaically.
@@ -1760,21 +1763,21 @@ def build_cpython(
     ]
 
     include_args = "--sysroot={host_sysroot} " + " ".join(
-        [f"-I{dep_dir.join('include')}" for dep_dir in dep_dirs]
-        + [f"-I{ncurses_install_dir.join('include').join('ncurses')}"]
+        [f"-I{dep_dir / 'include'}" for dep_dir in dep_dirs]
+        + [f"-I{ncurses_install_dir.joinpath('include').joinpath('ncurses')}"]
     )
 
     cpython_ldflags = ""
     if not api.platform.is_mac:
         cpython_ldflags = "-Wl,-rpath,'$$ORIGIN'/../lib "
     cpython_ldflags += "--sysroot={host_sysroot} " + " ".join(
-        [f"-L{dep_dir.join('lib')}" for dep_dir in dep_dirs]
+        [f"-L{dep_dir / 'lib'}" for dep_dir in dep_dirs]
     )
 
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [src_dir.join("configure")]
+            [src_dir / "configure"]
             + [
                 option.format(**arguments)
                 for option in [
@@ -1940,7 +1943,7 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
             "find reproducers",
             crashreports_dir,
             "*.sh",
-            test_data=(crashreports_dir.join("foo.sh"),),
+            test_data=(crashreports_dir / "foo.sh",),
         )
         for reproducer in reproducers:
             base = api.path.splitext(api.path.basename(reproducer))[0]
@@ -1949,13 +1952,13 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
                 crashreports_dir,
                 base + ".*",
                 test_data=(
-                    crashreports_dir.join("foo.sh"),
-                    crashreports_dir.join("foo.cpp"),
+                    crashreports_dir / "foo.sh",
+                    crashreports_dir / "foo.cpp",
                 ),
             )
 
             tgz_basename = f"{base}.tar.gz"
-            tgz_path = temp.join(tgz_basename)
+            tgz_path = temp / tgz_basename
             package = api.archive.package(crashreports_dir)
             for f in files:
                 package.with_file(f)
@@ -1972,9 +1975,7 @@ def upload_build_traces(
     api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
 ):
     with api.step.nest("ninja log and traces"):
-        test_data = (
-            f"{build_dir.join(NINJA_LOG)}\n{build_dir.join('test', NINJA_LOG)}\n"
-        )
+        test_data = f"{build_dir.joinpath(NINJA_LOG)}\n{build_dir.joinpath('test', NINJA_LOG)}\n"
         # api.path.glob does not handle long path on
         # windows, use a python3 script to mitigate
         # this issue. fxbug.dev/98099
@@ -2012,7 +2013,7 @@ def upload_build_traces(
                     api.step(
                         "ninjatrace",
                         [
-                            cipd_dir.join("ninjatrace", "ninjatrace"),
+                            cipd_dir.joinpath("ninjatrace", "ninjatrace"),
                             "-ninjalog",
                             log_file,
                             # TODO(haowei): add compdb
@@ -2046,7 +2047,7 @@ def upload_build_traces(
 def read_clang_version_from_build(api, build_dir, do_2stage):
     step_result = api.file.read_text(
         "Version.inc",
-        build_dir.join(
+        build_dir.joinpath(
             *(
                 (["tools", "clang", "stage2-bins"] if do_2stage else [])
                 + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
@@ -2069,12 +2070,12 @@ def generate_clang_runtime_json(
     api.toolchain.strip_runtimes(
         "generate runtime.json",
         spec=make_runtimes_spec(clang_version),
-        path=pkg_dir.join("lib"),
+        path=pkg_dir / "lib",
         build_id_subpath="debug/.build-id",
-        readelf=cipd_dir.join("bin", "llvm-readelf"),
-        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
+        readelf=cipd_dir.joinpath("bin", "llvm-readelf"),
+        objcopy=cipd_dir.joinpath("bin", "llvm-objcopy"),
         dump_syms=(
-            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+            cipd_dir.joinpath("breakpad", "dump_syms", "dump_syms")
             if use_breakpad
             else None
         ),
@@ -2092,14 +2093,14 @@ def generate_license(
     is_lldb,
 ):
     license_args = ["--include"] + [
-        llvm_dir.join(project, "LICENSE.TXT") for project in projects
+        llvm_dir.joinpath(project, "LICENSE.TXT") for project in projects
     ]
 
     if not is_lldb:
         license_args.extend(
             [
                 "--extract",
-                llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
+                llvm_dir.joinpath("polly", "lib", "External", "isl", "LICENSE"),
                 "-",
             ]
         )
@@ -2107,21 +2108,21 @@ def generate_license(
     license_args.extend(
         [
             "--extract",
-            llvm_dir.join(
+            llvm_dir.joinpath(
                 "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
             ),
             "17-63",
             "--extract",
-            libxml2_dir.join("src", "Copyright"),
+            libxml2_dir.joinpath("src", "Copyright"),
             "-",
             "--extract",
             api.zlib.checkout.join("zlib.h"),
             "4-22",
             "--extract",
-            api.path.start_dir.join("boringssl", "src", "LICENSE"),
+            api.path.start_dir.joinpath("boringssl", "src", "LICENSE"),
             "-",
             "--extract",
-            api.path.start_dir.join("curl", "src", "COPYING"),
+            api.path.start_dir.joinpath("curl", "src", "COPYING"),
             "-",
         ]
     )
@@ -2131,10 +2132,10 @@ def generate_license(
             license_args.extend(
                 [
                     "--extract",
-                    api.path.start_dir.join("ncurses", "src", "COPYING"),
+                    api.path.start_dir.joinpath("ncurses", "src", "COPYING"),
                     "-",
                     "--extract",
-                    api.path.start_dir.join("libedit", "src", "COPYING"),
+                    api.path.start_dir.joinpath("libedit", "src", "COPYING"),
                     "-",
                 ]
             )
@@ -2142,17 +2143,17 @@ def generate_license(
             license_args.extend(
                 [
                     "--extract",
-                    api.path.start_dir.join("libffi", "src", "LICENSE"),
+                    api.path.start_dir.joinpath("libffi", "src", "LICENSE"),
                     "-",
                     "--extract",
-                    api.path.start_dir.join("cpython", "src", "LICENSE"),
+                    api.path.start_dir.joinpath("cpython", "src", "LICENSE"),
                     "-",
                 ]
             )
     api.step(
         "generate license",
         cmd=["python3", api.resource("generate_license.py")] + license_args,
-        stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
+        stdout=api.raw_io.output_text(leak_to=pkg_dir / "LICENSE"),
     )
 
 

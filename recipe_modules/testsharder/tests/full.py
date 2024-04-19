@@ -35,7 +35,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
     shards = api.testsharder.execute(
         "shard test specs",
         testsharder_path="path/to/testsharder",
-        build_dir=api.path.start_dir.join("out"),
+        build_dir=api.path.start_dir / "out",
         max_shard_size=200,
         # It's actually invalid to pass both `target_test_count` and
         # `target_duration_secs` to the testshadder executable; we just do it
@@ -45,7 +45,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         per_test_timeout_secs=5 * 60,
         max_shards_per_env=8,
         modifiers=modifiers,
-        output_file=api.path.start_dir.join("leak_output_here"),
+        output_file=api.path.start_dir / "leak_output_here",
         tags=("one-tag", "two-tag", "red-tag", "blue-tag"),
         use_affected_tests=True,
         affected_tests=["foo", "bar"],
