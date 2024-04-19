@@ -43,7 +43,7 @@ class CacheApi(recipe_api.RecipeApi):
         # prevent recipes from using a cache context *after* entering the cache
         # dir. It's fine to enter the cache dir within the cache context.
         cwd = self.m.context.cwd or self.m.path.start_dir
-        if cache_path == cwd or cache_path.is_parent_of(cwd):
+        if cache_path == cwd or cache_path in cwd.parents:
             raise ValueError(f"cwd is within the {cache} cache")
 
         guard_file = cache_path.join(GUARD_FILE_NAME)

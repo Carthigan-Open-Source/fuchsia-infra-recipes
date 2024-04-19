@@ -234,7 +234,7 @@ def gen_clang_doc(api, docs_dir, build_results):
             # build directory, so skip it.
             return False
 
-        if build_dir.is_parent_of(path):
+        if build_dir in path.parents:
             return False
 
         if "third_party" in entry["file"].split(api.path.sep):
