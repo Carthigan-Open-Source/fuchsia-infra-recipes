@@ -1122,7 +1122,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 for df in fint_build_artifacts.debug_files:
                     tree.register_link(
                         self.m.path.abs_to_path(df.path),
-                        linkname=tree.root.join(*df.upload_dest.split("/")),
+                        linkname=tree.root.join(df.upload_dest),
                     )
                 tree.create_links("create symlinks")
                 upload_step = self.m.gsutil.upload_namespaced_directory(

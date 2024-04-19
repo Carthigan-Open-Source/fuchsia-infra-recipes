@@ -27,11 +27,11 @@ def RunSteps(api, props):
         with api.context(cwd=checkout_dir):
             api.step(
                 props.bootstrap_step,
-                [checkout_dir.join(*props.bootstrap_step.split("/"))],
+                [checkout_dir.join(props.bootstrap_step)],
             )
 
     if props.shac_path:
-        shac_path = checkout_dir.join(*props.shac_path.split("/"))
+        shac_path = checkout_dir.join(props.shac_path)
     else:
         shac_path = api.cipd_ensure(
             api.resource("cipd.ensure"),

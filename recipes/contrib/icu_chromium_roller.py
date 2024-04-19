@@ -59,7 +59,7 @@ def RunSteps(api, props):
         build_input=build_pb2.Build.Input(),
         use_lock_file=True,
     )
-    manifest_path = manifest_repo.join(*props.web_engine_manifest_path.split("/"))
+    manifest_path = manifest_repo.join(props.web_engine_manifest_path)
 
     # Save chromium_ref here.
     chromium_ref = None

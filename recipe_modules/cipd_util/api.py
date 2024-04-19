@@ -229,7 +229,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 raise self.m.step.StepFailure(
                     f"CIPD upload file source must within the build directory: {f.source}"
                 )
-            abs_source = build_dir.join(*f.source.split("/"))
+            abs_source = build_dir.join(f.source)
 
             # For convenience, projects can specify dest="." to upload an entire
             # directory as the contents of the package.
@@ -244,7 +244,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 tree = None
                 break
 
-            abs_dest = tree.root.join(*f.dest.split("/"))
+            abs_dest = tree.root.join(f.dest)
             tree.register_link(abs_source, linkname=abs_dest)
 
         if tree:
