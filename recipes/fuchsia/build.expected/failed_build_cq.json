@@ -17,7 +17,8 @@
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"project\": \"integration\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"minimal\",@@@",
-      "@@@STEP_LOG_LINE@properties@      \"remote\": \"https://fuchsia.googlesource.com/manifest\"@@@",
+      "@@@STEP_LOG_LINE@properties@      \"remote\": \"https://fuchsia.googlesource.com/manifest\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"do_not_rebase_patch\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\",@@@",
@@ -760,7 +761,6 @@
       "fuchsia",
       "-delete=true",
       "-force=true",
-      "-rebase=true",
       "-rebase-branch",
       "main",
       "refs/changes/00/100/7"

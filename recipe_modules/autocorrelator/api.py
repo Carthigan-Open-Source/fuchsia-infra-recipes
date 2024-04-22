@@ -21,6 +21,8 @@ AUTOCORRELATOR_FOOTER = "Original failure continues below."
 class AutocorrelatorApi(recipe_api.RecipeApi):
     """APIs for finding correlations between failures in Fuchsia CI/CQ."""
 
+    AUTOCORRELATOR_HEADER = AUTOCORRELATOR_HEADER
+
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.ci_bucket = props.ci_bucket

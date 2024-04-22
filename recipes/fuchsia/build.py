@@ -122,12 +122,33 @@ def RunSteps(api, props):
         with api.context(cwd=checkout.root_dir):
             repo_path = api.path.abs_to_path(checkout.project(project)["path"])
 
-    with api.autocorrelator.context(
-        ci_base_commit=checkout.integration_revision, ignore_skipped_build=True
-    ):
-        run_build_steps(
-            api, props, spec, upload_namespace, checkout, multipliers, without_cl=False
-        )
+    try:
+        with api.autocorrelator.context(
+            ci_base_commit=checkout.integration_revision, ignore_skipped_build=True
+        ):
+            run_build_steps(
+                api,
+                props,
+                spec,
+                upload_namespace,
+                checkout,
+                multipliers,
+                without_cl=False,
+            )
+    except api.step.StepFailure as exc:
+        if (
+            spec.checkout.do_not_rebase_patch
+            and api.buildbucket_util.is_tryjob
+            and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
+        ):
+            summary_markdown = (
+                "This builder does not rebase on top of HEAD, which may have caused "
+                + "the following build failure. If it looks unrelated to your CL, "
+                + "try rebasing the CL and relaunching the builder.\n\n"
+                + exc.reason
+            )
+            raise api.step.StepFailure(summary_markdown)
+        raise exc
 
     if props.perfcompare:
         with api.step.nest("build without CL"):
@@ -583,6 +604,7 @@ def GenTests(api):
         # ID for ci_build_message and the builds returned by get().
         parent_id=str(api.buildbucket.ci_build_message().id),
         is_release_version=False,
+        do_not_rebase_patch=False,
         **kwargs,
     ):
         test_spec = None
@@ -619,6 +641,7 @@ def GenTests(api):
                     manifest="minimal",
                     remote="https://fuchsia.googlesource.com/manifest",
                     is_release_version=is_release_version,
+                    do_not_rebase_patch=do_not_rebase_patch,
                 ),
                 build=Fuchsia.Build(
                     run_tests=run_tests,
@@ -908,6 +931,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=False,
+            do_not_rebase_patch=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.step_data("build.ninja", retcode=1)
@@ -922,4 +946,14 @@ def GenTests(api):
                 "commit_dist": 0,
             }
         )
+    )
+
+    yield (
+        test("failed_build_cq_no_rebase", tryjob=True, status="FAILURE")
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=False,
+            do_not_rebase_patch=True,
+        )
+        + api.step_data("build.ninja", retcode=1)
     )

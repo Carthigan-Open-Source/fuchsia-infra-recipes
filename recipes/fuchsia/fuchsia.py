@@ -164,14 +164,29 @@ def RunSteps(api, props):
     if spec.build.run_tests:
         default_runs_per_shard = 5 if props.perfcompare else 1
         runs_per_shard = props.runs_per_shard or default_runs_per_shard
-        with api.autocorrelator.context(
-            ci_base_commit=child_props.get(api.checkout.GOT_REVISION_PROPERTY),
-            ignore_failed_build=True,
-            ignore_skipped_tests=True,
-        ):
-            results_with_cl = run_test_steps(
-                api, props, orchestration_inputs, spec, runs_per_shard
-            )
+        try:
+            with api.autocorrelator.context(
+                ci_base_commit=child_props.get(api.checkout.GOT_REVISION_PROPERTY),
+                ignore_failed_build=True,
+                ignore_skipped_tests=True,
+            ):
+                results_with_cl = run_test_steps(
+                    api, props, orchestration_inputs, spec, runs_per_shard
+                )
+        except api.step.StepFailure as exc:
+            if (
+                spec.checkout.do_not_rebase_patch
+                and api.buildbucket_util.is_tryjob
+                and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
+            ):
+                summary_markdown = (
+                    "This builder does not rebase on top of HEAD, which may have "
+                    + "caused the following failure(s). If it looks unrelated to "
+                    + "your CL, try rebasing the CL and relaunching the builder.\n\n"
+                    + exc.reason
+                )
+                raise api.step.StepFailure(summary_markdown)
+            raise exc
 
         if props.perfcompare:
             with api.step.nest("test without CL"):
@@ -507,6 +522,7 @@ def GenTests(api):
         tap_projects=(),
         guitar_config=None,
         piper_presubmit=False,
+        do_not_rebase_patch=False,
         **kwargs,
     ):
         test_spec = None
@@ -533,7 +549,11 @@ def GenTests(api):
             kwargs["guitar_test_filter_exprs"] = ["deps(//foo)"]
         return api.properties(
             spec=Fuchsia(
-                checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
+                checkout=Fuchsia.Checkout(
+                    manifest="manifest",
+                    remote="remote",
+                    do_not_rebase_patch=do_not_rebase_patch,
+                ),
                 build=Fuchsia.Build(
                     run_tests=run_tests,
                     upload_results=bool(artifact_gcs_bucket),
@@ -627,6 +647,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
+            do_not_rebase_patch=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
@@ -645,6 +666,23 @@ def GenTests(api):
                 "commit_dist": 0,
             }
         )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "failed_tests_cq_no_rebase", tryjob=True, status="FAILURE"
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=1,
+            do_not_rebase_patch=True,
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        # Pass max_attempts=1 because it keeps the test expectations
+        # simpler. Otherwise we would have to generate test expectations
+        # for a retry of the failed task.
+        + test_step_data(failure=True)
     )
 
     # Test that if one shard fails after max_attempts, there are no further
