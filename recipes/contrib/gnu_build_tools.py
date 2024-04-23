@@ -87,9 +87,11 @@ def RunSteps(api):
                 "--with-system-library-path=",
             ],
             cflags=["-Wno-int-conversion"],
-            ldflags=["-framework CoreFoundation", "-framework CoreServices"]
-            if api.platform.is_mac
-            else [],
+            ldflags=(
+                ["-framework CoreFoundation", "-framework CoreServices"]
+                if api.platform.is_mac
+                else []
+            ),
         ),
         Package(
             name="bison",

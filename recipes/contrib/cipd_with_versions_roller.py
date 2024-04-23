@@ -85,9 +85,9 @@ def RunSteps(api, props):
         )
     )
     orchestrator_version_dict = {}
-    orchestrator_version_dict[
-        props.orchestrator_package
-    ] = orchestrator_expected_version
+    orchestrator_version_dict[props.orchestrator_package] = (
+        orchestrator_expected_version
+    )
     # Roll all the dependencies
     package_msgs = []
     package_msg_template = "%s %s rolled from %s to %s"

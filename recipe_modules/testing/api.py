@@ -690,9 +690,9 @@ class Task(swarming_retry_api.TriggeredTask):
                         f"{attempt.test_results.gcs_namespace_path}/{self._api.testing_requests.SNAPSHOT_NAME}",
                     ),
                 )
-                presentation.links[
-                    "view snapshot in fsv"
-                ] = f"http://go/fsv?from={self._api.url.quote(snapshot_gcs_url)}"
+                presentation.links["view snapshot in fsv"] = (
+                    f"http://go/fsv?from={self._api.url.quote(snapshot_gcs_url)}"
+                )
 
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason

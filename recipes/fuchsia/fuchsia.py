@@ -128,9 +128,9 @@ def RunSteps(api, props):
                 "http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis."
             )
             presentation.step_text = message
-            presentation.properties[
-                "skipped_because_unaffected"
-            ] = skipped_because_unaffected
+            presentation.properties["skipped_because_unaffected"] = (
+                skipped_because_unaffected
+            )
             presentation.properties["affected_tests_no_work"] = affected_tests_no_work
             return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 

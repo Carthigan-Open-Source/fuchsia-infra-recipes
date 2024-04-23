@@ -530,6 +530,6 @@ class GerritApi(recipe_api.RecipeApi):
 
                     # If this call operates on a single change id, link to it.
                     if "change_id" in input_json:
-                        step.presentation.links[
-                            "gerrit link"
-                        ] = f"https://{host}/q/{input_json['change_id']}"
+                        step.presentation.links["gerrit link"] = (
+                            f"https://{host}/q/{input_json['change_id']}"
+                        )

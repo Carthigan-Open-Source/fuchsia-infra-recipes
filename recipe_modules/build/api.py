@@ -1098,9 +1098,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # is less meaningful than the original build's duration.
         # Also include metrics like action counts.
         if not self._emitted_output_properties:
-            presentation.properties[
-                "ninja_duration_seconds"
-            ] = fint_build_artifacts.ninja_duration_seconds
+            presentation.properties["ninja_duration_seconds"] = (
+                fint_build_artifacts.ninja_duration_seconds
+            )
             presentation.properties["ninja_action_metrics"] = jsonpb.MessageToDict(
                 fint_build_artifacts.ninja_action_metrics,
                 including_default_value_fields=False,  # avoid breaking tests on proto-update
@@ -1466,20 +1466,20 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 # Perfetto needs an unauthenticated URL.
                 # TODO(fxbug.dev/66249): Perfetto cannot load non-public traces.
                 # Consider hiding this link in such cases.
-                step.presentation.links[
-                    "perfetto_ui"
-                ] = f"https://ui.perfetto.dev/#!?url={self.m.gsutil.unauthenticated_url(step.presentation.links[filename])}"
+                step.presentation.links["perfetto_ui"] = (
+                    f"https://ui.perfetto.dev/#!?url={self.m.gsutil.unauthenticated_url(step.presentation.links[filename])}"
+                )
                 # This is shown as a workaround to hint users on how to load
                 # non-public traces.
-                presentation.links[
-                    "fuchsia.dev guide"
-                ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
+                presentation.links["fuchsia.dev guide"] = (
+                    "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
+                )
 
         with self.m.step.nest("sponge links") as presentation:
             # Link to find all of the bazel subinvocations' sponge pages
-            presentation.links[
-                "sponge invocations"
-            ] = f"http://sponge/invocations/?q=BUILDBUCKET_ID:{self.m.buildbucket_util.id}"
+            presentation.links["sponge invocations"] = (
+                f"http://sponge/invocations/?q=BUILDBUCKET_ID:{self.m.buildbucket_util.id}"
+            )
 
     def _repro_line(self):
         # Adding the extra breakline characters to express a line break in markdown

@@ -432,9 +432,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                         build.include_recipe_bundle(recipes_path)
                         launched = build.launch()
                         build_ids.append(launched.build_id)
-                        presentation.links[
-                            launched.build_id
-                        ] = f"https://ci.chromium.org/b/{launched.build_id}"
+                        presentation.links[launched.build_id] = (
+                            f"https://ci.chromium.org/b/{launched.build_id}"
+                        )
 
             else:
                 builds = self.m.subbuild.launch(

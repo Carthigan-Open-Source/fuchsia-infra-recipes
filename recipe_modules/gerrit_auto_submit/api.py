@@ -206,9 +206,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # change if conflicts are resolved manually.
         current_revision = change["current_revision"]
         if current_revision not in self._mergeable_cache:
-            self._mergeable_cache[
-                current_revision
-            ] = self._attempt_conflict_resolution_impl(change, gerrit_host)
+            self._mergeable_cache[current_revision] = (
+                self._attempt_conflict_resolution_impl(change, gerrit_host)
+            )
         return self._mergeable_cache[current_revision]
 
     def _attempt_conflict_resolution_impl(self, change, gerrit_host):

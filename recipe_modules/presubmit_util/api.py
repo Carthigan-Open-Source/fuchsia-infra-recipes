@@ -188,9 +188,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         step = self._run("create CL", options, "create-cl", args, infra_step=True)
         change_info = step.json.output
         presentation = presentation or step.presentation
-        presentation.links[
-            "gerrit_link"
-        ] = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{int(change_info['number'])}"
+        presentation.links["gerrit_link"] = (
+            f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{int(change_info['number'])}"
+        )
         return change_info
 
     def _trigger_cq(self, options, change_num):
@@ -270,16 +270,18 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 project=project,
                 bucket=bucket,
                 # Emulate "Choose Tryjobs" plugin.
-                gerrit_changes=[
-                    common_pb2.GerritChange(
-                        host=options.tryjobs_gerrit_host or options.gerrit_host,
-                        project=options.gerrit_project,
-                        change=change_num,
-                        patchset=patchset_num,
-                    ),
-                ]
-                if change_num
-                else [],
+                gerrit_changes=(
+                    [
+                        common_pb2.GerritChange(
+                            host=options.tryjobs_gerrit_host or options.gerrit_host,
+                            project=options.gerrit_project,
+                            change=change_num,
+                            patchset=patchset_num,
+                        ),
+                    ]
+                    if change_num
+                    else []
+                ),
                 properties=properties,
                 # Use the server-defined settings rather than inheriting the
                 # parent build's settings. The parent build's settings should

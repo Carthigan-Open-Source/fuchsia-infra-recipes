@@ -2037,9 +2037,9 @@ def upload_build_traces(
                         subpath=filename,
                         namespace=build_id,
                     )
-                    step.presentation.links[
-                        "perfetto_ui"
-                    ] = f"https://ui.perfetto.dev/#!?url={api.gsutil.unauthenticated_url(step.presentation.links[filename])}"
+                    step.presentation.links["perfetto_ui"] = (
+                        f"https://ui.perfetto.dev/#!?url={api.gsutil.unauthenticated_url(step.presentation.links[filename])}"
+                    )
                 except api.step.StepFailure:  # pragma: no cover
                     pass
 

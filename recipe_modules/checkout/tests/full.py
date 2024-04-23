@@ -92,9 +92,9 @@ def RunSteps(
     do_not_rebase_patch,
 ):
     if base_manifest_revision:
-        api.buildbucket.build.input.properties[
-            "base_manifest_revision"
-        ] = base_manifest_revision
+        api.buildbucket.build.input.properties["base_manifest_revision"] = (
+            base_manifest_revision
+        )
 
     checkout_spec = Fuchsia.Checkout(
         project=project,

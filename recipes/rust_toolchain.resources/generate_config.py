@@ -204,9 +204,9 @@ def generate_config_toml(args):
     config_toml = BUILD_CONFIG.format(
         prefix=args.prefix,
         jemalloc=str(not "windows" in args.host).lower(),
-        gomacc_quote=('"%s"' % path.join(args.goma_dir, "gomacc"))
-        if args.goma_dir
-        else "false",
+        gomacc_quote=(
+            ('"%s"' % path.join(args.goma_dir, "gomacc")) if args.goma_dir else "false"
+        ),
         cmake_settings=cmake_fragment,
         llvm_thinlto=str(args.thinlto).lower(),
         rust_thinlto='lto = "thin"' if args.thinlto else "",
@@ -214,9 +214,9 @@ def generate_config_toml(args):
         channel=args.channel,
         tools=string_list(tools),
         # For windows specify that host is msvc not mingw
-        host_triple='build = "x86_64-pc-windows-msvc"'
-        if "windows" in args.host
-        else "",
+        host_triple=(
+            'build = "x86_64-pc-windows-msvc"' if "windows" in args.host else ""
+        ),
         bootstrap=BOOTSTRAP_CONFIG.format(stage0=args.stage0) if args.stage0 else "",
     )
     for target in targets:
@@ -358,9 +358,9 @@ def generate_env(args):
     # right target triple for riscv32imc when compiling code with clang.
     # Explicitly specify the target to get the build to work while we figure
     # out how to fix upstream rust.
-    env[
-        "CFLAGS_riscv32imc_unknown_none_elf"
-    ] = "-ffunction-sections -fdata-sections --target=riscv32"
+    env["CFLAGS_riscv32imc_unknown_none_elf"] = (
+        "-ffunction-sections -fdata-sections --target=riscv32"
+    )
 
     for key, val in list(env.items()):
         if args.eval:

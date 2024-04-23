@@ -79,9 +79,9 @@ def RunSteps(api, props):
         # Gerrit plugin.
         # TODO(olivernewman): Move this into the checkout recipe module, as it's
         # not specific to this recipe.
-        presentation.properties[
-            api.checkout.GOT_REVISION_PROPERTY
-        ] = checkout.integration_revision
+        presentation.properties[api.checkout.GOT_REVISION_PROPERTY] = (
+            checkout.integration_revision
+        )
 
     # Load test modifiers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
@@ -300,9 +300,9 @@ def run_build_steps(
                 upload_paths,
                 step_name="upload sdk archives to CAS",
             )
-            api.step.active_result.presentation.properties[
-                SDK_ARCHIVE_OUTPUT_KEY
-            ] = sdk_archive_digest
+            api.step.active_result.presentation.properties[SDK_ARCHIVE_OUTPUT_KEY] = (
+                sdk_archive_digest
+            )
 
         with api.step.nest("upload bazel sdk to cas"):
             upload_dir = api.path.mkdtemp("bazel-sdk").join("upload-sdk")
@@ -326,9 +326,9 @@ def run_build_steps(
                 api.file.rmglob("Remove OWNERS file", upload_dir, "**/OWNERS")
 
                 bazel_sdk_digest = api.cas_util.upload(upload_dir)
-                api.step.active_result.presentation.properties[
-                    BAZEL_SDK_OUTPUT_KEY
-                ] = bazel_sdk_digest
+                api.step.active_result.presentation.properties[BAZEL_SDK_OUTPUT_KEY] = (
+                    bazel_sdk_digest
+                )
 
     if props.cas_tools:
         tools_cas_digests = {}
@@ -339,9 +339,9 @@ def run_build_steps(
                 [tool_path],
                 step_name=f"upload {tool} to CAS",
             )
-        api.step.active_result.presentation.properties[
-            CAS_TOOLS_OUTPUT_KEY
-        ] = tools_cas_digests
+        api.step.active_result.presentation.properties[CAS_TOOLS_OUTPUT_KEY] = (
+            tools_cas_digests
+        )
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -455,9 +455,9 @@ def run_build_steps(
     # compute size diff between the two builds.
     if spec.build.report_binary_sizes:
         with api.step.nest("set assembly_manifest_url property") as presentation:
-            presentation.properties[
-                "assembly_manifest_url"
-            ] = api.artifacts.assembly_manifest_url()
+            presentation.properties["assembly_manifest_url"] = (
+                api.artifacts.assembly_manifest_url()
+            )
 
     if spec.build.report_binary_sizes:
         build_results.report_binary_sizes()

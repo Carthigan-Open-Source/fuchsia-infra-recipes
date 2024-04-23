@@ -404,9 +404,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "edk2_dir": "./edk2",
                         "target": build_results.set_metadata.target_arch,
                         "cpu": 4,
-                        "memory": 8192
-                        if build_results.set_metadata.target_arch == "riscv64"
-                        else self.m.emu.get_memory_for_variant(build_results),
+                        "memory": (
+                            8192
+                            if build_results.set_metadata.target_arch == "riscv64"
+                            else self.m.emu.get_memory_for_variant(build_results)
+                        ),
                         "kvm": not test_spec.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup

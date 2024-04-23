@@ -1,5 +1,7 @@
 [tool.black]
-target-version = ['py311']
+# TODO(https://fxbug.dev/332707272): Recipes run on Python 3.11 but Tricium's
+# pylint version doesn't support Python 3.11 syntax.
+target-version = ['py38']
 include = '\.pyi?$'
 exclude = '''
 # Start regex with a forward slash so that black will only ignore these files

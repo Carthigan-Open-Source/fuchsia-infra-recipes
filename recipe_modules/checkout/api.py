@@ -160,12 +160,12 @@ class _CheckoutResults:
                 namespace=namespace,
             )
             with self._api.context(cwd=self._root_dir / "integration"):
-                presentation.properties[
-                    REVISION_COUNT_PROPERTY
-                ] = self._api.git.rev_list_count(
-                    "HEAD",
-                    step_name=f"set {REVISION_COUNT_PROPERTY} property",
-                    test_data="1",
+                presentation.properties[REVISION_COUNT_PROPERTY] = (
+                    self._api.git.rev_list_count(
+                        "HEAD",
+                        step_name=f"set {REVISION_COUNT_PROPERTY} property",
+                        test_data="1",
+                    )
                 )
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
@@ -225,9 +225,11 @@ class _CheckoutResults:
                     project_test_data = [
                         {
                             "name": project,
-                            "path": self._api.path.abspath(self._root_dir)
-                            if project == "project"
-                            else self._api.path.abspath(self._root_dir / project),
+                            "path": (
+                                self._api.path.abspath(self._root_dir)
+                                if project == "project"
+                                else self._api.path.abspath(self._root_dir / project)
+                            ),
                         }
                     ]
                     try:

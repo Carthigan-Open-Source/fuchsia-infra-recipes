@@ -311,9 +311,9 @@ def run_tests(api, task_requests):
 class Task(swarming_retry_api.TriggeredTask):
     def present_attempt(self, task_step_presentation, attempt, **kwargs):
         if attempt.result.cas_outputs:
-            task_step_presentation.links[
-                "test artifacts"
-            ] = attempt.result.cas_outputs.url
+            task_step_presentation.links["test artifacts"] = (
+                attempt.result.cas_outputs.url
+            )
         super().present_attempt(task_step_presentation, attempt, **kwargs)
 
 

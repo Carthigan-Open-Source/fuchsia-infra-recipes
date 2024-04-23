@@ -382,6 +382,6 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         presentation.properties["release_version"] = release_version.tag_name
         presentation.properties["release_revision"] = release_revision
-        presentation.links[
-            "release_version"
-        ] = f"{remote}/+log/{release_version.tag_name}"
+        presentation.links["release_version"] = (
+            f"{remote}/+log/{release_version.tag_name}"
+        )

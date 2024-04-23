@@ -272,11 +272,11 @@ exec %s --embed "$@"
                         for log_file in log_files:
                             step_result = api.step.empty(f"{log_file} file")
                             try:
-                                step_result.presentation.logs[
-                                    log_file
-                                ] = api.file.read_text(
-                                    log_file, build_dir / log_file
-                                ).splitlines()
+                                step_result.presentation.logs[log_file] = (
+                                    api.file.read_text(
+                                        log_file, build_dir / log_file
+                                    ).splitlines()
+                                )
                             except:  # pragma: no cover
                                 pass
 
