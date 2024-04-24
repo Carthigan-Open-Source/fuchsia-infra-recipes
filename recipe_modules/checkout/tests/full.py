@@ -520,10 +520,15 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "should_ignore_recipe_changes", tryjob=True, repo="infra/recipes"
+            "should_ignore_recipe_changes",
+            tryjob=True,
+            repo="infra/recipes",
         )
         + api.checkout.source_info(source_info)
-        + api.step_data("get changed files.jiri project", api.json.output([]))
+        + api.step_data(
+            "get changed files.jiri project",
+            api.json.output([]),
+        )
     )
 
     yield (
@@ -573,6 +578,36 @@ def GenTests(api):
         + api.step_data("checkout.jiri project", api.json.output([]))
         + api.step_data(
             "checkout.list submodules",
+            api.raw_io.stream_output_text(
+                "\n".join(
+                    [
+                        "submodule.third_party/foobar.path=third_party/foobar",
+                        "submodule.third_party/foobar.url=https://fuchsia.googlesource.com/third_party/github.com/foobar/foobar",
+                        "submodule.third_party/foobar.name=third_party/foobar",
+                        "submodule.third_party/foobar.ignore=all",
+                        "submodule.build/secondary/third_party/foobaz.path=build/secondary/third_party/foobaz",
+                        "submodule.build/secondary/third_party/foobaz.url=https://fuchsia.googlesource.com/foobaz-gn",
+                        "submodule.build/secondary/third_party/foobaz.name=foobaz-gn",
+                        "submodule.build/secondary/third_party/foobaz.ignore=all",
+                    ]
+                )
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "changed_files_submodules",
+            tryjob=True,
+            repo="third_party/github.com/foobar/foobar",
+        )
+        + api.checkout.source_info(source_info)
+        + api.step_data(
+            "get changed files.jiri project",
+            api.json.output([]),
+        )
+        + api.step_data(
+            "get changed files.list submodules",
             api.raw_io.stream_output_text(
                 "\n".join(
                     [

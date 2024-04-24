@@ -237,7 +237,12 @@ class _CheckoutResults:
                             project, test_data=project_test_data
                         )
                     except self._api.jiri.NoSuchProjectError:
-                        return []
+                        change_remote, _ = self._api.gerrit.resolve_change(change)
+                        repo_path = self._api.checkout._submodule_path(
+                            change_remote, self._root_dir
+                        )
+                        if not repo_path:
+                            return []
                 with self._api.context(cwd=repo_path):
                     changed_files = self._api.git.get_changed_files(
                         test_data=test_data, **kwargs
@@ -850,6 +855,14 @@ class CheckoutApi(recipe_api.RecipeApi):
     def is_integration_project(self, project):
         return project in ("integration", "smart-integration")
 
+    def _submodule_path(self, remote, superproject_root):
+        submodule_dict = self.m.git.list_submodules()
+        for _, info in submodule_dict.items():
+            if info.get("url") == remote:
+                submodule_path = info.get("path")
+                return superproject_root.join(submodule_path)
+        return None
+
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
         """Checks whether the git repository at repo_dir has any changes.
 
@@ -967,15 +980,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         try:
             project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
         except self.m.jiri.NoSuchProjectError:
-            submodule_dict = self.m.git.list_submodules()
-            submodule_path = None
-            for _, info in submodule_dict.items():
-                if info.get("url") == change_remote:
-                    submodule_path = info.get("path")
-                    break
-            if not submodule_path:
+            project_dir = self.m.checkout._submodule_path(change_remote, path)
+            if not project_dir:
                 raise
-            project_dir = path / submodule_path
 
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
