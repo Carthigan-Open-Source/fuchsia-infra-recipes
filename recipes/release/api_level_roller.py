@@ -47,21 +47,21 @@ def RunSteps(api, props):
 
     api.file.write_json(
         "synchronize supported API levels",
-        project_path.join(props.platform_version_path),
+        project_path / props.platform_version_path,
         target_platform_version,
     )
     api.step(
         "initialize CTF manifests",
-        [project_path.join(props.ctf_manifest_generator_path), "--no-dry-run"],
+        [project_path / props.ctf_manifest_generator_path, "--no-dry-run"],
     )
     api.step(
         "generate configs",
-        [project_path.join(props.config_generator_path)],
+        [project_path / props.config_generator_path],
     )
     with api.context(cwd=project_path):
         api.step(
             "update lockfiles",
-            [project_path.join(props.update_lockfiles_path), "--jiri", api.jiri.jiri],
+            [project_path / props.update_lockfiles_path, "--jiri", api.jiri.jiri],
         )
 
     change = api.auto_roller.attempt_roll(

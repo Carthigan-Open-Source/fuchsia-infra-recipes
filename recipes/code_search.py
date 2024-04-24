@@ -98,7 +98,7 @@ def RunSteps(api, props):
 
         # For details, see:
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
-        generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
+        generate_script_path = super_manifest_project_path / GENERATE_SCRIPT
         api.jiri.generate_gitmodules(
             ".gitmodules",
             generate_script=generate_script_path,

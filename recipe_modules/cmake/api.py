@@ -75,7 +75,7 @@ class CMakeApi(recipe_api.RecipeApi):
         step_name="cmake",
     ):
         base_cmd = [
-            self.path.join("bin", "cmake"),
+            self.path / "bin" / "cmake",
             "-S",
             src_dir,
             "-B",

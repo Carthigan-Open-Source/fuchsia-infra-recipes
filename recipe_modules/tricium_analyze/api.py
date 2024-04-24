@@ -217,7 +217,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         if not contents:
             contents = self.m.file.read_text(
                 f"read {filename}",
-                self.m.context.cwd.join(filename),
+                self.m.context.cwd / filename,
                 include_log=False,
             )
             change_diff = self.m.git(

@@ -37,7 +37,7 @@ def RunSteps(api, props):
             sdk_path = api.path.start_dir / f"vulkansdk-{platform}"
             api.archive.extract("extract sdk", sdk_tarball, sdk_path)
 
-            pkg_dir = sdk_path.join(
+            pkg_dir = sdk_path.joinpath(
                 {
                     "linux-amd64": props.version,
                     "mac-amd64": "vulkansdk-macos-" + props.version,

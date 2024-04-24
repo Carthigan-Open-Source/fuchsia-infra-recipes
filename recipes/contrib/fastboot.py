@@ -241,7 +241,7 @@ def RunSteps(api):
         repository = api.git.get_remote_url("origin")
         revision = api.git.get_hash()
 
-    out_dir = api.path.mkdtemp("fastboot").join("out")
+    out_dir = api.path.mkdtemp("fastboot") / "out"
     api.file.ensure_directory("ensure output directory", out_dir)
     # Generate a suitable platform_tools_version.h in the root of out_dir
     platform_tools_template = api.file.read_text(

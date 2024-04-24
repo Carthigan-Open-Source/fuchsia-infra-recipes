@@ -83,8 +83,8 @@ def RunSteps(api, props):
     }
     with api.context(env=env, env_prefixes={"PATH": [cipd_dir / "bin"]}):
         build_rustc_demangle(api, rustc_demangle_src, RUSTC_DEMANGLE_TARGET)
-        rustc_demangle_include = rustc_demangle_src.join("crates", "capi", "include")
-        rustc_demangle_lib = rustc_demangle_src.join(
+        rustc_demangle_include = rustc_demangle_src / "crates" / "capi" / "include"
+        rustc_demangle_lib = rustc_demangle_src.joinpath(
             "target", RUSTC_DEMANGLE_TARGET, "release"
         )
 
@@ -101,8 +101,8 @@ def RunSteps(api, props):
                 platform=api.platform_util.host,
                 install_dir=api.path.start_dir / "zlib",
             )
-            zlib_include = zlib_path.join("usr", "local", "include")
-            zlib_lib = zlib_path.join("usr", "local", "lib")
+            zlib_include = zlib_path / "usr" / "local" / "include"
+            zlib_lib = zlib_path / "usr" / "local" / "lib"
             # We remove the shared libraries because there is no way to not
             # build them, or to modify the breakpad tools build to prefer the
             # static library.
@@ -116,8 +116,8 @@ def RunSteps(api, props):
                     "-DZSTD_BUILD_SHARED=OFF",
                 ],
             )
-            zstd_include = zstd_path.join("include")
-            zstd_lib = zstd_path.join("lib")
+            zstd_include = zstd_path / "include"
+            zstd_lib = zstd_path / "lib"
 
     # Build the two required tools, dump_syms and sym_upload using configure and
     # `make`. `make` targets must be relative paths.

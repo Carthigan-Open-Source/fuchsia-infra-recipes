@@ -38,7 +38,7 @@ def RunSteps(api, props):
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
-    packer_dir = salt_path.join("packer")
+    packer_dir = salt_path / "packer"
     template_paths = api.file.glob_paths(
         "find packer templates", packer_dir, "*" + TEMPLATE_SUFFIX
     )

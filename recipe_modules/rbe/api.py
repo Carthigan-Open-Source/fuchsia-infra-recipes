@@ -216,12 +216,12 @@ class RbeApi(recipe_api.RecipeApi):
     @property
     def _bootstrap_path(self):
         assert self._reclient_path
-        return self._reclient_path.join("bootstrap")
+        return self._reclient_path / "bootstrap"
 
     @property
     def _rewrapper_path(self):
         assert self._reclient_path
-        return self._reclient_path.join("rewrapper")
+        return self._reclient_path / "rewrapper"
 
     def cxx_compiler_wrapper_command(self):
         command = []
@@ -325,7 +325,7 @@ exec {wrapped_command} "$@\"
     @property
     def _reproxy_path(self):
         assert self._reclient_path
-        return self._reclient_path.join("reproxy")
+        return self._reclient_path / "reproxy"
 
     def _start(self, config_path):
         """Start reproxy."""
@@ -448,7 +448,7 @@ exec {wrapped_command} "$@\"
         bq_pb.created_at.FromDatetime(self.m.time.utcnow())
         bq_pb.instance = self._instance
 
-        path = self.m.path.join(working_dir, "rbe_metrics.pb")
+        path = working_dir / "rbe_metrics.pb"
         self.m.path.mock_add_paths(path)
         if not self.m.path.exists(path):  # pragma: no cover
             return
@@ -495,7 +495,7 @@ exec {wrapped_command} "$@\"
             return
 
         cmd = [
-            self._reclient_path.join("logdump"),
+            self._reclient_path / "logdump",
             "--proxy_log_dir",
             working_dir,
             "--output_dir",
@@ -503,7 +503,7 @@ exec {wrapped_command} "$@\"
         ]
         self.m.step("convert reproxy command log to binary proto", cmd)
 
-        logs_bin_proto = self.m.path.join(working_dir, "reproxy_log.pb")
+        logs_bin_proto = working_dir / "reproxy_log.pb"
         log_dump = self.m.file.read_proto(
             f"read {self.m.path.basename(logs_bin_proto)}",
             logs_bin_proto,

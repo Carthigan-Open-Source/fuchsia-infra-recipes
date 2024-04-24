@@ -100,7 +100,7 @@ def RunSteps(api, props):
         dest=license_file_dest,
     )
 
-    tzdata_dir = tzdata_dirs.join(latest_version)
+    tzdata_dir = tzdata_dirs / latest_version
     for file in ["metaZones.res", "timezoneTypes.res", "zoneinfo64.res"]:
         src_file = tzdata_dir.joinpath(props.icu_data_version, props.endianness, file)
         dest_file = staging_dir / file

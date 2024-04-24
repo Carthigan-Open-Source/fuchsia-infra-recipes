@@ -20,7 +20,7 @@ PROPERTIES = Options
 
 def RunSteps(api, props):
     salt_path, _ = api.git_checkout(props.remote)
-    lkg_path = salt_path.join("pillar", "known_good_versions.sls")
+    lkg_path = salt_path / "pillar" / "known_good_versions.sls"
 
     lkg_versions = api.yaml.read_file(
         name="load current known good versions",

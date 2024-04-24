@@ -132,7 +132,7 @@ class JiriApi(recipe_api.RecipeApi):
                     "name": p,
                     # Specify a path under start_dir to satisfy consumers that expect a
                     # "realistic" path, such as LUCI's PathApi.abs_to_path.
-                    "path": str(cwd.join(p)),
+                    "path": str(cwd / p),
                     "relativePath": p,
                     "remote": "https://fuchsia.googlesource.com/" + p,
                     "revision": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
@@ -587,13 +587,14 @@ class JiriApi(recipe_api.RecipeApi):
         )
         snapshot_files = {"snapshot": snapshot_file}
         if cipd:
-            dirname, basename = self.m.path.split(snapshot_file)
-            snapshot_files["ensure"] = dirname.join(basename + ".ensure")
-            snapshot_files["version"] = dirname.join(basename + ".version")
-            snapshot_files["internal_ensure"] = dirname.join(
+            dirname = snapshot_file.parent
+            basename = snapshot_file.name
+            snapshot_files["ensure"] = dirname / (basename + ".ensure")
+            snapshot_files["version"] = dirname / (basename + ".version")
+            snapshot_files["internal_ensure"] = dirname.joinpath(
                 basename + "_internal.ensure"
             )
-            snapshot_files["internal_version"] = dirname.join(
+            snapshot_files["internal_version"] = dirname.joinpath(
                 basename + "_internal.version"
             )
 

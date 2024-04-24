@@ -194,7 +194,7 @@ class _CheckoutResults:
                 with self._api.context(cwd=project_path):
                     result = self._api.git.ls_files(step_name=project["name"], **kwargs)
                     files = result.stdout.strip("\n").split("\n")
-                    all_paths += [project_path.join(f) for f in files]
+                    all_paths += [project_path / f for f in files]
         return all_paths
 
     def changed_files(self, test_data=("foo.cc", "bar.cc"), **kwargs):
@@ -668,7 +668,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             use_lock_file=use_lock_file,
         )
 
-        self.m.file.read_text("read jiri config", path.join(".jiri_root", "config"))
+        self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")
 
         self.m.jiri.import_manifest(
             manifest,
@@ -975,7 +975,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     break
             if not submodule_path:
                 raise
-            project_dir = path.join(submodule_path)
+            project_dir = path / submodule_path
 
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
@@ -1082,7 +1082,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
         # to patches.json.
-        patchfile_path = path.join(gerrit_change.project, "patches.json")
+        patchfile_path = path / gerrit_change.project / "patches.json"
         try:
             # Note that in recipe unit testing mode, `read_json` returns None
             # string if the file has not been mocked, rather than raising an
@@ -1185,7 +1185,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         Returns:
             list(str): List of packages in package_overrides.json.
         """
-        package_overrides_path = path.join("package_overrides.json")
+        package_overrides_path = path / "package_overrides.json"
         self.m.path.mock_add_paths(package_overrides_path)
         if not self.m.path.exists(package_overrides_path):  # pragma: no cover
             return []
@@ -1260,7 +1260,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         with self.m.step.nest("resolve release version") as presentation:
             release_version = self.m.release.ref_to_release_version(
                 ref="HEAD",
-                repo_path=path.join("integration"),
+                repo_path=path / "integration",
             )
             # Fuchsia's buildmon service depends on this property being set.
             presentation.properties["release_version"] = str(release_version)
@@ -1292,7 +1292,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         if not (toolchain.cas_digest or toolchain.cipd_version):
             return ""
         with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
-            toolchain_dir = path.join("prebuilt", "third_party", name, "custom")
+            toolchain_dir = path / "prebuilt" / "third_party" / name / "custom"
             if toolchain.cas_digest:
                 self.m.cas_util.download(
                     step_name="download",

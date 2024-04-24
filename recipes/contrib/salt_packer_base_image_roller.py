@@ -37,7 +37,7 @@ def RunSteps(api, props):
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
-    json_path = salt_path.join("starlark", "packer", "packer-source-image.json")
+    json_path = salt_path / "starlark" / "packer" / "packer-source-image.json"
 
     source_image = api.file.read_json(
         name="load packer source image json", source=json_path
@@ -71,7 +71,7 @@ def RunSteps(api, props):
         data=source_image,
         indent=4,
     )
-    api.step("regen starlark", [salt_path.join("gen.sh")])
+    api.step("regen starlark", [salt_path / "gen.sh"])
 
     api.auto_roller.attempt_roll(
         api.auto_roller.Options(

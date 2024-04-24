@@ -46,7 +46,7 @@ class CacheApi(recipe_api.RecipeApi):
         if cache_path == cwd or cache_path in cwd.parents:
             raise ValueError(f"cwd is within the {cache} cache")
 
-        guard_file = cache_path.join(GUARD_FILE_NAME)
+        guard_file = cache_path / GUARD_FILE_NAME
         if self.m.path.exists(guard_file):
             self._purge(cache, cache_path)
         if not self.m.path.exists(cache_path):

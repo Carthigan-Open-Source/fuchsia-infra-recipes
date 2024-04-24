@@ -112,7 +112,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             if add_version_file:
                 pkg_def.add_version_file(f".versions/{name}.cipd_version")
 
-            pkg_path = self.m.path.mkdtemp("cipd-util-build").join(f"{name}.pkg")
+            pkg_path = self.m.path.mkdtemp("cipd-util-build") / f"{name}.pkg"
             cipd_pin = self.m.cipd.build_from_pkg(pkg_def, pkg_path)
 
             if dry_run:

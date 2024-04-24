@@ -23,7 +23,7 @@ class ZstdApi(recipe_api.RecipeApi):
             Path: zstd install path.
         """
         return self.m.cmake.build_with_ninja(
-            src_dir=self.checkout.join("build", "cmake"),
+            src_dir=self.checkout / "build" / "cmake",
             build_type="Release",
             extra_args=cmake_extra_args,
             **kwargs,

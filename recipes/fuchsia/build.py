@@ -305,7 +305,7 @@ def run_build_steps(
             )
 
         with api.step.nest("upload bazel sdk to cas"):
-            upload_dir = api.path.mkdtemp("bazel-sdk").join("upload-sdk")
+            upload_dir = api.path.mkdtemp("bazel-sdk") / "upload-sdk"
             api.path.mock_add_paths(build_results.bazel_sdk_path)
             if api.path.exists(build_results.bazel_sdk_path):
                 # TODO(crbug.com/1216363): The cas CLI breaks when it encounters

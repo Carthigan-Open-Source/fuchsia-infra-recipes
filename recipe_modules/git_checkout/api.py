@@ -173,7 +173,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         self.m.file.ensure_directory("makedirs", path)
 
         with self.m.context(cwd=path):
-            if self.m.path.exists(path.join(".git")):  # pragma: no cover
+            if self.m.path.exists(path / ".git"):  # pragma: no cover
                 self.m.git.config_remove_section(f"remote.{remote}", **kwargs)
             else:
                 self.m.git.init(**kwargs)
@@ -196,7 +196,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     self.m.file.ensure_directory("makedirs", cache_path)
 
                     with self.m.context(cwd=cache_path):
-                        objects_path = cache_path.join("objects")
+                        objects_path = cache_path / "objects"
                         if self.m.path.exists(objects_path):  # pragma: no cover
                             self.m.git.config_remove_section(
                                 f"remote.{remote}", **kwargs
@@ -248,10 +248,10 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     # the local cache when possible, and added to the cache when
                     # fetched from the remote. See
                     # https://docs.gitlab.com/ee/development/git_object_deduplication.html#understanding-git-alternates
-                    info = path.join(".git", "objects", "info")
+                    info = path / ".git" / "objects" / "info"
                     self.m.file.ensure_directory("makedirs object/info", info)
                     self.m.file.write_text(
-                        "alternates", info.join("alternates"), f"{objects_path}\n"
+                        "alternates", info / "alternates", f"{objects_path}\n"
                     )
 
             if not ref:

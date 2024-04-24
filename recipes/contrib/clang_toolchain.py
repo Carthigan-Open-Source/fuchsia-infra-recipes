@@ -459,8 +459,8 @@ def RunSteps(
             )
 
             use_zlib_options_target = [
-                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_target.join('include')}",
-                f"-DZLIB_LIBRARY={zlib_install_dir_target.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_target / 'include'}",
+                f"-DZLIB_LIBRARY={zlib_install_dir_target / 'lib' / ('zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
             ]
 
             if host_triple != target_triple:
@@ -493,8 +493,8 @@ def RunSteps(
                     install_dir=zlib_install_dir_host,
                 )
                 use_zlib_options_host = [
-                    f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
-                    f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+                    f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.joinpath('include')}",
+                    f"-DZLIB_LIBRARY={zlib_install_dir_host.joinpath('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
                 ]
 
         with api.step.nest("zstd"):
@@ -806,7 +806,7 @@ def RunSteps(
                 "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s"
                 % zlib_install_dir_target.join("include"),
                 "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
-                % zlib_install_dir_target.join(
+                % zlib_install_dir_target.joinpath(
                     "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                 ),
                 "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
@@ -896,7 +896,7 @@ def RunSteps(
                     "-DLLVM_ENABLE_ZLIB=FORCE_ON",
                     "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir_host.join("include"),
                     "-DZLIB_LIBRARY=%s"
-                    % zlib_install_dir_host.join(
+                    % zlib_install_dir_host.joinpath(
                         "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                     ),
                     "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
@@ -2116,7 +2116,7 @@ def generate_license(
             libxml2_dir.joinpath("src", "Copyright"),
             "-",
             "--extract",
-            api.zlib.checkout.join("zlib.h"),
+            api.zlib.checkout / "zlib.h",
             "4-22",
             "--extract",
             api.path.start_dir.joinpath("boringssl", "src", "LICENSE"),

@@ -89,7 +89,7 @@ class ToolchainApi(recipe_api.RecipeApi):
             + runtimes_args,
             stdin=self.m.json.input(spec),
             stdout=self.m.json.output(
-                leak_to=path.join("runtime.json"), name="runtime.json"
+                leak_to=path / "runtime.json", name="runtime.json"
             ),
         )
 

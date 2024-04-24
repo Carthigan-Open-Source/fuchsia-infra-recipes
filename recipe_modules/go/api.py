@@ -59,7 +59,7 @@ class GoApi(recipe_api.RecipeApi):
             with self.m.context(env=env):
                 return self.m.step(
                     step_name,
-                    [self.go_bin.join("go")] + args,
+                    [self.go_bin / "go"] + args,
                     **kwargs,
                 )
 

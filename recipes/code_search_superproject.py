@@ -55,7 +55,7 @@ def RunSteps(api, props):
         reset_submodule_state(api, super_manifest_project_path)
         # For details, see:
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
-        generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
+        generate_script_path = super_manifest_project_path / GENERATE_SCRIPT
         api.jiri.generate_gitmodules(
             ".gitmodules",
             generate_script=generate_script_path,
@@ -108,7 +108,7 @@ def RunSteps(api, props):
 
 def reset_submodule_state(api, project_path):
     """Reset submodule state if .gitmodules file already exists."""
-    if not api.path.exists(project_path.join(".gitmodules")):
+    if not api.path.exists(project_path / ".gitmodules"):
         return
     with api.step.nest("reset submodule state"):
         submodule_configs = (

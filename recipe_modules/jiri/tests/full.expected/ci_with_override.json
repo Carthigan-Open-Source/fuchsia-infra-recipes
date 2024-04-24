@@ -625,7 +625,7 @@
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
-      "test/snapshot"
+      "[START_DIR]/test/snapshot"
     ],
     "name": "jiri snapshot",
     "~followup_annotations": [
@@ -643,7 +643,7 @@
       "/path/to/tmp/",
       "-j=8",
       "-cipd",
-      "test/snapshot"
+      "[START_DIR]/test/snapshot"
     ],
     "name": "jiri snapshot (2)",
     "~followup_annotations": [

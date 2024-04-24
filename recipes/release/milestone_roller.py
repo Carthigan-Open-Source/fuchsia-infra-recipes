@@ -71,7 +71,7 @@ def RunSteps(api, props):
     if props.milestone_branches_path:
         configured_branches = api.file.read_json(
             "read milestone branch config",
-            project_path.join(props.milestone_branches_path),
+            project_path / props.milestone_branches_path,
             test_data=[f"{props.branch_prefix}1"],
         )
         # If the milestone branch config file doesn't already contain the
@@ -80,7 +80,7 @@ def RunSteps(api, props):
         if current_milestone_branch not in configured_branches:
             api.file.write_json(
                 "write milestone branch config",
-                project_path.join(props.milestone_branches_path),
+                project_path / props.milestone_branches_path,
                 configured_branches + [current_milestone_branch],
             )
             # If presubmit is already set up for this branch, the script will
@@ -88,13 +88,13 @@ def RunSteps(api, props):
             api.step(
                 "add presubmit configs for the current milestone branch",
                 [
-                    project_path.join(props.branch_presubmit_script_path),
+                    project_path / props.branch_presubmit_script_path,
                     current_milestone_branch,
                 ],
             )
             api.step(
                 "generate configs",
-                [project_path.join(props.config_generator_path)],
+                [project_path / props.config_generator_path],
             )
 
     change = api.auto_roller.attempt_roll(

@@ -157,15 +157,15 @@ def RunSteps(api):
                         flatten(
                             [
                                 [
-                                    str(d.join("lib", "pkgconfig")),
-                                    str(d.join("share", "pkgconfig")),
+                                    str(d / "lib" / "pkgconfig"),
+                                    str(d / "share" / "pkgconfig"),
                                 ]
                                 for d in pkg_dirs
                             ]
                         )
                     ),
                 },
-                env_prefixes={"PATH": [d.join("bin") for d in pkg_dirs]},
+                env_prefixes={"PATH": [d / "bin" for d in pkg_dirs]},
             ):
                 install_dir = build(
                     api,

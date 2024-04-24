@@ -71,7 +71,7 @@ class RepoApi(recipe_api.RecipeApi):
             projects = [l.split(" : ") for l in step.stdout.strip().split("\n")]
             snapshot = {}
             for project_path, project in projects:
-                with self.m.context(cwd=path.join(project_path)):
+                with self.m.context(cwd=path / project_path):
                     snapshot[project] = self.m.git.rev_parse(
                         step_name=f"get {project} HEAD",
                         ref="HEAD",

@@ -59,7 +59,7 @@ def RunSteps(api, props):
         build_input=build_pb2.Build.Input(),
         use_lock_file=True,
     )
-    manifest_path = manifest_repo.join(props.web_engine_manifest_path)
+    manifest_path = manifest_repo / props.web_engine_manifest_path
 
     # Save chromium_ref here.
     chromium_ref = None
@@ -113,13 +113,13 @@ def RunSteps(api, props):
                     dir_name,
                 )
             api.cipd.ensure(start_dir_path, pkgs)
-        sdk_dir_path = start_dir_path.join("sdk")
-        far_tool_path = sdk_dir_path.join("tools", "x64", "far")
+        sdk_dir_path = start_dir_path / "sdk"
+        far_tool_path = sdk_dir_path / "tools" / "x64" / "far"
         last_icudtl_blob_id = None
         # Descend into each package
         for pkg_and_name in cipd_packages_with_icu:
             fuchsia_far_name = pkg_and_name.fuchsia_far_name
-            package_dir_path = start_dir_path.join("dir_{}".format(fuchsia_far_name))
+            package_dir_path = start_dir_path / "dir_{}".format(fuchsia_far_name)
             with api.context(cwd=package_dir_path):
                 api.step(
                     "Extracting meta.far from {}".format(fuchsia_far_name),
@@ -165,7 +165,7 @@ def RunSteps(api, props):
     )
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=manifest_repo.join(props.project),
+        repo_dir=manifest_repo / props.project,
         commit_message=commit_message,
     )
 

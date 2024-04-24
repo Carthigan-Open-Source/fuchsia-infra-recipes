@@ -181,12 +181,12 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         pkg_dir = api.path.cleanup_dir / "dart-sdk"
         api.file.copytree(
             "install dart-sdk",
-            out_dir(host_cpu).join("dart-sdk"),
+            out_dir(host_cpu) / "dart-sdk",
             pkg_dir,
             symlinks=True,
         )
         for cpu, is_host in [(host_cpu, True)] + [(cpu, False) for cpu in dart_targets]:
-            exe_dir = out_dir(cpu).join("exe.stripped")
+            exe_dir = out_dir(cpu) / "exe.stripped"
             target_cpu = cpu.split("_")[0]
             if target_cpu.startswith("sim"):
                 target_cpu = target_cpu[3:]

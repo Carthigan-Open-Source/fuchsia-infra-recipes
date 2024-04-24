@@ -70,7 +70,7 @@ def roll_ensure_files(api, checkout_root, props):
             # Roller metadata must have a specific filename within the ensure
             # file's directory. This can be changed if we decide there is a
             # better naming convention.
-            metadata_path = api.path.dirname(ensure_file).join("roller_metadata.json")
+            metadata_path = ensure_file.parent / "roller_metadata.json"
             # Do not attempt to roll an ensure file that doesn't specify roller
             # metadata. We may decide at a future point that this should be an
             # opt-out instead of opt-in.

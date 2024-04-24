@@ -79,7 +79,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
     # Fetch goma-client
     with api.step.nest("fetch goma-client"), api.context(env=env):
         goma_client_path = api.path.start_dir / "goma"
-        goma_src_path = goma_client_path.join("client")
+        goma_src_path = goma_client_path / "client"
         api.file.ensure_directory("makedirs goma", goma_client_path)
 
         with api.context(
@@ -117,7 +117,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
 
         # Build goma
         build_target = "Release"
-        build_dir = goma_src_path.join("out").join(build_target)
+        build_dir = goma_src_path / "out" / build_target
 
         gn_args = [
             "is_debug=false",
@@ -151,9 +151,9 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
             api.python3(
                 "tests",
                 [
-                    goma_src_path.join("build", "run_unittest.py"),
+                    goma_src_path / "build" / "run_unittest.py",
                     "--build-dir",
-                    goma_src_path.join("out"),
+                    goma_src_path / "out",
                     "--target",
                     build_target,
                     "--non-stop",
@@ -164,11 +164,11 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
         api.python3(
             "archive",
             [
-                goma_src_path.join("build", "archive.py"),
+                goma_src_path / "build" / "archive.py",
                 "--platform",
                 api.platform.name,
                 "--build_dir",
-                goma_src_path.join("out"),
+                goma_src_path / "out",
                 "--target_dir",
                 build_target,
                 "--dist_dir",
@@ -190,7 +190,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
 def patch_scripts(api, goma_src_path, py_script):
     # goma_ctl.py has ipc and port number hard coded.
     # rewrite it with Fuchsia spec values.
-    input_py = goma_src_path.join("client", py_script)
+    input_py = goma_src_path / "client" / py_script
     api.step(
         name=f"rewrite {py_script} ",
         cmd=[

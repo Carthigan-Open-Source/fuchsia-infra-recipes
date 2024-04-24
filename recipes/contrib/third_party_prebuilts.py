@@ -58,23 +58,21 @@ def RunSteps(api, props):
     with api.step.nest("gather contents"):
         contents = api.file.read_json(
             f"read {api.path.basename(props.content_manifest)}",
-            checkout_root.join(props.content_manifest),
+            checkout_root / props.content_manifest,
             test_data=CONTENTS_JSON_TEST_DATA,
         )
         for entry in contents:
             rel_dest = entry["destination"]
-            dest = staging_dir.join(rel_dest)
+            dest = staging_dir / rel_dest
             with api.step.nest(rel_dest if rel_dest else "."):
                 api.file.ensure_directory(f"ensure {rel_dest}", dest)
                 for rel_src in entry["files"]:
-                    src = checkout_root.join(rel_src)
+                    src = checkout_root / rel_src
                     api.file.copy(f"copy {rel_src}", src, dest)
 
     output_dir = api.path.mkdtemp("3p_prebuilts.output")
     with api.context(cwd=staging_dir):
-        api.step(
-            "pack contents", [checkout_root.join(props.packing_script), output_dir]
-        )
+        api.step("pack contents", [checkout_root / props.packing_script, output_dir])
 
     with api.step.nest(props.cipd_pkg_name):
         if api.buildbucket_util.is_dev_or_try:

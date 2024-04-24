@@ -1246,7 +1246,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _fint_path(self, checkout):
         """Builds and returns the path to a fint executable."""
-        fint_path = self.m.path.mkdtemp("fint").join("fint")
+        fint_path = self.m.path.mkdtemp("fint") / "fint"
         bootstrap_path = checkout.root_dir.joinpath(
             "tools", "integration", "bootstrap.sh"
         )
@@ -1400,7 +1400,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             raise Exception("The build did not produce the buildstats tool")
 
         output_name = "fuchsia-buildstats.json"
-        output_path = self.m.path.mkdtemp("buildstats").join(output_name)
+        output_path = self.m.path.mkdtemp("buildstats") / output_name
         command = [
             buildstats_binary_path,
             "--ninjalog",

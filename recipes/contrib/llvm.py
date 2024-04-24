@@ -308,8 +308,8 @@ def RunSteps(api, props):
                 install_dir=api.path.mkdtemp("install"),
             )
             use_zlib_options = [
-                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
-                f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host / 'include'}",
+                f"-DZLIB_LIBRARY={zlib_install_dir_host / 'lib' / ('zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
             ]
 
         # We only need a host build.
@@ -326,8 +326,8 @@ def RunSteps(api, props):
                 install_dir=api.path.mkdtemp("install"),
             )
             use_zstd_options = [
-                f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host.join('include')}",
-                f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
+                f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host / 'include'}",
+                f"-Dzstd_LIBRARY={zstd_install_dir_host / 'lib' / 'libzstd.a'}",
             ]
 
         llvm_extra_options = [

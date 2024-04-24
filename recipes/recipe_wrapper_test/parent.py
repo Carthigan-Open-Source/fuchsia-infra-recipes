@@ -44,7 +44,7 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     checkout_dir, _ = api.git_checkout(props.repo)
 
-    recipe_wrapper = api.path.mkdtemp("build").join("recipe_wrapper")
+    recipe_wrapper = api.path.mkdtemp("build") / "recipe_wrapper"
     with api.context(cwd=checkout_dir):
         api.go.build(["-o", recipe_wrapper, props.go_package])
 
