@@ -141,9 +141,14 @@ def RunSteps(api, props):
     if api.buildbucket_util.is_dev_or_try:
         return
 
-    go_version = api.file.read_text(
-        "read go version", go_dir / "VERSION", test_data="go1.8"
-    ).strip()
+    go_version = (
+        api.file.read_text(
+            "read go version", go_dir / "VERSION", test_data="go1.8\nblah"
+        ).strip()
+        # The VERSION file may contain multiple lines, only the first line
+        # should be considered as the version.
+        .splitlines()[0]
+    )
     assert go_version, "Cannot determine Go version"
 
     api.cipd_util.upload_package(

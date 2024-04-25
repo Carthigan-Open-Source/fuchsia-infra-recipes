@@ -1455,6 +1455,7 @@
     "name": "read go version",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@VERSION@go1.8@@@",
+      "@@@STEP_LOG_LINE@VERSION@blah@@@",
       "@@@STEP_LOG_END@VERSION@@@"
     ]
   },
