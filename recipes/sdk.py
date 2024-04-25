@@ -470,13 +470,6 @@ def run_companion_image_steps(
                     dst=f"development/{sdk_id}/images/{image_name}.tgz",
                     link_name=f"{image_name} build-archive",
                 )
-                api.gsutil.copy(
-                    src_bucket=src_bucket,
-                    src=f"builds/{b.build_proto.id}/packages.tar.gz",
-                    dst_bucket=props.gcs_bucket,
-                    dst=f"development/{sdk_id}/packages/{image_name}.tar.gz",
-                    link_name=f"{image_name} packages",
-                )
 
     return pbv2_path
 
