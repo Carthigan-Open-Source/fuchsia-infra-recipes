@@ -6,14 +6,6 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.clang;
 
-import "google/protobuf/struct.proto";
-
-enum LTOMode {
-  FALSE = 0;
-  FULL = 1;
-  THIN = 2;
-}
-
 message InputProperties {
   // Git repository URL.
   string repository = 1;
