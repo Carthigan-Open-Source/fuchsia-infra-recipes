@@ -1094,7 +1094,7 @@
       }
     },
     "name": "git push",
-    "timeout": 300.0,
+    "timeout": 180.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -1153,7 +1153,7 @@
       }
     },
     "name": "git push (2)",
-    "timeout": 300.0,
+    "timeout": 180.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",

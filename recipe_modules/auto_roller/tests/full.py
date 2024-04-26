@@ -77,6 +77,7 @@ def GenTests(api):
         permit_recommended=False,
         wait_for_merge=False,
         cq_retries=0,
+        push_timeout_secs=0,
         **kwargs,
     ):
         remote = "https://fuchsia.googlesource.com/integration"
@@ -103,6 +104,7 @@ def GenTests(api):
                 permit_recommended=permit_recommended,
                 wait_for_merge=wait_for_merge,
                 push_options=["opt1"],
+                push_timeout_secs=push_timeout_secs,
                 cq_retries=cq_retries,
             ),
         }
@@ -174,7 +176,7 @@ def GenTests(api):
 
     yield (
         test("abandoned", status="FAILURE")
-        + properties(bot_commit=True)
+        + properties(bot_commit=True, push_timeout_secs=6000)
         + api.auto_roller.abandoned()
     )
 

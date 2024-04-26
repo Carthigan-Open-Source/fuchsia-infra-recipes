@@ -860,6 +860,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
         return _ChangeId(project, upstream_ref, change_id)
 
     def _push(self, opts, labels=None):
+        # The default push timeout should be relatively low because
+        # roller-created commits are quite small. And especially for
+        # time-sensitive rollers it's important to not wait ages for a slow `git
+        # push` because it may get stuck, in which case we should cancel the
+        # attempt and retry.
+        timeout = datetime.timedelta(minutes=3)
+        if opts.push_timeout_secs:
+            timeout = datetime.timedelta(seconds=opts.push_timeout_secs)
+
         def do_push():
             step = self.m.git.upload_cl(
                 upstream_ref=opts.upstream_ref,
@@ -870,7 +879,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # Gerrit sometimes rejects pushes with spurious "found private
                 # "key" errors, so we disable key checking.
                 options=["nokeycheck"] + list(opts.push_options),
-                timeout=datetime.timedelta(minutes=5),
+                timeout=timeout,
                 stdout=self.m.raw_io.output_text(),
                 stderr=self.m.raw_io.output_text(),
                 ok_ret="any",

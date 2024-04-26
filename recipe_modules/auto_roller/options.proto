@@ -94,4 +94,11 @@ message Options {
 
   // The number of times to retry CQ on the roll CL if it fails.
   int32 cq_retries = 22;
+
+  // The timeout to set on the `git push` step for uploading the CL to Gerrit,
+  // which may need to be raised for rollers that often create very large CLs
+  // (e.g., CLs that update many large binaries)
+  //
+  // It defaults to a relatively low number if unset.
+  int32 push_timeout_secs = 23;
 }
