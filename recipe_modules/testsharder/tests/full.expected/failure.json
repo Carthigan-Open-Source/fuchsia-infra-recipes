@@ -45,6 +45,8 @@
       "@@@STEP_LOG_LINE@json.output (read error)@JSON file was missing or unreadable:@@@",
       "@@@STEP_LOG_LINE@json.output (read error)@  [START_DIR]/leak_output_here@@@",
       "@@@STEP_LOG_END@json.output (read error)@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@something went wrong@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@foo@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@bar@@@",
       "@@@STEP_LOG_END@affected_tests.txt@@@",

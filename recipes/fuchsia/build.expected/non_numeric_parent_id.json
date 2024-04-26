@@ -4483,6 +4483,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@[@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": false,@@@",

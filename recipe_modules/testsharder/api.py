@@ -288,7 +288,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         step = self.m.step(
             step_name,
             cmd,
-            stderr=self.m.raw_io.output_text(add_output_log="on_failure"),
+            stderr=self.m.raw_io.output_text(add_output_log=True),
             ok_ret="any",
         )
         step.presentation.logs.update(logs)
