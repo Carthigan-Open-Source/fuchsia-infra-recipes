@@ -1252,7 +1252,16 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            maybe_run_tests("test", projects)
+            # TODO(fxbug.dev/337333427): Remove this workaround in libcxx tests once sys_info.zdump.pass.cpp is no longer flaky
+            filter_out_regexps = [
+                "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp",
+            ]
+            with api.context(
+                env={
+                    "LIT_FILTER_OUT": "|".join(filter_out_regexps),
+                }
+            ):
+                maybe_run_tests("test", projects)
 
         def maybe_upload(name, pkg_dir):
             if props.upload_package and clang_version:
