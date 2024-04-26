@@ -934,7 +934,6 @@ def build_qemu(
                     "-Dnvmm=disabled",
                     "-Dopengl=disabled",
                     "-Dparallels=disabled",
-                    "-Dpvrdma=disabled",
                     "-Dqcow1=disabled",
                     "-Dqed=disabled",
                     "-Dqga_vss=disabled",
