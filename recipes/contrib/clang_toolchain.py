@@ -1331,6 +1331,10 @@ def RunSteps(
                     # TODO(fxbug.dev/331486430): TestConcurrentVFork potentially leave a few process without
                     # cleaning up, causing the test to time out. Disable it for now.
                     "functionalities/fork/concurrent_vfork/TestConcurrentVFork.py",
+                    # TODO(https://issues.fuchsia.dev/337293279) Once we can
+                    # handle psutil tests, TestDAP_console.py should be removed
+                    # from this list
+                    "tools/lldb-dap/console/TestDAP_console.py",
                 ]
                 if api.platform.is_linux:
                     xfail_tests.extend(
