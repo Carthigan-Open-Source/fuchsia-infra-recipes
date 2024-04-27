@@ -16,7 +16,7 @@ message InputProperties {
   // Path to a fint params file.
   string fint_params_path = 3;
 
-  // The map of builders to process profiles
+  // The map of builders to process profiles.
   repeated string profile_builders = 4;
 
   // A list of child build ids to use for profile data instead of launching new
@@ -25,4 +25,7 @@ message InputProperties {
 
   // CIPD package for profile data.
   string cipd_package = 6;
+
+  // The list of PGO-optimizing builders.
+  repeated string pgo_builders = 7;
 }
