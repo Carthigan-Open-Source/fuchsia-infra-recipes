@@ -804,7 +804,7 @@ def RunSteps(
             [
                 "-D{BOOTSTRAP_}LLVM_ENABLE_ZLIB=FORCE_ON",
                 "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s"
-                % zlib_install_dir_target.join("include"),
+                % zlib_install_dir_target.joinpath("include"),
                 "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
                 % zlib_install_dir_target.joinpath(
                     "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
@@ -894,7 +894,7 @@ def RunSteps(
                     "-D{BOOTSTRAP_}CMAKE_ASM_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
                     "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir_host.join("include"),
+                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir_host.joinpath("include"),
                     "-DZLIB_LIBRARY=%s"
                     % zlib_install_dir_host.joinpath(
                         "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"

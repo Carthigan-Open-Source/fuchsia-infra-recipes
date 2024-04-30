@@ -455,7 +455,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _GoVet(self, filename):
         with self.m.step.nest("go vet") as presentation:
             cwd = self.m.context.cwd
-            package_dir = cwd.join(self.m.path.dirname(filename))
+            package_dir = cwd.joinpath(self.m.path.dirname(filename))
             package_warnings = self._go_vet_package(package_dir)
             if not package_warnings:
                 return

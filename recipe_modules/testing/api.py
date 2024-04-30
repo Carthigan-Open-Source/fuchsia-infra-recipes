@@ -737,7 +737,7 @@ class TestingApi(recipe_api.RecipeApi):
         # Use a directory that doesn't yet exist so that `api.file.move()`
         # moves the source directory to the location of this directory, instead
         # of *into* this directory.
-        test_results_dir = self.m.path.mkdtemp(task_result.id).join("test_results")
+        test_results_dir = self.m.path.mkdtemp(task_result.id).joinpath("test_results")
 
         # The outputs should be in TEST_RESULTS_DIR_NAME.
         test_results_path = None

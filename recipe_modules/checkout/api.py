@@ -860,7 +860,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         for _, info in submodule_dict.items():
             if info.get("url") == remote:
                 submodule_path = info.get("path")
-                return superproject_root.join(submodule_path)
+                return superproject_root.joinpath(submodule_path)
         return None
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
