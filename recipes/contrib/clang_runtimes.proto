@@ -1,0 +1,24 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_runtimes;
+
+message InputProperties {
+  // Git repository.
+  string repository = 1;
+
+  // Git revision.
+  string revision = 2;
+
+  // CIPD platform for the target.
+  string platform = 3;
+
+  // runtime targets in triple
+  repeated string targets = 4;
+
+  // CAS URL for the toolchain package.
+  string cas_url = 5;
+}
