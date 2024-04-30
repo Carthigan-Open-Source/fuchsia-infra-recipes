@@ -373,19 +373,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 )
                 outputs.append(self.SYSLOG_DIR)
 
-                # If targeting emu we include a private key corresponding to an
-                # authorized key already in the boot image; this is needed as we
-                # do not pave emu.
-                if is_emu_type:
-                    upload_paths.append(build_results.private_key)
-                    cmd.extend(
-                        [
-                            "-ssh",
-                            self.m.path.relpath(
-                                build_results.private_key, build_results.build_dir
-                            ),
-                        ]
-                    )
             if not test_spec.pave:
                 cmd.append("-netboot")
 

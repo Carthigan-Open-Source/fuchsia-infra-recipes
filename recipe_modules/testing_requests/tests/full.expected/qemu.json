@@ -682,7 +682,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]\", \".ssh/pkey\"], [\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/NAME_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ffx\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
+      "[[\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/NAME_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ffx\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -920,8 +920,6 @@
       "@@@STEP_LOG_LINE@requests@            \"../../blob_downloads.json\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-syslog-dir\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"../../syslogs\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"-ssh\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"../../.ssh/pkey\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-zircon-args\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"zircon_arg=true\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-zircon-args\",@@@",
