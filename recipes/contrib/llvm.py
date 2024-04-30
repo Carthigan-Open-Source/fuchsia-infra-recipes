@@ -56,6 +56,7 @@ LLVM_PROJECT_GIT = "https://llvm.googlesource.com/llvm-project"
 # and their recursive dependencies.
 DEFAULT_COMPONENTS = [
     "llvm-headers",
+    "LLVMAArch64CodeGen",
     "LLVMAArch64Desc",
     "LLVMAArch64Disassembler",
     "LLVMAArch64Info",
@@ -101,6 +102,7 @@ DEFAULT_COMPONENTS = [
     "LLVMPasses",
     "LLVMProfileData",
     "LLVMRemarks",
+    "LLVMRISCVCodeGen",
     "LLVMRISCVDesc",
     "LLVMRISCVDisassembler",
     "LLVMRISCVInfo",
