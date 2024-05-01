@@ -310,16 +310,17 @@ class FuchsiaTestResults:
                         resultdb_base_variant,
                         resultdb_tags,
                     )
-            snapshot_zip = self.results_dir.join(
-                self._api.testing_requests.SNAPSHOT_NAME
-            )
-            self._api.path.mock_add_paths(snapshot_zip)
-            if self._api.path.exists(snapshot_zip):
-                self._api.file.move(
-                    "move snapshot to output dir",
-                    snapshot_zip,
-                    upload_dir / self._api.testing_requests.SNAPSHOT_NAME,
+            if self.results_dir:
+                snapshot_zip = self.results_dir.joinpath(
+                    self._api.testing_requests.SNAPSHOT_NAME
                 )
+                self._api.path.mock_add_paths(snapshot_zip)
+                if self._api.path.exists(snapshot_zip):
+                    self._api.file.move(
+                        "move snapshot to output dir",
+                        snapshot_zip,
+                        upload_dir / self._api.testing_requests.SNAPSHOT_NAME,
+                    )
 
             # If an output was important enough to present (meaning it's in _outputs),
             # we should upload it so it can be shown in Sponge, etc.
