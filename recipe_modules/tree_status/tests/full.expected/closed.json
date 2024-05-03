@@ -37,7 +37,8 @@
       "--state",
       "CLOSED",
       "--issuetracker_id",
-      "1337"
+      "1337",
+      "--update-all"
     ],
     "name": "update tree status"
   },

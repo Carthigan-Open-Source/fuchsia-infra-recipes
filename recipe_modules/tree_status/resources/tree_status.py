@@ -114,6 +114,11 @@ def main():
         "--state", help="State to set (if not inferred from message)"
     )
     set_parser.add_argument("--issuetracker_id", help="IssueTracker ID to filed bug")
+    set_parser.add_argument(
+        "--update-all",
+        action="store_true",
+        help="Whether to set the status for both the old and new tree status apps",
+    )
 
     args = parser.parse_args()
 
@@ -125,11 +130,12 @@ def get_status(args):
     sleep_seconds = 1
     for _ in range(max_attempts):
         try:
-            result = make_googleplex_request(
-                f"{TREE_STATUS_SERVICE}/GetStatus",
-                {"name": f"trees/{args.tree_name}/status/latest"},
-            )
-            if not args.use_new_status_app:
+            if args.use_new_status_app:
+                result = make_googleplex_request(
+                    f"{TREE_STATUS_SERVICE}/GetStatus",
+                    {"name": f"trees/{args.tree_name}/status/latest"},
+                )
+            else:
                 result = make_request(args.hostname, "/current?format=json")
 
         except BadHTTPResponse as e:
@@ -148,27 +154,29 @@ def set_status(args):
     try:
         # TODO(https://fxbug.dev/332741591): We can stop setting the status in
         # both apps once we no longer need the old app for the stats dashboards.
-        result = make_googleplex_request(
-            f"{TREE_STATUS_SERVICE}/CreateStatus",
-            {
-                "parent": f"trees/{args.tree_name}/status",
-                "status": {
-                    "generalState": args.state.upper(),
-                    "message": args.message,
+        if args.update_all or args.use_new_status_app:
+            result = make_googleplex_request(
+                f"{TREE_STATUS_SERVICE}/CreateStatus",
+                {
+                    "parent": f"trees/{args.tree_name}/status",
+                    "status": {
+                        "generalState": args.state.upper(),
+                        "message": args.message,
+                    },
                 },
-            },
-        )
-        old_app_result = make_googleplex_request(
-            f"https://{args.admin_hostname}/api/v1/status",
-            {
-                "user": args.username,
-                "message": args.message,
-                "state": args.state,
-                "issue_tracker_id": args.issuetracker_id,
-            },
-        )
-        if not args.use_new_status_app:
-            result = old_app_result
+            )
+        if args.update_all or not args.use_new_status_app:
+            old_app_result = make_googleplex_request(
+                f"https://{args.admin_hostname}/api/v1/status",
+                {
+                    "user": args.username,
+                    "message": args.message,
+                    "state": args.state,
+                    "issue_tracker_id": args.issuetracker_id,
+                },
+            )
+            if not args.use_new_status_app:
+                result = old_app_result
         print(result)
     except Exception as e:
         warnings.warn(str(e))

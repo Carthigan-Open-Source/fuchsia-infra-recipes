@@ -826,7 +826,8 @@
       "--state",
       "CLOSED",
       "--issuetracker_id",
-      "605"
+      "605",
+      "--update-all"
     ],
     "infra_step": true,
     "luci_context": {

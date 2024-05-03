@@ -89,6 +89,7 @@ def RunSteps(api, props):
                         state=old_status.state.value,
                         step_name="copy tree status to new app",
                         last_status=new_status,
+                        update_all=False,
                     )
                 else:
                     status = new_status
@@ -100,6 +101,7 @@ def RunSteps(api, props):
                         state=new_status.state.value,
                         step_name="copy tree status to old app",
                         last_status=old_status,
+                        update_all=False,
                     )
 
         # Under some conditions the auto-closer is guaranteed not to modify the

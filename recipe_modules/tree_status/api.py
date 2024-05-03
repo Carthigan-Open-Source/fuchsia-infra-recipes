@@ -107,6 +107,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
         state=None,
         issuetracker_id=None,
         last_status=None,
+        update_all=True,
         step_name="update tree status",
     ):
         """Change the tree status text.
@@ -120,6 +121,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
             issuetracker_id (str): The ID of the filed IssueTracker bug.
             last_status (TreeStatus or None): Only update the tree status if it
                 has not changed since the specified status change.
+            update_all (bool): Whether to update both the old and new tree status apps.
         """
         # Collision checking *should* be handled by the tree status app itself,
         # but it doesn't do collision checking for status changes that use the
@@ -155,4 +157,6 @@ class TreeStatusApi(recipe_api.RecipeApi):
             cmd.extend(["--state", state])
         if issuetracker_id:
             cmd.extend(["--issuetracker_id", issuetracker_id])
+        if update_all:
+            cmd.append("--update-all")
         return self.m.step(step_name, cmd)

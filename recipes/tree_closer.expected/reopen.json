@@ -315,7 +315,8 @@
       "--username",
       "auto-closer",
       "--state",
-      "OPEN"
+      "OPEN",
+      "--update-all"
     ],
     "infra_step": true,
     "luci_context": {
