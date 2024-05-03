@@ -290,10 +290,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         dry_run,
         state,
         results,
+        tree_name=None,
     ):
         tree_status = None
-        if tree_status_host:
+        if tree_status_host or tree_name:
             tree_status = self.m.tree_status.get(tree_status_host)
+            if tree_name:
+                new_status = self.m.tree_status.get("", tree_name=tree_name)
+                if new_status.date > tree_status.date:
+                    tree_status = new_status
 
         changes = None
         with self.m.step.nest("get eligible") as presentation:
@@ -398,6 +403,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         dry_run,
                         host_state,
                         results,
+                        tree_name=host_config.tree_name,
                     )
                 )
                 state[gerrit_host] = host_state.copy()

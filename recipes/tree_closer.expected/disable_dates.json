@@ -46,11 +46,12 @@
     },
     "name": "get current tree status",
     "~followup_annotations": [
-      "@@@STEP_TEXT@open@@@",
+      "@@@STEP_TEXT@OPEN@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"key\": 12345,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",

@@ -14,11 +14,12 @@ ADMIN_HOSTNAME = "fuchsia-status-adm.googleplex.com"
 
 PROPERTIES = {
     "check_for_collisions": Property(default=False),
+    "tree_name": Property(default=None),
 }
 
 
-def RunSteps(api, check_for_collisions):
-    status = api.tree_status.get(hostname=HOSTNAME)
+def RunSteps(api, check_for_collisions, tree_name):
+    status = api.tree_status.get(hostname=HOSTNAME, tree_name=tree_name)
     status.open  # pylint: disable=pointless-statement
 
     last_status = None
@@ -32,11 +33,14 @@ def RunSteps(api, check_for_collisions):
         last_status=last_status,
         state="CLOSED",
         issuetracker_id="1337",
+        tree_name=tree_name,
     )
 
 
 def GenTests(api):
-    yield api.test("closed") + api.tree_status.get(state="closed")
+    yield api.test("closed") + api.properties(
+        tree_name="fuchsia"
+    ) + api.tree_status.get(state="CLOSED", tree_name="fuchsia")
     yield (
         api.test("collision", status="FAILURE")
         + api.properties(check_for_collisions=True)

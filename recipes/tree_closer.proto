@@ -53,4 +53,7 @@ message InputProperties {
 
   // Component id to set for the IssueTracker tree closure bug.
   int32 bug_component_id = 9;
+
+  // The name of the tree to get/set the status for.
+  string tree_name = 10;
 }

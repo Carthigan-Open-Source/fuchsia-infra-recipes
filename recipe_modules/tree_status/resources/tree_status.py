@@ -73,10 +73,26 @@ from typing import Dict
 import urllib.parse
 import warnings
 
+JSON_PREFIX = ")]}'"
+
+TREE_STATUS_SERVICE = (
+    "https://luci-tree-status.appspot.com/prpc/luci.tree_status.v1.TreeStatus"
+)
+
 
 def main():
     parser = argparse.ArgumentParser(description="Get and set tree status.")
     parser.add_argument("hostname", help="Hostname for the status page")
+    parser.add_argument(
+        "--tree-name",
+        default="fuchsia-stem",
+        help="Name of the tree to get the status for",
+    )
+    parser.add_argument(
+        "--use-new-status-app",
+        action="store_true",
+        help="Whether to use the new tree status app",
+    )
 
     subparsers = parser.add_subparsers(help="Subcommands", required=True)
 
@@ -109,7 +125,13 @@ def get_status(args):
     sleep_seconds = 1
     for _ in range(max_attempts):
         try:
-            result = make_request(args.hostname, "/current?format=json")
+            result = make_googleplex_request(
+                f"{TREE_STATUS_SERVICE}/GetStatus",
+                {"name": f"trees/{args.tree_name}/status/latest"},
+            )
+            if not args.use_new_status_app:
+                result = make_request(args.hostname, "/current?format=json")
+
         except BadHTTPResponse as e:
             if e.status < 500:
                 raise
@@ -124,18 +146,30 @@ def get_status(args):
 
 def set_status(args):
     try:
-        # This will print the UUID of the created status.
-        print(
-            make_googleplex_request(
-                f"https://{args.admin_hostname}/api/v1/status",
-                {
-                    "user": args.username,
+        # TODO(https://fxbug.dev/332741591): We can stop setting the status in
+        # both apps once we no longer need the old app for the stats dashboards.
+        result = make_googleplex_request(
+            f"{TREE_STATUS_SERVICE}/CreateStatus",
+            {
+                "parent": f"trees/{args.tree_name}/status",
+                "status": {
+                    "generalState": args.state.upper(),
                     "message": args.message,
-                    "state": args.state,
-                    "issue_tracker_id": args.issuetracker_id,
                 },
-            )
+            },
         )
+        old_app_result = make_googleplex_request(
+            f"https://{args.admin_hostname}/api/v1/status",
+            {
+                "user": args.username,
+                "message": args.message,
+                "state": args.state,
+                "issue_tracker_id": args.issuetracker_id,
+            },
+        )
+        if not args.use_new_status_app:
+            result = old_app_result
+        print(result)
     except Exception as e:
         warnings.warn(str(e))
 
@@ -174,6 +208,7 @@ def make_googleplex_request(url: str, json: Dict[str, str]) -> str:
     resp = requests.post(
         url,
         headers={
+            "Accept": "application/json",
             "Authorization": "Bearer " + tokenResp.json()["access_token"],
             "Content-Type": "application/json",
         },
@@ -182,10 +217,14 @@ def make_googleplex_request(url: str, json: Dict[str, str]) -> str:
         # Disallow them to make it clear when there is a 403 Unauthorized.
         allow_redirects=False,
     )
-    if resp.status >= 500:
+    if resp.status_code >= 500:
         raise Exception(f"bad response status {int(resp.status)}: {resp.text}")
 
-    return resp.text
+    result = resp.text
+    if result.startswith(JSON_PREFIX):
+        result = result[len(JSON_PREFIX) :]
+
+    return result
 
 
 if __name__ == "__main__":

@@ -14,6 +14,9 @@ message HostConfig {
 
   // Hostname of tree status site.
   string tree_status_host = 3;
+
+  // Name of the tree to get the status for.
+  string tree_name = 4;
 }
 
 message Options {

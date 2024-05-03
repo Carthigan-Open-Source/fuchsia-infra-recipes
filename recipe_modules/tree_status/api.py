@@ -10,32 +10,46 @@ from recipe_engine import recipe_api
 
 # The format used for the "date" field in HTTP responses from requests to the
 # tree status page.
-TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
+OLD_TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
+TREE_STATUS_DATE_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 
 class State(enum.Enum):
-    OPEN = "open"
-    CLOSED = "closed"
-    THROTTLED = "throttled"
-    MAINTENANCE = "maintenance"
+    OPEN = "OPEN"
+    CLOSED = "CLOSED"
+    THROTTLED = "THROTTLED"
+    MAINTENANCE = "MAINTENANCE"
 
 
 @attr.s
 class TreeStatus:
     state = attr.ib(type=str)
     date = attr.ib(type=datetime.datetime)
-    username = attr.ib(type=str)
     # Unique ID of this status.
-    key = attr.ib(type=int)
+    key = attr.ib(type=str)
+    message = attr.ib(type=str)
+    username = attr.ib(type=str, default=None)
 
     @classmethod
-    def from_dict(cls, general_state, date, username, key, **_):
+    def from_dict(cls, name, generalState, createTime, message, **_):
         """Create a TreeStatus from a dict, ignoring any unneeded values."""
         return cls(
-            state=State(general_state),
-            date=datetime.datetime.strptime(date, TREE_STATUS_DATE_FORMAT),
+            state=State(generalState),
+            date=datetime.datetime.strptime(createTime, TREE_STATUS_DATE_FORMAT),
+            message=message,
+            # The `name` will be in the form of `trees/{tree_name}/status/{key}`.
+            key=name.split("/")[-1].strip(),
+        )
+
+    @classmethod
+    def old_status_from_dict(cls, general_state, date, username, key, message, **_):
+        """Create a TreeStatus from a dict, ignoring any unneeded values."""
+        return cls(
+            state=State(general_state.upper()),
+            date=datetime.datetime.strptime(date, OLD_TREE_STATUS_DATE_FORMAT),
             username=username,
-            key=key,
+            key=str(key),
+            message=message,
         )
 
     @property
@@ -48,7 +62,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
     def _tree_status_script(self):
         return self.resource("tree_status.py")
 
-    def get(self, hostname, step_name="get current tree status"):
+    def get(self, hostname, tree_name=None, step_name="get current tree status"):
         """Get the current tree status.
 
         Args:
@@ -57,15 +71,30 @@ class TreeStatusApi(recipe_api.RecipeApi):
         Returns:
             A `TreeStatus` corresponding to the current state of the tree.
         """
+        cmd = [
+            self._tree_status_script,
+            hostname,
+        ]
+        if tree_name:
+            cmd.extend(["--tree-name", tree_name, "--use-new-status-app"])
+        cmd.append("get")
         step = self.m.step(
             step_name,
-            [self._tree_status_script, hostname, "get"],
+            cmd,
             stdout=self.m.json.output(),
             step_test_data=self.test_api.status_step_data,
         )
-        status = TreeStatus.from_dict(**step.stdout)
+        if tree_name:
+            status = TreeStatus.from_dict(**step.stdout)
+        else:
+            status = TreeStatus.old_status_from_dict(**step.stdout)
         step.presentation.step_text = status.state.value
-        step.presentation.links[hostname] = f"https://{hostname}"
+        if tree_name:
+            step.presentation.links[tree_name] = (
+                f"https://ci.chromium.org/ui/labs/tree-status/{tree_name}"
+            )
+        else:
+            step.presentation.links[hostname] = f"https://{hostname}"
         return status
 
     def update(
@@ -73,6 +102,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
         hostname,
         admin_hostname,
         message,
+        tree_name=None,
         username=None,
         state=None,
         issuetracker_id=None,
@@ -97,7 +127,9 @@ class TreeStatusApi(recipe_api.RecipeApi):
         # https://chromium.googlesource.com/infra/infra/+/09d53b324dd786b96d69c6cbb8ee6c389b22fd3f/appengine/chromium_status/appengine_module/chromium_status/status.py#426
         if last_status:
             current_status = self.get(
-                hostname, step_name="check for tree status collision"
+                hostname,
+                tree_name=tree_name,
+                step_name="check for tree status collision",
             )
             if current_status.key != last_status.key:
                 raise self.m.step.StepFailure(
@@ -106,13 +138,19 @@ class TreeStatusApi(recipe_api.RecipeApi):
         cmd = [
             self._tree_status_script,
             hostname,
-            "set",
-            message,
-            "--admin_hostname",
-            admin_hostname,
-            "--username",
-            username or self.m.buildbucket.builder_name,
         ]
+        if tree_name:
+            cmd.extend(["--tree-name", tree_name, "--use-new-status-app"])
+        cmd.extend(
+            [
+                "set",
+                message,
+                "--admin_hostname",
+                admin_hostname,
+                "--username",
+                username or self.m.buildbucket.builder_name,
+            ]
+        )
         if state:
             cmd.extend(["--state", state])
         if issuetracker_id:
