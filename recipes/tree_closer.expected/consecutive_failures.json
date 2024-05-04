@@ -160,6 +160,41 @@
     "name": "copy tree status to new app"
   },
   {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "",
+      "--tree-name",
+      "fuchsia-stem",
+      "--use-new-status-app",
+      "get"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get current tree status (3)",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@OPEN@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-06-20T09:58:55.000000Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN (automatic)\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia-stem/status/12345\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "fetch fuchsia luci-milo.cfg"
   },

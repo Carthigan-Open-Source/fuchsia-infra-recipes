@@ -72,14 +72,13 @@ def RunSteps(api, props):
         status = api.tree_status.get(props.tree_status_host)
         if props.tree_name:
             old_status = status
-            new_status = api.tree_status.get("", tree_name=props.tree_name)
+            status = api.tree_status.get("", tree_name=props.tree_name)
             # If the tree status was manually set, then the two apps will be out
             # of sync, so copy the newer status to the other app.
             # TODO(https://fxbug.dev/332741591): Remove when we no longer need
             # the old app for the stats dashboards.
-            if old_status.message != new_status.message:
-                if old_status.date > new_status.date:
-                    status = old_status
+            if old_status.message != status.message:
+                if old_status.date > status.date:
                     api.tree_status.update(
                         message=old_status.message,
                         hostname=props.tree_status_host,
@@ -88,17 +87,18 @@ def RunSteps(api, props):
                         username=auto_closer_username,
                         state=old_status.state.value,
                         step_name="copy tree status to new app",
-                        last_status=new_status,
+                        last_status=status,
                         update_all=False,
                     )
+                    # Retrieve the newly copied status.
+                    status = api.tree_status.get("", tree_name=props.tree_name)
                 else:
-                    status = new_status
                     api.tree_status.update(
-                        message=new_status.message,
+                        message=status.message,
                         hostname=props.tree_status_host,
                         admin_hostname=props.tree_status_admin_host,
                         username=auto_closer_username,
-                        state=new_status.state.value,
+                        state=status.state.value,
                         step_name="copy tree status to old app",
                         last_status=old_status,
                         update_all=False,
@@ -645,6 +645,17 @@ def GenTests(api):
                             "name": f"trees/{tree_name}/status/12345",
                             "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
                             "message": f"Tree is {old_status}{MESSAGE_SUFFIX}",
+                        }
+                    ),
+                )
+                res += api.step_data(
+                    "get current tree status (3)",
+                    stdout=api.json.output(
+                        {
+                            "generalState": tree_status,
+                            "name": f"trees/{tree_name}/status/12345",
+                            "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
+                            "message": f"Tree is {tree_status}{MESSAGE_SUFFIX}",
                         }
                     ),
                 )
