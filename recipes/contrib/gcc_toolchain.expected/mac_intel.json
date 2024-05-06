@@ -1837,6 +1837,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001201.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1868,6 +1872,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001201.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1908,6 +1916,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001201.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1933,6 +1945,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001201.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1958,6 +1974,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001201.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },

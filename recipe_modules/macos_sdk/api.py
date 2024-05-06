@@ -7,7 +7,8 @@ installation.
 Available only to Google-run bots.
 """
 
-from contextlib import contextmanager
+import contextlib
+import datetime
 
 from recipe_engine import recipe_api
 
@@ -53,7 +54,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         assert self._sysroot
         return self._sysroot
 
-    @contextmanager
+    @contextlib.contextmanager
     def __call__(self, kind="mac", additional_sdks=None):
         """Sets up the XCode SDK environment.
 
@@ -118,10 +119,15 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                     f"Unable to find an XCode version for {current_os}."
                 )
         self._sdk_version = self._sdk_version.lower()
+
         try:
-            with self.m.context(infra_steps=True), self.m.step.nest(
-                f"ensure XCode {self._sdk_version}"
-            ):
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(self.m.context(infra_steps=True))
+                stack.enter_context(
+                    self.m.step.nest(f"ensure XCode {self._sdk_version}")
+                )
+                stack.enter_context(self.m.time.timeout(datetime.timedelta(minutes=20)))
+
                 cache_dir = self.m.path.cache_dir / "macos_sdk"
                 if not self._mac_toolchain:
                     self._mac_toolchain = self.m.cipd.ensure_tool(
