@@ -9,7 +9,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -62,8 +61,6 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     if not host_os:
         host_os = api.platform.name
     cipd_platform = f"{host_os}-{GN_CIPD_CPU_MAP.get(host_cpu, host_cpu)}"
-
-    ninja_jobs = api.goma.jobs
 
     # TODO(phosek): Move this to a named cache so it's shared across builds.
     depot_tools_dir, _ = api.git_checkout(
@@ -127,7 +124,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             + cpu.upper(),
         )
 
-    with api.linux_sdk(), api.macos_sdk(), api.goma(), api.context(cwd=sdk_dir):
+    with api.linux_sdk(), api.macos_sdk(), api.context(cwd=sdk_dir):
         # TODO(mcgrathr): Move this logic into a host_build recipe module shared
         # with gcc_toolchain.py and others.
         if host_os == "linux":
@@ -141,7 +138,6 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             "tools/gn.py",
             "-v",
             "--mode=release",
-            "--goma",
             # It actually wants a sysroot for the build host regardless of what
             # Dart target CPU the build is configured for, but wants it in the
             # form `%(target_cpu)s=%(host_sysroot)s`.
@@ -164,7 +160,6 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                 "gen_snapshot_product",
             ],
             build_dir=out_dir(host_cpu),
-            ninja_jobs=ninja_jobs,
         )
         for cpu in dart_targets:
             api.ninja(
@@ -174,7 +169,6 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                     "gen_snapshot_product_fuchsia",
                 ],
                 build_dir=out_dir(cpu),
-                ninja_jobs=ninja_jobs,
             )
 
     with api.step.nest("install"):
