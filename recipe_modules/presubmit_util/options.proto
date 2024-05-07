@@ -23,9 +23,11 @@ message Options {
   string tryjobs_gerrit_host = 5;
 
   // Time to wait for tryjobs to initialize after applying CQ label.
+  // TODO(https://fxbug.dev/42168547): Delete as it's no longer needed.
   int32 tryjobs_wait_secs = 6;
 
   // Whether to explicitly trigger tryjobs instead of applying CQ label.
+  // TODO(https://fxbug.dev/42168547): Delete as it's no longer needed.
   bool trigger_tryjobs = 7;
 
   // Test against this ref.

@@ -13,11 +13,6 @@ DEPS = [
 
 
 PROPERTIES = {
-    "trigger_tryjobs": Property(
-        kind=bool,
-        default=False,
-        help="Whether to trigger tryjobs explicitly.",
-    ),
     "tryjobs": Property(
         kind=List(str),
         default=None,
@@ -38,7 +33,6 @@ PROPERTIES = {
 
 def RunSteps(
     api,
-    trigger_tryjobs,
     tryjobs,
     use_gclient_override,
     use_package_overrides,
@@ -50,8 +44,6 @@ def RunSteps(
         timeout_secs=1800,
         tryjobs=tryjobs,
         tryjobs_gerrit_host="alternate-review.googlesource.com",
-        trigger_tryjobs=trigger_tryjobs,
-        tryjobs_wait_secs=60,
         presubmit_status_gerrit_label="Verified",
     )
     api.presubmit_util.orchestrate(
@@ -66,23 +58,29 @@ def RunSteps(
 def GenTests(api):
     create_cl_test_data = api.presubmit_util.create_cl()
     tryjobs = ["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"]
-    tryjob_msgs = [
+    passed_tryjob_msgs = [
         api.buildbucket.try_build_message(
             project="fuchsia",
             bucket="try",
             builder="bar.x64-debug",
         ),
     ]
+    failed_tryjob_msgs = [
+        api.buildbucket.try_build_message(
+            project="fuchsia",
+            bucket="try",
+            builder="bar.x64-debug",
+            status="FAILURE",
+        ),
+    ]
     yield (
         api.test("gclient_override_with_explicit_tryjobs")
-        + api.properties(
-            use_gclient_override=True, tryjobs=tryjobs, trigger_tryjobs=True
-        )
+        + api.properties(use_gclient_override=True, tryjobs=tryjobs)
         + api.presubmit_util.trigger_tryjobs(
-            tryjob_msgs=tryjob_msgs,
+            tryjob_msgs=passed_tryjob_msgs,
         )
         + api.presubmit_util.collect_tryjobs(
-            tryjob_msgs=tryjob_msgs,
+            tryjob_msgs=passed_tryjob_msgs,
         )
     )
     yield (
@@ -100,10 +98,8 @@ def GenTests(api):
         api.test("failed_tryjobs", status="FAILURE")
         + create_cl_test_data
         + api.properties(tryjobs=tryjobs)
-        + api.presubmit_util.collect_tryjobs(builders=tryjobs, status="FAILURE")
-    )
-    yield (
-        api.test("missing_tryjob", status="INFRA_FAILURE")
-        + create_cl_test_data
-        + api.properties(tryjobs=tryjobs)
+        + api.presubmit_util.trigger_tryjobs(
+            tryjob_msgs=failed_tryjob_msgs,
+        )
+        + api.presubmit_util.collect_tryjobs(tryjob_msgs=failed_tryjob_msgs)
     )

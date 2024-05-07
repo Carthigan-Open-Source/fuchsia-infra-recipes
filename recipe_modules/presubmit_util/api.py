@@ -8,11 +8,7 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-from PB.go.chromium.org.luci.buildbucket.proto import (
-    builder_common as builder_common_pb2,
-    builds_service as builds_service_pb2,
-    common as common_pb2,
-)
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from PB.recipe_modules.fuchsia.presubmit_util.options import Options
 
@@ -87,18 +83,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         specific gclient variables set via properties in order to modify the
         checkout contents.
         """
-        if not options.tryjobs:
-            # If specific tryjobs are not listed, it's sufficient to trigger CQ
-            # and wait for CQ to finish rather than waiting on the individual
-            # builders.
-            assert (
-                not options.trigger_tryjobs
-            ), "'tryjobs' must be set if 'trigger_tryjobs' is set"
-            self._trigger_cq(options, change_num=change_num)
-            self._wait_for_cq(options, change_num=change_num)
-            return
-
-        if options.trigger_tryjobs:
+        if options.tryjobs:
             # Trigger tryjobs directly, skipping CQ.
             properties = {}
             if gclient_variables:
@@ -109,57 +94,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 patchset_num=patchset_num,
                 properties=properties,
             )
+            self._collect_tryjobs(options, change_num=change_num, build_ids=build_ids)
         else:
-            # Trigger tryjobs via CQ.
+            # If specific tryjobs are not listed, it's sufficient to trigger CQ
+            # and wait for CQ to finish rather than waiting on the individual
+            # builders.
             self._trigger_cq(options, change_num=change_num)
-            # Give tryjobs time to start after applying the CQ label. There's
-            # some latency between the label being applied and CQ triggering the
-            # builds.
-            self.m.time.sleep(options.tryjobs_wait_secs)
-            build_ids = self._resolve_build_ids(options, change_num, patchset_num)
-
-        self._collect_tryjobs(options, change_num=change_num, build_ids=build_ids)
-
-    def _resolve_build_ids(self, options, change_num, patchset_num):
-        """Resolve IDs of builds triggered by CQ on a change."""
-        with self.m.step.nest("resolve triggered build IDs") as presentation:
-            assert (
-                change_num and patchset_num
-            ), "cannot search builders without a patchset"
-            predicates = []
-            for builder in options.tryjobs:
-                project, bucket, builder_name = builder.split("/")
-                predicate = builds_service_pb2.BuildPredicate(
-                    builder=builder_common_pb2.BuilderID(
-                        project=project,
-                        bucket=bucket,
-                        builder=builder_name,
-                    ),
-                    gerrit_changes=[
-                        common_pb2.GerritChange(
-                            host=options.tryjobs_gerrit_host or options.gerrit_host,
-                            project=options.gerrit_project,
-                            change=change_num,
-                            patchset=patchset_num,
-                        ),
-                    ],
-                )
-                predicates.append(predicate)
-            build_ids = [
-                b.id
-                for b in self.m.buildbucket.search_with_multiple_predicates(
-                    step_name="search",
-                    predicate=predicates,
-                )
-            ]
-            if len(build_ids) < len(options.tryjobs):
-                presentation.status = self.m.step.EXCEPTION
-                raise self.m.step.InfraFailure(
-                    f"expected search results to contain {len(options.tryjobs)} "
-                    f"builds, got {len(build_ids)}; builds may have failed to have "
-                    f"been scheduled, or the queried builders may not exist"
-                )
-            return build_ids
+            self._wait_for_cq(options, change_num=change_num)
 
     def _create_cl(self, options, subject, file_edits, presentation=None):
         """Create a CL.

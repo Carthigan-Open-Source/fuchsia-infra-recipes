@@ -770,82 +770,11 @@ def GenTests(api):
             external_testing=api.presubmit_util.Options(
                 gerrit_host="foo-review.googlesource.com",
                 gerrit_project="repo",
-                timeout_secs=7200,
-                tryjobs=["foo/try/a_builder"],
-                tryjobs_wait_secs=180,
             ),
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
-        + api.presubmit_util.create_cl(
-            nesting="run external tests",
-        )
-        + api.presubmit_util.collect_tryjobs(
-            nesting="run external tests",
-            builders=["foo/try/a_builder"],
-        )
-    )
-    tryjob_msgs = [
-        api.buildbucket.try_build_message(
-            project="foo",
-            bucket="try",
-            builder="a_builder",
-        ),
-    ]
-    yield (
-        api.buildbucket_util.test("explicit_tryjobs")
-        + properties(
-            ref_settings=ref_settings,
-            sdk_override_configs=InputProperties.SDKOverrideConfigs(
-                override_config_file="override_config",
-            ),
-            external_testing=api.presubmit_util.Options(
-                gerrit_host="foo-review.googlesource.com",
-                gerrit_project="repo",
-                timeout_secs=7200,
-                tryjobs=["foo/try/a_builder"],
-                trigger_tryjobs=True,
-                tryjobs_wait_secs=180,
-            ),
-        )
-        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
-        + api.presubmit_util.create_cl(
-            nesting="run external tests",
-            test_data={
-                "number": 123456,
-                "current_revision": "abc123",
-                "revisions": {"abc123": {"number": 1}},
-            },
-        )
-        + api.presubmit_util.trigger_tryjobs(
-            nesting="run external tests", tryjob_msgs=tryjob_msgs
-        )
-        + api.presubmit_util.collect_tryjobs(
-            nesting="run external tests", tryjob_msgs=tryjob_msgs
-        )
-    )
-    yield (
-        api.buildbucket_util.test("explicit_tryjobs_without_cl")
-        + properties(
-            ref_settings=ref_settings,
-            sdk_override_configs=InputProperties.SDKOverrideConfigs(
-                use_gclient_variables=True,
-                use_package_overrides=False,
-            ),
-            external_testing=api.presubmit_util.Options(
-                timeout_secs=7200,
-                tryjobs=["foo/try/a_builder"],
-                trigger_tryjobs=True,
-            ),
-            companion_images=companion_images,
-        )
-        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
-        + ci_image_builds
-        + api.presubmit_util.trigger_tryjobs(
-            nesting="run external tests", tryjob_msgs=tryjob_msgs
-        )
-        + api.presubmit_util.collect_tryjobs(
-            nesting="run external tests", tryjob_msgs=tryjob_msgs
-        )
+        + api.presubmit_util.create_cl(nesting="run external tests")
+        + api.presubmit_util.wait_for_cq(nesting="run external tests")
     )
     yield (
         api.buildbucket_util.test("package_overrides")
@@ -868,22 +797,39 @@ def GenTests(api):
             external_testing=api.presubmit_util.Options(
                 gerrit_host="foo-review.googlesource.com",
                 gerrit_project="repo",
-                tryjobs=["foo/try/a_builder"],
             ),
         )
         + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY, cas_tools=["tool1", "tool2"])
         + ci_image_builds
-        + api.presubmit_util.create_cl(
-            nesting="run external tests",
-            test_data={
-                "number": 123456,
-                "current_revision": "abc123",
-                "revisions": {"abc123": {"number": 1}},
-            },
+        + api.presubmit_util.create_cl(nesting="run external tests")
+        + api.presubmit_util.wait_for_cq(nesting="run external tests")
+    )
+    tryjob_msgs = [
+        api.buildbucket.try_build_message(
+            project="fuchsia",
+            bucket="try",
+            builder="bar.x64-debug",
+        ),
+    ]
+    yield (
+        api.buildbucket_util.test("gclient_variables")
+        + properties(
+            ref_settings=ref_settings,
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
+                use_gclient_variables=True,
+            ),
+            external_testing=api.presubmit_util.Options(
+                tryjobs=["foo/try/a_builder"],
+            ),
+            companion_images=companion_images,
+        )
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
+        + ci_image_builds
+        + api.presubmit_util.trigger_tryjobs(
+            nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
         + api.presubmit_util.collect_tryjobs(
-            nesting="run external tests",
-            builders=["foo/try/a_builder"],
+            nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
     )
     yield (

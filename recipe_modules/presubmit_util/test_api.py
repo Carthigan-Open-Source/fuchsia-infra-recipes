@@ -24,8 +24,9 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
             }
         return self.step_data(f"{step_prefix}create CL", self.m.json.output(test_data))
 
-    def wait_for_cq(self, success=True):
-        return self.step_data("wait for CQ", self.m.json.output(success))
+    def wait_for_cq(self, success=True, nesting=None):
+        step_prefix = nesting + "." if nesting else ""
+        return self.step_data(f"{step_prefix}wait for CQ", self.m.json.output(success))
 
     def trigger_tryjobs(self, tryjob_msgs, nesting=None):
         step_prefix = nesting + "." if nesting else ""
@@ -35,32 +36,9 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
             step_name=f"{step_prefix}trigger tryjobs.schedule",
         )
 
-    def collect_tryjobs(
-        self, nesting=None, builders=None, tryjob_msgs=None, status="SUCCESS"
-    ):
+    def collect_tryjobs(self, tryjob_msgs, nesting=None):
         step_prefix = nesting + "." if nesting else ""
-        if builders:
-            tryjob_msgs = []
-            for idx, builder in enumerate(builders):
-                project, bucket, builder_name = builder.split("/")
-                msg = self.m.buildbucket.try_build_message(
-                    builder=builder_name,
-                    bucket=bucket,
-                    project=project,
-                    build_id=(idx + 1) * 1234567890,
-                    status=status,
-                )
-                tryjob_msgs.append(msg)
-            search_results = (
-                self.m.buildbucket.simulated_multi_predicates_search_results(
-                    tryjob_msgs,
-                    step_name=f"{step_prefix}resolve triggered build IDs.search",
-                )
-            )
-        collect_data = self.m.buildbucket.simulated_collect_output(
+        return self.m.buildbucket.simulated_collect_output(
             tryjob_msgs,
             step_name=f"{step_prefix}collect tryjobs.collect",
         )
-        if builders:
-            return search_results + collect_data
-        return collect_data
