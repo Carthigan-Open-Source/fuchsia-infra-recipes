@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import typing
 
 
 def main():
@@ -303,50 +304,99 @@ def analyze_module(module_dir, repo_name):
     return init_file
 
 
-def find_usages(tree: ast.AST):
+# RecipeApi attributes that should be ignored because they are methods
+# provided by the recipe engine internals, rather than imported modules.
+_IGNORE_ATTRS = (
+    "test",
+    "step_data",
+    "post_process",
+    "resource",
+    "expect_exception",
+    "override_step_data",
+)
+
+# Potential references to a RecipeApi object that dependencies are attached to.
+# TODO(olivernewman): Using `ast.dump()` is a hacky way to check for AST
+# equality. Use `ast.unparse()` instead once Python 3.9 is everywhere.
+_API_REFS = [
+    ast.dump(ast.parse(r).body[0].value)
+    for r in ("self.api", "self._api", "self.m", "api")
+]
+
+
+class FindDepsVisitor(ast.NodeTransformer):
+    """Visit all the nodes in the tree looking for recipe dep usages."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._deps: typing.List[str] = []
+
+    def accept(self, node: ast.AST):
+        self._deps = []
+        self.visit(node)
+        return self._deps
+
+    def _is_type_checking(self, node: ast.AST):
+        if isinstance(node, ast.Name):
+            return node.id == "TYPE_CHECKING"
+
+        if isinstance(node, ast.Attribute):
+            if isinstance(node.value, ast.Name):
+                return node.value.id == "typing" and node.attr == "TYPE_CHECKING"
+
+        return False
+
+    def visit_If(self, node: ast.If) -> ast.AST:
+        """Delete the body from the tree if the condition is "TYPE_CHECKING".
+
+        The "typing.TYPE_CHECKING" constant is always False at runtime (but static
+        analyzers may make it True). If it's always False at runtime, then any nested
+        nodes that would otherwise be interpreted as deps aren't really dependencies
+        that the recipe engine or recipe testing needs to know about, so they can be
+        ignored. Do that by removing the body of the if statement before the visitor
+        recurses.
+        """
+        if self._is_type_checking(node.test):
+            node.body = ast.Pass()
+
+        return self.generic_visit(node)
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> ast.AST:
+        """Find explicit RECIPE_MODULES imports."""
+        if node.module:
+            parts = node.module.split(".")
+            if parts[0] == "RECIPE_MODULES":
+                self._deps.append(f"{parts[1]}/{parts[2]}")
+
+        return self.generic_visit(node)
+
+    def visit_Attribute(self, node: ast.Attribute) -> ast.AST:
+        """Find deps that look like "api.file" or "self.m.file"."""
+        if (
+            ast.dump(node.value) in _API_REFS
+            and node.attr not in _IGNORE_ATTRS
+            and re.match(r"[a-z][_a-z]*", node.attr)
+        ):
+            self._deps.append(node.attr)
+
+        return self.generic_visit(node)
+
+
+def find_usages(tree: ast.AST) -> typing.List[str]:
     """Given an AST of a Python file, find all recipe dep usages.
 
     Scans the AST for references like `api.foo.func()`, `self.m.foo.func()`, and
     `from RECIPE_MODULES.repo.foo.api import bar`.
 
-    Yields an iterator of module names. Modules accessed via `import
+    Returns a sequence of module names. Modules accessed via `import
     RECIPE_MODULES.repo.foo` imports will be of the form "repo/foo" because the
     repository can be resolved, whereas modules accessed via `api.foo` will
     correspond to returned values of the form "foo", since the source module
     can't be determined definitively.
     """
-    # Potential references to a RecipeApi object that dependencies are attached
-    # to.
-    # TODO(olivernewman): Using `ast.dump()` is a hacky way to check for AST
-    # equality. Use `ast.unparse()` instead once Python 3.9 is everywhere.
-    api_refs = [
-        ast.dump(ast.parse(r).body[0].value)
-        for r in ("self.api", "self._api", "self.m", "api")
-    ]
-    # RecipeApi attributes that should be ignored because they are methods
-    # provided by the recipe engine internals, rather than imported modules.
-    ignore_attrs = (
-        "test",
-        "step_data",
-        "post_process",
-        "resource",
-        "expect_exception",
-        "override_step_data",
-    )
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom):
-            if not node.module:
-                continue
-            parts = node.module.split(".")
-            if parts[0] == "RECIPE_MODULES":
-                yield f"{parts[1]}/{parts[2]}"
-        elif isinstance(node, ast.Attribute):
-            if (
-                ast.dump(node.value) in api_refs
-                and node.attr not in ignore_attrs
-                and re.match(r"[a-z][_a-z]*", node.attr)
-            ):
-                yield node.attr
+
+    find_deps_visitor = FindDepsVisitor()
+    return find_deps_visitor.accept(tree)
 
 
 if __name__ == "__main__":
