@@ -35,7 +35,7 @@ message InputProperties {
   // will ignore any parent patches.
   bool cherry_pick_patches = 3;
 
-  message CustomToolchain {
+  message CustomCheckout {
     // CAS digest (used in production).
     //
     // Overrides cipd_version. We must allow supplying both so that the
@@ -52,14 +52,17 @@ message InputProperties {
   }
 
   // clang toolchain used to build fuchsia.
-  CustomToolchain clang_toolchain = 4;
+  CustomCheckout clang_toolchain = 4;
 
   // gcc toolchain used to build fuchsia.
-  CustomToolchain gcc_toolchain = 5;
+  CustomCheckout gcc_toolchain = 5;
 
   // QEMU used to test fuchsia.
-  CustomToolchain qemu = 6;
+  CustomCheckout qemu = 6;
 
   // rustc toolchain used to build fuchsia.
-  CustomToolchain rust_toolchain = 7;
+  CustomCheckout rust_toolchain = 7;
+
+  // PGO profile used to build fuchsia.
+  CustomCheckout pgo_profile = 8;
 }

@@ -19,6 +19,8 @@ def RunSteps(api):
     assert checkout.gcc_toolchain_dir
     assert checkout.qemu_dir
     assert checkout.rust_toolchain_dir
+    assert checkout.pgo_profile_path
+    checkout.pgo_profile_path = ""
 
 
 def GenTests(api):
@@ -29,6 +31,7 @@ def GenTests(api):
                 "gcc_toolchain": {"cas_digest": "def"},
                 "qemu": {"cas_digest": "ghi"},
                 "rust_toolchain": {"cipd_version": "git_revision:deadbeef"},
+                "pgo_profile": {"cas_digest": "jkl"},
             }
         }
     )

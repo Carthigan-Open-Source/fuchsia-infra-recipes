@@ -47,6 +47,7 @@ class _CheckoutResults:
         gcc_toolchain_dir="",
         qemu_dir="",
         rust_toolchain_dir="",
+        pgo_profile_path="",
         cache_enabled=False,
     ):
         self._api = api
@@ -60,6 +61,7 @@ class _CheckoutResults:
         self._gcc_toolchain_dir = gcc_toolchain_dir
         self._qemu_dir = qemu_dir
         self._rust_toolchain_dir = rust_toolchain_dir
+        self._pgo_profile_path = pgo_profile_path
         self._changed_files_cache = None
         self._cache_enabled = cache_enabled
 
@@ -105,6 +107,14 @@ class _CheckoutResults:
     @property
     def rust_toolchain_dir(self):
         return self._rust_toolchain_dir
+
+    @property
+    def pgo_profile_path(self):
+        return self._pgo_profile_path
+
+    @pgo_profile_path.setter
+    def pgo_profile_path(self, value):
+        self._pgo_profile_path = value
 
     def project(self, project_name, **kwargs):
         return self._api.checkout.project(
@@ -337,6 +347,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._qemu_dir = None
         self._rust_toolchain = props.rust_toolchain
         self._rust_toolchain_dir = None
+        self._pgo_profile = props.pgo_profile
+        self._pgo_profile_path = None
 
     def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
@@ -445,6 +457,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             gcc_toolchain_dir=self._gcc_toolchain_dir,
             qemu_dir=self._qemu_dir,
             rust_toolchain_dir=self._rust_toolchain_dir,
+            pgo_profile_path=self._pgo_profile_path,
             cache_enabled=use_incremental_cache,
         )
 
@@ -815,20 +828,24 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # Fetch custom toolchain if requested.
         if not self._clang_toolchain_dir:
-            self._clang_toolchain_dir = self._fetch_toolchain(
+            self._clang_toolchain_dir = self._fetch_toolchain_or_pgo_profile(
                 path, "clang", self._clang_toolchain, "third_party/clang"
             )
         if not self._gcc_toolchain_dir:
-            self._gcc_toolchain_dir = self._fetch_toolchain(
+            self._gcc_toolchain_dir = self._fetch_toolchain_or_pgo_profile(
                 path, "gcc", self._gcc_toolchain, "third_party/gcc"
             )
         if not self._qemu_dir:
-            self._qemu_dir = self._fetch_toolchain(
+            self._qemu_dir = self._fetch_toolchain_or_pgo_profile(
                 path, "qemu", self._qemu, "third_party/qemu"
             )
         if not self._rust_toolchain_dir:
-            self._rust_toolchain_dir = self._fetch_toolchain(
+            self._rust_toolchain_dir = self._fetch_toolchain_or_pgo_profile(
                 path, "rust", self._rust_toolchain, "third_party/rust"
+            )
+        if not self._pgo_profile_path:
+            self._pgo_profile_path = self._fetch_toolchain_or_pgo_profile(
+                path, "pgo_profile", self._pgo_profile, ""
             )
 
         # This information is consumed by `fx sync-to` to reproduce infra
@@ -1283,18 +1300,18 @@ class CheckoutApi(recipe_api.RecipeApi):
             presentation.properties["release_branch"] = ref
             return ref
 
-    def _fetch_toolchain(self, path, name, toolchain, cipd_package):
-        """Fetch a prebuilt toolchain from CAS or CIPD.
+    def _fetch_toolchain_or_pgo_profile(self, path, name, toolchain, cipd_package):
+        """Fetch prebuilt toolchain or PGO profile from CAS or CIPD.
 
         Args:
             path (Path): The Fuchsia checkout root.
             name (str): Name of the toolchain (e.g. "clang").
-            toolchain (CustomToolchain): Information about where to
-                download the toolchain from.
+            toolchain (CustomCheckout): Information about where to
+                download the toolchain or PGO profile from for the custom checkout.
             cipd_package (str): The name of the CIPD package to download if
                 toolchain_info["type"] is "cipd".
 
-        Returns: A Path to the root of a directory where the toolchain was downloaded.
+        Returns: A Path to the root of a directory where the toolchain or PGO profile was downloaded.
         """
         if not (toolchain.cas_digest or toolchain.cipd_version):
             return ""

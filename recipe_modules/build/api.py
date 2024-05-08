@@ -1227,6 +1227,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             clang_toolchain_dir=str(checkout.clang_toolchain_dir),
             gcc_toolchain_dir=str(checkout.gcc_toolchain_dir),
             rust_toolchain_dir=str(checkout.rust_toolchain_dir),
+            pgo_profile_path=str(checkout.pgo_profile_path),
             collect_coverage=collect_coverage,
             goma_job_count=self.m.goma.jobs,
         )

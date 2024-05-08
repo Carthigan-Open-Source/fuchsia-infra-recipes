@@ -23,7 +23,6 @@ It collects the profile data from all the builders and merges them into a single
 A separate pgo recipe will optimize using the profiles to better optimize compiled code.
 """
 
-
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
@@ -108,10 +107,12 @@ def RunSteps(api, props):
                 )
                 profile_file_list.extend(raw_profiles)
 
+    cas_digest = ""
+
     # Upload the profile to cas/cipd
     with api.step.nest("merge profile data and upload to CAS and CIPD"):
         profile_dir = api.path.mkdtemp("profdata")
-        profile_path = profile_dir / "fuchsia.profdata"
+        profile_path = profile_dir / "default.profdata"
         # TODO(fxbug.dev/124414): Rust and C/C++ use different versions of llvm in fuchsia builds.
         # It's possible the profile data & llvm-profdata tool are incompatible between versions.
         # For now only C/C++ code is instrumented in the fuchsia profile variant.
@@ -133,7 +134,29 @@ def RunSteps(api, props):
                 props.cipd_package, profile_path, {"pgo": "pgo"}
             )
         else:
-            api.cas_util.upload(profile_dir, [profile_path])
+            cas_digest = api.cas_util.upload(profile_dir, [profile_path])
+
+    trigger_pgo_builders(api, props, cas_digest)
+
+
+def trigger_pgo_builders(api, props, cas_digest):
+    with api.step.nest("get pgo builders to launch") as pres:
+        builder_names = props.pgo_builders
+        if not builder_names:
+            pres.step_text = "no builders specified"
+            return
+
+    builders_to_launch = list(builder_names)
+    properties = {
+        "$fuchsia/checkout": {
+            "pgo_profile": {
+                "cas_digest": cas_digest,
+            }
+        },
+    }
+    builds = get_builds(api, builders_to_launch, properties, "launch pgo builders")
+    with api.step.nest("collect pgo builds"):
+        api.subbuild.collect(builds)
 
 
 def get_output_property(build, property_name):
@@ -143,12 +166,13 @@ def get_output_property(build, property_name):
     return property_value
 
 
-def get_builds(api, builder_names):
+def get_builds(api, builder_names, properties=None, step_name="launch builders"):
     builders_to_launch = list(builder_names)
-    with api.step.nest("launch builders") as presentation:
+    with api.step.nest(step_name) as presentation:
         builds = api.subbuild.launch(
             builders_to_launch,
             presentation,
+            extra_properties=properties,
             hide_in_gerrit=False,
         )
     return [build.build_id for build in builds.values()]
@@ -192,7 +216,9 @@ def GenTests(api):
             "profile_builders": [
                 "profile-builder",
                 "profile-builder2",
-                "profile-rust-builder",
+            ],
+            "pgo_builders": [
+                "pgo-builder",
             ],
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
         }
@@ -295,4 +321,9 @@ def GenTests(api):
             step_name="collect builds.collect",
             builds=[profile_build, profile_build_without_tasks],
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("empty_pgo_builder_list", tryjob=False)
+        + properties(pgo_builders=[])
     )
