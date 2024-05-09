@@ -486,6 +486,38 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 )
             ]
 
+        # Set up the integration revisions for uploading to Chromeperf/Catapult in a way that is
+        # compatible with Skia Perf.
+        internal_integration_revision = None
+        public_integration_revision = None
+
+        # There are 2 integration repositories we need to deal with:
+        #
+        # 1) The public integration which is based in the internal integration. For the public
+        #    integration, we'll provide the public integration revision and the corresponding
+        #    internal internal_integration_revision. Public integration can be distinguished by
+        #    the commit host of "fuchsia.googlesource.com" instead of
+        #    "turquoise-internal.googlesource.com".
+        # 2) internal integration, which is the integration repository with a host of
+        #    "turquoise-internal.googlesource.com".
+        #
+        # TL;DR: We'll always have an internal integration revision. If this is a commit from the
+        # public integration or smart-integration, we include both the public revision and the
+        # internal revision.
+        project = buildbucket_build.input.gitiles_commit.project
+        commit_host = buildbucket_build.input.gitiles_commit.host
+
+        if (
+            commit_host == "turquoise-internal.googlesource.com"
+            and project == "integration"
+        ):
+            internal_integration_revision = build_results.checkout.integration_revision
+        elif commit_host == "fuchsia.googlesource.com" and project == "integration":
+            internal_integration_revision = (
+                build_results.checkout.corresponding_internal_integration_revision
+            )
+            public_integration_revision = build_results.checkout.integration_revision
+
         env_vars = self._test_task_env_vars(
             buildbucket_build,
             shard.device_type,
@@ -505,7 +537,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             ),
             # TODO(fxb/38517): s/bootserver_new/bootserver.
             bootserver_path=register_tool("bootserver_new"),
-            integration_revision=build_results.checkout.integration_revision,
+            internal_integration_revision=internal_integration_revision,
+            public_integration_revision=public_integration_revision,
         )
 
         cas_input_root = self.m.cas_util.upload(
@@ -589,7 +622,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         release_version,
         llvm_symbolizer_path,
         bootserver_path,
-        integration_revision,
+        internal_integration_revision,
+        public_integration_revision,
     ):
         # Note that this will sometimes point to the wrong commit for tryjobs,
         # which re-resolve HEAD on the fly rather than respecting the input
@@ -633,12 +667,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 TSAN_OPTIONS="external_symbolizer_path=" + llvm_symbolizer_path,
                 UBSAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
             )
-
-        is_internal = commit_host == "turquoise-internal.googlesource.com"
-        if integration_revision and is_internal:
-            # Used for uploading to Chromeperf/Catapult in a way that is
-            # compatible with Skia Perf
-            env_vars.update(INTEGRATION_INTERNAL_GIT_COMMIT=integration_revision)
+        # Used for uploading to Chromeperf/Catapult in a way that is
+        # compatible with Skia Perf
+        if internal_integration_revision:
+            env_vars.update(
+                INTEGRATION_INTERNAL_GIT_COMMIT=internal_integration_revision
+            )
+        if public_integration_revision:
+            env_vars.update(INTEGRATION_PUBLIC_GIT_COMMIT=public_integration_revision)
 
         env_vars.update(
             self._get_catapult_dashboard_env_vars(

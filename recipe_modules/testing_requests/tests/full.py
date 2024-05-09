@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/git",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/assertions",
@@ -349,6 +350,15 @@ def GenTests(api):
         target_arch="riscv64", use_tcg=True
     )
 
+    sample_public_commit_message = """[roll] Roll fuchsia [test] This is a test commit
+
+Sample public Commit
+
+Original-Reviewed-on: https://fuchsia-review.googlesource.com/c/fuchsia/+/123456
+Original-Revision: bbbb51a61bc81e41ce261661dab20ed032c81fc
+GitOrigin-RevId: aaaac79496eb20fdf52d250437fda791562754ff
+Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
+"""
     yield (
         api.buildbucket_util.test(
             "try_job_commit_id_public",
@@ -356,6 +366,8 @@ def GenTests(api):
             revision="base-revision",
             repo="integration",
         )
+    ) + api.git.get_commit_message(
+        "shard NAME2.get commit msg", sample_public_commit_message
     )
 
     yield (
@@ -365,6 +377,8 @@ def GenTests(api):
             revision="base-revision",
             repo="integration",
         )
+    ) + api.git.get_commit_message(
+        "shard NAME2.get commit msg", sample_public_commit_message
     )
 
     yield (

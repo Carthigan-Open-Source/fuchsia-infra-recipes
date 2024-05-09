@@ -27,3 +27,6 @@ class GitTestApi(recipe_test_api.RecipeTestApi):
 
     def rev_parse(self, step_name, revision):
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(revision))
+
+    def get_commit_message(self, step_name, message):
+        return self.step_data(step_name, stdout=self.m.raw_io.output_text(message))

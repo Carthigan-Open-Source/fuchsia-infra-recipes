@@ -146,6 +146,32 @@ class _CheckoutResults:
             and self._api.checkout.is_integration_project(self._project)
         )
 
+    def _parse_integration_commit_id(self, message):
+        # Public integration commits include a "GitOrigin-RevId" tag which indicates the internal
+        # integration revision they are based on. The "GitOrigin-RevId" tag is added by Copybara, so
+        # grabbing the integration commit id in this way depends on Copybara being the mechanism by
+        # which we sync between internal and public integration
+        lines = message.split("\n")
+        rev_id_line = [line for line in lines if line.startswith("GitOrigin-RevId: ")]
+        if not rev_id_line:
+            return None
+        # If we found a matching line, we know it has a " " in it, so doing [1] is safe.
+        return rev_id_line[-1].split(" ")[1]
+
+    @functools.cached_property
+    def corresponding_internal_integration_revision(self):
+        """
+        For a public integration commit, gets the commit id of the internal integration change
+        associated with this revision.
+
+        Returns the corresponding internal commit hash, or None if the GitOrigin-RevId tag is not
+        set.
+        """
+        # We'll need to parse the commit message to get the "GitOrigin-RevId" tag.
+        with self._api.context(cwd=self._root_dir / "integration"):
+            message = self._api.git.get_commit_message()
+        return self._parse_integration_commit_id(message)
+
     def _upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
         assert gcs_bucket

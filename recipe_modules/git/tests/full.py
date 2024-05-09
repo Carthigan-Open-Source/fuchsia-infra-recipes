@@ -303,6 +303,10 @@ def GenTests(api):
     yield api.test("basic_hash") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01"
     )
+    yield api.test("basic_commit_msg") + api.git.get_commit_message(
+        "get commit msg", "[foo] bar\nbaz"
+    )
+
     yield api.test("snap") + api.properties(
         snap_ref="5n4p",
         branch="snap_branch",

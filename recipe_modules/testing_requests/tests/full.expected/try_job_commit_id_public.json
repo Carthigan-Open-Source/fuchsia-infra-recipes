@@ -357,6 +357,42 @@
   },
   {
     "cmd": [
+      "git",
+      "show",
+      "HEAD",
+      "--format=%B",
+      "--no-patch"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME2.get commit msg",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@commit message@[roll] Roll fuchsia [test] This is a test commit@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@Sample public Commit@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@Original-Reviewed-on: https://fuchsia-review.googlesource.com/c/fuchsia/+/123456@@@",
+      "@@@STEP_LOG_LINE@commit message@Original-Revision: bbbb51a61bc81e41ce261661dab20ed032c81fc@@@",
+      "@@@STEP_LOG_LINE@commit message@GitOrigin-RevId: aaaac79496eb20fdf52d250437fda791562754ff@@@",
+      "@@@STEP_LOG_LINE@commit message@Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89@@@",
+      "@@@STEP_LOG_END@commit message@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -999,6 +1035,14 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.googlesource.com\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"INTEGRATION_INTERNAL_GIT_COMMIT\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"aaaac79496eb20fdf52d250437fda791562754ff\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"INTEGRATION_PUBLIC_GIT_COMMIT\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"base-revision\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"LSAN_SYMBOLIZER_PATH\",@@@",
       "@@@STEP_LOG_LINE@requests@              \"value\": \"linux_x64/llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
@@ -1174,6 +1218,14 @@
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"INPUT_COMMIT_HOST\",@@@",
       "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.googlesource.com\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"INTEGRATION_INTERNAL_GIT_COMMIT\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"aaaac79496eb20fdf52d250437fda791562754ff\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"INTEGRATION_PUBLIC_GIT_COMMIT\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"base-revision\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"LSAN_SYMBOLIZER_PATH\",@@@",
