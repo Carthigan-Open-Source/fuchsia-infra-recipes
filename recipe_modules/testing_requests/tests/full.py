@@ -400,3 +400,14 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
             git_repo="https://turquoise-internal.googlesource.com/integration",
         )
     )
+    yield (
+        api.buildbucket_util.test(
+            "ci_commit_id_smart_integration",
+            tryjob=False,
+            revision="base-revision",
+            repo="smart-integration",
+            git_repo="https://turquoise-internal.googlesource.com/smart-integration",
+        )
+    ) + api.git.get_commit_message(
+        "shard NAME2.get commit msg", sample_public_commit_message
+    )

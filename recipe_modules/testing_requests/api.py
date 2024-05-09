@@ -490,8 +490,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # compatible with Skia Perf.
         internal_integration_revision = None
         public_integration_revision = None
+        smart_integration_revision = None
 
-        # There are 2 integration repositories we need to deal with:
+        # There are 3 integration repositories we need to deal with:
         #
         # 1) The public integration which is based in the internal integration. For the public
         #    integration, we'll provide the public integration revision and the corresponding
@@ -500,9 +501,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         #    "turquoise-internal.googlesource.com".
         # 2) internal integration, which is the integration repository with a host of
         #    "turquoise-internal.googlesource.com".
+        # 3) smart-integration which is also based on the internal integration. smart-integration is
+        #    also internal (its host will be turquoise-internal.googlesource.com) and also has a
+        #    corresponding internal revision from where it was derived. We'll provide both
+        #    revisions.
         #
         # TL;DR: We'll always have an internal integration revision. If this is a commit from the
-        # public integration or smart-integration, we include both the public revision and the
+        # public integration or smart-integration, we include both the public/smart revision and the
         # internal revision.
         project = buildbucket_build.input.gitiles_commit.project
         commit_host = buildbucket_build.input.gitiles_commit.host
@@ -517,6 +522,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 build_results.checkout.corresponding_internal_integration_revision
             )
             public_integration_revision = build_results.checkout.integration_revision
+        elif (
+            commit_host == "turquoise-internal.googlesource.com"
+            and project == "smart-integration"
+        ):
+            internal_integration_revision = (
+                build_results.checkout.corresponding_internal_integration_revision
+            )
+            smart_integration_revision = build_results.checkout.integration_revision
 
         env_vars = self._test_task_env_vars(
             buildbucket_build,
@@ -539,6 +552,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             bootserver_path=register_tool("bootserver_new"),
             internal_integration_revision=internal_integration_revision,
             public_integration_revision=public_integration_revision,
+            smart_integration_revision=smart_integration_revision,
         )
 
         cas_input_root = self.m.cas_util.upload(
@@ -624,6 +638,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         bootserver_path,
         internal_integration_revision,
         public_integration_revision,
+        smart_integration_revision,
     ):
         # Note that this will sometimes point to the wrong commit for tryjobs,
         # which re-resolve HEAD on the fly rather than respecting the input
@@ -675,6 +690,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
         if public_integration_revision:
             env_vars.update(INTEGRATION_PUBLIC_GIT_COMMIT=public_integration_revision)
+
+        if smart_integration_revision:
+            env_vars.update(SMART_INTEGRATION_GIT_COMMIT=smart_integration_revision)
 
         env_vars.update(
             self._get_catapult_dashboard_env_vars(
