@@ -24,12 +24,24 @@ class CommitQueueApi(recipe_api.RecipeApi):
         include_all_modes=False,
         include_path_filtered=False,
         config_name=None,
+        included_repos=frozenset(),
     ):
         cfg = self._load(project, config_name=config_name)
 
         builders = set()
         if cfg:
             for group in cfg.config_groups:
+                triggering_repos = set()
+                for g in group.gerrit:
+                    gitiles_host = g.url.replace("-review", "")
+                    for p in g.projects:
+                        triggering_repos.add(f"{gitiles_host}/{p.name}")
+
+                # URLs in commit-queue.cfg and `included_repos` should all use
+                # "https://" prefixes, so they should be comparable.
+                if included_repos and not triggering_repos.intersection(included_repos):
+                    continue
+
                 for builder in group.verifiers.tryjob.builders:
                     if (
                         not include_unrestricted

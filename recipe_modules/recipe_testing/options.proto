@@ -27,6 +27,16 @@ message Project {
 
   // Include tryjobs where the first location filter is not an exclude rule.
   bool include_path_filtered = 7;
+
+  // Repositories whose presubmit builders should be included. If empty, all
+  // repositories with entries in commit-queue.cfg will be considered.
+  //
+  // This is useful for including only repositories considered to be critical
+  // and excluding tryjobs for other repositories that might be less
+  // well-maintained and more likely to cause false rejections.
+  //
+  // Example value: "https://fuchsia.googlesource.com/foo".
+  repeated string included_repos = 8;
 }
 
 message Options {

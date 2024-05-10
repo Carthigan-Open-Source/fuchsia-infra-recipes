@@ -333,8 +333,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           selftest_cl (str): The CL to use to test a recursive recipe testing
             invocation.
           config (RecipeTesting proto): Many options for led/bb tests.
-            TODO(fxbug.dev/88439): Make this a formal proto under
-            recipe_modules/recipe_testing.
           selftest_builder (str|None): Builder to use to guarantee that we
             exercise the scheduling codepath when `use_buildbucket` is True.
         """
@@ -360,6 +358,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     include_restricted=project_config.include_restricted,
                     config_name=(project_config.cq_config_name or "commit-queue.cfg"),
                     include_path_filtered=project_config.include_path_filtered,
+                    included_repos=project_config.included_repos,
                 )
             )
 
