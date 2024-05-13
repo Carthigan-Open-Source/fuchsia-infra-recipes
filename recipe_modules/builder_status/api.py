@@ -74,6 +74,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         n: int = 10,
         include_incomplete: bool = True,
+        max_age: Optional[datetime.timedelta] = None,
         timeout: Union[datetime.timedelta, int, float] = (
             buildbucket_util.DEFAULT_SEARCH_TIMEOUT
         ),
@@ -99,6 +100,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     status=status,
                     n=n,
                     fields=("status",),
+                    max_age=max_age,
                     timeout=timeout,
                 )
             )

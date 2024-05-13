@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Full test of builder_status module."""
 
+import datetime
+
 from recipe_engine import post_process
 from PB.recipe_modules.fuchsia.builder_status.tests.full import InputProperties
 
@@ -23,6 +25,7 @@ def RunSteps(api, props):
         builder="test",
         n=10,
         include_incomplete=props.include_incomplete,
+        max_age=datetime.timedelta(days=7),
     )
     with api.step.nest("builder") as pres:
         pres.step_summary_text = repr(builder)
