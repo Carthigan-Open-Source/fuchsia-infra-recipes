@@ -3,6 +3,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
     common as common_pb2,
@@ -28,6 +30,7 @@ def RunSteps(api):
     _, build = builds.popitem()
     api.buildbucket_util.last_build(
         status=common_pb2.FAILURE,
+        max_age=datetime.timedelta(days=2),
     )
 
     api.buildbucket_util.build_status(api.step.StepFailure("step failed"))
