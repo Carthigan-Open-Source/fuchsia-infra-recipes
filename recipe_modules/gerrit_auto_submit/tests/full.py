@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
+
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
 DEPS = [
@@ -40,7 +42,9 @@ def GenTests(api):
         + api.gerrit_auto_submit.options()
         + api.builder_state(previous_state_retryable)
         + api.gerrit_auto_submit.changes_query_test_data()
-        + api.gerrit_auto_submit.change_detail_messages(3)
+        + api.gerrit_auto_submit.change_detail_messages(
+            3, time_gap=datetime.timedelta(days=1)
+        )
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()
         + api.gerrit_auto_submit.cq_success()
@@ -66,7 +70,9 @@ def GenTests(api):
         api.test("state_too_many_attempts_comments")
         + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
-        + api.gerrit_auto_submit.change_detail_messages(5)
+        + api.gerrit_auto_submit.change_detail_messages(
+            3, time_gap=datetime.timedelta(days=2)
+        )
     )
 
     # If the tree is closed we should wait to retry changes.

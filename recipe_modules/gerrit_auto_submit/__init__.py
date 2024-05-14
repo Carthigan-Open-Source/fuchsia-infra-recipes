@@ -11,7 +11,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/random",
-    "recipe_engine/service_account",
     "recipe_engine/step",
     "recipe_engine/time",
     "recipe_engine/url",
