@@ -151,6 +151,35 @@
   {
     "cmd": [
       "git",
+      "--no-pager",
+      "tag",
+      "--merged",
+      "foo"
+    ],
+    "name": "get release versions on foo (2)",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/MILESTONE",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "get major number (3)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@MILESTONE@0@@@",
+      "@@@STEP_LOG_END@MILESTONE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "describe",
       "--tags",
       "--exact-match",
@@ -178,7 +207,7 @@
       "--merged",
       "foo"
     ],
-    "name": "get release versions on foo (2)",
+    "name": "get release versions on foo (3)",
     "timeout": 600.0
   },
   {

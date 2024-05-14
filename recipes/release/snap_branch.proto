@@ -55,4 +55,7 @@ message InputProperties {
   // to enable integration repositories with a mix of mirror and source-of-truth
   // projects -- or find a more elegant way to express this in Jiri metadata.
   bool snap_projects = 13;
+
+  // The increment to be added to a new release version.
+  int32 release_version_increment = 14;
 }

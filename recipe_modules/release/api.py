@@ -165,12 +165,12 @@ class ReleaseApi(recipe_api.RecipeApi):
             major=self.get_major_number(repo_path), date=date, release=0, candidate=1
         )
 
-    def get_next_release_version(self, ref, date, repo_path):
+    def get_next_release_version(self, ref, date, release_version_increment, repo_path):
         """Get next release version for a ref and date.
 
         If there is a release version reachable on ref for the input date, the
         next release version is the max existing release version reachable on ref
-        with its release number incremented by 1, and candidate number reset to 1.
+        with its release number incremented by release_version_increment, and candidate number reset to 1.
         Otherwise, the next release version is an initial release version for
         the input date.
 
@@ -182,6 +182,10 @@ class ReleaseApi(recipe_api.RecipeApi):
         Returns:
           ReleaseVersion: Next release version.
         """
+        # If no release_version_increment define default to 1.
+        if not release_version_increment:
+            release_version_increment = 1
+
         release_versions = self.get_release_versions(
             ref=ref, date=date, repo_path=repo_path
         )
@@ -191,11 +195,11 @@ class ReleaseApi(recipe_api.RecipeApi):
         if release_versions:
             latest_release_version = max(release_versions)
             # If the latest release version on branch matches input date, increment
-            # release number by 1.
+            # release number by release_version_increment.
             if latest_release_version.date == int(date):
                 release_version = attr.evolve(
                     release_version,
-                    release=latest_release_version.release + 1,
+                    release=latest_release_version.release + release_version_increment,
                 )
         return release_version
 

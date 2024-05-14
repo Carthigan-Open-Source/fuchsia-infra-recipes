@@ -206,9 +206,12 @@ def RunSteps(api, props):
             if not release_version:
                 # Look at origin, since target branch will not have a local copy
                 # at this point.
+                release_version_increment = props.release_version_increment
+
                 release_version = api.release.get_next_release_version(
                     ref=f"origin/{props.target_branch}",
                     date=api.time.utcnow().date().strftime("%Y%m%d"),
+                    release_version_increment=release_version_increment,
                     repo_path=integration_root,
                 )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
