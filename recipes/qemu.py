@@ -923,7 +923,6 @@ def build_qemu(
                     "-Dlibusb=disabled",
                     "-Dlinux_aio=disabled",
                     "-Dlinux_io_uring=disabled",
-                    "-Dlive_block_migration=disabled",
                     "-Dlzfse=disabled",
                     "-Dlzo=disabled",
                     "-Dmpath=disabled",
