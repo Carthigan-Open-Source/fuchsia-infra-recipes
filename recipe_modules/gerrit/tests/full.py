@@ -60,7 +60,6 @@ def RunSteps(api):
         reviewers=["test@example.com"],
         ccs=["test2@example.com"],
         notify="ALL",
-        tag="testing",
         patchset_level_comment={
             "message": "test comment",
             "unresolved": True,
