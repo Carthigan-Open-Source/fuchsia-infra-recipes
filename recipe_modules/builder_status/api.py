@@ -19,6 +19,8 @@ import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
 
 @dataclasses.dataclass
 class BuilderStatus:
+    _api: recipe_api.RecipeApi
+
     project: str
     bucket: str
     builder: str
@@ -30,9 +32,10 @@ class BuilderStatus:
 
     @property
     def link(self) -> str:
-        return (
-            f"https://ci.chromium.org/ui/p/{self.project}/builders/"
-            f"{self.bucket}/{self.builder}"
+        self._api.buildbucket.builder_url(
+            project=self.project,
+            bucket=self.bucket,
+            builder=self.builder,
         )
 
 
@@ -106,6 +109,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             )
 
         return BuilderStatus(
+            _api=self.m,
             project=project,
             bucket=bucket,
             builder=builder,
