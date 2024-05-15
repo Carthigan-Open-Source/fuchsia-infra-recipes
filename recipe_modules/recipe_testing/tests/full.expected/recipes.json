@@ -1023,11 +1023,11 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"buildbucket\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"build_id\": 100,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"buildbucket@appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"buildbucket.appspot.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/100@@@"
+      "@@@STEP_LINK@Build@https://buildbucket.appspot.com/build/100@@@"
     ]
   },
   {

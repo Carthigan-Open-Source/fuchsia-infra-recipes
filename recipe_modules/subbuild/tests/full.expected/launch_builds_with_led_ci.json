@@ -3,8 +3,8 @@
     "cmd": [],
     "name": "launch builds",
     "~followup_annotations": [
-      "@@@STEP_LINK@fuchsia/ci/builder-subbuild1@https://buildbucket@appspot.com/build/8945511751514863184@@@",
-      "@@@STEP_LINK@builder-subbuild2@https://buildbucket@appspot.com/build/8945511751514863185@@@"
+      "@@@STEP_LINK@fuchsia/ci/builder-subbuild1@https://buildbucket.appspot.com/build/8945511751514863184@@@",
+      "@@@STEP_LINK@builder-subbuild2@https://buildbucket.appspot.com/build/8945511751514863185@@@"
     ]
   },
   {
@@ -259,11 +259,11 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"buildbucket\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"build_id\": 8945511751514863184,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"buildbucket@appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"buildbucket.appspot.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/8945511751514863184@@@"
+      "@@@STEP_LINK@Build@https://buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
@@ -518,11 +518,11 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"buildbucket\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"build_id\": 8945511751514863185,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"buildbucket@appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"buildbucket.appspot.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/8945511751514863185@@@"
+      "@@@STEP_LINK@Build@https://buildbucket.appspot.com/build/8945511751514863185@@@"
     ]
   },
   {
