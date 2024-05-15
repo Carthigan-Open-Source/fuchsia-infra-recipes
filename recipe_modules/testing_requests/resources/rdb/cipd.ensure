@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/tools/rdb/${platform} git_revision:55e7dc5e9930547b32cebaf70ea912cc906d4c55
+infra/tools/rdb/${platform} git_revision:6e372741904fd28d8135ce623814ff0eaa06564e
