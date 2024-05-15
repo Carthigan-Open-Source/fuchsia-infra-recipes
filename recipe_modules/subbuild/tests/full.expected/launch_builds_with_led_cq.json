@@ -3,8 +3,8 @@
     "cmd": [],
     "name": "launch builds",
     "~followup_annotations": [
-      "@@@STEP_LINK@try/builder-subbuild1@https://ci.chromium.org/b/8945511751514863186@@@",
-      "@@@STEP_LINK@builder-subbuild2@https://ci.chromium.org/b/8945511751514863187@@@"
+      "@@@STEP_LINK@try/builder-subbuild1@https://buildbucket@appspot.com/build/8945511751514863186@@@",
+      "@@@STEP_LINK@builder-subbuild2@https://buildbucket@appspot.com/build/8945511751514863187@@@"
     ]
   },
   {
@@ -285,7 +285,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/8945511751514863186@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/8945511751514863186@@@"
     ]
   },
   {
@@ -566,7 +566,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/8945511751514863187@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/8945511751514863187@@@"
     ]
   },
   {

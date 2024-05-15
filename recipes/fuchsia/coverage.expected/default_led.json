@@ -201,8 +201,8 @@
     "cmd": [],
     "name": "launch builders",
     "~followup_annotations": [
-      "@@@STEP_LINK@coverage-builder@https://ci.chromium.org/b/87654321@@@",
-      "@@@STEP_LINK@coverage-builder2@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@coverage-builder@https://buildbucket@appspot.com/build/87654321@@@",
+      "@@@STEP_LINK@coverage-builder2@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
@@ -371,7 +371,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
@@ -540,7 +540,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {

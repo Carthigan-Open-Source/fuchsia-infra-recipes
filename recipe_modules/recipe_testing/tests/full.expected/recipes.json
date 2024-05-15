@@ -1027,7 +1027,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/100@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/100@@@"
     ]
   },
   {

@@ -7,8 +7,8 @@
     "cmd": [],
     "name": "launch builders",
     "~followup_annotations": [
-      "@@@STEP_LINK@profile-builder@https://ci.chromium.org/b/87654321@@@",
-      "@@@STEP_LINK@profile-builder2@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@profile-builder@https://buildbucket@appspot.com/build/87654321@@@",
+      "@@@STEP_LINK@profile-builder2@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
@@ -167,7 +167,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
@@ -326,7 +326,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
@@ -2468,7 +2468,7 @@
     "cmd": [],
     "name": "launch pgo builders",
     "~followup_annotations": [
-      "@@@STEP_LINK@pgo-builder@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@pgo-builder@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
@@ -2645,7 +2645,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Build@https://ci.chromium.org/b/87654321@@@"
+      "@@@STEP_LINK@Build@https://buildbucket@appspot.com/build/87654321@@@"
     ]
   },
   {
