@@ -133,8 +133,8 @@ def RunSteps(api, props):
             api.cipd_util.upload_package(
                 props.cipd_package, profile_path, {"pgo": "pgo"}
             )
-        else:
-            cas_digest = api.cas_util.upload(profile_dir, [profile_path])
+
+        cas_digest = api.cas_util.upload(profile_dir, [profile_path])
 
     trigger_pgo_builders(api, props, cas_digest)
 

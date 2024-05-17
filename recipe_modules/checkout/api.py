@@ -871,7 +871,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         if not self._pgo_profile_path:
             self._pgo_profile_path = self._fetch_toolchain_or_pgo_profile(
-                path, "pgo_profile", self._pgo_profile, ""
+                path, "pgo_profile", self._pgo_profile, "pgo"
             )
 
         # This information is consumed by `fx sync-to` to reproduce infra
