@@ -369,13 +369,35 @@ def fetch_cipd_packages(
                     "fuchsia/third_party/sysroot/linux", "integration", "linux"
                 )
 
-                stage0_compiler = api.file.read_json(
-                    "read stage0 version info",
-                    rust_dir.joinpath("src").joinpath("stage0.json"),
-                    test_data={"compiler": {"date": "01-01-1970", "version": "beta"}},
-                )["compiler"]
-                stage0_date = stage0_compiler["date"]
-                stage0_version = stage0_compiler["version"]
+                stage0_file = rust_dir.joinpath("src", "stage0")
+                stage0_date = None
+                stage0_version = None
+
+                if api.path.exists(api.path.start_dir / "mock_stage0"):
+                    api.path.mock_add_paths(stage0_file)
+                else:
+                    api.path.mock_remove_paths(stage0_file)
+
+                if api.path.exists(stage0_file):
+                    stage0_date_re = re.compile("compiler_date=(.*)")
+                    stage0_version_re = re.compile("compiler_version=(.*)")
+                    stage0_data = api.file.read_text(
+                        "read stage0 version info",
+                        stage0_file,
+                        test_data="compiler_date=01-01-1970\ncompiler_version=beta\n",
+                    )
+                    stage0_date = stage0_date_re.search(stage0_data).group(1)
+                    stage0_version = stage0_version_re.search(stage0_data).group(1)
+                else:
+                    stage0_compiler = api.file.read_json(
+                        "read stage0 version info",
+                        rust_dir.joinpath("src", "stage0.json"),
+                        test_data={
+                            "compiler": {"date": "01-01-1970", "version": "beta"}
+                        },
+                    )["compiler"]
+                    stage0_date = stage0_compiler["date"]
+                    stage0_version = stage0_compiler["version"]
 
                 api.url.get_file(
                     f"https://static.rust-lang.org/dist/{stage0_date}/channel-rust-{stage0_version}.toml",
@@ -764,36 +786,39 @@ def GenTests(api):
 
     for platform in ("linux", "mac", "win"):
         for arch in ("intel", "arm") if platform == "linux" else ("intel",):
-            for branch in ("main", "upstream/beta"):
-                # pylint: disable=use-maxsplit-arg
-                test = (
-                    api.buildbucket_util.test(
-                        f"rust_{arch}_{platform}_{branch.split('/')[-1]}",
-                        repo="third_party/rust",
-                        git_ref=f"refs/heads/{branch}",
+            for legacy_stage0 in ("_legacy_stage0", ""):
+                for branch in ("main", "upstream/beta"):
+                    # pylint: disable=use-maxsplit-arg
+                    test = (
+                        api.buildbucket_util.test(
+                            f"rust_{arch}_{platform}_{branch.split('/')[-1]}{legacy_stage0}",
+                            repo="third_party/rust",
+                            git_ref=f"refs/heads/{branch}",
+                        )
+                        + api.platform.name(platform)
+                        + api.platform.arch(arch)
+                        + properties(
+                            use_upstream_stage0=False,
+                            channel="beta" if "beta" in branch else None,
+                        )
+                        + api.step_data(
+                            "get LLVM repository",
+                            stdout=api.raw_io.output_text(
+                                "https://github.com/rust-lang/llvm-project.git"
+                            ),
+                        )
                     )
-                    + api.platform.name(platform)
-                    + api.platform.arch(arch)
-                    + properties(
-                        use_upstream_stage0=False,
-                        channel="beta" if "beta" in branch else None,
-                    )
-                    + api.step_data(
-                        "get LLVM repository",
-                        stdout=api.raw_io.output_text(
-                            "https://github.com/rust-lang/llvm-project.git"
-                        ),
-                    )
-                )
-                if platform != "win":
-                    test += api.step_data(
-                        "generate runtime spec", stdout=api.json.output([])
-                    )
-                    test += api.step_data(
-                        f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
-                        stdout=api.raw_io.output_text("relative/file/path"),
-                    )
-                yield test
+                    if platform != "win":
+                        test += api.step_data(
+                            "generate runtime spec", stdout=api.json.output([])
+                        )
+                        test += api.step_data(
+                            f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
+                            stdout=api.raw_io.output_text("relative/file/path"),
+                        )
+                    if not legacy_stage0:
+                        test += api.path.exists(api.path.start_dir / "mock_stage0")
+                    yield test
     yield (
         api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
         + api.platform.name("linux")
