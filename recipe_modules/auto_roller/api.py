@@ -942,26 +942,26 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if opts.wait_for_merge and details["status"] != "MERGED":
             return None
 
-        success_status = {"approved"}
+        success_statuses = {"approved"}
         if opts.permit_recommended:
-            success_status = {"approved", "recommended"}
-        failure_status = set(LABEL_STATUSES) - success_status
+            success_statuses.add("recommended")
+        failure_statuses = set(LABEL_STATUSES) - success_statuses
 
         # Wait on all extra non-CQ labels before checking CQ.
-        for label in opts.labels_to_wait_on or ():
+        for label in opts.labels_to_wait_on:
             with self.m.step.nest(f"check {label} label ({int(iteration)})") as pres:
-                pres.step_summary_text = "not set"
                 if label not in details["labels"]:
                     pres.step_summary_text = "no such label"
                     return PresubmitResult.FAILURE
+                votes = details["labels"].get(label)
                 for status in LABEL_STATUSES:
-                    if status in details["labels"][label]:
+                    if status in votes:
                         with self.m.step.nest("status") as status_pres:
                             status_pres.step_summary_text = status
-                if failure_status.intersection(details["labels"][label]):
+                if failure_statuses.intersection(votes):
                     pres.step_summary_text = "failed"
                     return PresubmitResult.FAILURE
-                if success_status.intersection(details["labels"][label]):
+                if success_statuses.intersection(votes):
                     pres.step_summary_text = "succeeded"
                 else:
                     pres.step_summary_text = "incomplete"
