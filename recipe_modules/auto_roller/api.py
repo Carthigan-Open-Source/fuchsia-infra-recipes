@@ -587,12 +587,17 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 extra_footers.append(f"Roller-Owners: {', '.join(opts.roller_owners)}")
             if opts.add_gitwatcher_ignore:
                 extra_footers.append("GitWatcher: ignore")
-            extra_footers.extend(
-                [
-                    "CQ-Do-Not-Cancel-Tryjobs: true",
-                    # Convert from a full change ID back to a partial change ID.
-                    f"Change-Id: {change_id.id}",
-                ]
+            if opts.labels_to_set.get("Commit-Queue", 1) != 0:
+                # `labels_to_set` will contain {"Commit-Queue": 0} if not using
+                # CQ.
+                #
+                # Don't cancel tryjobs after the CL is abandoned, so that all
+                # tryjob statuses can be viewed rather than just the first
+                # failure.
+                extra_footers.append("CQ-Do-Not-Cancel-Tryjobs: true")
+            extra_footers.append(
+                # Convert from a full change ID back to a partial change ID.
+                f"Change-Id: {change_id.id}",
             )
             if opts.no_tryjobs:
                 extra_footers.append("No-Try: true")
