@@ -1169,7 +1169,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"input\": {\"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\", \"notify\": \"ALL\"}}",
+      "{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"input\": {\"message\": \"Presubmit failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1189,14 +1189,14 @@
     "name": "abandon roll",
     "timeout": 600,
     "~followup_annotations": [
-      "@@@STEP_TEXT@CQ failed@@@",
+      "@@@STEP_TEXT@presubmit failed@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\",@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Presubmit failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\",@@@",
       "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
@@ -1208,7 +1208,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I520324b8ea4bfe51bb4d3690983686816663e896)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/fuchsia/builder)"
+      "humanReason": "Failed to roll changes: presubmit failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I520324b8ea4bfe51bb4d3690983686816663e896)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/fuchsia/builder)"
     },
     "name": "$result"
   }

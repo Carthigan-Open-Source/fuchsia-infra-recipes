@@ -64,37 +64,37 @@ CQ_SERVICE_ACCOUNT_DOMAIN = "luci-project-accounts.iam.gserviceaccount.com"
 LABEL_STATUSES = ("rejected", "approved", "disliked", "recommended")
 
 
-class CQResult(enum.Enum):
-    """Represents the result of waiting for CQ to complete."""
+class PresubmitResult(enum.Enum):
+    """Represents the result of presubmit checks on the roll CL."""
 
-    # CQ completed successfully.
+    # Presubmit checks completed successfully.
     SUCCESS = 1
 
-    # CQ tryjobs failed.
+    # Presubmit checks failed.
     FAILURE = 2
 
-    # Timed out waiting for CQ to finish.
+    # Timed out waiting for presubmit checks to finish.
     TIMEOUT = 3
 
     # The CL was manually abandoned.
     ABANDONED = 4
 
-    # The CL bypassed CQ.
+    # The CL bypassed presubmit checks.
     SKIPPED = 5
 
     # The CQ result cannot be determined because the CQ label was removed but
     # the CQ Bot result comment was not posted. This applies to dry run mode
     # only.
-    MISSING_COMMENT = 6
+    MISSING_CQ_COMMENT = 6
 
-    # The CL and CQ result were left for manual review.
+    # The CL was left for manual review, ignoring presubmit check results.
     LEFT_FOR_MANUAL_REVIEW = 7
 
 
 FAILURE_REASONS = {
-    CQResult.FAILURE: "CQ failed",
-    CQResult.TIMEOUT: "auto-roller timeout",
-    CQResult.ABANDONED: "CL manually abandoned",
+    PresubmitResult.FAILURE: "presubmit failed",
+    PresubmitResult.TIMEOUT: "auto-roller timeout",
+    PresubmitResult.ABANDONED: "CL manually abandoned",
 }
 
 
@@ -119,7 +119,7 @@ class GerritChange:
     # project and host are computed from remote.
     project = attr.ib(type=str, init=False)
     host = attr.ib(type=str, init=False)
-    cq_result = attr.ib(type=CQResult, default=None)
+    presubmit_result = attr.ib(type=PresubmitResult, default=None)
     _last_seen_status = attr.ib(type=str, default="")
     _revision = attr.ib(type=str, default="", init=False)
 
@@ -161,10 +161,10 @@ class GerritChange:
         A roll is considered successful if CQ passed, or if CQ was
         bypassed and (for a non-dry run) the change was force-submitted.
         """
-        return self.cq_result in (
-            CQResult.SUCCESS,
-            CQResult.SKIPPED,
-            CQResult.LEFT_FOR_MANUAL_REVIEW,
+        return self.presubmit_result in (
+            PresubmitResult.SUCCESS,
+            PresubmitResult.SKIPPED,
+            PresubmitResult.LEFT_FOR_MANUAL_REVIEW,
         )
 
     @property
@@ -183,7 +183,7 @@ class GerritChange:
         """Raise an informative StepFailure if CQ failed."""
         if not self.success:
             raise recipe_api.StepFailure(
-                f"Failed to roll changes: {FAILURE_REASONS[self.cq_result]}.\n\n"
+                f"Failed to roll changes: {FAILURE_REASONS[self.presubmit_result]}.\n\n"
                 f"[{GERRIT_LINK_NAME}]({self.url})\n\n"
                 f"[Retrigger]({self.retrigger_link})"
             )
@@ -217,7 +217,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     Options = Options
 
-    CQResult = CQResult
+    PresubmitResult = PresubmitResult
     GerritChange = GerritChange
 
     def attempt_roll(
@@ -339,7 +339,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         clear_commit_queue = opts.labels_to_set.get("Commit-Queue", True)
 
         if opts.force_submit:
-            change.cq_result = CQResult.SKIPPED
+            change.presubmit_result = PresubmitResult.SKIPPED
             if opts.dry_run:
                 self._ensure_abandoned(
                     change,
@@ -354,13 +354,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # If uploading the CL for manual review, don't bother to wait for CQ,
         # and don't try to submit/abandon.
         if opts.reviewer_emails:
-            change.cq_result = CQResult.LEFT_FOR_MANUAL_REVIEW
+            change.presubmit_result = PresubmitResult.LEFT_FOR_MANUAL_REVIEW
             return change
 
         # If we already have a CQ result for this change (e.g. because we found
         # a previous dry run attempt) then don't bother rerunning CQ.
-        if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
-            change.cq_result = self._wait_for_cq(change, opts)
+        if (
+            not change.presubmit_result
+            or change.presubmit_result == PresubmitResult.MISSING_CQ_COMMENT
+        ):
+            change.presubmit_result = self._wait_for_cq(change, opts)
 
         try:
             if not change.success and opts.cc_on_failure_emails:
@@ -541,16 +544,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     # it's likely a waste of resources to do additional dry
                     # runs.
                     self.m.step.empty("no new changes to dry-run")
-                    cq_result = None
+                    presubmit_result = None
                     if not opts.force_submit:
-                        cq_result = self._cq_dry_run_result(dupe_details)
+                        presubmit_result = self._cq_dry_run_result(dupe_details)
                     return GerritChange(
                         api=self.m,
                         remote=opts.remote,
                         upstream_ref=opts.upstream_ref,
                         id=change_id,
                         dry_run=opts.dry_run,
-                        cq_result=cq_result,
+                        presubmit_result=presubmit_result,
                         last_seen_status=dupe_details["status"],
                     )
 
@@ -929,11 +932,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#get-change-detail
 
         if details["status"] == "ABANDONED":
-            return CQResult.ABANDONED
+            return PresubmitResult.ABANDONED
 
         # If it merged, we're done! (Even if this is a dry run.)
         if details["status"] == "MERGED":
-            return CQResult.SUCCESS
+            return PresubmitResult.SUCCESS
 
         # Ignore the state of other gerrit labels when wait_for_merge is set.
         if opts.wait_for_merge and details["status"] != "MERGED":
@@ -950,14 +953,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 pres.step_summary_text = "not set"
                 if label not in details["labels"]:
                     pres.step_summary_text = "no such label"
-                    return CQResult.FAILURE
+                    return PresubmitResult.FAILURE
                 for status in LABEL_STATUSES:
                     if status in details["labels"][label]:
                         with self.m.step.nest("status") as status_pres:
                             status_pres.step_summary_text = status
                 if failure_status.intersection(details["labels"][label]):
                     pres.step_summary_text = "failed"
-                    return CQResult.FAILURE
+                    return PresubmitResult.FAILURE
                 if success_status.intersection(details["labels"][label]):
                     pres.step_summary_text = "succeeded"
                 else:
@@ -969,7 +972,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # handled through labels_to_wait_on above, and if we got here that
         # non-CQ presubmit system has passed.)
         if "Commit-Queue" not in details["labels"]:
-            return CQResult.SUCCESS
+            return PresubmitResult.SUCCESS
 
         # If the properties say to set Commit-Queue to 1 regardless of whether
         # this is a dry run then we're likely mixing CQ with other presubmits,
@@ -988,7 +991,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # no chance that we might see that the CL hasn't merged with the CQ+2
             # label unset on a successful CQ.
             if "approved" not in details["labels"]["Commit-Queue"]:
-                return CQResult.FAILURE
+                return PresubmitResult.FAILURE
 
         # CQ is still running.
         return None
@@ -1014,20 +1017,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
         for message in cq_messages[0:2]:
             for msg in PASSED_DRY_RUN_MESSAGES:
                 if msg in message["message"]:
-                    return CQResult.SUCCESS
+                    return PresubmitResult.SUCCESS
             for msg in FAILED_DRY_RUN_MESSAGES:
                 if msg in message["message"]:
-                    return CQResult.FAILURE
+                    return PresubmitResult.FAILURE
 
             # If we see a message that CQ is starting, don't check any more messages
             # because they refer to prior CQ runs.
             for msg in START_MESSAGES:
                 if msg in message["message"]:
-                    return CQResult.MISSING_COMMENT
+                    return PresubmitResult.MISSING_CQ_COMMENT
 
         # If we're here, the CQ label was removed but CQ Bot didn't comment the
         # status yet.
-        return CQResult.MISSING_COMMENT  # pragma: no cover
+        return PresubmitResult.MISSING_CQ_COMMENT  # pragma: no cover
 
     def _secs_remaining_in_build(self):
         current_time = self.m.time.time()
@@ -1037,7 +1040,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _wait_for_cq(self, change_id, opts):
         """Polls gerrit to see if CQ was successful.
 
-        Returns a CQResult representing the status of CQ.
+        Returns a PresubmitResult representing the status of CQ.
         """
         # Wait 30 seconds before polling for the first time to guard against Gerrit
         # minor replication delays.
@@ -1059,7 +1062,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             for i in itertools.count():
                 # Check the status of the CL.
                 status = self._is_cq_complete(i, change_id, opts)
-                if status == CQResult.MISSING_COMMENT:
+                if status == PresubmitResult.MISSING_CQ_COMMENT:
                     # Unset the flag so that we no longer tolerate a missing CQ
                     # result comment.
                     if wait_for_comment:
@@ -1079,7 +1082,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     break
                 self.m.time.sleep(opts.poll_interval_secs)
 
-        return CQResult.TIMEOUT
+        return PresubmitResult.TIMEOUT
 
     def _ensure_abandoned(
         self,
@@ -1090,9 +1093,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         retrigger_link=False,
     ):
         if not reason:
-            reason = FAILURE_REASONS[change.cq_result]
+            reason = FAILURE_REASONS[change.presubmit_result]
 
-        if change.cq_result == CQResult.TIMEOUT and clear_commit_queue:
+        if change.presubmit_result == PresubmitResult.TIMEOUT and clear_commit_queue:
             # CQ automatically removes the CQ label in case of a tryjob
             # failure, but if CQ has not yet completed then we'll need to
             # remove the label ourselves so that CQ doesn't submit the CL right
