@@ -110,7 +110,7 @@ def GenTests(api):
         return api.properties(**props)
 
     yield (
-        test("keep_cl_for_manual_review", status="SUCCESS")
+        test("keep_cl_for_manual_review")
         + properties(
             dry_run=True,
             reviewer_emails=["reviewer@example.com"],
@@ -540,4 +540,62 @@ def GenTests(api):
             ),
         )
         + api.auto_roller.success(iteration=1)
+    )
+
+    yield (
+        test("extra_labels__wait_for_merge")
+        + properties(
+            labels_to_wait_on=["Verified"],
+            wait_for_merge=True,
+        )
+        + api.step_data(
+            "check for completion.check if done (0)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "labels": {"Verified": {"approved": {}}},
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.step_data(
+            "check for completion.check if done (1)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "labels": {"Verified": {"approved": {}}},
+                    "status": "MERGED",
+                }
+            ),
+        )
+        + api.auto_roller.success(iteration=1)
+    )
+
+    # The roller should exit early if one of the extra labels is marked as
+    # rejected, even if `wait_for_merge` is set, because presumably the
+    # presubmit failure will prevent the CL from merging.
+    yield (
+        test("extra_labels__wait_for_merge__failure", status="FAILURE")
+        + properties(
+            labels_to_wait_on=["Verified"],
+            wait_for_merge=True,
+        )
+        + api.step_data(
+            "check for completion.check if done (0)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "labels": {
+                        "Verified": {
+                            "rejected": {},
+                        }
+                    },
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.auto_roller.failure()
     )

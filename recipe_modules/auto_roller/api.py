@@ -938,10 +938,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if details["status"] == "MERGED":
             return PresubmitResult.SUCCESS
 
-        # Ignore the state of other gerrit labels when wait_for_merge is set.
-        if opts.wait_for_merge and details["status"] != "MERGED":
-            return None
-
         success_statuses = {"approved"}
         if opts.permit_recommended:
             success_statuses.add("recommended")
@@ -966,6 +962,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 else:
                     pres.step_summary_text = "incomplete"
                     return None
+
+        # Check for the merged status only *after* checking `labels_to_wait_on`
+        # so that we exit early if presubmits failed, rather than waiting for
+        # the roller to time out.
+        if opts.wait_for_merge and details["status"] != "MERGED":
+            return None
 
         # If there's no "Commit-Queue" label don't attempt to wait on CQ to
         # complete. (Presumably there's a non-CQ presubmit system that was
