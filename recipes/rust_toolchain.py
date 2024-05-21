@@ -446,9 +446,6 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
     """
     host_platform = api.cipd_util.platform_name
 
-    if api.platform.is_win:
-        return
-
     host_manifests = [
         "manifest-cargo",
         "manifest-clippy-preview",
@@ -812,10 +809,11 @@ def GenTests(api):
                         test += api.step_data(
                             "generate runtime spec", stdout=api.json.output([])
                         )
-                        test += api.step_data(
-                            f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
-                            stdout=api.raw_io.output_text("relative/file/path"),
-                        )
+                    cipd_platform = platform.replace("win", "windows")
+                    test += api.step_data(
+                        f"generate host manifest file paths for {cipd_platform}-{recipe_arch_to_cipd_arch[arch]}",
+                        stdout=api.raw_io.output_text("relative/file/path"),
+                    )
                     if not legacy_stage0:
                         test += api.path.exists(api.path.start_dir / "mock_stage0")
                     yield test
