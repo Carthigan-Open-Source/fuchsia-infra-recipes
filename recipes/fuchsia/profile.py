@@ -81,6 +81,7 @@ def RunSteps(api, props):
         builds = [s.build_proto for s in subbuilds.values()]
 
     profile_file_list = []
+    profile_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("profile_inputs"))
     for build in builds:
         task_ids = get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
@@ -99,6 +100,12 @@ def RunSteps(api, props):
                     step_name="extract",
                     task_result=result,
                 )
+                profile_inputs_tree.register_link(
+                    target=results_dir,
+                    linkname=profile_inputs_tree.root.joinpath(
+                        f"{build.builder.builder}-{result.name}"
+                    ),
+                )
                 raw_profiles = api.file.glob_paths(
                     "find raw profiles",
                     results_dir,
@@ -106,6 +113,9 @@ def RunSteps(api, props):
                     test_data=(["foo.profraw"]),
                 )
                 profile_file_list.extend(raw_profiles)
+
+    profile_inputs_tree.create_links("create tree of profile inputs")
+    api.cas_util.upload(profile_inputs_tree.root, step_name="upload profile inputs")
 
     cas_digest = ""
 
