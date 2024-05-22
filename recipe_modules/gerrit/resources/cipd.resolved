@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/tools/luci/gerrit/linux-amd64
-	git_revision:3f8410f81291a5c3b275cb3ead7385a2fb0a0c3f
-	L52_kb6eGGF2TSZlvwDaeAvXDyB2E8u5qLQLCxs99x0C
+	git_revision:124f4030e1c178899141a7761cb2d29f72b04ddd
+	Q6rhDwYVmj3vERQRr2pHEwG6Q7iqaxGcvcsz2Y6E6XIC
 
 infra/tools/luci/gerrit/mac-amd64
-	git_revision:3f8410f81291a5c3b275cb3ead7385a2fb0a0c3f
-	8wYtVWbbC0dnHVSsve-uLFgDePpRWghskMrKIi2u_ZcC
+	git_revision:124f4030e1c178899141a7761cb2d29f72b04ddd
+	yQ_kVRsOalhuQYorWLd-jX4YF0UKKlW0M7o7g4o29QMC
 
 infra/tools/luci/gerrit/mac-arm64
-	git_revision:3f8410f81291a5c3b275cb3ead7385a2fb0a0c3f
-	fNnqNuut2BS7IudO_y243Sq5KmmWDGi338GPi7E0e78C
+	git_revision:124f4030e1c178899141a7761cb2d29f72b04ddd
+	FanoQYAkli3n9erfj7XBdpO7aUkQW72RFGAecMO3DD8C
