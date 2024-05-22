@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/cipd-resolver/${platform} git_revision:48f33d53a9debe6046b36ef80994a02af633850b
+fuchsia/infra/cipd-resolver/${platform} git_revision:e56ab78f2bfadfda27274574dea3737a64bc9146
