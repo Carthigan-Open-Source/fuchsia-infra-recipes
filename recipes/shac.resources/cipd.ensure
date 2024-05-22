@@ -11,4 +11,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/shac/${platform} git_revision:7e0cb4c2338fcd5005876da9ef0ddf4df29e1be1
+fuchsia/shac/${platform} git_revision:d2ee6f43f9ef0be1d59771b4cddc771fad981744
