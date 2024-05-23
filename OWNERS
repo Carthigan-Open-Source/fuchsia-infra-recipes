@@ -19,4 +19,4 @@ copybara-worker-blackhole@google.com
 # source-of-truth recipe code.
 per-file **.expected/*.json = *
 
-per-file recipes/rust_toolchain.** = dkoloski@google.com,etryzelaar@google.com,josephry@google.com,tmandry@google.com
+per-file recipes/rust_toolchain.** = dkoloski@google.com,etryzelaar@google.com,pineapple@google.com,tmandry@google.com
