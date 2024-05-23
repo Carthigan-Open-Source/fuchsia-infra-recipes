@@ -106,13 +106,18 @@ def RunSteps(api, props):
                         f"{build.builder.builder}-{result.name}"
                     ),
                 )
-                raw_profiles = api.file.glob_paths(
-                    "find raw profiles",
-                    results_dir,
-                    "**/*.profraw",
-                    test_data=(["foo.profraw"]),
+                host_profiles = api.file.listdir(
+                    "find host raw profiles",
+                    results_dir.joinpath("llvm-profile"),
+                    recursive=True,
                 )
-                profile_file_list.extend(raw_profiles)
+                target_profiles = api.file.listdir(
+                    "find target raw profiles",
+                    results_dir.joinpath("v2", "llvm-profile"),
+                    recursive=True,
+                )
+                profile_file_list.extend(host_profiles)
+                profile_file_list.extend(target_profiles)
 
     profile_inputs_tree.create_links("create tree of profile inputs")
     api.cas_util.upload(profile_inputs_tree.root, step_name="upload profile inputs")

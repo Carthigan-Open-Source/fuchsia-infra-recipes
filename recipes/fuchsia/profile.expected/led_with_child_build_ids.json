@@ -1740,9 +1740,9 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/610_tmp_1/test_results",
-      "**/*.profraw"
+      "listdir",
+      "[CLEANUP]/610_tmp_1/test_results/llvm-profile",
+      "--recursive"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1757,11 +1757,40 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for Linux.find raw profiles",
+    "name": "process result for Linux.find host raw profiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/610_tmp_1/test_results/foo.profraw@@@",
-      "@@@STEP_LOG_END@glob@@@"
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/610_tmp_1/test_results/v2/llvm-profile",
+      "--recursive"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for Linux.find target raw profiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
@@ -1833,9 +1862,9 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/810_tmp_1/test_results",
-      "**/*.profraw"
+      "listdir",
+      "[CLEANUP]/810_tmp_1/test_results/llvm-profile",
+      "--recursive"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1850,11 +1879,40 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for QEMU-(2).find raw profiles",
+    "name": "process result for QEMU-(2).find host raw profiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/810_tmp_1/test_results/foo.profraw@@@",
-      "@@@STEP_LOG_END@glob@@@"
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/810_tmp_1/test_results/v2/llvm-profile",
+      "--recursive"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for QEMU-(2).find target raw profiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
@@ -1926,9 +1984,9 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/910_tmp_1/test_results",
-      "**/*.profraw"
+      "listdir",
+      "[CLEANUP]/910_tmp_1/test_results/llvm-profile",
+      "--recursive"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1943,11 +2001,40 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for QEMU-(3).find raw profiles",
+    "name": "process result for QEMU-(3).find host raw profiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/910_tmp_1/test_results/foo.profraw@@@",
-      "@@@STEP_LOG_END@glob@@@"
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/910_tmp_1/test_results/v2/llvm-profile",
+      "--recursive"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for QEMU-(3).find target raw profiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
@@ -2121,10 +2208,7 @@
       "merge",
       "-o",
       "[CLEANUP]/profdata_tmp_1/default.profdata",
-      "--failure-mode=any",
-      "[CLEANUP]/610_tmp_1/test_results/foo.profraw",
-      "[CLEANUP]/810_tmp_1/test_results/foo.profraw",
-      "[CLEANUP]/910_tmp_1/test_results/foo.profraw"
+      "--failure-mode=any"
     ],
     "luci_context": {
       "realm": {
