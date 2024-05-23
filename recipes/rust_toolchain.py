@@ -287,18 +287,18 @@ def RunSteps(api, props):
             dist="dist",
         )
 
-        # Rust & Clang disagree on the triple for M1 Macs, do a replacement
-        # so it can find the correct llvm build directory.
-        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
-            "arm64-apple-darwin", "aarch64-apple-darwin"
-        )
-        api.file.copy(
-            "distribute llvm-profdata",
-            source=build_dir.joinpath(
-                "fuchsia-build", host_triple, "llvm", "bin", "llvm-profdata"
-            ),
-            dest=pkg_dir / "bin",
-        )
+    # Rust & Clang disagree on the triple for M1 Macs, do a replacement
+    # so it can find the correct llvm build directory.
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+        "arm64-apple-darwin", "aarch64-apple-darwin"
+    )
+    api.file.copy(
+        "distribute llvm-profdata",
+        source=build_dir.joinpath(
+            "fuchsia-build", host_triple, "llvm", "bin", exe("llvm-profdata", api)
+        ),
+        dest=pkg_dir / "bin",
+    )
 
     if not props.local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
@@ -455,7 +455,7 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
         "manifest-rustfmt-preview",
         "manifest-rust-src",
     ]
-    extra_files = [pkg_dir.joinpath("bin", "llvm-profdata")]
+    extra_files = [pkg_dir.joinpath("bin", exe("llvm-profdata", api))]
     version_name = "rust"
     step_name = f"generate host manifest file paths for {host_platform}"
     pkg_name = f"fuchsia/third_party/{product}/host/{host_platform}"
@@ -759,6 +759,12 @@ def run_tests(
                         "stop",
                     ],
                 )
+
+
+def exe(name, api):
+    if api.platform.is_win:
+        return name + ".exe"
+    return name
 
 
 def GenTests(api):
