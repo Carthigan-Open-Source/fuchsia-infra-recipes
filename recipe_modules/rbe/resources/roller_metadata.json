@@ -1,6 +1,4 @@
 {
   "ref": "latest",
-  "tag": "re_client_version",
-  "_comment": "TODO(https://fxbug.dev/341709889): Fix duplicate tag and re-enable",
-  "do_not_autoroll": true
+  "tag": "re_client_version"
 }
