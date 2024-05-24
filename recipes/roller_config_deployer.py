@@ -45,13 +45,16 @@ def RunSteps(api, props):
         )
         repos_json_file[remote] = relative_output_path
         api.file.write_json("write repos list", repos_json_path, repos_json_file)
-    # Run roller-configurator resolve to get JSON output
+    # Exit early if no rollers.textproto file exists
     absolute_output_path = (
         integration_checkout_dir
         / "infra/config/common/roller_configs"
         / relative_output_path
     )
     path_to_roller_config = triggering_repo_dir / "rollers.textproto"
+    if not api.path.exists(path_to_roller_config):
+        return
+    # Run roller-configurator resolve to get JSON output
     api.roller_configurator.resolve(absolute_output_path, path_to_roller_config)
 
     # Run gen.sh to update the list of builders
@@ -73,6 +76,7 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration"
         ),
     )
+
     yield api.buildbucket_util.test(
         "path_in_repos",
         project="fuchsia",
@@ -80,10 +84,24 @@ def GenTests(api):
     ) + api.properties(input_properties) + api.auto_roller.success() + api.step_data(
         "read repos list",
         api.file.read_json({"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}),
+    ) + api.path.exists(
+        api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
     )
 
-    yield api.test("path_not_in_repos") + api.buildbucket.ci_build(
-        project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
+    yield api.buildbucket_util.test(
+        "path_not_in_repos",
+        project="fuchsia",
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
     ) + api.properties(input_properties) + api.auto_roller.success() + api.step_data(
+        "read repos list", api.file.read_json({})
+    ) + api.path.exists(
+        api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
+    )
+
+    yield api.buildbucket_util.test(
+        "rollers_textproto_file_not_found",
+        project="fuchsia",
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
+    ) + api.properties(input_properties) + api.step_data(
         "read repos list", api.file.read_json({})
     )
