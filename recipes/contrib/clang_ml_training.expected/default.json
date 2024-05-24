@@ -8289,9 +8289,102 @@
       "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  },@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/experimental.cfg\"@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
       "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/config.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.arm64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/config.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@config.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.arm64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@experimental.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[START_DIR]/fuchsia/out/arm64/joint_reproxy.cfg"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.arm64.build.join reproxy configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@joint_reproxy.cfg@@@"
     ]
   },
   {
@@ -8542,7 +8635,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/arm64/linux_x64/bootstrap",
       "--re_proxy=[START_DIR]/fuchsia/out/arm64/linux_x64/reproxy",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/arm64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -9141,7 +9234,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/arm64/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/arm64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -11118,9 +11211,102 @@
       "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  },@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/experimental.cfg\"@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
       "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/config.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.x64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/config.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@config.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.x64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@experimental.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[START_DIR]/fuchsia/out/x64/joint_reproxy.cfg"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.x64.build.join reproxy configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@joint_reproxy.cfg@@@"
     ]
   },
   {
@@ -11211,7 +11397,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/x64/linux_x64/bootstrap",
       "--re_proxy=[START_DIR]/fuchsia/out/x64/linux_x64/reproxy",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/x64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -11442,7 +11628,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/x64/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/x64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -16182,9 +16368,102 @@
       "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  },@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/experimental.cfg\"@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
       "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/config.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.arm64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/config.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_END@config.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.arm64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_END@experimental.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[START_DIR]/fuchsia/out/arm64/joint_reproxy.cfg"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.arm64.build.join reproxy configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_END@joint_reproxy.cfg@@@"
     ]
   },
   {
@@ -16275,7 +16554,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/arm64/linux_x64/bootstrap",
       "--re_proxy=[START_DIR]/fuchsia/out/arm64/linux_x64/reproxy",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/arm64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -16506,7 +16785,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/arm64/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/arm64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -18168,9 +18447,102 @@
       "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  },@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/experimental.cfg\"@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
       "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/config.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.x64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/config.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_END@config.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.x64.build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_END@experimental.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[START_DIR]/fuchsia/out/x64/joint_reproxy.cfg"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.x64.build.join reproxy configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_END@joint_reproxy.cfg@@@"
     ]
   },
   {
@@ -18261,7 +18633,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/x64/linux_x64/bootstrap",
       "--re_proxy=[START_DIR]/fuchsia/out/x64/linux_x64/reproxy",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/x64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -18492,7 +18864,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/x64/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/x64/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

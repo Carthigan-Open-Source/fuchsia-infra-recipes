@@ -1005,9 +1005,66 @@
       "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  },@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/experimental.cfg\"@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
       "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
       "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/config.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/config.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@experimental.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
+    ],
+    "infra_step": true,
+    "name": "build.join reproxy configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@joint_reproxy.cfg@@@"
     ]
   },
   {
@@ -1198,7 +1255,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--re_proxy=[START_DIR]/fuchsia/out/not-default/linux_x64/reproxy",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1676,7 +1733,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

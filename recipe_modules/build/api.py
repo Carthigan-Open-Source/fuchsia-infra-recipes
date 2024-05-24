@@ -722,13 +722,33 @@ class _GNResults:
         rbe_config_manifest = self._api.file.read_json(
             "read rbe_config manifest",
             self.build_dir / RBE_CONFIG_JSON,
-            test_data=[{"path": "../../path/to/rbe/config.cfg"}],
+            test_data=[
+                {
+                    "path": "../../path/to/rbe/config.cfg",
+                },
+                {
+                    "path": "../../path/to/rbe/experimental.cfg",
+                },
+            ],
         )
-        assert len(rbe_config_manifest) == 1
-        rbe_config_path = self._api.path.abs_to_path(
-            self._api.path.realpath(self.build_dir / rbe_config_manifest[0]["path"])
+        reproxy_config_paths = [
+            self._api.path.abs_to_path(
+                self._api.path.realpath(self.build_dir / m["path"])
+            )
+            for m in rbe_config_manifest
+        ]
+
+        # If the manifest lists additional reproxy configurations,
+        # concatenate them together.
+        all_config_text = [
+            self._api.file.read_text(f"read proxy cfg {cfg}", cfg)
+            for cfg in reproxy_config_paths
+        ]
+        joint_config = self.build_dir / "joint_reproxy.cfg"
+        self._api.file.write_text(
+            "join reproxy configs", joint_config, "".join(all_config_text)
         )
-        return rbe_config_path
+        return joint_config
 
     @functools.cached_property
     def vnames_json_path(self):
