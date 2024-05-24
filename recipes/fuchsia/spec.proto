@@ -34,6 +34,10 @@ message Fuchsia {
   // The GCS bucket to upload build artifacts to.
   string artifact_gcs_bucket = 5;
 
+  // The CIPD package base prefix to release all boards specified in the
+  // `boards.json` build API module. No upload will happen if this is empty.
+  string board_cipd_prefix = 6;
+
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
     // Jiri <package> attribute values indicating additional packages to fetch

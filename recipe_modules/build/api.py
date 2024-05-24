@@ -31,6 +31,7 @@ FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
 # Manifests produced by the build.
 BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
+BOARDS_JSON = "boards.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
@@ -260,6 +261,21 @@ class _FuchsiaBuildResults:
                     )
                 copy_mapping[dest] = source
         return copy_mapping
+
+    @functools.cached_property
+    def boards(self):
+        """Parses the `boards` build api module to create a mapping of board
+        names to their paths.
+
+        Returns:
+            A mapping of released board name to absolute board artifact path.
+        """
+        boards = self._api.file.read_json(
+            f"read {BOARDS_JSON}",
+            self.build_dir / BOARDS_JSON,
+            test_data=[{"name": "foo", "outdir": "obj/foo-board"}],
+        )
+        return {board["name"]: self.build_dir / board["outdir"] for board in boards}
 
     @functools.cached_property
     def generated_sources(self):

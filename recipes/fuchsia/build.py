@@ -279,6 +279,20 @@ def run_build_steps(
                 cas_digests,
             )
 
+        if spec.board_cipd_prefix:
+            for board_name, board_path in build_results.boards.items():
+                with api.step.nest(
+                    f"publish board to CIPD: {board_name}"
+                ) as presentation:
+                    publish_tree(
+                        api,
+                        checkout,
+                        spec,
+                        "%s/%s" % (spec.board_cipd_prefix.rstrip("/"), board_name),
+                        board_path,
+                        cas_digests,
+                    )
+
     if cas_digests:
         with api.step.nest("set cas_digests output property") as presentation:
             presentation.properties["cas_digests"] = cas_digests
@@ -659,6 +673,7 @@ def GenTests(api):
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
                 artifact_gcs_bucket="fuchsia-infra-artifacts",
+                board_cipd_prefix="fuchsia/assembly/boards",
             ),
             **kwargs,
         )
