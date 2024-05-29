@@ -13,7 +13,14 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
         if path_to_text_proto:
             args.append("--config")
             args.append(path_to_text_proto)
-        return self._run(subcommand, args)
+        try:
+            return self._run(
+                subcommand,
+                args,
+                stdout=self.m.raw_io.output_text(add_output_log=True),
+            )
+        except self.m.step.StepFailure as step_failure:
+            raise self.m.step.StepFailure("the rollers.textproto is incorrect")
 
     def resolve(self, output_path, path_to_text_proto=None):
         """Process a rollers.textproto file.

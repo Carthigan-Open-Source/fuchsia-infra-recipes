@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/roller_configurator",
-    "recipe_engine/buildbucket",
 ]
 
 
@@ -17,6 +17,13 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic") + api.buildbucket.ci_build(
-        project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
+    yield api.buildbucket_util.test(
+        "basic", project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
     )
+
+    yield api.buildbucket_util.test(
+        "error",
+        project="fuchsia",
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
+        status="FAILURE",
+    ) + api.step_data("validate", retcode=1)

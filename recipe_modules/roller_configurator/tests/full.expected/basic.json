@@ -137,7 +137,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "validate"
+    "name": "validate",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -177,7 +180,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "validate (2)"
+    "name": "validate (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
