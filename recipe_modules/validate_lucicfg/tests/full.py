@@ -87,7 +87,7 @@ def GenTests(api):
             nesting=nesting,
         )
         + api.post_process(
-            post_process.ResultReasonRE,
+            post_process.SummaryMarkdownRE,
             re.escape(api.validate_lucicfg.NEW_BUILDERS_IN_CQ_MSG),
         )
     )
@@ -104,7 +104,7 @@ def GenTests(api):
             nesting=nesting,
         )
         + api.post_process(
-            post_process.ResultReasonRE,
+            post_process.SummaryMarkdownRE,
             re.escape(api.validate_lucicfg.CQ_BUILDERS_DELETED_MSG),
         )
     )
