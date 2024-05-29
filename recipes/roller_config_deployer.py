@@ -54,6 +54,7 @@ def RunSteps(api, props):
     path_to_roller_config = triggering_repo_dir / "rollers.textproto"
     if not api.path.exists(path_to_roller_config):
         return
+    api.file.ensure_directory("ensure output directory", absolute_output_path.parent)
     # Run roller-configurator resolve to get JSON output
     api.roller_configurator.resolve(absolute_output_path, path_to_roller_config)
 
