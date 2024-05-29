@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
 ]
 
@@ -20,21 +19,29 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    # Note that we only support Git checkouts. Jiri checkouts are not expected
-    # to have submodules.
-    checkout_dir = api.path.mkdtemp("checkout")
-    api.git_checkout(props.remote, path=checkout_dir)
+    checkout_dir, _ = api.git_checkout(
+        props.remote,
+        # No need to actually check out all the submodules, we're just going to
+        # update their pinned versions.
+        submodules=False,
+    )
+
     with api.context(cwd=checkout_dir):
         api.git.update_submodule(
             paths=props.submodule_paths,
-            init=False,
+            # We don't initializing submodules during the checkout. `git
+            # submodule update` doesn't work on uninitialized submodules, so we
+            # have to initialize the submodules that we're rolling.
+            init=True,
             remote=True,
+            # Don't bother fetching objects.
+            fetch=False,
         )
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=checkout_dir,
-        # TODO(atyfto): Improve the commit message.
+        # TODO(olivernewman): Improve the commit message.
         commit_message="[roll] Update submodules",
     )
     return api.auto_roller.raw_result(change)
