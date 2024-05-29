@@ -276,6 +276,11 @@ def run_build_steps(
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]
 
+    if output_props.get(api.checkout.CACHED_REVISION_PROPERTY):
+        presentation.step_text = "(cache hit)"
+    else:
+        presentation.step_text = "(cache miss)"
+
     # The subbuild attaches many useful logs to its top-level build step. Copy
     # them through so they're accessible from the parent build without needing
     # to click through to the subbuild.
@@ -596,6 +601,7 @@ def GenTests(api):
             "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
             "rpl_files": ["log.rrpl"],
+            "cached_revision": "abc132",
         },
         status="FAILURE",
     )

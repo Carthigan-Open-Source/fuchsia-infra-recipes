@@ -597,6 +597,15 @@ def GenTests(api):
         + api.checkout.source_info(source_info)
     )
 
+    yield (
+        api.buildbucket_util.test("use_incremental_cache_miss", tryjob=False)
+        + api.properties(use_incremental_cache=True)
+        + api.checkout.source_info(source_info)
+        + api.step_data(
+            "checkout.get cached revision", api.raw_io.stream_output_text("")
+        )
+    )
+
     # No gerrit_changes or gitiles_commit.
     yield api.test("empty_build_input") + api.checkout.source_info(source_info)
 

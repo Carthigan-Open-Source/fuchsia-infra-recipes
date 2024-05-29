@@ -69,6 +69,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
+      "@@@STEP_TEXT@(cache miss)@@@",
       "@@@STEP_SUMMARY_TEXT@a summary@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
       "@@@STEP_LINK@foo.txt@https://logs.example.com/foo.txt@@@",

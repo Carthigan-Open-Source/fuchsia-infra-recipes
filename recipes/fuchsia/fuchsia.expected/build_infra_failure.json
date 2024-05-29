@@ -70,6 +70,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
+      "@@@STEP_TEXT@(cache miss)@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
       "@@@SET_BUILD_PROPERTY@child_build_id@\"8945511751514863184\"@@@",
       "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@",

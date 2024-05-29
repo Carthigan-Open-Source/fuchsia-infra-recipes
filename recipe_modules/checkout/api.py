@@ -696,6 +696,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             resolved_revision = self._resolve_cached_revision(project)
             if resolved_revision:
                 cached_revision = resolved_revision
+                self._presentation.step_text = "(cache hit)"
+            else:
+                self._presentation.step_text = "(cache miss)"
 
         # TODO(https://fxbug.dev/319943920): Reenable on integration patches once bug is fixed.
         has_integration_patch = False
