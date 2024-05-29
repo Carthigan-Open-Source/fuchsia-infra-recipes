@@ -95,6 +95,7 @@ def RunSteps(api, props):
         project=props.project,
         manifest=props.manifest,
         remote=props.remote,
+        allow_skipping_patch=props.allow_skipping_patch,
     )
 
     integration_root = checkout.project_path(props.project)

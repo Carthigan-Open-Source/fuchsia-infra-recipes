@@ -100,4 +100,9 @@ message InputProperties {
   // TODO(fxbug.dev/127210): Delete after archives are no longer necessary to
   // build and distribute.
   bool relocate_image_archives = 15;
+
+  // Whether to allow running against CLs in repos that aren't included in the
+  // checkout. This is useful for builders that trigger companion image builders
+  // that use different checkouts.
+  bool allow_skipping_patch = 16;
 }
