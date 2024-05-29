@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 from PB.recipes.fuchsia.roller_config_deployer import InputProperties
+from PB.recipe_engine import result
+from PB.go.chromium.org.luci.buildbucket.proto import common
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -45,6 +47,7 @@ def RunSteps(api, props):
         )
         repos_json_file[remote] = relative_output_path
         api.file.write_json("write repos list", repos_json_path, repos_json_file)
+
     # Exit early if no rollers.textproto file exists
     absolute_output_path = (
         integration_checkout_dir
@@ -53,9 +56,12 @@ def RunSteps(api, props):
     )
     path_to_roller_config = triggering_repo_dir / "rollers.textproto"
     if not api.path.exists(path_to_roller_config):
-        return
-    api.file.ensure_directory("ensure output directory", absolute_output_path.parent)
+        return result.RawResult(
+            summary_markdown="No rollers.textproto file exists.", status=common.SUCCESS
+        )
+
     # Run roller-configurator resolve to get JSON output
+    api.file.ensure_directory("ensure output directory", absolute_output_path.parent)
     api.roller_configurator.resolve(absolute_output_path, path_to_roller_config)
 
     # Run gen.sh to update the list of builders
