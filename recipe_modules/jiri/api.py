@@ -221,7 +221,7 @@ class JiriApi(recipe_api.RecipeApi):
             "--",
             "git",
             "clean",
-            "--force",
+            "-ff",  # Double-force to remove untracked git repositories.
             "-d",  # Recursively remove contents of untracked directories.
             name="git clean",
         )

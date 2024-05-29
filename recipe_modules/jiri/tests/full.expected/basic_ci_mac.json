@@ -972,7 +972,7 @@
       "--",
       "git",
       "clean",
-      "--force",
+      "-ff",
       "-d"
     ],
     "name": "git clean",
