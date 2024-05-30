@@ -38,26 +38,32 @@ def RunSteps(api, props):
             fetch=False,
         )
 
+    if len(props.submodule_paths) == 1:
+        commit_message = f"[roll] Update {props.submodule_paths[0]}"
+    else:
+        commit_message = "[roll] Update submodules"
     change = api.auto_roller.attempt_roll(
-        props.roll_options,
-        repo_dir=checkout_dir,
-        # TODO(olivernewman): Improve the commit message.
-        commit_message="[roll] Update submodules",
+        props.roll_options, repo_dir=checkout_dir, commit_message=commit_message
     )
     return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):
-    default_props = api.properties(
-        InputProperties(
-            submodule_paths=["a", "b", "c/d", "e"],
-            remote="https://fuchsia.googlesource.com/integration",
-            roll_options=api.auto_roller.Options(
-                remote="https://fuchsia.googlesource.com/integration",
-            ),
-        ),
-    )
+    def properties(**kwargs):
+        props = {
+            "submodule_paths": ["a", "b", "c/d", "e"],
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "roll_options": {
+                "remote": "https://fuchsia.googlesource.com/integration",
+            },
+        }
+        props.update(kwargs)
+        return api.properties(**props)
 
     yield api.buildbucket_util.test(
         "roll", builder="submodule-roller"
-    ) + api.auto_roller.success() + default_props
+    ) + api.auto_roller.success() + properties()
+
+    yield api.buildbucket_util.test(
+        "one_submodule", builder="submodule-roller"
+    ) + api.auto_roller.success() + properties(submodule_paths=["foo/bar"])
