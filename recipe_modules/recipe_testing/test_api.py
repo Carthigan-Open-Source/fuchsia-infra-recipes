@@ -18,24 +18,268 @@ from recipe_engine import recipe_test_api
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 
+DEFAULT_COMMIT_QUEUE_CFGS = {
+    "default": """
+    submit_options: {
+      max_burst: 4
+      burst_delay: {
+        seconds: 480
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https://fuchsia-review.googlesource.com"
+        projects: {
+          name: "cobalt"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tryjob: {
+          builders: {
+            name: "fuchsia/try/cobalt-x64-linux"
+          }
+        }
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https://fuchsia-review.googlesource.com"
+        projects: {
+          name: "docs"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tryjob: {
+          builders: {
+            name: "fuchsia/try/doc-checker"
+            experiment_percentage: 100
+          }
+          builders: {
+            name: "fuchsia/try/secret-tryjob"
+            result_visibility: COMMENT_LEVEL_RESTRICTED
+          }
+        }
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https://fuchsia-review.googlesource.com"
+        projects: {
+          name: "fuchsia"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tree_status: {
+          url: "https://fuchsia-stem-status.appspot.com"
+        }
+
+        tryjob: {
+          builders: {
+            name: "fuchsia/try/core.arm64-debug"
+          }
+          builders: {
+            name: "fuchsia/try/core.x64-debug"
+          }
+        }
+      }
+    }
+    """,
+    "recipes-only": """
+    submit_options: {
+      max_burst: 4
+      burst_delay: {
+        seconds: 480
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https://fuchsia-review.googlesource.com"
+        projects: {
+          name: "cobalt"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tryjob: {
+          builders: {
+            name: "fuchsia/try/recipes"
+          }
+        }
+      }
+    }
+    """,
+    "only-fuchsia-debug": """
+    submit_options: {
+      max_burst: 4
+      burst_delay: {
+        seconds: 480
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https://fuchsia-review.googlesource.com"
+        projects: {
+          name: "fuchsia"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tree_status: {
+          url: "https://fuchsia-stem-status.appspot.com"
+        }
+
+        tryjob: {
+          builders: {
+            name: "fuchsia/try/core.arm64-debug"
+          }
+          builders: {
+            name: "fuchsia/try/core.x64-debug"
+          }
+        }
+      }
+    }
+    """,
+    "includable_only": """
+    submit_options: {
+      max_burst: 4
+      burst_delay: {
+        seconds: 480
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https:xx//fuchsia-review.googlesource.com"
+        projects: {
+          name: "fuchsia"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tree_status: {
+          url: "https://fuchsia-stem-status.appspot.com"
+        }
+
+        tryjob: {
+          builders: {
+            name: "fuchsia/try/core.arm64-debug"
+            includable_only: true
+          }
+        }
+      }
+    }
+    """,
+    "mode_allowlist": """
+    config_groups: {
+      verifiers: {
+        tryjob: {
+          builders: {
+            name: "fuchsia/tricium/tricium"
+            mode_allowlist: "ANALYZER_RUN"
+          }
+        }
+      }
+    }
+    """,
+    "location_filters": """
+    config_groups: {
+      verifiers: {
+        tryjob: {
+          builders: {
+            name: "fuchsia/foo/foo"
+            location_filters {
+              path_regexp: "only-run-on-this-path"
+            }
+          }
+          builders: {
+            name: "fuchsia/foo/bar"
+            location_filters {
+              path_regexp: "don't-run-on-this-path"
+              exclude: true
+            }
+          }
+        }
+      }
+    }
+    """,
+    "empty": """
+    submit_options: {
+      max_burst: 4
+      burst_delay: {
+        seconds: 480
+      }
+    }
+
+    config_groups: {
+      gerrit: {
+        url: "https://fuchsia-review.googlesource.com"
+        projects: {
+          name: "fuchsia"
+          ref_regexp: "refs/heads/.+"
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        }
+        tree_status: {
+          url: "https://fuchsia-stem-status.appspot.com"
+        }
+      }
+    }
+    """,
+}
+
 
 class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
     def project(
         self,
         name="fuchsia",
         include_unrestricted=True,
-        include_restricted=False,
         cq_config_name="commit-queue.cfg",
-        excluded_buckets=(),
-        excluded_builders=(),
+        **kwargs,
     ):
         return options_pb2.Project(
             name=name,
             include_unrestricted=include_unrestricted,
-            include_restricted=include_restricted,
             cq_config_name=cq_config_name,
-            excluded_buckets=excluded_buckets,
-            excluded_builders=excluded_builders,
+            **kwargs,
         )
 
     def options(
@@ -53,6 +297,24 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
                 **kwargs,
             )
         )
+
+    def commit_queue_config_data(
+        self, project, data_or_name="default", config_name="commit-queue.cfg"
+    ):
+        """Mock contents of a commit-queue.cfg file.
+
+        Arguments:
+            project (str): Name of the LUCI project.
+            data_or_name (str): Name of an entry from
+                `DEFAULT_COMMIT_QUEUE_CFGS`, or full mock data for a
+                commit-queue.cfg file.
+            config_name (str): Basename of the CQ config file.
+        """
+        if data_or_name in DEFAULT_COMMIT_QUEUE_CFGS:
+            data = DEFAULT_COMMIT_QUEUE_CFGS[data_or_name]
+        else:  # pragma: no cover
+            data = data_or_name
+        return self.m.luci_config.mock_config(project, config_name, data)
 
     def build_data(
         self,

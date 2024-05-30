@@ -16,9 +16,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as config_pb2
 from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
 from recipe_engine import recipe_api
-from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 
 class Build:
@@ -351,16 +351,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
         builders = set()
         for project_config in config.projects:
-            project_builders = set(
-                self.m.commit_queue.all_tryjobs(
-                    project=project_config.name,
-                    include_unrestricted=project_config.include_unrestricted,
-                    include_restricted=project_config.include_restricted,
-                    config_name=(project_config.cq_config_name or "commit-queue.cfg"),
-                    include_path_filtered=project_config.include_path_filtered,
-                    included_repos=project_config.included_repos,
-                )
-            )
+            project_builders = self._all_tryjobs(project_config)
 
             # Mapping from "<project>/<bucket>" to set of
             # "<project>/<bucket>/<builder>".
@@ -569,3 +560,63 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 props, preserving_proto_field_name=True
             )
         }
+
+    def _all_tryjobs(self, project_config):
+        cfg = self.m.luci_config.commit_queue(
+            project=project_config.name,
+            config_name=project_config.cq_config_name or "commit-queue.cfg",
+        )
+
+        builders = set()
+
+        config_groups = cfg.config_groups if cfg else []
+        for group in config_groups:
+            triggering_repos = set()
+            for g in group.gerrit:
+                gitiles_host = g.url.replace("-review", "")
+                for p in g.projects:
+                    triggering_repos.add(f"{gitiles_host}/{p.name}")
+
+            # URLs in commit-queue.cfg and `included_repos` should all use
+            # "https://" prefixes, so they should be comparable.
+            if project_config.included_repos and not triggering_repos.intersection(
+                project_config.included_repos
+            ):
+                continue
+
+            for builder in group.verifiers.tryjob.builders:
+                # Exclude experimental/optional builders.
+                if builder.experiment_percentage or builder.includable_only:
+                    continue
+
+                # Exclude non-FULL_RUN builders.
+                # mode_allowlist includes "FULL_RUN" by default.
+                if "FULL_RUN" not in (builder.mode_allowlist or ("FULL_RUN",)):
+                    continue
+
+                if (
+                    not project_config.include_unrestricted
+                    and builder.result_visibility != config_pb2.COMMENT_LEVEL_RESTRICTED
+                ):
+                    continue
+                if (
+                    not project_config.include_restricted
+                    and builder.result_visibility == config_pb2.COMMENT_LEVEL_RESTRICTED
+                ):
+                    continue
+
+                # If the first location filter is not an exclude rule, then
+                # the builder only runs on an allowlisted (likely very
+                # small) set of file paths and should probably not be
+                # included by default.
+                if (
+                    not project_config.include_path_filtered
+                    and builder.location_filters
+                    and not builder.location_filters[0].exclude
+                ):
+                    continue
+
+                builders.add(builder.name)
+
+        self.m.step.empty("all tryjobs").presentation.logs["tryjobs"] = sorted(builders)
+        return builders

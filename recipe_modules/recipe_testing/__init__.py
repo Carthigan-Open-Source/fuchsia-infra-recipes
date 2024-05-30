@@ -4,12 +4,11 @@
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/commit_queue",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
+    "fuchsia/luci_config",
     "fuchsia/subbuild",
-    "fuchsia/swarming_retry",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",

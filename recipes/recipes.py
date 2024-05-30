@@ -6,7 +6,6 @@
 from PB.recipes.fuchsia.recipes import InputProperties
 
 DEPS = [
-    "fuchsia/commit_queue",
     "fuchsia/git_checkout",
     "fuchsia/recipe_testing",
     "recipe_engine/buildbucket",
@@ -78,7 +77,7 @@ def GenTests(api):  # pylint: disable=invalid-name
             ret += api.recipe_testing.options(projects=projects)
 
         if run_tests:
-            ret += api.commit_queue.test_data(
+            ret += api.recipe_testing.commit_queue_config_data(
                 "fuchsia", config_name=projects[0].cq_config_name
             ) + api.recipe_testing.affected_recipes_data(["none"])
         return ret
