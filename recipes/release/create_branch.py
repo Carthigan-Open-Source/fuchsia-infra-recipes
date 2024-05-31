@@ -100,8 +100,12 @@ def RunSteps(api, props):
     with api.step.nest("resolve release version"):
         # If there are existing candidates on `revision`, get the next candidate
         # version.
+        candidate_version_increment = props.candidate_version_increment
         release_version = api.release.get_next_candidate_version(
-            ref=revision, repo_path=integration_root, add_track=props.add_track
+            ref=revision,
+            repo_path=integration_root,
+            add_track=props.add_track,
+            candidate_version_increment=candidate_version_increment,
         )
         # Otherwise, `revision` has no release history yet, so initialize a
         # release version with the current date.
@@ -109,6 +113,7 @@ def RunSteps(api, props):
             release_version = api.release.get_initial_release_version(
                 date=api.time.utcnow().date().strftime("%Y%m%d"),
                 repo_path=integration_root,
+                candidate_version_increment=candidate_version_increment,
             )
 
         # Assert release version does not yet exist remotely.

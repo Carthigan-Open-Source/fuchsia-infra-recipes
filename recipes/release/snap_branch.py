@@ -156,6 +156,7 @@ def RunSteps(api, props):
         api.git.fetch("origin", tags=True, refspec=props.target_branch)
 
     with api.step.nest("resolve release version"):
+        candidate_version_increment = props.candidate_version_increment
         if props.rollback:
             with api.step.nest("check rollback inputs"):
                 with api.context(infra_steps=True):
@@ -190,6 +191,7 @@ def RunSteps(api, props):
                 release_version = api.release.get_next_candidate_version(
                     ref=f"origin/{props.target_branch}",
                     add_track=props.add_track,
+                    candidate_version_increment=candidate_version_increment,
                     repo_path=integration_root,
                 )
         else:
@@ -198,6 +200,7 @@ def RunSteps(api, props):
             release_version = api.release.get_next_candidate_version(
                 ref=revision,
                 add_track=props.add_track,
+                candidate_version_increment=candidate_version_increment,
                 repo_path=integration_root,
             )
             # Otherwise, get the next release version. This means that the
@@ -206,13 +209,11 @@ def RunSteps(api, props):
             if not release_version:
                 # Look at origin, since target branch will not have a local copy
                 # at this point.
-                release_version_increment = props.release_version_increment
-
                 release_version = api.release.get_next_release_version(
                     ref=f"origin/{props.target_branch}",
                     date=api.time.utcnow().date().strftime("%Y%m%d"),
-                    release_version_increment=release_version_increment,
                     repo_path=integration_root,
+                    candidate_version_increment=candidate_version_increment,
                 )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(

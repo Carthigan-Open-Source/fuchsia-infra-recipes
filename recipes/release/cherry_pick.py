@@ -118,6 +118,7 @@ def RunSteps(api, props):
         release_version = api.release.get_next_candidate_version(
             ref=branch_revision,
             repo_path=integration_root,
+            candidate_version_increment=props.candidate_version_increment,
         )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(

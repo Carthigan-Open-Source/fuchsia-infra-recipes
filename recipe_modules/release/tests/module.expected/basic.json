@@ -121,6 +121,24 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/MILESTONE",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "get major number (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@MILESTONE@0@@@",
+      "@@@STEP_LOG_END@MILESTONE@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "--no-pager",
       "tag",
@@ -142,7 +160,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "get major number (2)",
+    "name": "get major number (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@MILESTONE@0@@@",
       "@@@STEP_LOG_END@MILESTONE@@@"
@@ -171,7 +189,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "get major number (3)",
+    "name": "get major number (4)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@MILESTONE@0@@@",
       "@@@STEP_LOG_END@MILESTONE@@@"
@@ -202,6 +220,28 @@
   {
     "cmd": [
       "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "foo"
+    ],
+    "name": "map ref to release version (4)",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "foo"
+    ],
+    "name": "map ref to release version (5)",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "git",
       "--no-pager",
       "tag",
       "--merged",
@@ -218,7 +258,18 @@
       "--exact-match",
       "not_a_tag"
     ],
-    "name": "map ref to release version (4)",
+    "name": "map ref to release version (6)",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "not_a_tag"
+    ],
+    "name": "map ref to release version (7)",
     "timeout": 300.0
   },
   {
@@ -229,7 +280,7 @@
       "--exact-match",
       ""
     ],
-    "name": "map ref to release version (5)",
+    "name": "map ref to release version (8)",
     "timeout": 300.0
   },
   {

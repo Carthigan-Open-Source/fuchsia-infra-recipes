@@ -21,4 +21,7 @@ message InputProperties {
 
   // Downstream builders to display links to.
   repeated string downstream_builders = 5;
+
+  // The increment to be added to a new release version.
+  int32 candidate_version_increment = 6;
 }

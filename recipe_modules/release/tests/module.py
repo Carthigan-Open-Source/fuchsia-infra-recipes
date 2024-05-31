@@ -35,23 +35,62 @@ def RunSteps(api, ref, date):
             api.release.ReleaseVersion.from_string("0.20191019.1.2"),
             "https://fuchsia.googlesource.com/integration",
         )
-    api.release.get_initial_release_version(date=date, repo_path=repo_path)
-    api.release.get_next_release_version(
-        ref=ref,
+    api.release.get_initial_release_version(
         date=date,
-        release_version_increment=1,
+        candidate_version_increment=1,
+        repo_path=repo_path,
+    )
+    api.release.get_initial_release_version(
+        date=date,
+        candidate_version_increment=0,
         repo_path=repo_path,
     )
     api.release.get_next_release_version(
         ref=ref,
         date=date,
-        release_version_increment=0,
+        repo_path=repo_path,
+        candidate_version_increment=1,
+    )
+    api.release.get_next_release_version(
+        ref=ref,
+        date=date,
+        repo_path=repo_path,
+        candidate_version_increment=0,
+    )
+
+    api.release.get_next_candidate_version(
+        ref=ref,
+        candidate_version_increment=1,
         repo_path=repo_path,
     )
-    api.release.get_next_candidate_version(ref=ref, repo_path=repo_path)
-    api.release.get_next_candidate_version(ref=ref, add_track=True, repo_path=repo_path)
+    api.release.get_next_candidate_version(
+        ref=ref,
+        candidate_version_increment=0,
+        repo_path=repo_path,
+    )
+    api.release.get_next_candidate_version(
+        ref=ref,
+        candidate_version_increment=1,
+        add_track=True,
+        repo_path=repo_path,
+    )
+    api.release.get_next_candidate_version(
+        ref=ref,
+        candidate_version_increment=0,
+        add_track=True,
+        repo_path=repo_path,
+    )
     api.release.get_release_versions(ref=ref, date=date, repo_path=repo_path)
-    api.release.get_next_candidate_version(ref="not_a_tag", repo_path=repo_path)
+    api.release.get_next_candidate_version(
+        ref="not_a_tag",
+        candidate_version_increment=1,
+        repo_path=repo_path,
+    )
+    api.release.get_next_candidate_version(
+        ref="not_a_tag",
+        candidate_version_increment=0,
+        repo_path=repo_path,
+    )
     api.release.get_current_release_version(repo_path=repo_path)
     api.release.lookup_builds(
         builders=["a/b/c", "d/e/f"],

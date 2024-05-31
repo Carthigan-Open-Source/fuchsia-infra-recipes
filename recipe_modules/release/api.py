@@ -148,7 +148,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         revision = str(self.m.buildbucket.build.input.gitiles_commit.id)
         return self.ref_to_release_version(revision, repo_path)
 
-    def get_initial_release_version(self, date, repo_path):
+    def get_initial_release_version(self, candidate_version_increment, date, repo_path):
         """Get an initial release version.
 
         An initial release version depends on the input date and major number
@@ -157,20 +157,30 @@ class ReleaseApi(recipe_api.RecipeApi):
         Args:
           repo_path (Path): Local git repository to get major number from.
           date (str): Release date as YYYYMMDD.
+          candidate_version_increment (int): Initial value and incrementation of the candidate number.
 
         Returns:
           ReleaseVersion: Initial release version.
         """
+        if not candidate_version_increment:
+            candidate_version_increment = 1
+
         return ReleaseVersion(
-            major=self.get_major_number(repo_path), date=date, release=0, candidate=1
+            major=self.get_major_number(repo_path),
+            date=date,
+            release=0,
+            candidate=candidate_version_increment,
         )
 
-    def get_next_release_version(self, ref, date, release_version_increment, repo_path):
+    def get_next_release_version(
+        self, ref, date, candidate_version_increment, repo_path
+    ):
         """Get next release version for a ref and date.
 
         If there is a release version reachable on ref for the input date, the
         next release version is the max existing release version reachable on ref
-        with its release number incremented by release_version_increment, and candidate number reset to 1.
+        with its release number incremented by 1, and candidate number reset to candidate_version_increment.
+        If no candidate_version_increment is set, default to 1.
         Otherwise, the next release version is an initial release version for
         the input date.
 
@@ -178,41 +188,44 @@ class ReleaseApi(recipe_api.RecipeApi):
           ref (str): Target git ref.
           date (str): Release date as YYYYMMDD.
           repo_path (Path): Local git repository to query release versions.
+          candidate_version_increment (int): Initial value and incrementation of the candidate number.
 
         Returns:
           ReleaseVersion: Next release version.
         """
-        # If no release_version_increment define default to 1.
-        if not release_version_increment:
-            release_version_increment = 1
-
         release_versions = self.get_release_versions(
             ref=ref, date=date, repo_path=repo_path
         )
         release_version = self.get_initial_release_version(
-            date=date, repo_path=repo_path
+            date=date,
+            candidate_version_increment=candidate_version_increment,
+            repo_path=repo_path,
         )
         if release_versions:
             latest_release_version = max(release_versions)
             # If the latest release version on branch matches input date, increment
-            # release number by release_version_increment.
+            # release number by 1.
             if latest_release_version.date == int(date):
                 release_version = attr.evolve(
                     release_version,
-                    release=latest_release_version.release + release_version_increment,
+                    release=latest_release_version.release + 1,
                 )
         return release_version
 
-    def get_next_candidate_version(self, ref, repo_path, add_track=False):
+    def get_next_candidate_version(
+        self, ref, repo_path, candidate_version_increment, add_track=False
+    ):
         """Get next candidate version for a ref.
 
         The next candidate version is ref's release version with its candidate
-        version incremented by 1.
+        version incremented by candidate_version_increment.
+        If no candidate_version_increment define default to 1.
 
         Args:
           ref (str): Target git ref.
           repo_path (Path): Local git repository to resolve release version.
           add_track (bool): Whether to start a new track.
+          candidate_version_increment (int): Initial value and incrementation of the candidate number.
 
         Returns:
           ReleaseVersion: Next candidate version.
@@ -221,13 +234,17 @@ class ReleaseApi(recipe_api.RecipeApi):
           StepFailure: input ref is not a git tag, or it is a tag but not a
             valid release version.
         """
+
+        if not candidate_version_increment:
+            candidate_version_increment = 1
+
         release_version = self.ref_to_release_version(ref=ref, repo_path=repo_path)
         if not release_version:
             return None
         if add_track:
             next_candidate = int(str(release_version.candidate) + "001")
         else:
-            next_candidate = release_version.candidate + 1
+            next_candidate = release_version.candidate + candidate_version_increment
         return attr.evolve(release_version, candidate=next_candidate)
 
     def get_release_versions(self, ref, repo_path, date=DATE_PATTERN):
@@ -251,7 +268,9 @@ class ReleaseApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output_text(),
             ).stdout
         matches = re.findall(
-            r"releases/" + ReleaseVersion.get_regexp(date=date), tags, re.MULTILINE
+            r"releases/" + ReleaseVersion.get_regexp(date=date),
+            tags,
+            re.MULTILINE,
         )
         return [
             ReleaseVersion(major=major, date=date, release=release, candidate=candidate)

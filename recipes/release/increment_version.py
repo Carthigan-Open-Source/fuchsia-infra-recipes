@@ -73,9 +73,11 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("resolve release version"):
+        candidate_version_increment = props.candidate_version_increment
         release_version = api.release.get_next_candidate_version(
             ref=revision,
             repo_path=checkout_root,
+            candidate_version_increment=candidate_version_increment,
         )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             api.step.empty(
