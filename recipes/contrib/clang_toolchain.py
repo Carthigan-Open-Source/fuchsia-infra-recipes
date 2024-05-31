@@ -1028,7 +1028,7 @@ def RunSteps(
                         "-D{BOOTSTRAP_}LibEdit_INCLUDE_DIRS="
                         + f"{libedit_install_dir}/include",
                         "-D{BOOTSTRAP_}LibEdit_LIBRARIES="
-                        + f"{libedit_install_dir}/lib/libedit.a",
+                        + f"{libedit_install_dir}/lib/libedit.a;{ncurses_install_dir}/lib/libncurses.a",
                     ]
                 )
             if should_build_cpython or should_fetch_cpython:

@@ -12805,7 +12805,7 @@
       "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
       "-DLLDB_ENABLE_LIBEDIT=ON",
       "-DLibEdit_INCLUDE_DIRS=[START_DIR]/libedit_install/include",
-      "-DLibEdit_LIBRARIES=[START_DIR]/libedit_install/lib/libedit.a",
+      "-DLibEdit_LIBRARIES=[START_DIR]/libedit_install/lib/libedit.a;[START_DIR]/ncurses_install/lib/libncurses.a",
       "-DLLDB_EMBED_PYTHON_HOME=ON",
       "-DLLDB_PYTHON_HOME=../python3",
       "-DPython3_LIBRARIES=[START_DIR]/lldb_install/python3/lib/libpython3.11.so.1.0",
