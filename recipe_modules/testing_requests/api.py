@@ -21,8 +21,6 @@ PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
 BLOB_DOWNLOAD_MANIFEST = "blob_downloads.json"
 
-GCSPROXY_CIPD_REVISION = "git_revision:9f8534bc114000de0b4e3a85738bcb0e7af06109"
-
 
 class TestingRequestsApi(recipe_api.RecipeApi):
     """APIs for constructing Swarming task requests to test Fuchsia."""
