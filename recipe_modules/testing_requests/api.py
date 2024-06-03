@@ -681,6 +681,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 LSAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
                 TSAN_OPTIONS="external_symbolizer_path=" + llvm_symbolizer_path,
                 UBSAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
+                # Use debuginfod to fetch remote symbols that are not available
+                # in the cache.
+                LLVM_SYMBOLIZER_OPTS="--debuginfod --debug-file-directory "
+                + str(self.m.path.cache_dir)
+                + "/symbol",
+                DEBUGINFOD_URLS=f"https://storage.googleapis.com/{self.m.artifacts.gcs_bucket}",
             )
         # Used for uploading to Chromeperf/Catapult in a way that is
         # compatible with Skia Perf
