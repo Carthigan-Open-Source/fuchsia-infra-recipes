@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/release",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -78,10 +79,14 @@ def RunSteps(api, props):
         # current milestone branch, append it to the file.
         current_milestone_branch = f"{props.branch_prefix}{current_milestone}"
         if current_milestone_branch not in configured_branches:
-            api.file.write_json(
+            api.file.write_text(
                 "write milestone branch config",
                 project_path / props.milestone_branches_path,
-                configured_branches + [current_milestone_branch],
+                api.json.dumps(
+                    configured_branches + [current_milestone_branch],
+                    indent=2,
+                )
+                + "\n",
             )
             # If presubmit is already set up for this branch, the script will
             # print a message and exit (0).
