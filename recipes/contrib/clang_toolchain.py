@@ -1374,6 +1374,19 @@ def RunSteps(
                         # Separately test lldb and upload it if those tests succeed.
                         # If this step fails, it prevents uploading lldb but not clang.
                         maybe_run_tests("test", ["lldb"])
+
+                        api.step(
+                            "uninstall Python packages",
+                            [
+                                cpython_install_dir / "bin" / "python3",
+                                "-m",
+                                "pip",
+                                "uninstall",
+                                "--yes",
+                                "packaging",
+                            ],
+                        )
+
                 maybe_upload("lldb", lldb_pkg_dir)
 
 
@@ -1794,6 +1807,17 @@ def build_cpython(
         )
         api.step("build", ["make", f"-j{api.platform.cpu_count}"])
         api.step("install", ["make", "install"])
+        api.step(
+            "install packaging",
+            [
+                destdir / "bin" / "python3",
+                "-m",
+                "pip",
+                "install",
+                "--no-deps",
+                api.resource("packaging-24.0-py3-none-any.whl"),
+            ],
+        )
 
 
 # Derive the string "python<MAJOR>.<MINOR>" from the version.
