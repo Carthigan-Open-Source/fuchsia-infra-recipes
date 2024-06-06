@@ -73,7 +73,7 @@ def RunSteps(
             base="origin/main",
         )
         api.git.config_replace_all("foo", "bar", r".*")
-        api.git.clean(force=True, recursive=True, ignore_rules=True)
+        api.git.clean(force=2, recursive=True, ignore_rules=True)
         api.git.sync_submodule(recursive=True)
 
         # You can invoke arbitrary command on api.git.

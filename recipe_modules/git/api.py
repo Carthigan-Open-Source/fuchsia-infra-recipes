@@ -8,6 +8,7 @@ import collections
 import datetime
 import hashlib
 import re
+from typing import Literal, Union
 
 from recipe_engine import recipe_api
 
@@ -340,22 +341,27 @@ class GitApi(recipe_api.RecipeApi):
 
     def clean(
         self,
-        step_name="git clean",
-        force=False,
-        recursive=False,
-        ignore_rules=False,
+        step_name: str = "git clean",
+        force: Union[bool, Literal[2]] = False,
+        recursive: bool = False,
+        ignore_rules: bool = False,
         **kwargs,
     ):
         """Remove untracked files from working tree.
 
         Args:
-          force (bool): Clean with force.
-          recursive (bool): Recurse into directories.
-          ignore_rules (bool): -x option: use ignore rules from -e.
+          step_name: Name to use for the step.
+          force: Clean with force. If 2, use "-ff".
+          recursive: Recurse into directories.
+          ignore_rules: -x option: use ignore rules from -e.
         """
         args = ["clean"]
+
         if force:
             args.append("-f")
+            if force > True:
+                args.append("-f")
+
         if recursive:
             args.append("-d")
         if ignore_rules:
