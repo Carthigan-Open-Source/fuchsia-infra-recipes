@@ -137,7 +137,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             image_manifest = IMAGES_JSON
             flags.append("-prefetch-packages")
 
-        if "bringup" in build_results.set_metadata.product:
+        if not shard.expects_ssh:
             flags.append("-use-serial")
 
         is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
@@ -190,11 +190,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         outputs = []
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
-        # Non-bringup products require ssh access to the target. The bringup
-        # product requires serial, but boot tests which only need to read from
-        # serial do not require access to write to serial. A boot test shard is
-        # distinguished by a non-empty product_bundle field.
-        need_ssh = "bringup" not in build_results.set_metadata.product
+        # Shards that don't expect SSH require serial, but boot tests which
+        # only need to read from serial do not require access to write to
+        # serial. A boot test shard is distinguished by a non-empty
+        # product_bundle field.
+        need_ssh = shard.expects_ssh
         need_serial = not need_ssh and not bool(shard.product_bundle)
 
         # This command spins up a metadata server that allows its subcommands to
@@ -365,13 +365,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # relative to the relative_cwd.
                 cmd.extend(
                     [
+                        "-expects-ssh",
                         "-syslog-dir",
                         self.m.path.relpath(self.SYSLOG_DIR, relative_cwd),
                     ]
                 )
                 outputs.append(self.SYSLOG_DIR)
 
-            if not test_spec.pave:
+            if not test_spec.pave or shard.netboot:
                 cmd.append("-netboot")
 
             for arg in test_spec.zircon_args:

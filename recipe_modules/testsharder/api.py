@@ -55,6 +55,10 @@ class Shard:
     # The timeout to wait for the specified product bundle images to boot.
     bootup_timeout_secs = attr.ib(type=int, default=0)
 
+    # Whether the test is expected to run against a product bundle that supports
+    # SSH.
+    expects_ssh = attr.ib(type=bool, default=False)
+
     # A summary containing the test results of this shard. This is only
     # populated if all the contained tests were skipped.
     summary = attr.ib(factory=dict)
@@ -74,6 +78,7 @@ class Shard:
             pkg_repo=jsond.get("pkg_repo", ""),
             product_bundle=jsond.get("product_bundle", ""),
             bootup_timeout_secs=jsond.get("bootup_timeout_secs", 0),
+            expects_ssh=jsond.get("expects_ssh", False),
             summary=jsond.get("summary", {}),
         )
 

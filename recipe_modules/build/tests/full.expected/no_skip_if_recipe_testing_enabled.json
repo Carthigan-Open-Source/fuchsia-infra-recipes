@@ -3079,6 +3079,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"Khadas Vim2 Max\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"expects_ssh\": true,@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"summary\": {},@@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",

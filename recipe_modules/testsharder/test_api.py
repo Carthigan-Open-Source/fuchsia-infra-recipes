@@ -48,4 +48,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "deps": shard.deps,
             "timeout_secs": shard.timeout_secs,
             "summary": shard.summary,
+            "expects_ssh": not shard.netboot,
         }
