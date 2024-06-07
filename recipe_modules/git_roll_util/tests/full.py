@@ -1,0 +1,82 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+DEPS = [
+    "fuchsia/buildbucket_util",
+    "fuchsia/git_roll_util",
+    "fuchsia/gitiles",
+]
+
+
+def RunSteps(api):
+    api.git_roll_util.get_commit_message_and_author(
+        "test_repo",
+        "foobar",
+        "456",
+        "123",
+        "foobaz",
+        "-",
+        "test comment",
+    )
+
+    api.git_roll_util.resolve_new_revision("test_repo", "123")
+
+
+def GenTests(api):
+    DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
+
+    def test(name, **kwargs):
+        kwargs.setdefault("revision", DEFAULT_NEW_REV)
+        return api.buildbucket_util.test(name, **kwargs)
+
+    yield (test("basic") + api.gitiles.log("log", "A", add_change_id=True))
+
+    # Test a successful single-commit roll.
+    yield (
+        test("single_commit")
+        + api.gitiles.log(
+            "log",
+            "A",
+            n=1,
+            add_change_id=True,
+            extra_footers={
+                "Reviewed-by": "reviewer@foo.com",
+                "Reviewed-on": "https://fuchsia-review.googlesource.com/fuchsia",
+                "Tested-by": "tester@foo.com",
+                "Signed-off-by": "signer@foo.com",
+                "CC": "watcher@foo.com",
+                "Commit-Queue": "committer@foo.com",
+                "Testability-Review": "reviewer@foo.com",
+                "API-Review": "reviewer@foo.com",
+                "Bug": "12345",
+                "Fixed": "12345",
+                # This line should be handled as if it's part of the quoted
+                # original commit message for a (double) revert/reland.
+                "> > Fixed": "456",
+            },
+        )
+    )
+
+    # If the currently pinned revision and HEAD are not equal, but the gitiles
+    # log between them is empty, that probably means that the currently pinned
+    # revision is actually *ahead* of HEAD, according to `gitiles log`. This
+    # sometimes happens, possibly due to GoB synchronization issues, and we
+    # should fail instead of rolling backwards.
+    yield (
+        test("backwards_roll", revision="oldhash", status="INFRA_FAILURE")
+        + api.gitiles.log("log", "A", n=0)
+    )
+
+    # The roller should not break if the committer email is invalid.
+    yield (
+        test("single_commit_invalid_email")
+        + api.gitiles.log(
+            "log",
+            "A",
+            n=1,
+            # Email is invalid - contains multiple @ signs.
+            committer_email="invalid@invalid@invalid.com",
+            add_change_id=True,
+        )
+    )

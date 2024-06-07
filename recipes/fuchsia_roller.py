@@ -5,8 +5,6 @@
 
 from urllib.parse import urlparse
 
-import re
-
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
@@ -14,62 +12,17 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/git_roll_util",
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/sso",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
-
-# A newline is required between the divider and the real footers. Otherwise the
-# divider will be in the last paragraph of the commit message, which will break
-# Gerrit commit-msg hooks that check for an existing Change-Id footer, and don't
-# consider footers in the last paragraph if it contains any non-footer lines.
-COMMIT_MESSAGE = """[roll] Roll {header}
-{body}
-{divider}
-
-{comment_footers}"""
-
-COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
-SINGLE_COMMIT_HEADER = """{project} {original_header}"""
-SINGLE_COMMIT_BODY = """{original_body}
-Original-Revision: {original_revision}"""
-
-# These footers must be set for the roll_comment recipe to be able to comment
-# on the rolled CLs.
-COMMENT_FOOTERS = """Rolled-Repo: {repo}
-Rolled-Commits: {old}..{new}"""
-
-# If we're embedding the original commit message, prepend 'Original-' to lines
-# which begin with these tags.
-ESCAPE_TAGS = [
-    "Reviewed-on:",
-    "Bug:",
-    "Fixed:",
-]
-# If we're embedding the original commit message, remove lines which contain
-# these tags.
-FILTER_TAGS = [
-    "Change-Id:",
-    "Reviewed-by:",
-    "Signed-off-by:",
-    "Acked-by:",
-    "CC:",
-    "Tested-by:",
-    "Commit-Queue:",
-    "Testability-Review:",
-    "API-Review:",
-    "Auto-Submit:",
-    "Fuchsia-Auto-Submit:",
-]
 
 
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
@@ -115,22 +68,14 @@ def RunSteps(api, props):
             roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
             old_rev = origin_manifest_element["revision"]
-            new_rev = resolve_new_revision(api, roll_from_repo, props.default_ref)
+            new_rev = api.git_roll_util.resolve_new_revision(
+                roll_from_repo, props.default_ref
+            )
             assert new_rev, "failed to resolve commit to roll"
 
             if old_rev == new_rev:
                 api.step.empty("nothing to roll", step_text="manifest up-to-date")
                 return api.auto_roller.nothing_to_roll()
-
-            log = api.gitiles.log(
-                roll_from_repo, f"{old_rev}..{new_rev}", step_name="log"
-            )
-            if not log:
-                api.step.empty(
-                    "detected backwards roll",
-                    step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
-                    status=api.step.INFRA_FAILURE,
-                )
 
             api.jiri.edit_manifest(
                 props.import_in, projects=[(props.import_from, new_rev)]
@@ -144,33 +89,17 @@ def RunSteps(api, props):
                 origin_host
             ), f"gerrithost returned by jiri is not a valid URL: {origin_url!r}"
 
-        commit_message = write_commit_message(
-            api,
-            log=log,
-            roll_from_repo=roll_from_repo,
-            import_from=props.import_from,
-            old_rev=old_rev,
-            new_rev=new_rev,
-            origin_host=origin_host,
-            commit_divider=props.commit_divider,
-            send_comment=props.send_comment,
+        commit_message, author_override = (
+            api.git_roll_util.get_commit_message_and_author(
+                repo_url=roll_from_repo,
+                repo_short_name=props.import_from,
+                old_rev=old_rev,
+                new_rev=new_rev,
+                gerrit_host=origin_host,
+                commit_divider=props.commit_divider,
+                send_comment=props.send_comment,
+            )
         )
-
-        # If we're rolling a single commit, override the author with the original
-        # change's author, except prepend fuchsia.infra.roller. onto the email
-        # domain, so we don't truly attribute the change to the author.
-        author_override = None
-        if len(log) == 1:
-            author_override = log[0]["author"]
-            try:
-                username, domain = author_override["email"].split("@")
-            except ValueError:
-                # Don't override the author if the committer email is invalid.
-                # The commit email is user-configured and not guaranteed to be
-                # well-formed.
-                author_override = None
-            else:
-                author_override["email"] = f"{username}@fuchsia.infra.roller.{domain}"
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
@@ -182,119 +111,6 @@ def RunSteps(api, props):
         )
 
         return api.auto_roller.raw_result(change)
-
-
-def write_commit_message(
-    api,
-    log,
-    roll_from_repo,
-    import_from,
-    old_rev,
-    new_rev,
-    origin_host,
-    commit_divider,
-    send_comment,
-):
-    commit_lines = []
-
-    with api.step.nest("get gerrit change numbers"):
-        for commit in log:
-            commit_label = commit["id"][:7]
-
-            if origin_host:
-                step = api.gerrit.change_details(
-                    f"change details for {commit_label}",
-                    commit["id"],
-                    host=origin_host,
-                    test_data=api.json.test_api.output({"_number": 12345}),
-                    ok_ret=(0, 1),
-                )
-                if step.retcode == 0:
-                    change = step.json.output
-                    # url.path contains a leading '/'.
-                    project_repo = urlparse(roll_from_repo).path
-                    commit_label = f"{commit_label}:https://{origin_host}/c{project_repo}/+/{str(change['_number'])}"
-            commit_lines.append(f"{commit_label} {commit['message'].splitlines()[0]}")
-
-    # If we're rolling a single change, replace the roll header and body with
-    # a sanitized version of the original change's commit message.
-    if len(log) == 1:
-        commit = log[0]
-        message_lines = commit["message"].splitlines()
-        message_lines = sanitize_lines(message_lines)
-        header = SINGLE_COMMIT_HEADER.format(
-            project=import_from,
-            original_header=message_lines[0],
-        )
-        body = SINGLE_COMMIT_BODY.format(
-            original_body="\n".join(message_lines[1:]),
-            original_revision=commit["id"],
-        )
-    else:
-        header = COMMIT_HEADER.format(
-            project=import_from,
-            old=old_rev[:7],
-            new=new_rev[:7],
-            count=len(log),
-        )
-        body = "\n" + "\n".join(commit_lines)
-
-    comment_footers = ""
-    if send_comment:
-        comment_footers = COMMENT_FOOTERS.format(
-            # For some reason gitiles occasionally considers 7-character hashes for
-            # fuchsia.git to be ambiguous, so we use longer ones here (see
-            # http://b/148289050).
-            old=old_rev[:14],
-            new=new_rev[:14],
-            repo=roll_from_repo,
-        )
-
-    message = COMMIT_MESSAGE.format(
-        header=header,
-        body=body,
-        divider=commit_divider,
-        comment_footers=comment_footers,
-    )
-    return message
-
-
-def resolve_new_revision(api, repo, default_ref):
-    input_commit = api.buildbucket.build.input.gitiles_commit
-    if (
-        input_commit.id
-        and f"https://{input_commit.host}/{input_commit.project}" == repo
-    ):
-        return input_commit.id
-    assert (
-        default_ref
-    ), "`default_ref` property is required when there's no input commit"
-    return api.git.get_remote_branch_head(repo, default_ref)
-
-
-def sanitize_lines(lines):
-    """Sanitize lines of a commit message.
-
-    Prepend 'Original-' to lines which begin with ESCAPE_TAGS. Filter
-    out lines which begin with FILTER_TAGS.
-    """
-    lowercase_filter_tags = [tag.lower() for tag in FILTER_TAGS]
-    sanitized_lines = []
-    for line in lines:
-        lowercase_line = line.lower()
-        # Rolls and relands contain the original commit message with each line
-        # prefixed with "> " (likewise, a reland of a reland will contain
-        # double-prefixed lines). Bugdroid disregards the prefix when finding
-        # bugs to comment on, so to prevent it from adding comments for rolls
-        # of revert/reland CLs, we should also escape >-prefixed tags.
-        prefix_match = re.match(r"(> )*", line)
-        tag_start = prefix_match.end()
-        if any((line.startswith(tag, tag_start) for tag in ESCAPE_TAGS)):
-            line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
-        elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
-            continue
-        sanitized_lines.append(line)
-    return sanitized_lines
 
 
 def GenTests(api):
@@ -329,7 +145,7 @@ def GenTests(api):
             test_output=output,
         )
 
-    # If available, we should always roll to the commit that triggered this build.
+    # # If available, we should always roll to the commit that triggered this build.
     yield (
         test("resolve_revision_from_bb_input")
         + properties()
@@ -339,12 +155,12 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
+        + api.gitiles.log("log", "A", add_change_id=True)
         + api.auto_roller.success()
     )
 
-    # If there is no buildbucket input, fall back to using gitiles to resolve
-    # HEAD.
+    # # If there is no buildbucket input, fall back to using gitiles to resolve
+    # # HEAD.
     yield (
         api.test("resolve_revision_from_gitiles")
         + properties()
@@ -356,7 +172,7 @@ def GenTests(api):
         )
         # We should fall back to using gitiles to resolve the revision.
         + api.git.get_remote_branch_head("edit manifest.git ls-remote", DEFAULT_NEW_REV)
-        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
+        + api.gitiles.log("log", "A", add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -376,7 +192,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("edit manifest.log", "A", n=2, add_change_id=True)
+        + api.gitiles.log("log", "A", n=2, add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -392,7 +208,7 @@ def GenTests(api):
             }
         )
         + api.gitiles.log(
-            "edit manifest.log",
+            "log",
             "A",
             n=1,
             add_change_id=True,
@@ -427,7 +243,7 @@ def GenTests(api):
             }
         )
         + api.gitiles.log(
-            "edit manifest.log",
+            "log",
             "A",
             n=1,
             # Email is invalid - contains multiple @ signs.
@@ -448,7 +264,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("edit manifest.log", "A", n=2, add_change_id=True)
+        + api.gitiles.log("log", "A", n=2, add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -478,7 +294,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
+        + api.gitiles.log("log", "A", add_change_id=True)
         + api.auto_roller.dry_run_success()
     )
 
@@ -496,5 +312,5 @@ def GenTests(api):
                 "revision": "newhash",
             }
         )
-        + api.gitiles.log("edit manifest.log", "A", n=0)
+        + api.gitiles.log("log", "A", n=0)
     )
