@@ -1,0 +1,56 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from .common import ExternalProject
+from functools import cached_property
+
+REPOSITORY = "https://llvm.googlesource.com/third_party/cpp-httplib"
+REVISION = "refs/tags/v0.12.2"
+
+
+class Cpp_HttpLib(ExternalProject):
+    @cached_property
+    def src_dir(self):
+        return super().checkout(REPOSITORY, REVISION)
+
+    def build(self, target_triple, cmake_extra_args=(), zlib_install_dir=None):
+        with self.m.step.nest("cpp-httplib"):
+            src_dir = self.src_dir
+            build_dir = self.m.path.start_dir.joinpath(
+                f"build-cpp-httplib-{target_triple}"
+            )
+            install_dir = self.m.path.start_dir.joinpath(
+                f"install-cpp-httplib-{target_triple}"
+            )
+            options = super()._comon_cmake_args()
+            options.extend(cmake_extra_args)
+            options.extend(
+                [
+                    f"-DCMAKE_INSTALL_PREFIX={install_dir}",
+                    "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
+                    # TODO(fxbug.dev/125958): Enable boringssl in cpp-httplib.
+                    "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
+                    "-DHTTPLIB_REQUIRE_ZLIB=ON",
+                ]
+            )
+            if zlib_install_dir:
+                options.extend(
+                    [
+                        f"-DZLIB_INCLUDE_DIR={zlib_install_dir.joinpath('include')}",
+                        f"-DZLIB_LIBRARY={zlib_install_dir.joinpath('lib', 'zlibstatic.lib' if 'win' in target_triple else 'libz.a')}",
+                    ]
+                )
+            self.m.cmake(
+                step_name="configure",
+                src_dir=src_dir,
+                build_dir=build_dir,
+                build_type="Release",
+                extra_args=options,
+            )
+            self.m.ninja(
+                "install cpp-httplib",
+                ["install"],
+                build_dir=build_dir,
+            )
+            return install_dir

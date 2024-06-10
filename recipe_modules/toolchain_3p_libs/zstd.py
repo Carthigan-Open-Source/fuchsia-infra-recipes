@@ -1,0 +1,34 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from .common import ExternalProject
+from functools import cached_property
+
+REPOSITORY = "https://fuchsia.googlesource.com/third_party/zstd"
+REVISION = "63779c798237346c2b245c546c40b72a5a5913fe"
+
+
+class Zstd(ExternalProject):
+    @cached_property
+    def src_dir(self):
+        return super().checkout(REPOSITORY, REVISION)
+
+    def build(self, target_triple, cmake_extra_args=()):
+        with self.m.step.nest("zstd"):
+            options = super()._comon_cmake_args()
+            options.extend(cmake_extra_args)
+            options.extend(
+                [
+                    "-DZSTD_BUILD_SHARED=OFF",
+                    # TODO: once we no longer build libLTO, we can drop this
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                ]
+            )
+            return super()._build(
+                "zstd",
+                self.src_dir.joinpath("build", "cmake"),
+                target_triple,
+                options,
+                use_dest_dir=True,
+            )
