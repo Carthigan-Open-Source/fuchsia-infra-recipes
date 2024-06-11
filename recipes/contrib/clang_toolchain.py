@@ -1326,8 +1326,6 @@ def RunSteps(
                     # http://fxbug.dev/132375
                     "lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py",
                     "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
-                    # http://fxbug.dev/132379
-                    "lldb-api :: functionalities/target-new-solib-notifications/TestModuleLoadedNotifys.py",
                     # http://fxbug.dev/132431
                     "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
                 ]
