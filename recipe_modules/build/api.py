@@ -40,6 +40,7 @@ ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 PACKAGE_ARCHIVES_JSON = "package_archives.json"
+PARTITIONS_JSON = "partitions.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 VNAMES_CONFIG_JSON = "vnames_config.json"
 
@@ -276,6 +277,25 @@ class _FuchsiaBuildResults:
             test_data=[{"name": "foo", "outdir": "obj/foo-board"}],
         )
         return {board["name"]: self.build_dir / board["outdir"] for board in boards}
+
+    @functools.cached_property
+    def partitions(self):
+        """Parses the `partitions` build api module to create a mapping of
+        partitions configuration names to their paths.
+
+        Returns:
+            A mapping of released partition configuration name to absolute
+            artifact path.
+        """
+        partitions = self._api.file.read_json(
+            f"read {PARTITIONS_JSON}",
+            self.build_dir / PARTITIONS_JSON,
+            test_data=[{"name": "foo", "outdir": "obj/foo-partition"}],
+        )
+        return {
+            partition["name"]: self.build_dir / partition["outdir"]
+            for partition in partitions
+        }
 
     @functools.cached_property
     def generated_sources(self):
