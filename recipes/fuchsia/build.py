@@ -303,7 +303,7 @@ def run_build_steps(
                         checkout,
                         spec,
                         "%s/%s"
-                        % (spec.partitions_cipd_prefix.rstrip("/"), partitions_path),
+                        % (spec.partitions_cipd_prefix.rstrip("/"), partitions_name),
                         partitions_path,
                         cas_digests,
                     )
