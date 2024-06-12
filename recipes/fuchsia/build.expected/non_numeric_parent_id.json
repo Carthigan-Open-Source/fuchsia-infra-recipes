@@ -4670,6 +4670,32 @@
   },
   {
     "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[fuchsia::cipd_util]/resources/hardlink.py",
+      "--link-json",
+      "{\"[START_DIR]/fuchsia/out/not-default/obj/foo-partition\": [\"[CLEANUP]/foo_tmp_1/pkg\"]}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish partitions to CIPD: foo.create links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
       "archive",
       "-log-level",
@@ -4679,7 +4705,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/fuchsia/out/not-default/obj/foo-partition\", \".\"]]"
+      "[[\"[CLEANUP]/foo_tmp_1/pkg\", \".\"]]"
     ],
     "infra_step": true,
     "luci_context": {

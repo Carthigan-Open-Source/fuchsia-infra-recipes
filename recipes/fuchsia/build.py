@@ -298,13 +298,21 @@ def run_build_steps(
                 with api.step.nest(
                     f"publish partitions to CIPD: {partitions_name}"
                 ) as presentation:
+                    # Materialize symlinks, since partitions config directory
+                    # artifacts are absolute symlinks that will point outside
+                    # of pkg root.
+                    tree = api.cipd_util.hardlink_tree(
+                        api.path.mkdtemp(partitions_name)
+                    )
+                    tree.register_link(partitions_path, tree.root / "pkg")
+                    tree.create_links("create links")
                     publish_tree(
                         api,
                         checkout,
                         spec,
                         "%s/%s"
                         % (spec.partitions_cipd_prefix.rstrip("/"), partitions_name),
-                        partitions_path,
+                        tree.root / "pkg",
                         cas_digests,
                     )
 
