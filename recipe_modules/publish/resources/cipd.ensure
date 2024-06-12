@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-turquoise_internal/infra/publish/${platform} git_revision:6baa2777634b9cfde66c643b9a555b8fce1b1dcc
+turquoise_internal/infra/publish/${platform} git_revision:2f7cd1ed78a42d458db58d9d161968225e98b239
