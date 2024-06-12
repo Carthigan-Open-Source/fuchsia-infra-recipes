@@ -43,6 +43,7 @@ class _CheckoutResults:
         release_branch,
         release_version,
         source_info,
+        remote,
         clang_toolchain_dir="",
         gcc_toolchain_dir="",
         qemu_dir="",
@@ -57,6 +58,7 @@ class _CheckoutResults:
         self._release_branch = release_branch
         self._release_version = release_version
         self.source_info = source_info
+        self._remote = remote
         self._clang_toolchain_dir = clang_toolchain_dir
         self._gcc_toolchain_dir = gcc_toolchain_dir
         self._qemu_dir = qemu_dir
@@ -87,6 +89,10 @@ class _CheckoutResults:
         Returns a release.ReleaseVersion object.
         """
         return self._release_version
+
+    @property
+    def remote(self):
+        return self._remote
 
     @property
     def clang_toolchain_dir(self):
@@ -479,6 +485,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             release_branch=release_branch,
             release_version=release_version,
             source_info=source_info,
+            remote=remote,
             clang_toolchain_dir=self._clang_toolchain_dir,
             gcc_toolchain_dir=self._gcc_toolchain_dir,
             qemu_dir=self._qemu_dir,

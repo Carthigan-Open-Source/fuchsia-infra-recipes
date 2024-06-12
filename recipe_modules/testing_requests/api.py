@@ -496,35 +496,27 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # 1) The public integration which is based in the internal integration. For the public
         #    integration, we'll provide the public integration revision and the corresponding
         #    internal internal_integration_revision. Public integration can be distinguished by
-        #    the commit host of "fuchsia.googlesource.com" instead of
-        #    "turquoise-internal.googlesource.com".
+        #    the remote of "https://fuchsia.googlesource.com/integration"
         # 2) internal integration, which is the integration repository with a host of
-        #    "turquoise-internal.googlesource.com".
+        #    "sso://turquoise-internal/integration".
         # 3) smart-integration which is also based on the internal integration. smart-integration is
-        #    also internal (its host will be turquoise-internal.googlesource.com) and also has a
+        #    uses the remote "sso://turquoise-internal/smart-integration" and also has a
         #    corresponding internal revision from where it was derived. We'll provide both
         #    revisions.
         #
         # TL;DR: We'll always have an internal integration revision. If this is a commit from the
         # public integration or smart-integration, we include both the public/smart revision and the
         # internal revision.
-        project = buildbucket_build.input.gitiles_commit.project
-        commit_host = buildbucket_build.input.gitiles_commit.host
+        remote = build_results.checkout.remote
 
-        if (
-            commit_host == "turquoise-internal.googlesource.com"
-            and project == "integration"
-        ):
+        if remote == "sso://turquoise-internal/integration":
             internal_integration_revision = build_results.checkout.integration_revision
-        elif commit_host == "fuchsia.googlesource.com" and project == "integration":
+        elif remote == "https://fuchsia.googlesource.com/integration":
             internal_integration_revision = (
                 build_results.checkout.corresponding_internal_integration_revision
             )
             public_integration_revision = build_results.checkout.integration_revision
-        elif (
-            commit_host == "turquoise-internal.googlesource.com"
-            and project == "smart-integration"
-        ):
+        elif remote == "sso://turquoise-internal/smart-integration":
             internal_integration_revision = (
                 build_results.checkout.corresponding_internal_integration_revision
             )

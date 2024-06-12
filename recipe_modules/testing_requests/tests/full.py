@@ -78,6 +78,11 @@ PROPERTIES = {
     "use_tcg": Property(
         kind=bool, help="Whether to use TCG (as opposed to KVM)", default=False
     ),
+    "remote": Property(
+        kind=str,
+        help="Which integration remote (Git URL) to use",
+        default="sso://turquoise-internal/integration",
+    ),
 }
 
 
@@ -97,12 +102,13 @@ def RunSteps(
     use_cas,
     use_product_bundle,
     use_tcg,
+    remote,
 ):
     unit_tests(api)
     source_info = [
         {
             "name": "integration",
-            "remote": "https://fuchsia.googlesource.com/integration",
+            "remote": remote,
             "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
             "relativePath": "integration",
         },
@@ -117,6 +123,7 @@ def RunSteps(
         release_branch=None,
         release_version="0.20200531.0.1",
         source_info=source_info,
+        remote=remote,
     )
     build_dir = checkout_root.joinpath("out", "not-default")
     gn_results = api.build.gn_results(
@@ -361,13 +368,11 @@ Original-Revision: bbbb51a61bc81e41ce261661dab20ed032c81fc
 GitOrigin-RevId: aaaac79496eb20fdf52d250437fda791562754ff
 Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
 """
-    yield (
-        api.buildbucket_util.test(
-            "try_job_commit_id_public",
-            tryjob=True,
-            revision="base-revision",
-            repo="integration",
-        )
+    yield api.buildbucket_util.test(
+        "try_job_commit_id_public",
+        tryjob=True,
+    ) + api.properties(
+        remote="https://fuchsia.googlesource.com/integration"
     ) + api.git.get_commit_message(
         "shard NAME2.get commit msg", sample_public_commit_message
     )
@@ -376,9 +381,8 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
         api.buildbucket_util.test(
             "ci_commit_id_public",
             tryjob=False,
-            revision="base-revision",
-            repo="integration",
         )
+        + api.properties(remote="https://fuchsia.googlesource.com/integration")
     ) + api.git.get_commit_message(
         "shard NAME2.get commit msg", sample_public_commit_message
     )
@@ -387,9 +391,6 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
         api.buildbucket_util.test(
             "try_job_commit_id_internal",
             tryjob=True,
-            revision="base-revision",
-            repo="integration",
-            git_repo="https://turquoise-internal.googlesource.com/integration",
         )
     )
 
@@ -397,19 +398,12 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
         api.buildbucket_util.test(
             "ci_commit_id_internal",
             tryjob=False,
-            revision="base-revision",
-            repo="integration",
-            git_repo="https://turquoise-internal.googlesource.com/integration",
         )
     )
     yield (
-        api.buildbucket_util.test(
-            "ci_commit_id_smart_integration",
-            tryjob=False,
-            revision="base-revision",
-            repo="smart-integration",
-            git_repo="https://turquoise-internal.googlesource.com/smart-integration",
+        api.buildbucket_util.test("ci_commit_id_smart_integration", tryjob=False)
+        + api.properties(remote="sso://turquoise-internal/smart-integration")
+        + api.git.get_commit_message(
+            "shard NAME2.get commit msg", sample_public_commit_message
         )
-    ) + api.git.get_commit_message(
-        "shard NAME2.get commit msg", sample_public_commit_message
     )

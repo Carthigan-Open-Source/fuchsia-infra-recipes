@@ -38,6 +38,7 @@ def RunSteps(api):
         release_branch=None,
         release_version=None,
         source_info={},
+        remote=None,
     )
     build_results = api.build.build_results(
         checkout=checkout, build_dir=build_dir, gn_results=gn_results
