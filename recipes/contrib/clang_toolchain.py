@@ -1320,9 +1320,6 @@ def RunSteps(
                     "lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py",
                     "lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py",
                     "lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py",
-                    # http://fxbug.dev/132374
-                    "lldb-api :: lang/c/global_variables/TestGlobalVariables.py",
-                    "lldb-api :: lang/cpp/char8_t/TestCxxChar8_t.py",
                     # http://fxbug.dev/132375
                     "lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py",
                     "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
@@ -1343,14 +1340,7 @@ def RunSteps(
                     # from this list
                     "tools/lldb-dap/console/TestDAP_console.py",
                 ]
-                if api.platform.is_linux:
-                    xfail_tests.extend(
-                        [
-                            # http://fxbug.dev/132374
-                            "lldb-api :: commands/target/basic/TestTargetCommand.py",
-                        ]
-                    )
-                elif api.platform.is_mac:
+                if api.platform.is_mac:
                     # Just run a smoke test. See http://fxbug.dev/319159788.
                     filter_regexps.append("commands/expression")
 
