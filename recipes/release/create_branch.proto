@@ -49,6 +49,11 @@ message InputProperties {
   // Path to script which generates configurations.
   string config_generator_path = 13;
 
-  // The increment to be added to a new release version.
+  // The increment to be added to a new candidate version.
+  // {major}.{date}.{release}.{candidate}.
   int32 candidate_version_increment = 14;
+
+  // The initial value of a new release version.
+  // {major}.{date}.{release}.{candidate}
+  int32 release_version_initialization = 15;
 }

@@ -38,23 +38,27 @@ def RunSteps(api, ref, date):
     api.release.get_initial_release_version(
         date=date,
         candidate_version_increment=1,
+        release_version_initialization=100,
         repo_path=repo_path,
     )
     api.release.get_initial_release_version(
         date=date,
         candidate_version_increment=0,
+        release_version_initialization=0,
         repo_path=repo_path,
     )
     api.release.get_next_release_version(
         ref=ref,
         date=date,
         repo_path=repo_path,
+        release_version_initialization=100,
         candidate_version_increment=1,
     )
     api.release.get_next_release_version(
         ref=ref,
         date=date,
         repo_path=repo_path,
+        release_version_initialization=100,
         candidate_version_increment=0,
     )
 

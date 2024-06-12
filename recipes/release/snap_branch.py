@@ -214,6 +214,7 @@ def RunSteps(api, props):
                     date=api.time.utcnow().date().strftime("%Y%m%d"),
                     repo_path=integration_root,
                     candidate_version_increment=candidate_version_increment,
+                    release_version_initialization=props.release_version_initialization,
                 )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(

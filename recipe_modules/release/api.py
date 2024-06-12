@@ -148,7 +148,13 @@ class ReleaseApi(recipe_api.RecipeApi):
         revision = str(self.m.buildbucket.build.input.gitiles_commit.id)
         return self.ref_to_release_version(revision, repo_path)
 
-    def get_initial_release_version(self, candidate_version_increment, date, repo_path):
+    def get_initial_release_version(
+        self,
+        candidate_version_increment,
+        release_version_initialization,
+        date,
+        repo_path,
+    ):
         """Get an initial release version.
 
         An initial release version depends on the input date and major number
@@ -158,6 +164,7 @@ class ReleaseApi(recipe_api.RecipeApi):
           repo_path (Path): Local git repository to get major number from.
           date (str): Release date as YYYYMMDD.
           candidate_version_increment (int): Initial value and incrementation of the candidate number.
+          release_version_initialization (int): Initial value of the release number.
 
         Returns:
           ReleaseVersion: Initial release version.
@@ -168,12 +175,17 @@ class ReleaseApi(recipe_api.RecipeApi):
         return ReleaseVersion(
             major=self.get_major_number(repo_path),
             date=date,
-            release=0,
+            release=release_version_initialization,
             candidate=candidate_version_increment,
         )
 
     def get_next_release_version(
-        self, ref, date, candidate_version_increment, repo_path
+        self,
+        ref,
+        date,
+        candidate_version_increment,
+        release_version_initialization,
+        repo_path,
     ):
         """Get next release version for a ref and date.
 
@@ -189,6 +201,7 @@ class ReleaseApi(recipe_api.RecipeApi):
           date (str): Release date as YYYYMMDD.
           repo_path (Path): Local git repository to query release versions.
           candidate_version_increment (int): Initial value and incrementation of the candidate number.
+          release_version_initialization (int): Initial value of the release number.
 
         Returns:
           ReleaseVersion: Next release version.
@@ -199,6 +212,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         release_version = self.get_initial_release_version(
             date=date,
             candidate_version_increment=candidate_version_increment,
+            release_version_initialization=release_version_initialization,
             repo_path=repo_path,
         )
         if release_versions:

@@ -113,6 +113,7 @@ def RunSteps(api, props):
             release_version = api.release.get_initial_release_version(
                 date=api.time.utcnow().date().strftime("%Y%m%d"),
                 repo_path=integration_root,
+                release_version_initialization=props.release_version_initialization,
                 candidate_version_increment=candidate_version_increment,
             )
 
