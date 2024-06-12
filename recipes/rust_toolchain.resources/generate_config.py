@@ -21,7 +21,6 @@ DEFAULT_TOOLS = [
     "src",
     "rust-demangler",
     "llvm-tools",
-    "rust-analyzer",
     "rustdoc",
 ]
 
