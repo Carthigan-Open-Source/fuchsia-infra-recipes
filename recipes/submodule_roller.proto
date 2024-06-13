@@ -17,4 +17,8 @@ message InputProperties {
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 3;
+
+  // If no revision or ref is specified in the build input, resolve and roll to
+  // this ref. E.g. "refs/heads/main".
+  string default_ref = 4;
 }
