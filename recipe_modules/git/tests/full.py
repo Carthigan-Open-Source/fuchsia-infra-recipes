@@ -250,8 +250,15 @@ def RunSteps(
             for rem in api.git.get_remotes():
                 pres.links[rem.name] = rem.url
 
-    assert api.git.read_commit_footer("Foo\n\nBar: Iabc", "Bar") == "Iabc"
-    assert api.git.read_commit_footer("Foo\n\nBar: 123", "No-Such-Footer") is None
+    outside_last_paragraph = "Outside-Last-Paragraph"
+    for got, want in {
+        api.git.read_commit_footer("Foo\n\nBar: Iabc", "Bar"): "Iabc",
+        api.git.read_commit_footer("Foo\n\nBar: 123", "No-Such-Footer"): None,
+        api.git.read_commit_footer(
+            f"Foo\n\n{outside_last_paragraph}: blah\n\nBar: 123", outside_last_paragraph
+        ): None,
+    }.items():
+        assert got == want, f"{got!r} != {want!r}"
 
     if snap_ref:
         # Snap branch to snap ref.

@@ -1324,6 +1324,10 @@ class GitApi(recipe_api.RecipeApi):
     def read_commit_footer(self, commit_msg, footer, sep=": "):
         """Given a commit message, parse a footer value from it.
 
+        Only the last paragraph of the commit message is considered, for
+        consistency with `git interpret-trailers`. Code that needs to be more
+        flexible about the location of a footer should not use this function.
+
         Args:
             commit_msg (str): The commit message to parse.
             footer (str): The name of the footer to parse, e.g. "Change-Id".
@@ -1337,7 +1341,9 @@ class GitApi(recipe_api.RecipeApi):
         if isinstance(sep, str):
             sep = [sep]
         possible_prefixes = [footer + s for s in sep]
-        for line in reversed(commit_msg.splitlines()):
+        for line in reversed(commit_msg.rstrip().splitlines()):
+            if not line.strip():
+                break
             for prefix in possible_prefixes:
                 if line.startswith(prefix):
                     return line.removeprefix(prefix).strip()
