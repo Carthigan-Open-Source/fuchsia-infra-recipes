@@ -462,6 +462,10 @@ def run_companion_image_steps(
                     for image in props.companion_images
                     if image.builder == b.build_proto.builder.builder
                 )
+                # HACK: Only smart product images still require build archives
+                # to be uploaded.
+                if "smart" not in image_name:
+                    continue
                 src_bucket = api.subbuild.get_property(b.build_proto, "gcs_bucket")
                 src_bucket = src_bucket.strip('"')
                 api.gsutil.copy(
@@ -736,11 +740,11 @@ def GenTests(api):
 
     companion_images = [
         {
-            "name": "###SDK_IMAGE###",
+            "name": "smart_image",
             "builder": "###SDK_IMAGE_BUILDER###",
         },
         {
-            "name": "###OTHER_SDK_IMAGE###",
+            "name": "other_image",
             "builder": "###OTHER_SDK_IMAGE_BUILDER###",
         },
     ]
