@@ -206,7 +206,6 @@ def RunSteps(api, props):
                 orchestration_inputs.perfcompare,
                 results_without_cl,
                 results_with_cl,
-                runs_per_shard,
             )
 
     if run_fxt_tests:
@@ -437,7 +436,7 @@ def collect_test_orchestration_inputs(api, build_proto, without_cl):
 
 
 def display_performance_results(
-    api, perfcompare_tool_dir, results_without_cl, results_with_cl, runs_per_shard
+    api, perfcompare_tool_dir, results_without_cl, results_with_cl
 ):
     dest_dir = api.path.cleanup_dir / "perf_dataset"
     with_cl_dir = dest_dir / "with_cl"
@@ -479,7 +478,6 @@ def display_performance_results(
             "vpython3",
             perfcompare_tool_dir / "perfcompare.py",
             "compare_perf",
-            "--expected_sample_size=%d" % runs_per_shard,
         ]
         + dirs_to_display,
     )

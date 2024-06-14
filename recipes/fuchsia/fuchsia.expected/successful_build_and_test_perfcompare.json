@@ -4690,7 +4690,6 @@
       "vpython3",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/perfcompare/perfcompare.py",
       "compare_perf",
-      "--expected_sample_size=2",
       "[CLEANUP]/perf_dataset/without_cl",
       "[CLEANUP]/perf_dataset/with_cl"
     ],
