@@ -1255,6 +1255,8 @@ def RunSteps(
             # TODO(fxbug.dev/337333427): Remove this workaround in libcxx tests once sys_info.zdump.pass.cpp is no longer flaky
             filter_out_regexps = [
                 "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp",
+                # TODO(fxbug.dev/346349065): Remove this workaround in libcxx tests once underlying issue was fixed.
+                "std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
             ]
             with api.context(
                 env={
