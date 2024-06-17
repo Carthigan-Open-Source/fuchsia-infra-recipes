@@ -3,20 +3,406 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain without any runtimes."""
 
+from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_runtimes import InputProperties
 
 DEPS = [
+    "fuchsia/cas_util",
+    "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
+    "fuchsia/goma",
+    "fuchsia/ninja",
+    "fuchsia/toolchain",
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
 
+CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
+
+# TODO(https://fxbug.dev/327507421): Remove this temporary SDK version pin when
+# we have a concrete solution.
+FUCHSIA_SDK_VERSION = "f18"
+
 
 def RunSteps(api, props):
-    api.git_checkout(props.repository, fallback_ref=props.revision)
+    # default values
+    if not props.repository:
+        props.repository = "https://llvm.googlesource.com/llvm-project"
+    if not props.revision:
+        props.revision = "refs/heads/main"
+    ninja_jobs = api.goma.jobs  # Not really use goma, but using the jobs count.
+    host_platform = api.cipd_util.platform_name
+    target_platform = props.platform or host_platform
+
+    manifest = Manifest()
+    staging_dir = api.path.start_dir
+    pkg_dir = staging_dir.joinpath("llvm_install")
+    api.file.ensure_directory("create pkg dir", pkg_dir)
+
+    cipd_dir = ensure_llvm_deps_prebuilts(
+        api,
+        manifest=manifest,
+    )
+
+    llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
+    git_checkout = manifest.directories[str(llvm_dir)].git_checkout
+    git_checkout.repo_url = props.repository
+    git_checkout.revision = revision
+    env_prefixes = {"PATH": [cipd_dir.joinpath("bin")]}
+    target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+    linux_sysroot = cipd_dir.joinpath("linux")
+    linux_riscv_sysroot = cipd_dir.joinpath("focal")
+
+    version_data = api.file.read_text(
+        name="Read LLVM version",
+        source=llvm_dir.joinpath("cmake", "Modules", "LLVMVersion.cmake"),
+        test_data="""# The LLVM Version number information
+
+if(NOT DEFINED LLVM_VERSION_MAJOR)
+  set(LLVM_VERSION_MAJOR 19)
+endif()
+if(NOT DEFINED LLVM_VERSION_MINOR)
+  set(LLVM_VERSION_MINOR 0)
+endif()
+if(NOT DEFINED LLVM_VERSION_PATCH)
+  set(LLVM_VERSION_PATCH 0)
+endif()
+if(NOT DEFINED LLVM_VERSION_SUFFIX)
+  set(LLVM_VERSION_SUFFIX git)
+endif()""",
+    )
+    package_version = parse_llvm_version(version_data)
+
+    toolchain_dir = staging_dir.joinpath("llvm_build")
+    api.file.ensure_directory("create llvm build dir", toolchain_dir)
+    if props.cas_digest:
+        api.cas_util.download(
+            props.cas_digest,
+            toolchain_dir,
+        )
+
+    with api.step.nest("update sdk"):
+        fuchsia_sdk_dir = api.path.start_dir / "sdk"
+        api.file.copytree("copy sdk", cipd_dir / "sdk", fuchsia_sdk_dir)
+        api.file.chmod(
+            "chmod pkg/sysroot/meta.json",
+            fuchsia_sdk_dir.joinpath("pkg", "sysroot", "meta.json"),
+            "0644",
+        )
+
+    with api.context(env_prefixes=env_prefixes):
+        arguments = {
+            "target_triple": target_triple,
+            "host_triple": host_triple,
+            "target_sysroot": linux_sysroot,
+            "host_sysroot": linux_sysroot,
+            "linux_sysroot": linux_sysroot,
+            "llvm_repo": props.repository,
+            "ninja": api.ninja.path,
+            "cflags": "",
+            "cxxflags": "",
+            "ldflags": "",
+            "package_version": package_version,
+            "toolchain_dir": toolchain_dir,
+            "install_prefix": "",
+            "lto_option": "False",
+        }
+        arguments.update(
+            api.toolchain.toolchain_base_args(api.platform.name, toolchain_dir)
+        )
+        options = api.toolchain.toolchain_base_flags(api.platform.name)
+        options.extend(api.toolchain.toolchain_repo_flags())
+        options.extend(api.toolchain.toolchain_lto_flags())
+
+        api.file.write_proto(
+            "source manifest",
+            pkg_dir.joinpath("source_manifest.json"),
+            manifest,
+            "JSONPB",
+        )
+        # build builtin + runtimes
+        options.extend(
+            [
+                "-DCMAKE_C_COMPILER_WORKS=ON",
+                "-DCMAKE_CXX_COMPILER_WORKS=ON",
+                "-DCMAKE_ASM_COMPILER_WORKS=ON",
+                "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+                "-DPACKAGE_VERSION={package_version}",
+                "-DLLVM_BINARY_DIR={toolchain_dir}",
+                "-DLLVM_CONFIG_PATH={config}",
+                "-DLLVM_ENABLE_WERROR=OFF",
+                "-DLLVM_HOST_TRIPLE={host_triple}",
+                "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+                "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+                "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+                "-DLLVM_SOURCE_PREFIX=",
+                "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+                "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+                "-DHAVE_LLVM_LIT=ON",
+                "-DCLANG_RESOURCE_DIR=",
+                "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+                "-DCMAKE_C_COMPILER_TARGET={target_triple}",
+                "-DCMAKE_CXX_COMPILER_TARGET={target_triple}",
+                "-DCMAKE_ASM_COMPILER_TARGET={target_triple}",
+                "-DLLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
+                "-DCMAKE_ASM_FLAGS={cflags}",
+                "-DCMAKE_CXX_FLAGS={cxxflags}",
+                "-DCMAKE_C_FLAGS={cflags}",
+                "-DCMAKE_EXE_LINKER_FLAG={ldflags}",
+                "-DCMAKE_MODULE_LINKER_FLAGS={ldflags}",
+                "-DCMAKE_SHARED_LINKER_FLAGS={ldflags}",
+                "-DCMAKE_SYSTEM_NAME={target_platform}",
+            ]
+        )
+        arguments["ldflags"] = "-fuse-ld=lld"
+        env = {
+            "CLANG_MODULE_CACHE_PATH": "",
+        }
+
+        with api.step.nest("build runtimes"):
+            for runtime_triple in props.targets:
+                arguments["target_triple"] = runtime_triple
+                runtime_arch, runtime_plat = parse_triple(runtime_triple)
+                arch = runtime_arch
+                if arch in ("x86_64", "i386"):
+                    arch = "x64"
+                elif arch == "aarch64":
+                    arch = "arm64"
+                compiler_flags = f"--target={runtime_triple} "
+                linker_flags = "-fuse-ld=lld"
+                if runtime_plat == "linux":
+                    if runtime_arch == "riscv64":
+                        arguments["target_sysroot"] = linux_riscv_sysroot
+                    else:
+                        arguments["target_sysroot"] = linux_sysroot
+                elif runtime_plat == "fuchsia":
+                    arguments["target_sysroot"] = fuchsia_sdk_dir.joinpath(
+                        "arch", arch, "sysroot"
+                    )
+                    compiler_flags += f"-I{fuchsia_sdk_dir.joinpath('pkg', 'sync', 'include')} -I{fuchsia_sdk_dir.joinpath('pkg', 'fdio', 'include')}"
+                    linker_flags = f"-L{fuchsia_sdk_dir.joinpath('arch', arch, 'lib')}"
+                arguments.update(
+                    {
+                        "target_triple": runtime_triple,
+                        "target_platform": runtime_plat[0].upper() + runtime_plat[1:],
+                        "cflags": compiler_flags,
+                        "cxxflags": compiler_flags,
+                        "ldflags": linker_flags,
+                    }
+                )
+
+                build_builtins(
+                    api=api,
+                    runtime_triple=runtime_triple,
+                    toolchain_dir=toolchain_dir,
+                    llvm_dir=llvm_dir,
+                    options=options,
+                    arguments=arguments,
+                    ninja_jobs=ninja_jobs,
+                    env=env,
+                )
+
+                if runtime_arch == "i386" and runtime_plat == "fuchsia":
+                    # Skip i386 Fuchsia runtime build.
+                    continue
+
+                build_runtimes(
+                    api=api,
+                    runtime_triple=runtime_triple,
+                    toolchain_dir=toolchain_dir,
+                    llvm_dir=llvm_dir,
+                    options=options,
+                    arguments=arguments,
+                    ninja_jobs=ninja_jobs,
+                    env=env,
+                    runtime_plat=runtime_plat,
+                )
+            api.cas_util.upload(toolchain_dir, output_property="isolated")
+
+
+def build_builtins(
+    api, runtime_triple, toolchain_dir, llvm_dir, options, arguments, ninja_jobs, env
+):
+    with api.step.nest(f"builtins-{runtime_triple}"), api.context(env=env):
+        builtins_options = options[:]
+        builtins_options.extend(
+            [
+                f"-DLLVM_LIBRARY_OUTPUT_INTDIR={toolchain_dir.joinpath('.', 'lib')}",
+                f"-DLLVM_RUNTIME_OUTPUT_INTDIR={toolchain_dir.joinpath('.', 'bin')}",
+            ]
+        )
+        builtins_build_dir = toolchain_dir.joinpath(
+            "runtimes", f"builtins-{runtime_triple}"
+        )
+        api.cmake(
+            step_name="configure",
+            src_dir=llvm_dir.joinpath("compiler-rt", "lib", "builtins"),
+            build_dir=builtins_build_dir,
+            extra_args=[option.format(**arguments) for option in builtins_options],
+        )
+        api.file.read_text(
+            "read CMakeConfigureLog.yaml",
+            builtins_build_dir.joinpath("CMakeFiles", "CMakeConfigureLog.yaml"),
+        )
+        api.ninja(
+            "build",
+            ninja_jobs=ninja_jobs,
+            build_dir=builtins_build_dir,
+        )
+
+
+def build_runtimes(
+    api,
+    runtime_triple,
+    toolchain_dir,
+    llvm_dir,
+    options,
+    arguments,
+    ninja_jobs,
+    env,
+    runtime_plat,
+):
+    with api.step.nest(f"runtimes-{runtime_triple}"), api.context(env=env):
+        runtimes_options = options[:]
+        runtimes_options.extend(
+            [
+                "-DLLVM_ENABLE_PROJECTS_USED=ON",
+                f"-DLLVM_RUNTIMES_TARGET={runtime_triple}",
+                "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+                "-DLLVM_LIBC_FULL_BUILD=ON",
+                "-DLLVM_INCLUDE_TESTS=ON",
+                "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+                "-DLLVM_USE_LINKER=lld",
+                "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+                "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+                "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+                "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+                "-DLIBCXXABI_ENABLE_SHARED=OFF",
+                "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+                "-DLIBCXXABI_USE_COMPILER_RT=ON",
+                "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+                "-DLIBCXX_ABI_VERSION=2",
+                "-DLIBCXX_ENABLE_SHARED=OFF",
+                "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+                "-DLIBCXX_USE_COMPILER_RT=ON",
+                "-DLIBUNWIND_ENABLE_SHARED=OFF",
+                "-DLIBUNWIND_USE_COMPILER_RT=ON",
+                "-DLLVM_ENABLE_ASSERTIONS=OFF",
+                f"-DLLVM_TOOLS_DIR={toolchain_dir.joinpath('bin')}",
+                "-DSANITIZER_CXX_ABI=libc++",
+                "-DSANITIZER_CXX_ABI_INTREE=ON",
+                "-DSANITIZER_TEST_CXX=libc++",
+                "-DSANITIZER_TEST_CXX_INTREE=ON",
+            ]
+        )
+
+        if runtime_plat == "fuchsia":
+            runtimes_options.extend(
+                [
+                    "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON",
+                    "-DLIBCXXABI_HERMETIC_STATIC_LIBRARY=ON",
+                    "-DLIBCXXABI_INSTALL_STATIC_LIBRARY=OFF",
+                    "-DLIBCXX_HERMETIC_STATIC_LIBRARY=ON",
+                    "-DLIBCXX_STATICALLY_LINK_ABI_IN_SHARED_LIBRARY=OFF",
+                    "-DLIBUNWIND_HIDE_SYMBOLS=ON",
+                ]
+            )
+        runtimes_build_dir = toolchain_dir.joinpath(
+            "runtimes", f"runtimes-{runtime_triple}"
+        )
+        api.cmake(
+            step_name="configure",
+            src_dir=llvm_dir.joinpath("runtimes"),
+            build_dir=runtimes_build_dir,
+            extra_args=[option.format(**arguments) for option in runtimes_options],
+        )
+        api.file.read_text(
+            "read CMakeConfigureLog.yaml",
+            runtimes_build_dir.joinpath("CMakeFiles", "CMakeConfigureLog.yaml"),
+        )
+        api.ninja(
+            "build",
+            ninja_jobs=ninja_jobs,
+            build_dir=runtimes_build_dir,
+        )
+
+
+def ensure_llvm_deps_prebuilts(api, manifest=None, fetch_integration_toolchain=True):
+    with api.step.nest("ensure packages"):
+        cipd_dir = api.path.start_dir.joinpath("cipd")
+        pkgs = api.cipd.EnsureFile()
+        # Use Linux x64 SDK on all platforms. We only need the sysroot, we
+        # don't use any tools so the host architecture is irrelevant.
+        pkgs.add_package("fuchsia/sdk/core/linux-amd64", FUCHSIA_SDK_VERSION, "sdk")
+        if fetch_integration_toolchain:
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+        pkgs.add_package(
+            "fuchsia/third_party/sysroot/linux",
+            "integration",
+            "linux",
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/sysroot/focal",
+            "git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd",
+            "focal",
+        )
+
+        ensured = api.cipd.ensure(cipd_dir, pkgs)
+        for subdir, pins in ensured.items():
+            directory = manifest.directories[str(cipd_dir.joinpath(subdir))]
+            directory.cipd_server_host = CIPD_SERVER_HOST
+            for pin in pins:
+                directory.cipd_package[pin.package].instance_id = pin.instance_id
+        return cipd_dir
+
+
+def parse_llvm_version(version_data):
+    lines = version_data.splitlines()
+    major = "0"
+    minor = "0"
+    patch = "0"
+    suffix = "git"
+    keywords = {
+        "major": "set(LLVM_VERSION_MAJOR",
+        "minor": "set(LLVM_VERSION_MINOR",
+        "patch": "set(LLVM_VERSION_PATCH",
+        "suffix": "set(LLVM_VERSION_SUFFIX",
+    }
+
+    def parse_value(data, keyword):
+        return data[data.index(keyword) + len(keyword) : data.index(")")].strip()
+
+    for line in lines:
+        if keywords["major"] in line:
+            major = parse_value(line, keywords["major"])
+        elif keywords["minor"] in line:
+            minor = parse_value(line, keywords["minor"])
+        elif keywords["patch"] in line:
+            patch = parse_value(line, keywords["patch"])
+        elif keywords["suffix"] in line:
+            suffix = parse_value(line, keywords["suffix"])
+    return f"{major}.{minor}.{patch}{suffix}"
+
+
+def parse_triple(triple):
+    items = triple.split("-")
+    arch = items[0]
+    if items[1] == "unknown" or items[1] == "apple" or items[1] == "pc":
+        platform = items[2]
+    else:
+        platform = items[1]
+    return (arch, platform)
 
 
 def GenTests(api):
@@ -30,7 +416,17 @@ def GenTests(api):
         )
         + api.platform.name("linux")
         + api.properties(
-            repository="https://fuchsia.googlesource.com/third_party/llvm-project",
-            revision="a" * 40,
+            targets=[
+                "aarch64-unknown-linux-gnu",
+                "armv7-unknown-linux-gnueabihf",
+                "i386-unknown-linux-gnu",
+                "riscv64-unknown-linux-gnu",
+                "x86_64-unknown-linux-gnu",
+                "i386-unknown-fuchsia",
+                "x86_64-fuchsia",
+                "riscv64-unknown-fuchsia",
+                "aarch64-unknown-fuchsia",
+            ],
+            cas_digest="a" * 40,
         )
     )

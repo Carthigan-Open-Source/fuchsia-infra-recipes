@@ -20,5 +20,5 @@ message InputProperties {
   repeated string targets = 4;
 
   // CAS URL for the toolchain package.
-  string cas_url = 5;
+  string cas_digest = 5;
 }

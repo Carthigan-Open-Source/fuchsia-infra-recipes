@@ -294,6 +294,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "readelf": toolchain_dir.joinpath("bin", "llvm-readelf.exe"),
                 "strip": toolchain_dir.joinpath("bin", "llvm-strip.exe"),
                 "hdrgen": toolchain_dir.joinpath("bin", "libc-hdrgen.exe"),
+                "config": toolchain_dir.joinpath("bin", "llvm-config.exe"),
             },
             "mac": {
                 "cc": toolchain_dir.joinpath("bin", "clang"),
@@ -309,6 +310,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "readelf": toolchain_dir.joinpath("bin", "llvm-readelf"),
                 "strip": toolchain_dir.joinpath("bin", "llvm-strip"),
                 "hdrgen": toolchain_dir.joinpath("bin", "libc-hdrgen"),
+                "config": toolchain_dir.joinpath("bin", "llvm-config"),
             },
             "linux": {
                 "cc": toolchain_dir.joinpath("bin", "clang"),
@@ -322,5 +324,6 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "readelf": toolchain_dir.joinpath("bin", "llvm-readelf"),
                 "strip": toolchain_dir.joinpath("bin", "llvm-strip"),
                 "hdrgen": toolchain_dir.joinpath("bin", "libc-hdrgen"),
+                "config": toolchain_dir.joinpath("bin", "llvm-config"),
             },
         }[platform]

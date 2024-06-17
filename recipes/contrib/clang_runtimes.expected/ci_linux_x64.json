@@ -1,5 +1,95 @@
 [
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/llvm_install"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create pkg dir"
+  },
+  {
+    "cmd": [],
+    "name": "ensure packages"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "fuchsia/third_party/clang/${platform} integration\n@Subdir focal\nfuchsia/third_party/sysroot/focal git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 f18",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"focal\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:fa7\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/focal\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"sdk\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-f18-------------\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout"
   },
@@ -13,7 +103,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-third_party-llvm-project"
+      "[START_DIR]/llvm-llvm-project"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +128,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -64,9 +154,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/third_party/llvm-project"
+      "https://llvm.googlesource.com/llvm-project"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -93,7 +183,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -120,7 +210,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -159,7 +249,7 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -189,7 +279,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -218,9 +308,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project"
+      "[CACHE]/git/llvm.googlesource.com-llvm--project"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -245,7 +335,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -270,9 +360,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/third_party/llvm-project"
+      "https://llvm.googlesource.com/llvm-project"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -299,7 +389,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -326,7 +416,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -355,7 +445,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -385,7 +475,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -415,9 +505,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-third_party-llvm-project/.git/objects/info"
+      "[START_DIR]/llvm-llvm-project/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -444,10 +534,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects\n",
-      "[START_DIR]/fuchsia-third_party-llvm-project/.git/objects/info/alternates"
+      "[CACHE]/git/llvm.googlesource.com-llvm--project/objects\n",
+      "[START_DIR]/llvm-llvm-project/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -464,7 +554,7 @@
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-llvm--project/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -478,7 +568,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -504,9 +594,10 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "main"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -531,9 +622,9 @@
       "git",
       "checkout",
       "-f",
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -559,7 +650,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -587,7 +678,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -620,7 +711,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -649,7 +740,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
+    "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -667,6 +758,3653 @@
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm-llvm-project/cmake/Modules/LLVMVersion.cmake",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Read LLVM version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@# The LLVM Version number information@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_MAJOR)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_MAJOR 19)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_MINOR)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_MINOR 0)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_PATCH)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_PATCH 0)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_SUFFIX)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_SUFFIX git)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_END@LLVMVersion.cmake@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/llvm_build"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create llvm build dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "install infra/tools/luci/cas"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "download",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-digest",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-dir",
+      "[START_DIR]/llvm_build"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "download"
+  },
+  {
+    "cmd": [],
+    "name": "update sdk"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/cipd/sdk",
+      "[START_DIR]/sdk"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update sdk.copy sdk",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/sdk/pkg/sysroot/meta.json",
+      "--mode",
+      "0644"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update sdk.chmod pkg/sysroot/meta.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/ninja/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"directories\": {\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/focal\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/focal\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:fa7\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-f18-------------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "[START_DIR]/llvm_install/source_manifest.json"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "source manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@source_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@  \"directories\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd/focal\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/sysroot/focal\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-git_revision:fa7\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd/linux\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/sysroot/linux\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd/sdk\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/sdk/core/linux-amd64\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-f18-------------\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/llvm-llvm-project\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@  }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@}@@@",
+      "@@@STEP_LOG_END@source_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes"
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.ensure fuchsia/third_party/cmake/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::cmake]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/cmake/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=aarch64-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=aarch64-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=aarch64-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-aarch64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=aarch64-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=aarch64-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=aarch64-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=aarch64-unknown-linux-gnu",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-armv7-unknown-linux-gnueabihf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-armv7-unknown-linux-gnueabihf",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DCMAKE_CXX_COMPILER_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DCMAKE_ASM_COMPILER_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=armv7-unknown-linux-gnueabihf",
+      "-DCMAKE_ASM_FLAGS=--target=armv7-unknown-linux-gnueabihf ",
+      "-DCMAKE_CXX_FLAGS=--target=armv7-unknown-linux-gnueabihf ",
+      "-DCMAKE_C_FLAGS=--target=armv7-unknown-linux-gnueabihf ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-armv7-unknown-linux-gnueabihf.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-armv7-unknown-linux-gnueabihf/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-armv7-unknown-linux-gnueabihf.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-armv7-unknown-linux-gnueabihf",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-armv7-unknown-linux-gnueabihf.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-armv7-unknown-linux-gnueabihf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-armv7-unknown-linux-gnueabihf",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DCMAKE_CXX_COMPILER_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DCMAKE_ASM_COMPILER_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=armv7-unknown-linux-gnueabihf",
+      "-DCMAKE_ASM_FLAGS=--target=armv7-unknown-linux-gnueabihf ",
+      "-DCMAKE_CXX_FLAGS=--target=armv7-unknown-linux-gnueabihf ",
+      "-DCMAKE_C_FLAGS=--target=armv7-unknown-linux-gnueabihf ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=armv7-unknown-linux-gnueabihf",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-armv7-unknown-linux-gnueabihf.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-armv7-unknown-linux-gnueabihf/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-armv7-unknown-linux-gnueabihf.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-armv7-unknown-linux-gnueabihf",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-armv7-unknown-linux-gnueabihf.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-i386-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=i386-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=i386-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=i386-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=i386-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=i386-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=i386-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=i386-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-i386-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-i386-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=i386-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=i386-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=i386-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=i386-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=i386-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=i386-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=i386-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=i386-unknown-linux-gnu",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-i386-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-i386-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-i386-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-i386-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-i386-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-riscv64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/focal",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=riscv64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=riscv64-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=riscv64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=riscv64-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=riscv64-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=riscv64-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-riscv64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/focal",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=riscv64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=riscv64-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=riscv64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=riscv64-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=riscv64-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=riscv64-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=riscv64-unknown-linux-gnu",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-x86_64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=x86_64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=x86_64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-x86_64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-unknown-linux-gnu",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=x86_64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_COMPILER_TARGET=x86_64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu ",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu ",
+      "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu ",
+      "-DCMAKE_EXE_LINKER_FLAG=-fuse-ld=lld",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=x86_64-unknown-linux-gnu",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-unknown-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-unknown-linux-gnu",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-unknown-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-i386-unknown-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/x64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=i386-unknown-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=i386-unknown-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=i386-unknown-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=i386-unknown-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=i386-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=i386-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=i386-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-x86_64-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/x64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=x86_64-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=x86_64-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=x86_64-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-x86_64-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/x64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=x86_64-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=x86_64-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=x86_64-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/x64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=x86_64-fuchsia",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON",
+      "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON",
+      "-DLIBCXXABI_HERMETIC_STATIC_LIBRARY=ON",
+      "-DLIBCXXABI_INSTALL_STATIC_LIBRARY=OFF",
+      "-DLIBCXX_HERMETIC_STATIC_LIBRARY=ON",
+      "-DLIBCXX_STATICALLY_LINK_ABI_IN_SHARED_LIBRARY=OFF",
+      "-DLIBUNWIND_HIDE_SYMBOLS=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-riscv64-unknown-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/riscv64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=riscv64-unknown-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=riscv64-unknown-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=riscv64-unknown-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=riscv64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=riscv64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=riscv64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/riscv64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/riscv64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/riscv64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/riscv64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=riscv64-unknown-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=riscv64-unknown-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=riscv64-unknown-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=riscv64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=riscv64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=riscv64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/riscv64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/riscv64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/riscv64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=riscv64-unknown-fuchsia",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON",
+      "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON",
+      "-DLIBCXXABI_HERMETIC_STATIC_LIBRARY=ON",
+      "-DLIBCXXABI_INSTALL_STATIC_LIBRARY=OFF",
+      "-DLIBCXX_HERMETIC_STATIC_LIBRARY=ON",
+      "-DLIBCXX_STATICALLY_LINK_ABI_IN_SHARED_LIBRARY=OFF",
+      "-DLIBUNWIND_HIDE_SYMBOLS=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.builtins-aarch64-unknown-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/lib/builtins",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/arm64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=aarch64-unknown-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-unknown-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=aarch64-unknown-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=aarch64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=aarch64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=aarch64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/arm64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/arm64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/arm64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_LIBRARY_OUTPUT_INTDIR=[START_DIR]/llvm_build/lib",
+      "-DLLVM_RUNTIME_OUTPUT_INTDIR=[START_DIR]/llvm_build/bin"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-B",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia",
+      "-G",
+      "Ninja",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/llvm_build/bin/clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/llvm_build/bin/clang",
+      "-DCMAKE_SYSROOT=[START_DIR]/sdk/arch/arm64/sysroot",
+      "-DCMAKE_AR=[START_DIR]/llvm_build/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/llvm_build/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/llvm_build/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/llvm_build/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/llvm_build/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/llvm_build/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/llvm_build/bin/llvm-readelf",
+      "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
+      "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
+      "-DLLVM_ENABLE_LTO=False",
+      "-DCMAKE_C_COMPILER_WORKS=ON",
+      "-DCMAKE_CXX_COMPILER_WORKS=ON",
+      "-DCMAKE_ASM_COMPILER_WORKS=ON",
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
+      "-DPACKAGE_VERSION=19.0.0git",
+      "-DLLVM_BINARY_DIR=[START_DIR]/llvm_build",
+      "-DLLVM_CONFIG_PATH=[START_DIR]/llvm_build/bin/llvm-config",
+      "-DLLVM_ENABLE_WERROR=OFF",
+      "-DLLVM_HOST_TRIPLE=x86_64-unknown-linux-gnu",
+      "-DLLVM_HAVE_LINK_VERSION_SCRIPT=1",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_DEBUG_INFO=OFF",
+      "-DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON",
+      "-DLLVM_SOURCE_PREFIX=",
+      "-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON",
+      "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
+      "-DHAVE_LLVM_LIT=ON",
+      "-DCLANG_RESOURCE_DIR=",
+      "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
+      "-DCMAKE_C_COMPILER_TARGET=aarch64-unknown-fuchsia",
+      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-unknown-fuchsia",
+      "-DCMAKE_ASM_COMPILER_TARGET=aarch64-unknown-fuchsia",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-fuchsia",
+      "-DCMAKE_ASM_FLAGS=--target=aarch64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_CXX_FLAGS=--target=aarch64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_C_FLAGS=--target=aarch64-unknown-fuchsia -I[START_DIR]/sdk/pkg/sync/include -I[START_DIR]/sdk/pkg/fdio/include",
+      "-DCMAKE_EXE_LINKER_FLAG=-L[START_DIR]/sdk/arch/arm64/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-L[START_DIR]/sdk/arch/arm64/lib",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-L[START_DIR]/sdk/arch/arm64/lib",
+      "-DCMAKE_SYSTEM_NAME=Fuchsia",
+      "-DLLVM_ENABLE_PROJECTS_USED=ON",
+      "-DLLVM_RUNTIMES_TARGET=aarch64-unknown-fuchsia",
+      "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
+      "-DLLVM_LIBC_FULL_BUILD=ON",
+      "-DLLVM_INCLUDE_TESTS=ON",
+      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_USE_LINKER=lld",
+      "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+      "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+      "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+      "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_USE_COMPILER_RT=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ABI_VERSION=2",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_USE_COMPILER_RT=ON",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_USE_COMPILER_RT=ON",
+      "-DLLVM_ENABLE_ASSERTIONS=OFF",
+      "-DLLVM_TOOLS_DIR=[START_DIR]/llvm_build/bin",
+      "-DSANITIZER_CXX_ABI=libc++",
+      "-DSANITIZER_CXX_ABI_INTREE=ON",
+      "-DSANITIZER_TEST_CXX=libc++",
+      "-DSANITIZER_TEST_CXX_INTREE=ON",
+      "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON",
+      "-DLIBCXXABI_HERMETIC_STATIC_LIBRARY=ON",
+      "-DLIBCXXABI_INSTALL_STATIC_LIBRARY=OFF",
+      "-DLIBCXX_HERMETIC_STATIC_LIBRARY=ON",
+      "-DLIBCXX_STATICALLY_LINK_ABI_IN_SHARED_LIBRARY=OFF",
+      "-DLIBUNWIND_HIDE_SYMBOLS=ON"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia",
+      "-j80"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build runtimes.cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/llvm_build\", \".\"]]"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
