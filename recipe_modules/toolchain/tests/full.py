@@ -71,6 +71,29 @@ def RunSteps(api):
         builders=["fuchsia/clang_toolchain-arm64", "other_project/clang_toolchain-x64"],
     )
 
+    api.toolchain.compiler_wrapper_flags()
+    api.toolchain.toolchain_repo_flags()
+    api.toolchain.toolchain_lto_flags()
+    api.toolchain.toolchain_base_flags("linux")
+    api.toolchain.toolchain_base_args(
+        "linux", api.path.start_dir.joinpath("toolchain", "bin")
+    )
+    api.toolchain.toolchain_base_flags("win")
+    api.toolchain.toolchain_base_args(
+        "win", api.path.start_dir.joinpath("toolchain", "bin")
+    )
+    api.toolchain.toolchain_base_flags("mac")
+    api.toolchain.toolchain_base_args(
+        "mac", api.path.start_dir.joinpath("toolchain", "bin")
+    )
+    api.toolchain.zlib_deps_flags(api.path.start_dir)
+    api.toolchain.zlib_deps_flags(api.path.start_dir, True)
+    api.toolchain.libxml2_deps_flags(api.path.start_dir)
+    api.toolchain.zstd_deps_flags(api.path.start_dir)
+    api.toolchain.curl_deps_flags(api.path.start_dir)
+    api.toolchain.openssl_deps_flags(api.path.start_dir)
+    api.toolchain.httplib_deps_flags(api.path.start_dir)
+
 
 def GenTests(api):
     yield api.test("full") + api.buildbucket.ci_build()

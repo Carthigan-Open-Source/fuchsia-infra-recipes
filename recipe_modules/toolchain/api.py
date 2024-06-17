@@ -180,3 +180,147 @@ class ToolchainApi(recipe_api.RecipeApi):
                 project=project,
                 jobs=builders_by_project[project],
             )
+
+    def compiler_wrapper_flags(self):
+        return [
+            "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_wrapper}",
+            "-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_wrapper}",
+        ]
+
+    def zlib_deps_flags(self, deps_dir, is_win=False):
+        return [
+            "-DLLVM_ENABLE_ZLIB=FORCE_ON",
+            f"-DZLIB_INCLUDE_DIR={deps_dir.joinpath('include')}",
+            f"-DZLIB_LIBRARY={deps_dir.joinpath('lib', 'zlibstatic.lib' if is_win else 'libz.a')}",
+        ]
+
+    def libxml2_deps_flags(self, deps_dir):
+        return [
+            "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
+            f"-DLibXml2_ROOT={deps_dir.joinpath('lib', 'cmake', 'libxml2-2.9.10')}",
+        ]
+
+    def zstd_deps_flags(self, deps_dir):
+        return [
+            "-DLLVM_ENABLE_ZSTD=FORCE_ON",
+            f"-Dzstd_DIR={deps_dir.joinpath('lib', 'cmake', 'zstd')}",
+        ]
+
+    def curl_deps_flags(self, deps_dir):
+        return [
+            "-DLLVM_ENABLE_CURL=FORCE_ON",
+            f"-DCURL_ROOT={deps_dir.joinpath('lib', 'cmake', 'CURL')}",
+        ]
+
+    def openssl_deps_flags(self, deps_dir):
+        return [
+            f"-DOpenSSL_ROOT={deps_dir.joinpath('lib', 'cmake', 'OpenSSL')}",
+        ]
+
+    def httplib_deps_flags(self, deps_dir):
+        return [
+            "-DLLVM_ENABLE_HTTPLIB=FORCE_ON",
+            f"-Dhttplib_ROOT={deps_dir.joinpath('lib', 'cmake', 'httplib')}",
+        ]
+
+    def toolchain_repo_flags(self):
+        return [
+            "-DCLANG_REPOSITORY_STRING={llvm_repo}",
+        ]
+
+    def toolchain_lto_flags(self):
+        return [
+            "-DLLVM_ENABLE_LTO={lto_option}",
+        ]
+
+    def toolchain_base_flags(self, platform):
+        options = [
+            "-GNinja",
+            "-DCMAKE_MAKE_PROGRAM={ninja}",
+            "-DCMAKE_INSTALL_PREFIX={install_prefix}",
+            "-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_CXX_COMPILER={cxx}",
+            "-DCMAKE_ASM_COMPILER={cc}",
+            "-DCMAKE_SYSROOT={target_sysroot}",
+        ]
+
+        options.extend(
+            {
+                "linux": [
+                    "-DCMAKE_AR={ar}",
+                    "-DCMAKE_LINKER={ld}",
+                    "-DCMAKE_NM={nm}",
+                    "-DCMAKE_OBJCOPY={objcopy}",
+                    "-DCMAKE_OBJDUMP={objdump}",
+                    "-DCMAKE_RANLIB={ranlib}",
+                    "-DCMAKE_READELF={readelf}",
+                    "-DCMAKE_STRIP={strip}",
+                ],
+                "mac": [
+                    "-DCMAKE_LIBTOOL={libtool}",
+                    "-DCMAKE_LIPO={lipo}",
+                ],
+                "win": [
+                    "-DCMAKE_AR={ar}",
+                    "-DCMAKE_LINKER={ld}",
+                    "-DCMAKE_NM={nm}",
+                    "-DCMAKE_OBJCOPY={objcopy}",
+                    "-DCMAKE_OBJDUMP={objdump}",
+                    "-DCMAKE_RANLIB={ranlib}",
+                    "-DCMAKE_READELF={readelf}",
+                    "-DCMAKE_STRIP={strip}",
+                    # TODO(phosek): reenable once we update the host toolchain
+                    # "-DCMAKE_RC_COMPILER={rc}",
+                    # "-DCMAKE_MT={mt}",
+                ],
+            }[platform]
+        )
+        return options
+
+    def toolchain_base_args(self, platform, toolchain_dir):
+        return {
+            "win": {
+                "cc": toolchain_dir.joinpath("bin", "clang-cl.exe"),
+                "cxx": toolchain_dir.joinpath("bin", "clang-cl.exe"),
+                "ar": toolchain_dir.joinpath("bin", "llvm-lib.exe"),
+                "ld": toolchain_dir.joinpath("bin", "lld-link.exe"),
+                "mt": toolchain_dir.joinpath("bin", "llvm-mt.exe"),
+                "nm": toolchain_dir.joinpath("bin", "llvm-nm.exe"),
+                "objcopy": toolchain_dir.joinpath("bin", "llvm-objcopy.exe"),
+                "objdump": toolchain_dir.joinpath("bin", "llvm-objdump.exe"),
+                "ranlib": toolchain_dir.joinpath("bin", "llvm-ranlib.exe"),
+                "rc": toolchain_dir.joinpath("bin", "llvm-rc.exe"),
+                "readelf": toolchain_dir.joinpath("bin", "llvm-readelf.exe"),
+                "strip": toolchain_dir.joinpath("bin", "llvm-strip.exe"),
+                "hdrgen": toolchain_dir.joinpath("bin", "libc-hdrgen.exe"),
+            },
+            "mac": {
+                "cc": toolchain_dir.joinpath("bin", "clang"),
+                "cxx": toolchain_dir.joinpath("bin", "clang++"),
+                "ar": toolchain_dir.joinpath("bin", "llvm-ar"),
+                "ld": "/usr/bin/ld",
+                "libtool": toolchain_dir.joinpath("bin", "llvm-libtool-darwin"),
+                "lipo": toolchain_dir.joinpath("bin", "llvm-lipo"),
+                "nm": toolchain_dir.joinpath("bin", "llvm-nm"),
+                "objcopy": toolchain_dir.joinpath("bin", "llvm-objcopy"),
+                "objdump": toolchain_dir.joinpath("bin", "llvm-objdump"),
+                "ranlib": toolchain_dir.joinpath("bin", "llvm-ranlib"),
+                "readelf": toolchain_dir.joinpath("bin", "llvm-readelf"),
+                "strip": toolchain_dir.joinpath("bin", "llvm-strip"),
+                "hdrgen": toolchain_dir.joinpath("bin", "libc-hdrgen"),
+            },
+            "linux": {
+                "cc": toolchain_dir.joinpath("bin", "clang"),
+                "cxx": toolchain_dir.joinpath("bin", "clang++"),
+                "ar": toolchain_dir.joinpath("bin", "llvm-ar"),
+                "ld": toolchain_dir.joinpath("bin", "ld.lld"),
+                "nm": toolchain_dir.joinpath("bin", "llvm-nm"),
+                "objcopy": toolchain_dir.joinpath("bin", "llvm-objcopy"),
+                "objdump": toolchain_dir.joinpath("bin", "llvm-objdump"),
+                "ranlib": toolchain_dir.joinpath("bin", "llvm-ranlib"),
+                "readelf": toolchain_dir.joinpath("bin", "llvm-readelf"),
+                "strip": toolchain_dir.joinpath("bin", "llvm-strip"),
+                "hdrgen": toolchain_dir.joinpath("bin", "libc-hdrgen"),
+            },
+        }[platform]

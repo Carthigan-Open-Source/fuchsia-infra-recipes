@@ -22,104 +22,20 @@ class ExternalProject:
 
     def _comon_cmake_args(self):
         # TODO: replace it with toolchain file.
-        arguments = {"ninja": self.m.ninja.path}
+        arguments = {
+            "ninja": self.m.ninja.path,
+            "target_sysroot": self._sysroot_dir,
+            "compiler_wrapper": self._compiler_wrapper,
+            "install_prefix": "",
+        }
         arguments.update(
-            {
-                "win": {
-                    "cc": self._toolchain_dir.joinpath("bin", "clang-cl.exe"),
-                    "cxx": self._toolchain_dir.joinpath("bin", "clang-cl.exe"),
-                    "ar": self._toolchain_dir.joinpath("bin", "llvm-lib.exe"),
-                    "ld": self._toolchain_dir.joinpath("bin", "lld-link.exe"),
-                    "mt": self._toolchain_dir.joinpath("bin", "llvm-mt.exe"),
-                    "nm": self._toolchain_dir.joinpath("bin", "llvm-nm.exe"),
-                    "objcopy": self._toolchain_dir.joinpath("bin", "llvm-objcopy.exe"),
-                    "objdump": self._toolchain_dir.joinpath("bin", "llvm-objdump.exe"),
-                    "ranlib": self._toolchain_dir.joinpath("bin", "llvm-ranlib.exe"),
-                    "rc": self._toolchain_dir.joinpath("bin", "llvm-rc.exe"),
-                    "readelf": self._toolchain_dir.joinpath("bin", "llvm-readelf.exe"),
-                    "strip": self._toolchain_dir.joinpath("bin", "llvm-strip.exe"),
-                },
-                "mac": {
-                    "cc": self._toolchain_dir.joinpath("bin", "clang"),
-                    "cxx": self._toolchain_dir.joinpath("bin", "clang++"),
-                    "ar": self._toolchain_dir.joinpath("bin", "llvm-ar"),
-                    "ld": "/usr/bin/ld",
-                    "libtool": self._toolchain_dir.joinpath(
-                        "bin", "llvm-libtool-darwin"
-                    ),
-                    "lipo": self._toolchain_dir.joinpath("bin", "llvm-lipo"),
-                    "nm": self._toolchain_dir.joinpath("bin", "llvm-nm"),
-                    "objcopy": self._toolchain_dir.joinpath("bin", "llvm-objcopy"),
-                    "objdump": self._toolchain_dir.joinpath("bin", "llvm-objdump"),
-                    "ranlib": self._toolchain_dir.joinpath("bin", "llvm-ranlib"),
-                    "readelf": self._toolchain_dir.joinpath("bin", "llvm-readelf"),
-                    "strip": self._toolchain_dir.joinpath("bin", "llvm-strip"),
-                },
-                "linux": {
-                    "cc": self._toolchain_dir.joinpath("bin", "clang"),
-                    "cxx": self._toolchain_dir.joinpath("bin", "clang++"),
-                    "ar": self._toolchain_dir.joinpath("bin", "llvm-ar"),
-                    "ld": self._toolchain_dir.joinpath("bin", "ld.lld"),
-                    "nm": self._toolchain_dir.joinpath("bin", "llvm-nm"),
-                    "objcopy": self._toolchain_dir.joinpath("bin", "llvm-objcopy"),
-                    "objdump": self._toolchain_dir.joinpath("bin", "llvm-objdump"),
-                    "ranlib": self._toolchain_dir.joinpath("bin", "llvm-ranlib"),
-                    "readelf": self._toolchain_dir.joinpath("bin", "llvm-readelf"),
-                    "strip": self._toolchain_dir.joinpath("bin", "llvm-strip"),
-                },
-            }[self.m.platform.name]
-        )
-        options = [
-            "-DCMAKE_MAKE_PROGRAM={ninja}",
-            "-DCMAKE_INSTALL_PREFIX=",
-            "-DCMAKE_C_COMPILER={cc}",
-            "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_ASM_COMPILER={cc}",
-        ]
-        options.extend(
-            {
-                "linux": [
-                    "-DCMAKE_AR={ar}",
-                    "-DCMAKE_LINKER={ld}",
-                    "-DCMAKE_NM={nm}",
-                    "-DCMAKE_OBJCOPY={objcopy}",
-                    "-DCMAKE_OBJDUMP={objdump}",
-                    "-DCMAKE_RANLIB={ranlib}",
-                    "-DCMAKE_READELF={readelf}",
-                    "-DCMAKE_STRIP={strip}",
-                ],
-                "mac": [
-                    "-DCMAKE_LIBTOOL={libtool}",
-                    "-DCMAKE_LIPO={lipo}",
-                ],
-                "win": [
-                    "-DCMAKE_AR={ar}",
-                    "-DCMAKE_LINKER={ld}",
-                    "-DCMAKE_NM={nm}",
-                    "-DCMAKE_OBJCOPY={objcopy}",
-                    "-DCMAKE_OBJDUMP={objdump}",
-                    "-DCMAKE_RANLIB={ranlib}",
-                    "-DCMAKE_READELF={readelf}",
-                    "-DCMAKE_STRIP={strip}",
-                    # TODO(phosek): reenable once we update the host toolchain
-                    # "-DCMAKE_RC_COMPILER={rc}",
-                    # "-DCMAKE_MT={mt}",
-                ],
-            }[self.m.platform.name]
-        )
-        options.extend(
-            [
-                f"-DCMAKE_SYSROOT={self._sysroot_dir}",
-            ]
-        )
-        if self._compiler_wrapper:
-            options.extend(
-                [
-                    f"-DCMAKE_C_COMPILER_LAUNCHER={self._compiler_wrapper}",
-                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={self._compiler_wrapper}",
-                    f"-DCMAKE_ASM_COMPILER_LAUNCHER={self._compiler_wrapper}",
-                ]
+            self.m.toolchain.toolchain_base_args(
+                self.m.platform.name, self._toolchain_dir
             )
+        )
+        options = self.m.toolchain.toolchain_base_flags(self.m.platform.name)
+        if self._compiler_wrapper:
+            options.extend(self.m.toolchain.compiler_wrapper_flags())
         return [option.format(**arguments) for option in options]
 
     def _build(self, name, src_dir, target_triple, cmake_args, use_dest_dir=True):
