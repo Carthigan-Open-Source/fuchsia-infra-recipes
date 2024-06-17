@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/edk2@@@"
+    ]
   },
   {
     "cmd": [
@@ -1065,7 +1068,8 @@
     "cmd": [],
     "name": "build uuid.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux@@@"
     ]
   },
   {

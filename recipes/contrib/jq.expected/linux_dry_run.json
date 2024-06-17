@@ -60,7 +60,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/jqlang/jq@@@"
+    ]
   },
   {
     "cmd": [

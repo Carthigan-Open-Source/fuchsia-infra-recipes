@@ -97,7 +97,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://llvm.googlesource.com/llvm-project@@@"
+    ]
   },
   {
     "cmd": [
@@ -1306,7 +1309,8 @@
     "cmd": [],
     "name": "build llvm dependencies.zlib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zlib@@@"
     ]
   },
   {
@@ -2511,7 +2515,8 @@
     "cmd": [],
     "name": "build llvm dependencies.zstd.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
   {
@@ -3565,7 +3570,8 @@
     "cmd": [],
     "name": "build llvm dependencies.libxml2.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/libxml2@@@"
     ]
   },
   {
@@ -4841,7 +4847,8 @@
     "cmd": [],
     "name": "build llvm dependencies.boringssl.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://boringssl.googlesource.com/boringssl@@@"
     ]
   },
   {
@@ -5895,7 +5902,8 @@
     "cmd": [],
     "name": "build llvm dependencies.curl.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/curl@@@"
     ]
   },
   {
@@ -6954,7 +6962,8 @@
     "cmd": [],
     "name": "build llvm dependencies.cpp-httplib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/cpp-httplib@@@"
     ]
   },
   {

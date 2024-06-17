@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/qemu@@@"
+    ]
   },
   {
     "cmd": [
@@ -668,7 +671,8 @@
     "cmd": [],
     "name": "meson.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://qemu.googlesource.com/meson@@@"
     ]
   },
   {
@@ -1496,7 +1500,8 @@
     "cmd": [],
     "name": "zlib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zlib@@@"
     ]
   },
   {
@@ -2359,7 +2364,8 @@
     "cmd": [],
     "name": "bzip2.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/bzip2@@@"
     ]
   },
   {
@@ -3165,7 +3171,8 @@
     "cmd": [],
     "name": "pixman.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/pixman@@@"
     ]
   },
   {
@@ -4050,7 +4057,8 @@
     "cmd": [],
     "name": "libffi.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/libffi@@@"
     ]
   },
   {
@@ -5151,7 +5159,8 @@
     "cmd": [],
     "name": "pcre2.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://github.com/PCRE2Project/pcre2@@@"
     ]
   },
   {
@@ -5890,7 +5899,8 @@
     "cmd": [],
     "name": "glib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/glib@@@"
     ]
   },
   {
@@ -6801,7 +6811,8 @@
     "cmd": [],
     "name": "libslirp.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://qemu.googlesource.com/libslirp@@@"
     ]
   },
   {

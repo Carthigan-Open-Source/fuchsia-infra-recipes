@@ -91,7 +91,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://llvm.googlesource.com/llvm-project@@@"
+    ]
   },
   {
     "cmd": [

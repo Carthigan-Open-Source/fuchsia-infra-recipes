@@ -772,7 +772,8 @@
     "cmd": [],
     "name": "checkout super project.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/superproject@@@"
     ]
   },
   {

@@ -86,7 +86,8 @@
     "cmd": [],
     "name": "clone android repos.checkout build/soong",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/build/soong@@@"
     ]
   },
   {
@@ -761,7 +762,8 @@
     "cmd": [],
     "name": "clone android repos.checkout development",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/development@@@"
     ]
   },
   {
@@ -1405,7 +1407,8 @@
     "cmd": [],
     "name": "clone android repos.checkout external/avb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/external/avb@@@"
     ]
   },
   {
@@ -2049,7 +2052,8 @@
     "cmd": [],
     "name": "clone android repos.checkout external/boringssl",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/external/boringssl@@@"
     ]
   },
   {
@@ -2693,7 +2697,8 @@
     "cmd": [],
     "name": "clone android repos.checkout external/fmtlib",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/external/fmtlib@@@"
     ]
   },
   {
@@ -3337,7 +3342,8 @@
     "cmd": [],
     "name": "clone android repos.checkout external/googletest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/external/googletest@@@"
     ]
   },
   {
@@ -3981,7 +3987,8 @@
     "cmd": [],
     "name": "clone android repos.checkout system/core",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/system/core@@@"
     ]
   },
   {
@@ -4624,7 +4631,8 @@
     "cmd": [],
     "name": "clone android repos.checkout system/extras",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/system/extras@@@"
     ]
   },
   {
@@ -5268,7 +5276,8 @@
     "cmd": [],
     "name": "clone android repos.checkout system/libbase",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/system/libbase@@@"
     ]
   },
   {
@@ -5912,7 +5921,8 @@
     "cmd": [],
     "name": "clone android repos.checkout system/libziparchive",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/system/libziparchive@@@"
     ]
   },
   {
@@ -6556,7 +6566,8 @@
     "cmd": [],
     "name": "clone android repos.checkout system/logging",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/system/logging@@@"
     ]
   },
   {
@@ -7200,7 +7211,8 @@
     "cmd": [],
     "name": "clone android repos.checkout system/tools/mkbootimg",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://android.googlesource.com/platform/system/tools/mkbootimg@@@"
     ]
   },
   {
@@ -8169,7 +8181,8 @@
     "cmd": [],
     "name": "zlib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zlib@@@"
     ]
   },
   {

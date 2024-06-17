@@ -7,7 +7,8 @@
     "cmd": [],
     "name": "fetch gclient.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://chromium.googlesource.com/chromium/tools/depot_tools.git@@@"
     ]
   },
   {

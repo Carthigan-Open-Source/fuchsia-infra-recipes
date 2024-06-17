@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja@@@"
+    ]
   },
   {
     "cmd": [
@@ -808,7 +811,8 @@
     "cmd": [],
     "name": "googletest.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/google/googletest@@@"
     ]
   },
   {

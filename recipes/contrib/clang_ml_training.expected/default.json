@@ -883,7 +883,8 @@
     "cmd": [],
     "name": "cpuinfo.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo/@@@"
     ]
   },
   {
@@ -1588,7 +1589,8 @@
     "cmd": [],
     "name": "ruy.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/google/ruy@@@"
     ]
   },
   {
@@ -2294,7 +2296,8 @@
     "cmd": [],
     "name": "absl.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/abseil-cpp@@@"
     ]
   },
   {
@@ -2998,7 +3001,8 @@
     "cmd": [],
     "name": "eigen.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://third-party-mirror.googlesource.com/eigen@@@"
     ]
   },
   {
@@ -3702,7 +3706,8 @@
     "cmd": [],
     "name": "neon2sse.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/intel/ARM_NEON_2_x86_SSE@@@"
     ]
   },
   {
@@ -4404,7 +4409,8 @@
     "cmd": [],
     "name": "flatbuffers.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/flatbuffers@@@"
     ]
   },
   {
@@ -5107,7 +5113,8 @@
     "cmd": [],
     "name": "tensorflow.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow@@@"
     ]
   },
   {
@@ -5824,7 +5831,8 @@
     "cmd": [],
     "name": "protobuf.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/protobuf@@@"
     ]
   },
   {
@@ -6527,7 +6535,8 @@
     "cmd": [],
     "name": "llvm.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/llvm-project@@@"
     ]
   },
   {

@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "binutils-gdb"
+    "name": "binutils-gdb",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://gnu.googlesource.com/binutils-gdb@@@"
+    ]
   },
   {
     "cmd": [
@@ -672,7 +675,10 @@
   },
   {
     "cmd": [],
-    "name": "gcc"
+    "name": "gcc",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://gnu.googlesource.com/gcc@@@"
+    ]
   },
   {
     "cmd": [
@@ -2115,7 +2121,8 @@
     "cmd": [],
     "name": "zstd.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
   {

@@ -131,7 +131,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout rustc_demangle"
+    "name": "checkout rustc_demangle",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rustc-demangle@@@"
+    ]
   },
   {
     "cmd": [
@@ -595,7 +598,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout breakpad"
+    "name": "checkout breakpad",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://chromium.googlesource.com/chromium/tools/depot_tools.git@@@"
+    ]
   },
   {
     "cmd": [
@@ -1505,7 +1511,8 @@
     "cmd": [],
     "name": "zlib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zlib@@@"
     ]
   },
   {
@@ -2670,7 +2677,8 @@
     "cmd": [],
     "name": "zstd.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
   {

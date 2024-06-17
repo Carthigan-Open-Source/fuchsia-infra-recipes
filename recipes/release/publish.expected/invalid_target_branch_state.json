@@ -9,7 +9,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/integration@@@"
+    ]
   },
   {
     "cmd": [

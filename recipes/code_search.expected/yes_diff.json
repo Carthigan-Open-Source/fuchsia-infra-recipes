@@ -420,7 +420,8 @@
     "cmd": [],
     "name": "checkout super manifest project.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/super@@@"
     ]
   },
   {

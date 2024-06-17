@@ -295,7 +295,8 @@
     "cmd": [],
     "name": "boringssl.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://boringssl.googlesource.com/boringssl@@@"
     ]
   },
   {
@@ -1235,7 +1236,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake@@@"
+    ]
   },
   {
     "cmd": [

@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "depot_tools"
+    "name": "depot_tools",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://chromium.googlesource.com/chromium/tools/depot_tools@@@"
+    ]
   },
   {
     "cmd": [
@@ -610,7 +613,10 @@
   },
   {
     "cmd": [],
-    "name": "dart-sdk"
+    "name": "dart-sdk",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://dart.googlesource.com/sdk@@@"
+    ]
   },
   {
     "cmd": [

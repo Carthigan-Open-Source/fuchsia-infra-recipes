@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://foo.googlesource.com/foo@@@"
+    ]
   },
   {
     "cmd": [
@@ -676,6 +679,7 @@
     "cmd": [],
     "name": "checkout (2)",
     "~followup_annotations": [
+      "@@@STEP_TEXT@https://foo.googlesource.com/foo@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },

@@ -3710,7 +3710,8 @@
     "cmd": [],
     "name": "checkout reference-docs.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/reference-docs@@@"
     ]
   },
   {

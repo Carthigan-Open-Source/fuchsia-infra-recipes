@@ -41,7 +41,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://chromium.googlesource.com/infra/goma/server@@@"
+    ]
   },
   {
     "cmd": [

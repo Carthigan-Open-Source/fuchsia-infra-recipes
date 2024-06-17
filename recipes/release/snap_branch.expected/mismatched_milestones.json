@@ -616,7 +616,8 @@
     "cmd": [],
     "name": "resolve release version.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/integration@@@"
     ]
   },
   {

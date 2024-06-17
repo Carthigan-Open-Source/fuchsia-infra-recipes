@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/cache",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/sso",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",

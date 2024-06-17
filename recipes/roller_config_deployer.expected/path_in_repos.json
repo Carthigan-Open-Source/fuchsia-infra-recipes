@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/fuchsia@@@"
+    ]
   },
   {
     "cmd": [
@@ -671,7 +674,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout (2)"
+    "name": "checkout (2)",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/integration@@@"
+    ]
   },
   {
     "cmd": [

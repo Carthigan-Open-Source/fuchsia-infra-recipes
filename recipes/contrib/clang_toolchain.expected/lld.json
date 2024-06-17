@@ -244,7 +244,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@https://llvm.googlesource.com/llvm-project@@@"
+    ]
   },
   {
     "cmd": [
@@ -1603,7 +1606,8 @@
     "cmd": [],
     "name": "zlib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zlib@@@"
     ]
   },
   {
@@ -2804,7 +2808,8 @@
     "cmd": [],
     "name": "zstd.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
   {
@@ -3813,7 +3818,8 @@
     "cmd": [],
     "name": "libxml2.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/libxml2@@@"
     ]
   },
   {
@@ -4935,7 +4941,8 @@
     "cmd": [],
     "name": "boringssl.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://boringssl.googlesource.com/boringssl@@@"
     ]
   },
   {
@@ -5985,7 +5992,8 @@
     "cmd": [],
     "name": "curl.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/curl@@@"
     ]
   },
   {
@@ -7040,7 +7048,8 @@
     "cmd": [],
     "name": "cpp-httplib.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/cpp-httplib@@@"
     ]
   },
   {
@@ -8060,7 +8069,8 @@
     "cmd": [],
     "name": "ncurses.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/ncurses@@@"
     ]
   },
   {
@@ -9096,7 +9106,8 @@
     "cmd": [],
     "name": "libedit.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/libedit@@@"
     ]
   },
   {
@@ -10204,7 +10215,8 @@
     "cmd": [],
     "name": "libffi.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/libffi@@@"
     ]
   },
   {
@@ -11238,7 +11250,8 @@
     "cmd": [],
     "name": "cpython.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/cpython@@@"
     ]
   },
   {
