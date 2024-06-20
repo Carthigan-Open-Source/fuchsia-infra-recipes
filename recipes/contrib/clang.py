@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/go",
     "fuchsia/goma",
     "fuchsia/ninja",
+    "fuchsia/platform_util",
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/toolchain_3p_libs",
@@ -47,7 +48,7 @@ def RunSteps(api, props):
     host_platform = api.cipd_util.platform_name
     target_platform = props.platform or host_platform
     use_breakpad = host_platform == "linux-amd64"
-    use_ml_inlining = target_platform not in ("linux-arm64", "mac-arm64")
+    enable_ml_inliner = target_platform not in ("linux-arm64", "mac-arm64")
     manifest = Manifest()
     staging_dir = api.path.start_dir
     pkg_dir = staging_dir.joinpath("llvm_install")
@@ -57,7 +58,7 @@ def RunSteps(api, props):
         api,
         target_platform,
         use_breakpad=use_breakpad,
-        use_ml_inlining=use_ml_inlining,
+        enable_ml_inliner=enable_ml_inliner,
         manifest=manifest,
     )
     llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
@@ -65,8 +66,8 @@ def RunSteps(api, props):
     git_checkout.repo_url = props.repository
     git_checkout.revision = revision
     env_prefixes = {"PATH": [cipd_dir.joinpath("bin")]}
-    target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
-    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+    target_triple = api.platform_util.platform(target_platform).triple
+    host_triple = api.platform_util.platform(host_platform).triple
     linux_sysroot = cipd_dir.joinpath("linux")
 
     with remote_build_context, api.context(env_prefixes=env_prefixes):
@@ -152,7 +153,7 @@ def RunSteps(api, props):
             )
             options.extend(api.toolchain.httplib_deps_flags(cpp_httplib_install_dir))
 
-        if use_ml_inlining:
+        if enable_ml_inliner:
             options.extend(
                 [
                     f"-DTENSORFLOW_AOT_PATH={api.tensorflow.path}",
@@ -201,6 +202,7 @@ def RunSteps(api, props):
                 [
                     "check-clang",
                     "check-llvm",
+                    "check-lld",
                 ],
                 ninja_jobs=ninja_jobs,
                 build_dir=build_dir,
@@ -208,7 +210,7 @@ def RunSteps(api, props):
 
 
 def ensure_llvm_deps_prebuilts(
-    api, target_platform, use_breakpad=False, use_ml_inlining=False, manifest=None
+    api, target_platform, use_breakpad=False, enable_ml_inliner=False, manifest=None
 ):
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")
@@ -226,7 +228,7 @@ def ensure_llvm_deps_prebuilts(
             "git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd",
             "focal",
         )
-        if use_ml_inlining:
+        if enable_ml_inliner:
             pkgs.add_package(
                 f"fuchsia/model/inlining/{target_platform}",
                 "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
