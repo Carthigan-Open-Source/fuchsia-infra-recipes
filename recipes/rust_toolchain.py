@@ -118,7 +118,6 @@ def RunSteps(api, props):
     # build rust
     staging_dir = api.path.start_dir / "staging"
     build_dir = staging_dir / "build"
-    toolchain_wrapper_dir = staging_dir / "toolchain-wrappers"
     api.file.ensure_directory("build", build_dir)
     pkg_dir = staging_dir / "rust"
     api.file.ensure_directory("create pkg_dir", pkg_dir)
@@ -161,8 +160,6 @@ def RunSteps(api, props):
                 "config_toml",
                 "--clang-prefix",
                 cipd_dir,
-                "--toolchain-wrapper-prefix",
-                toolchain_wrapper_dir,
                 "--prefix",
                 pkg_dir,
                 "--host-sysroot",
@@ -187,8 +184,6 @@ def RunSteps(api, props):
                 rust_dir,
                 "--clang-prefix",
                 cipd_dir,
-                "--toolchain-wrapper-prefix",
-                toolchain_wrapper_dir,
                 "--sdk-dir",
                 sdk_dir,
                 "--revision",

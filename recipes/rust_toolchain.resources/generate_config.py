@@ -11,6 +11,7 @@ import json
 import os
 import platform
 import sys
+import tempfile
 
 DEFAULT_TOOLS = [
     "cargo",
@@ -156,10 +157,8 @@ def clang_tool(args, tool, flags=None):
     # Create a wrapper script to include necessary args (e.g. --sysroot) as
     # Cargo does not properly select RUSTFLAGS when `--target` is passed.
     if flags:
-        os.makedirs(args.toolchain_wrapper_prefix, exist_ok=True)
-        name = os.path.join(args.toolchain_wrapper_prefix, tool)
-
-        with open(name, "w", encoding="UTF-8") as f:
+        fd, name = tempfile.mkstemp()
+        with os.fdopen(fd, "w") as f:
             f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
         os.chmod(name, 0o775)
         return name
@@ -457,11 +456,6 @@ def main():
         )
         subcommand.add_argument(
             "--clang-prefix", help="path to clang toolchain", required=True
-        )
-        subcommand.add_argument(
-            "--toolchain-wrapper-prefix",
-            help="path to a directory where we will write any necessary toolchain wrappers",
-            required=True,
         )
 
     parser_config.add_argument("--prefix", help="installation prefix", required=True)
