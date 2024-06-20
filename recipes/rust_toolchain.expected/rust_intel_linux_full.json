@@ -1548,6 +1548,8 @@
       "start",
       "--rust-build",
       "[START_DIR]/staging/rust/fuchsia-build",
+      "--toolchain-dir",
+      "[START_DIR]/cipd",
       "--sdk",
       "[START_DIR]/sdk",
       "--target",

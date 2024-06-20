@@ -251,6 +251,7 @@ def RunSteps(api, props):
             run_tests(
                 api,
                 env,
+                cipd_dir,
                 rust_dir,
                 pkg_dir,
                 sdk_dir,
@@ -638,6 +639,7 @@ def upload_package(
 def run_tests(
     api,
     env,
+    cipd_dir,
     rust_dir,
     pkg_dir,
     sdk_dir,
@@ -670,6 +672,8 @@ def run_tests(
                     "start",
                     "--rust-build",
                     pkg_dir / "fuchsia-build",
+                    "--toolchain-dir",
+                    cipd_dir,
                     "--sdk",
                     sdk_dir,
                     "--target",
