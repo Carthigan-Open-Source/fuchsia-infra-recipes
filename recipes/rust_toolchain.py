@@ -455,7 +455,6 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
         "manifest-cargo",
         "manifest-clippy-preview",
         "manifest-rustc",
-        "manifest-rust-demangler-preview",
         "manifest-rustfmt-preview",
         "manifest-rust-src",
     ]

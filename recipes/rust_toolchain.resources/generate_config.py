@@ -18,7 +18,6 @@ DEFAULT_TOOLS = [
     "cargo-fmt",
     "clippy",
     "src",
-    "rust-demangler",
     "llvm-tools",
     "rustdoc",
 ]
