@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain without any runtimes."""
 
+import contextlib
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang import InputProperties
 
@@ -25,12 +27,17 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/resultdb",
     "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
+
+# TODD(fxbug.dev/91157): Restore the file name once
+# path length issue is properly fixed.
+RESULTDB_JSON = "r.j"
 
 
 def RunSteps(api, props):
@@ -163,6 +170,8 @@ def RunSteps(api, props):
                 ]
             )
 
+        options.append(f"-DLLVM_LIT_ARGS=--resultdb-output={RESULTDB_JSON} -v")
+
         with api.step.nest("clang"), api.context(env=env):
             api.cmake(
                 step_name="configure",
@@ -197,16 +206,51 @@ def RunSteps(api, props):
                     pkg_dir.joinpath("bin", hdrgen),
                 )
             api.cas_util.upload(pkg_dir, output_property="isolated")
-            api.ninja(
-                "tests",
-                [
-                    "check-clang",
-                    "check-llvm",
-                    "check-lld",
-                ],
-                ninja_jobs=ninja_jobs,
-                build_dir=build_dir,
-            )
+            with resultdb_context(api, build_dir):
+                api.ninja(
+                    "tests",
+                    [
+                        "check-clang",
+                        "check-llvm",
+                        "check-lld",
+                    ],
+                    ninja_jobs=ninja_jobs,
+                    build_dir=build_dir,
+                )
+
+
+@contextlib.contextmanager
+def resultdb_context(api, build_dir):
+    try:
+        yield
+    finally:
+        upload_to_resultdb(api, build_dir)
+
+
+def upload_to_resultdb(api, build_dir):
+    if not api.resultdb.enabled:
+        return  # pragma: no cover
+    results_paths = api.file.glob_paths(
+        "collect results.json",
+        build_dir,
+        "**/%s" % RESULTDB_JSON,
+        test_data=[
+            build_dir.joinpath(RESULTDB_JSON),
+            build_dir.joinpath("test", RESULTDB_JSON),
+        ],
+    )
+    if not results_paths:
+        return  # pragma: no cover
+    resultdb_base_variant = {
+        "bucket": api.buildbucket.build.builder.bucket,
+        "builder": api.buildbucket.build.builder.builder,
+    }
+    cmd = ["vpython3", api.resource("resultdb.py")]
+    cmd.extend(f"--json={p}" for p in results_paths)
+    api.step(
+        "resultdb",
+        api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
+    )
 
 
 def ensure_llvm_deps_prebuilts(
