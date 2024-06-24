@@ -279,6 +279,17 @@ def run_build_steps(
                 cas_digests,
             )
 
+        if spec.platform_artifacts_cipd_path:
+            with api.step.nest("publish platform artifacts to CIPD") as presentation:
+                publish_tree(
+                    api,
+                    checkout,
+                    spec,
+                    spec.platform_artifacts_cipd_path,
+                    build_results.platform_artifacts,
+                    cas_digests,
+                )
+
         if spec.board_cipd_prefix:
             for board_name, board_path in build_results.boards.items():
                 with api.step.nest(
@@ -696,6 +707,7 @@ def GenTests(api):
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
                 artifact_gcs_bucket="fuchsia-infra-artifacts",
+                platform_artifacts_cipd_path="fuchsia/assembly/platform/foo-arch",
                 board_cipd_prefix="fuchsia/assembly/boards",
                 partitions_cipd_prefix="fuchsia/assembly/partitions",
             ),

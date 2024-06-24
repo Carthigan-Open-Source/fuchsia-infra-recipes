@@ -41,6 +41,7 @@ RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 PACKAGE_ARCHIVES_JSON = "package_archives.json"
 PARTITIONS_JSON = "partitions.json"
+PLATFORM_ARTIFACTS_JSON = "platform_artifacts.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 VNAMES_CONFIG_JSON = "vnames_config.json"
 
@@ -262,6 +263,25 @@ class _FuchsiaBuildResults:
                     )
                 copy_mapping[dest] = source
         return copy_mapping
+
+    @functools.cached_property
+    def platform_artifacts(self):
+        """Parses the `platform_artifacts` build api module to return the path
+        containing the platform artifacts (such as AIBs).
+
+        Returns:
+            The absolute path to the platform assembly artifacts.
+        """
+        platform_artifacts = self._api.file.read_json(
+            f"read {PLATFORM_ARTIFACTS_JSON}",
+            self.build_dir / PLATFORM_ARTIFACTS_JSON,
+            test_data=[{"path": "obj/foo/platform_artifacts"}],
+        )
+        if len(platform_artifacts) != 1:  # pragma: no cover
+            raise self._api.step.StepFailure(
+                f"Expected exactly 1 platform artifacts directory, got {len(platform_artifacts)}"
+            )
+        return self.build_dir / platform_artifacts[0]["path"]
 
     @functools.cached_property
     def boards(self):

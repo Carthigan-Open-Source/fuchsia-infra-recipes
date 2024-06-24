@@ -34,6 +34,7 @@
       "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\",@@@",
+      "@@@STEP_LOG_LINE@properties@    \"platform_artifacts_cipd_path\": \"fuchsia/assembly/platform/foo-arch\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"board_cipd_prefix\": \"fuchsia/assembly/boards\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"partitions_cipd_prefix\": \"fuchsia/assembly/partitions\"@@@",
       "@@@STEP_LOG_LINE@properties@  },@@@",
@@ -4605,6 +4606,250 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/platform_artifacts.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.read platform_artifacts.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@[@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@  {@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@    \"path\": \"obj/foo/platform_artifacts\"@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@]@@@",
+      "@@@STEP_LOG_END@platform_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/manifest",
+      "refs/heads/releases/canary"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.git ls-remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--jobs",
+      "4",
+      "origin",
+      "h3ll0"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "--no-pager",
+      "tag",
+      "--merged",
+      "h3ll0"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get release versions on h3ll0",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/assembly/platform/foo-arch\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/platform.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly/platform/foo-arch\", \"root\": \"[START_DIR]/fuchsia/out/not-default/obj/foo/platform_artifacts\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/platform.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.cipd.build fuchsia/assembly/platform/foo-arch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/assembly/platform/foo-arch\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/assembly/platform/foo-arch",
+      "-tag",
+      "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.cipd.cipd search fuchsia/assembly/platform/foo-arch git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/platform.pkg",
+      "-tag",
+      "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+      "-tag",
+      "version:0.20191018.0.1",
+      "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
+      "version:0.20191018.0.1",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.cipd.register fuchsia/assembly/platform/foo-arch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/assembly/platform/foo-arch\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/assembly/platform/foo-arch@https://chrome-infra-packages.appspot.com/p/fuchsia/assembly/platform/foo-arch/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -4747,7 +4992,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/boards.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly/boards/foo\", \"root\": \"[START_DIR]/fuchsia/out/not-default/obj/foo-board\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_2/boards.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_3/boards.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -4812,7 +5057,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_2/boards.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_3/boards.pkg",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -5018,7 +5263,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/partitions.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly/partitions/foo\", \"root\": \"[CLEANUP]/foo_tmp_1/pkg\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_3/partitions.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_4/partitions.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -5083,7 +5328,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_3/partitions.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_4/partitions.pkg",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",

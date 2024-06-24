@@ -99,6 +99,7 @@ def RunSteps(
 
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
+    build_results.platform_artifacts
     build_results.boards
     build_results.partitions
     build_results.compdb_path

@@ -3520,6 +3520,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/platform_artifacts.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read platform_artifacts.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@platform_artifacts.json@[@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@  {@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@    \"path\": \"obj/foo/platform_artifacts\"@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@platform_artifacts.json@]@@@",
+      "@@@STEP_LOG_END@platform_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/boards.json",
       "/path/to/tmp/"
     ],

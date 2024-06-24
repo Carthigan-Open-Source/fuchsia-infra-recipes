@@ -34,14 +34,19 @@ message Fuchsia {
   // The GCS bucket to upload build artifacts to.
   string artifact_gcs_bucket = 5;
 
+  // The CIPD package path to release the platform artifacts specified in the
+  // `platform_artifacts.json` build API module.
+  // No upload will happen if this is empty.
+  string platform_artifacts_cipd_path = 6;
+
   // The CIPD package base prefix to release all boards specified in the
   // `boards.json` build API module. No upload will happen if this is empty.
-  string board_cipd_prefix = 6;
+  string board_cipd_prefix = 7;
 
   // The CIPD package base prefix to release all partition configs specified in
   // the `partitions.json` build API module.
   // No upload will happen if this is empty.
-  string partitions_cipd_prefix = 7;
+  string partitions_cipd_prefix = 8;
 
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
