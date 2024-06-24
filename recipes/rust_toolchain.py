@@ -716,6 +716,7 @@ def run_tests(
             config_file,
             "--stage=2",
             f"--target={target}",
+            "--verbose",
         ]
 
         extra_test_flags = []
