@@ -63,8 +63,8 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         old_rev,
         new_rev,
         gerrit_host,
-        commit_divider,
         send_comment,
+        commit_divider="",
     ):
         commit_lines = []
 

@@ -30,3 +30,9 @@ class GitTestApi(recipe_test_api.RecipeTestApi):
 
     def get_commit_message(self, step_name, message):
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(message))
+
+    def submodule_status(self, step_name, submodule):
+        return self.step_data(step_name, stdout=self.m.raw_io.output_text(submodule))
+
+    def list_submodules(self, step_name, submodules):
+        return self.step_data(step_name, stdout=self.m.raw_io.output_text(submodules))

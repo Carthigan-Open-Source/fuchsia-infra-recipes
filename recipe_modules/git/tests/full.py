@@ -314,6 +314,20 @@ def GenTests(api):
         "get commit msg", "[foo] bar\nbaz"
     )
 
+    yield api.test("basic_submodule_status") + api.git.submodule_status(
+        "git submodule status", submodule="1234abcd foo/bar (remotes/origin/head)"
+    )
+
+    yield api.test("basic_list_submodules") + api.git.list_submodules(
+        "list submodules",
+        submodules="\n".join(
+            [
+                "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
+                "submodule.foo/bar.path=foo/bar",
+            ]
+        ),
+    )
+
     yield api.test("snap") + api.properties(
         snap_ref="5n4p",
         branch="snap_branch",

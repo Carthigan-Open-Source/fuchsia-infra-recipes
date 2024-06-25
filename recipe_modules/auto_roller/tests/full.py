@@ -280,6 +280,8 @@ def GenTests(api):
         + api.auto_roller.dry_run_success(iteration=1)
     )
 
+    yield test("nothing_to_roll") + api.auto_roller.nothing_to_roll() + properties()
+
     yield test("force_submit") + properties(force_submit=True)
 
     yield (test("force_submit_dry_run") + properties(force_submit=True, dry_run=True))

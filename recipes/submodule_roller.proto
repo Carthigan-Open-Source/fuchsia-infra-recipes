@@ -21,4 +21,7 @@ message InputProperties {
   // If no revision or ref is specified in the build input, resolve and roll to
   // this ref. E.g. "refs/heads/main".
   string default_ref = 4;
+
+  // Whether to comment on the rolled commits once roll is complete.
+  bool send_comment = 5;
 }

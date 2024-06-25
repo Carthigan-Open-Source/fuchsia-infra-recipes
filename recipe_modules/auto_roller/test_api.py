@@ -45,6 +45,11 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         }
         return self._check_done_step_data(output, *args, **kwargs)
 
+    def nothing_to_roll(self, *args, **kwargs):
+        """Returns mock data indicating old and new revision are the same so no roll is needed"""
+        output = {"status": "MERGED"}
+        return self._check_done_step_data(output, *args, **kwargs)
+
     def dry_run_incomplete(self, *args, **kwargs):
         """Returns mock data indicating a dry run is in progress."""
         labels = kwargs.pop(
