@@ -389,8 +389,11 @@ class GitApi(recipe_api.RecipeApi):
             args.append(ref)
         return self(step_name, *args, **kwargs)
 
-    def sync_submodule(self, step_name="git submodule sync", recursive=False, **kwargs):
-        """Sync submodule.
+    def submodule_sync(self, step_name="git submodule sync", recursive=False, **kwargs):
+        """Run `git submodule sync`.
+
+        This synchronizes submodules' remote URL configuration setting to the
+        values specified in the superproject's .gitmodules file.
 
         Args:
           step_name (str): Name of the step.
@@ -401,7 +404,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--recursive")
         return self(step_name, *args, **kwargs)
 
-    def update_submodule(
+    def submodule_update(
         self,
         step_name="git submodule update",
         recursive=False,
@@ -413,7 +416,10 @@ class GitApi(recipe_api.RecipeApi):
         fetch=True,
         **kwargs,
     ):
-        """Update submodule.
+        """Run `git submodule update`.
+
+        This checks out the submodules specified by `paths` (or, by default, all
+        submodules) at the revisions currently specified by the superproject.
 
         Args:
           step_name (str): Name of the step.

@@ -74,7 +74,7 @@ def RunSteps(
         )
         api.git.config_replace_all("foo", "bar", r".*")
         api.git.clean(force=2, recursive=True, ignore_rules=True)
-        api.git.sync_submodule(recursive=True)
+        api.git.submodule_sync(recursive=True)
 
         # You can invoke arbitrary command on api.git.
         api.git("git status", "status", config={"foo": "bar"})
@@ -131,17 +131,17 @@ def RunSteps(
         )
 
         # Update specified submodules from remote.
-        api.git.update_submodule(
+        api.git.submodule_update(
             paths=["a", "b", "c"], recursive=False, remote=True, filters=True
         )
-        api.git.update_submodule(
+        api.git.submodule_update(
             paths=["a", "b", "c"],
             filters=("blob:limit=1k", "object:type=blob"),
             fetch=False,
         )
 
         # Update all submodules recursively.
-        api.git.update_submodule(recursive=True, force=True)
+        api.git.submodule_update(recursive=True, force=True)
 
         # Check submodule status.
         api.git.submodule_status()

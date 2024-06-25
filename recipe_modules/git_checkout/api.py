@@ -290,8 +290,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             self.m.git.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
             if submodules:
                 with self.m.step.nest("submodule"):
-                    self.m.git.sync_submodule(**kwargs)
-                    self.m.git.update_submodule(
+                    self.m.git.submodule_sync(**kwargs)
+                    self.m.git.submodule_update(
                         recursive=recursive,
                         force=submodule_force,
                         paths=submodule_paths,

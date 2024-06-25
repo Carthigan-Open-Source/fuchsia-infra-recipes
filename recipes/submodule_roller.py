@@ -27,7 +27,7 @@ def RunSteps(api, props):
     )
 
     with api.context(cwd=checkout_dir):
-        api.git.update_submodule(
+        api.git.submodule_update(
             paths=props.submodule_paths,
             # We don't initializing submodules during the checkout. `git
             # submodule update` doesn't work on uninitialized submodules, so we
