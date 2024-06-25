@@ -969,18 +969,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if opts.wait_for_merge and details["status"] != "MERGED":
             return None
 
-        # If there's no "Commit-Queue" label don't attempt to wait on CQ to
-        # complete. (Presumably there's a non-CQ presubmit system that was
-        # handled through labels_to_wait_on above, and if we got here that
-        # non-CQ presubmit system has passed.)
-        if "Commit-Queue" not in details["labels"]:
+        set_cq = opts.labels_to_set.get("Commit-Queue")
+
+        # If there's no "Commit-Queue" label or we aren't using CQ for this change
+        # don't attempt to wait on CQ to complete. (Presumably there's a non-CQ
+        # presubmit system that was handled through labels_to_wait_on above, and if
+        # we got here that non-CQ presubmit system has passed.)
+        if "Commit-Queue" not in details["labels"] or set_cq == 0:
             return PresubmitResult.SUCCESS
 
         # If the properties say to set Commit-Queue to 1 regardless of whether
         # this is a dry run then we're likely mixing CQ with other presubmits,
         # and we want to submit after all presubmits run. In this case use the
         # dry run processing even if not in a dry run.
-        if opts.dry_run or opts.labels_to_set.get("Commit-Queue") == 1:
+        if opts.dry_run or set_cq == 1:
             dry_run_result = self._cq_dry_run_result(details)
             if dry_run_result:
                 return dry_run_result
