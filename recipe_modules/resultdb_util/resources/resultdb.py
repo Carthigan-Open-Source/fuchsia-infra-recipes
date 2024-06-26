@@ -44,7 +44,7 @@ import requests
 def read_jsons(json_files):
     test_results = []
     for json_file in json_files:
-        with open(json_file) as f:
+        with open(json_file, encoding="utf-8") as f:
             data = json.load(f)
         test_results.extend(data["tests"])
     return test_results
@@ -72,7 +72,7 @@ def main():
         return 1
     sink = None
     if "LUCI_CONTEXT" in os.environ:
-        with open(os.environ["LUCI_CONTEXT"]) as f:
+        with open(os.environ["LUCI_CONTEXT"], encoding="utf-8") as f:
             sink = json.load(f)["result_sink"]
     if sink is None:
         print("result_sink not defined")
@@ -87,6 +87,7 @@ def main():
         "ReportTestResults",
     )
     upload_results(test_results, url, sink["auth_token"])
+    return 0
 
 
 if __name__ == "__main__":

@@ -10929,11 +10929,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\3pp\\tools\\cpython3\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\python3.exe",
-      "RECIPE[fuchsia::contrib/clang_toolchain].resources\\find_files.py",
-      "--dir",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
       "[START_DIR]\\llvm_build",
-      "--pattern",
       "**/r.j"
     ],
     "env": {
@@ -10949,6 +10951,7 @@
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -10964,9 +10967,9 @@
     "name": "clang.collect results.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]\\llvm_build\\r.j@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]\\llvm_build\\test\\r.j@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
+      "@@@STEP_LOG_LINE@glob@[START_DIR]\\llvm_build\\[START_DIR]\\llvm_build\\r.j@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]\\llvm_build\\[START_DIR]\\llvm_build\\test\\r.j@@@",
+      "@@@STEP_LOG_END@glob@@@"
     ]
   },
   {
@@ -10983,9 +10986,9 @@
       "-include",
       "--",
       "vpython3",
-      "RECIPE[fuchsia::contrib/clang_toolchain].resources\\resultdb.py",
-      "--json=[START_DIR]\\llvm_build\\r.j",
-      "--json=[START_DIR]\\llvm_build\\test\\r.j"
+      "RECIPE_MODULE[fuchsia::resultdb_util]\\resources\\resultdb.py",
+      "--json=[START_DIR]\\llvm_build\\[START_DIR]\\llvm_build\\r.j",
+      "--json=[START_DIR]\\llvm_build\\[START_DIR]\\llvm_build\\test\\r.j"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",

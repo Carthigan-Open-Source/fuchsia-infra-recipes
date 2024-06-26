@@ -26,6 +26,7 @@ DEPS = [
     "fuchsia/platform_util",
     "fuchsia/python3",
     "fuchsia/rbe",
+    "fuchsia/resultdb_util",
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -40,7 +41,6 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
-    "recipe_engine/resultdb",
     "recipe_engine/step",
     "recipe_engine/url",
 ]
@@ -67,10 +67,6 @@ CPYTHON_VERSION = "3.11.4"
 FUCHSIA_SDK_VERSION = "f18"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
-
-# TODD(fxbug.dev/91157): Restore the file name once
-# path length issue is properly fixed.
-RESULTDB_JSON = "r.j"
 
 NINJA_LOG = ".ninja_log"
 
@@ -918,7 +914,8 @@ def RunSteps(
                 % cipd_dir.joinpath("focal"),
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
-                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v" % RESULTDB_JSON,
+                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v"
+                % api.resultdb_util.resultdb_filename,
             ]
         )
 
@@ -1089,9 +1086,9 @@ def RunSteps(
 
         def maybe_run_tests(step_name, projects):
             if host_platform == target_platform:
-                with api.context(env=env, env_prefixes=env_prefixes), resultdb_context(
-                    api, build_dir
-                ):
+                with api.context(
+                    env=env, env_prefixes=env_prefixes
+                ), api.resultdb_util.upload_to_resultdb(build_dir):
                     api.ninja(
                         step_name,
                         [f"-j{int(api.goma.jobs)}", "-k0"]
@@ -1385,48 +1382,6 @@ def checkout_source(api, git, ref, src_dir, manifest):
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = git
     git_checkout.revision = revision
-
-
-@contextlib.contextmanager
-def resultdb_context(api, build_dir):
-    try:
-        yield
-    finally:
-        upload_to_resultdb(api, build_dir)
-
-
-def upload_to_resultdb(api, build_dir):
-    if not api.resultdb.enabled:
-        return  # pragma: no cover
-    test_data = f"{build_dir.joinpath(RESULTDB_JSON)}\n{build_dir.joinpath('test', RESULTDB_JSON)}\n"
-    # api.path.glob does not handle long path on
-    # windows, use a python3 script to mitigate
-    # this issue. fxbug.dev/98099
-    results = api.python3(
-        "collect results.json",
-        [
-            api.resource("find_files.py"),
-            "--dir",
-            build_dir,
-            "--pattern",
-            f"**/{RESULTDB_JSON}",
-        ],
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
-        stdout=api.raw_io.output_text(add_output_log=True),
-    )
-    results_paths = results.stdout.splitlines()
-    if not results_paths:
-        return  # pragma: no cover
-    resultdb_base_variant = {
-        "bucket": api.buildbucket.build.builder.bucket,
-        "builder": api.buildbucket.build.builder.builder,
-    }
-    cmd = ["vpython3", api.resource("resultdb.py")]
-    cmd.extend(f"--json={p}" for p in results_paths)
-    api.step(
-        "resultdb",
-        api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
-    )
 
 
 def fetch_and_extract_windows_python(api, py_version, install_dir):
