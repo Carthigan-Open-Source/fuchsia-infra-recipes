@@ -843,7 +843,10 @@ def build_qemu(
     # TODO: Use `meson subprojects` to download all subprojects and override their URL
     # to point to https://qemu.googlesource.com/.
 
-    with api.context(cwd=build_dir, env=variables):
+    with api.context(
+        cwd=build_dir,
+        env={"VPYTHON_DEFAULT_SPEC": api.resource("qemu.vpython"), **variables},
+    ):
         try:
             api.step(
                 "configure qemu",
@@ -854,6 +857,7 @@ def build_qemu(
                     f"--cxx={wrap_clang(api, cipd_dir.joinpath('bin', 'clang++'))}",
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
+                    "--python=vpython3",
                     "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
                     "--skip-meson",
                 ]
