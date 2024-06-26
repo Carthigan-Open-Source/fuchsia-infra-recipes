@@ -19,4 +19,7 @@ message InputProperties {
 
   // Platform specification, including docker image.
   string platform = 3;
+
+  // How many jobs to run in parallel
+  int32 jobs = 4;
 }

@@ -1121,259 +1121,6 @@
   },
   {
     "cmd": [],
-    "name": "setup goma"
-  },
-  {
-    "cmd": [],
-    "name": "setup goma.ensure goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/goma/client",
-      "-ensure-file",
-      "fuchsia/third_party/goma/client/${platform} integration",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "setup goma.ensure goma.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/goma/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "restart"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "setup goma.start goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure fuchsia/third_party/ninja/${platform}"
   },
   {
@@ -1394,10 +1141,6 @@
       "RECIPE_MODULE[fuchsia::ninja]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1442,10 +1185,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1482,10 +1221,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1536,10 +1271,6 @@
       "0o777",
       "[START_DIR]/zlib_build_target"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1575,10 +1306,6 @@
       "0o777",
       "[START_DIR]/zlib_install_target"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1622,10 +1349,6 @@
       "0o777",
       "[START_DIR]/fuchsia-third_party-zlib"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1655,10 +1378,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1692,10 +1411,6 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1728,10 +1443,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1764,10 +1475,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1811,10 +1518,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1851,10 +1554,6 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1885,10 +1584,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1921,10 +1616,6 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1957,10 +1648,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1993,10 +1680,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2031,10 +1714,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2070,10 +1749,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2111,10 +1786,6 @@
       "[START_DIR]/fuchsia-third_party-zlib/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2150,10 +1821,6 @@
       "[START_DIR]/fuchsia-third_party-zlib/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2190,10 +1857,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2228,10 +1891,6 @@
       "refs/tags/v1.3.1"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2264,10 +1923,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2299,10 +1954,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2336,10 +1987,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2378,10 +2025,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2416,10 +2059,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2469,10 +2108,6 @@
       "RECIPE_MODULE[fuchsia::cmake]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2517,10 +2152,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2557,10 +2188,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2612,9 +2239,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -2628,10 +2252,6 @@
       "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2659,11 +2279,9 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/zlib_build_target",
-      "-j80"
+      "-j8"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -2697,8 +2315,6 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]/zlib_install_target",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -2739,10 +2355,6 @@
       "0o777",
       "[START_DIR]/zstd_build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2778,10 +2390,6 @@
       "0o777",
       "[START_DIR]/zstd_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2825,10 +2433,6 @@
       "0o777",
       "[START_DIR]/fuchsia-third_party-zstd"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2858,10 +2462,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2895,10 +2495,6 @@
       "https://fuchsia.googlesource.com/third_party/zstd"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2931,10 +2527,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -2967,10 +2559,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3014,10 +2602,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3054,10 +2638,6 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3088,10 +2668,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3124,10 +2700,6 @@
       "https://fuchsia.googlesource.com/third_party/zstd"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3160,10 +2732,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3196,10 +2764,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3234,10 +2798,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3272,10 +2832,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3313,10 +2869,6 @@
       "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3352,10 +2904,6 @@
       "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3392,10 +2940,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3428,10 +2972,6 @@
       "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3464,10 +3004,6 @@
       "63779c798237346c2b245c546c40b72a5a5913fe"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3499,10 +3035,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3536,10 +3068,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3578,10 +3106,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3616,10 +3140,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3661,9 +3181,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -3678,10 +3195,6 @@
       "-DZSTD_BUILD_SHARED=OFF",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3709,11 +3222,9 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/zstd_build",
-      "-j80"
+      "-j8"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -3747,8 +3258,6 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]/zstd_install",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -3789,10 +3298,6 @@
       "0o777",
       "[START_DIR]/libxml2_install_target"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3836,10 +3341,6 @@
       "0o777",
       "[START_DIR]/libxml2_target/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3869,10 +3370,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3906,10 +3403,6 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3942,10 +3435,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3978,10 +3467,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4025,10 +3510,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4065,10 +3546,6 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4099,10 +3576,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4135,10 +3608,6 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4171,10 +3640,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4207,10 +3672,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4245,10 +3706,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4284,10 +3741,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4325,10 +3778,6 @@
       "[START_DIR]/libxml2_target/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4364,10 +3813,6 @@
       "[START_DIR]/libxml2_target/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4404,10 +3849,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4442,10 +3883,6 @@
       "refs/tags/v2.9.12"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4478,10 +3915,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4513,10 +3946,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4550,10 +3979,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4592,10 +4017,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4630,10 +4051,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/libxml2_target/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4670,10 +4087,6 @@
       "0o777",
       "[START_DIR]/libxml2_target/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4714,9 +4127,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -4739,10 +4149,6 @@
       "-DLIBXML2_WITH_TESTS=OFF",
       "-DLIBXML2_WITH_ZLIB=OFF"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4770,11 +4176,9 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/libxml2_target/build",
-      "-j80"
+      "-j8"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -4807,8 +4211,6 @@
       "install"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -4849,10 +4251,6 @@
       "0o777",
       "[START_DIR]/boringssl_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4896,10 +4294,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4960,10 +4354,6 @@
       "0o777",
       "[START_DIR]/boringssl/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4993,10 +4383,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5030,10 +4416,6 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5066,10 +4448,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5102,10 +4480,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5149,10 +4523,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5189,10 +4559,6 @@
       "[CACHE]/git/boringssl.googlesource.com-boringssl"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5223,10 +4589,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5259,10 +4621,6 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5295,10 +4653,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5331,10 +4685,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5369,10 +4719,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5408,10 +4754,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5449,10 +4791,6 @@
       "[START_DIR]/boringssl/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5488,10 +4826,6 @@
       "[START_DIR]/boringssl/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5528,10 +4862,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5565,10 +4895,6 @@
       "origin"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5601,10 +4927,6 @@
       "01d195bd03bfff54dc99c0df0858197c71d35417"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5636,10 +4958,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5673,10 +4991,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5715,10 +5029,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5753,10 +5063,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/boringssl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5793,10 +5099,6 @@
       "0o777",
       "[START_DIR]/boringssl/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5837,9 +5139,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -5854,10 +5153,6 @@
       "-DGO_EXECUTABLE=[START_DIR]/cipd/go/bin/go",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -5885,11 +5180,9 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/boringssl/build",
-      "-j80"
+      "-j8"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -5923,8 +5216,6 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]/boringssl_install",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -5965,10 +5256,6 @@
       "0o777",
       "[START_DIR]/curl_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6012,10 +5299,6 @@
       "0o777",
       "[START_DIR]/curl/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6045,10 +5328,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6082,10 +5361,6 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6118,10 +5393,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6154,10 +5425,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6201,10 +5468,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6241,10 +5504,6 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-curl"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6275,10 +5534,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6311,10 +5566,6 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6347,10 +5598,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6383,10 +5630,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6421,10 +5664,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6460,10 +5699,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6501,10 +5736,6 @@
       "[START_DIR]/curl/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6540,10 +5771,6 @@
       "[START_DIR]/curl/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6580,10 +5807,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6618,10 +5841,6 @@
       "refs/tags/curl-7_82_0"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6654,10 +5873,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6689,10 +5904,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6726,10 +5937,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6768,10 +5975,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6806,10 +6009,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/curl/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6846,10 +6045,6 @@
       "0o777",
       "[START_DIR]/curl/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6890,9 +6085,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -6911,10 +6103,6 @@
       "-DBUILD_SHARED_LIBS=OFF",
       "-DCURL_USE_OPENSSL=ON"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -6942,11 +6130,9 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/curl/build",
-      "-j80"
+      "-j8"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -6980,8 +6166,6 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]/curl_install",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -7022,10 +6206,6 @@
       "0o777",
       "[START_DIR]/cpp_httplib_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7069,10 +6249,6 @@
       "0o777",
       "[START_DIR]/cpp-httplib/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7102,10 +6278,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7139,10 +6311,6 @@
       "https://llvm.googlesource.com/third_party/cpp-httplib"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7175,10 +6343,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7211,10 +6375,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7258,10 +6418,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7298,10 +6454,6 @@
       "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7332,10 +6484,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7368,10 +6516,6 @@
       "https://llvm.googlesource.com/third_party/cpp-httplib"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7404,10 +6548,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7440,10 +6580,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7478,10 +6614,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7517,10 +6649,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpp--httplib",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7558,10 +6686,6 @@
       "[START_DIR]/cpp-httplib/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7597,10 +6721,6 @@
       "[START_DIR]/cpp-httplib/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7637,10 +6757,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7675,10 +6791,6 @@
       "refs/tags/v0.12.2"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7711,10 +6823,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7746,10 +6854,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7783,10 +6887,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7825,10 +6925,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7863,10 +6959,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/cpp-httplib/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7903,10 +6995,6 @@
       "0o777",
       "[START_DIR]/cpp-httplib/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -7947,9 +7035,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -7968,10 +7053,6 @@
       "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
       "-DHTTPLIB_REQUIRE_ZLIB=ON"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8002,8 +7083,6 @@
       "install"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -8044,10 +7123,6 @@
       "0o777",
       "[START_DIR]/ncurses_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8091,10 +7166,6 @@
       "0o777",
       "[START_DIR]/ncurses/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8124,10 +7195,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8161,10 +7228,6 @@
       "https://llvm.googlesource.com/third_party/ncurses"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8197,10 +7260,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8233,10 +7292,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8280,10 +7335,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8320,10 +7371,6 @@
       "[CACHE]/git/llvm.googlesource.com-third_party-ncurses"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8354,10 +7401,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-ncurses",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8390,10 +7433,6 @@
       "https://llvm.googlesource.com/third_party/ncurses"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-ncurses",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8426,10 +7465,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-ncurses",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8462,10 +7497,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-ncurses",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8500,10 +7531,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-ncurses",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8539,10 +7566,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-ncurses",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8580,10 +7603,6 @@
       "[START_DIR]/ncurses/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8619,10 +7638,6 @@
       "[START_DIR]/ncurses/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8659,10 +7674,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8697,10 +7708,6 @@
       "refs/tags/v6.4"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8733,10 +7740,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8768,10 +7771,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8805,10 +7804,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8847,10 +7842,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8885,10 +7876,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/ncurses/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8925,10 +7912,6 @@
       "0o777",
       "[START_DIR]/ncurses/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -8974,10 +7957,6 @@
       "LDFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/ncurses/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9006,10 +7985,6 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/ncurses/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9039,10 +8014,6 @@
       "DESTDIR=[START_DIR]/ncurses_install"
     ],
     "cwd": "[START_DIR]/ncurses/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9081,10 +8052,6 @@
       "0o777",
       "[START_DIR]/libedit_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9128,10 +8095,6 @@
       "0o777",
       "[START_DIR]/libedit/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9161,10 +8124,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9198,10 +8157,6 @@
       "https://llvm.googlesource.com/third_party/libedit"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9234,10 +8189,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9270,10 +8221,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9317,10 +8264,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9357,10 +8300,6 @@
       "[CACHE]/git/llvm.googlesource.com-third_party-libedit"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9391,10 +8330,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libedit",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9427,10 +8362,6 @@
       "https://llvm.googlesource.com/third_party/libedit"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libedit",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9463,10 +8394,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libedit",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9499,10 +8426,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libedit",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9537,10 +8460,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libedit",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9576,10 +8495,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libedit",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9617,10 +8532,6 @@
       "[START_DIR]/libedit/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9656,10 +8567,6 @@
       "[START_DIR]/libedit/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9696,10 +8603,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9734,10 +8637,6 @@
       "refs/tags/v20221030-3.1"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9770,10 +8669,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9805,10 +8700,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9842,10 +8733,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9884,10 +8771,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9922,10 +8805,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/libedit/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -9962,10 +8841,6 @@
       "0o777",
       "[START_DIR]/libedit/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10001,10 +8876,6 @@
       "**/Makefile.in"
     ],
     "cwd": "[START_DIR]/libedit/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10037,10 +8908,6 @@
       "[START_DIR]/libedit/src/config.h.in"
     ],
     "cwd": "[START_DIR]/libedit/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10083,10 +8950,6 @@
       "LDFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a -L[START_DIR]/ncurses_install/lib"
     ],
     "cwd": "[START_DIR]/libedit/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10115,10 +8978,6 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/libedit/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10148,10 +9007,6 @@
       "DESTDIR=[START_DIR]/libedit_install"
     ],
     "cwd": "[START_DIR]/libedit/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10190,10 +9045,6 @@
       "0o777",
       "[START_DIR]/libffi_install"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10237,10 +9088,6 @@
       "0o777",
       "[START_DIR]/libffi/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10270,10 +9117,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10307,10 +9150,6 @@
       "https://llvm.googlesource.com/third_party/libffi"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10343,10 +9182,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10379,10 +9214,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10426,10 +9257,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10466,10 +9293,6 @@
       "[CACHE]/git/llvm.googlesource.com-third_party-libffi"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10500,10 +9323,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libffi",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10536,10 +9355,6 @@
       "https://llvm.googlesource.com/third_party/libffi"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libffi",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10572,10 +9387,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libffi",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10608,10 +9419,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libffi",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10646,10 +9453,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libffi",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10685,10 +9488,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-libffi",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10726,10 +9525,6 @@
       "[START_DIR]/libffi/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10765,10 +9560,6 @@
       "[START_DIR]/libffi/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10805,10 +9596,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10843,10 +9630,6 @@
       "refs/tags/v3.4.4"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10879,10 +9662,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10914,10 +9693,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10951,10 +9726,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -10993,10 +9764,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11031,10 +9798,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/libffi/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11071,10 +9834,6 @@
       "0o777",
       "[START_DIR]/libffi/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11118,10 +9877,6 @@
       "LDFLAGS=--sysroot=[START_DIR]/xcode --target=x86_64-apple-darwin -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/libffi/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11150,10 +9905,6 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/libffi/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11183,10 +9934,6 @@
       "DESTDIR=[START_DIR]/libffi_install"
     ],
     "cwd": "[START_DIR]/libffi/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11225,10 +9972,6 @@
       "0o777",
       "[START_DIR]/lldb_install/python3"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11272,10 +10015,6 @@
       "0o777",
       "[START_DIR]/cpython/src"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11305,10 +10044,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11342,10 +10077,6 @@
       "https://llvm.googlesource.com/third_party/cpython"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11378,10 +10109,6 @@
       "true"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11414,10 +10141,6 @@
       "https"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11461,10 +10184,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11501,10 +10220,6 @@
       "[CACHE]/git/llvm.googlesource.com-third_party-cpython"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11535,10 +10250,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11571,10 +10282,6 @@
       "https://llvm.googlesource.com/third_party/cpython"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11607,10 +10314,6 @@
       "true"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11643,10 +10346,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11681,10 +10380,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11720,10 +10415,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11761,10 +10452,6 @@
       "[START_DIR]/cpython/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11800,10 +10487,6 @@
       "[START_DIR]/cpython/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11840,10 +10523,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11878,10 +10557,6 @@
       "refs/tags/v3.11.4"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11914,10 +10589,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11949,10 +10620,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -11986,10 +10653,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12028,10 +10691,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12066,10 +10725,6 @@
       "4"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12101,10 +10756,6 @@
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/cpython-darwin.patch"
     ],
     "cwd": "[START_DIR]/cpython/src",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12140,10 +10791,6 @@
       "0o777",
       "[START_DIR]/cpython/build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12187,10 +10834,6 @@
       "LDFLAGS=--sysroot=[START_DIR]/xcode -L[START_DIR]/libedit_install/lib -L[START_DIR]/libffi_install/lib -L[START_DIR]/ncurses_install/lib -L[START_DIR]/zlib_install_target/lib -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/cpython/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12219,10 +10862,6 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/cpython/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12251,10 +10890,6 @@
       "install"
     ],
     "cwd": "[START_DIR]/cpython/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12287,10 +10922,6 @@
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/packaging-24.0-py3-none-any.whl"
     ],
     "cwd": "[START_DIR]/cpython/build",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12323,10 +10954,6 @@
       "delete-keychain",
       "lldb"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12357,10 +10984,6 @@
       "lldb_codesign",
       "lldb"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12390,10 +11013,6 @@
       "-s",
       "lldb"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12422,10 +11041,6 @@
       "set-keychain-settings",
       "lldb"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12460,10 +11075,6 @@
       "-T",
       "/usr/bin/codesign"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12497,10 +11108,6 @@
       "lldb_codesign",
       "lldb"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12534,10 +11141,6 @@
       "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/make/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:4.3-----\"\n        },\n        \"infra/3pp/tools/swig/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/focal\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/focal\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:fa7\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/mac-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/ninjatrace\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/ninjatrace/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-f18-------------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cpp-httplib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/cpp-httplib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cpython/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/cpython\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libedit/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/libedit\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libffi/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/libffi\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2_target/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/ncurses/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/ncurses\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]/llvm_install/source_manifest.json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12685,10 +11288,6 @@
       "0o777",
       "[START_DIR]/llvm_build"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12720,10 +11319,6 @@
       "[START_DIR]/lldb_install/python3",
       "[START_DIR]/llvm_build/tools/clang/stage2-bins/python3"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12755,10 +11350,6 @@
       "[START_DIR]/lldb_install/python3",
       "[START_DIR]/llvm_build/tools/clang/stage2-bins/tools/lldb/unittests/ScriptInterpreter/python3"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12786,10 +11377,6 @@
       "[CLEANUP]/tensorflow-venv",
       "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12824,10 +11411,6 @@
       "[START_DIR]",
       "*install*"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12869,10 +11452,6 @@
       "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12917,10 +11496,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -12957,10 +11532,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -13008,10 +11579,6 @@
       "-paths-json",
       "[[\"[START_DIR]\", \"lldb_install\"]]"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -13057,9 +11624,6 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_LINKER=/usr/bin/ld",
@@ -13126,9 +11690,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13165,9 +11727,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13198,15 +11758,13 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "-j80",
+      "-j8",
       "stage2-toolchain-distribution",
       "stage2-debugger-distribution"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -13239,6 +11797,157 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "clang.ninja log and traces.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clang.ninja log and traces.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.ninja log and traces.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clang.ninja log and traces.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.ninja log and traces.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.ninja log and traces.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
@@ -13249,9 +11958,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13295,9 +12002,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13331,9 +12036,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13391,9 +12094,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13441,9 +12142,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13483,9 +12182,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13535,9 +12232,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13578,9 +12273,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13618,8 +12311,6 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/llvm_install",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -13655,8 +12346,6 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/lldb_install",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -13694,9 +12383,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13738,9 +12425,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13803,9 +12488,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13852,9 +12535,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13925,9 +12606,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -13974,9 +12653,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -14018,8 +12695,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
@@ -14059,8 +12734,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp"
     },
     "env_prefixes": {
@@ -14110,8 +12783,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp"
     },
     "env_prefixes": {
@@ -14158,10 +12829,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14201,10 +12868,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14251,10 +12914,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14293,10 +12952,6 @@
       "https://fuchsia.googlesource.com/integration",
       "refs/heads/releases/canary"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14329,10 +12984,6 @@
       "luci-scheduler.appspot.com",
       "scheduler.Scheduler.EmitTriggers"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14415,8 +13066,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
@@ -14458,8 +13107,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
@@ -14511,8 +13158,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
@@ -14549,8 +13194,6 @@
       "packaging"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "LIT_FILTER": "commands/expression",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
@@ -14600,10 +13243,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14643,10 +13282,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14693,10 +13328,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -14725,364 +13356,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia/third_party/lldb/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/lldb/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "teardown goma"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "jsonstatus",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.goma jsonstatus",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"foo\": \"bar\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "stat"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.goma stats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "stop"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.stop goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/compiler_proxy.WARNING",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.read goma_client warning log",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
-      "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/goma/client/goma_stats.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.read goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:27.500000\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000009000@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "teardown goma.ensure infra/tools/bqupload/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::bqupload]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/bqupload/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "infra/tools/bqupload/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.ensure infra/tools/bqupload/${platform}.install infra/tools/bqupload.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
-      "fuchsia-infra.artifacts.builds_beta_goma",
-      "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:27.500000\", \"time_stamp_int\": 1337000009000}}"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "teardown goma.upload goma stats to bigquery",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

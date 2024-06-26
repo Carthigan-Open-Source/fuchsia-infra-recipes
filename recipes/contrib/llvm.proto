@@ -19,15 +19,12 @@ message InputProperties {
   // LLVM components to distribute.
   repeated string components = 4;
 
-  // Use reclient for remote C++ builds (takes precedence over Goma).
-  bool use_rbe = 5;
-
   // Upload package to CIPD.
-  bool upload_package = 6;
+  bool upload_package = 5;
 
   // Git revision.
-  string revision = 7;
+  string revision = 6;
 
   // Ignore test failure.
-  bool ignore_test_failure = 8;
+  bool ignore_test_failure = 7;
 }

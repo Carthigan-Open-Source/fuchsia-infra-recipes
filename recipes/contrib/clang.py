@@ -14,9 +14,9 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/go",
-    "fuchsia/goma",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/rbe",
     "fuchsia/resultdb_util",
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
@@ -42,12 +42,15 @@ def RunSteps(api, props):
         props.repository = "https://llvm.googlesource.com/llvm-project"
     if not props.revision:
         props.revision = "refs/heads/main"
-    use_goma = (
-        not api.platform.arch == "arm" and api.platform.bits == 64
-    ) and not api.platform.is_win
-    if use_goma:
-        ninja_jobs = api.goma.jobs
-        remote_build_context = api.goma()
+    use_rbe = api.rbe.is_supported
+    if use_rbe:
+        ninja_jobs = api.rbe.jobs
+        remote_build_context = api.rbe(
+            absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
+        )
+    else:
+        ninja_jobs = api.platform.cpu_count
+        remote_build_context = contextlib.nullcontext()
     host_platform = api.cipd_util.platform_name
     target_platform = props.platform or host_platform
     use_breakpad = host_platform == "linux-amd64"
@@ -112,8 +115,8 @@ def RunSteps(api, props):
         }
 
         compiler_wrapper = None
-        if use_goma:
-            compiler_wrapper = api.goma.goma_dir.joinpath("gomacc")
+        if use_rbe:
+            compiler_wrapper = api.rbe.cxx_compiler_wrapper()
             arguments["compiler_wrapper"] = compiler_wrapper
             options.extend(api.toolchain.compiler_wrapper_flags())
 
@@ -266,5 +269,16 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("linux")
+        + api.properties()
+    )
+    yield (
+        api.test("ci_win_x64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("win")
         + api.properties()
     )

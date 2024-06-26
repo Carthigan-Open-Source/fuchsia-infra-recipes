@@ -19,7 +19,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/go",
-    "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -85,12 +84,9 @@ def RunSteps(
     if not props.artifact_gcs_bucket:
         props.artifact_gcs_bucket = "fuchsia-artifacts"
 
-    use_goma = (
-        not api.platform.arch == "arm" and api.platform.bits == 64
-    ) and not api.platform.is_win
-
-    if props.use_rbe:
-        ninja_jobs = api.goma.jobs  # doesn't really use Goma
+    use_rbe = api.rbe.is_supported
+    if use_rbe:
+        ninja_jobs = api.rbe.jobs
         # Valid choices for AbsolutePathPolicy for cmake-based builds are:
         #   RELATIVIZE: rewrite commands using relative paths for remote
         #     execution.
@@ -98,9 +94,6 @@ def RunSteps(
         remote_build_context = api.rbe(
             absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
         )
-    elif use_goma:
-        ninja_jobs = api.goma.jobs
-        remote_build_context = api.goma()
     else:
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()
@@ -303,15 +296,13 @@ def RunSteps(
             }[api.platform.name]
         )
 
-        if props.use_rbe:
+        if use_rbe:
             arguments.update(
                 {"compiler_wrapper": api.rbe.cxx_compiler_wrapper()}
                 # TODO(https://fxbug.dev/107610): prefer pass a multi-token
                 # wrapper directly, joining with ';'.
                 # {"compiler_wrapper": ";".join(api.rbe.cxx_compiler_wrapper_command())}
             )
-        elif use_goma:
-            arguments.update({"compiler_wrapper": api.goma.goma_dir / "gomacc"})
 
         options = [
             "-GNinja",
@@ -322,7 +313,7 @@ def RunSteps(
             "-DCMAKE_ASM_COMPILER={cc}",
             f"-DCLANG_REPOSITORY_STRING={props.repository}",
         ]
-        if use_goma or props.use_rbe:
+        if use_rbe:
             options.extend(
                 [
                     "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",
@@ -1091,7 +1082,7 @@ def RunSteps(
                 ), api.resultdb_util.upload_to_resultdb(build_dir):
                     api.ninja(
                         step_name,
-                        [f"-j{int(api.goma.jobs)}", "-k0"]
+                        [f"-j{int(api.rbe.jobs)}", "-k0"]
                         + [
                             ("{stage2_}check-" + project).format(**arguments)
                             for project in projects

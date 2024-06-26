@@ -140,6 +140,7 @@ class RbeApi(recipe_api.RecipeApi):
             self._instance = "fake_rbe_instance"
         self._log_format = props.log_format or "reducedtext"
         self._started = False
+        self._jobs = props.jobs
 
     @contextmanager
     def __call__(
@@ -526,3 +527,20 @@ exec {wrapped_command} "$@\"
             table="rbe_client_command_logs_raw",
             rows=rows,
         ).presentation.step_text = pluralize("row", rows)
+
+    @property
+    def jobs(self):
+        """Returns number of jobs for parallel build using remote building."""
+        if self._jobs:
+            return self._jobs
+        # Based on measurements, anything beyond 10*cpu_count won't improve
+        # build speed. For safety, set an upper limit of 1000.
+        return min(10 * self.m.platform.cpu_count, 1000)
+
+    @property
+    def is_supported(self):
+        return (
+            self.m.platform.arch == "intel"
+            and self.m.platform.bits == 64
+            and self.m.platform.is_linux
+        )

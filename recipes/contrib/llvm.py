@@ -14,7 +14,6 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/gitiles",
-    "fuchsia/goma",
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -141,18 +140,12 @@ def RunSteps(api, props):
     if not props.components:
         props.components.extend(DEFAULT_COMPONENTS)
 
-    use_goma = (
-        not api.platform.arch == "arm" and api.platform.bits == 64
-    ) and not api.platform.is_win
-
-    if props.use_rbe:
-        ninja_jobs = api.goma.jobs  # doesn't really use Goma
+    use_rbe = api.rbe.is_supported
+    if use_rbe:
+        ninja_jobs = api.rbe.jobs
         remote_build_context = api.rbe(
             absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
         )
-    elif use_goma:
-        ninja_jobs = api.goma.jobs
-        remote_build_context = api.goma()
     else:
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()
@@ -252,10 +245,8 @@ def RunSteps(api, props):
                 ]
             )
             compiler_launcher = None
-            if props.use_rbe:
+            if use_rbe:
                 compiler_launcher = api.rbe.cxx_compiler_wrapper()
-            elif use_goma:
-                compiler_launcher = api.goma.goma_dir / "gomacc"
             if compiler_launcher:
                 options.extend(
                     [
