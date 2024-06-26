@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/toolchain",
@@ -61,15 +60,7 @@ RECIPE_SALT = ""
 
 
 def RunSteps(api, props):
-    use_goma = api.platform.arch != "arm"
-    # TODO(mcgrathr): temporarily disable goma while working on some bugs
-    use_goma = False
-    if use_goma:  # pragma: no cover
-        compile_jobs = api.goma.jobs
-        goma_context = api.goma()
-    else:
-        compile_jobs = api.platform.cpu_count
-        goma_context = contextlib.nullcontext()
+    compile_jobs = api.platform.cpu_count
 
     prod = api.buildbucket.build.builder.bucket == "prod"
     host_platform = api.cipd_util.platform_name
@@ -165,7 +156,6 @@ def RunSteps(api, props):
         # impossible to omit it in any $CC or $CXX invocation.
         cc_path = staging_dir / "host-cc"
         cxx_path = staging_dir / "host-cxx"
-        gomacc_path = api.goma.goma_dir / "gomacc" if use_goma else ""
         for script, compiler in [(cc_path, "clang"), (cxx_path, "clang++")]:
             compiler_path = cipd_dir.joinpath("bin", compiler)
             if api.platform.name == "mac" and compiler == "clang++":
@@ -187,16 +177,15 @@ for arg; do
     ;;
   esac
 done
-exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
+exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 """ % (
                     cipd_dir.joinpath("lib", "libc++.a"),
-                    gomacc_path,
                     compiler_path,
                     host_sysroot,
                 )
             else:
                 script_text = f"""#!/bin/sh
-{gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
+{compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
 """
             api.file.write_text(
                 f"write {api.path.basename(script)} script", script, script_text
@@ -245,15 +234,6 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.joinpath("bin", "clang++"),
             "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.joinpath("bin", "clang"),
         ]
-        if use_goma:  # pragma: no cover
-            gomacc_path = api.goma.goma_dir / "gomacc"
-            platform_cmake_options.extend(
-                [
-                    f"-DCMAKE_C_COMPILER_LAUNCHER={gomacc_path}",
-                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc_path}",
-                    f"-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc_path}",
-                ]
-            )
 
         platform_cmake_options.extend(
             {
@@ -328,9 +308,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "write tmp <limits.h>", mock_include_dir / "limits.h", "/* tmp */"
         )
 
-        with goma_context, api.context(
-            env_prefixes={"PATH": [cipd_dir / "bin"]}, env=zstd_env
-        ):
+        with api.context(env_prefixes={"PATH": [cipd_dir / "bin"]}, env=zstd_env):
             for target, enable_targets in [
                 ("aarch64", "arm-eabi"),
                 ("riscv64", "riscv32-elf"),

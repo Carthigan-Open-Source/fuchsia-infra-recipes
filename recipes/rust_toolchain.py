@@ -16,7 +16,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
     "fuchsia/toml",
@@ -54,17 +53,6 @@ PackageInfo = namedtuple(
 def RunSteps(api, props):
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
     use_upstream_stage0 = props.use_upstream_stage0 or api.platform.is_win
-
-    use_goma = (
-        not api.platform.arch == "arm"
-        and api.platform.bits == 64
-        and not api.platform.is_win
-        and not props.local
-    )
-    if use_goma:
-        goma_context = api.goma()
-    else:
-        goma_context = contextlib.nullcontext()
 
     rust_dir, revision = api.git_checkout(
         props.repository, fallback_ref=props.default_ref, recursive=True
@@ -126,7 +114,7 @@ def RunSteps(api, props):
     # beta-backport is approved
     api.file.ensure_directory("create sysconf_dir", pkg_dir / "etc")
 
-    with api.macos_sdk(), api.windows_sdk(), goma_context:
+    with api.macos_sdk(), api.windows_sdk():
         if api.platform.name == "linux":
             host_sysroot = cipd_dir / "linux"
         elif api.platform.name == "mac":
@@ -168,7 +156,6 @@ def RunSteps(api, props):
                 channel,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
-            + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
             + (["--llvm-is-vanilla"] if llvm_head else []),
             stdout=api.raw_io.output_text(
                 leak_to=build_dir / config_file, add_output_log=True

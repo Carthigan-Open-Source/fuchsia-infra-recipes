@@ -1838,7 +1838,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\n [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
+      "#!/bin/sh\n[START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
@@ -1857,7 +1857,7 @@
     "name": "write host-cc script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cc@ [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cc@[START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
       "@@@STEP_LOG_END@host-cc@@@"
     ]
   },
@@ -1889,7 +1889,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\n [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
+      "#!/bin/sh\n[START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
@@ -1908,7 +1908,7 @@
     "name": "write host-cxx script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cxx@ [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cxx@[START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
     ]
   },
