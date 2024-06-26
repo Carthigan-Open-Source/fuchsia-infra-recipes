@@ -3726,7 +3726,7 @@
   {
     "cmd": [
       "make",
-      "-j80",
+      "-j8",
       "install",
       "PREFIX=[START_DIR]/pkgconfig",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -3787,7 +3787,7 @@
   {
     "cmd": [
       "make",
-      "-j80",
+      "-j8",
       "install",
       "PREFIX=[START_DIR]/bzip2",
       "CC=[START_DIR]/cipd/bin/clang",
@@ -5518,7 +5518,7 @@
   {
     "cmd": [
       "make",
-      "-j80"
+      "-j8"
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {

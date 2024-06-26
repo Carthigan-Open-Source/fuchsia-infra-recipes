@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/macos_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -35,15 +34,7 @@ RECIPE_SALT = ""
 
 
 def RunSteps(api):
-    use_goma = api.platform.arch != "arm"
-    # TODO(mcgrathr): temporarily disable goma while working on some bugs
-    use_goma = False
-    if use_goma:  # pragma: no cover
-        compile_jobs = api.goma.jobs
-        goma_context = api.goma()
-    else:
-        compile_jobs = api.platform.cpu_count
-        goma_context = contextlib.nullcontext()
+    compile_jobs = api.platform.cpu_count
 
     run_tests = api.platform.name == "linux"  # Mac doesn't have dejagnu.
     # TODO(mcgrathr): gold and gdb test suites not happy.  Maybe care later.
@@ -114,7 +105,6 @@ def RunSteps(api):
         # impossible to omit it in any $CC or $CXX invocation.
         cc_path = staging_dir / "host-cc"
         cxx_path = staging_dir / "host-cxx"
-        gomacc_path = api.goma.goma_dir / "gomacc" if use_goma else ""
         for script, compiler, trailing_switches in [
             (cc_path, "clang", []),
             (cxx_path, "clang++", ["-Wno-enum-constexpr-conversion"]),
@@ -140,17 +130,16 @@ for arg; do
   esac
 done
 extra+=(%s)
-exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
+exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 """ % (
                     cipd_dir.joinpath("lib", "libc++.a"),
                     " ".join(trailing_switches),
-                    gomacc_path,
                     compiler_path,
                     host_sysroot,
                 )
             else:
                 script_text = f"""#!/bin/sh
-exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
+exec {compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
 """
             api.file.write_text(
                 f"write {api.path.basename(script)} script", script, script_text
@@ -229,7 +218,7 @@ exec %s --embed "$@"
             "%s=%s" % item for item in host_compiler_args.items()
         )
 
-        with goma_context, api.context(env_prefixes={"PATH": [cipd_dir / "bin"]}):
+        with api.context(env_prefixes={"PATH": [cipd_dir / "bin"]}):
             lib_install_dir = api.path.start_dir / "libs"
             api.file.ensure_directory("create libs dir", lib_install_dir)
 

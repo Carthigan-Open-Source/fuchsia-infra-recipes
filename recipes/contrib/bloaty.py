@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -51,43 +50,40 @@ def RunSteps(api, props):
         )
         api.cipd.ensure(cipd_dir, pkgs)
 
-    with api.goma():
-        env = {"RUSTC": cipd_dir.joinpath("bin", "rustc")}
-        with api.linux_sdk(), api.macos_sdk(), api.context(env=env):
-            options = (
-                [
-                    f"-DCMAKE_LINKER={cipd_dir.joinpath('bin', 'ld.lld')}",
-                    f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
-                    f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
-                    f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
-                    f"-DCMAKE_RANLIB={cipd_dir.joinpath('bin', 'llvm-ranlib')}",
-                    f"-DCMAKE_STRIP={cipd_dir.joinpath('bin', 'llvm-strip')}",
-                    "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
-                ]
-                if target_platform.is_linux
-                else []
-            )
-            api.cmake.build_with_ninja(
-                src_dir=checkout_root,
-                build_dir=build_dir,
-                build_type="Release",
-                ninja_jobs=api.goma.jobs,
-                extra_args=[
-                    f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir / 'gomacc'}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
-                    f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
-                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={api.goma.goma_dir / 'gomacc'}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
-                    f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
-                    f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir / 'bin'}",
-                ]
-                + options,
-            )
-            api.ninja(
-                "test",
-                ["test"],
-                build_dir=build_dir,
-            )
+    env = {"RUSTC": cipd_dir.joinpath("bin", "rustc")}
+    with api.linux_sdk(), api.macos_sdk(), api.context(env=env):
+        options = (
+            [
+                f"-DCMAKE_LINKER={cipd_dir.joinpath('bin', 'ld.lld')}",
+                f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
+                f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
+                f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
+                f"-DCMAKE_RANLIB={cipd_dir.joinpath('bin', 'llvm-ranlib')}",
+                f"-DCMAKE_STRIP={cipd_dir.joinpath('bin', 'llvm-strip')}",
+                "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
+            ]
+            if target_platform.is_linux
+            else []
+        )
+        api.cmake.build_with_ninja(
+            src_dir=checkout_root,
+            build_dir=build_dir,
+            build_type="Release",
+            ninja_jobs=api.platform.cpu_count,
+            extra_args=[
+                f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
+                f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
+                f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
+                f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
+                f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir / 'bin'}",
+            ]
+            + options,
+        )
+        api.ninja(
+            "test",
+            ["test"],
+            build_dir=build_dir,
+        )
 
     if not api.buildbucket_util.is_dev_or_try:
         api.cipd_util.upload_package(

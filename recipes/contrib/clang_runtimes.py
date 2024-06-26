@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/ninja",
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
@@ -39,7 +38,7 @@ def RunSteps(api, props):
         props.repository = "https://llvm.googlesource.com/llvm-project"
     if not props.revision:
         props.revision = "refs/heads/main"
-    ninja_jobs = api.goma.jobs  # Not really use goma, but using the jobs count.
+    ninja_jobs = api.platform.cpu_count
     host_platform = api.cipd_util.platform_name
     target_platform = props.platform or host_platform
 

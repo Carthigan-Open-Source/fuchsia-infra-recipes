@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
-    "fuchsia/goma",
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -443,7 +442,13 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         var = ["%s=%s" % (k, v) for k, v in env.items()]
         api.step(
             "build (host)",
-            ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={pkg_dir}", *var],
+            [
+                "make",
+                f"-j{int(api.platform.cpu_count)}",
+                "install",
+                f"PREFIX={pkg_dir}",
+                *var,
+            ],
         )
         api.step("clean", ["make", "clean"])
         # Second build for target.
@@ -451,7 +456,13 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         var = ["%s=%s" % (k, v) for k, v in env.items()]
         api.step(
             "build (target)",
-            ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={build_dir}", *var],
+            [
+                "make",
+                f"-j{int(api.platform.cpu_count)}",
+                "install",
+                f"PREFIX={build_dir}",
+                *var,
+            ],
         )
         api.file.copy(
             "copy libbz2.a",
@@ -556,7 +567,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             except api.step.StepFailure:  # pragma: no cover
                 pass
 
-        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+        api.step("build", ["make", f"-j{int(api.platform.cpu_count)}"])
         api.step("install", ["make", "install"])  # , f"DESTDIR={pkg_dir}"])
 
 
@@ -605,7 +616,7 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
                     ],
                     ldflags=["-lm"],
                 )
-                api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+                api.step("build", ["make", f"-j{int(api.platform.cpu_count)}"])
                 api.step("install", ["make", "install"])
 
 

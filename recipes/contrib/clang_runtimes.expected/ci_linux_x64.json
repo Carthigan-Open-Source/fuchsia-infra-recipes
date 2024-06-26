@@ -1526,7 +1526,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -1713,7 +1713,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -1875,7 +1875,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-armv7-unknown-linux-gnueabihf",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -2062,7 +2062,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-armv7-unknown-linux-gnueabihf",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -2224,7 +2224,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -2411,7 +2411,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-i386-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -2573,7 +2573,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -2760,7 +2760,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -2922,7 +2922,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-x86_64-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -3109,7 +3109,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-unknown-linux-gnu",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -3271,7 +3271,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -3433,7 +3433,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-x86_64-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -3626,7 +3626,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -3788,7 +3788,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -3981,7 +3981,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -4143,7 +4143,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -4336,7 +4336,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia",
-      "-j80"
+      "-j8"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
