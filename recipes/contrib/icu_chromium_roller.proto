@@ -26,6 +26,7 @@ message PathAndName {
 // or meaningful at the time this file was created.  While we think
 // they are unlikely to change, changes could happen.
 message InputProperties {
+  // TODO(349843088) Delete icu_project_name once submodules are source-of-truth.
   // The name of the ICU project in the Fuchsia manifest.
   // For example: "chromium/deps/icu@stable".
   string icu_project_name = 1;
@@ -52,6 +53,7 @@ message InputProperties {
   // "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
   string web_engine_element_name = 5;
 
+  // TODO(349843088) Delete icu_manifest once submodules are source-of-truth.
   // The path within `project` with the ICU manifest.
   // Example: "integration/fuchsia/third_party/icu".
   string icu_manifest = 6;
@@ -72,4 +74,7 @@ message InputProperties {
   //  "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
   //  "integration/internal/third_party/chromium/nest_sd"
   repeated PathAndName cipd_packages_with_icu = 8;
+
+  //  Path to icu chromium submodule
+  string icu_submodule_path = 9;
 }

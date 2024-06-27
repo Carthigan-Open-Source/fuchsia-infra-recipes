@@ -23,6 +23,7 @@ import re
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
+    "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "recipe_engine/cipd",
@@ -52,20 +53,20 @@ just revert this change.
 
 
 def RunSteps(api, props):
-    manifest_repo = api.checkout.with_options(
+    checkout_dir = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.roll_options.remote,
         project=props.project,
         build_input=build_pb2.Build.Input(),
         use_lock_file=True,
     )
-    manifest_path = manifest_repo / props.web_engine_manifest_path
+    manifest_path = checkout_dir / props.web_engine_manifest_path
 
     # Save chromium_ref here.
     chromium_ref = None
     # The version tag you get is of the form 'version:100.1222.33.4'. So
     # we need to parse the Chromium tag out.
-    with api.context(cwd=manifest_repo):
+    with api.context(cwd=checkout_dir):
         chromium_ref = api.jiri.read_manifest_element(
             manifest=manifest_path,
             element_type="package",
@@ -83,7 +84,7 @@ def RunSteps(api, props):
         ).decode("utf-8")
         with api.step.nest("parse commit ID"):
             chromium_icu_commit_id = extract_revision_from_deps(api, deps_contents)
-    with api.context(cwd=manifest_repo):
+    with api.context(cwd=checkout_dir):
         fuchsia_icu_commit_id = api.jiri.read_manifest_element(
             manifest=props.icu_manifest,
             element_type="project",
@@ -151,11 +152,32 @@ def RunSteps(api, props):
 
     # If there is something to roll, update the manifest with the new commit ID,
     # and commit that change.
-    with api.context(cwd=manifest_repo):
-        api.jiri.edit_manifest(
-            manifest=props.icu_manifest,
-            projects=[(props.icu_project_name, chromium_icu_commit_id)],
-        )
+    commit_dir = None
+    with api.context(cwd=checkout_dir):
+        # TODO(349843088) Delete edit_manifest call once submodules are source-of-truth.
+        try:
+            api.jiri.edit_manifest(
+                manifest=props.icu_manifest,
+                projects=[(props.icu_project_name, chromium_icu_commit_id)],
+            )
+            # If editing a Jiri manifest, the change will be in the integration repository.
+            commit_dir = checkout_dir / props.project
+        except api.step.StepFailure:
+            with api.context(cwd=checkout_dir):
+                api.git.submodule_update(
+                    paths=props.icu_submodule_path,
+                    # We don't initialize submodules during the checkout. `git
+                    # submodule update` doesn't work on uninitialized submodules, so we
+                    # have to initialize the submodules that we're rolling.
+                    init=True,
+                    # Don't bother fetching objects.
+                    fetch=False,
+                )
+                api.git.fetch("origin", refspec=chromium_icu_commit_id)
+                api.git.raw_checkout(ref="FETCH_HEAD")
+                # If updating a submodule pin, the change will be in the checkout
+                # root repository (fuchsia.git).
+                commit_dir = checkout_dir
 
     commit_message = COMMIT_MESSAGE.format(
         element=props.icu_project_name,
@@ -165,7 +187,7 @@ def RunSteps(api, props):
     )
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=manifest_repo / props.project,
+        repo_dir=commit_dir,
         commit_message=commit_message,
     )
 
@@ -343,6 +365,19 @@ def GenTests(api):
         )
         + test_setup()
         + fetch_chromium_with_commit_id("not-well-formed-ID")
+    )
+
+    yield (
+        api.test("edit_manifest_failure")
+        + test_setup()
+        + fetch_chromium_with_commit_id(another_commit_id)
+        # A commit ID that is different from above.
+        + fetch_fuchsia_with_commit_id(one_commit_id)
+        + api.step_data(
+            "jiri edit",
+            retcode=1,
+        )
+        + api.auto_roller.success()
     )
 
     one_blob_id = "a" * 64

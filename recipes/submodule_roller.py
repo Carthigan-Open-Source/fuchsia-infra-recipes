@@ -33,7 +33,7 @@ def RunSteps(api, props):
     with api.context(cwd=checkout_dir):
         api.git.submodule_update(
             paths=props.submodule_paths,
-            # We don't initializing submodules during the checkout. `git
+            # We don't initialize submodules during the checkout. `git
             # submodule update` doesn't work on uninitialized submodules, so we
             # have to initialize the submodules that we're rolling.
             init=True,
