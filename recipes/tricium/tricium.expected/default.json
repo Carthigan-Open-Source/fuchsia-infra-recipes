@@ -1532,7 +1532,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[CACHE]/incremental",
@@ -2106,7 +2106,6 @@
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
@@ -2149,8 +2148,7 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"variants\": [@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@      \"asan\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    ]@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  },@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  \"use_goma\": true@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  }@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
@@ -2381,209 +2379,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.setup goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.setup goma.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
-      "restart"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.setup goma.start goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -2595,10 +2390,6 @@
       "0o777",
       "[CACHE]/rbe/deps"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2631,8 +2422,6 @@
       "--cfg=[CACHE]/incremental/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -2676,12 +2465,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -2718,6 +2505,184 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:8945511751514863184",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:8945511751514863184",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:8945511751514863184",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
@@ -2727,8 +2692,6 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -2799,8 +2762,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -2858,8 +2819,6 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -2909,8 +2868,6 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -2983,8 +2940,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3042,8 +2997,6 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3093,8 +3046,6 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3143,30 +3094,17 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/buildproxywrap",
-      "-socat",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "-socket_dir",
-      "[CLEANUP]/buildproxy_socket_dir_tmp_1",
-      "-cfg",
-      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
-      "--",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "[CLEANUP]/fint_tmp_1/fint",
-      "build",
-      "-static",
-      "[CACHE]/incremental/fint_params/tricium.textproto",
-      "-context",
-      "[CLEANUP]/tmp_tmp_3"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/incremental/out/not-default"
     ],
     "env": {
-      "BUILDBUCKET_BUILDER": "fuchsia/try/builder",
-      "BUILDBUCKET_ID": "8945511751514863184",
-      "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3182,12 +3120,252 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "XDG_CACHE_HOME": "[CLEANUP]",
-      "XDG_CONFIG_HOME": "[CLEANUP]",
-      "XDG_DATA_HOME": "[CLEANUP]",
-      "XDG_HOME": "[CLEANUP]",
-      "XDG_STATE_HOME": "[CLEANUP]"
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure build directory exists (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/buildproxywrap",
+      "-socat",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "-socket_dir",
+      "[CLEANUP]/buildproxy_socket_dir_tmp_1",
+      "-cfg",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
+      "--",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/nsjail",
+      "--forward_signals",
+      "--disable_clone_newipc",
+      "--disable_clone_newuts",
+      "--disable_clone_newcgroup",
+      "--disable_rlimits",
+      "--time_limit",
+      "43200",
+      "--log",
+      "/path/to/tmp/",
+      "--bindmount",
+      "[CLEANUP]/tmp_tmp_4:/tmp",
+      "--bindmount_ro",
+      "/bin/bash",
+      "--bindmount",
+      "/dev/null",
+      "--bindmount",
+      "/dev/urandom",
+      "--bindmount_ro",
+      "/dev/zero",
+      "--bindmount_ro",
+      "/etc/ssl/certs/ca-certificates.crt",
+      "--bindmount_ro",
+      "/lib",
+      "--bindmount_ro",
+      "/lib64",
+      "--bindmount_ro",
+      "/usr/bin/awk",
+      "--bindmount_ro",
+      "/usr/bin/basename",
+      "--bindmount_ro",
+      "/usr/bin/cat",
+      "--bindmount_ro",
+      "/usr/bin/chmod",
+      "--bindmount_ro",
+      "/usr/bin/cmp",
+      "--bindmount_ro",
+      "/usr/bin/comm",
+      "--bindmount_ro",
+      "/usr/bin/cp",
+      "--bindmount_ro",
+      "/usr/bin/cut",
+      "--bindmount_ro",
+      "/usr/bin/date",
+      "--bindmount_ro",
+      "/usr/bin/diff",
+      "--bindmount_ro",
+      "/usr/bin/dirname",
+      "--bindmount_ro",
+      "/usr/bin/egrep",
+      "--bindmount_ro",
+      "/usr/bin/env",
+      "--bindmount_ro",
+      "/usr/bin/expr",
+      "--bindmount_ro",
+      "/usr/bin/file",
+      "--bindmount_ro",
+      "/usr/bin/find",
+      "--bindmount_ro",
+      "/usr/bin/git-upload-pack",
+      "--bindmount_ro",
+      "/usr/bin/grep",
+      "--bindmount_ro",
+      "/usr/bin/gzip",
+      "--bindmount_ro",
+      "/usr/bin/head",
+      "--bindmount_ro",
+      "/usr/bin/ldd",
+      "--bindmount_ro",
+      "/usr/bin/ls",
+      "--bindmount_ro",
+      "/usr/bin/mkdir",
+      "--bindmount_ro",
+      "/usr/bin/mktemp",
+      "--bindmount_ro",
+      "/usr/bin/mv",
+      "--bindmount_ro",
+      "/usr/bin/openssl",
+      "--bindmount_ro",
+      "/usr/bin/readlink",
+      "--bindmount_ro",
+      "/usr/bin/rm",
+      "--bindmount_ro",
+      "/usr/bin/sed",
+      "--bindmount_ro",
+      "/usr/bin/sort",
+      "--bindmount_ro",
+      "/usr/bin/stat",
+      "--bindmount_ro",
+      "/usr/bin/tail",
+      "--bindmount_ro",
+      "/usr/bin/tar",
+      "--bindmount_ro",
+      "/usr/bin/tee",
+      "--bindmount_ro",
+      "/usr/bin/touch",
+      "--bindmount_ro",
+      "/usr/bin/tr",
+      "--bindmount_ro",
+      "/usr/bin/uname",
+      "--bindmount_ro",
+      "/usr/bin/wc",
+      "--bindmount_ro",
+      "/usr/bin/which",
+      "--bindmount_ro",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
+      "--bindmount",
+      "[CACHE]",
+      "--bindmount",
+      "[CACHE]/incremental",
+      "--bindmount",
+      "[CACHE]/incremental/out/not-default",
+      "--bindmount",
+      "[CLEANUP]/buildproxy_socket_dir_tmp_1",
+      "--bindmount",
+      "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
+      "--bindmount",
+      "[CLEANUP]/fint_artifacts_tmp_1",
+      "--bindmount_ro",
+      "[CLEANUP]/fint_tmp_1/fint",
+      "--bindmount",
+      "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "--bindmount_ro",
+      "[CLEANUP]/tmp_tmp_3",
+      "--bindmount_ro",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount_ro",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "--symlink",
+      "/bin/bash:/bin/sh",
+      "--symlink",
+      "/proc/self/fd:/dev/fd",
+      "--symlink",
+      "/proc/self/fd/1:/dev/stdout",
+      "--env",
+      "BUILDBUCKET_BUILDER=fuchsia/try/builder",
+      "--env",
+      "BUILDBUCKET_ID=8945511751514863184",
+      "--env",
+      "FOO=[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
+      "--env",
+      "HOME=/tmp",
+      "--env",
+      "PATH=/usr/bin:/bin",
+      "--env",
+      "RBE_cache_dir=[CACHE]/rbe/deps",
+      "--env",
+      "RBE_deps_cache_max_mb=512",
+      "--env",
+      "RBE_enable_deps_cache=true",
+      "--env",
+      "RBE_experimental_credentials_helper=",
+      "--env",
+      "RBE_instance=fake_rbe_instance",
+      "--env",
+      "RBE_invocation_id=bbid:8945511751514863184",
+      "--env",
+      "RBE_log_dir=[CLEANUP]/rbe_tmp_1",
+      "--env",
+      "RBE_log_format=reducedtext",
+      "--env",
+      "RBE_output_dir=[CLEANUP]/rbe_tmp_1",
+      "--env",
+      "RBE_platform=fake_rbe_platform",
+      "--env",
+      "RBE_proxy_log_dir=[CLEANUP]/rbe_tmp_1",
+      "--env",
+      "RBE_server_address=unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "--env",
+      "RBE_service=remotebuildexecution.googleapis.com:443",
+      "--env",
+      "RBE_socket_path=[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "--env",
+      "RBE_use_application_default_credentials=false",
+      "--env",
+      "RBE_use_gce_credentials=true",
+      "--env",
+      "TMPDIR=/tmp",
+      "--env",
+      "XDG_CACHE_HOME=/tmp",
+      "--env",
+      "XDG_CONFIG_HOME=/tmp",
+      "--env",
+      "XDG_DATA_HOME=/tmp",
+      "--env",
+      "XDG_HOME=/tmp",
+      "--env",
+      "XDG_STATE_HOME=/tmp",
+      "--",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "[CLEANUP]/fint_tmp_1/fint",
+      "build",
+      "-static",
+      "[CACHE]/incremental/fint_params/tricium.textproto",
+      "-context",
+      "[CLEANUP]/tmp_tmp_3"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:8945511751514863184",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -3206,6 +3384,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[CACHE]/incremental\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[CACHE]/incremental/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
@@ -3216,7 +3395,6 @@
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
@@ -3235,8 +3413,6 @@
       "--cfg=[CACHE]/incremental/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3284,8 +3460,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3334,8 +3508,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3384,8 +3556,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3434,8 +3604,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3484,8 +3652,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3534,8 +3700,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3584,8 +3748,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3634,8 +3796,6 @@
       "*.rrpl"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3685,8 +3845,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3735,8 +3893,6 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3798,8 +3954,6 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3857,8 +4011,6 @@
       "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3908,8 +4060,6 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -3963,8 +4113,6 @@
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"fake_rbe_instance\", \"stats\": \"{\\\"environment\\\": {\\\"bar\\\": \\\"42\\\", \\\"foo\\\": \\\"false\\\"}}\"}"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -4019,8 +4167,6 @@
       "[CLEANUP]/rbe_tmp_1"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -4068,8 +4214,6 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
       "RBE_enable_deps_cache": "true",
@@ -4101,231 +4245,6 @@
       }
     },
     "name": "build.teardown remote execution.read reproxy_log.pb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.teardown goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
-      "jsonstatus",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.teardown goma.goma jsonstatus",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"foo\": \"bar\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
-      "stat"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.teardown goma.goma stats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
-      "stop"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.teardown goma.stop goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/compiler_proxy.WARNING",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.teardown goma.read goma_client warning log",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
-      "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.teardown goma.read goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184,@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:23\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000004500@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
-      "fuchsia-infra.artifacts.builds_beta_goma",
-      "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4394,7 +4313,7 @@
       "--",
       "vpython3",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
+      "{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|ninja?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "infra_step": true,
     "luci_context": {

@@ -988,7 +988,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         gn_trace_path=self.m.path.join(
                             context.artifact_dir, "mock-gn-trace.json"
                         ),
-                        use_goma=True,
                         enable_rbe=True,
                         metadata=dict(
                             board="boards/x64.gni",
@@ -1070,11 +1069,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        if gn_results.fint_set_artifacts.use_goma:
-            self.m.goma.set_path(self.m.path.dirname(gn_results.tool("goma_ctl")))
-            goma_context = self.m.goma()
-        else:
-            goma_context = contextlib.nullcontext()
 
         if gn_results.fint_set_artifacts.enable_rbe:
             rbe_context = self.m.rbe(
@@ -1089,7 +1083,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context = copy.deepcopy(gn_results._fint_context)
         context.skip_ninja_noop_check = allow_dirty
 
-        with goma_context, rbe_context:
+        with rbe_context:
             fint_build_step = self._run_fint(
                 step_name="ninja",
                 command="build",
@@ -1097,16 +1091,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 static_path=gn_results._fint_params_path,
                 context=context,
                 timeout=timeout_secs,
-                use_sandboxing=(
-                    # We don't use sandboxing when goma is enabled because:
-                    # 1. The location of the goma socket is dependent on the
-                    #    current user, which by design is not known inside the
-                    #    sandbox.
-                    # 2. Only the GCC builders utilize goma - everything else
-                    #    uses RBE directly, which we do run inside a sandbox.
-                    use_sandboxing
-                    and not gn_results.fint_set_artifacts.use_goma
-                ),
+                use_sandboxing=(use_sandboxing),
                 use_buildproxywrap=True,
             )
 
@@ -1305,7 +1290,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             rust_toolchain_dir=str(checkout.rust_toolchain_dir),
             pgo_profile_path=str(checkout.pgo_profile_path),
             collect_coverage=collect_coverage,
-            goma_job_count=self.m.goma.jobs,
         )
 
     def _fint_path(self, checkout):
