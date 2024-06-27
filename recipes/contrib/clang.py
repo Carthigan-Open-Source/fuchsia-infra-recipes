@@ -38,8 +38,8 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 def RunSteps(api, props):
     # default values
-    if not props.repository:
-        props.repository = "https://llvm.googlesource.com/llvm-project"
+    if not props.remote:
+        props.remote = "https://llvm.googlesource.com/llvm-project"
     if not props.revision:
         props.revision = "refs/heads/main"
     use_rbe = api.rbe.is_supported
@@ -67,9 +67,9 @@ def RunSteps(api, props):
         enable_ml_inliner=enable_ml_inliner,
         manifest=manifest,
     )
-    llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
+    llvm_dir, revision = api.git_checkout(props.remote, fallback_ref=props.revision)
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
-    git_checkout.repo_url = props.repository
+    git_checkout.repo_url = props.remote
     git_checkout.revision = revision
     env_prefixes = {"PATH": [cipd_dir.joinpath("bin")]}
     target_triple = api.platform_util.platform(target_platform).triple
@@ -83,7 +83,7 @@ def RunSteps(api, props):
             "target_sysroot": linux_sysroot,
             "host_sysroot": linux_sysroot,
             "linux_sysroot": linux_sysroot,
-            "llvm_repo": props.repository,
+            "llvm_repo": props.remote,
             "lto_option": "False",
             "ninja": api.ninja.path,
             "install_prefix": "",

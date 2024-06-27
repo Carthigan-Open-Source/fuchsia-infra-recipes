@@ -8,6 +8,7 @@ package recipes.fuchsia.contrib.llvm;
 
 message InputProperties {
   // Git repository URL.
+  // TODO(fxbug.dev/349462629): remove it once soft transition finished.
   string repository = 1;
 
   // CIPD platform for the target.
@@ -27,4 +28,7 @@ message InputProperties {
 
   // Ignore test failure.
   bool ignore_test_failure = 7;
+
+  // Git repository URL.
+  string remote = 8;
 }

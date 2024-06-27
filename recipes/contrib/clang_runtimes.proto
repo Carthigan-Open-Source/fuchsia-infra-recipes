@@ -8,7 +8,7 @@ package recipes.fuchsia.contrib.clang_runtimes;
 
 message InputProperties {
   // Git repository.
-  string repository = 1;
+  string remote = 1;
 
   // Git revision.
   string revision = 2;

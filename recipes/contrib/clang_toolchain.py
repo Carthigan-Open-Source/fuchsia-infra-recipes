@@ -77,8 +77,8 @@ def RunSteps(
     props,
 ):
     # default values
-    if not props.repository:
-        props.repository = "https://llvm.googlesource.com/llvm-project"
+    if not props.remote:
+        props.remote = "https://llvm.googlesource.com/llvm-project"
     if not props.revision:
         props.revision = "refs/heads/main"
     if not props.artifact_gcs_bucket:
@@ -208,9 +208,9 @@ def RunSteps(
         lldb_pkg_dir = staging_dir / "lldb_install"
         api.file.ensure_directory("create lldb pkg dir", lldb_pkg_dir)
 
-    llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
+    llvm_dir, revision = api.git_checkout(props.remote, fallback_ref=props.revision)
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
-    git_checkout.repo_url = props.repository
+    git_checkout.repo_url = props.remote
     git_checkout.revision = revision
 
     with api.context(cwd=llvm_dir):
@@ -311,7 +311,7 @@ def RunSteps(
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
-            f"-DCLANG_REPOSITORY_STRING={props.repository}",
+            f"-DCLANG_REPOSITORY_STRING={props.remote}",
         ]
         if use_rbe:
             options.extend(
@@ -1260,7 +1260,7 @@ def RunSteps(
                     f"fuchsia/third_party/{name}/{target_platform}",
                     pkg_dir,
                     search_tag={"git_revision": revision},
-                    repository=props.repository,
+                    repository=props.remote,
                     metadata=[("version", clang_version)],
                 )
 
@@ -1283,7 +1283,7 @@ def RunSteps(
             if props.builders and target_platform in props.builders:
                 api.toolchain.trigger_build(
                     "clang_toolchain",
-                    props.repository,
+                    props.remote,
                     revision,
                     cas_digest,
                     builders=props.builders[target_platform],
@@ -1292,7 +1292,7 @@ def RunSteps(
             if props.tot_builders and target_platform in props.tot_builders:
                 api.toolchain.trigger_build(
                     "clang_toolchain",
-                    props.repository,
+                    props.remote,
                     revision,
                     cas_digest,
                     builders=props.tot_builders[target_platform],

@@ -16,7 +16,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    api.git_checkout(props.repository, fallback_ref=props.revision)
+    api.git_checkout(props.remote, fallback_ref=props.revision)
 
 
 def GenTests(api):
@@ -30,7 +30,7 @@ def GenTests(api):
         )
         + api.platform.name("linux")
         + api.properties(
-            repository="https://mingw.googlesource.com/",
+            remote="https://mingw.googlesource.com/",
             revision="a" * 40,
         )
     )

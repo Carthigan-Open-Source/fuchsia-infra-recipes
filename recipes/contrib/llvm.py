@@ -135,7 +135,7 @@ FUCHSIA_SDK_VERSION = "f18"
 
 
 def RunSteps(api, props):
-    props.repository = props.repository or LLVM_PROJECT_GIT
+    props.remote = props.repository or props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"
     if not props.components:
         props.components.extend(DEFAULT_COMPONENTS)
@@ -171,7 +171,7 @@ def RunSteps(api, props):
     pkg_dir = staging_dir / "root"
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
-    llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
+    llvm_dir, revision = api.git_checkout(props.remote, fallback_ref=props.revision)
     if target_platform.is_fuchsia:
         # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
         (
@@ -423,7 +423,7 @@ def RunSteps(api, props):
             f"fuchsia/third_party/llvm/{target_platform.platform}",
             pkg_dir,
             search_tag={"git_revision": revision},
-            repository=props.repository,
+            repository=props.remote,
             metadata=[("version", llvm_version)],
         )
 
