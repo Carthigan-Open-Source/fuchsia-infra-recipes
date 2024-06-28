@@ -268,7 +268,7 @@ class GitApi(recipe_api.RecipeApi):
         return self(step_name, *args, **kwargs)
 
     def rev_parse(self, ref, step_name="git rev-parse", **kwargs):
-        """Parse a rev into a revision.
+        """Parse a ref into a revision.
 
         Args:
           ref (str): Git ref to parse into revision.
