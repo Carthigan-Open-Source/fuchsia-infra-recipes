@@ -21,6 +21,7 @@ DEFAULT_TOOLS = [
     "src",
     "llvm-tools",
     "rustdoc",
+    "rust-analyzer-proc-macro-srv",
 ]
 
 FUCHSIA_TRIPLE_TO_GN_ARCH = {
