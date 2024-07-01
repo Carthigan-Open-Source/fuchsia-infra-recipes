@@ -65,9 +65,12 @@ def RunSteps(api, props):
             submodules = api.git.submodule_status()
             old_rev = None
             for submodule in submodules:
+                # Strip any leading special characters or white spaces.
+                submodule = submodule.lstrip("+- ")
                 if props.submodule_paths[0] == submodule.split(" ")[1]:
-                    old_rev = submodule.split(" ")[0].lstrip("+-")
+                    old_rev = submodule.split(" ")[0]
                     break
+            assert old_rev, "failed to resolve old commit"
 
         with api.context(cwd=checkout_dir / props.submodule_paths[0]):
             api.git.fetch("origin", refspec=new_rev)
