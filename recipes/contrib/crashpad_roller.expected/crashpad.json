@@ -98,7 +98,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-lockfile=true",
       "-enable-submodules=false"
     ],
     "infra_step": true,

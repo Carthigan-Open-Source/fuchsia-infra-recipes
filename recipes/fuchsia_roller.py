@@ -48,7 +48,6 @@ def RunSteps(api, props):
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
         fetch_packages=False,
-        use_lock_file=True,
     )
     project_path = checkout.project_path(props.project)
 

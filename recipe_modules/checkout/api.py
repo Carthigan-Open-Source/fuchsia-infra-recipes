@@ -525,7 +525,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         build_input=None,
         fetch_packages=True,
         enable_submodules=False,
-        use_lock_file=False,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
         use_incremental_cache=False,
@@ -557,8 +556,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 both, we generally care more about disabling fetching packages
                 since it normally takes the longest time.
             enable_submodules (bool): Whether to enable submodules in jiri config.
-            use_lock_file (bool): Whether to enforce lock files in the jiri
-                root.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout to assign to each Jiri operation.
@@ -719,7 +716,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             dissociate=use_incremental_cache,
             attributes=attributes,
             enable_submodules=enable_submodules,
-            use_lock_file=use_lock_file,
         )
 
         self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")

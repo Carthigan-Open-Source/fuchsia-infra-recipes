@@ -215,7 +215,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-lockfile=true",
       "-enable-submodules=false",
       "[START_DIR]/fuchsia"
     ],

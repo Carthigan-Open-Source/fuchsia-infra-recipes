@@ -58,7 +58,6 @@ def RunSteps(api, props):
         remote=props.roll_options.remote,
         project=props.project,
         build_input=build_pb2.Build.Input(),
-        use_lock_file=True,
     )
     manifest_path = checkout_dir / props.web_engine_manifest_path
 

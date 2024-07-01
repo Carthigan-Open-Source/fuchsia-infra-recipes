@@ -43,7 +43,6 @@ class JiriApi(recipe_api.RecipeApi):
         directory=None,
         dissociate=False,
         enable_submodules=False,
-        use_lock_file=False,
         attributes=(),
         **kwargs,
     ):
@@ -51,7 +50,6 @@ class JiriApi(recipe_api.RecipeApi):
         Args:
           directory (str): The directory to init a .jiri_root/ in.
           enable_submodules (bool): Whether to enable submodules.
-          use_lock_file (bool): Whether to enforce lock files in the jiri root.
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
 
@@ -68,8 +66,6 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if dissociate:
             cmd.append("-dissociate=true")
-        if use_lock_file:
-            cmd.append("-enable-lockfile=true")
         if enable_submodules:
             cmd.append("-enable-submodules=true")
         else:

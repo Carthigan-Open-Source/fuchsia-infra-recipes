@@ -51,7 +51,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 
 def RunSteps(api, props):
     with api.context(infra_steps=True):
-        api.jiri.init(use_lock_file=True)
+        api.jiri.init()
         api.jiri.import_manifest(props.manifest, props.remote, props.project)
         api.jiri.update(run_hooks=False)
 

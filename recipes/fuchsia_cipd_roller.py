@@ -45,7 +45,6 @@ def RunSteps(api, props):
         # repository at HEAD before updating the manifest to reduce the
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
-        use_lock_file=True,
     )
     project_path = checkout.project_path(props.project)
 

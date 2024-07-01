@@ -46,7 +46,7 @@ def RunSteps(api, props):
 
         # Import manifests
         with api.step.nest("jiri-manifests") as presentation:
-            api.jiri.init(use_lock_file=True)
+            api.jiri.init()
             presentation.logs["manifests"] = api.json.dumps(
                 [
                     jsonpb.MessageToDict(m, preserving_proto_field_name=True)

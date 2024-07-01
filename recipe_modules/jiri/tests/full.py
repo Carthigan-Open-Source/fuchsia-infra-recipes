@@ -28,7 +28,6 @@ def RunSteps(api, override):
     api.jiri.init(
         "dir",
         enable_submodules=False,
-        use_lock_file=True,
         attributes=["a", "b"],
         dissociate=True,
     )
@@ -37,7 +36,6 @@ def RunSteps(api, override):
     api.jiri.init(
         "dir",
         enable_submodules=True,
-        use_lock_file=True,
         attributes=["a", "b"],
         dissociate=True,
     )
