@@ -8,7 +8,7 @@ package recipes.fuchsia.contrib.bloaty;
 
 message InputProperties {
   // Bloaty repository URL.
-  string repository = 1;
+  string remote = 1;
 
   // Target platform.
   string platform = 2;

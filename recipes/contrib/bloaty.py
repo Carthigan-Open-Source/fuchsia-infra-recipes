@@ -27,7 +27,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
+    repo = props.remote or "https://fuchsia.googlesource.com/third_party/bloaty"
     target_platform = api.platform_util.platform(
         props.platform or api.platform_util.host.platform
     )
