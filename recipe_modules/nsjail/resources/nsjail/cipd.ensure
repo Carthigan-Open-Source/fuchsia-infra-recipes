@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/3pp/tools/nsjail/${platform} version:2@3.3.chromium.2
+infra/3pp/tools/nsjail/${platform} version:3@3.3.chromium.2
