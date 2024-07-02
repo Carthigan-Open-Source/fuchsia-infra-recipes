@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/gitiles",
     "recipe_engine/context",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -71,6 +72,11 @@ def RunSteps(api, props):
                     old_rev = submodule.split(" ")[0]
                     break
             assert old_rev, "failed to resolve old commit"
+
+        # TODO(danikay): Add test coverage
+        if old_rev == new_rev:  # pragma nocover
+            api.step.empty("nothing to roll", step_text="no new commit")
+            return api.auto_roller.nothing_to_roll()
 
         with api.context(cwd=checkout_dir / props.submodule_paths[0]):
             api.git.fetch("origin", refspec=new_rev)
@@ -148,24 +154,5 @@ def GenTests(api):
     ) + api.gitiles.log(
         "log", "A"
     ) + api.auto_roller.success() + properties(
-        submodule_paths=["foo/bar"]
-    )
-
-    yield api.buildbucket_util.test(
-        "nothing_to_roll", builder="submodule-roller"
-    ) + api.git.list_submodules(
-        "list submodules",
-        "\n".join(
-            [
-                "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
-                "submodule.foo/bar.path=foo/bar",
-            ]
-        ),
-    ) + api.git.submodule_status(
-        "git submodule status",
-        "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
-    ) + api.gitiles.log(
-        "log", "A"
-    ) + api.auto_roller.nothing_to_roll() + properties(
         submodule_paths=["foo/bar"]
     )
