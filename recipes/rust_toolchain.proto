@@ -9,7 +9,7 @@ package recipes.fuchsia.rust_toolchain;
 import "google/protobuf/struct.proto";
 
 message InputProperties {
-  // Rust git repository URL.
+  // TODO(fxbug.dev/349462629): remove when soft transition is finished.
   string repository = 1;
 
   // Which product to build: "rust" or "rust_newllvm".
@@ -49,4 +49,7 @@ message InputProperties {
   // Don't fail the whole recipe if a cipd package that it attempts to upload
   // already exists
   bool ignore_existing_package = 13;
+
+  // Rust git repository URL.
+  string remote = 14;
 }

@@ -53,9 +53,10 @@ PackageInfo = namedtuple(
 def RunSteps(api, props):
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
     use_upstream_stage0 = props.use_upstream_stage0 or api.platform.is_win
+    props.remote = props.remote or props.repository
 
     rust_dir, revision = api.git_checkout(
-        props.repository, fallback_ref=props.default_ref, recursive=True
+        props.remote, fallback_ref=props.default_ref, recursive=True
     )
     # Fetch all refs because the "rust install" step assumes that the master
     # branch is checked out (see https://fxbug.dev/132937).
@@ -296,7 +297,7 @@ def RunSteps(api, props):
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
                 "rust_toolchain",
-                props.repository,
+                props.remote,
                 revision,
                 digest,
                 builders=builders,
@@ -306,7 +307,7 @@ def RunSteps(api, props):
     pkg_info = PackageInfo(
         rust_version=f"{version}-{channel}",
         rust_revision=revision,
-        rust_repository=props.repository,
+        rust_repository=props.remote,
         rust_ref=api.buildbucket.build.input.gitiles_commit.ref,
         llvm_revision=llvm_revision,
         llvm_repository=props.llvm_repository,
@@ -765,7 +766,7 @@ def GenTests(api):
 
     def properties(**kwargs):
         default_props = {
-            "repository": "https://fuchsia.googlesource.com/third_party/rust",
+            "remote": "https://fuchsia.googlesource.com/third_party/rust",
             "default_ref": "refs/heads/main",
             "builders": {
                 "linux-amd64": ["fuchsia/linux-x64-builder"],
