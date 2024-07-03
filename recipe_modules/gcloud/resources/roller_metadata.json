@@ -1,4 +1,5 @@
 {
   "ref": "latest",
-  "tag": "version"
+  "tag": "version",
+  "do_not_autoroll": true
 }
