@@ -163,6 +163,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         revision. Otherwise, fall back to rolling to the `default_ref` (often the
         main branch).
         """
+
         input_commit = self.m.buildbucket.build.input.gitiles_commit
         if (
             input_commit.id
