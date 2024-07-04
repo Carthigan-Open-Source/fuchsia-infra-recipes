@@ -466,6 +466,7 @@ def process_coverage(
     output_dir = api.path.cleanup_dir / "coverage"
     report_dir = api.path.cleanup_dir / "metadata"
     temp_dir = api.path.mkdtemp("covargs")
+    malformed_output_path = temp_dir / "malformed.txt"
 
     # TODO(fxbug.dev/86596): Once llvm tools are statically linked, we can just
     # upload the llvm-profdata tool by itself.
@@ -514,6 +515,8 @@ def process_coverage(
         checkout_root,
         "-compilation-dir",
         checkout_root / build_dir,
+        "-malformed-output",
+        malformed_output_path,
     ]
 
     # TODO(gulfem): When debuginfod is supported in internal builders, remove internal
@@ -695,7 +698,7 @@ def process_coverage(
     with api.step.nest("check malformed binaries"):
         malformed = api.file.read_text(
             "read malformed binaries",
-            temp_dir / "malformed_binaries.txt",
+            malformed_output_path,
         ).splitlines()
         malformed_test_labels = [
             # The labels are in the form of //path/to/target($toolchain). Strip

@@ -3137,6 +3137,8 @@
       "[START_DIR]/fuchsia",
       "-compilation-dir",
       "[START_DIR]/fuchsia/out/not-default",
+      "-malformed-output",
+      "[CLEANUP]/covargs_tmp_1/malformed.txt",
       "-debuginfod-server",
       "https://storage.googleapis.com/fuchsia-infra-artifacts/",
       "-debuginfod-cache",
@@ -3417,7 +3419,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/covargs_tmp_1/malformed_binaries.txt",
+      "[CLEANUP]/covargs_tmp_1/malformed.txt",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
@@ -3437,7 +3439,7 @@
     "name": "check malformed binaries.read malformed binaries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@malformed_binaries.txt@@@"
+      "@@@STEP_LOG_END@malformed.txt@@@"
     ]
   },
   {
