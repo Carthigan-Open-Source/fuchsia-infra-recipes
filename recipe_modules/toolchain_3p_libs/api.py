@@ -16,50 +16,37 @@ from .zstd import Zstd
 # TODO(haowei): Implement support for mac and win
 
 
-class Toolchain3PLibsApi(recipe_api.RecipeApi):
-    """APIs for building common libraries
-    which use cmake build systems"""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._toolchain_dir = None
-        self._sysroot_dir = None
-        self._manifest = None
-        self._compiler_wrapper = None
-
-    def set_toolchain_dir(self, toolchain_dir):
+class Toolchain3PLibs:
+    def __init__(
+        self, instance, toolchain_dir, sysroot_dir, manifest, compiler_wrapper
+    ):
+        self._api = instance
         self._toolchain_dir = toolchain_dir
-
-    def set_sysroot_dir(self, sysroot_dir):
         self._sysroot_dir = sysroot_dir
-
-    def set_source_manifest(self, manifest):
         self._manifest = manifest
-
-    def set_compiler_wrapper(self, compiler_wrapper):
         self._compiler_wrapper = compiler_wrapper
 
     @cached_property
     def toolchain_dir(self):
         if not self._toolchain_dir:
-            with self.m.step.nest("ensure clang"):
-                cipd_dir = self.m.path.start_dir.joinpath("cipd")
-                pkgs = self.m.cipd.EnsureFile()
+            with self._api.step.nest("ensure clang"):
+                cipd_dir = self._api.path.start_dir.joinpath("cipd")
+                pkgs = self._api.cipd.EnsureFile()
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-                self.m.cipd.ensure(cipd_dir, pkgs)
+                self._api.cipd.ensure(cipd_dir, pkgs)
                 self._toolchain_dir = cipd_dir
         return self._toolchain_dir
 
     @cached_property
     def sysroot_dir(self):
         if not self._sysroot_dir:
-            with self.m.step.nest("ensure sysroot"):
-                cipd_dir = self.m.path.start_dir.joinpath("cipd")
-                pkgs = self.m.cipd.EnsureFile()
+            with self._api.step.nest("ensure sysroot"):
+                cipd_dir = self._api.path.start_dir.joinpath("cipd")
+                pkgs = self._api.cipd.EnsureFile()
                 pkgs.add_package(
                     "fuchsia/third_party/sysroot/linux", "integration", "linux"
                 )
-                self.m.cipd.ensure(cipd_dir, pkgs)
+                self._api.cipd.ensure(cipd_dir, pkgs)
                 self._sysroot_dir = cipd_dir.joinpath("linux")
         return self._sysroot_dir
 
@@ -86,3 +73,18 @@ class Toolchain3PLibsApi(recipe_api.RecipeApi):
     @cached_property
     def zstd(self):
         return Zstd(instance=self)
+
+
+class Toolchain3PLibsApi(recipe_api.RecipeApi):
+    """APIs for building common libraries which use cmake build systems"""
+
+    def __call__(
+        self, toolchain_dir=None, sysroot_dir=None, manifest=None, compiler_wrapper=None
+    ):
+        return Toolchain3PLibs(
+            instance=self.m,
+            toolchain_dir=toolchain_dir,
+            sysroot_dir=sysroot_dir,
+            manifest=manifest,
+            compiler_wrapper=compiler_wrapper,
+        )

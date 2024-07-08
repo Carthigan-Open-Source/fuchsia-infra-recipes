@@ -21,7 +21,7 @@ class Curl(ExternalProject):
         ssl_install_dir=None,
         zlib_install_dir=None,
     ):
-        with self.m.step.nest("curl"):
+        with self._api.step.nest("curl"):
             options = super()._comon_cmake_args()
             options.extend(cmake_extra_args)
             options.extend(

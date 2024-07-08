@@ -15,7 +15,7 @@ class BoringSSL(ExternalProject):
         return super().checkout(REPOSITORY, REVISION)
 
     def build(self, target_triple, cmake_extra_args=()):
-        with self.m.step.nest("boringssl"):
+        with self._api.step.nest("boringssl"):
             options = super()._comon_cmake_args()
             options.extend(cmake_extra_args)
 

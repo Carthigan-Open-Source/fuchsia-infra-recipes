@@ -6,14 +6,14 @@
 class ExternalProject:
 
     def __init__(self, instance):
-        self.m = instance.m
+        self._api = instance._api
         self._toolchain_dir = instance.toolchain_dir
         self._sysroot_dir = instance.sysroot_dir
         self._manifest = instance._manifest
         self._compiler_wrapper = instance._compiler_wrapper
 
     def checkout(self, git, ref):
-        checkout_dir, revision = self.m.git_checkout(git, revision=ref)
+        checkout_dir, revision = self._api.git_checkout(git, revision=ref)
         if self._manifest:
             git_checkout = self._manifest.directories[str(checkout_dir)].git_checkout
             git_checkout.repo_url = git
@@ -23,19 +23,19 @@ class ExternalProject:
     def _comon_cmake_args(self):
         # TODO: replace it with toolchain file.
         arguments = {
-            "ninja": self.m.ninja.path,
+            "ninja": self._api.ninja.path,
             "target_sysroot": self._sysroot_dir,
             "compiler_wrapper": self._compiler_wrapper,
             "install_prefix": "",
         }
         arguments.update(
-            self.m.toolchain.toolchain_base_args(
-                self.m.platform.name, self._toolchain_dir
+            self._api.toolchain.toolchain_base_args(
+                self._api.platform.name, self._toolchain_dir
             )
         )
-        options = self.m.toolchain.toolchain_base_flags(self.m.platform.name)
+        options = self._api.toolchain.toolchain_base_flags(self._api.platform.name)
         if self._compiler_wrapper:
-            options.extend(self.m.toolchain.compiler_wrapper_flags())
+            options.extend(self._api.toolchain.compiler_wrapper_flags())
         return [option.format(**arguments) for option in options]
 
     def _build(self, name, src_dir, target_triple, cmake_args, use_dest_dir=True):
@@ -47,17 +47,19 @@ class ExternalProject:
                 f"-DCMAKE_ASM_FLAGS=--target={target_triple}",
             ]
         )
-        build_dir = self.m.path.start_dir.joinpath(f"build-{name}-{target_triple}")
-        self.m.file.ensure_directory(
+        build_dir = self._api.path.start_dir.joinpath(f"build-{name}-{target_triple}")
+        self._api.file.ensure_directory(
             f"create build dir for {name} for {target_triple}",
             build_dir,
         )
-        install_dir = self.m.path.start_dir.joinpath(f"install-{name}-{target_triple}")
-        self.m.file.ensure_directory(
+        install_dir = self._api.path.start_dir.joinpath(
+            f"install-{name}-{target_triple}"
+        )
+        self._api.file.ensure_directory(
             f"create install dir for {name} for {target_triple}",
             install_dir,
         )
-        self.m.cmake.build_with_ninja(
+        self._api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_type="Release",
             extra_args=(

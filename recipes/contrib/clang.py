@@ -122,23 +122,25 @@ def RunSteps(api, props):
 
         with api.step.nest("build llvm dependencies"):
             options.append("-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON")
-            api.toolchain_3p_libs.set_toolchain_dir(cipd_dir)
-            api.toolchain_3p_libs.set_sysroot_dir(linux_sysroot)
-            api.toolchain_3p_libs.set_source_manifest(manifest)
-            api.toolchain_3p_libs.set_compiler_wrapper(compiler_wrapper)
+            host_dep_libs = api.toolchain_3p_libs(
+                toolchain_dir=cipd_dir,
+                sysroot_dir=linux_sysroot,
+                manifest=manifest,
+                compiler_wrapper=compiler_wrapper,
+            )
 
-            zlib_install_dir = api.toolchain_3p_libs.zlib.build(host_triple)
+            zlib_install_dir = host_dep_libs.zlib.build(host_triple)
             options.extend(
                 api.toolchain.zlib_deps_flags(zlib_install_dir, api.platform.is_win)
             )
 
-            zstd_install_dir = api.toolchain_3p_libs.zstd.build(host_triple)
+            zstd_install_dir = host_dep_libs.zstd.build(host_triple)
             options.extend(api.toolchain.zstd_deps_flags(zstd_install_dir))
 
-            libxml2_install_dir = api.toolchain_3p_libs.libxml2.build(host_triple)
+            libxml2_install_dir = host_dep_libs.libxml2.build(host_triple)
             options.extend(api.toolchain.libxml2_deps_flags(libxml2_install_dir))
 
-            boringssl_install_dir = api.toolchain_3p_libs.boringssl.build(
+            boringssl_install_dir = host_dep_libs.boringssl.build(
                 host_triple,
                 cmake_extra_args=[
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
@@ -147,14 +149,14 @@ def RunSteps(api, props):
             )
             options.extend(api.toolchain.openssl_deps_flags(boringssl_install_dir))
 
-            curl_install_dir = api.toolchain_3p_libs.curl.build(
+            curl_install_dir = host_dep_libs.curl.build(
                 host_triple,
                 ssl_install_dir=boringssl_install_dir,
                 zlib_install_dir=zlib_install_dir,
             )
             options.extend(api.toolchain.curl_deps_flags(curl_install_dir))
 
-            cpp_httplib_install_dir = api.toolchain_3p_libs.cpp_httplib.build(
+            cpp_httplib_install_dir = host_dep_libs.cpp_httplib.build(
                 host_triple, zlib_install_dir=zlib_install_dir
             )
             options.extend(api.toolchain.httplib_deps_flags(cpp_httplib_install_dir))
