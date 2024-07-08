@@ -31,10 +31,6 @@ def RunSteps(api, props):
         submodules=False,
     )
 
-    assert len(props.submodule_paths) <= 1
-    if not props.submodule_path:
-        props.submodule_path = props.submodule_paths[0]
-
     with api.context(cwd=checkout_dir):
         api.git.submodule_update(
             paths=[props.submodule_path],
@@ -102,7 +98,7 @@ def GenTests(api):
 
     def properties(**kwargs):
         props = {
-            "submodule_paths": ["a", "b", "c/d", "e"],
+            "submodule_path": "foo/bar",
             "remote": "https://fuchsia.googlesource.com/integration",
             "default_ref": "refs/heads/main",
             "roll_options": {
@@ -127,28 +123,7 @@ def GenTests(api):
         "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
     ) + api.gitiles.log(
         "log", "A"
-    ) + api.auto_roller.success() + properties(
-        submodule_paths=["foo/bar"]
-    )
-
-    yield api.buildbucket_util.test(
-        "one_submodule", builder="submodule-roller"
-    ) + api.git.list_submodules(
-        "list submodules",
-        "\n".join(
-            [
-                "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
-                "submodule.foo/bar.path=foo/bar",
-            ]
-        ),
-    ) + api.git.submodule_status(
-        "git submodule status",
-        "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
-    ) + api.gitiles.log(
-        "log", "A"
-    ) + api.auto_roller.success() + properties(
-        submodule_paths=["foo/bar"]
-    )
+    ) + api.auto_roller.success() + properties()
 
     yield api.buildbucket_util.test(
         "noop_roll", builder="submodule-roller"
@@ -165,6 +140,4 @@ def GenTests(api):
     ) + api.git.submodule_status(
         "git submodule status",
         "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
-    ) + properties(
-        submodule_paths=["foo/bar"]
-    )
+    ) + properties()

@@ -12,9 +12,8 @@ message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
 
-  // TODO(danikay): Delete once removed from builder config.
-  // Paths of submodules to roll.
-  repeated string submodule_paths = 2;
+  // Path of submodule to roll.
+  string submodule_path = 2;
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 3;
@@ -25,7 +24,4 @@ message InputProperties {
 
   // Whether to comment on the rolled commits once roll is complete.
   bool send_comment = 5;
-
-  // Path of submodule to roll.
-  string submodule_path = 6;
 }
