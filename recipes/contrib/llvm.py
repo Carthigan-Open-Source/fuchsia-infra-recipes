@@ -135,7 +135,7 @@ FUCHSIA_SDK_VERSION = "f18"
 
 
 def RunSteps(api, props):
-    props.remote = props.repository or props.remote or LLVM_PROJECT_GIT
+    props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"
     if not props.components:
         props.components.extend(DEFAULT_COMPONENTS)
