@@ -31,26 +31,26 @@ def RunSteps(api, props):
         submodules=False,
     )
 
+    assert len(props.submodule_paths) <= 1
+    if not props.submodule_path:
+        props.submodule_path = props.submodule_paths[0]
+
     with api.context(cwd=checkout_dir):
         api.git.submodule_update(
-            paths=props.submodule_paths,
+            paths=[props.submodule_path],
             # We don't initialize submodules during the checkout. `git
             # submodule update` doesn't work on uninitialized submodules, so we
             # have to initialize the submodules that we're rolling.
             init=True,
-            # remote=True causes the submodules to be updated to HEAD. We only want to do that
-            # if rolling multiple submodules; if rolling one submodule, we'll update it to a
-            # specific new revision later using `git checkout`.
-            remote=len(props.submodule_paths) > 1,
         )
 
     # Determine submodule remote url
     submodule_remote = None
     with api.context(cwd=checkout_dir):
-        if props.submodule_paths:
+        if props.submodule_path:
             submodule_dict = api.git.list_submodules()
             for _, info in submodule_dict.items():
-                if info.get("path") == props.submodule_paths[0]:
+                if info.get("path") == props.submodule_path:
                     submodule_remote = info.get("url")
     assert submodule_remote, "failed to determine submodule url"
 
@@ -59,41 +59,35 @@ def RunSteps(api, props):
     )
     assert new_rev, "failed to resolve commit to roll"
 
-    author_override = None
-    if len(props.submodule_paths) == 1:
-        # Determine old revision for given submodule using git submodule status
-        with api.context(cwd=checkout_dir):
-            submodules = api.git.submodule_status()
-            old_rev = None
-            for submodule in submodules:
-                # Strip any leading special characters or white spaces.
-                submodule = submodule.lstrip("+- ")
-                if props.submodule_paths[0] == submodule.split(" ")[1]:
-                    old_rev = submodule.split(" ")[0]
-                    break
-            assert old_rev, "failed to resolve old commit"
+    # Determine old revision for given submodule using git submodule status
+    with api.context(cwd=checkout_dir):
+        submodules = api.git.submodule_status()
+        old_rev = None
+        for submodule in submodules:
+            # Strip any leading special characters or white spaces.
+            submodule = submodule.lstrip("+- ")
+            if props.submodule_path == submodule.split(" ")[1]:
+                old_rev = submodule.split(" ")[0]
+                break
+        assert old_rev, "failed to resolve old commit"
 
-        if old_rev == new_rev:
-            api.step.empty("nothing to roll", step_text="detected noop roll")
-            return api.auto_roller.nothing_to_roll()
+    if old_rev == new_rev:
+        api.step.empty("nothing to roll", step_text="detected noop roll")
+        return api.auto_roller.nothing_to_roll()
 
-        with api.context(cwd=checkout_dir / props.submodule_paths[0]):
-            api.git.fetch("origin", refspec=new_rev)
-            api.git.raw_checkout(ref="FETCH_HEAD")
+    with api.context(cwd=checkout_dir / props.submodule_path):
+        api.git.fetch("origin", refspec=new_rev)
+        api.git.raw_checkout(ref="FETCH_HEAD")
 
-        host = urlparse(props.remote).netloc
-        commit_message, author_override = (
-            api.git_roll_util.get_commit_message_and_author(
-                repo_url=submodule_remote,
-                repo_short_name=props.submodule_paths[0],
-                old_rev=old_rev,
-                new_rev=new_rev,
-                gerrit_host=host,
-                send_comment=props.send_comment,
-            )
-        )
-    else:
-        commit_message = "[roll] Update submodules"  # pragma nocover
+    host = urlparse(props.remote).netloc
+    commit_message, author_override = api.git_roll_util.get_commit_message_and_author(
+        repo_url=submodule_remote,
+        repo_short_name=props.submodule_path,
+        old_rev=old_rev,
+        new_rev=new_rev,
+        gerrit_host=host,
+        send_comment=props.send_comment,
+    )
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
