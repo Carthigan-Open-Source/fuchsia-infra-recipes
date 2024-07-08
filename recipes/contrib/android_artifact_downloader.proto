@@ -33,8 +33,8 @@ message AndroidBuildArtifactSpec {
 }
 
 message InputProperties {
-  // TODO(fxbug.dev/349462629): remove when soft transition is completed.
-  string branch = 1;
+  // The Android branch to download the artifacts from.
+  string git_branch = 1;
 
   // An array of CIPD packages to be uploaded.
   repeated string cipd_pkg_paths = 2;
@@ -52,7 +52,4 @@ message InputProperties {
   // `artifact_specs` that should take effect even when the published artifacts
   // haven't changed.
   int64 patch_version = 5;
-
-  // The Android branch to download the artifacts from.
-  string git_branch = 6;
 }

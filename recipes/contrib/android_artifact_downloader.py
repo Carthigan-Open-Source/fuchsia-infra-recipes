@@ -65,11 +65,9 @@ def RunSteps(api, props):
         "turquoise_internal/infra/android-build-downloader/${platform}",
     )
 
-    branch = props.git_branch or props.branch
-
     # Check the latest Android BuildID (bid) from go/ab that contains all
     # targets.
-    bid = find_bid(api, ad_artifacts, branch, luci_auth, ab_downloader)
+    bid = find_bid(api, ad_artifacts, props.git_branch, luci_auth, ab_downloader)
 
     cipd_tag = str(bid)
     if props.patch_version:
@@ -102,14 +100,14 @@ def RunSteps(api, props):
         "-output",
         download_root,
         "-branch",
-        branch,
+        props.git_branch,
     ]
 
     for target, paths in ad_artifacts.items():
         for path in paths:
             args.extend(["-artifact", f"{target},{path}"])
 
-    api.step(f"download artifacts from branch: {branch} bid: {bid}", args)
+    api.step(f"download artifacts from branch: {props.git_branch} bid: {bid}", args)
 
     # Apply transformations to downloaded artifacts to shape them for upload
     # to CIPD.
