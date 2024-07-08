@@ -52,7 +52,6 @@ PackageInfo = namedtuple(
 def RunSteps(api, props):
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
     use_upstream_stage0 = props.use_upstream_stage0 or api.platform.is_win
-    props.remote = props.remote or props.repository
 
     rust_dir, revision = api.git_checkout(
         props.remote, fallback_ref=props.default_ref, recursive=True
