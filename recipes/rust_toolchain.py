@@ -5,7 +5,6 @@
 """Recipe for building Rust toolchain."""
 
 import re
-import contextlib
 from collections import namedtuple
 
 from PB.recipes.fuchsia.rust_toolchain import InputProperties
@@ -241,7 +240,7 @@ def RunSteps(api, props):
                 env,
                 cipd_dir,
                 rust_dir,
-                pkg_dir,
+                build_dir,
                 sdk_dir,
                 config_file,
                 props.test_suites,
@@ -629,7 +628,7 @@ def run_tests(
     env,
     cipd_dir,
     rust_dir,
-    pkg_dir,
+    build_dir,
     sdk_dir,
     config_file,
     test_suites,
@@ -659,7 +658,7 @@ def run_tests(
                     test_toolchain_script,
                     "start",
                     "--rust-build",
-                    pkg_dir / "fuchsia-build",
+                    build_dir / "fuchsia-build",
                     "--toolchain-dir",
                     cipd_dir,
                     "--sdk",
