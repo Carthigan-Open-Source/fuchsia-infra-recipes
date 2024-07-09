@@ -5439,6 +5439,7 @@
     "cmd": [
       "git",
       "rebase",
+      "--rebase-merges",
       "deadbeef"
     ],
     "cwd": "[START_DIR]/android/src/system/core",

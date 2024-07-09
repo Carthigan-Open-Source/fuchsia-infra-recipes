@@ -32,7 +32,7 @@ def RunSteps(api, props):
         props.platform or api.platform_util.host.platform
     )
 
-    checkout_root, revision = api.git_checkout(repo, rebase_merges=True)
+    checkout_root, revision = api.git_checkout(repo)
 
     build_dir = api.path.start_dir / "bloaty_build"
     api.file.ensure_directory("ensure build dir", build_dir)

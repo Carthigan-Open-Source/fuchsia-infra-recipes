@@ -20,7 +20,6 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         self,
         repo,
         path=None,
-        rebase_merges=False,
         fallback_ref=None,
         revision=None,
         ignore_build_input=False,
@@ -35,8 +34,6 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             path (Path or None): The directory in which the repo will be checked out.
                 If not specified, an appropriate directory will be selected and
                 created automatically.
-            rebase_merges (bool): When checkout out a Gerrit change, try to
-                rebase merges instead of skipping them.
             fallback_ref (str or None): The ref to fetch and checkout if not specified
                 by the Buildbucket input. Defaults to the main branch.
             revision (str or None): Always checkout the repository at this revision
@@ -80,7 +77,6 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     return self._checkout_gerrit_change(
                         change,
                         path=path,
-                        rebase_merges=rebase_merges,
                         submodule_timeout=submodule_timeout,
                         **kwargs,
                     )
@@ -106,9 +102,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         url = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
         return self._checkout(url, path=path, ref=gitiles_commit.id, **kwargs)
 
-    def _checkout_gerrit_change(
-        self, gerrit_change, path, rebase_merges=False, **kwargs
-    ):
+    def _checkout_gerrit_change(self, gerrit_change, path, **kwargs):
         """Checkout a CL specified by a GerritChange and rebase it onto ref."""
         change_details = self.m.gerrit.change_details(
             name="get change details",
@@ -127,7 +121,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         # operations.
         checkout_result = self._checkout(remote, path=path, ref=change_ref, **kwargs)
         with self.m.context(cwd=path):
-            self.m.git.rebase(base_revision, rebase_merges=rebase_merges)
+            self.m.git.rebase(base_revision, rebase_merges=True)
         return checkout_result
 
     def _checkout(

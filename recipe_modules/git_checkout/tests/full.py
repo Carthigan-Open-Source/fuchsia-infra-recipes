@@ -23,7 +23,6 @@ def RunSteps(api, ignore_build_input):
     api.git_checkout(
         REMOTE,
         ignore_build_input=ignore_build_input,
-        rebase_merges=True,
         recursive=True,
         submodules=True,
         submodule_force=True,

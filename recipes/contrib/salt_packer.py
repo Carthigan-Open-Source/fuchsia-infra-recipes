@@ -26,7 +26,7 @@ TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
 def RunSteps(api, props):
-    salt_path, revision = api.git_checkout(props.repo, rebase_merges=True)
+    salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):

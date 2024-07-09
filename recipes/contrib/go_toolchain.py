@@ -53,9 +53,7 @@ def RunSteps(api, props):
     host_platform = api.cipd_util.platform_name
     target_platform = props.platform or host_platform
 
-    go_dir, revision = api.git_checkout(
-        repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
-    )
+    go_dir, revision = api.git_checkout(repo=FUCHSIA_THIRD_PARTY_GO_REPO)
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         cipd_dir = api.path.start_dir / "cipd"
