@@ -51,8 +51,7 @@ def RunSteps(api, props):
             assert False, "unsupported clang_toolchain package type"
 
     test_suite_dir, _ = api.git_checkout(
-        props.repository
-        or "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
+        props.remote or "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
     )
 
     build_dir = api.path.start_dir / "test-suite-build"
