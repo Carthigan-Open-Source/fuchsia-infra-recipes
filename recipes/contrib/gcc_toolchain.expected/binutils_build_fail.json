@@ -1150,7 +1150,7 @@
       "--jobs",
       "4",
       "origin",
-      "releases/gcc-13"
+      "releases/gcc-14"
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
