@@ -27,7 +27,7 @@ DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools"
 DART_SDK_GIT = "https://dart.googlesource.com/sdk.git"
 
 PROPERTIES = {
-    "repository": Property(kind=str, help="Git repository URL", default=DART_SDK_GIT),
+    "remote": Property(kind=str, help="Git repository URL", default=DART_SDK_GIT),
     "revision": Property(kind=str, help="Revision", default=None),
     "host_cpu": Property(
         kind=Enum("arm64", "x64"),
@@ -53,10 +53,10 @@ GN_CIPD_CPU_MAP = {
 }
 
 
-def RunSteps(api, repository, revision, host_cpu, host_os):
+def RunSteps(api, remote, revision, host_cpu, host_os):
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project:
-        repository = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
+        remote = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
 
     if not host_os:
         host_os = api.platform.name
@@ -71,7 +71,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     sdk_dir = dart_dir / "sdk"
 
     _, revision = api.git_checkout(
-        repository, path=sdk_dir, submodules=False, step_name="dart-sdk"
+        remote, path=sdk_dir, submodules=False, step_name="dart-sdk"
     )
 
     # Use gclient to fetch the DEPS, but don't let it change dart/sdk itself.
@@ -200,7 +200,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         "fuchsia/dart-sdk/" + cipd_platform,
         pkg_dir,
         search_tag={"git_revision": revision},
-        repository=repository,
+        repository=remote,
         metadata=[("dart_sdk_version", dart_sdk_version)],
     )
 
