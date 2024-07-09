@@ -908,6 +908,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # think that a recently restored CL is still closed.
         return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
 
+    def _get_cq_votes(self, details):  # pylint: disable=no-self-use
+        labels = details["labels"] or {}
+        cq_label = labels.get("Commit-Queue", {})
+        cq_votes = cq_label.get("all", [])
+        return set(x.get("value") for x in cq_votes if x.get("value"))
+
     def _is_cq_complete(self, iteration, change, opts):
         with self.m.context(infra_steps=True):
             details = change.get_details(f"check if done ({int(iteration)})")
@@ -994,7 +1000,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # Note: Because CQ won't unset the the CQ+2 label when it merges, there's
             # no chance that we might see that the CL hasn't merged with the CQ+2
             # label unset on a successful CQ.
-            if "approved" not in details["labels"]["Commit-Queue"]:
+            if 2 not in self._get_cq_votes(details):
                 return PresubmitResult.FAILURE
 
         # CQ is still running.
@@ -1004,8 +1010,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
         # CQ finished trying. CQ will always remove the CQ+1 label when it's
         # finished, regardless of success or failure.
-        labels = change_details["labels"] or {}
-        if "recommended" in labels.get("Commit-Queue", {}):
+        if 1 in self._get_cq_votes(change_details):
             return None
 
         # Unfortunately the only way to determine whether the dry run has passed
