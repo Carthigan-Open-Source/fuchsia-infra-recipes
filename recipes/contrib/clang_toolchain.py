@@ -898,12 +898,12 @@ def RunSteps(
 
         options.extend(
             [
-                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_riscv64-unknown-linux-gnu_SYSROOT=%s"
+                "-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_riscv64-linux-gnu_SYSROOT=%s"
                 % cipd_dir.joinpath("focal"),
-                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
                 "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v"
                 % api.resultdb_util.resultdb_filename,
@@ -1239,7 +1239,10 @@ def RunSteps(
                 ]
                 and not props.do_2stage
             ):
-                projects += ["runtimes-" + host_triple]
+                project_triple = host_triple
+                if "-unknown-" in host_triple:
+                    project_triple = project_triple.replace("-unknown-", "-")
+                projects += ["runtimes-" + project_triple]
             # TODO(fxbug.dev/337333427): Remove this workaround in libcxx tests once sys_info.zdump.pass.cpp is no longer flaky
             filter_out_regexps = [
                 "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp",
