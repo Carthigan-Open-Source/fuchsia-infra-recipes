@@ -16973,11 +16973,11 @@
       "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
-      "-DLINUX_aarch64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
-      "-DLINUX_armv7-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux",
-      "-DLINUX_i386-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
-      "-DLINUX_riscv64-linux-gnu_SYSROOT=[START_DIR]/cipd/focal",
-      "-DLINUX_x86_64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
+      "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
+      "-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux",
+      "-DLINUX_i386-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
+      "-DLINUX_riscv64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/focal",
+      "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DFUCHSIA_SDK=[START_DIR]/sdk",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
       "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
@@ -18369,7 +18369,7 @@
       "check-lld",
       "check-llvm",
       "check-polly",
-      "check-runtimes-x86_64-linux-gnu"
+      "check-runtimes-x86_64-unknown-linux-gnu"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
