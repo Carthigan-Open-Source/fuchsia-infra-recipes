@@ -7,17 +7,40 @@ from functools import cached_property
 
 REPOSITORY = "https://boringssl.googlesource.com/boringssl"
 REVISION = "01d195bd03bfff54dc99c0df0858197c71d35417"
+GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
 class BoringSSL(ExternalProject):
+
+    def __init__(self, instance):
+        self._git_path = None
+        super().__init__(instance)
+
+    @property
+    def _git_bin_dir(self):
+        if not self._git_path:
+            self._git_path = self._api.path.start_dir
+            pkgs = self._api.cipd.EnsureFile()
+            pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
+            self._api.cipd.ensure(self._git_path, pkgs)
+        return self._git_path
+
     @cached_property
     def src_dir(self):
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple, cmake_extra_args=()):
+    def build(self, target_triple, cmake_extra_args=(), yasm_install_dir=None):
         with self._api.step.nest("boringssl"):
-            options = super()._comon_cmake_args()
+            options = super()._common_cmake_args()
             options.extend(cmake_extra_args)
+            if self._api.platform.is_win:
+                if yasm_install_dir:
+                    options.append(
+                        f'-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir / "bin" / "yasm.exe"}'
+                    )
+                options.append(
+                    f'-DPERL_EXECUTABLE={self._git_bin_dir / "usr" / "bin" / "perl.exe"}'
+                )
 
             return super()._build(
                 "boringssl", self.src_dir, target_triple, options, use_dest_dir=True

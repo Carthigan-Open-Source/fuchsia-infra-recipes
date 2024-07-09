@@ -20,7 +20,7 @@ class ExternalProject:
             git_checkout.revision = revision
         return checkout_dir
 
-    def _comon_cmake_args(self):
+    def _common_cmake_args(self):
         # TODO: replace it with toolchain file.
         arguments = {
             "ninja": self._api.ninja.path,
@@ -34,6 +34,16 @@ class ExternalProject:
             )
         )
         options = self._api.toolchain.toolchain_base_flags(self._api.platform.name)
+        if self._api.platform.is_win:
+            options.extend(
+                [
+                    "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+                    # The above flag was added in CMake 3.15, but some
+                    # dependencies have earlier minimum versions. This policy
+                    # switch applies the above flag to these as well.
+                    "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+                ]
+            )
         if self._compiler_wrapper:
             options.extend(self._api.toolchain.compiler_wrapper_flags())
         return [option.format(**arguments) for option in options]

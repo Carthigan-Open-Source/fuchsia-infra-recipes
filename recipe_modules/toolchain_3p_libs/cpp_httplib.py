@@ -23,7 +23,7 @@ class Cpp_HttpLib(ExternalProject):
             install_dir = self._api.path.start_dir.joinpath(
                 f"install-cpp-httplib-{target_triple}"
             )
-            options = super()._comon_cmake_args()
+            options = super()._common_cmake_args()
             options.extend(cmake_extra_args)
             options.extend(
                 [

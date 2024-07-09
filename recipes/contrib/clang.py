@@ -10,7 +10,6 @@ from PB.recipes.fuchsia.contrib.clang import InputProperties
 
 DEPS = [
     "fuchsia/cas_util",
-    "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/go",
@@ -21,6 +20,7 @@ DEPS = [
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/toolchain_3p_libs",
+    "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -51,10 +51,13 @@ def RunSteps(api, props):
     else:
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()
-    host_platform = api.cipd_util.platform_name
-    target_platform = props.platform or host_platform
-    use_breakpad = host_platform == "linux-amd64"
-    enable_ml_inliner = target_platform not in ("linux-arm64", "mac-arm64")
+    host_platform = api.platform_util.host
+    target_platform = (
+        api.platform_util.platform(props.platform) if props.platform else host_platform
+    )
+
+    use_breakpad = host_platform.is_linux and host_platform.arch == "amd64"
+    enable_ml_inliner = target_platform.platform not in ("linux-arm64", "mac-arm64")
     manifest = Manifest()
     staging_dir = api.path.start_dir
     pkg_dir = staging_dir.joinpath("llvm_install")
@@ -62,7 +65,7 @@ def RunSteps(api, props):
 
     cipd_dir = ensure_llvm_deps_prebuilts(
         api,
-        target_platform,
+        target_platform.platform,
         use_breakpad=use_breakpad,
         enable_ml_inliner=enable_ml_inliner,
         manifest=manifest,
@@ -72,22 +75,30 @@ def RunSteps(api, props):
     git_checkout.repo_url = props.remote
     git_checkout.revision = revision
     env_prefixes = {"PATH": [cipd_dir.joinpath("bin")]}
-    target_triple = api.platform_util.platform(target_platform).triple
-    host_triple = api.platform_util.platform(host_platform).triple
+    target_triple = target_platform.triple
+    host_triple = host_platform.triple
     linux_sysroot = cipd_dir.joinpath("linux")
 
-    with remote_build_context, api.context(env_prefixes=env_prefixes):
+    with remote_build_context, api.context(
+        env_prefixes=env_prefixes
+    ), api.windows_sdk():
         arguments = {
             "target_triple": target_triple,
             "host_triple": host_triple,
-            "target_sysroot": linux_sysroot,
-            "host_sysroot": linux_sysroot,
             "linux_sysroot": linux_sysroot,
             "llvm_repo": props.remote,
             "lto_option": "False",
             "ninja": api.ninja.path,
             "install_prefix": "",
         }
+        if host_platform.is_win:
+            arguments["host_sysroot"] = api.windows_sdk.sdk_dir
+        elif host_platform.is_linux:
+            arguments["host_sysroot"] = linux_sysroot
+        if target_platform.is_win:
+            arguments["target_sysroot"] = api.windows_sdk.sdk_dir
+        elif target_platform.is_linux:
+            arguments["target_sysroot"] = linux_sysroot
         arguments.update(api.toolchain.toolchain_base_args(api.platform.name, cipd_dir))
         options = api.toolchain.toolchain_base_flags(api.platform.name)
         options.extend(api.toolchain.toolchain_repo_flags())
@@ -124,7 +135,7 @@ def RunSteps(api, props):
             options.append("-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON")
             host_dep_libs = api.toolchain_3p_libs(
                 toolchain_dir=cipd_dir,
-                sysroot_dir=linux_sysroot,
+                sysroot_dir=arguments["host_sysroot"],
                 manifest=manifest,
                 compiler_wrapper=compiler_wrapper,
             )
@@ -140,12 +151,15 @@ def RunSteps(api, props):
             libxml2_install_dir = host_dep_libs.libxml2.build(host_triple)
             options.extend(api.toolchain.libxml2_deps_flags(libxml2_install_dir))
 
+            yasm_install_dir = host_dep_libs.yasm.build(host_triple)
+
             boringssl_install_dir = host_dep_libs.boringssl.build(
                 host_triple,
                 cmake_extra_args=[
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
+                yasm_install_dir=yasm_install_dir,
             )
             options.extend(api.toolchain.openssl_deps_flags(boringssl_install_dir))
 
@@ -223,7 +237,11 @@ def RunSteps(api, props):
 
 
 def ensure_llvm_deps_prebuilts(
-    api, target_platform, use_breakpad=False, enable_ml_inliner=False, manifest=None
+    api,
+    target_platform_cipd,
+    use_breakpad=False,
+    enable_ml_inliner=False,
+    manifest=None,
 ):
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")
@@ -243,7 +261,7 @@ def ensure_llvm_deps_prebuilts(
         )
         if enable_ml_inliner:
             pkgs.add_package(
-                f"fuchsia/model/inlining/{target_platform}",
+                f"fuchsia/model/inlining/{target_platform_cipd}",
                 "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
                 "model",
             )

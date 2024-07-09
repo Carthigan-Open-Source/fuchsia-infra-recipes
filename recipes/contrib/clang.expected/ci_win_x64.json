@@ -764,6 +764,103 @@
     ]
   },
   {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[CACHE]\\windows_sdk",
+      "-ensure-file",
+      "fuchsia_internal/third_party/sdk/windows lock_hash:514ca2a9e98bd48b7233d3b31d66676c07758e2acf437583d74e29421e6711fd",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-lock_hash:514ca2\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/third_party/sdk/windows\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\SetEnv.x64.json",
+      "/path/to/tmp/"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read SetEnv.x64.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@{@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@  \"env\": {@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"PATH\": [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"Windows Kits\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"10\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"bin\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"x64\"@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    ],@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"VSINSTALLDIR\": [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \".\\\\\"@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    ]@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@  }@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@}@@@",
+      "@@@STEP_LOG_END@SetEnv.x64.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure fuchsia/third_party/ninja/${platform}"
   },
@@ -785,8 +882,12 @@
       "RECIPE_MODULE[fuchsia::ninja]\\resources\\cipd.ensure",
       "/path/to/tmp/"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -829,8 +930,12 @@
       "0o777",
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -865,8 +970,12 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -910,8 +1019,12 @@
       "{\n  \"directories\": {\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\focal\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/focal\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:fa7\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/windows-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]\\llvm_install\\source_manifest.json"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -987,8 +1100,12 @@
       "0o777",
       "[START_DIR]\\llvm_build"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1038,8 +1155,12 @@
       "0o777",
       "[START_DIR]\\fuchsia-third_party-zlib"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1067,8 +1188,12 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1100,8 +1225,12 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1132,8 +1261,12 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1164,8 +1297,12 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1207,8 +1344,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1243,8 +1384,12 @@
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1273,8 +1418,12 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1305,8 +1454,12 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1337,8 +1490,12 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1369,8 +1526,12 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1403,8 +1564,12 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1438,8 +1603,12 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1475,8 +1644,12 @@
       "[START_DIR]\\fuchsia-third_party-zlib\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1510,8 +1683,12 @@
       "[START_DIR]\\fuchsia-third_party-zlib\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1546,8 +1723,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1580,8 +1761,12 @@
       "refs/tags/v1.3.1"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1612,8 +1797,12 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1643,8 +1832,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1676,8 +1869,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1714,8 +1911,12 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1748,8 +1949,12 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1784,8 +1989,12 @@
       "0o777",
       "[START_DIR]\\build-zlib-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1819,8 +2028,12 @@
       "0o777",
       "[START_DIR]\\install-zlib-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1867,8 +2080,12 @@
       "RECIPE_MODULE[fuchsia::cmake]\\resources\\cipd.ensure",
       "/path/to/tmp/"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1911,8 +2128,12 @@
       "0o777",
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1947,8 +2168,12 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -1997,7 +2222,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -2006,13 +2231,19 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
       "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2041,10 +2272,12 @@
       "-j8"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2074,10 +2307,12 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]\\install-zlib-x86_64-pc-windows-msvc",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2125,8 +2360,12 @@
       "0o777",
       "[START_DIR]\\fuchsia-third_party-zstd"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2154,8 +2393,12 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2187,8 +2430,12 @@
       "https://fuchsia.googlesource.com/third_party/zstd"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2219,8 +2466,12 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2251,8 +2502,12 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2294,8 +2549,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2330,8 +2589,12 @@
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2360,8 +2623,12 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2392,8 +2659,12 @@
       "https://fuchsia.googlesource.com/third_party/zstd"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2424,8 +2695,12 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2456,8 +2731,12 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2490,8 +2769,12 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2525,8 +2808,12 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2562,8 +2849,12 @@
       "[START_DIR]\\fuchsia-third_party-zstd\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2597,8 +2888,12 @@
       "[START_DIR]\\fuchsia-third_party-zstd\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2633,8 +2928,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2666,8 +2965,12 @@
       "origin"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2698,8 +3001,12 @@
       "63779c798237346c2b245c546c40b72a5a5913fe"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2729,8 +3036,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2762,8 +3073,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2800,8 +3115,12 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2834,8 +3153,12 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2870,8 +3193,12 @@
       "0o777",
       "[START_DIR]\\build-zstd-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2905,8 +3232,12 @@
       "0o777",
       "[START_DIR]\\install-zstd-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2944,7 +3275,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -2953,14 +3284,20 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
       "-DZSTD_BUILD_SHARED=OFF",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -2989,10 +3326,12 @@
       "-j8"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3022,10 +3361,12 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]\\install-zstd-x86_64-pc-windows-msvc",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3073,8 +3414,12 @@
       "0o777",
       "[START_DIR]\\fuchsia-third_party-libxml2"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3102,8 +3447,12 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3135,8 +3484,12 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3167,8 +3520,12 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3199,8 +3556,12 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3242,8 +3603,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3278,8 +3643,12 @@
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3308,8 +3677,12 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3340,8 +3713,12 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3372,8 +3749,12 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3404,8 +3785,12 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3438,8 +3823,12 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3473,8 +3862,12 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3510,8 +3903,12 @@
       "[START_DIR]\\fuchsia-third_party-libxml2\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3545,8 +3942,12 @@
       "[START_DIR]\\fuchsia-third_party-libxml2\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3581,8 +3982,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3615,8 +4020,12 @@
       "refs/tags/v2.9.12"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3647,8 +4056,12 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3678,8 +4091,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3711,8 +4128,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3749,8 +4170,12 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3783,8 +4208,12 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3819,8 +4248,12 @@
       "0o777",
       "[START_DIR]\\build-libxml2-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3854,8 +4287,12 @@
       "0o777",
       "[START_DIR]\\install-libxml2-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3893,7 +4330,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -3902,6 +4339,8 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DLIBXML2_WITH_ICONV=OFF",
@@ -3915,8 +4354,12 @@
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/install-libxml2-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3945,10 +4388,12 @@
       "-j8"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3977,10 +4422,12 @@
       "install"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -3997,6 +4444,1059 @@
       }
     },
     "name": "build llvm dependencies.libxml2.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib (2).checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/yasm@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\fuchsia-third_party-yasm"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/third_party/yasm"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib (2).checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/yasm"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\fuchsia-third_party-yasm\\.git\\objects\\info"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm\\objects\n",
+      "[START_DIR]\\fuchsia-third_party-yasm\\.git\\objects\\info\\alternates"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm\\objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin",
+      "refs/tags/v1.3.0"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib (2).checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).checkout.submodule.git submodule update",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\build-yasm-x86_64-pc-windows-msvc"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).create build dir for yasm for x86_64-pc-windows-msvc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\install-yasm-x86_64-pc-windows-msvc"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).create install dir for yasm for x86_64-pc-windows-msvc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\cmake",
+      "-S",
+      "[START_DIR]\\fuchsia-third_party-yasm",
+      "-B",
+      "[START_DIR]\\build-yasm-x86_64-pc-windows-msvc",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
+      "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
+      "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
+      "-DCMAKE_OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy.exe",
+      "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump.exe",
+      "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
+      "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
+      "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+      "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
+      "-C",
+      "[START_DIR]\\build-yasm-x86_64-pc-windows-msvc",
+      "-j8"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
+      "-C",
+      "[START_DIR]\\build-yasm-x86_64-pc-windows-msvc",
+      "install"
+    ],
+    "env": {
+      "DESTDIR": "[START_DIR]\\install-yasm-x86_64-pc-windows-msvc",
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib (2).install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4021,8 +5521,12 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4069,6 +5573,56 @@
     ]
   },
   {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[START_DIR]",
+      "-ensure-file",
+      "infra/3pp/tools/git/${platform} version:2@2.35.1.chromium.8",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.boringssl.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@2.35.1\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/git/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build llvm dependencies.boringssl.checkout",
     "~followup_annotations": [
@@ -4088,8 +5642,12 @@
       "0o777",
       "[START_DIR]\\boringssl-boringssl"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4117,8 +5675,12 @@
       "init"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4150,8 +5712,12 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4182,8 +5748,12 @@
       "true"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4214,8 +5784,12 @@
       "https"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4257,8 +5831,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4293,8 +5871,12 @@
       "[CACHE]\\git\\boringssl.googlesource.com-boringssl"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4323,8 +5905,12 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4355,8 +5941,12 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4387,8 +5977,12 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4419,8 +6013,12 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4453,8 +6051,12 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4488,8 +6090,12 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4525,8 +6131,12 @@
       "[START_DIR]\\boringssl-boringssl\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4560,8 +6170,12 @@
       "[START_DIR]\\boringssl-boringssl\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4596,8 +6210,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4629,8 +6247,12 @@
       "origin"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4661,8 +6283,12 @@
       "01d195bd03bfff54dc99c0df0858197c71d35417"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4692,8 +6318,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4725,8 +6355,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4763,8 +6397,12 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4797,8 +6435,12 @@
       "4"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4833,8 +6475,12 @@
       "0o777",
       "[START_DIR]\\build-boringssl-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4868,8 +6514,12 @@
       "0o777",
       "[START_DIR]\\install-boringssl-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4907,7 +6557,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -4916,14 +6566,22 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DGO_EXECUTABLE=[START_DIR]/cipd/go/bin/go",
+      "-DCMAKE_ASM_NASM_COMPILER=[START_DIR]/install-yasm-x86_64-pc-windows-msvc/bin/yasm.exe",
+      "-DPERL_EXECUTABLE=[START_DIR]/usr/bin/perl.exe",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4952,10 +6610,12 @@
       "-j8"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -4985,10 +6645,12 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]\\install-boringssl-x86_64-pc-windows-msvc",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5036,8 +6698,12 @@
       "0o777",
       "[START_DIR]\\fuchsia-third_party-curl"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5065,8 +6731,12 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5098,8 +6768,12 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5130,8 +6804,12 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5162,8 +6840,12 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5205,8 +6887,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5241,8 +6927,12 @@
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5271,8 +6961,12 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5303,8 +6997,12 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5335,8 +7033,12 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5367,8 +7069,12 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5401,8 +7107,12 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5436,8 +7146,12 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5473,8 +7187,12 @@
       "[START_DIR]\\fuchsia-third_party-curl\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5508,8 +7226,12 @@
       "[START_DIR]\\fuchsia-third_party-curl\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5544,8 +7266,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5578,8 +7304,12 @@
       "refs/tags/curl-7_82_0"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5610,8 +7340,12 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5641,8 +7375,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5674,8 +7412,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5712,8 +7454,12 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5746,8 +7492,12 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5782,8 +7532,12 @@
       "0o777",
       "[START_DIR]\\build-curl-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5817,8 +7571,12 @@
       "0o777",
       "[START_DIR]\\install-curl-x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5856,7 +7614,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -5865,6 +7623,8 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DCURL_USE_OPENSSL=ON",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
@@ -5875,8 +7635,12 @@
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5905,10 +7669,12 @@
       "-j8"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5938,10 +7704,12 @@
     ],
     "env": {
       "DESTDIR": "[START_DIR]\\install-curl-x86_64-pc-windows-msvc",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -5989,8 +7757,12 @@
       "0o777",
       "[START_DIR]\\llvm-third_party-cpp-httplib"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6018,8 +7790,12 @@
       "init"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6051,8 +7827,12 @@
       "https://llvm.googlesource.com/third_party/cpp-httplib"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6083,8 +7863,12 @@
       "true"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6115,8 +7899,12 @@
       "https"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6158,8 +7946,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6194,8 +7986,12 @@
       "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6224,8 +8020,12 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6256,8 +8056,12 @@
       "https://llvm.googlesource.com/third_party/cpp-httplib"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6288,8 +8092,12 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6320,8 +8128,12 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6354,8 +8166,12 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6389,8 +8205,12 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6426,8 +8246,12 @@
       "[START_DIR]\\llvm-third_party-cpp-httplib\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6461,8 +8285,12 @@
       "[START_DIR]\\llvm-third_party-cpp-httplib\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6497,8 +8325,12 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6531,8 +8363,12 @@
       "refs/tags/v0.12.2"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6563,8 +8399,12 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6594,8 +8434,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6627,8 +8471,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6665,8 +8513,12 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6699,8 +8551,12 @@
       "4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6739,7 +8595,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -6748,6 +8604,8 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+      "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/install-cpp-httplib-x86_64-pc-windows-msvc",
       "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
       "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
@@ -6755,8 +8613,12 @@
       "-DZLIB_INCLUDE_DIR=[START_DIR]/install-zlib-x86_64-pc-windows-msvc/include",
       "-DZLIB_LIBRARY=[START_DIR]/install-zlib-x86_64-pc-windows-msvc/lib/zlibstatic.lib"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6785,10 +8647,12 @@
       "install"
     ],
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6816,8 +8680,12 @@
       "[CLEANUP]\\tensorflow-venv",
       "RECIPE_MODULE[fuchsia::tensorflow]\\resources\\get_tensorflow.py"
     ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6858,7 +8726,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
@@ -6894,10 +8762,12 @@
       "RECIPE[fuchsia::contrib/clang].resources\\Fuchsia-toolchain.cmake"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6930,10 +8800,12 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -6967,10 +8839,12 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7002,10 +8876,12 @@
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]\\llvm_install",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7039,10 +8915,12 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
-      "DESTDIR": "[START_DIR]\\llvm_install"
+      "DESTDIR": "[START_DIR]\\llvm_install",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7084,10 +8962,12 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7131,10 +9011,12 @@
       "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\cas\\33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7170,10 +9052,12 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7220,10 +9104,12 @@
       "[[\"[START_DIR]\\\\llvm_install\", \".\"]]"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7259,10 +9145,12 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
-      "NINJA_STATUS": "[%f/%t](%r) "
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7295,10 +9183,12 @@
       "**/r.j"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7342,10 +9232,12 @@
       "--json=[START_DIR]\\llvm_build\\[START_DIR]\\llvm_build\\test\\r.j"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
       "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
         "[START_DIR]\\cipd\\bin"
       ]
     },
@@ -7365,6 +9257,33 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [
+      "taskkill.exe",
+      "/f",
+      "/t",
+      "/im",
+      "mspdbsrv.exe"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "taskkill mspdbsrv"
   },
   {
     "name": "$result"

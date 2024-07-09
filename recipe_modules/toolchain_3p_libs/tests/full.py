@@ -7,6 +7,7 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 DEPS = [
     "fuchsia/toolchain_3p_libs",
     "recipe_engine/path",
+    "recipe_engine/platform",
 ]
 
 
@@ -18,7 +19,8 @@ def RunSteps(api):
     dep_libs.libxml2.build("x86_64-linux-gnu")
     dep_libs.zlib.build("x86_64-linux-gnu")
     dep_libs.zstd.build("x86_64-linux-gnu")
-    dep_libs.boringssl.build("x86_64-linux-gnu")
+    yasm_install_dir = dep_libs.yasm.build("x86_64-window-msvc")
+    dep_libs.boringssl.build("x86_64-linux-gnu", yasm_install_dir=yasm_install_dir)
     dep_libs.curl.build(
         "x86_64-linux-gnu",
         ssl_install_dir=api.path.start_dir.joinpath("boringssl_install"),
@@ -30,4 +32,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic")
+    yield api.test("basic") + api.platform.name("win")

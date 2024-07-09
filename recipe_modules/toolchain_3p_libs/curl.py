@@ -22,7 +22,7 @@ class Curl(ExternalProject):
         zlib_install_dir=None,
     ):
         with self._api.step.nest("curl"):
-            options = super()._comon_cmake_args()
+            options = super()._common_cmake_args()
             options.extend(cmake_extra_args)
             options.extend(
                 [

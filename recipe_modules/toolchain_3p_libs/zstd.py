@@ -16,7 +16,7 @@ class Zstd(ExternalProject):
 
     def build(self, target_triple, cmake_extra_args=()):
         with self._api.step.nest("zstd"):
-            options = super()._comon_cmake_args()
+            options = super()._common_cmake_args()
             options.extend(cmake_extra_args)
             options.extend(
                 [
