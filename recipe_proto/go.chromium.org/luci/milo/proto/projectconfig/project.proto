@@ -4,14 +4,15 @@
 
 syntax = "proto3";
 
-package milo;
+package luci.milo.projectconfig;
 
-option go_package = "go.chromium.org/luci/milo/api/config";
+option go_package = "go.chromium.org/luci/milo/proto/projectconfig;projectconfigpb";
 
+import "go.chromium.org/luci/buildbucket/proto/builder_common.proto";
 import "go.chromium.org/luci/common/proto/options.proto";
 
 option (luci.file_metadata) = {
-  doc_url: "https://luci-config.appspot.com/schemas/projects:luci-milo.cfg";
+  doc_url: "https://config.luci.app/schemas/projects:luci-milo.cfg";
 };
 
 // Note that while the field names in the proto matches the proto
@@ -20,7 +21,7 @@ option (luci.file_metadata) = {
 
 // Project is a project definition for Milo.
 message Project {
-  reserved 1, 6;
+  reserved 1, 5, 6;
 
   // Consoles is a list of consoles to define under /console/
   repeated Console consoles = 2;
@@ -33,26 +34,6 @@ message Project {
   // storage.googleapis.com.
   string logo_url = 4;
 
-  // BuildBugTemplate is the template for making a custom bug link for
-  // filing a bug against a build that displays on the build page. This
-  // is a separate link from the general Milo feedback link that is
-  // displayed in the lower right hand corner. This field is optional.
-  // Supported interpolations for the "summary" and "description" fields
-  // in this context are the fields of the standard build proto such as:
-  //
-  // {{.Build.Builder.Project}}
-  // {{.Build.Builder.Bucket}}
-  // {{.Build.Builder.Builder}}
-  //
-  // Others available fields include:
-  //
-  // {{.MiloBuildUrl}}
-  // {{.MiloBuilderUrl}}
-  //
-  // If any specified placeholder cannot be satisfied then the link is
-  // not displayed.
-  BugTemplate build_bug_template = 5;
-
   // IgnoredBuilderIds is a list of builder IDs to be ignored by pubsub handler.
   // Build update events from the builders in this list will be ignored to
   // improve performance.
@@ -64,22 +45,32 @@ message Project {
   // TODO(crbug.com/1099036): deprecate this once a long term solution is
   // implemented.
   repeated string ignored_builder_ids = 7;
-}
 
-// BugTemplate defines how to make custom bug links to file Monorail
-// bugs. The intention is for this to be used to insert a bug into a triage
-// queue. The "summary" and "description" fields are templates for generating
-// summary and description text, respectively. The template fields are
-// interpolated with values specific to the context.
-// See https://golang.org/pkg/text/template for the full template specification.
-message BugTemplate {
-  string summary = 1;
-  string description = 2;
-  string monorail_project = 3;
-  // Components identifies the monorail component(s) that the bug should
-  // exist under in the hierarchical ">" separated format. For example:
-  // "Infra>Client>ChromeOS>CI"
-  repeated string components = 4;
+  // BugUrlTemplate is the template for making a custom bug link for
+  // filing a bug against a build that displays on the build page. This
+  // is a separate link from the general Milo feedback link that is
+  // displayed in the top right corner. This field is optional.
+  //
+  // The protocal must be `https` and the domain name must be one of the
+  // following:
+  // * bugs.chromium.org
+  // * b.corp.google.com
+  //
+  // The template is interpreted as a mustache template and the following
+  // variables are available:
+  // * {{{ build.builder.project }}}
+  // * {{{ build.builder.bucket }}}
+  // * {{{ build.builder.builder }}}
+  // * {{{ milo_build_url }}}
+  // * {{{ milo_builder_url }}}
+  //
+  // All variables are URL component encoded. Additionally, use `{{{ ... }}}` to
+  // disable HTML escaping. If the template is not a valid mustache template, or
+  // doesn't satisfy the requirements above, the link is not displayed.
+  string bug_url_template = 8;
+
+  // MetadataConfig is the display configuration for arbitrary metadata.
+  MetadataConfig metadata_config = 9;
 }
 
 // Link is a link to an internet resource, which will be rendered out as
@@ -147,6 +138,7 @@ message ConsoleSummaryGroup {
 // Links and oncall information is always laid out to the left, while
 // console groups are laid out on the right.  Each oncall and links group
 // take up a row.
+// Next ID: 7
 message Header {
   // Oncalls are a reference to oncall rotations, which is a URL to a json
   // endpoint with the following format:
@@ -165,10 +157,19 @@ message Header {
   // ConsoleGroups are groups of console summaries, each optionally named.
   repeated ConsoleSummaryGroup console_groups = 3;
 
+  // DEPRECATED: Use tree_name instead.
   // TreeStatusHost is the hostname of the chromium-status instance where
   // the tree status of this console is hosted.  If provided, this will appear
   // as the bar at the very top of the page.
+  // If tree_name is also set, tree_name will take precedence and this value will be ignored.
+  // TODO (nqmtuan): Mark this field as reserved after we finish migrating everything
+  // to tree_name field.
   string tree_status_host = 4;
+
+  // TreeName is the name of the tree from LUCI Tree Status.
+  // If provided, this will appear as the bar at the very top of the page.
+  // This value will take precedence over the tree_status_host field if both are presented.
+  string tree_name = 6;
 
   // Id is a reference to the header.
   string id = 5;
@@ -280,10 +281,16 @@ message Console {
 
 // Builder is a reference to a Milo builder.
 message Builder {
+  // Deprecated: use `id` instead.
+  //
   // Name is the BuilderID of the builders you wish to display for this column
   // in the console. e.g.
   //   * "buildbucket/luci.chromium.try/linux_chromium_rel_ng"
   string name = 1;
+
+  // Id is the ID of the builder.
+  // If not defined, fallbacks to parsing the ID from `name`.
+  buildbucket.v2.BuilderID id = 4;
 
   // Category describes the hierarchy of the builder on the header of the
   // console as a "|" delimited list.  Neighboring builders with common ancestors
@@ -297,4 +304,34 @@ message Builder {
   // The recommendation is to keep this name as short as reasonable,
   // as longer names take up more horizontal space.
   string short_name = 3;
+}
+
+// MetadataConfig specifies how to display arbitrary metadata.
+message MetadataConfig {
+  // TestMetadataProperties specify how data in luci.resultdb.v1.TestMetadata.Properties
+  // should be presented in the UI.
+  repeated DisplayRule test_metadata_properties = 1;
+}
+
+// DisplayRule selects fields from a JSON object to present,
+// given the schema of the JSON object.
+message DisplayRule {
+  // The schema of the JSON object, which the DisplayItems rules apply.
+  // Use the fully-qualified name of the source protocol buffer.
+  // eg. chromiumos.test.api.TestCaseMetadata
+  string schema = 1;
+
+  // A list of items to display.
+  repeated DisplayItem display_items = 2;
+}
+
+// DisplayItem is the information about the item to display.
+message DisplayItem {
+   // A user-friendly name to describe the item.
+   string display_name = 1;
+
+   // The path to the item from the root of the JSON object.
+   // Only support object walking to access nested objects.
+   // Eg. object: {a:{b:1}}, path: a.b, return: 1
+   string path = 2;
 }

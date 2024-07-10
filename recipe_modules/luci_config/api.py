@@ -10,7 +10,7 @@ from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
-from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
+from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb2
 from PB.go.chromium.org.luci.scheduler.appengine.messages import config as scheduler_pb2
 from PB.go.chromium.org.luci.config_service.proto import (
     config_service as config_service_pb2,

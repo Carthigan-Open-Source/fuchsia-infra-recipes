@@ -18,7 +18,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
-from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
+from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
 

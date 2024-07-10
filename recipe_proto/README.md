@@ -12,7 +12,7 @@ Retrieve https://chromium.googlesource.com/infra/luci/luci-go.git and copy the
 proto from it. E.g.
 
 ```
-cp ${LUCI}/milo/api/config/project.proto go.chromium.org/luci/milo/api/config
+cp ${LUCI}/milo/proto/projectconfig/project.proto go.chromium.org/luci/milo/proto/projectconfig/project.proto
 ```
 
 As a general note, only add the ones that are not already in recipes-py at

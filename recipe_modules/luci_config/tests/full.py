@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
-from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
+from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb2
 
 DEPS = [
     "fuchsia/luci_config",
