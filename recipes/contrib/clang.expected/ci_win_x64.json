@@ -2233,7 +2233,6 @@
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
       "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
       "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"

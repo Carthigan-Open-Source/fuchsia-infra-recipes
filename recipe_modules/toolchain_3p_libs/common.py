@@ -20,7 +20,7 @@ class ExternalProject:
             git_checkout.revision = revision
         return checkout_dir
 
-    def _common_cmake_args(self):
+    def _common_cmake_args(self, target_triple):
         # TODO: replace it with toolchain file.
         arguments = {
             "ninja": self._api.ninja.path,
@@ -34,7 +34,8 @@ class ExternalProject:
             )
         )
         options = self._api.toolchain.toolchain_base_flags(self._api.platform.name)
-        if self._api.platform.is_win:
+        target_platform = self._api.platform_util.platform_from_triple(target_triple)
+        if target_platform.is_win:
             options.extend(
                 [
                     "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
@@ -44,17 +45,28 @@ class ExternalProject:
                     "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
                 ]
             )
+        elif target_platform.is_mac:
+            options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {self._toolchain_dir.joinpath('lib', 'libc++.a')}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
         if self._compiler_wrapper:
             options.extend(self._api.toolchain.compiler_wrapper_flags())
         return [option.format(**arguments) for option in options]
 
     def _build(self, name, src_dir, target_triple, cmake_args, use_dest_dir=True):
+        platform = self._api.platform_util.platform_from_triple(target_triple)
         cmake_args = cmake_args[:]
+        c_flags = f"--target={target_triple}"
+        if platform.is_mac:
+            c_flags += " -mmacosx-version-min=10.13"
         cmake_args.extend(
             [
-                f"-DCMAKE_C_FLAGS=--target={target_triple}",
-                f"-DCMAKE_CXX_FLAGS=--target={target_triple}",
-                f"-DCMAKE_ASM_FLAGS=--target={target_triple}",
+                f"-DCMAKE_C_FLAGS={c_flags}",
+                f"-DCMAKE_CXX_FLAGS={c_flags}",
+                f"-DCMAKE_ASM_FLAGS={c_flags}",
             ]
         )
         build_dir = self._api.path.start_dir.joinpath(f"build-{name}-{target_triple}")

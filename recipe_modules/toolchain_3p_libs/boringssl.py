@@ -31,7 +31,7 @@ class BoringSSL(ExternalProject):
 
     def build(self, target_triple, cmake_extra_args=(), yasm_install_dir=None):
         with self._api.step.nest("boringssl"):
-            options = super()._common_cmake_args()
+            options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             if self._api.platform.is_win:
                 if yasm_install_dir:

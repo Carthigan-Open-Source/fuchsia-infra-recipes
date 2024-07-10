@@ -21,8 +21,9 @@ class Curl(ExternalProject):
         ssl_install_dir=None,
         zlib_install_dir=None,
     ):
+        platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("curl"):
-            options = super()._common_cmake_args()
+            options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             options.extend(
                 [
@@ -34,14 +35,14 @@ class Curl(ExternalProject):
                 options.extend(
                     [
                         "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-                        f"-DOpenSSL_ROOT={ssl_install_dir.joinpath('lib', 'cmake', 'OpenSSL')}",
+                        f"-DOpenSSL_ROOT={ssl_install_dir / 'lib' / 'cmake' / 'OpenSSL'}",
                     ]
                 )
             if zlib_install_dir:
                 options.extend(
                     [
-                        f"-DZLIB_INCLUDE_DIR={zlib_install_dir.joinpath('include')}",
-                        f"-DZLIB_LIBRARY={zlib_install_dir.joinpath('lib', 'zlibstatic.lib' if 'win' in target_triple else 'libz.a')}",
+                        f"-DZLIB_INCLUDE_DIR={zlib_install_dir / 'include'}",
+                        f"-DZLIB_LIBRARY={zlib_install_dir / 'lib' / ('zlibstatic.lib' if platform.is_win else 'libz.a')}",
                     ]
                 )
             return super()._build(

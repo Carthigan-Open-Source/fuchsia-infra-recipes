@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/go",
+    "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/rbe",
@@ -81,7 +82,7 @@ def RunSteps(api, props):
 
     with remote_build_context, api.context(
         env_prefixes=env_prefixes
-    ), api.windows_sdk():
+    ), api.windows_sdk(), api.macos_sdk(kind="ios"):
         arguments = {
             "target_triple": target_triple,
             "host_triple": host_triple,
@@ -95,10 +96,14 @@ def RunSteps(api, props):
             arguments["host_sysroot"] = api.windows_sdk.sdk_dir
         elif host_platform.is_linux:
             arguments["host_sysroot"] = linux_sysroot
+        elif host_platform.is_mac:
+            arguments["host_sysroot"] = api.macos_sdk.sysroot
         if target_platform.is_win:
             arguments["target_sysroot"] = api.windows_sdk.sdk_dir
         elif target_platform.is_linux:
             arguments["target_sysroot"] = linux_sysroot
+        elif target_platform.is_mac:
+            arguments["target_sysroot"] = api.macos_sdk.sysroot
         arguments.update(api.toolchain.toolchain_base_args(api.platform.name, cipd_dir))
         options = api.toolchain.toolchain_base_flags(api.platform.name)
         options.extend(api.toolchain.toolchain_repo_flags())
@@ -114,13 +119,21 @@ def RunSteps(api, props):
         # build clang+llvm
         build_dir = staging_dir.joinpath("llvm_build")
         api.file.ensure_directory("create llvm build dir", build_dir)
-        options.extend(
-            [
-                # Unprefixed flags are used by the first stage compiler.
-                f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
-                for mode in ["SHARED", "MODULE", "EXE"]
-            ]
-        )
+        if api.platform.is_mac:
+            options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+        else:
+            options.extend(
+                [
+                    # Unprefixed flags are used by the first stage compiler.
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
         env = {
             "CLANG_MODULE_CACHE_PATH": "",
         }
@@ -300,5 +313,16 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("win")
+        + api.properties()
+    )
+    yield (
+        api.test("ci_mac_x64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("mac")
         + api.properties()
     )

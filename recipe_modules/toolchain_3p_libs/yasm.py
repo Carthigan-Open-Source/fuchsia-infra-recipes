@@ -16,7 +16,7 @@ class Yasm(ExternalProject):
 
     def build(self, target_triple, cmake_extra_args=()):
         with self._api.step.nest("zlib"):
-            options = super()._common_cmake_args()
+            options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             return super()._build(
                 "yasm", self.src_dir, target_triple, options, use_dest_dir=True

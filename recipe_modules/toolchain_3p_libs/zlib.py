@@ -15,14 +15,16 @@ class Zlib(ExternalProject):
         return super().checkout(REPOSITORY, REVISION)
 
     def build(self, target_triple, cmake_extra_args=()):
+        platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("zlib"):
-            options = super()._common_cmake_args()
+            options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
-            options.extend(
-                [
-                    "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
-                ]
-            )
+            if platform.is_linux or platform.is_fuchsia:
+                options.extend(
+                    [
+                        "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
+                    ]
+                )
             return super()._build(
                 "zlib", self.src_dir, target_triple, options, use_dest_dir=True
             )

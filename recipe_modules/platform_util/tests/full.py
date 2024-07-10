@@ -25,6 +25,17 @@ def RunSteps(api):
     step_result.presentation.logs["platform"] = [platform.platform]
     step_result.presentation.logs["triple"] = [platform.triple]
     step_result.presentation.logs["string"] = [str(platform)]
+    platform = api.platform_util.platform_from_triple("x86_64-unknown-linux-gnu")
+    assert platform.is_linux
+    assert not platform.is_win
+    assert not platform.is_fuchsia
+    assert not platform.is_mac
+    step_result = api.step.empty("platform things")
+    step_result.presentation.logs["name"] = [platform.os]
+    step_result.presentation.logs["arch"] = [platform.arch]
+    step_result.presentation.logs["platform"] = [platform.platform]
+    step_result.presentation.logs["triple"] = [platform.triple]
+    step_result.presentation.logs["string"] = [str(platform)]
 
 
 def GenTests(api):

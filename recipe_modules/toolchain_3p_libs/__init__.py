@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/ninja",
+    "fuchsia/platform_util",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
     "recipe_engine/file",

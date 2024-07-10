@@ -19,10 +19,15 @@ def RunSteps(api):
     dep_libs.libxml2.build("x86_64-linux-gnu")
     dep_libs.zlib.build("x86_64-linux-gnu")
     dep_libs.zstd.build("x86_64-linux-gnu")
-    yasm_install_dir = dep_libs.yasm.build("x86_64-window-msvc")
+    yasm_install_dir = dep_libs.yasm.build("x86_64-pc-windows-msvc")
     dep_libs.boringssl.build("x86_64-linux-gnu", yasm_install_dir=yasm_install_dir)
     dep_libs.curl.build(
         "x86_64-linux-gnu",
+        ssl_install_dir=api.path.start_dir.joinpath("boringssl_install"),
+        zlib_install_dir=api.path.start_dir.joinpath("zlib_install"),
+    )
+    dep_libs.curl.build(
+        "x86_64-apple-darwin",
         ssl_install_dir=api.path.start_dir.joinpath("boringssl_install"),
         zlib_install_dir=api.path.start_dir.joinpath("zlib_install"),
     )
@@ -32,4 +37,5 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic") + api.platform.name("win")
+    yield api.test("basic_win") + api.platform.name("win")
+    yield api.test("basic_mac") + api.platform.name("mac")

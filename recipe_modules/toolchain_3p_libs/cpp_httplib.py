@@ -15,6 +15,7 @@ class Cpp_HttpLib(ExternalProject):
         return super().checkout(REPOSITORY, REVISION)
 
     def build(self, target_triple, cmake_extra_args=(), zlib_install_dir=None):
+        platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("cpp-httplib"):
             src_dir = self.src_dir
             build_dir = self._api.path.start_dir.joinpath(
@@ -23,7 +24,7 @@ class Cpp_HttpLib(ExternalProject):
             install_dir = self._api.path.start_dir.joinpath(
                 f"install-cpp-httplib-{target_triple}"
             )
-            options = super()._common_cmake_args()
+            options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             options.extend(
                 [
@@ -37,8 +38,8 @@ class Cpp_HttpLib(ExternalProject):
             if zlib_install_dir:
                 options.extend(
                     [
-                        f"-DZLIB_INCLUDE_DIR={zlib_install_dir.joinpath('include')}",
-                        f"-DZLIB_LIBRARY={zlib_install_dir.joinpath('lib', 'zlibstatic.lib' if 'win' in target_triple else 'libz.a')}",
+                        f"-DZLIB_INCLUDE_DIR={zlib_install_dir / 'include'}",
+                        f"-DZLIB_LIBRARY={zlib_install_dir / 'lib' / ('zlibstatic.lib' if platform.is_win else 'libz.a')}",
                     ]
                 )
             self._api.cmake(
