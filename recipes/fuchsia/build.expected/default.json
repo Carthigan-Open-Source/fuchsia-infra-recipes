@@ -1755,8 +1755,7 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"variants\": [@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@      \"profile\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    ]@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  },@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  \"use_goma\": true@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  }@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]

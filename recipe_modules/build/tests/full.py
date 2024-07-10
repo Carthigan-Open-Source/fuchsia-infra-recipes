@@ -442,9 +442,3 @@ def GenTests(api):
             ),
         )
     )
-
-    yield (
-        api.buildbucket_util.test("no_goma")
-        + api.build.fint_set_artifacts(use_goma=False)
-        + api.build.create_shards()
-    )
