@@ -1,7 +1,0 @@
-FROM goma-server-base
-ARG app=frontend
-ARG cmd=frontend
-LABEL app=$app
-COPY bin/$cmd /opt/goma/bin/$cmd
-COPY bin/service_descriptor.pb /opt/goma/etc/service_descriptor.pb
-EXPOSE 8081 5050 80

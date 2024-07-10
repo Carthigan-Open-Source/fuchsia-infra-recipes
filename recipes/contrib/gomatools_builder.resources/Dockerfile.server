@@ -1,7 +1,0 @@
-FROM goma-server-base
-ARG app
-ARG cmd
-LABEL app=$app
-COPY bin/$cmd /opt/goma/bin/$cmd
-COPY bin/run.exe /opt/goma/bin/run.exe
-EXPOSE 5050 8081
