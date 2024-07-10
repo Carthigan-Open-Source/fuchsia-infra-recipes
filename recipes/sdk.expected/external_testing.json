@@ -1864,16 +1864,23 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fuchsia/infra/cl-util/${platform}",
+    "name": "run external tests.trigger presubmits",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "name": "run external tests.trigger presubmits.ensure fuchsia/infra/cl-util/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1900,18 +1907,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
+    "name": "run external tests.trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/cl-util/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "run external tests.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
+    "name": "run external tests.trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1939,9 +1946,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
+    "name": "run external tests.trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1970,9 +1977,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
+    "name": "run external tests.trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1993,7 +2000,7 @@
       "-gerrit-host",
       "foo-review.googlesource.com",
       "-gerrit-project",
-      "repo",
+      "foo-repo",
       "-subject",
       "[test] Dryrun SDK version 8945511751514863184",
       "-json-output",
@@ -2014,9 +2021,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.create CL",
+    "name": "run external tests.trigger presubmits.foo: create CL",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"number\": 123456,@@@",
@@ -2027,7 +2034,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@gerrit_link@https://foo-review.googlesource.com/c/repo/+/123456@@@"
+      "@@@STEP_LINK@gerrit_link@https://foo-review.googlesource.com/c/foo-repo/+/123456@@@"
     ]
   },
   {
@@ -2037,7 +2044,7 @@
       "-gerrit-host",
       "foo-review.googlesource.com",
       "-gerrit-project",
-      "repo",
+      "foo-repo",
       "-change-num",
       "123456",
       "-dryrun"
@@ -2054,25 +2061,66 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.trigger CQ+1",
+    "name": "run external tests.trigger presubmits.foo: trigger CQ+1",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
-      "wait-for-cq",
+      "create-cl",
       "-gerrit-host",
-      "foo-review.googlesource.com",
+      "bar-review.googlesource.com",
       "-gerrit-project",
-      "repo",
+      "bar-repo",
+      "-subject",
+      "[test] Dryrun SDK version 8945511751514863184",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-file-edit",
+      "override_config:gs://fuchsia/development/8945511751514863184/sdk"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run external tests.trigger presubmits.bar: create CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"number\": 123456,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"foo\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"number\": 1@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@gerrit_link@https://bar-review.googlesource.com/c/bar-repo/+/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
+      "trigger-cq",
+      "-gerrit-host",
+      "bar-review.googlesource.com",
+      "-gerrit-project",
+      "bar-repo",
       "-change-num",
       "123456",
-      "-timeout",
-      "0s",
-      "-json-output",
-      "/path/to/tmp/json"
+      "-dryrun"
     ],
     "luci_context": {
       "realm": {
@@ -2086,11 +2134,95 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.wait for CQ",
+    "name": "run external tests.trigger presubmits.bar: trigger CQ+1",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.collect presubmits",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
+      "wait-for-cq",
+      "-gerrit-host",
+      "foo-review.googlesource.com",
+      "-gerrit-project",
+      "foo-repo",
+      "-change-num",
+      "123456",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000006.0
+      },
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run external tests.collect presubmits.foo: wait for CQ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
+      "wait-for-cq",
+      "-gerrit-host",
+      "bar-review.googlesource.com",
+      "-gerrit-project",
+      "bar-repo",
+      "-change-num",
+      "123456",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000006.0
+      },
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run external tests.collect presubmits.bar: wait for CQ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@true@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.cleanup presubmits",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2100,7 +2232,7 @@
       "-gerrit-host",
       "foo-review.googlesource.com",
       "-gerrit-project",
-      "repo",
+      "foo-repo",
       "-change-num",
       "123456"
     ],
@@ -2117,9 +2249,38 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.abandon CL",
+    "name": "run external tests.cleanup presubmits.foo: abandon CL",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
+      "abandon-cl",
+      "-gerrit-host",
+      "bar-review.googlesource.com",
+      "-gerrit-project",
+      "bar-repo",
+      "-change-num",
+      "123456"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "run external tests.cleanup presubmits.bar: abandon CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

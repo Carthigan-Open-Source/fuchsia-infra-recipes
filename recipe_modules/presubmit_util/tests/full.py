@@ -5,6 +5,8 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from PB.recipe_modules.fuchsia.presubmit_util.options import Options, DownstreamProject
+
 DEPS = [
     "fuchsia/presubmit_util",
     "recipe_engine/buildbucket",
@@ -13,10 +15,14 @@ DEPS = [
 
 
 PROPERTIES = {
-    "tryjobs": Property(
-        kind=List(str),
-        default=None,
-        help="Tryjobs to trigger.",
+    "downstream_projects": Property(
+        kind=List(DownstreamProject),
+        help="Downstream presubmits to trigger.",
+    ),
+    "use_file_edits": Property(
+        kind=bool,
+        default=False,
+        help="Whether to add file_edits.",
     ),
     "use_gclient_override": Property(
         kind=bool,
@@ -33,30 +39,48 @@ PROPERTIES = {
 
 def RunSteps(
     api,
-    tryjobs,
+    downstream_projects,
+    use_file_edits,
     use_gclient_override,
     use_package_overrides,
 ):
-    options = api.presubmit_util.Options(
-        gerrit_host="fuchsia-review.googlesource.com",
-        gerrit_project="infra/test",
-        ref="refs/heads/main",
-        timeout_secs=1800,
-        tryjobs=tryjobs,
-        tryjobs_gerrit_host="alternate-review.googlesource.com",
-        presubmit_status_gerrit_label="Verified",
-    )
     api.presubmit_util.orchestrate(
-        options=options,
+        options=Options(
+            downstream_projects=downstream_projects,
+            timeout_secs=1800,
+        ),
         cl_subject="[infra] Very good code",
-        file_edits=[("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")],
+        file_edits=(
+            [("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")]
+            if use_file_edits
+            else []
+        ),
         package_overrides={"package": "abcdef"} if use_package_overrides else None,
         gclient_variables={"override": "foobar"} if use_gclient_override else None,
     )
 
 
 def GenTests(api):
-    create_cl_test_data = api.presubmit_util.create_cl()
+    def downstream_project(
+        name="foo_external_presubmit",
+        gerrit_host="fuchsia-review.googlesource.com",
+        gerrit_project="infra/test",
+        ref="refs/heads/main",
+        tryjobs=None,
+        tryjobs_gerrit_host="alternate-review.googlesource.com",
+        presubmit_status_gerrit_label="Verified",
+    ):
+        return DownstreamProject(
+            name=name,
+            gerrit_host=gerrit_host,
+            gerrit_project=gerrit_project,
+            ref=ref,
+            tryjobs=tryjobs or [],
+            tryjobs_gerrit_host=tryjobs_gerrit_host,
+            presubmit_status_gerrit_label=presubmit_status_gerrit_label,
+        )
+
+    create_cl_test_data = api.presubmit_util.create_cl("foo_external_presubmit")
     tryjobs = ["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"]
     passed_tryjob_msgs = [
         api.buildbucket.try_build_message(
@@ -75,31 +99,86 @@ def GenTests(api):
     ]
     yield (
         api.test("gclient_override_with_explicit_tryjobs")
-        + api.properties(use_gclient_override=True, tryjobs=tryjobs)
+        + api.properties(
+            use_gclient_override=True,
+            use_file_edits=True,
+            downstream_projects=[downstream_project(tryjobs=tryjobs)],
+        )
+        + create_cl_test_data
         + api.presubmit_util.trigger_tryjobs(
+            "foo_external_presubmit",
             tryjob_msgs=passed_tryjob_msgs,
         )
         + api.presubmit_util.collect_tryjobs(
+            "foo_external_presubmit",
             tryjob_msgs=passed_tryjob_msgs,
         )
     )
     yield (
-        api.test("package_overrides")
+        api.test("package_overrides_tryjobs")
         + create_cl_test_data
-        + api.presubmit_util.wait_for_cq()
-        + api.properties(use_package_overrides=True)
+        + api.presubmit_util.trigger_tryjobs(
+            "foo_external_presubmit",
+            tryjob_msgs=passed_tryjob_msgs,
+        )
+        + api.presubmit_util.collect_tryjobs(
+            "foo_external_presubmit",
+            tryjob_msgs=passed_tryjob_msgs,
+        )
+        + api.properties(
+            use_package_overrides=True,
+            downstream_projects=[downstream_project(tryjobs=tryjobs)],
+        )
+    )
+    yield (
+        api.test("package_overrides_cq")
+        + create_cl_test_data
+        + api.presubmit_util.wait_for_cq("foo_external_presubmit")
+        + api.properties(
+            use_file_edits=True,
+            use_package_overrides=True,
+            downstream_projects=[downstream_project()],
+        )
     )
     yield (
         api.test("failed_cq", status="FAILURE")
+        + api.properties(
+            use_file_edits=True,
+            downstream_projects=[downstream_project()],
+        )
         + create_cl_test_data
-        + api.presubmit_util.wait_for_cq(success=False)
+        + api.presubmit_util.wait_for_cq("foo_external_presubmit", success=False)
     )
     yield (
         api.test("failed_tryjobs", status="FAILURE")
         + create_cl_test_data
-        + api.properties(tryjobs=tryjobs)
+        + api.properties(
+            use_gclient_override=True,
+            use_file_edits=True,
+            downstream_projects=[downstream_project(tryjobs=tryjobs)],
+        )
         + api.presubmit_util.trigger_tryjobs(
+            "foo_external_presubmit",
             tryjob_msgs=failed_tryjob_msgs,
         )
-        + api.presubmit_util.collect_tryjobs(tryjob_msgs=failed_tryjob_msgs)
+        + api.presubmit_util.collect_tryjobs(
+            "foo_external_presubmit", tryjob_msgs=failed_tryjob_msgs
+        )
+    )
+    yield (
+        api.test("multiple_presubmit_targets")
+        + create_cl_test_data
+        + api.presubmit_util.create_cl("bar_external_presubmit")
+        + api.presubmit_util.wait_for_cq("bar_external_presubmit")
+        + api.presubmit_util.wait_for_cq("foo_external_presubmit")
+        + api.properties(
+            use_file_edits=True,
+            downstream_projects=[
+                downstream_project(),
+                downstream_project(
+                    name="bar_external_presubmit",
+                    tryjobs_gerrit_host="bar-review.googlesource.com",
+                ),
+            ],
+        )
     )

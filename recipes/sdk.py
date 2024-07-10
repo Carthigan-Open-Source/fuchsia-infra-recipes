@@ -242,10 +242,7 @@ def RunSteps(api, props):
         with api.step.nest("set cas_digests output property") as presentation:
             presentation.properties["cas_digests"] = package_overrides
 
-    if (
-        props.external_testing.gerrit_host
-        or props.sdk_override_configs.use_gclient_variables
-    ):
+    if props.HasField("external_testing"):
         with api.step.nest("run external tests"):
             run_external_tests(
                 api,
@@ -765,6 +762,24 @@ def GenTests(api):
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.fxt.orchestrate_fxt_tests(piper_presubmit=True)
     )
+    # TODO(https://fxbug.dev/330343248): Remove after soft transition.
+    yield (
+        api.buildbucket_util.test("external_testing_legacy")
+        + properties(
+            ref_settings=ref_settings,
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
+                override_config_file="override_config",
+            ),
+            external_testing=api.presubmit_util.Options(
+                name="foo",
+                gerrit_host="foo-review.googlesource.com",
+                gerrit_project="repo",
+            ),
+        )
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
+        + api.presubmit_util.create_cl("foo", nesting="run external tests")
+        + api.presubmit_util.wait_for_cq("foo", nesting="run external tests")
+    )
     yield (
         api.buildbucket_util.test("external_testing")
         + properties(
@@ -772,14 +787,26 @@ def GenTests(api):
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 override_config_file="override_config",
             ),
-            external_testing=api.presubmit_util.Options(
-                gerrit_host="foo-review.googlesource.com",
-                gerrit_project="repo",
-            ),
+            external_testing={
+                "downstream_projects": [
+                    {
+                        "name": "foo",
+                        "gerrit_host": "foo-review.googlesource.com",
+                        "gerrit_project": "foo-repo",
+                    },
+                    {
+                        "name": "bar",
+                        "gerrit_host": "bar-review.googlesource.com",
+                        "gerrit_project": "bar-repo",
+                    },
+                ]
+            },
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
-        + api.presubmit_util.create_cl(nesting="run external tests")
-        + api.presubmit_util.wait_for_cq(nesting="run external tests")
+        + api.presubmit_util.create_cl("foo", nesting="run external tests")
+        + api.presubmit_util.wait_for_cq("foo", nesting="run external tests")
+        + api.presubmit_util.create_cl("bar", nesting="run external tests")
+        + api.presubmit_util.wait_for_cq("bar", nesting="run external tests")
     )
     yield (
         api.buildbucket_util.test("package_overrides")
@@ -799,15 +826,20 @@ def GenTests(api):
                 ],
             ),
             companion_images=companion_images,
-            external_testing=api.presubmit_util.Options(
-                gerrit_host="foo-review.googlesource.com",
-                gerrit_project="repo",
-            ),
+            external_testing={
+                "downstream_projects": [
+                    {
+                        "name": "bar",
+                        "gerrit_host": "foo-review.googlesource.com",
+                        "gerrit_project": "repo",
+                    },
+                ]
+            },
         )
         + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY, cas_tools=["tool1", "tool2"])
         + ci_image_builds
-        + api.presubmit_util.create_cl(nesting="run external tests")
-        + api.presubmit_util.wait_for_cq(nesting="run external tests")
+        + api.presubmit_util.create_cl("bar", nesting="run external tests")
+        + api.presubmit_util.wait_for_cq("bar", nesting="run external tests")
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
@@ -823,18 +855,23 @@ def GenTests(api):
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 use_gclient_variables=True,
             ),
-            external_testing=api.presubmit_util.Options(
-                tryjobs=["foo/try/a_builder"],
-            ),
+            external_testing={
+                "downstream_projects": [
+                    {
+                        "name": "a_builder",
+                        "tryjobs": ["foo/try/a_builder"],
+                    },
+                ]
+            },
             companion_images=companion_images,
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + ci_image_builds
         + api.presubmit_util.trigger_tryjobs(
-            nesting="run external tests", tryjob_msgs=tryjob_msgs
+            "a_builder", nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
         + api.presubmit_util.collect_tryjobs(
-            nesting="run external tests", tryjob_msgs=tryjob_msgs
+            "a_builder", nesting="run external tests", tryjob_msgs=tryjob_msgs
         )
     )
     yield (

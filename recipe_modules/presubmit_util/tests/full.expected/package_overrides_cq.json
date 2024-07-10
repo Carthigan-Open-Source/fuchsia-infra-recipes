@@ -1,13 +1,20 @@
 [
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}"
+    "name": "trigger presubmits"
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -22,18 +29,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/cl-util/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -49,9 +56,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -68,9 +75,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -106,8 +113,9 @@
       "refs/heads/main"
     ],
     "infra_step": true,
-    "name": "create CL",
+    "name": "trigger presubmits.foo_external_presubmit: create CL",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"number\": 123456,@@@",
@@ -133,7 +141,14 @@
       "123456",
       "-dryrun"
     ],
-    "name": "trigger CQ+1"
+    "name": "trigger presubmits.foo_external_presubmit: trigger CQ+1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect presubmits"
   },
   {
     "cmd": [
@@ -145,18 +160,27 @@
       "infra/test",
       "-change-num",
       "123456",
-      "-timeout",
-      "1800s",
       "-json-output",
       "/path/to/tmp/json",
       "-gerrit-label",
       "Verified"
     ],
-    "name": "wait for CQ",
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001801.5
+      }
+    },
+    "name": "collect presubmits.foo_external_presubmit: wait for CQ",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "cleanup presubmits"
   },
   {
     "cmd": [
@@ -170,7 +194,10 @@
       "123456"
     ],
     "infra_step": true,
-    "name": "abandon CL"
+    "name": "cleanup presubmits.foo_external_presubmit: abandon CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

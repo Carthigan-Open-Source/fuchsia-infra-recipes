@@ -2470,9 +2470,16 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.trigger tryjobs",
+    "name": "run external tests.trigger presubmits",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.trigger presubmits.a_builder: trigger tryjobs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2495,10 +2502,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.trigger tryjobs.schedule",
+    "name": "run external tests.trigger presubmits.a_builder: trigger tryjobs.schedule",
     "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"a_builder\", \"project\": \"foo\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"properties\": {\"gclient_variables\": {\"download_fuchsia_sdk\": true, \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\"}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"resultdb\": {\"isExportRootOverride\": true}, \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -2583,7 +2590,7 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.collect tryjobs",
+    "name": "run external tests.collect presubmits",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_WARNINGS@@@"
@@ -2591,9 +2598,17 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.collect tryjobs.collect",
+    "name": "run external tests.collect presubmits.a_builder: collect tryjobs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_WARNINGS@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.collect presubmits.a_builder: collect tryjobs.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2619,10 +2634,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.collect tryjobs.collect.wait",
+    "name": "run external tests.collect presubmits.a_builder: collect tryjobs.collect.wait",
     "timeout": 3600,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2634,6 +2649,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000007.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -2645,10 +2664,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.collect tryjobs.collect.get",
+    "name": "run external tests.collect presubmits.a_builder: collect tryjobs.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"id\": \"8945511751514863184\"}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -2706,19 +2725,26 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.collect tryjobs.display",
+    "name": "run external tests.collect presubmits.a_builder: collect tryjobs.display",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_WARNINGS@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "run external tests.collect tryjobs.display.bar.x64-debug",
+    "name": "run external tests.collect presubmits.a_builder: collect tryjobs.display.bar.x64-debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
       "@@@STEP_WARNINGS@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.cleanup presubmits",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

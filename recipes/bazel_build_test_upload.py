@@ -426,8 +426,13 @@ def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
         )
         + properties(
             external_presubmit_options={
-                "gerrit_host": "foo-review.googlesource.com",
-                "gerrit_project": "bar",
+                "downstream_projects": [
+                    {
+                        "name": "bar",
+                        "gerrit_host": "foo-review.googlesource.com",
+                        "gerrit_project": "bar",
+                    }
+                ]
             },
         )
         + api.step_data(
@@ -442,8 +447,8 @@ def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
             "read cipd manifest cipd_manifest.json",
             cipd_manifest_data(),
         )
-        + api.presubmit_util.create_cl()
-        + api.presubmit_util.wait_for_cq()
+        + api.presubmit_util.create_cl(name="bar")
+        + api.presubmit_util.wait_for_cq(name="bar")
     )
 
     yield (

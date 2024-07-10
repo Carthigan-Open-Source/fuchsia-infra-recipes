@@ -1,13 +1,20 @@
 [
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}"
+    "name": "trigger presubmits"
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -22,18 +29,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/cl-util/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -49,9 +56,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -68,9 +75,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -104,8 +111,9 @@
       "refs/heads/main"
     ],
     "infra_step": true,
-    "name": "create CL",
+    "name": "trigger presubmits.foo_external_presubmit: create CL",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"number\": 123456,@@@",
@@ -121,7 +129,10 @@
   },
   {
     "cmd": [],
-    "name": "trigger tryjobs"
+    "name": "trigger presubmits.foo_external_presubmit: trigger tryjobs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -131,10 +142,10 @@
       "cr-buildbucket.appspot.com"
     ],
     "infra_step": true,
-    "name": "trigger tryjobs.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}], \"requestId\": \"0-00000000-0000-0000-0000-000000001337\", \"resultdb\": {\"isExportRootOverride\": true}, \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"0\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}], \"requestId\": \"0-00000000-0000-0000-0000-00000000133a\", \"resultdb\": {\"isExportRootOverride\": true}, \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"0\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "name": "trigger presubmits.foo_external_presubmit: trigger tryjobs.schedule",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}], \"properties\": {\"gclient_variables\": {\"override\": \"foobar\"}}, \"requestId\": \"0-00000000-0000-0000-0000-000000001337\", \"resultdb\": {\"isExportRootOverride\": true}, \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"0\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}], \"properties\": {\"gclient_variables\": {\"override\": \"foobar\"}}, \"requestId\": \"0-00000000-0000-0000-0000-00000000133a\", \"resultdb\": {\"isExportRootOverride\": true}, \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"0\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -198,6 +209,11 @@
       "@@@STEP_LOG_LINE@request@            \"project\": \"infra/test\"@@@",
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        ],@@@",
+      "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"gclient_variables\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"override\": \"foobar\"@@@",
+      "@@@STEP_LOG_LINE@request@          }@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"0-00000000-0000-0000-0000-000000001337\",@@@",
       "@@@STEP_LOG_LINE@request@        \"resultdb\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"isExportRootOverride\": true@@@",
@@ -233,6 +249,11 @@
       "@@@STEP_LOG_LINE@request@            \"project\": \"infra/test\"@@@",
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        ],@@@",
+      "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"gclient_variables\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"override\": \"foobar\"@@@",
+      "@@@STEP_LOG_LINE@request@          }@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"0-00000000-0000-0000-0000-00000000133a\",@@@",
       "@@@STEP_LOG_LINE@request@        \"resultdb\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"isExportRootOverride\": true@@@",
@@ -257,16 +278,24 @@
   },
   {
     "cmd": [],
-    "name": "collect tryjobs",
+    "name": "collect presubmits",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect tryjobs.collect",
+    "name": "collect presubmits.foo_external_presubmit: collect tryjobs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect presubmits.foo_external_presubmit: collect tryjobs.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -280,10 +309,10 @@
       "8945511751514863184"
     ],
     "infra_step": true,
-    "name": "collect tryjobs.collect.wait",
+    "name": "collect presubmits.foo_external_presubmit: collect tryjobs.collect.wait",
     "timeout": 1800,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -294,10 +323,16 @@
       "cr-buildbucket.appspot.com"
     ],
     "infra_step": true,
-    "name": "collect tryjobs.collect.get",
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001801.5
+      }
+    },
+    "name": "collect presubmits.foo_external_presubmit: collect tryjobs.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"id\": \"8945511751514863184\"}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -356,20 +391,24 @@
   },
   {
     "cmd": [],
-    "name": "collect tryjobs.display",
+    "name": "collect presubmits.foo_external_presubmit: collect tryjobs.display",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect tryjobs.display.bar.x64-debug",
+    "name": "collect presubmits.foo_external_presubmit: collect tryjobs.display.bar.x64-debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
       "@@@STEP_FAILURE@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "cleanup presubmits"
   },
   {
     "cmd": [
@@ -383,12 +422,15 @@
       "123456"
     ],
     "infra_step": true,
-    "name": "abandon CL"
+    "name": "cleanup presubmits.foo_external_presubmit: abandon CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 external tryjob failed: see [gerrit UI](https://fuchsia-review.googlesource.com/c/infra/test/+/123456):\n\n- bar.x64-debug"
+      "humanReason": "1 downstream presubmit failed: foo_external_presubmit\n\n\n1 external tryjob failed: see [gerrit UI](https://fuchsia-review.googlesource.com/c/infra/test/+/123456):\n\n- bar.x64-debug"
     },
     "name": "$result"
   }

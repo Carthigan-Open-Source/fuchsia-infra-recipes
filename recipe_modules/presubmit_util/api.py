@@ -18,6 +18,14 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     Options = Options
 
+    def _get_name(self, downstream_project):
+        """Gets a best-effort name identifier for the given presubmit option."""
+        return (
+            downstream_project.name
+            or downstream_project.gerrit_project
+            or pluralize("tryjob", len(downstream_project.tryjobs))
+        )
+
     def orchestrate(
         self,
         options,
@@ -28,20 +36,20 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
     ):
         """Orchestrate a presubmit run in an external project.
 
-        The external project must support one of:
+        The external project must support at least one of:
           1. File-edit-based overrides.
           2. Overrides via gclient properties.
 
         Args:
-          options (presubmit_util.Options): Presubmit options.
+          options (presubmit_util.Options): The Options containing a list of
+            downstream projects to test against.
           cl_subject (str): Subject of the CL for informational purposes.
           file_edits (list): List of (file, file_contents) pairs to edit.
           package_overrides (dict(str,str)): Mapping from package to CAS
             digest to populate package_overrides.json.
           gclient_variables (dict): Variables to pass to gclient.
+            Unused for gerrit-CQ based (non-tryjob-explicit) presubmit targets.
         """
-        change_num = None
-        patchset_num = None
         file_edits = file_edits or []
 
         if package_overrides:
@@ -52,12 +60,89 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 ),
             ]
 
-        # Some downstream projects support setting gclient variables via build
-        # properties to modify the checkout contents. For those projects we need
-        # not create a CL.
-        if not gclient_variables:
+        triggered_presubmits = []
+        with self.m.step.nest("trigger presubmits"):
+            for downstream_project in options.downstream_projects or [options]:
+                change_num, buildbucket_ids = self._start_downstream_presubmit(
+                    downstream_project=downstream_project,
+                    gclient_variables=gclient_variables,
+                    file_edits=file_edits,
+                    cl_subject=cl_subject,
+                )
+                triggered_presubmits.append(
+                    (downstream_project, change_num, buildbucket_ids)
+                )
+
+        failing_presubmits = []
+        with self.m.step.nest("collect presubmits"), self.m.time.timeout(
+            options.timeout_secs
+        ):
+            for downstream_project, change_num, buildbucket_ids in triggered_presubmits:
+                try:
+                    self._collect_downstream_presubmit(
+                        downstream_project,
+                        change_num,
+                        buildbucket_ids,
+                        timeout=options.timeout_secs,
+                    )
+                except self.m.step.StepFailure as e:
+                    failing_presubmits.append((downstream_project, e))
+
+        with self.m.step.nest("cleanup presubmits"):
+            for downstream_project, change_num, buildbucket_ids in triggered_presubmits:
+                if change_num:
+                    self._abandon_cl(downstream_project, change_num)
+
+        if failing_presubmits:
+            raise self.m.step.StepFailure(
+                "%s failed: %s\n\n\n%s"
+                % (
+                    pluralize("downstream presubmit", len(failing_presubmits)),
+                    ", ".join(
+                        [
+                            self._get_name(downstream_project)
+                            for downstream_project, _ in failing_presubmits
+                        ]
+                    ),
+                    "\n\n\n".join(
+                        [str(exception) for _, exception in failing_presubmits]
+                    ),
+                )
+            )
+
+    def _start_downstream_presubmit(
+        self,
+        downstream_project,
+        gclient_variables,
+        file_edits,
+        cl_subject,
+    ):
+        """Start a presubmit against a downstream project.
+
+        A gerrit change will be created if necessary. See below for explanation.
+
+        The builders run either against the specified Gerrit change, or with the
+        specific gclient variables set via properties in order to modify the
+        checkout contents.
+        """
+        # Input validation.
+        assert bool(downstream_project.gerrit_host) == bool(
+            downstream_project.gerrit_project
+        ), "Either both gerrit_host and gerrit_projects must be supplied, or neither."
+        assert (
+            file_edits or gclient_variables
+        ), "Either file_edits, package_overrides, or gclient_variables must be specified to meaningfully run a presubmit."
+
+        # Optionally create a CL.
+        # In certain cases need not edit any files to meaningfully
+        # presubmit, such as when only setting gclient_variables
+        # alongside presubmit selecting specific tryjobs is sufficient.
+        # For these cases we need not create a CL.
+        change_num = None
+        patchset_num = None
+        if file_edits and downstream_project.gerrit_host:
             change_info = self._create_cl(
-                options,
+                downstream_project,
                 subject=cl_subject,
                 file_edits=file_edits,
             )
@@ -66,47 +151,49 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 "number"
             ]
 
-        try:
-            self._run_downstream_builders(
-                options, gclient_variables, change_num, patchset_num
-            )
-        finally:
-            if change_num:
-                self._abandon_cl(options, change_num=change_num)
-
-    def _run_downstream_builders(
-        self, options, gclient_variables, change_num, patchset_num
-    ):
-        """Dry-run the downstream project's builders.
-
-        The builders run either against the specified Gerrit change, or with the
-        specific gclient variables set via properties in order to modify the
-        checkout contents.
-        """
-        if options.tryjobs:
+        # Trigger downstream builders.
+        if downstream_project.tryjobs:
             # Trigger tryjobs directly, skipping CQ.
             properties = {}
             if gclient_variables:
                 properties["gclient_variables"] = gclient_variables
-            build_ids = self._trigger_tryjobs(
-                options,
+            return change_num, self._trigger_tryjobs(
+                downstream_project,
                 change_num=change_num,
                 patchset_num=patchset_num,
                 properties=properties,
             )
-            self._collect_tryjobs(options, change_num=change_num, build_ids=build_ids)
-        else:
-            # If specific tryjobs are not listed, it's sufficient to trigger CQ
-            # and wait for CQ to finish rather than waiting on the individual
-            # builders.
-            self._trigger_cq(options, change_num=change_num)
-            self._wait_for_cq(options, change_num=change_num)
 
-    def _create_cl(self, options, subject, file_edits, presentation=None):
+        # If specific tryjobs are not listed, it's sufficient to trigger CQ
+        # and wait for CQ to finish rather than waiting on the individual
+        # builders.
+        self._trigger_cq(downstream_project, change_num=change_num)
+        return change_num, None
+
+    def _collect_downstream_presubmit(
+        self,
+        downstream_project,
+        change_num,
+        buildbucket_ids,
+        timeout,
+    ):
+        """Waits for CQ or some tryjobs to complete on a downstream project."""
+        if buildbucket_ids:
+            self._collect_tryjobs(
+                downstream_project,
+                timeout=timeout,
+                change_num=change_num,
+                build_ids=buildbucket_ids,
+            )
+        else:
+            self._wait_for_cq(downstream_project, change_num=change_num)
+
+    def _create_cl(self, downstream_project, subject, file_edits, presentation=None):
         """Create a CL.
 
         Args:
-          options (presubmit_util.Options): Presubmit options.
+          downstream_project (presubmit_util.DownstreamProject): The downstream
+            project's presubmit specification.
           subject (str): Commit message subject of CL.
           file_edits (seq((str, str))): A sequence of file edits, where each
             file edit is a pair of strings: (filepath, contents).
@@ -124,21 +211,28 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ]
         for filepath, contents in file_edits:
             args += ["-file-edit", f"{filepath}:{contents}"]
-        if options.ref:
-            args += ["-ref", options.ref]
-        step = self._run("create CL", options, "create-cl", args, infra_step=True)
+        if downstream_project.ref:
+            args += ["-ref", downstream_project.ref]
+        step = self._run(
+            f"{self._get_name(downstream_project)}: create CL",
+            downstream_project,
+            "create-cl",
+            args,
+            infra_step=True,
+        )
         change_info = step.json.output
         presentation = presentation or step.presentation
         presentation.links["gerrit_link"] = (
-            f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{int(change_info['number'])}"
+            f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{int(change_info['number'])}"
         )
         return change_info
 
-    def _trigger_cq(self, options, change_num):
+    def _trigger_cq(self, downstream_project, change_num):
         """Trigger dryrun on a CL.
 
         Args:
-          options (presubmit_util.Options): Presubmit options.
+          downstream_project (presubmit_util.DownstreamProject): The downstream
+            project's presubmit specification.
           change_num (int): Gerrit change number.
         """
         args = [
@@ -146,51 +240,69 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             change_num,
             "-dryrun",
         ]
-        self._run("trigger CQ+1", options, "trigger-cq", args)
+        self._run(
+            f"{self._get_name(downstream_project)}: trigger CQ+1",
+            downstream_project,
+            "trigger-cq",
+            args,
+        )
 
-    def _wait_for_cq(self, options, change_num):
+    def _wait_for_cq(self, downstream_project, change_num):
         """Wait on a CQ attempt for completion and get its status.
 
         Args:
-          options (presubmit_util.Options): Presubmit options.
+          downstream_project (presubmit_util.DownstreamProject): The downstream
+            project's presubmit specification.
           change_num (int): Gerrit change number.
         """
         args = [
             "-change-num",
             change_num,
-            "-timeout",
-            f"{int(options.timeout_secs)}s",
             "-json-output",
             self.m.json.output(),
         ]
-        if options.presubmit_status_gerrit_label:
-            args.extend(["-gerrit-label", options.presubmit_status_gerrit_label])
-        step = self._run("wait for CQ", options, "wait-for-cq", args)
+        if downstream_project.presubmit_status_gerrit_label:
+            args.extend(
+                ["-gerrit-label", downstream_project.presubmit_status_gerrit_label]
+            )
+        step = self._run(
+            f"{self._get_name(downstream_project)}: wait for CQ",
+            downstream_project,
+            "wait-for-cq",
+            args,
+        )
         passed = step.json.output
         if not passed:
-            gerrit_link = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{change_num}"
+            gerrit_link = f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
             self.m.step.empty(
                 "CQ attempt failed",
                 status="FAILURE",
                 step_text=f"CQ attempt failed. See [gerrit UI]({gerrit_link})",
             )
 
-    def _abandon_cl(self, options, change_num):
+    def _abandon_cl(self, downstream_project, change_num):
         """Abandon a CL.
 
         Args:
-          options (presubmit_util.Options): Presubmit options.
+          downstream_project (presubmit_util.DownstreamProject): The downstream
+            project's presubmit specification.
           change_num (int): Gerrit change number.
         """
         args = [
             "-change-num",
             change_num,
         ]
-        self._run("abandon CL", options, "abandon-cl", args, infra_step=True)
+        self._run(
+            f"{self._get_name(downstream_project)}: abandon CL",
+            downstream_project,
+            "abandon-cl",
+            args,
+            infra_step=True,
+        )
 
     def _trigger_tryjobs(
         self,
-        options,
+        downstream_project,
         change_num=None,
         patchset_num=None,
         properties=None,
@@ -198,13 +310,14 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         """Trigger tryjobs on a Buildbucket-based presubmit.
 
         Args:
-            options (presubmit_util.Options): Presubmit options.
+            downstream_project (presubmit_util.DownstreamProject): The
+              downstream project's presubmit specification.
             change_num (int or None): Gerrit change number.
             patchset_num (int or None): Gerrit change's patchset number.
             properties (dict or None): Input properties for the tryjobs.
         """
         reqs = []
-        for builder in options.tryjobs:
+        for builder in downstream_project.tryjobs:
             project, bucket, builder_name = builder.split("/")
             req = self.m.buildbucket.schedule_request(
                 builder=builder_name,
@@ -214,8 +327,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 gerrit_changes=(
                     [
                         common_pb2.GerritChange(
-                            host=options.tryjobs_gerrit_host or options.gerrit_host,
-                            project=options.gerrit_project,
+                            host=downstream_project.tryjobs_gerrit_host
+                            or downstream_project.gerrit_host,
+                            project=downstream_project.gerrit_project,
                             change=change_num,
                             patchset=patchset_num,
                         ),
@@ -235,7 +349,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 priority=None,
             )
             reqs.append(req)
-        with self.m.step.nest("trigger tryjobs"):
+        with self.m.step.nest(f"{self._get_name(downstream_project)}: trigger tryjobs"):
             builds = self.m.buildbucket.schedule(
                 reqs,
                 step_name="schedule",
@@ -249,29 +363,38 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def _collect_tryjobs(
         self,
-        options,
+        downstream_project,
         change_num=None,
         build_ids=None,
+        timeout=None,
         raise_on_failure=True,
     ):
         """Collect tryjobs on a Buildbucket-based presubmit.
 
         Args:
-          options (presubmit_util.Options): Presubmit options.
+          downstream_project (presubmit_util.DownstreamProject): The downstream
+            project's presubmit specification.
           change_num (int or None): Gerrit change number.
           build_ids (seq(str)): A sequence of build ids to collect. Cannot be
-            be combined with options.tryjobs.
+            be combined with downstream_project.tryjobs.
           raise_on_failure (bool): Whether to raise on tryjob failure(s).
 
         Raises:
           InfraFailure: One or more tryjobs completed with INFRA_FAILURE status.
           StepFailure: One or more tryjobs completed with FAILURE status.
         """
-        with self.m.step.nest("collect tryjobs"):
+        with self.m.step.nest(f"{self._get_name(downstream_project)}: collect tryjobs"):
             builds = self.m.buildbucket.collect_builds(
                 step_name="collect",
                 build_ids=build_ids,
-                timeout=options.timeout_secs,
+                # The timeout is never actually enforced here since we actually
+                # want `api.time.timeout()` to enforce timeouts on an
+                # aggregate-level when collecting all external project
+                # presubmits.
+                # It's only specified here to override the default timeout of
+                # 1 hour since it's not possible to specify an indefinite
+                # timeout.
+                timeout=timeout,
             )
             try:
                 self.m.buildbucket_util.display_builds(
@@ -287,7 +410,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 ]
                 gerrit_link = None
                 if change_num:
-                    gerrit_link = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{change_num}"
+                    gerrit_link = f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
                 raise self.m.step.StepFailure(
                     "%s failed:%s\n\n%s"
                     % (
@@ -298,16 +421,16 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 )
             return builds
 
-    def _run(self, step_name, options, subcmd_name, args, infra_step=False):
-        assert options.gerrit_host
-        assert options.gerrit_project
+    def _run(self, step_name, downstream_project, subcmd_name, args, infra_step=False):
+        assert downstream_project.gerrit_host
+        assert downstream_project.gerrit_project
         cmd = [
             self._presubmit_util_tool,
             subcmd_name,
             "-gerrit-host",
-            options.gerrit_host,
+            downstream_project.gerrit_host,
             "-gerrit-project",
-            options.gerrit_project,
+            downstream_project.gerrit_project,
         ] + args
         return self.m.step(step_name, cmd, infra_step=infra_step)
 

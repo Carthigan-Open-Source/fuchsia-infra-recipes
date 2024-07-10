@@ -14,7 +14,7 @@ from PB.recipe_modules.fuchsia.presubmit_util.options import Options
 class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
     Options = Options
 
-    def create_cl(self, nesting=None, test_data=None):
+    def create_cl(self, name, nesting=None, test_data=None):
         step_prefix = nesting + "." if nesting else ""
         if not test_data:
             test_data = {
@@ -22,23 +22,29 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
                 "current_revision": "foo",
                 "revisions": {"foo": {"number": 1}},
             }
-        return self.step_data(f"{step_prefix}create CL", self.m.json.output(test_data))
+        return self.step_data(
+            f"{step_prefix}trigger presubmits.{name}: create CL",
+            self.m.json.output(test_data),
+        )
 
-    def wait_for_cq(self, success=True, nesting=None):
+    def wait_for_cq(self, name, success=True, nesting=None):
         step_prefix = nesting + "." if nesting else ""
-        return self.step_data(f"{step_prefix}wait for CQ", self.m.json.output(success))
+        return self.step_data(
+            f"{step_prefix}collect presubmits.{name}: wait for CQ",
+            self.m.json.output(success),
+        )
 
-    def trigger_tryjobs(self, tryjob_msgs, nesting=None):
+    def trigger_tryjobs(self, name, tryjob_msgs, nesting=None):
         step_prefix = nesting + "." if nesting else ""
         responses = [{"schedule_build": m} for m in tryjob_msgs]
         return self.m.buildbucket.simulated_schedule_output(
             batch_response=builds_service_pb2.BatchResponse(responses=responses),
-            step_name=f"{step_prefix}trigger tryjobs.schedule",
+            step_name=f"{step_prefix}trigger presubmits.{name}: trigger tryjobs.schedule",
         )
 
-    def collect_tryjobs(self, tryjob_msgs, nesting=None):
+    def collect_tryjobs(self, name, tryjob_msgs, nesting=None):
         step_prefix = nesting + "." if nesting else ""
         return self.m.buildbucket.simulated_collect_output(
             tryjob_msgs,
-            step_name=f"{step_prefix}collect tryjobs.collect",
+            step_name=f"{step_prefix}collect presubmits.{name}: collect tryjobs.collect",
         )

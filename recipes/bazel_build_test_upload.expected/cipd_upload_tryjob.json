@@ -1953,13 +1953,20 @@
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}"
+    "name": "trigger presubmits"
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1986,18 +1993,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/cl-util/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2025,9 +2032,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2056,9 +2063,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
+    "name": "trigger presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2100,8 +2107,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "create CL",
+    "name": "trigger presubmits.bar: create CL",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"number\": 123456,@@@",
@@ -2139,7 +2147,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "trigger CQ+1"
+    "name": "trigger presubmits.bar: trigger CQ+1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect presubmits"
   },
   {
     "cmd": [
@@ -2151,12 +2166,14 @@
       "bar",
       "-change-num",
       "123456",
-      "-timeout",
-      "0s",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000001.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -2168,11 +2185,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "wait for CQ",
+    "name": "collect presubmits.bar: wait for CQ",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "cleanup presubmits"
   },
   {
     "cmd": [
@@ -2198,7 +2220,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "abandon CL"
+    "name": "cleanup presubmits.bar: abandon CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"
