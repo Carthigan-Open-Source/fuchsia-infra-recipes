@@ -22,38 +22,44 @@ message InputProperties {
   // See release/api.py for more details.
   bool add_track = 4;
 
+  // Release version to tag the initial commit of the new branch with.
+  //
+  // If left unset, the release version will be computed by incrementing the
+  // previous reachable version.
+  string release_version = 5;
+
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 5;
+  bool dryrun = 6;
 
   // Remote integration manifest repository.
-  string remote = 6;
+  string remote = 7;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 7;
+  repeated string downstream_builders = 8;
 
   // Integration project name.
-  string project = 8;
+  string project = 9;
 
   // Remote integration manifest name.
-  string manifest = 9;
+  string manifest = 10;
 
   // Additional projects in the Jiri checkout to initialize branches for.
-  repeated string projects_to_initialize = 10;
+  repeated string projects_to_initialize = 11;
 
   // Path to JSON file with incremental settings.
-  string incremental_settings_path = 11;
+  string incremental_settings_path = 12;
 
   // Path to JSON file with size creep settings.
-  string size_creep_settings_path = 12;
+  string size_creep_settings_path = 13;
 
   // Path to script which generates configurations.
-  string config_generator_path = 13;
+  string config_generator_path = 14;
 
   // The increment to be added to a new candidate version.
   // {major}.{date}.{release}.{candidate}.
-  int32 candidate_version_increment = 14;
+  int32 candidate_version_increment = 15;
 
   // The initial value of a new release version.
   // {major}.{date}.{release}.{candidate}
-  int32 release_version_initialization = 15;
+  int32 release_version_initialization = 16;
 }

@@ -98,24 +98,29 @@ def RunSteps(api, props):
     integration_root = checkout.project_path(props.project)
 
     with api.step.nest("resolve release version"):
-        # If there are existing candidates on `revision`, get the next candidate
-        # version.
-        candidate_version_increment = props.candidate_version_increment
-        release_version = api.release.get_next_candidate_version(
-            ref=revision,
-            repo_path=integration_root,
-            add_track=props.add_track,
-            candidate_version_increment=candidate_version_increment,
-        )
-        # Otherwise, `revision` has no release history yet, so initialize a
-        # release version with the current date.
-        if not release_version:
-            release_version = api.release.get_initial_release_version(
-                date=api.time.utcnow().date().strftime("%Y%m%d"),
-                repo_path=integration_root,
-                release_version_initialization=props.release_version_initialization,
-                candidate_version_increment=candidate_version_increment,
+        if props.release_version:
+            # Use the specified `release_version` if set.
+            release_version = api.release.ReleaseVersion.from_string(
+                props.release_version
             )
+        else:
+            # If there are existing candidates on `revision`, get the next candidate
+            # version.
+            release_version = api.release.get_next_candidate_version(
+                ref=revision,
+                repo_path=integration_root,
+                add_track=props.add_track,
+                candidate_version_increment=props.candidate_version_increment,
+            )
+            # Otherwise, `revision` has no release history yet, so initialize a
+            # release version with the current date.
+            if not release_version:
+                release_version = api.release.get_initial_release_version(
+                    date=api.time.utcnow().date().strftime("%Y%m%d"),
+                    repo_path=integration_root,
+                    release_version_initialization=props.release_version_initialization,
+                    candidate_version_increment=props.candidate_version_increment,
+                )
 
         # Assert release version does not yet exist remotely.
         if api.git.get_remote_tag(
@@ -252,11 +257,16 @@ def initialize_project_branches(api, target_branch, projects, dryrun):
 
 
 def GenTests(api):
-    default_revision = "foo"
-    default_project = "integration"
-    default_manifest = "integration"
-    default_remote = "sso://fuchsia/integration"
-    default_branch = "releases/newbranch"
+    def properties(**kwargs):
+        props = {
+            "revision": "foo",
+            "project": "integration",
+            "manifest": "integration",
+            "remote": "sso://fuchsia/integration",
+            "target_branch": "releases/newbranch",
+        }
+        return api.properties(**{**props, **kwargs})
+
     empty_output = api.raw_io.stream_output_text("")
     branch_does_not_exist = api.step_data(
         "check inputs.get remote branch", empty_output
@@ -285,44 +295,28 @@ def GenTests(api):
 
     yield (
         api.test("mutually_exclusive_rev_input", status="FAILURE")
-        + api.properties(
-            revision=default_revision, lkg_builders=["project/bucket/builder"]
-        )
+        + properties(revision="foo", lkg_builders=["project/bucket/builder"])
     )
 
-    yield api.test("missing_rev_input", status="FAILURE")
+    yield api.test("missing_rev_input", status="FAILURE") + properties(revision="")
 
     yield (
         api.test("invalid_branch_input", status="FAILURE")
-        + api.properties(revision=default_revision, target_branch="invalidbranch")
+        + properties(target_branch="invalidbranch")
     )
 
-    yield (
-        api.test("branch_already_exists", status="FAILURE")
-        + api.properties(revision=default_revision, target_branch=default_branch)
-    )
+    yield (api.test("branch_already_exists", status="FAILURE") + properties())
 
     yield (
         api.test("release_version_conflict", status="FAILURE")
-        + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
+        + properties()
         + branch_does_not_exist
         + revision_has_no_release_history
     )
 
     yield (
         api.test("revision_from_main")
-        + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
+        + properties(
             downstream_builders=["a/b/c"],
             incremental_settings_path="incremental_settings.json",
             size_creep_settings_path="size_creep_settings.json",
@@ -343,13 +337,19 @@ def GenTests(api):
     )
 
     yield (
+        api.test("specified_release_version")
+        + properties(
+            release_version="20.20240101.1.1",
+        )
+        + branch_does_not_exist
+        + version_does_not_exist
+    )
+
+    yield (
         api.test("lkgr_from_main")
-        + api.properties(
+        + properties(
             lkg_builders=["project/bucket/builder"],
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
+            revision="",
             projects_to_initialize=[
                 "test-project",
             ],
@@ -381,13 +381,7 @@ def GenTests(api):
 
     yield (
         api.test("branch_from_release_version")
-        + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
+        + properties()
         + branch_does_not_exist
         + source_version
         + version_does_not_exist
