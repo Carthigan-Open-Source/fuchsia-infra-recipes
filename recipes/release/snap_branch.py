@@ -85,11 +85,6 @@ def RunSteps(api, props):
                 "`lkg_builders`, or `source_branch`",
                 status=common_pb2.FAILURE,
             )
-        if props.source_branch and not api.release.validate_branch(props.source_branch):
-            return RawResult(
-                summary_markdown='`source_branch` must start with "releases/"',
-                status=common_pb2.FAILURE,
-            )
         if not api.release.validate_branch(props.target_branch):
             return RawResult(
                 summary_markdown='`target_branch` must start with "releases/"',
@@ -452,11 +447,6 @@ def GenTests(api):
         )
     )
     yield api.test("missing_rev_input", status="FAILURE")
-
-    yield (
-        api.test("invalid_source_branch_input", status="FAILURE")
-        + api.properties(source_branch="invalidbranch")
-    )
 
     yield (
         api.test("invalid_target_branch_input", status="FAILURE")
