@@ -762,24 +762,6 @@ def GenTests(api):
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.fxt.orchestrate_fxt_tests(piper_presubmit=True)
     )
-    # TODO(https://fxbug.dev/330343248): Remove after soft transition.
-    yield (
-        api.buildbucket_util.test("external_testing_legacy")
-        + properties(
-            ref_settings=ref_settings,
-            sdk_override_configs=InputProperties.SDKOverrideConfigs(
-                override_config_file="override_config",
-            ),
-            external_testing=api.presubmit_util.Options(
-                name="foo",
-                gerrit_host="foo-review.googlesource.com",
-                gerrit_project="repo",
-            ),
-        )
-        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
-        + api.presubmit_util.create_cl("foo", nesting="run external tests")
-        + api.presubmit_util.wait_for_cq("foo", nesting="run external tests")
-    )
     yield (
         api.buildbucket_util.test("external_testing")
         + properties(

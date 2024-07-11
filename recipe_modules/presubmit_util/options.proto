@@ -30,34 +30,10 @@ message DownstreamProject {
   string presubmit_status_gerrit_label = 7;
 }
 
-// TODO(https://fxbug.dev/330343248): Remove fields 3-9 after soft transition.
 message Options {
   // A list of downstream projects specifications to run presubmits against.
   repeated DownstreamProject downstream_projects = 1;
 
   // Timeout for parallel external tests completion.
   int32 timeout_secs = 2;
-
-  // A human-readable short name for this external presubmit; used for display
-  // purposes in nested LUCI substeps.
-  string name = 3;
-
-  // Gerrit hostname to test against.
-  string gerrit_host = 4;
-
-  // Gerrit project to test against.
-  string gerrit_project = 5;
-
-  // Builder names of tryjobs to orchestrate.
-  repeated string tryjobs = 6;
-
-  // Alternate Gerrit hostname for searching tryjobs, as they may be
-  // registered under a different host.
-  string tryjobs_gerrit_host = 7;
-
-  // Test against this ref.
-  string ref = 8;
-
-  // Gerrit label to check for presumbmit status.
-  string presubmit_status_gerrit_label = 9;
 }

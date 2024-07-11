@@ -125,8 +125,12 @@ def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
         )
         + properties(
             external_presubmit_options={
-                "gerrit_host": "foo-review.googlesource.com",
-                "gerrit_project": "bar",
+                "downstream_projects": [
+                    {
+                        "gerrit_host": "foo-review.googlesource.com",
+                        "gerrit_project": "bar",
+                    },
+                ],
             },
         )
         + api.step_data(

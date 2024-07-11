@@ -62,7 +62,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
         triggered_presubmits = []
         with self.m.step.nest("trigger presubmits"):
-            for downstream_project in options.downstream_projects or [options]:
+            for downstream_project in options.downstream_projects:
                 change_num, buildbucket_ids = self._start_downstream_presubmit(
                     downstream_project=downstream_project,
                     gclient_variables=gclient_variables,
