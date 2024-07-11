@@ -120,14 +120,14 @@ def RunSteps(api, props):
     if props.sdk_override_configs.tool_overrides:
         for tool in props.sdk_override_configs.tool_overrides:
             cas_tools.append(tool.tool_name)
-    extra_properties = json_format.MessageToDict(
-        SubbuildProperties(sdk_id=sdk_id, cas_tools=cas_tools),
-        preserving_proto_field_name=True,
-    )
 
     companion_image_builds = {}
     if props.companion_images:
         with api.step.nest("launch companion image subbuilds") as presentation:
+            extra_properties = json_format.MessageToDict(
+                SubbuildProperties(sdk_id=sdk_id),
+                preserving_proto_field_name=True,
+            )
             companion_image_builds = api.subbuild.launch(
                 builder_names=[i.builder for i in props.companion_images],
                 presentation=presentation,
@@ -141,6 +141,10 @@ def RunSteps(api, props):
 
     with api.step.nest("SDK build") as presentation:
         builder_name = f"{api.buildbucket.build.builder.builder}-subbuild"
+        extra_properties = json_format.MessageToDict(
+            SubbuildProperties(sdk_id=sdk_id, cas_tools=cas_tools),
+            preserving_proto_field_name=True,
+        )
         builds = api.subbuild.launch(
             builder_names=[builder_name],
             presentation=presentation,
