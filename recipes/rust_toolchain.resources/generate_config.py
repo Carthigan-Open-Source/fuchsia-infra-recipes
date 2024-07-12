@@ -82,6 +82,7 @@ sysconfdir = "etc"
 
 [rust]
 optimize = true
+codegen-units = 1
 codegen-units-std = 1
 channel = "{channel}"
 lld = false
