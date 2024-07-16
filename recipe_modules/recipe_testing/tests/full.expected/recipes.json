@@ -1001,8 +1001,7 @@
     "cmd": [
       "led",
       "launch",
-      "-modernize",
-      "-real-build"
+      "-modernize"
     ],
     "luci_context": {
       "realm": {

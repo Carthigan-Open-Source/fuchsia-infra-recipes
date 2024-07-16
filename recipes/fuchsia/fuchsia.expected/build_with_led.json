@@ -327,8 +327,7 @@
       "led",
       "launch",
       "-modernize",
-      "-bound-to-parent",
-      "-real-build"
+      "-bound-to-parent"
     ],
     "luci_context": {
       "realm": {
