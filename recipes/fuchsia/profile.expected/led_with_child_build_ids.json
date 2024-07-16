@@ -2309,7 +2309,6 @@
     "cmd": [
       "led",
       "get-builder",
-      "-real-build",
       "-adjust-priority",
       "0",
       "fuchsia/try/pgo-builder"

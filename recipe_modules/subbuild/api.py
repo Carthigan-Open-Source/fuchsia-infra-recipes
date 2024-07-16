@@ -177,7 +177,6 @@ class SubbuildApi(recipe_api.RecipeApi):
             builder = self.split_builder(builder_name)
             led_data = self.m.led(
                 "get-builder",
-                "-real-build",
                 # By default, led reduces the priority of tasks from their
                 # values in buildbucket which we do not want.
                 "-adjust-priority",

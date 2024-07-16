@@ -90,7 +90,6 @@
     "cmd": [
       "led",
       "get-builder",
-      "-real-build",
       "-adjust-priority",
       "0",
       "fuchsia/try/builder-subbuild"

@@ -522,7 +522,6 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "-real-build",
       "fuchsia/try/recipes"
     ],
     "luci_context": {

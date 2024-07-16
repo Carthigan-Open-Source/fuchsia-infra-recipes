@@ -15,7 +15,6 @@
     "cmd": [
       "led",
       "get-builder",
-      "-real-build",
       "-adjust-priority",
       "0",
       "fuchsia/try/profile-builder"
@@ -173,7 +172,6 @@
     "cmd": [
       "led",
       "get-builder",
-      "-real-build",
       "-adjust-priority",
       "0",
       "fuchsia/try/profile-builder2"
@@ -2642,7 +2640,6 @@
     "cmd": [
       "led",
       "get-builder",
-      "-real-build",
       "-adjust-priority",
       "0",
       "fuchsia/try/pgo-builder"

@@ -706,7 +706,6 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "-real-build",
       "fuchsia/try/core.arm64-debug"
     ],
     "luci_context": {
@@ -1612,7 +1611,6 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "-real-build",
       "fuchsia/try/core.x64-debug"
     ],
     "luci_context": {

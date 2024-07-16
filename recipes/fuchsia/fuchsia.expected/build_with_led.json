@@ -84,7 +84,6 @@
     "cmd": [
       "led",
       "get-builder",
-      "-real-build",
       "-adjust-priority",
       "0",
       "fuchsia/ci/builder-subbuild"

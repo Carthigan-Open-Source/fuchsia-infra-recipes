@@ -221,7 +221,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             "get-builder",
             "-adjust-priority",
             "0",
-            "-real-build",
             builder_lookup_name,
         )
 
