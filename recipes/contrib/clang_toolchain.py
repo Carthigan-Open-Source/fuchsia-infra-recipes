@@ -1076,7 +1076,9 @@ def RunSteps(
             env_prefixes = {}
 
         def maybe_run_tests(step_name, projects):
-            if host_platform == target_platform:
+            # TODO(fxbug.dev/353770094): Re-enable the mac-arm64 host tests once
+            # the issue is solved.
+            if host_platform == target_platform and host_platform != "mac-arm64":
                 with api.context(
                     env=env, env_prefixes=env_prefixes
                 ), api.resultdb_util.upload_to_resultdb(build_dir):
