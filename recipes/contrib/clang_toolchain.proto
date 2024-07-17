@@ -56,4 +56,7 @@ message InputProperties {
 
   // List of revisions to revert before building Clang.
   repeated string reverts = 14;
+
+  // Enable LLDB build.
+  bool enable_lldb = 15;
 }

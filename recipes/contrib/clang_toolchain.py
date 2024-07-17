@@ -102,8 +102,8 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    # TODO: Make build_lldb an infra configurable option
-    build_lldb = True
+
+    build_lldb = target_platform != "mac-arm64"
     should_build_ncurses = (
         build_lldb
         and target_platform != "mac-arm64"
