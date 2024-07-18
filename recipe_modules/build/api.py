@@ -1292,7 +1292,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             rust_toolchain_dir=str(checkout.rust_toolchain_dir),
             pgo_profile_path=str(checkout.pgo_profile_path),
             collect_coverage=collect_coverage,
+            # TODO(https://fxbug.dev/340582840): Rename this field to not
+            # reference Goma.
+            goma_job_count=self._ninja_job_count,
         )
+
+    @property
+    def _ninja_job_count(self):
+        # Based on measurements, anything beyond 10*cpu_count won't improve
+        # build speed. For safety, set an upper limit of 1000.
+        return min(10 * self.m.platform.cpu_count, 1000)
 
     def _fint_path(self, checkout):
         """Builds and returns the path to a fint executable."""
