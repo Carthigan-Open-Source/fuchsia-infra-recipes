@@ -140,45 +140,30 @@ def RunSteps(api, props):
                 manifest=target_manifest,
                 projects=[(props.target_project, props.revision)],
             )
+            project_or_packages = props.target_project
 
     # If updating package(s), move their pins in integration to `version` and
     # update lockfiles.
     else:
         with api.step.nest("update packages"), api.context(cwd=integration_root):
-            package_info = api.jiri.package(packages=list(props.packages))
-            found_packages = []
-            for package in package_info:
-                # Only record latest or non-latest packages depending on
-                # `latest_packages`. This is a hacky but probably-safe heuristic
-                # based on the inclusion of certain keywords in the manifest
-                # filename.
-                is_latest_manifest = package["manifest"].endswith("_latest") or package[
-                    "manifest"
-                ].endswith("_canary")
-                if (props.latest_packages and is_latest_manifest) or (
-                    not props.latest_packages and not is_latest_manifest
-                ):
-                    found_packages.append(package)
-            for package in found_packages:
+            packages = api.jiri.package(packages=list(props.packages))
+            for package in packages:
                 api.jiri.edit_manifest(
                     manifest=package["manifest"],
                     packages=[(package["name"], props.version)],
                 )
             for lock_entry in props.lockfiles:
-                fields = lock_entry.split("=")
-                manifest = fields[0]
-                lock = fields[1]
+                manifest, lock = lock_entry.split("=")
                 api.jiri.resolve(
                     local_manifest=True,
                     output=lock,
                     manifests=[manifest],
                 )
+            project_or_packages = ", ".join(sorted(p["name"] for p in packages))
 
     commit_message = COMMIT_MESSAGE.format(
         prefix=api.release._COMMIT_MESSAGE_PREFIX,
-        project_or_packages=(
-            props.target_project or ", ".join(sorted(p["name"] for p in found_packages))
-        ),
+        project_or_packages=project_or_packages,
         revision_or_version=props.revision or props.version,
         bug=props.bug,
     )
@@ -237,16 +222,6 @@ def GenTests(api):
                     "name": "fuchsia/foo/linux-arm64",
                     "path": "path/linux-arm64",
                     "manifest": "test/manifest",
-                },
-                {
-                    "name": "fuchsia/foo/linux-amd64",
-                    "path": "path/linux-amd64",
-                    "manifest": "test/manifest_latest",
-                },
-                {
-                    "name": "fuchsia/foo/linux-arm64",
-                    "path": "path/linux-arm64",
-                    "manifest": "test/manifest_latest",
                 },
             ]
         ),
@@ -340,22 +315,6 @@ def GenTests(api):
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
-            reviewer="foo@google.com",
-        )
-        + package_info
-    )
-    yield (
-        api.test("update_latest_packages")
-        + api.properties(
-            packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            latest_packages=True,
             reviewer="foo@google.com",
         )
         + package_info

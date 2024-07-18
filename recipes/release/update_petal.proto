@@ -40,25 +40,21 @@ message InputProperties {
   // Name of branch to update. Must start with "releases/".
   string target_branch = 7;
 
-  // If true, only modify manifests suffixed "_latest".
-  // If false, skip them.
-  bool latest_packages = 8;
-
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 9;
+  bool dryrun = 8;
 
   // Integration project name.
-  string project = 10;
+  string project = 9;
 
   // Remote integration manifest name.
-  string manifest = 11;
+  string manifest = 10;
 
   // Remote integration manifest repository.
-  string remote = 12;
+  string remote = 11;
 
   // Bug to reference in commit message.
-  string bug = 13;
+  string bug = 12;
 
   // Reviewer to assign to the generated CL.
-  string reviewer = 14;
+  string reviewer = 13;
 }
