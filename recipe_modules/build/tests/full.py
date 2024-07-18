@@ -369,12 +369,6 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("ninjatrace_fails")
-        + api.step_data("build.ninjatrace", retcode=1)
-        + api.build.create_shards()
-    )
-
-    yield (
         api.buildbucket_util.test("no_fint_set_artifacts", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.step_data("build.read fint set artifacts", api.file.errno("ENOENT"))

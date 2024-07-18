@@ -2794,6 +2794,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
@@ -2814,7 +2817,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_compdb_path\": \"/tmp/ninja_compdb.json\",@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_graph_path\": \"/tmp/ninja_graph.dot\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ]@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
@@ -2880,36 +2886,6 @@
     "name": "build.read fint log files.read stdout.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/buildstats",
-      "--ninjalog",
-      "/tmp/ninja_log.txt",
-      "--compdb",
-      "/tmp/ninja_compdb.json",
-      "--graph",
-      "/tmp/ninja_graph.dot",
-      "--output",
-      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
-    ],
-    "cwd": "[START_DIR]/out/not-default",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.fuchsia buildstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -3045,7 +3021,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
+      "buildstats.json",
       "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
     ],
     "infra_step": true,
@@ -3065,36 +3041,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninjatrace",
-      "-ninjalog",
-      "/tmp/ninja_log.txt",
-      "-compdb",
-      "/tmp/ninja_compdb.json",
-      "-graph",
-      "/tmp/ninja_graph.dot",
-      "-critical-path",
-      "-trace-json",
-      "[CLEANUP]/fuchsia_ninja_trace.json_tmp_1"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ninjatrace",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -3146,7 +3092,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/fuchsia_ninja_trace.json_tmp_1",
+      "ninjatrace.json",
       "gs://###fuchsia-build###/builds/namespace/fuchsia_ninja_trace.json"
     ],
     "infra_step": true,

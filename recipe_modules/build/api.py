@@ -1115,6 +1115,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         ["test1", "test2"] if checkout.changed_files() else []
                     ),
                     built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
+                    ninjatrace_json_files=["ninjatrace.json"],
+                    buildstats_json_files=["buildstats.json"],
                 ),
             )
         except self.m.file.Error:
@@ -1439,29 +1441,33 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self, gn_results, gcs_bucket, build_id, fint_build_artifacts
     ):
         """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
-        buildstats_binary_path = gn_results.tool("buildstats")
-        self.m.path.mock_add_paths(buildstats_binary_path)
-        if not self.m.path.exists(buildstats_binary_path):  # pragma: no cover
-            # We might be trying to run buildstats after catching a build
-            # failure, in which case ninja may not even have gotten as far as
-            # building the buildstats tool.
-            raise Exception("The build did not produce the buildstats tool")
-
         output_name = "fuchsia-buildstats.json"
-        output_path = self.m.path.mkdtemp("buildstats") / output_name
-        command = [
-            buildstats_binary_path,
-            "--ninjalog",
-            fint_build_artifacts.ninja_log_path,
-            "--compdb",
-            fint_build_artifacts.ninja_compdb_path,
-            "--graph",
-            fint_build_artifacts.ninja_graph_path,
-            "--output",
-            output_path,
-        ]
-        with self.m.context(cwd=gn_results.build_dir):
-            self.m.step("fuchsia buildstats", command)
+        if fint_build_artifacts.buildstats_json_files:
+            # TODO(b/349155983): support multiple buildstats files or merge them
+            output_path = fint_build_artifacts.buildstats_json_files[0]
+        else:  # deprecated: moving buildstats invocation into fint
+            buildstats_binary_path = gn_results.tool("buildstats")
+            self.m.path.mock_add_paths(buildstats_binary_path)
+            if not self.m.path.exists(buildstats_binary_path):  # pragma: no cover
+                # We might be trying to run buildstats after catching a build
+                # failure, in which case ninja may not even have gotten as far as
+                # building the buildstats tool.
+                raise Exception("The build did not produce the buildstats tool")
+
+            output_path = self.m.path.mkdtemp("buildstats") / output_name
+            command = [
+                buildstats_binary_path,
+                "--ninjalog",
+                fint_build_artifacts.ninja_log_path,
+                "--compdb",
+                fint_build_artifacts.ninja_compdb_path,
+                "--graph",
+                fint_build_artifacts.ninja_graph_path,
+                "--output",
+                output_path,
+            ]
+            with self.m.context(cwd=gn_results.build_dir):
+                self.m.step("fuchsia buildstats", command)
 
         self.m.gsutil.upload_namespaced_file(
             source=output_path,
@@ -1480,28 +1486,37 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ("fuchsia_gn_trace.json", gn_results.gn_trace_path),
             ]
 
-        ninja_trace = self.m.path.mkstemp("fuchsia_ninja_trace.json")
-        try:
-            self.m.step(
-                "ninjatrace",
-                [
-                    gn_results.tool("ninjatrace"),
-                    "-ninjalog",
-                    fint_build_artifacts.ninja_log_path,
-                    "-compdb",
-                    fint_build_artifacts.ninja_compdb_path,
-                    "-graph",
-                    fint_build_artifacts.ninja_graph_path,
-                    "-critical-path",
-                    "-trace-json",
-                    ninja_trace,
-                ],
-                stdout=self.m.raw_io.output_text(leak_to=ninja_trace),
-            )
-        except self.m.step.StepFailure:
-            pass
-        else:
-            paths_to_upload += [("fuchsia_ninja_trace.json", ninja_trace)]
+        if fint_build_artifacts.ninjatrace_json_files:
+            # TODO(b/349155983): support multiple ninja traces
+            paths_to_upload += [
+                (
+                    "fuchsia_ninja_trace.json",
+                    fint_build_artifacts.ninjatrace_json_files[0],
+                )
+            ]
+        else:  # deprecated: moving ninjatrace invocation into fint
+            ninja_trace = self.m.path.mkstemp("fuchsia_ninja_trace.json")
+            try:
+                self.m.step(
+                    "ninjatrace",
+                    [
+                        gn_results.tool("ninjatrace"),
+                        "-ninjalog",
+                        fint_build_artifacts.ninja_log_path,
+                        "-compdb",
+                        fint_build_artifacts.ninja_compdb_path,
+                        "-graph",
+                        fint_build_artifacts.ninja_graph_path,
+                        "-critical-path",
+                        "-trace-json",
+                        ninja_trace,
+                    ],
+                    stdout=self.m.raw_io.output_text(leak_to=ninja_trace),
+                )
+            except self.m.step.StepFailure:  # pragma: no cover
+                pass
+            else:
+                paths_to_upload += [("fuchsia_ninja_trace.json", ninja_trace)]
 
         with self.m.step.nest("upload traces") as presentation:
             for filename, path in paths_to_upload:

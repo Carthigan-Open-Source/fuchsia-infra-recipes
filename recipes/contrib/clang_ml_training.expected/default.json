@@ -10324,6 +10324,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
@@ -10344,7 +10347,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_compdb_path\": \"/tmp/ninja_compdb.json\",@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_graph_path\": \"/tmp/ninja_graph.dot\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ]@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
@@ -12453,6 +12459,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
@@ -12473,7 +12482,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_compdb_path\": \"/tmp/ninja_compdb.json\",@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_graph_path\": \"/tmp/ninja_graph.dot\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ]@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
@@ -17529,6 +17541,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
@@ -17549,7 +17564,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_compdb_path\": \"/tmp/ninja_compdb.json\",@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_graph_path\": \"/tmp/ninja_graph.dot\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ]@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
@@ -19527,6 +19545,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
@@ -19547,7 +19568,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_compdb_path\": \"/tmp/ninja_compdb.json\",@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_graph_path\": \"/tmp/ninja_graph.dot\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ]@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
