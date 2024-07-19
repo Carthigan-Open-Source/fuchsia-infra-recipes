@@ -538,6 +538,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Nothing to roll."
+    "summaryMarkdown": "CIPD package already up-to-date."
   }
 ]

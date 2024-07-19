@@ -1,18 +1,20 @@
 # Copyright 2023 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""A roller for timezone resources
+"""A publisher for timezone resources
 
 Publishes a CIPD package based on the latest timezone data published
 in the ICU data repository.
 """
 
-# See here for the input parameters to this roller. They will become properties
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine import result as result_pb2
+
+# See here for the input parameters to this recipe. They will become properties
 # in the 'prop' parameter of RunSteps(api, props) below.
-from PB.recipes.fuchsia.contrib.tzres_roller import InputProperties
+from PB.recipes.fuchsia.contrib.tzres_publisher import InputProperties
 
 DEPS = [
-    "fuchsia/auto_roller",
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
@@ -75,14 +77,16 @@ def RunSteps(api, props):
     api.step.empty("from cipd: {}".format(cipd_package))
 
     # Check if we already have this version in CIPD.
-    # If yes, nothing to roll.
     if tag_name in cipd_package:
         api.step.empty(
             "package {} with version {} already is in CIPD".format(
                 package_name, latest_version
             )
         )
-        return api.auto_roller.nothing_to_roll()
+        return result_pb2.RawResult(
+            summary_markdown="CIPD package already up-to-date.",
+            status=common_pb2.SUCCESS,
+        )
 
     # Build the cipd package.
     # Copy the files to a temporary directory.
@@ -132,15 +136,12 @@ def GenTests(api):
             "tzdata_cipd_package_name": "fuchsia/third_party/tzres",
             "icu_data_version": "44",
             "endianness": "le",
-            "roll_options": {
-                "remote": "sso://turquoise-internal/integration",
-            },
         }
         props.update(**kwargs)
         return api.properties(**props)
 
     yield (
-        api.test("nothing_to_roll")
+        api.test("package_up_to_date")
         + properties()
         + api.step_data(
             "list tzdata version directory",
@@ -150,7 +151,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("something_to_roll")
+        api.test("package_out_of_date")
         + properties()
         + api.step_data(
             "list tzdata version directory",
