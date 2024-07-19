@@ -704,6 +704,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             else:
                 self._presentation.step_text = "(cache miss)"
 
+        # This information is consumed by a variety of incremental builder
+        # dashboards.
+        self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
+
         # TODO(https://fxbug.dev/319943920): Reenable on integration patches once bug is fixed.
         has_integration_patch = False
         for p in patches:
@@ -895,9 +899,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             "patches": patches,
         }
 
-        # This information is consumed by a variety of incremental builder
-        # dashboards.
-        self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
         return path
 
     def is_integration_project(self, project):
