@@ -63,9 +63,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     def fint_build_artifacts_proto(self, **kwargs):
         final_kwargs = {
-            "ninja_log_path": "/tmp/ninja_log.txt",
-            "ninja_compdb_path": "/tmp/ninja_compdb.json",
-            "ninja_graph_path": "/tmp/ninja_graph.dot",
             "built_archives": [
                 {"name": "archive", "path": "build-archive.tgz", "type": "tgz"},
             ],
