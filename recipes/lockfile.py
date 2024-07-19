@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/jiri",
     "recipe_engine/context",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -26,7 +27,10 @@ def RunSteps(api, props):
         project=props.project,
     )
 
-    project_dir = checkout_dir / props.project
+    project_dir = api.path.cast_to_path(
+        api.checkout.project(props.project, checkout_dir)["path"]
+    )
+
     lockfile_script = props.lockfile_script or "update-lockfiles.sh"
 
     lockfile_script_path = project_dir / lockfile_script
