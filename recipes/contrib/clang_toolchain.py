@@ -1074,21 +1074,22 @@ def RunSteps(
         else:
             env_prefixes = {}
 
-        def maybe_run_tests(step_name, projects):
+        def maybe_run_tests(step_name, projects, ninja_jobs=None):
             # TODO(fxbug.dev/353770094): Re-enable the mac-arm64 host tests once
             # the issue is solved.
-            if host_platform == target_platform and host_platform != "mac-arm64":
+            if host_platform == target_platform:
                 with api.context(
                     env=env, env_prefixes=env_prefixes
                 ), api.resultdb_util.upload_to_resultdb(build_dir):
                     api.ninja(
                         step_name,
-                        [f"-j{int(api.rbe.jobs)}", "-k0"]
+                        ["-k0"]
                         + [
                             ("{stage2_}check-" + project).format(**arguments)
                             for project in projects
                         ],
                         build_dir=build_dir,
+                        ninja_jobs=ninja_jobs,
                     )
 
         # Upload all clang dependencies to cas.
@@ -1252,7 +1253,7 @@ def RunSteps(
                     "LIT_FILTER_OUT": "|".join(filter_out_regexps),
                 }
             ):
-                maybe_run_tests("test", projects)
+                maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
 
         def maybe_upload(name, pkg_dir):
             if props.upload_package and clang_version:
@@ -1352,7 +1353,7 @@ def RunSteps(
                     ):
                         # Separately test lldb and upload it if those tests succeed.
                         # If this step fails, it prevents uploading lldb but not clang.
-                        maybe_run_tests("test", ["lldb"])
+                        maybe_run_tests("test", ["lldb"], ninja_jobs=ninja_jobs)
 
                         api.step(
                             "uninstall Python packages",

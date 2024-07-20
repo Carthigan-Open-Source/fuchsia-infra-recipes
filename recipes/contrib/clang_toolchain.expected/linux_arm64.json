@@ -12288,7 +12288,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "-j80",
+      "-j8",
       "-k0",
       "stage2-check-clang",
       "stage2-check-lld",
@@ -12559,7 +12559,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "-j80",
+      "-j8",
       "-k0",
       "stage2-check-lldb"
     ],
