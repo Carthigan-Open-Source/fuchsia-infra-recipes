@@ -844,8 +844,8 @@ def RunSteps(
             if props.do_2stage:
                 options.extend(
                     [
-                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-                        "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
+                        # STAGE2_ prefixed flags are passed to the second stage compiler.
+                        "-D{STAGE2_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, build_dir.joinpath("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
@@ -859,7 +859,6 @@ def RunSteps(
             else:
                 options.extend(
                     [
-                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, cipd_dir.joinpath("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
