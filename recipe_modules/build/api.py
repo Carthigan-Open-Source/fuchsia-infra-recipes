@@ -1292,9 +1292,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             rust_toolchain_dir=str(checkout.rust_toolchain_dir),
             pgo_profile_path=str(checkout.pgo_profile_path),
             collect_coverage=collect_coverage,
-            # TODO(https://fxbug.dev/340582840): Rename this field to not
-            # reference Goma.
-            goma_job_count=self._ninja_job_count,
+            job_count=self._ninja_job_count,
         )
 
     @property
