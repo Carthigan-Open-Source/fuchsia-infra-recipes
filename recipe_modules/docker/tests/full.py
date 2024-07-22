@@ -24,16 +24,16 @@ def RunSteps(api):
             temp_copy, ["test", "cmd"], cwd="/external", env={"var1": "1", "var2": "2"}
         )
     with api.docker.create(
-        "gcr.io/goma-fuchsia/gomatools", name="temp_copy"
+        "gcr.io/foo-fuchsia/footools", name="temp_copy"
     ) as temp_copy:
-        api.docker.copy(temp_copy, ["/opt/goma/bin/setup_cmd"], api.path.cleanup_dir)
-    with api.docker.create("gcr.io/goma-fuchsia/gomatools") as temp_copy:
-        api.docker.copy(temp_copy, ["/opt/goma/bin/auth_server"], "")
+        api.docker.copy(temp_copy, ["/opt/foo/bin/setup_cmd"], api.path.cleanup_dir)
+    with api.docker.create("gcr.io/foo-fuchsia/footools") as temp_copy:
+        api.docker.copy(temp_copy, ["/opt/foo/bin/auth_server"], "")
     with api.context(cwd=api.path.cleanup_dir):
         api.docker.build(
             dockerfile="Dockerfile",
-            cache_from="gcr.io/goma-fuchsia/gomatools",
-            tags=["gcr.io/goma-fuchsia/gomatools", "gcr.io/goma-fuchsia/gomatools:r1"],
+            cache_from="gcr.io/foo-fuchsia/footools",
+            tags=["gcr.io/foo-fuchsia/footools", "gcr.io/foo-fuchsia/footools:r1"],
             build_args=["TOOLCHAIN=clang"],
         )
     api.docker.cleanup()

@@ -32,12 +32,12 @@ class DockerApi(recipe_api.RecipeApi):
 
         E.g.with api.context(cwd=working_dir):
               api.docker.build(dockerfile,
-                               [ 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' ],
-                               'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101')
+                               [ 'gcr.io/foo-fuchsia/fuchsia_linux/clang-r101' ],
+                               'gcr.io/foo-fuchsia/fuchsia_linux/clang-r101')
 
             will build docker image from 'dockerfile', using
-            'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' image as
-            cache and tag it with 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101'
+            'gcr.io/foo-fuchsia/fuchsia_linux/clang-r101' image as
+            cache and tag it with 'gcr.io/foo-fuchsia/fuchsia_linux/clang-r101'
             Please note, due to limitation of docker, dockerfile must located
             within the working_dir or its subdirectories.
 
@@ -136,10 +136,10 @@ class DockerApi(recipe_api.RecipeApi):
         """Copy files from a docker container.
 
         E.g. copy(
-                 'gomatools',
-                 ['/opt/goma/bin/setup_cmd'],
+                 'footools',
+                 ['/opt/foo/bin/setup_cmd'],
                  api.path.cleanup_dir)
-            will copy file '/opt/goma/bin/setup_cmd' from container 'gomatools' and
+            will copy file '/opt/foo/bin/setup_cmd' from container 'footools' and
             save it to api.path.cleanup_dir directory.
 
         Args:

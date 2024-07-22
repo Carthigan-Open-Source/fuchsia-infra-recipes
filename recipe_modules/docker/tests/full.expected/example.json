@@ -94,9 +94,9 @@
     "cmd": [
       "docker",
       "pull",
-      "gcr.io/goma-fuchsia/gomatools"
+      "gcr.io/foo-fuchsia/footools"
     ],
-    "name": "pull docker image gcr.io/goma-fuchsia/gomatools"
+    "name": "pull docker image gcr.io/foo-fuchsia/footools"
   },
   {
     "cmd": [
@@ -104,7 +104,7 @@
       "create",
       "--name",
       "temp_copy",
-      "gcr.io/goma-fuchsia/gomatools"
+      "gcr.io/foo-fuchsia/footools"
     ],
     "name": "docker create (2)"
   },
@@ -116,10 +116,10 @@
     "cmd": [
       "docker",
       "cp",
-      ":/opt/goma/bin/setup_cmd",
+      ":/opt/foo/bin/setup_cmd",
       "[CLEANUP]/"
     ],
-    "name": "copy file from container .copy /opt/goma/bin/setup_cmd",
+    "name": "copy file from container .copy /opt/foo/bin/setup_cmd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -137,15 +137,15 @@
     "cmd": [
       "docker",
       "pull",
-      "gcr.io/goma-fuchsia/gomatools"
+      "gcr.io/foo-fuchsia/footools"
     ],
-    "name": "pull docker image gcr.io/goma-fuchsia/gomatools (2)"
+    "name": "pull docker image gcr.io/foo-fuchsia/footools (2)"
   },
   {
     "cmd": [
       "docker",
       "create",
-      "gcr.io/goma-fuchsia/gomatools"
+      "gcr.io/foo-fuchsia/footools"
     ],
     "name": "docker create (3)"
   },
@@ -157,10 +157,10 @@
     "cmd": [
       "docker",
       "cp",
-      ":/opt/goma/bin/auth_server",
+      ":/opt/foo/bin/auth_server",
       "./"
     ],
-    "name": "copy file from container  (2).copy /opt/goma/bin/auth_server",
+    "name": "copy file from container  (2).copy /opt/foo/bin/auth_server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -179,15 +179,15 @@
       "docker",
       "build",
       "--file=Dockerfile",
-      "--cache-from=gcr.io/goma-fuchsia/gomatools",
-      "--tag=gcr.io/goma-fuchsia/gomatools",
-      "--tag=gcr.io/goma-fuchsia/gomatools:r1",
+      "--cache-from=gcr.io/foo-fuchsia/footools",
+      "--tag=gcr.io/foo-fuchsia/footools",
+      "--tag=gcr.io/foo-fuchsia/footools:r1",
       "--build-arg",
       "TOOLCHAIN=clang",
       "[CLEANUP]"
     ],
     "cwd": "[CLEANUP]",
-    "name": "docker build gcr.io/goma-fuchsia/gomatools"
+    "name": "docker build gcr.io/foo-fuchsia/footools"
   },
   {
     "cmd": [
