@@ -305,6 +305,7 @@
       "-fetch-optional=",
       "-dissociate=true",
       "-enable-submodules=false",
+      "-force-disable-submodules-infra-only=true",
       "[CACHE]/incremental"
     ],
     "cwd": "[CACHE]/incremental",

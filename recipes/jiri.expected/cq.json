@@ -395,6 +395,7 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-submodules=false",
+      "-force-disable-submodules-infra-only=true",
       "[START_DIR]/fuchsia-manifest"
     ],
     "cwd": "[START_DIR]/fuchsia-manifest",

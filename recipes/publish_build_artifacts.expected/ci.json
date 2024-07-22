@@ -179,6 +179,7 @@
       "[CACHE]/git",
       "-fetch-optional=foo-package",
       "-enable-submodules=false",
+      "-force-disable-submodules-infra-only=true",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
