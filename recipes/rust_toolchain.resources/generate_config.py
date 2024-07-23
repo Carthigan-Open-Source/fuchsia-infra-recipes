@@ -56,7 +56,7 @@ change-id = 123711
 [llvm]
 optimize = true
 thin-lto = {llvm_thinlto}
-ccache = {gomacc_quote}
+ccache = false
 ninja = true
 targets = "AArch64;ARM;RISCV;WebAssembly;X86"
 {cmake_settings}
@@ -199,9 +199,6 @@ def generate_config_toml(args):
     config_toml = BUILD_CONFIG.format(
         prefix=args.prefix,
         jemalloc=str(not "windows" in args.host).lower(),
-        gomacc_quote=(
-            ('"%s"' % path.join(args.goma_dir, "gomacc")) if args.goma_dir else "false"
-        ),
         cmake_settings=cmake_fragment,
         llvm_thinlto=str(args.thinlto).lower(),
         rust_thinlto='lto = "thin"' if args.thinlto else "",
@@ -471,7 +468,6 @@ def main():
         help="set if using upstream LLVM",
         required=False,
     )
-    parser_config.add_argument("--goma-dir", help="path to goma", required=False)
     parser_config.add_argument(
         "--thinlto",
         action="store_true",
