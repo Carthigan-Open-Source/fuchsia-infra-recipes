@@ -168,6 +168,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                                     host=fuchsia_host,
                                     project=fuchsia_project,
                                     id=fuchsia_rev,
+                                    ref=fuchsia_ref,
                                 )
                             ),
                         },
