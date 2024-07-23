@@ -85,6 +85,7 @@ class _FuchsiaBuildResults:
     fint_build_artifacts = attr.ib(
         type=fint_build_artifacts_pb2.BuildArtifacts, default=None
     )
+    product_bundle_override = attr.ib(type=str, default=None)
 
     @property
     def set_metadata(self):
@@ -92,6 +93,8 @@ class _FuchsiaBuildResults:
 
     @property
     def product_bundle_name(self):
+        if self.product_bundle_override:
+            return self.product_bundle_override
         product = self.set_metadata.product.split("/")[-1].split(".")[0]
         board = self.set_metadata.board.split("/")[-1].split(".")[0]
         if product and board:
@@ -1047,6 +1050,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         upload_namespace=None,
         timeout_secs=90 * 60,
         use_sandboxing=False,
+        product_bundle_override=None,
     ):
         """Runs `fint build`.
 
@@ -1232,6 +1236,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             images=artifacts_dict["built_images"],
             archives=artifacts_dict["built_archives"],
             fint_build_artifacts=fint_build_artifacts,
+            product_bundle_override=product_bundle_override,
         )
 
     def can_exit_early_if_unaffected(self, checkout):

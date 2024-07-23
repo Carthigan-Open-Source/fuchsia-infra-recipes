@@ -51,6 +51,11 @@ PROPERTIES = {
         help="CI bucket to use for size diff.",
         default=None,
     ),
+    "product_bundle_override": Property(
+        kind=str,
+        help="Product bundle to run tests against instead of default product.board.",
+        default=None,
+    ),
 }
 
 
@@ -63,6 +68,7 @@ def RunSteps(
     sdk_id,
     incremental,
     size_diff_ci_bucket,
+    product_bundle_override,
 ):
     remote = "https://fuchsia.googlesource.com/integration"
     source_info = [
@@ -92,6 +98,7 @@ def RunSteps(
         sdk_id=sdk_id,
         artifact_gcs_bucket=gcs_bucket,
         upload_namespace="namespace",
+        product_bundle_override=product_bundle_override,
     )
     if not build_results:
         assert not api.recipe_testing.enabled
@@ -188,7 +195,9 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
-        + api.properties(size_diff_ci_bucket="ci")
+        + api.properties(
+            size_diff_ci_bucket="ci", product_bundle_override="other_product.board"
+        )
         + api.step_data(
             "check size creep.diff ci",
             api.json.output(

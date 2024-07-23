@@ -195,6 +195,7 @@ def run_build_steps(
         upload_namespace=upload_namespace,
         run_all_tests=not spec.test.skip_unaffected_tests,
         use_sandboxing=spec.build.enable_sandboxing,
+        product_bundle_override=spec.test.product_bundle_override,
     )
 
     had_input_multipliers = bool(modifiers)
@@ -653,6 +654,7 @@ def GenTests(api):
         parent_id=str(api.buildbucket.ci_build_message().id),
         is_release_version=False,
         do_not_rebase_patch=False,
+        product_bundle_override=None,
         **kwargs,
     ):
         test_spec = None
@@ -680,6 +682,7 @@ def GenTests(api):
                 gce_mediator=gce_mediator,
                 skip_unaffected_tests=skip_unaffected_tests,
                 enable_sandboxing=True,
+                product_bundle_override=product_bundle_override,
             )
         return api.properties(
             parent_id=parent_id,
@@ -747,6 +750,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,
+            product_bundle_override="other_product.board",
         )
         + api.build.fint_set_artifacts(metadata=fint_set_metadata(variants=["profile"]))
         + api.build.create_shards()

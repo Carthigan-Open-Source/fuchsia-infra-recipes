@@ -286,5 +286,9 @@ message Fuchsia {
 
     // Whether to upload test results from swarming.
     bool upload_results_from_swarming = 34;
+
+    // The product bundle to run tests against instead of the default
+    // product.board.
+    string product_bundle_override = 35;
   }
 }
