@@ -405,13 +405,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         # Used to dynamically extend fvm.blk to fit downloaded
                         # test packages.
                         "fvm_tool": register_tool("fvm") if test_spec.pave else "",
+                        # Used to embed the ssh key into the zbi.
+                        "zbi_tool": register_tool("zbi"),
                         "logfile": serial_log_path if not need_serial else "",
                     }
                 ]
-
-                if need_ssh:
-                    # Used to embed the ssh key into the zbi.
-                    qemu_config[0]["zbi_tool"] = register_tool("zbi")
 
                 # UEFI-related emulator firmware.
                 self.m.emu.add_edk2_to_ensure_file(
