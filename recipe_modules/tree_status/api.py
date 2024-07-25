@@ -31,25 +31,29 @@ class TreeStatus:
     username = attr.ib(type=str, default=None)
 
     @classmethod
-    def from_dict(cls, name, generalState, createTime, message, **_):
+    def from_dict(cls, **kwargs):
         """Create a TreeStatus from a dict, ignoring any unneeded values."""
-        return cls(
-            state=State(generalState),
-            date=datetime.datetime.strptime(createTime, TREE_STATUS_DATE_FORMAT),
-            message=message,
-            # The `name` will be in the form of `trees/{tree_name}/status/{key}`.
-            key=name.split("/")[-1].strip(),
-        )
+        if "generalState" in kwargs:
+            return cls(
+                state=State(kwargs["generalState"]),
+                date=datetime.datetime.strptime(
+                    kwargs["createTime"],
+                    TREE_STATUS_DATE_FORMAT,
+                ),
+                message=kwargs["message"],
+                # The `name` will be in the form of `trees/{tree_name}/status/{key}`.
+                key=kwargs["name"].split("/")[-1].strip(),
+            )
 
-    @classmethod
-    def old_status_from_dict(cls, general_state, date, username, key, message, **_):
-        """Create a TreeStatus from a dict, ignoring any unneeded values."""
         return cls(
-            state=State(general_state.upper()),
-            date=datetime.datetime.strptime(date, OLD_TREE_STATUS_DATE_FORMAT),
-            username=username,
-            key=str(key),
-            message=message,
+            state=State(kwargs["general_state"].upper()),
+            date=datetime.datetime.strptime(
+                kwargs["date"],
+                OLD_TREE_STATUS_DATE_FORMAT,
+            ),
+            username=kwargs["username"],
+            key=str(kwargs["key"]),
+            message=kwargs["message"],
         )
 
     @property
@@ -84,10 +88,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(),
             step_test_data=self.test_api.status_step_data,
         )
-        if tree_name:
-            status = TreeStatus.from_dict(**step.stdout)
-        else:
-            status = TreeStatus.old_status_from_dict(**step.stdout)
+        status = TreeStatus.from_dict(**step.stdout)
         step.presentation.step_text = status.state.value
         if tree_name:
             step.presentation.links[tree_name] = (
