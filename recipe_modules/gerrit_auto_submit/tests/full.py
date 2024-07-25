@@ -82,10 +82,7 @@ def GenTests(api):
             api.gerrit_auto_submit.host_config(tree_name="fuchsia")
         )
         + api.builder_state(previous_state_retryable)
-        + api.tree_status.get(state="OPEN")
-        + api.tree_status.get(
-            state="CLOSED", tree_name="fuchsia", step_name="get current tree status (2)"
-        )
+        + api.tree_status.get(state="CLOSED", tree_name="fuchsia")
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
     )

@@ -47,7 +47,10 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "fuchsia-stem-status.appspot.com",
+      "",
+      "--tree-name",
+      "fuchsia-stem",
+      "--use-new-status-app",
       "get"
     ],
     "name": "0.get current tree status",
@@ -62,7 +65,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
+      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
     ]
   },
   {
@@ -363,7 +366,10 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "fuchsia-stem-status.appspot.com",
+      "",
+      "--tree-name",
+      "fuchsia-stem",
+      "--use-new-status-app",
       "get"
     ],
     "name": "1.get current tree status",
@@ -378,7 +384,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
+      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
     ]
   },
   {
@@ -530,7 +536,10 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "fuchsia-stem-status.appspot.com",
+      "",
+      "--tree-name",
+      "fuchsia-stem",
+      "--use-new-status-app",
       "get"
     ],
     "name": "2.get current tree status",
@@ -545,7 +554,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
+      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
     ]
   },
   {
@@ -592,7 +601,10 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "fuchsia-stem-status.appspot.com",
+      "",
+      "--tree-name",
+      "fuchsia-stem",
+      "--use-new-status-app",
       "get"
     ],
     "name": "3.get current tree status",
@@ -607,7 +619,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
+      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
     ]
   },
   {
@@ -654,7 +666,10 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "fuchsia-stem-status.appspot.com",
+      "",
+      "--tree-name",
+      "fuchsia-stem",
+      "--use-new-status-app",
       "get"
     ],
     "name": "4.get current tree status",
@@ -669,7 +684,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
+      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
     ]
   },
   {

@@ -22,8 +22,8 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
     DEFAULT_UPDATED_DATETIME = datetime.datetime(2024, 1, 1, 13, 14, 15)
     FORMAT = "%Y-%m-%d %H:%M:%S.%f000"
 
-    def host_config(self, tree_status_host="fuchsia-stem-status.appspot.com", **kwargs):
-        return gas_options.HostConfig(tree_status_host=tree_status_host, **kwargs)
+    def host_config(self, tree_name="fuchsia-stem", **kwargs):
+        return gas_options.HostConfig(tree_name=tree_name, **kwargs)
 
     def options(self, *host_configs, max_attempts=4, **kwargs):
         if not host_configs:

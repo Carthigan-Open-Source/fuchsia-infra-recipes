@@ -12,11 +12,8 @@ message HostConfig {
   // Gerrit host to run against. Defaults to "fuchsia-review.googlesource.com".
   string gerrit_host = 2;
 
-  // Hostname of tree status site.
-  string tree_status_host = 3;
-
   // Name of the tree to get the status for.
-  string tree_name = 4;
+  string tree_name = 3;
 }
 
 message Options {
