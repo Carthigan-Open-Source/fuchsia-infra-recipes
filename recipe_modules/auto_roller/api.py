@@ -304,6 +304,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
             opts.force_submit and opts.no_tryjobs
         ), "`force_submit` and `no_tryjobs` are mutually exclusive"
 
+        # Shadowed builds are builds manually launched by led and may be run
+        # with unreviewed recipe changes. Since roller service accounts have
+        # elevated permissions, shadow builds of rollers often use different
+        # service accounts without those elevated permissions, so we shouldn't
+        # attempt to submit. Since these are manually launched, they can still
+        # be manually submitted with CR+2/CQ+2 shortly after launching.
+        if self.m.buildbucket_util.is_shadowed:
+            opts.dry_run = True  # pragma: no cover
+
         labels = {}
         if not opts.dry_run:
             if opts.bot_commit:
