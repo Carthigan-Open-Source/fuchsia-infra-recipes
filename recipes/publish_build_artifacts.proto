@@ -41,6 +41,7 @@ message InputProperties {
     string gcs_path = 5;
   }
 
+  // TODO(https://fxbug.dev/355320561): Remove after soft transition.
   message PackageArchive {
     // Name of the package archive referenced by package_archives.json.
     string name = 1;
@@ -54,5 +55,15 @@ message InputProperties {
 
   repeated Tool tools = 6;
 
+  // TODO(https://fxbug.dev/355320561): Remove after soft transition.
   repeated PackageArchive package_archives = 7;
+
+  // If specified, uploads all package archives provided by the package_archives
+  // build API module to CIPD.
+  // This is the destination CIPD package path, which is a string template
+  // interpolated[1] with the dictionary provided by package_archives build
+  // API module.
+  //
+  // [1]: https://docs.python.org/3/library/string.html#template-strings
+  string package_archive_cipd_path = 8;
 }

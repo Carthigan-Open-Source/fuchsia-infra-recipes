@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and publishing CIPD prebuilts."""
 
+import string
+
 from PB.recipes.fuchsia.publish_build_artifacts import InputProperties
 
 DEPS = [
@@ -57,6 +59,7 @@ def RunSteps(api, props):
                 if tool.gcs_bucket:
                     upload_to_gcs(api, tool, path)
 
+        # TODO(https://fxbug.dev/355320561): Remove after soft transition.
         for package in props.package_archives:
             with api.step.nest(package.name):
                 assert "${api_level}" in package.cipd_package, (
@@ -72,6 +75,31 @@ def RunSteps(api, props):
                         package.name,
                         package.cipd_package.replace("${api_level}", str(api_level)),
                         path,
+                        checkout.root_dir,
+                        props.remote,
+                        revision,
+                    )
+
+        if props.package_archive_cipd_path:
+            cipd_path_tmpl = string.Template(props.package_archive_cipd_path)
+
+            # Compute effective CIPD destinations and ensuring no collisions.
+            cipd_dest_to_package = {}
+            for package in build_results.package_archives:
+                cipd_dest = cipd_path_tmpl.substitute(package)
+                assert (
+                    cipd_dest not in cipd_dest_to_package
+                ), f"packages {cipd_dest_to_package[package]} and {package!r} resolve to the same cipd dest: {cipd_dest}"
+                cipd_dest_to_package[cipd_dest] = package
+
+            # Upload each package.
+            for cipd_dest, package in cipd_dest_to_package.items():
+                with api.step.nest(cipd_dest):
+                    upload_to_cipd(
+                        api,
+                        package["name"],
+                        cipd_dest,
+                        package["path"],
                         checkout.root_dir,
                         props.remote,
                         revision,
@@ -144,6 +172,7 @@ def GenTests(api):
                     gcs_path="bar",
                 ),
             ],
+            # TODO(https://fxbug.dev/355320561): Remove after soft transition.
             package_archives=[
                 InputProperties.PackageArchive(
                     name="foo",
@@ -151,6 +180,7 @@ def GenTests(api):
                     cipd_package="prebuilt/foo/api-${api_level}",
                 ),
             ],
+            package_archive_cipd_path="base/package-${name}/cpu-${cpu}/api-${api_level}",
         )
         ret = api.test(name) + api.properties(properties)
         if tryjob:

@@ -118,11 +118,15 @@ def RunSteps(
     build_results.cts_artifacts
     build_results.vnames_json_path
     build_results.product_bundle_name
+    build_results.package_archives
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
     build_results.package_archive("foo", "x64")
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
         pass
+
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
     try:
         build_results.package_archive("does-not-exist", "arm64")
     except api.build.NoSuchPackageArchive:
@@ -433,6 +437,7 @@ def GenTests(api):
         )
     )
 
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
     yield (
         api.buildbucket_util.test("duplicate_package_archive", status="FAILURE")
         + api.step_data(

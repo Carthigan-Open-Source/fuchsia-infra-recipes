@@ -64,6 +64,7 @@ class NoSuchTool(Exception):
         )
 
 
+# TODO(https://fxbug.dev/355320561): Remove after soft transition.
 class NoSuchPackageArchive(Exception):
     def __init__(self, name, cpu):
         super().__init__(
@@ -361,9 +362,15 @@ class _FuchsiaBuildResults:
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
 
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
     def package_archive(self, name, cpu, **kwargs):
         """The paths of a package archive for all api levels built given a name and cpu."""
         return self.gn_results.package_archive(name, cpu, **kwargs)
+
+    @property
+    def package_archives(self):
+        """The the list of package archive instances exposed by the package_archives build API."""
+        return self.gn_results.package_archives
 
     def upload_artifacts(self, sign_artifacts=False):
         """Upload artifacts to GCS based on the manifest emitted by the
@@ -688,6 +695,7 @@ class _GNResults:
             tools[key] = tool["path"]
         return tools
 
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
     def package_archive(self, name, cpu):
         """Returns a mapping of all of the api levels built for the specified
         package variant to their corresponding far file paths.
@@ -698,12 +706,14 @@ class _GNResults:
             cpu (str): The package's target cpu arch.
         """
         try:
-            return self._package_archives[name, cpu]
+            return self._package_archive_mapping[name, cpu]
         except KeyError:
             raise NoSuchPackageArchive(name, cpu)
 
     @functools.cached_property
-    def _package_archives(self):
+    def package_archives(self):
+        """The the list of package archive instances exposed by the
+        package_archives build API."""
         # Get a list of individual package archive metadata JSON files.
         package_archive_manifests = self._api.file.read_json(
             "read package_archives manifest list",
@@ -714,7 +724,7 @@ class _GNResults:
         )
 
         # Get a list of package archive variants and their paths.
-        package_archives = [
+        return [
             self._api.file.read_json(
                 "read package archive manifest",
                 self.build_dir / manifest,
@@ -728,9 +738,12 @@ class _GNResults:
             for manifest in package_archive_manifests
         ]
 
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
+    @functools.cached_property
+    def _package_archive_mapping(self):
         # Create a mapping of {(package_name, target_cpu): {api_level: far_path}}.
         path_by_api_level_by_key = {}
-        for package_archive in package_archives:
+        for package_archive in self.package_archives:
             key = (package_archive["name"], package_archive["cpu"])
             path_by_api_level = path_by_api_level_by_key.setdefault(key, {})
             api_level = package_archive["api_level"]
@@ -823,6 +836,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
+
+    # TODO(https://fxbug.dev/355320561): Remove after soft transition.
     NoSuchPackageArchive = NoSuchPackageArchive
 
     def __init__(self, *args, **kwargs):
