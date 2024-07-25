@@ -14,6 +14,7 @@ per-file firebase_docs.**     = pineapple@google.com,tmandry@google.com
 per-file gcc_toolchain.**     = file:/TOOLCHAIN_OWNERS
 per-file gnu_build_tools.**   = file:/TOOLCHAIN_OWNERS
 per-file linux_sysroot.**     = file:/TOOLCHAIN_OWNERS
+per-file lldb.**              = file:/TOOLCHAIN_OWNERS
 per-file llvm.**              = file:/TOOLCHAIN_OWNERS
 per-file llvm_test_suite.**   = file:/TOOLCHAIN_OWNERS
 per-file mingw.**             = file:/TOOLCHAIN_OWNERS

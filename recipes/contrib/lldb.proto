@@ -1,0 +1,21 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.lldb;
+
+message InputProperties {
+  // Git repository URL.
+  string remote = 1;
+
+  // Git revision.
+  string revision = 2;
+
+  // CIPD platform for the target.
+  string platform = 3;
+
+  // Upload package to CIPD.
+  bool upload_package = 4;
+}
