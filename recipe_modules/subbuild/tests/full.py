@@ -25,13 +25,21 @@ PROPERTIES = {
         help="The extra properties to launch the subbuilds with",
         default=None,
     ),
+    "experiments": Property(
+        kind=list,
+        help="The experiments to enable on the subbuilds",
+        default=None,
+    ),
 }
 
 
-def RunSteps(api, builder_names, extra_properties):
+def RunSteps(api, builder_names, extra_properties, experiments):
     with api.step.nest("launch builds") as presentation:
         builds = api.subbuild.launch(
-            builder_names, presentation, extra_properties=extra_properties
+            builder_names,
+            presentation,
+            extra_properties=extra_properties,
+            experiments=experiments,
         )
     with api.step.nest("collect builds", status="last"):
         builds = api.subbuild.collect([build.build_id for build in builds.values()])
@@ -80,7 +88,7 @@ def GenTests(api):
         status="FAILURE",
     )
 
-    def properties(project=None, bucket=None, **kwargs):
+    def properties(project=None, bucket=None, experiments=None, **kwargs):
         if project:
             assert bucket
         project = f"{project}/" if project else ""
@@ -95,6 +103,7 @@ def GenTests(api):
                 # This should be passed through from the parent to the subbuild.
                 "integration_base_revision": "abc123",
             },
+            experiments=experiments,
         )
         props.update(**kwargs)
         return api.properties(**props)
@@ -110,7 +119,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("launch_builds_ci")
-        + ci_properties()
+        + ci_properties(experiments=["experiment1", "experiment2"])
         + api.subbuild.child_build_steps(
             builds=[ci_subbuild1, ci_subbuild2],
             launch_step="launch builds",
@@ -135,6 +144,7 @@ def GenTests(api):
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
                 ),
+                "experiments": ["experiment1"],
             }
         )
         + api.subbuild.child_led_steps(

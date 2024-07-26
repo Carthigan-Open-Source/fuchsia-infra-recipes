@@ -85,6 +85,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         set_swarming_parent_run_id=True,
         hide_in_gerrit=True,
         include_sub_invs=True,
+        experiments=None,
     ):
         """Launches builds with buildbucket or led.
 
@@ -122,7 +123,9 @@ class SubbuildApi(recipe_api.RecipeApi):
         # avoiding the need to do soft transitions when updating the interface
         # between the parent and child recipes.
         if self.m.led.launched_by_led:
-            builds = self._launch_with_led(builder_names, properties)
+            builds = self._launch_with_led(
+                builder_names, properties, experiments=experiments
+            )
         else:
             builds = self._launch_with_buildbucket(
                 builder_names,
@@ -130,6 +133,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 set_swarming_parent_run_id=set_swarming_parent_run_id,
                 hide_in_gerrit=hide_in_gerrit,
                 include_sub_invs=include_sub_invs,
+                experiments=experiments,
             )
         for builder, build in builds.items():
             presentation.links[builder] = build.url
@@ -152,7 +156,7 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         return _SplitBuilder(project, bucket, name)
 
-    def _launch_with_led(self, builder_names, properties):
+    def _launch_with_led(self, builder_names, properties, experiments=None):
         edit_args = []
         for k, v in sorted(properties.items()):
             edit_args.extend(["-p", f"{k}={self.m.json.dumps(v)}"])
@@ -175,14 +179,20 @@ class SubbuildApi(recipe_api.RecipeApi):
         builds = {}
         for builder_name in builder_names:
             builder = self.split_builder(builder_name)
-            led_data = self.m.led(
-                "get-builder",
+
+            get_builder_args = [
                 # By default, led reduces the priority of tasks from their
                 # values in buildbucket which we do not want.
                 "-adjust-priority",
                 "0",
-                f"{builder.project}/{builder.bucket.replace('.shadow', '')}/{builder.name}",
+            ]
+            if experiments:
+                for exp in experiments:
+                    get_builder_args.extend(["-experiment", f"{exp}=true"])
+            get_builder_args.append(
+                f"{builder.project}/{builder.bucket.replace('.shadow', '')}/{builder.name}"
             )
+            led_data = self.m.led("get-builder", *get_builder_args)
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:
                 led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
@@ -206,6 +216,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         set_swarming_parent_run_id,
         hide_in_gerrit,
         include_sub_invs,
+        experiments=None,
     ):
         reqs = []
         swarming_parent_run_id = (
@@ -214,6 +225,10 @@ class SubbuildApi(recipe_api.RecipeApi):
         bb_tags = {"skip-retry-in-gerrit": "subbuild"}
         if hide_in_gerrit:
             bb_tags["hide-in-gerrit"] = "subbuild"
+        enabled_experiments = {}
+        if experiments:
+            for exp in experiments:
+                enabled_experiments[exp] = True
         for builder_name in builder_names:
             builder = self.split_builder(builder_name)
             reqs.append(
@@ -225,6 +240,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                     swarming_parent_run_id=swarming_parent_run_id,
                     priority=None,  # Leave unset to avoid overriding priority from configs.
                     tags=self.m.buildbucket.tags(**bb_tags),
+                    experiments=enabled_experiments,
                 )
             )
 

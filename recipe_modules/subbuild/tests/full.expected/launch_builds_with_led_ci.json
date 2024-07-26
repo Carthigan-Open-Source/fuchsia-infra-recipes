@@ -13,6 +13,8 @@
       "get-builder",
       "-adjust-priority",
       "0",
+      "-experiment",
+      "experiment1=true",
       "fuchsia/ci/builder-subbuild1"
     ],
     "luci_context": {
@@ -270,6 +272,8 @@
       "get-builder",
       "-adjust-priority",
       "0",
+      "-experiment",
+      "experiment1=true",
       "fuchsia/ci/builder-subbuild2"
     ],
     "luci_context": {

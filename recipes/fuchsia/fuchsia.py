@@ -248,7 +248,10 @@ def run_build_steps(
         presentation.links[builder_name] = build_url
     else:
         builds = api.subbuild.launch(
-            [builder_name], presentation, extra_properties=child_input_properties
+            [builder_name],
+            presentation,
+            extra_properties=child_input_properties,
+            experiments=api.buildbucket.build.input.experiments,
         )
         build_id = builds[builder_name].build_id
         build_url = builds[builder_name].url

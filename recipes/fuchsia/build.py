@@ -63,6 +63,9 @@ def RunSteps(api, props):
 
     bb_input = api.buildbucket.build.input
 
+    if "use_ffx_test" in bb_input.experiments:
+        spec.test.ffx_experiment_level = 2
+
     if spec.build.run_tests and not props.parent_id:
         raise api.step.empty(
             "no parent_id",
@@ -746,7 +749,7 @@ def GenTests(api):
         return ret
 
     yield (
-        test("default", tryjob=False)
+        test("default", tryjob=False, experiments=["use_ffx_test"])
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,

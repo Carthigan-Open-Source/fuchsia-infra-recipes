@@ -376,6 +376,7 @@ def get_builds(api, builder_names, affected_tests_only=False, collect_absolute=F
             # even if the subbuilds fail. So we need to show the subbuilds in
             # Gerrit in order to inform CL authors of test failures.
             hide_in_gerrit=False,
+            experiments=api.buildbucket.build.input.experiments,
         )
     return [build.build_id for build in builds.values()]
 
