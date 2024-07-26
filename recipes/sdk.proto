@@ -30,7 +30,8 @@ message InputProperties {
   string cipd_root = 6;
 
   // Whether to skip creating the GN SDK.
-  // TODO(crbug.com/1432399): Delete once we delete the GN SDK.
+  // TODO(fxbug.dev/42080529): No longer needed, delete once it's no longer set
+  // by any builders.
   bool skip_gn_sdk = 7;
 
   // Images to accompany the SDK.
