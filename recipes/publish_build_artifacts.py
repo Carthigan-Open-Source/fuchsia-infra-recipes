@@ -59,27 +59,6 @@ def RunSteps(api, props):
                 if tool.gcs_bucket:
                     upload_to_gcs(api, tool, path)
 
-        # TODO(https://fxbug.dev/355320561): Remove after soft transition.
-        for package in props.package_archives:
-            with api.step.nest(package.name):
-                assert "${api_level}" in package.cipd_package, (
-                    "package %s must specify ${api_level} in path"
-                    % package.cipd_package
-                )
-                api_level_paths = build_results.package_archive(
-                    package.name, cpu=package.cpu
-                )
-                for api_level, path in api_level_paths.items():
-                    upload_to_cipd(
-                        api,
-                        package.name,
-                        package.cipd_package.replace("${api_level}", str(api_level)),
-                        path,
-                        checkout.root_dir,
-                        props.remote,
-                        revision,
-                    )
-
         if props.package_archive_cipd_path:
             cipd_path_tmpl = string.Template(props.package_archive_cipd_path)
 
@@ -170,14 +149,6 @@ def GenTests(api):
                     cipd_package="tools/bar/${platform}",
                     gcs_bucket="bkt",
                     gcs_path="bar",
-                ),
-            ],
-            # TODO(https://fxbug.dev/355320561): Remove after soft transition.
-            package_archives=[
-                InputProperties.PackageArchive(
-                    name="foo",
-                    cpu="x64",
-                    cipd_package="prebuilt/foo/api-${api_level}",
                 ),
             ],
             package_archive_cipd_path="base/package-${name}/cpu-${cpu}/api-${api_level}",
