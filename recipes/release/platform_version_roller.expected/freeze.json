@@ -1498,6 +1498,24 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/ninja_subbuilds.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read ninja_subbuilds.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@ninja_subbuilds.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],

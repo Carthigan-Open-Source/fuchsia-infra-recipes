@@ -857,6 +857,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 use_sandboxing=use_sandboxing,
             )
 
+            # Debugging: post the list of ninja sub-builds, which is used for
+            # operations like trace merging.
+            self.m.file.read_text(
+                "read ninja_subbuilds.json",
+                gn_results.build_dir / "ninja_subbuilds.json",
+            )
+
             # Upload tests.json to Logdog so it's available to aid in debugging.
             self.m.file.read_text(
                 "read tests.json", gn_results.build_dir / "tests.json"
