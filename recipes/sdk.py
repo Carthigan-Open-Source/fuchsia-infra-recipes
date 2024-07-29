@@ -14,6 +14,11 @@ Optionally trigger companion images for go/fuchsia-sdk-companion-images.
 Trigger a subbuild to build the core or Bazel SDK, which will upload to CAS upon
 a successful completion. Collect from CAS.
 
+## Generate, test, & upload GN SDK
+
+TODO(fxbug.dev/130226): Delete.
+See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
+
 ## Collect companion image subbuilds & upload
 
 Collect any companion images, upload PBv2 metadata, and optionally upload the
@@ -30,6 +35,8 @@ companion images from the previous step.
 Optionally orchestrate tests against external presubmit(s) to test that the new
 SDK (and possibly companion images) are compatible.
 """
+
+import datetime
 
 from google.protobuf import json_format
 from google.protobuf import struct_pb2
@@ -173,6 +180,19 @@ def RunSteps(api, props):
         ("version", sdk_id),
     ]
     revision = api.buildbucket.build.input.gitiles_commit.id
+    # TODO(fxbug.dev/130226): Delete.
+    if core_sdk_archive_path and not props.skip_gn_sdk:
+        run_gn_sdk_steps(
+            api,
+            props,
+            checkout,
+            core_sdk_archive_path,
+            sdk_gcs_prefix,
+            sdk_id,
+            revision,
+            update_refs,
+            cipd_metadata,
+        )
 
     bazel_sdk_path = run_bazel_sdk_steps(api, sdk_build)
 
@@ -284,6 +304,104 @@ def run_core_sdk_steps(api, sdk_build):
     )
     assert len(core_sdk_archive_paths) == 1
     return core_sdk_archive_paths[0]
+
+
+# TODO(fxbug.dev/130226): Delete.
+def run_gn_sdk_steps(
+    api,
+    props,
+    checkout,
+    core_sdk_archive_path,
+    sdk_gcs_prefix,
+    sdk_id,
+    revision,
+    update_refs,
+    cipd_metadata,
+):
+    with api.step.nest("gen") as presentation:
+        # Run GN to get access to tool_paths.json for looking up paths to
+        # prebuilt tools.
+        gn_results = api.build.gen(
+            checkout=checkout,
+            fint_params_path=props.fint_params_path,
+            presentation=presentation,
+        )
+
+        # Create a `python` executable that will be available in $PATH as an
+        # alias for `python3`, since there's no `python` executable in the
+        # checkout.
+        python3 = gn_results.tool("python3")
+        python_dir = api.path.mkdtemp("python")
+        api.file.symlink("symlink python3 to python", python3, python_dir / "python")
+        # As per RFC-0129, "Python scripts intended to be directly invoked MUST
+        # contain a shebang which ultimately references the vendored Python".
+        # This applies to all Python GN build scripts, some of which are
+        # triggered in the SDK tests. To unblock Python build script migration
+        # to "fuchsia-vendored-python", we need to provide it as a runtime
+        # executable in this checkout accordingly.
+        api.file.symlink(
+            "symlink python3 to fuchsia-vendored-python",
+            python3,
+            python_dir / "fuchsia-vendored-python",
+        )
+
+    def run_python(step_name, cmd, **kwargs):
+        # Override $PATH to make sure that the script only uses the prebuilt
+        # Python from the checkout, and doesn't fall back to whatever is
+        # ambiently installed.
+        path_prefix = [python_dir, api.path.dirname(python3)]
+        with api.context(env_prefixes={"PATH": path_prefix}):
+            api.step(step_name, [python3] + cmd, **kwargs)
+
+    with api.step.nest("generate gn sdk"):
+        # Generate a GN workspace along with its tests.
+        # These tests are being run for every SDK flavor.
+        generate_gn_path = checkout.root_dir.joinpath(
+            "scripts", "sdk", "gn", "generate.py"
+        )
+        gn_sdk_dir = api.path.cleanup_dir / "sdk-gn"
+        gn_sdk_archive = api.path.cleanup_dir / "gn.tar.gz"
+        test_workspace_dir = api.path.cleanup_dir / "tests"
+
+        run_python(
+            "create gn sdk",
+            [
+                generate_gn_path,
+                "--archive",
+                core_sdk_archive_path,
+                "--output",
+                gn_sdk_dir,
+                "--output-archive",
+                gn_sdk_archive,
+                "--tests",
+                test_workspace_dir,
+            ],
+        )
+    with api.step.nest("test gn sdk"):
+        run_python(
+            "run gn tests",
+            [test_workspace_dir / "run.py"],
+            timeout=datetime.timedelta(hours=1),
+        )
+
+    with api.step.nest("publish gn sdk"):
+        gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/gn.tar.gz"
+        api.gsutil.upload(
+            bucket=props.gcs_bucket,
+            src=gn_sdk_archive,
+            dst=gcs_path,
+            name=f"upload gn fuchsia-sdk {sdk_id}",
+            unauthenticated_url=True,
+        )
+        if props.is_release_version:
+            api.cipd_util.upload_package(
+                f"{props.cipd_root}/sdk/gn/{api.cipd_util.platform_name}",
+                gn_sdk_dir,
+                search_tag={"git_revision": revision},
+                repository=None,
+                refs=update_refs,
+                metadata=cipd_metadata,
+            )
 
 
 def run_bazel_sdk_steps(api, sdk_build):
