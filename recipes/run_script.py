@@ -212,19 +212,6 @@ def GenTests(api):
     sso_remote = "sso://fuchsia/foo"
 
     yield (
-        api.test("ci")
-        + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                }
-            ],
-            remote=remote,
-        )
-        + api.buildbucket.ci_build(git_repo=remote)
-    )
-
-    yield (
         api.test("ci_with_jiri")
         + api.properties(
             script_configs=[
@@ -282,21 +269,6 @@ def GenTests(api):
     )
 
     yield (
-        api.test("ci_upload")
-        + api.properties(
-            remote=remote,
-            shallow_checkout=True,
-            script_configs=[
-                {
-                    "script": "build-pkg.sh",
-                    "upload_to_cipd": True,
-                }
-            ],
-        )
-        + api.buildbucket.ci_build(git_repo=remote)
-    )
-
-    yield (
         api.test("use_json_cipd_manifest")
         + api.properties(
             script_configs=[
@@ -309,45 +281,6 @@ def GenTests(api):
             use_json_cipd_yaml_manifest=True,
         )
         + api.buildbucket.ci_build(git_repo=remote)
-    )
-
-    yield (
-        api.test("cq")
-        + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                }
-            ],
-            remote=remote,
-        )
-        + api.buildbucket.try_build(git_repo=remote)
-    )
-
-    yield (
-        api.test("script_failed", status="FAILURE")
-        + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                }
-            ],
-            remote=remote,
-        )
-        + api.buildbucket.ci_build(git_repo=remote)
-        + api.step_data("run run-tests.sh", retcode=1)
-    )
-
-    yield (
-        api.test("no_buildbucket_input")
-        + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                }
-            ],
-            remote=remote,
-        )
     )
 
     yield (

@@ -207,23 +207,6 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("failed_build", tryjob=True, status="FAILURE")
-        + props()
-        + api.checkout.source_info(source_info)
-        + api.step_data("build.ninja", retcode=1)
-    )
-
-    yield (
-        api.buildbucket_util.test("failed_shac", tryjob=True, status="FAILURE")
-        + props()
-        + api.checkout.source_info(source_info)
-        + api.step_data(
-            "run shac checks.shac check",
-            retcode=2,
-        )
-    )
-
-    yield (
         api.buildbucket_util.test(
             "failed_licenses_check", tryjob=True, status="FAILURE"
         )

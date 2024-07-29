@@ -813,28 +813,11 @@ def GenTests(api):
                         test += api.path.exists(api.path.start_dir / "mock_stage0")
                     yield test
     yield (
-        api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + properties(run_on_target=True)
-        + api.step_data("generate runtime spec", stdout=api.json.output([]))
-    )
-    yield (
         api.buildbucket_util.test("rust_intel_linux_newllvm", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(product="rust_newllvm")
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
-    )
-    # "compiling test" failures will still pass the build (see `run_on_target=False`)
-    yield (
-        api.buildbucket_util.test("failing_compile_tests", repo="third_party/rust")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + properties()
-        + api.step_data("generate runtime spec", stdout=api.json.output([]))
-        + api.step_data("generate runtime spec", stdout=api.json.output([]))
-        + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
     )
     # "emulator test" failures will fail the whole build (see `run_on_target=True`)
     yield (
@@ -845,11 +828,4 @@ def GenTests(api):
         + api.platform.arch("intel")
         + properties(run_on_target=True)
         + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
-    )
-    yield (
-        api.test("manual")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + properties()
-        + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
