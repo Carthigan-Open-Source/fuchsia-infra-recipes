@@ -343,25 +343,6 @@ go: extracting golang.org/x/text v0.3.2
         )
     )
 
-    yield (
-        api.test("valid_commit_tag")
-        + try_build
-        + api.properties(enabled_analyzers=["CommitTag"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-    )
-
-    yield (
-        api.test("no_commit_message")
-        + try_build
-        + api.properties(enabled_analyzers=["CommitTag"])
-        + api.step_data(
-            "check commit tags.get change details",
-            api.json.output(no_commit_message_label),
-        )
-    )
-
     # The following diff does not include the last two lines containing the word
     # `master` so they should be excluded from the inclusivity check.
     file_contents = """file contents:

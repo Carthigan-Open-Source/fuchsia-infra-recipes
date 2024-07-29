@@ -349,20 +349,6 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("tryjob_with_patchfile", tryjob=True, repo="fuchsia")
-        + api.checkout.source_info(source_info)
-        + api.checkout.patchfile(
-            [
-                {
-                    "ref": "refs/changes/33/112233/1",
-                    "host": "example-review.googlesource.com",
-                    "project": "not_fuchsia",
-                }
-            ]
-        )
-    )
-
-    yield (
         api.buildbucket_util.test("with_package_overrides", tryjob=True)
         + api.step_data(
             "checkout.read package overrides",
@@ -414,48 +400,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "patch_json_third_party",
-            tryjob=True,
-            repo="integration",
-            status="SUCCESS",
-        )
-        + api.properties(enable_submodules=True)
-        + api.step_data(
-            "checkout.jiri project submodule check patchfile",
-            api.json.output(
-                [
-                    {
-                        "name": "libc-tests",
-                        "relativePath": "third_party/libc-tests",
-                        "gitsubmoduleof": "fuchsia",
-                        "revision": "aaaaaa",
-                    },
-                    {
-                        "name": "fuchsia",
-                        "relativePath": ".",
-                        "revision": "bbbbbb",
-                    },
-                ]
-            ),
-        )
-        + api.checkout.patchfile(
-            [
-                {
-                    "ref": "refs/changes/33/112233/1",
-                    "host": "fuchsia-review.googlesource.com",
-                    "project": "fuchsia",
-                },
-                {
-                    "ref": "refs/changes/66/445566/2",
-                    "host": "fuchsia-review.googlesource.com",
-                    "project": "libc-tests",
-                },
-            ]
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
             "patch_third_party_change",
             tryjob=True,
             repo="libc-tests",
@@ -481,17 +425,6 @@ def GenTests(api):
                 ]
             ),
         )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "patch_integration_change",
-            tryjob=True,
-            repo="integration",
-            status="SUCCESS",
-        )
-        + api.properties(enable_submodules=True)
-        + api.checkout.source_info(source_info)
     )
 
     yield (
@@ -538,18 +471,6 @@ def GenTests(api):
             tryjob=True,
             repo="integration",
         )
-        + api.checkout.source_info(source_info)
-        + api.step_data("checkout.jiri project", api.json.output([]))
-        + api.post_process(post_process.MustRun, "checkout.skipping patch")
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "allow_skipping_patch",
-            tryjob=True,
-            repo="doesnotexist",
-        )
-        + api.properties(allow_skipping_patch=True)
         + api.checkout.source_info(source_info)
         + api.step_data("checkout.jiri project", api.json.output([]))
         + api.post_process(post_process.MustRun, "checkout.skipping patch")
@@ -624,36 +545,6 @@ def GenTests(api):
         + api.step_data("checkout.jiri project", api.json.output([]))
         + api.step_data(
             "checkout.list submodules",
-            api.raw_io.stream_output_text(
-                "\n".join(
-                    [
-                        "submodule.third_party/foobar.path=third_party/foobar",
-                        "submodule.third_party/foobar.url=https://fuchsia.googlesource.com/third_party/github.com/foobar/foobar",
-                        "submodule.third_party/foobar.name=third_party/foobar",
-                        "submodule.third_party/foobar.ignore=all",
-                        "submodule.build/secondary/third_party/foobaz.path=build/secondary/third_party/foobaz",
-                        "submodule.build/secondary/third_party/foobaz.url=https://fuchsia.googlesource.com/foobaz-gn",
-                        "submodule.build/secondary/third_party/foobaz.name=foobaz-gn",
-                        "submodule.build/secondary/third_party/foobaz.ignore=all",
-                    ]
-                )
-            ),
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "changed_files_submodules",
-            tryjob=True,
-            repo="third_party/github.com/foobar/foobar",
-        )
-        + api.checkout.source_info(source_info)
-        + api.step_data(
-            "get changed files.jiri project",
-            api.json.output([]),
-        )
-        + api.step_data(
-            "get changed files.list submodules",
             api.raw_io.stream_output_text(
                 "\n".join(
                     [

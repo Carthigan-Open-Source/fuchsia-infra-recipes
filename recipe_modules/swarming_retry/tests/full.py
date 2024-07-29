@@ -268,9 +268,6 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test_api.collect_data([test_api.passed_task("task", 104)], iteration=4)
     )
 
-    # Test case where we want to get multiple successful runs of the same
-    # task (run_count > 1).
-
     # Test the simple case where there are no failures of the task.
     yield (
         api.test("multirun_without_failures", status="SUCCESS")

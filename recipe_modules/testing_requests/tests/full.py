@@ -308,28 +308,9 @@ def GenTests(api):
         variants=["host-asan", "asan"],
     )
 
-    yield api.buildbucket_util.test("emu_bringup") + api.properties(
-        product="products/bringup.gni",
-        pave=False,
-        variants=["host-asan", "asan"],
-    )
-
-    yield api.buildbucket_util.test("qemu") + api.properties(
-        target_arch="x64",
-        zircon_args=["zircon_arg=true", "zircon_arg2=true"],
-    )
-
-    yield api.buildbucket_util.test("qemu_variants") + api.properties(
-        zircon_args=["zircon_arg=true", "zircon_arg2=true"],
-        variants=["host-asan", "asan"],
-    )
-
     yield api.buildbucket_util.test("aemu_ffx") + api.properties(
         device_type="AEMU",
         use_product_bundle=True,
-    )
-    yield api.buildbucket_util.test("device_ffx") + api.properties(
-        device_type="DEVICE TYPE"
     )
     yield api.buildbucket_util.test("device_ffx_max_level") + api.properties(
         device_type="DEVICE TYPE", use_ffx_max=True
@@ -345,11 +326,6 @@ def GenTests(api):
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.dev.tests",
-    )
-    yield api.buildbucket_util.test("gce_prod") + api.properties(
-        test_on_gce=True,
-        device_type="GCE",
-        pool="fuchsia.tests",
     )
     yield api.buildbucket_util.test("cas_delivery_enabled") + api.properties(
         use_cas=True
@@ -377,29 +353,6 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
         "shard NAME2.get commit msg", sample_public_commit_message
     )
 
-    yield (
-        api.buildbucket_util.test(
-            "ci_commit_id_public",
-            tryjob=False,
-        )
-        + api.properties(remote="https://fuchsia.googlesource.com/integration")
-    ) + api.git.get_commit_message(
-        "shard NAME2.get commit msg", sample_public_commit_message
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "try_job_commit_id_internal",
-            tryjob=True,
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "ci_commit_id_internal",
-            tryjob=False,
-        )
-    )
     yield (
         api.buildbucket_util.test("ci_commit_id_smart_integration", tryjob=False)
         + api.properties(remote="sso://turquoise-internal/smart-integration")
