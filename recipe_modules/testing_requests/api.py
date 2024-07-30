@@ -645,9 +645,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Used by performance tests and OTA tests.
             BUILDBUCKET_ID=str(build.id) if build.id else None,
             # Used by performance and e2e tests.
-            # TODO(fxbug.dev/50210): Don't fall back to time.time() once led
-            # starts setting create_time again.
-            BUILD_CREATE_TIME=str(build.create_time.seconds or int(self.m.time.time())),
+            BUILD_CREATE_TIME=str(build.create_time.seconds),
             # Used by e2e tests.
             BUILDER_NAME=build.builder.builder,
             # Used by e2e tests.
