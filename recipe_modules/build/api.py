@@ -684,8 +684,8 @@ class _GNResults:
 
     @functools.cached_property
     def package_archives(self):
-        """The the list of package archive instances exposed by the
-        package_archives build API."""
+        """The the package archive instances exposed by the package_archives
+        build API in the form [*(archive_path, package_props)]."""
         # Get a list of individual package archive metadata JSON files.
         package_archive_manifests = self._api.file.read_json(
             "read package_archives manifest list",
@@ -695,9 +695,10 @@ class _GNResults:
             ],
         )
 
-        # Get a list of package archive variants and their paths.
-        return [
-            self._api.file.read_json(
+        package_archives = []
+        for manifest in package_archive_manifests:
+            # Extract path from dict and rebase.
+            package_archive = self._api.file.read_json(
                 "read package archive manifest",
                 self.build_dir / manifest,
                 test_data={
@@ -707,8 +708,10 @@ class _GNResults:
                     "path": "linux_x64/foo.far",
                 },
             )
-            for manifest in package_archive_manifests
-        ]
+            archive_path = self.build_dir / package_archive.pop("path")
+            package_archives.append((archive_path, package_archive))
+
+        return package_archives
 
     @functools.cached_property
     def triage_sources(self):

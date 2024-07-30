@@ -10,6 +10,7 @@ from PB.recipes.fuchsia.publish_build_artifacts import InputProperties
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/gsutil",
@@ -37,55 +38,91 @@ def RunSteps(api, props):
         use_sandboxing=props.enable_build_sandboxing,
     )
 
-    if not api.buildbucket_util.is_dev_or_try:
-        revision = str(api.buildbucket.build.input.gitiles_commit.id)
-        assert revision
-        for tool in props.tools:
-            with api.step.nest(tool.name):
-                path = build_results.tool(tool.name, os=tool.os)
-                if tool.cipd_package:
-                    assert tool.cipd_package.endswith("/${platform}"), (
-                        "package %s must have a ${platform} suffix" % tool.cipd_package
-                    )
-                    upload_to_cipd(
-                        api,
-                        tool.name,
-                        tool.cipd_package,
-                        path,
-                        checkout.root_dir,
-                        props.remote,
-                        revision,
-                    )
-                if tool.gcs_bucket:
-                    upload_to_gcs(api, tool, path)
+    cas_digests = {}
 
-        if props.package_archive_cipd_path:
-            cipd_path_tmpl = string.Template(props.package_archive_cipd_path)
+    for tool in props.tools:
+        with api.step.nest(f"resolve tool: {tool.name}"):
+            path = build_results.tool(tool.name, os=tool.os)
+            if tool.cipd_package:
+                assert tool.cipd_package.endswith(
+                    "/${platform}"
+                ), f"package {tool.cipd_package} must have a ${{platform}} suffix"
 
-            # Compute effective CIPD destinations and ensuring no collisions.
-            cipd_dest_to_package = {}
-            for package in build_results.package_archives:
-                cipd_dest = cipd_path_tmpl.substitute(package)
-                assert (
-                    cipd_dest not in cipd_dest_to_package
-                ), f"packages {cipd_dest_to_package[package]} and {package!r} resolve to the same cipd dest: {cipd_dest}"
-                cipd_dest_to_package[cipd_dest] = package
+        publish_artifact(
+            api,
+            tool.name,
+            path,
+            checkout.root_dir,
+            props.remote,
+            cas_digests,
+            tool.cipd_package,
+            tool.gcs_bucket,
+            tool.gcs_path,
+        )
 
-            # Upload each package.
-            for cipd_dest, package in cipd_dest_to_package.items():
-                with api.step.nest(cipd_dest):
-                    upload_to_cipd(
-                        api,
-                        package["name"],
-                        cipd_dest,
-                        package["path"],
-                        checkout.root_dir,
-                        props.remote,
-                        revision,
-                    )
+    if props.package_archive_cipd_path:
+        cipd_path_tmpl = string.Template(props.package_archive_cipd_path)
+
+        # Compute effective CIPD destinations and ensuring no collisions.
+        cipd_dest_to_package = {}
+        for archive_path, package_props in build_results.package_archives:
+            cipd_dest = cipd_path_tmpl.substitute(package_props)
+            assert (
+                cipd_dest not in cipd_dest_to_package
+            ), f"packages {cipd_dest_to_package[cipd_dest]} and {(archive_path, package_props)!r} resolve to the same cipd dest: {cipd_dest}"
+            cipd_dest_to_package[cipd_dest] = (archive_path, package_props)
+
+        # Upload each package.
+        for cipd_dest, package in cipd_dest_to_package.items():
+            archive_path, package_props = package
+            publish_artifact(
+                api,
+                package_props["name"],
+                archive_path,
+                checkout.root_dir,
+                props.remote,
+                cas_digests,
+                cipd_dest,
+            )
+
+    if api.buildbucket_util.is_dev_or_try:
+        with api.step.nest("set cas_digests output property") as presentation:
+            presentation.properties["cas_digests"] = cas_digests
 
 
-def upload_to_cipd(api, name, cipd_pkg, path, checkout_root, remote, revision):
+def publish_artifact(
+    api,
+    name,
+    path,
+    checkout_root,
+    remote,
+    cas_digests,
+    cipd_pkg=None,
+    gcs_bucket=None,
+    gcs_path=None,
+):
+    with api.step.nest(f"publish artifact: {name}"):
+        maybe_upload_cipd(
+            api,
+            name,
+            path,
+            checkout_root,
+            remote,
+            cas_digests,
+            cipd_pkg,
+        )
+
+        maybe_upload_gcs(
+            api,
+            name,
+            path,
+            cas_digests,
+            gcs_bucket,
+            gcs_path,
+        )
+
+
+def with_package_metadata(api, name, path, checkout_root, remote):
     pkg_root = api.path.mkdtemp(name)
     api.file.copy(
         name=f"copy {name} to build artifact directory",
@@ -111,7 +148,21 @@ License File: LICENSE
 """,
         include_log=True,
     )
+    return pkg_root
 
+
+def maybe_upload_cipd(api, name, path, checkout_root, remote, cas_digests, cipd_pkg):
+    if not cipd_pkg:
+        return
+
+    pkg_root = with_package_metadata(api, name, path, checkout_root, remote)
+
+    if api.buildbucket_util.is_dev_or_try:
+        cas_digest = api.cas_util.upload(pkg_root)
+        cas_digests[cipd_pkg] = cas_digest
+        return
+
+    revision = str(api.buildbucket.build.input.gitiles_commit.id)
     api.cipd_util.upload_package(
         cipd_pkg,
         pkg_root=pkg_root,
@@ -121,14 +172,25 @@ License File: LICENSE
     )
 
 
-def upload_to_gcs(api, tool, path):
-    assert tool.gcs_path, f"tool {tool.name} specifies a gcs_bucket but no gcs_path"
+def maybe_upload_gcs(api, name, path, cas_digests, gcs_bucket, gcs_path):
+    assert bool(gcs_bucket) == bool(
+        gcs_path
+    ), f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
+
+    if not gcs_bucket:
+        return
+
+    if api.buildbucket_util.is_dev_or_try:
+        cas_digest = api.cas_util.upload(path)
+        cas_digests[f"gs://{gcs_bucket}/{gcs_path}"] = cas_digest
+        return
+
     api.gsutil.upload(
         src=path,
-        bucket=tool.gcs_bucket,
-        dst=tool.gcs_path,
-        link_name=tool.name,
-        name=f"upload {tool.name} to {tool.gcs_bucket}",
+        bucket=gcs_bucket,
+        dst=gcs_path,
+        link_name=name,
+        name=f"upload {name} to {gcs_bucket}",
     )
 
 
@@ -149,6 +211,11 @@ def GenTests(api):
                     cipd_package="tools/bar/${platform}",
                     gcs_bucket="bkt",
                     gcs_path="bar",
+                ),
+                InputProperties.Tool(
+                    name="baz",
+                    gcs_bucket="bkt",
+                    gcs_path="baz",
                 ),
             ],
             package_archive_cipd_path="base/package-${name}/cpu-${cpu}/api-${api_level}",
