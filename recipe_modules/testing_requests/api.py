@@ -170,23 +170,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         cmd = []
         ensure_file = self.m.cipd.EnsureFile()
 
-        rdb_package = "infra/tools/rdb/${platform}"
-        rdb_version = self.m.cipd_ensure.get_packages(
-            "read rdb package",
-            self.resource("rdb/cipd.ensure"),
-            test_data=f"{rdb_package} version:pinned-version",
-        )[rdb_package]
-        ensure_file.add_package(rdb_package, rdb_version, subdir=relative_cwd)
-        cmd.extend(
-            [
-                "./rdb",
-                "stream",
-                "-var",
-                f"builder:{buildbucket_build.builder.builder}",
-                "--",
-            ]
-        )
-
         outputs = []
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
@@ -378,9 +361,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             for arg in test_spec.zircon_args:
                 cmd.extend(["-zircon-args", arg])
 
-            if test_spec.upload_results_from_swarming:
-                cmd.extend("-upload-to-resultdb")
-
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:
                 qemu_config = [
@@ -560,7 +540,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.m.swarming.task_request()
             .with_name(shard.name)
             .with_tags(self._test_task_tags(buildbucket_build, build_results, shard))
-            .with_resultdb()
         )
         if service_account:
             request = request.with_service_account(service_account)

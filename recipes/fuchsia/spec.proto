@@ -284,11 +284,8 @@ message Fuchsia {
     // Either this or target_shard_duration_secs should be set, not both.
     int32 target_test_count = 33;
 
-    // Whether to upload test results from swarming.
-    bool upload_results_from_swarming = 34;
-
     // The product bundle to run tests against instead of the default
     // product.board.
-    string product_bundle_override = 35;
+    string product_bundle_override = 34;
   }
 }

@@ -32,7 +32,6 @@ class Attempt:
     has_flakes = attr.ib(type=bool, default=False)
     task_outputs_link = attr.ib(type=str, default=None)
     logs = attr.ib(type=dict, default=attr.Factory(dict))
-    upload_results_from_swarming = attr.ib(type=bool, default=False)
 
     def __attrs_post_init__(self):
         # The led module gives the host and the id, but the swarming module
