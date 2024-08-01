@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/autocorrelator/linux-amd64
-	git_revision:9b070ed7c44205f19d3f488e1ffc3d7dc75b9462
-	Y3rgmYBB5TT_BLae6wbkgzucuyuDYKgO9QErjfByKWkC
+	git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
+	OSYyWlhobX10O6viB5M3b1QScZayzw8iBk0U-BhTA9EC
 
 fuchsia/infra/autocorrelator/mac-amd64
-	git_revision:9b070ed7c44205f19d3f488e1ffc3d7dc75b9462
-	YMKZ1gVqCKc8TuaUh_RIHR7yBG6k6I7ziUHBKACToDAC
+	git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
+	wlyJPTI5Pa1NO_wkPzUwE-ViVkBY-xR1_q8Z0w6z5oEC
 
 fuchsia/infra/autocorrelator/mac-arm64
-	git_revision:9b070ed7c44205f19d3f488e1ffc3d7dc75b9462
-	R_qDTJzOLtphmFAJfKfGl_oWGFA72ZYXqH7w7HlPbSYC
+	git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
+	4qdcX2ieciZL8fQOg-ybM1chD0GiNIx696EzDVstiD4C
