@@ -37,7 +37,9 @@ CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
+NINJA_SUBBUILDS_JSON = "ninja_subbuilds.json"
 RBE_CONFIG_JSON = "rbe_config.json"
+RBE_SETTINGS_JSON = "rbe_settings.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 PACKAGE_ARCHIVES_JSON = "package_archives.json"
 PARTITIONS_JSON = "partitions.json"
@@ -863,8 +865,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # Debugging: post the list of ninja sub-builds, which is used for
             # operations like trace merging.
             self.m.file.read_text(
-                "read ninja_subbuilds.json",
-                gn_results.build_dir / "ninja_subbuilds.json",
+                f"read {NINJA_SUBBUILDS_JSON}",
+                gn_results.build_dir / NINJA_SUBBUILDS_JSON,
+            )
+
+            # Debugging: show the final RBE settings, after overrides have
+            # taken effect.
+            self.m.file.read_text(
+                f"read {RBE_SETTINGS_JSON}",
+                gn_results.build_dir / RBE_SETTINGS_JSON,
             )
 
             # Upload tests.json to Logdog so it's available to aid in debugging.
