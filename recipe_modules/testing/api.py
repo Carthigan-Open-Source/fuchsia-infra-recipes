@@ -718,6 +718,7 @@ class TestingApi(recipe_api.RecipeApi):
     FuchsiaTestResults = FuchsiaTestResults
 
     TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
+    _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
 
     def extract_test_results(self, step_name, task_result):
         """Extracts test results from task_result.
@@ -839,6 +840,7 @@ class TestingApi(recipe_api.RecipeApi):
         failed_tasks = []
         failed_tests = []
         failed_tests_no_tefmo = []
+        failed_infra_tests = []
         for task in tasks:
             if task.failed:
                 failed_tasks.append(task.name)
@@ -847,6 +849,11 @@ class TestingApi(recipe_api.RecipeApi):
                 if attempt.test_results:
                     failed_tests.extend(
                         t["name"] for t in attempt.test_results.failed_tests
+                    )
+                    failed_infra_tests.extend(
+                        t["name"]
+                        for t in attempt.test_results.failed_tests
+                        if t.get("result") == self._TEST_RESULT_INFRA_FAILURE
                     )
                     failed_tests_no_tefmo.extend(
                         t["name"]
@@ -880,9 +887,10 @@ class TestingApi(recipe_api.RecipeApi):
         # bulleted list, so the summary will not be collapsed in the LUCI UI.
         if len(failure_counts) == 1:
             test, failure_count = failure_counts.popitem()
-            raise self.m.step.StepFailure(
-                f"{header} {_test_description(test, failure_count)}"
-            )
+            error_message = f"{header} {_test_description(test, failure_count)}"
+            if failed_infra_tests:
+                raise self.m.step.InfraFailure(error_message)
+            raise self.m.step.StepFailure(error_message)
 
         error_lines = [
             header,
@@ -909,6 +917,12 @@ class TestingApi(recipe_api.RecipeApi):
         hidden_tests = len(failure_counts) - tests_to_present
         if hidden_tests > 0:
             error_lines.append(f"- ({int(hidden_tests)} more)")
+
+        # Raise InfraFuilure to turn build purple if at least one test
+        # failure was a result of infrastructure issues.
+        if failed_infra_tests:
+            raise self.m.step.InfraFailure("\n".join(error_lines))
+
         raise self.m.step.StepFailure("\n".join(error_lines))
 
     def passed_test_msg(self, results):

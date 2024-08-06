@@ -560,3 +560,65 @@ def GenTests(api):
             shard_name="fuchsia-0003", iteration=1, run_count_per_test=2
         )
     )
+
+    yield (
+        api.buildbucket_util.test("many_infra_failures", status="INFRA_FAILURE")
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(devive_type="NUC"),
+                    tests=tests,
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="170",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                )
+            ]
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            failure=True,
+            iteration=0,
+            test_status="INFRA_FAIL",
+            tefmocheck_failure=True,
+            tests=tests,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("single_infra_failure", status="INFRA_FAILURE")
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(devive_type="QEMU"),
+                    tests=multiplied_tests,
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="650",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                )
+            ],
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            failure=True,
+            iteration=0,
+            test_status="INFRA_FAIL",
+            tefmocheck_failure=True,
+            tests=multiplied_tests,
+        )
+    )
