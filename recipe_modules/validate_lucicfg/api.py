@@ -154,11 +154,19 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         for project_dir in project_dirs:
             project = self.m.path.basename(project_dir)
 
-            live_bb_config = self.m.luci_config.buildbucket(project=project)
+            live_bb_config = self.m.luci_config.buildbucket(
+                project=project,
+                # lucicfg may use newer versions of the config proto files than
+                # recipes and may emit fields that recipes don't know about,
+                # which should be ignored here.
+                allow_unknown_fields=True,
+            )
             all_live_builders.update(self._all_builder_names(project, live_bb_config))
 
             local_bb_config = self.m.luci_config.buildbucket(
-                project=project, local_dir=project_dir / "luci"
+                project=project,
+                local_dir=project_dir / "luci",
+                allow_unknown_fields=True,
             )
             all_local_builders.update(self._all_builder_names(project, local_bb_config))
 
@@ -172,7 +180,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 continue
 
             local_cq_config = self.m.luci_config.commit_queue(
-                project=project, local_dir=project_dir / "luci"
+                project=project,
+                local_dir=project_dir / "luci",
+                allow_unknown_fields=True,
             )
 
             # Make sure that the new CQ config won't try to trigger non-existent builders.
@@ -185,7 +195,10 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 )
                 raise self.m.step.StepFailure(msg)
 
-            live_cq_config = self.m.luci_config.commit_queue(project=project)
+            live_cq_config = self.m.luci_config.commit_queue(
+                project=project,
+                allow_unknown_fields=True,
+            )
             # Make sure that the existing CQ config won't try to trigger builders
             # that we're deleting.
             nonexistent_builders = self._nonexistent_cq_builders(
