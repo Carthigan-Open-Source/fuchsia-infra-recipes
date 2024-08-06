@@ -258,7 +258,14 @@ class ReleaseApi(recipe_api.RecipeApi):
         if add_track:
             next_candidate = int(str(release_version.candidate) + "001")
         else:
-            next_candidate = release_version.candidate + candidate_version_increment
+            # For example, if the current candidate is 5 and candidate_version_increment
+            # is 100, the next candidate should be 100 rather than 105.
+            # Similarly, if candidate_version_increment is 1 the next candidate should be 6.
+            next_candidate = (
+                release_version.candidate
+                - (release_version.candidate % candidate_version_increment)
+                + candidate_version_increment
+            )
         return attr.evolve(release_version, candidate=next_candidate)
 
     def get_release_versions(self, ref, repo_path, date=DATE_PATTERN):

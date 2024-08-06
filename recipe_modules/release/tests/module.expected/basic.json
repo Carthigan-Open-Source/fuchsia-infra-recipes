@@ -198,6 +198,35 @@
   {
     "cmd": [
       "git",
+      "--no-pager",
+      "tag",
+      "--merged",
+      "foo"
+    ],
+    "name": "get release versions on foo (3)",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/MILESTONE",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "get major number (5)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@MILESTONE@0@@@",
+      "@@@STEP_LOG_END@MILESTONE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "describe",
       "--tags",
       "--exact-match",
@@ -242,21 +271,10 @@
   {
     "cmd": [
       "git",
-      "--no-pager",
-      "tag",
-      "--merged",
-      "foo"
-    ],
-    "name": "get release versions on foo (3)",
-    "timeout": 600.0
-  },
-  {
-    "cmd": [
-      "git",
       "describe",
       "--tags",
       "--exact-match",
-      "not_a_tag"
+      "foo"
     ],
     "name": "map ref to release version (6)",
     "timeout": 300.0
@@ -267,9 +285,53 @@
       "describe",
       "--tags",
       "--exact-match",
-      "not_a_tag"
+      "foo"
     ],
     "name": "map ref to release version (7)",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "git",
+      "--no-pager",
+      "tag",
+      "--merged",
+      "foo"
+    ],
+    "name": "get release versions on foo (4)",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "not_a_tag"
+    ],
+    "name": "map ref to release version (8)",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "not_a_tag"
+    ],
+    "name": "map ref to release version (9)",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "not_a_tag"
+    ],
+    "name": "map ref to release version (10)",
     "timeout": 300.0
   },
   {
@@ -280,7 +342,7 @@
       "--exact-match",
       ""
     ],
-    "name": "map ref to release version (8)",
+    "name": "map ref to release version (11)",
     "timeout": 300.0
   },
   {
