@@ -17006,8 +17006,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17060,8 +17059,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17115,8 +17113,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17190,8 +17187,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17255,8 +17251,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17312,8 +17307,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17376,8 +17370,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17437,8 +17430,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17488,8 +17480,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17563,8 +17554,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17628,8 +17618,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17685,8 +17674,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17752,8 +17740,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17810,8 +17797,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17865,8 +17851,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17917,8 +17902,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -17971,8 +17955,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18032,8 +18015,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18112,8 +18094,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18176,8 +18157,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18264,8 +18244,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18328,8 +18307,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18389,8 +18367,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18445,8 +18422,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18512,8 +18488,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18859,8 +18834,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18917,8 +18891,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [
@@ -18986,8 +18959,7 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "RBE_use_gce_credentials": "true"
     },
     "env_prefixes": {
       "PATH": [

@@ -1067,7 +1067,6 @@ def RunSteps(
         env = {
             "CLANG_MODULE_CACHE_PATH": "",
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
-            "VPYTHON_DEFAULT_SPEC": api.resource("clang.vpython"),
         }
 
         if api.platform.is_linux:

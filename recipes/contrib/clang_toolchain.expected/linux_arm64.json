@@ -11370,8 +11370,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11408,8 +11407,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11447,8 +11445,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -11506,8 +11503,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11555,8 +11551,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11596,8 +11591,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11644,8 +11638,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11706,8 +11699,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11755,8 +11747,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11796,8 +11787,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11847,8 +11837,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11888,8 +11877,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -11926,8 +11914,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/llvm_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -11962,8 +11949,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/lldb_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -12000,8 +11986,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -12043,8 +12028,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -12107,8 +12091,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -12155,8 +12138,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -12227,8 +12209,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -12275,8 +12256,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -12319,8 +12299,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -12359,8 +12338,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp"
     },
     "env_prefixes": {
       "PATH": [
@@ -12410,8 +12388,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp"
     },
     "env_prefixes": {
       "PATH": [
@@ -12592,8 +12569,7 @@
       "LIT_FILTER": "",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -12634,8 +12610,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER": "",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
-      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py"
     },
     "env_prefixes": {
       "PATH": [
@@ -12687,8 +12662,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER": "",
       "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
-      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-of-vectors/TestVectorOfVectorsFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py"
     },
     "env_prefixes": {
       "PATH": [
