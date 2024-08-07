@@ -564,6 +564,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         cfg = self.m.luci_config.commit_queue(
             project=project_config.name,
             config_name=project_config.cq_config_name or "commit-queue.cfg",
+            allow_unknown_fields=True,
         )
 
         builders = set()
