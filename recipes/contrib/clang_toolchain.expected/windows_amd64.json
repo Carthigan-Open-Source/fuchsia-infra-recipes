@@ -9881,6 +9881,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -9921,6 +9922,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -9962,6 +9964,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "NINJA_STATUS": "[%f/%t](%r) ",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10023,6 +10026,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10074,6 +10078,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10117,6 +10122,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10167,6 +10173,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10231,6 +10238,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10282,6 +10290,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10325,6 +10334,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10379,6 +10389,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10423,6 +10434,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10463,6 +10475,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]\\llvm_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10501,6 +10514,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]\\lldb_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10541,6 +10555,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10582,6 +10597,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10627,6 +10643,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10693,6 +10710,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10743,6 +10761,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10805,6 +10824,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10855,6 +10875,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10901,6 +10922,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
       "NINJA_STATUS": "[%f/%t](%r) ",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10942,6 +10964,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -10994,6 +11017,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
+      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources\\clang.vpython",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
