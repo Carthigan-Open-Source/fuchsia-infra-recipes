@@ -50,6 +50,7 @@ class ChangeListUtilApi(recipe_api.RecipeApi):
             step_test_data=lambda: self.m.json.test_api.output(
                 {"builders": ["foo", "bar", "baz"]}
             ),
+            infra_step=True,
         ).json.output["builders"]
 
     @property

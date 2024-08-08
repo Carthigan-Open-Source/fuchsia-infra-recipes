@@ -100,6 +100,7 @@
       "/path/to/tmp/json",
       "-trigger-all-presubmit"
     ],
+    "infra_step": true,
     "name": "fetch required postsubmit builders",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
