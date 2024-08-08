@@ -748,7 +748,8 @@ class JiriApi(recipe_api.RecipeApi):
     def _run(self, *args, **kwargs):
         """Return a jiri command step."""
         subcommand = args[0]  # E.g., 'init' or 'update'
-        flags = [
+        full_cmd = [
+            self.jiri,
             "-vv",
             "-time",
             # Dump timing stats to a separate file to avoid polluting the main
@@ -756,9 +757,7 @@ class JiriApi(recipe_api.RecipeApi):
             "-timefile",
             self.m.raw_io.output_text(name="timing_stats", add_output_log=True),
             f"-j={int(self.m.platform.cpu_count)}",
-        ] + list(args[1:])
-
-        full_cmd = [self.jiri, subcommand] + flags
+        ] + list(args)
 
         name = kwargs.pop("name", "jiri " + subcommand)
         try:

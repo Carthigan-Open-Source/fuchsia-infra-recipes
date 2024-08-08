@@ -139,12 +139,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "init",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "init",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -185,12 +185,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "import",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "import",
       "-name",
       "integration",
       "-revision",
@@ -247,12 +247,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "update",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "update",
       "-autoupdate=false",
       "-attempts=1",
       "-gc=true",
@@ -289,12 +289,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "runp",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "runp",
       "--",
       "git",
       "clean",
@@ -313,12 +313,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "project",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "project",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -336,12 +336,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "snapshot",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "snapshot",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -375,12 +375,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "check-clean",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
-      "-j=8"
+      "-j=8",
+      "check-clean"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri check-clean",
@@ -393,12 +393,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "project",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "project",
       "-json-output",
       "/path/to/tmp/json",
       "integration"
@@ -465,12 +465,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "project",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "project",
       "-json-output",
       "/path/to/tmp/json",
       "-list-remote-projects",
