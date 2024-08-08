@@ -104,9 +104,6 @@ def RunSteps(
     use_breakpad = host_platform == "linux-amd64"
 
     build_lldb = props.enable_lldb if props.enable_lldb != None else False
-    # TODO(haowei): A one time workaround to skip LLDB build due
-    # its instability and release requirement.
-    build_lldb = props.override_lldb
     should_build_ncurses = (
         build_lldb
         and target_platform != "mac-arm64"
@@ -2142,7 +2139,6 @@ def GenTests(api):
                 tot_builders=tot_builders,
                 reverts=["b" * 40],
                 enable_lldb=True,
-                override_lldb=True,
             )
         )
 
@@ -2162,7 +2158,6 @@ def GenTests(api):
                 do_2stage=True,
                 upload_package=True,
                 enable_lldb=True,
-                override_lldb=True,
             )
             + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
@@ -2182,7 +2177,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             enable_lldb=True,
-            override_lldb=True,
         )
     )
 
@@ -2202,7 +2196,6 @@ def GenTests(api):
             tot_builders=tot_builders,
             upload_package=True,
             enable_lldb=True,
-            override_lldb=True,
         )
     )
 
@@ -2241,7 +2234,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             enable_lldb=True,
-            override_lldb=True,
         )
     )
 
@@ -2260,7 +2252,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             enable_lldb=True,
-            override_lldb=True,
         )
     )
 
@@ -2279,7 +2270,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             enable_lldb=True,
-            override_lldb=True,
         )
     )
 
@@ -2298,7 +2288,6 @@ def GenTests(api):
             tot_builders=tot_builders,
             use_rbe=True,
             enable_lldb=True,
-            override_lldb=True,
         )
     )
 
@@ -2317,7 +2306,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             enable_lldb=True,
-            override_lldb=True,
         )
         + api.step_data("clang.build", retcode=1)
     )

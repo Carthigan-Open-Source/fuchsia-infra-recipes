@@ -59,7 +59,4 @@ message InputProperties {
 
   // Enable LLDB build.
   bool enable_lldb = 15;
-
-  // LLDB Build override.
-  bool override_lldb = 16;
 }
