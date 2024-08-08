@@ -4707,7 +4707,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fuchsia/out/cargo_target/x86_64-fuchsia/doc",
+      "[START_DIR]/fuchsia/out/cargo_target/x86_64-unknown-fuchsia/doc",
       "[START_DIR]/fuchsia/firebase/public/rust"
     ],
     "infra_step": true,
@@ -4736,7 +4736,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia/out/cargo_target/x86_64-fuchsia/doc/host"
+      "[START_DIR]/fuchsia/out/cargo_target/x86_64-unknown-fuchsia/doc/host"
     ],
     "infra_step": true,
     "luci_context": {

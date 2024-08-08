@@ -164,12 +164,12 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     # Move the output to the docs directory.
     api.file.move(
         "move output to docs",
-        cargo_dir.joinpath("x86_64-fuchsia", "doc"),
+        cargo_dir.joinpath("x86_64-unknown-fuchsia", "doc"),
         docs_dir.joinpath("public", "rust"),
     )
     api.file.rmtree(
         "remove crate named 'host'",
-        cargo_dir.joinpath("x86_64-fuchsia", "doc", "host"),
+        cargo_dir.joinpath("x86_64-unknown-fuchsia", "doc", "host"),
     )
     api.file.move(
         "move host output to docs",
