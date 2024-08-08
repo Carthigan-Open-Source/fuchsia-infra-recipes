@@ -53,25 +53,20 @@ just revert this change.
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
-        manifest=props.manifest,
-        remote=props.roll_options.remote,
-        project=props.project,
-        build_input=build_pb2.Build.Input(),
-    )
-    manifest_path = checkout_dir / props.web_engine_manifest_path
+    web_engine_checkout_dir = jiri_checkout(api, props.web_engine_checkout_params)
+    fuchsia_checkout_dir = jiri_checkout(api, props.fuchsia_checkout_params)
 
-    # Save chromium_ref here.
-    chromium_ref = None
     # The version tag you get is of the form 'version:100.1222.33.4'. So
     # we need to parse the Chromium tag out.
-    with api.context(cwd=checkout_dir):
+    with api.context(cwd=web_engine_checkout_dir):
         chromium_ref = api.jiri.read_manifest_element(
-            manifest=manifest_path,
+            # TODO(fxbug.dev/354032855): Delete `removeprefix()` call after
+            # removing "integration/" prefix from the properties.
+            manifest=web_engine_checkout_dir / props.web_engine_manifest_path,
             element_type="package",
             element_name=props.web_engine_element_name,
         )["version"]
-        chromium_branch = chromium_ref.removeprefix("version:")
+    chromium_branch = chromium_ref.removeprefix("version:")
 
     with api.step.nest("find ICU commit ID in chromium"):
         deps_contents = api.gitiles.fetch(
@@ -83,9 +78,10 @@ def RunSteps(api, props):
         ).decode("utf-8")
         with api.step.nest("parse commit ID"):
             chromium_icu_commit_id = extract_revision_from_deps(api, deps_contents)
-    with api.context(cwd=checkout_dir):
+
+    with api.context(cwd=fuchsia_checkout_dir):
         fuchsia_icu_commit_id = api.jiri.read_manifest_element(
-            manifest=props.icu_manifest,
+            manifest=fuchsia_checkout_dir / props.icu_manifest,
             element_type="project",
             element_name=props.icu_project_name,
         )["revision"]
@@ -152,7 +148,7 @@ def RunSteps(api, props):
     # If there is something to roll, update the manifest with the new commit ID,
     # and commit that change.
     commit_dir = None
-    with api.context(cwd=checkout_dir):
+    with api.context(cwd=fuchsia_checkout_dir):
         # TODO(349843088) Delete edit_manifest call once submodules are source-of-truth.
         try:
             api.jiri.edit_manifest(
@@ -160,9 +156,9 @@ def RunSteps(api, props):
                 projects=[(props.icu_project_name, chromium_icu_commit_id)],
             )
             # If editing a Jiri manifest, the change will be in the integration repository.
-            commit_dir = checkout_dir / props.project
+            commit_dir = fuchsia_checkout_dir / props.fuchsia_checkout_params.project
         except api.step.StepFailure:
-            with api.context(cwd=checkout_dir):
+            with api.context(cwd=fuchsia_checkout_dir):
                 api.git.submodule_update(
                     paths=props.icu_submodule_path,
                     # We don't initialize submodules during the checkout. `git
@@ -176,7 +172,7 @@ def RunSteps(api, props):
                 api.git.raw_checkout(ref="FETCH_HEAD")
                 # If updating a submodule pin, the change will be in the checkout
                 # root repository (fuchsia.git).
-                commit_dir = checkout_dir
+                commit_dir = fuchsia_checkout_dir
 
     commit_message = COMMIT_MESSAGE.format(
         element=props.icu_project_name,
@@ -191,6 +187,17 @@ def RunSteps(api, props):
     )
 
     return api.auto_roller.raw_result(change)
+
+
+def jiri_checkout(api, params: InputProperties.CheckoutParams):
+    return api.checkout.with_options(
+        manifest=params.manifest,
+        remote=params.remote,
+        project=params.project,
+        build_input=build_pb2.Build.Input(),
+        fetch_packages=False,
+        step_name=f"checkout {params.remote}",
+    )
 
 
 # The content marker in meta/contents denoting a line item containing the
@@ -286,13 +293,18 @@ def GenTests(api):
         props = {
             "icu_project_name": "chromium/deps/icu@test",
             "web_engine_manifest_path": "internal/third_party/chromium/nest_sd_canary",
-            "project": "integration",
-            "manifest": "fuchsia/minimal",
+            "fuchsia_checkout_params": {
+                "remote": "sso://foo/integration",
+                "project": "integration",
+                "manifest": "man",
+            },
+            "web_engine_checkout_params": {
+                "remote": "sso://foo/other-integration",
+                "project": "other-integration",
+                "manifest": "man",
+            },
             "web_engine_element_name": "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
             "icu_manifest": "fuchsia/third_party/icu",
-            "roll_options": {
-                "remote": "sso://turquoise-internal/integration",
-            },
         }
         props.update(**kwargs)
         return api.properties(**props)

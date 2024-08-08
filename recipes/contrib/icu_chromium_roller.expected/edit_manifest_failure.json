@@ -1,10 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout",
+    "name": "checkout sso://foo/other-integration",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"fuchsia/minimal\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://turquoise-internal/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"man\", \"manifest_project\": \"other-integration\", \"manifest_remote\": \"sso://foo/other-integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -17,10 +17,10 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/turquoise-internal-integration"
+      "[START_DIR]/foo-other-integration"
     ],
     "infra_step": true,
-    "name": "checkout.ensure checkout dir",
+    "name": "checkout sso://foo/other-integration.ensure checkout dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -30,12 +30,12 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://turquoise-internal.googlesource.com/integration",
+      "https://foo.googlesource.com/other-integration",
       "main"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.resolve head of 'main' branch",
+    "name": "checkout sso://foo/other-integration.resolve head of 'main' branch",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -45,14 +45,14 @@
   },
   {
     "cmd": [],
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}",
+    "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages",
+    "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -68,9 +68,9 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
+    "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
@@ -79,7 +79,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
+    "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -96,9 +96,9 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
+    "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -116,9 +116,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
+    "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -150,11 +150,11 @@
       "-fetch-optional=",
       "-enable-submodules=false",
       "-force-disable-submodules-infra-only=true",
-      "[START_DIR]/turquoise-internal-integration"
+      "[START_DIR]/foo-other-integration"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.jiri init",
+    "name": "checkout sso://foo/other-integration.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -169,12 +169,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/turquoise-internal-integration/.jiri_root/config",
+      "[START_DIR]/foo-other-integration/.jiri_root/config",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.read jiri config",
+    "name": "checkout sso://foo/other-integration.read jiri config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config@@@"
@@ -190,15 +190,15 @@
       "-j=8",
       "import",
       "-name",
-      "integration",
+      "other-integration",
       "-revision",
       "h3ll0",
-      "fuchsia/minimal",
-      "sso://turquoise-internal/integration"
+      "man",
+      "sso://foo/other-integration"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.jiri import",
+    "name": "checkout sso://foo/other-integration.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -217,9 +217,9 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.ensure git cache dir",
+    "name": "checkout sso://foo/other-integration.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -235,9 +235,9 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.write git cache guard file",
+    "name": "checkout sso://foo/other-integration.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -257,9 +257,9 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.jiri update",
+    "name": "checkout sso://foo/other-integration.jiri update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -276,9 +276,9 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.remove git cache guard file",
+    "name": "checkout sso://foo/other-integration.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -298,9 +298,80 @@
       "-ff",
       "-d"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
-    "name": "checkout.git clean",
+    "name": "checkout sso://foo/other-integration.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout sso://foo/integration",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"man\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://foo/integration\", \"patches\": []}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/foo-integration"
+    ],
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://foo.googlesource.com/integration",
+      "main"
+    ],
+    "cwd": "[START_DIR]/foo-integration",
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.resolve head of 'main' branch",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "init",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-fetch-optional=",
+      "-enable-submodules=false",
+      "-force-disable-submodules-infra-only=true",
+      "[START_DIR]/foo-integration"
+    ],
+    "cwd": "[START_DIR]/foo-integration",
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -315,16 +386,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/turquoise-internal-integration/package_overrides.json",
+      "[START_DIR]/foo-integration/.jiri_root/config",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
-    "name": "checkout.read package overrides",
+    "name": "checkout sso://foo/integration.read jiri config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@package_overrides.json@\"\"@@@",
-      "@@@STEP_LOG_END@package_overrides.json@@@"
+      "@@@STEP_LOG_END@config@@@"
     ]
   },
   {
@@ -335,16 +405,100 @@
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
-      "run-hooks",
-      "-attempts=3"
+      "import",
+      "-name",
+      "integration",
+      "-revision",
+      "h3ll0",
+      "man",
+      "sso://foo/integration"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
-    "env": {
-      "HOME": "[START_DIR]/turquoise-internal-integration",
-      "INFRA_RECIPES": "1"
-    },
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
-    "name": "checkout.jiri run-hooks",
+    "name": "checkout sso://foo/integration.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/foo-integration",
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "update",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-gc=true",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "cwd": "[START_DIR]/foo-integration",
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.jiri update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/foo-integration",
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "runp",
+      "--",
+      "git",
+      "clean",
+      "-ff",
+      "-d"
+    ],
+    "cwd": "[START_DIR]/foo-integration",
+    "infra_step": true,
+    "name": "checkout sso://foo/integration.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -364,9 +518,9 @@
       "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
       "-template",
       "{\n  \"attributes\": \"{{.Attributes}}\",\n  \"internal\": \"{{.Internal}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"platforms\": \"{{.Platforms}}\",\n  \"version\": \"{{.Version}}\"\n}",
-      "[START_DIR]/turquoise-internal-integration/internal/third_party/chromium/nest_sd_canary"
+      "[START_DIR]/foo-other-integration/internal/third_party/chromium/nest_sd_canary"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-other-integration",
     "name": "read manifest for chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -504,9 +658,9 @@
       "chromium/deps/icu@test",
       "-template",
       "{\n  \"gerrithost\": \"{{.GerritHost}}\",\n  \"githooks\": \"{{.GitHooks}}\",\n  \"historydepth\": \"{{.HistoryDepth}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"remotebranch\": \"{{.RemoteBranch}}\",\n  \"revision\": \"{{.Revision}}\"\n}",
-      "fuchsia/third_party/icu"
+      "[START_DIR]/foo-integration/fuchsia/third_party/icu"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "name": "read manifest for chromium/deps/icu@test",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -546,7 +700,7 @@
       "chromium/deps/icu@test=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "fuchsia/third_party/icu"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "name": "jiri edit",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -577,7 +731,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "name": "git submodule update",
     "timeout": 600.0
   },
@@ -590,7 +744,7 @@
       "origin",
       "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "name": "git fetch",
     "timeout": 1200.0
   },
@@ -600,7 +754,7 @@
       "checkout",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "name": "git checkout",
     "timeout": 600.0
   },
@@ -612,7 +766,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "name": "check for no-op commit",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -626,7 +780,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "git add",
     "timeout": 300.0
@@ -637,7 +791,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "git rev-parse",
     "timeout": 300.0
@@ -656,7 +810,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
     "timeout": 300.0,
@@ -684,7 +838,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
     "timeout": 300.0,
@@ -714,7 +868,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
@@ -742,7 +896,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -762,7 +916,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -785,13 +939,13 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-query",
       "-host",
-      "https://turquoise-internal-review.googlesource.com",
+      "https://-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "check for identical roll",
     "timeout": 600,
@@ -806,7 +960,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"DETAILED_ACCOUNTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -821,7 +975,7 @@
       "-a",
       "--no-verify"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "git commit",
     "timeout": 600.0
@@ -835,21 +989,21 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "git push",
     "timeout": 180.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://turquoise-internal-review.googlesource.com/q/integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91@@@"
+      "@@@STEP_LINK@gerrit link@https://-review/q/~main~Ic42e2adc21e51877c21ce043876310f40a23ba91@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"host\": \"turquoise-internal-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"host\": \"-review\"}]@@@"
     ]
   },
   {
@@ -861,9 +1015,9 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-detail",
       "-host",
-      "https://turquoise-internal-review.googlesource.com",
+      "https://-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DETAILED_ACCOUNTS\"]}}",
+      "{\"change_id\": \"~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DETAILED_ACCOUNTS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -890,7 +1044,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
@@ -899,11 +1053,11 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://turquoise-internal-review.googlesource.com/q/integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91@@@"
+      "@@@STEP_LINK@gerrit link@https://-review.googlesource.com/q/~main~Ic42e2adc21e51877c21ce043876310f40a23ba91@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://turquoise-internal-review.googlesource.com/q/integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91)"
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://-review/q/~main~Ic42e2adc21e51877c21ce043876310f40a23ba91)"
   }
 ]

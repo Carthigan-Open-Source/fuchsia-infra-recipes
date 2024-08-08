@@ -317,7 +317,7 @@ def _nest(func):
     """
 
     @functools.wraps(func)
-    def wrapper(self, *args, **kwargs):
+    def wrapper(self, *args, step_name="checkout", **kwargs):
         if self._presentation:
             # Nesting was already set up by a parent function call, no need to
             # do anything else.
@@ -332,7 +332,7 @@ def _nest(func):
             not self.m.context.infra_step
         ), f"api.checkout.{func.__name__}() must not be wrapped with api.context(infra_steps=True)"
 
-        with self.m.step.nest("checkout") as pres:
+        with self.m.step.nest(step_name) as pres:
             self._presentation = pres
             try:
                 ret = func(self, *args, **kwargs)
