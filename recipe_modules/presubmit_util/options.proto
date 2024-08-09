@@ -28,6 +28,10 @@ message DownstreamProject {
 
   // Gerrit label to check for presumbmit status.
   string presubmit_status_gerrit_label = 7;
+
+  // Script to run to update the upstream version in the downstream repository,
+  // see go/fuchsiahugger.
+  string update_script = 8;
 }
 
 message Options {

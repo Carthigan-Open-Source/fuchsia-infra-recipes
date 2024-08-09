@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import json
+import re
 
 from recipe_engine import recipe_api
 
@@ -130,15 +131,54 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             downstream_project.gerrit_project
         ), "Either both gerrit_host and gerrit_projects must be supplied, or neither."
         assert (
-            file_edits or gclient_variables
-        ), "Either file_edits, package_overrides, or gclient_variables must be specified to meaningfully run a presubmit."
+            file_edits or gclient_variables or downstream_project.update_script
+        ), "Either file_edits, package_overrides, gclient_variables, or update_script must be specified to meaningfully run a presubmit."
+
+        change_num = None
+
+        if downstream_project.update_script:
+            assert (
+                downstream_project.gerrit_host and downstream_project.gerrit_project
+            ), "If update_script is set for the downstream project, gerrit_host and gerrit_project must be set."
+            assert (
+                not file_edits
+            ), "If update_script is set for the downstream project, file_edits should be None."
+            with self.m.step.nest("build and upload sdk prebuilt to git"):
+                root_checkout_dir, _ = self.m.git_checkout(
+                    "https://"
+                    + downstream_project.gerrit_host.replace("-review", "")
+                    + "/"
+                    + downstream_project.gerrit_project
+                )
+                with self.m.context(cwd=root_checkout_dir):
+                    self.m.step(
+                        f"run {downstream_project.update_script}",
+                        [
+                            root_checkout_dir / downstream_project.update_script,
+                            "--no-commit",
+                            "--build-id",
+                            self.m.buildbucket_util.id,
+                        ],
+                    )
+                    self.m.git.commit(cl_subject)
+
+                    # Parse stdout of git push to get change number.
+                    # Pushing a commit to Gerrit for review should produce stdout containing a line of the form:
+                    # remote:   https://<hostname>/c/<project>/+/<change_num> <commit_msg> [NEW]
+                    push_stdout = self.m.git.upload_cl(
+                        stdout=self.m.raw_io.output_text()
+                    ).stdout
+                    lines = push_stdout.split("\n")
+                    for line in lines:
+                        match = re.search(r"\/\+\/(\d+)", line)
+                        if match:
+                            change_num = match.group(1)
 
         # Optionally create a CL.
         # In certain cases need not edit any files to meaningfully
         # presubmit, such as when only setting gclient_variables
         # alongside presubmit selecting specific tryjobs is sufficient.
         # For these cases we need not create a CL.
-        change_num = None
         patchset_num = None
         if file_edits and downstream_project.gerrit_host:
             change_info = self._create_cl(

@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/presubmit_util",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
 ]
 
 
@@ -69,6 +70,7 @@ def GenTests(api):
         tryjobs=None,
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         presubmit_status_gerrit_label="Verified",
+        update_script=None,
     ):
         return DownstreamProject(
             name=name,
@@ -78,6 +80,7 @@ def GenTests(api):
             tryjobs=tryjobs or [],
             tryjobs_gerrit_host=tryjobs_gerrit_host,
             presubmit_status_gerrit_label=presubmit_status_gerrit_label,
+            update_script=update_script,
         )
 
     create_cl_test_data = api.presubmit_util.create_cl("foo_external_presubmit")
@@ -181,4 +184,17 @@ def GenTests(api):
                 ),
             ],
         )
+    )
+    yield (
+        api.test("project_with_update_script")
+        + api.properties(
+            downstream_projects=[downstream_project(update_script="update.sh")],
+        )
+        + api.step_data(
+            "trigger presubmits.build and upload sdk prebuilt to git.git push",
+            api.raw_io.stream_output_text(
+                "remote:   https://foobar.com/c/baz/+/1234 test"
+            ),
+        )
+        + api.presubmit_util.wait_for_cq("foo_external_presubmit", success=True)
     )
