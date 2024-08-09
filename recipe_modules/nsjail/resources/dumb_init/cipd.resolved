@@ -4,3 +4,7 @@
 fuchsia/infra/dumb_init/linux-amd64
 	git_revision:b0e40340b7d5f4a1173b26663252ee78a62db65e
 	uxtG8SV0AgStQeFgcYAKGTHLhqAu5AwfejAlZvolsZIC
+
+fuchsia/infra/dumb_init/linux-arm64
+	git_revision:b0e40340b7d5f4a1173b26663252ee78a62db65e
+	TxuRrvfOXjHuVcvm6BNBIloSO0auOARtQ-bJeTu9W_EC
