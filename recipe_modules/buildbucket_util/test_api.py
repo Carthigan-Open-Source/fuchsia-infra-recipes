@@ -10,7 +10,9 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
     # Exposed for use in examples
     MAX_SUMMARY_SIZE = BuildbucketUtilApi.MAX_SUMMARY_SIZE
 
-    def test(self, name, tryjob=False, status="SUCCESS", repo="fuchsia", **kwargs):
+    def test(
+        self, name, *args, tryjob=False, status="SUCCESS", repo="fuchsia", **kwargs
+    ):
         """Returns a test case appropriate for yielding from GenTests().
 
         Overrides the default mock build input provided by the recipe engine
@@ -25,19 +27,17 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
             repo (str): Name of the git repo URL to set in the BuildBucket
                 input.
         """
-        ret = super().test(name, status=status)
-
         kwargs.setdefault("git_repo", "https://fuchsia.googlesource.com/" + repo)
         kwargs.setdefault("execution_timeout", 10 * 60 * 60)
         # "project" here refers to LUCI project, not git/jiri project.
         kwargs.setdefault("project", "fuchsia")
         kwargs.setdefault("on_backend", True)
         if tryjob:
-            ret += self.m.buildbucket.try_build(**kwargs)
+            build = self.m.buildbucket.try_build(**kwargs)
         else:
-            ret += self.m.buildbucket.ci_build(**kwargs)
+            build = self.m.buildbucket.ci_build(**kwargs)
 
-        return ret
+        return super().test(name, build, *args, status=status, **kwargs)
 
     def tryjob_branch(self, branch):
         """Mocks the branch name returned by `triggering_branch`.
