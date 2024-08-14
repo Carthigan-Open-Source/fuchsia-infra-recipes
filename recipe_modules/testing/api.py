@@ -74,6 +74,7 @@ class FuchsiaTestResults:
     _TEST_RESULT_FAIL = "FAIL"
     _TEST_RESULT_TIMEOUT = "ABORT"
     _TEST_RESULT_SKIP = "SKIP"
+    _TEST_RESULT_INFRA_FAIL = "INFRA_FAIL"
 
     @classmethod
     def from_skipped_shard(cls, api, shard):
@@ -205,9 +206,12 @@ class FuchsiaTestResults:
     def present_tests(self, show_failures_in_red):
         def show_failed_tests(tests):
             for test in tests:
+                infra_failure = False
                 if test["result"] == self._TEST_RESULT_TIMEOUT:
                     status = "timed out"
                 else:
+                    if test["result"] == self._TEST_RESULT_INFRA_FAIL:
+                        infra_failure = True
                     status = "failed"
 
                 step = self._api.step.empty(f"{status}: {test['name']}")
@@ -224,7 +228,10 @@ class FuchsiaTestResults:
                 label = test.get("gn_label")
                 if label:
                     step.presentation.step_summary_text = label
-                if show_failures_in_red:
+
+                if infra_failure:
+                    step.presentation.status = self._api.step.INFRA_FAILURE
+                elif show_failures_in_red:
                     step.presentation.status = self._api.step.FAILURE
 
         show_failed_tests(self.failed_tests)

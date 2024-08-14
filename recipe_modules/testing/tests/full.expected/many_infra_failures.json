@@ -2086,7 +2086,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2096,7 +2096,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2106,7 +2106,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test01:test01(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2116,7 +2116,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test02:test02(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2126,7 +2126,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test03:test03(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2136,7 +2136,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test04:test04(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2146,7 +2146,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test05:test05(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2156,7 +2156,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test06:test06(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2166,7 +2166,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test07:test07(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2176,7 +2176,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test08:test08(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2186,7 +2186,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test09:test09(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2196,7 +2196,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test10:test10(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2206,7 +2206,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test11:test11(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2216,7 +2216,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test12:test12(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2226,7 +2226,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test13:test13(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2236,7 +2236,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test14:test14(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2246,7 +2246,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test15:test15(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2256,7 +2256,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test16:test16(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2266,7 +2266,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test17:test17(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2276,7 +2276,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test18:test18(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -2286,7 +2286,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test19:test19(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
