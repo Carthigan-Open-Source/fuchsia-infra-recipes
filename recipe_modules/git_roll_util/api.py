@@ -50,6 +50,7 @@ FILTER_TAGS = [
     "API-Review:",
     "Auto-Submit:",
     "Fuchsia-Auto-Submit:",
+    "Lint:",
 ]
 
 
