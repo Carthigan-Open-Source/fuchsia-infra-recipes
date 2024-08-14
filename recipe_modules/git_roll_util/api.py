@@ -32,25 +32,26 @@ Rolled-Commits: {old}..{new}"""
 # If we're embedding the original commit message, prepend 'Original-' to lines
 # which begin with these tags.
 ESCAPE_TAGS = [
-    "Reviewed-on:",
     "Bug:",
     "Fixed:",
+    "Reviewed-on:",
 ]
+
 # If we're embedding the original commit message, remove lines which contain
 # these tags.
 FILTER_TAGS = [
-    "Change-Id:",
-    "Reviewed-by:",
-    "Signed-off-by:",
-    "Acked-by:",
-    "CC:",
-    "Tested-by:",
-    "Commit-Queue:",
-    "Testability-Review:",
     "API-Review:",
+    "Acked-by:",
     "Auto-Submit:",
+    "CC:",
+    "Change-Id:",
+    "Commit-Queue:",
     "Fuchsia-Auto-Submit:",
     "Lint:",
+    "Reviewed-by:",
+    "Signed-off-by:",
+    "Testability-Review:",
+    "Tested-by:",
 ]
 
 
