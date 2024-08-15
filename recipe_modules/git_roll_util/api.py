@@ -76,6 +76,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         *,
         escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
         filter_tags: Sequence[str] = tuple(FILTER_TAGS),
+        domain_prefix: str = "fuchsia.infra.roller",
     ) -> Tuple[str, Optional[AuthorOverride]]:
         commit_lines = []
 
@@ -154,7 +155,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         )
 
         # If we're rolling a single commit, override the author with the original
-        # change's author, except prepend fuchsia.infra.roller. onto the email
+        # change's author, except with the domain prefix prepended onto the email
         # domain, so we don't truly attribute the change to the author.
         author_override: Optional[AuthorOverride] = None
         if len(log) == 1:
@@ -167,7 +168,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 # well-formed.
                 author_override = None
             else:
-                author_override["email"] = f"{username}@fuchsia.infra.roller.{domain}"
+                author_override["email"] = f"{username}@{domain_prefix}.{domain}"
 
         return message, author_override
 
