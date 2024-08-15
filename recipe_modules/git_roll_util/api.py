@@ -2,10 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-
-from urllib.parse import urlparse
-
 import re
+from typing import List, Optional, Sequence, Tuple, TypedDict
+from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
@@ -55,19 +54,29 @@ FILTER_TAGS = [
 ]
 
 
+class AuthorOverride(TypedDict):
+    name: str
+    email: str
+
+
 class GitRepoRollerApi(recipe_api.RecipeApi):
     """GitRepoRollerApi provides logic for roller recipes."""
 
+    AuthorOverride = AuthorOverride
+
     def get_commit_message_and_author(
         self,
-        repo_url,
-        repo_short_name,
-        old_rev,
-        new_rev,
-        gerrit_host,
-        send_comment,
-        commit_divider="",
-    ):
+        repo_url: str,
+        repo_short_name: str,
+        old_rev: str,
+        new_rev: str,
+        gerrit_host: str,
+        send_comment: bool,
+        commit_divider: str = "",
+        *,
+        escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
+        filter_tags: Sequence[str] = tuple(FILTER_TAGS),
+    ) -> Tuple[str, Optional[AuthorOverride]]:
         commit_lines = []
 
         log = self.m.gitiles.log(repo_url, f"{old_rev}..{new_rev}", step_name="log")
@@ -104,7 +113,11 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         if len(log) == 1:
             commit = log[0]
             message_lines = commit["message"].splitlines()
-            message_lines = self._sanitize_lines(message_lines)
+            message_lines = self._sanitize_lines(
+                message_lines,
+                escape_tags=escape_tags,
+                filter_tags=filter_tags,
+            )
             header = SINGLE_COMMIT_HEADER.format(
                 project=repo_short_name,
                 original_header=message_lines[0],
@@ -143,7 +156,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         # If we're rolling a single commit, override the author with the original
         # change's author, except prepend fuchsia.infra.roller. onto the email
         # domain, so we don't truly attribute the change to the author.
-        author_override = None
+        author_override: Optional[AuthorOverride] = None
         if len(log) == 1:
             author_override = log[0]["author"]
             try:
@@ -158,7 +171,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         return message, author_override
 
-    def resolve_new_revision(self, repo, default_ref):
+    def resolve_new_revision(self, repo: str, default_ref: str) -> str:
         """Resolve the revision to roll to.
 
         If the triggering gitiles_commit matches the repository, use that commit's
@@ -177,13 +190,19 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         ), "`default_ref` property is required when there's no input commit"
         return self.m.git.get_remote_branch_head(repo, default_ref)
 
-    def _sanitize_lines(self, lines):
+    def _sanitize_lines(
+        self,
+        lines: Sequence[str],
+        *,
+        escape_tags: Sequence[str],
+        filter_tags: Sequence[str],
+    ) -> List[str]:
         """Sanitize lines of a commit message.
 
-        Prepend 'Original-' to lines which begin with ESCAPE_TAGS. Filter
-        out lines which begin with FILTER_TAGS.
+        Prepend 'Original-' to lines which begin with escape_tags. Filter
+        out lines which begin with filter_tags.
         """
-        lowercase_filter_tags = [tag.lower() for tag in FILTER_TAGS]
+        lowercase_filter_tags = [tag.lower() for tag in filter_tags]
         sanitized_lines = []
         for line in lines:
             lowercase_line = line.lower()
@@ -194,7 +213,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             # of revert/reland CLs, we should also escape >-prefixed tags.
             prefix_match = re.match(r"(> )*", line)
             tag_start = prefix_match.end()
-            if any((line.startswith(tag, tag_start) for tag in ESCAPE_TAGS)):
+            if any((line.startswith(tag, tag_start) for tag in escape_tags)):
                 line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
             elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
                 continue
