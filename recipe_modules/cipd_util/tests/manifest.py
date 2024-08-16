@@ -90,6 +90,7 @@ def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
                     CIPDUploadManifest.FileToUpload(source=k, dest=v)
                     for k, v in files.items()
                 ],
+                tags=[CIPDUploadManifest.Tag(key="version", value="23.20240813.3.1")],
             )
         )
 

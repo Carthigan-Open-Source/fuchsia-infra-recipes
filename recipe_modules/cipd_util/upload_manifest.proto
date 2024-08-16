@@ -27,4 +27,14 @@ message CIPDUploadManifest {
   }
 
   repeated FileToUpload files = 2;
+
+  message Tag {
+    // Key of the tag.
+    string key = 1;
+
+    // Value of the tag.
+    string value = 2;
+  }
+
+  repeated Tag tags = 3;
 }

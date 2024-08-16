@@ -250,11 +250,17 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         if tree:
             tree.create_links("create hardlinks")
 
+        # Append the release tags to metadata
+        metadata = []
+        for tag in cipd_manifest.tags:
+            metadata.append((tag.key, tag.value))
+
         if upload_to_cipd:
             self.upload_package(
                 cipd_package,
                 staging_dir,
                 search_tag={"git_revision": git_revision},
+                metadata=metadata,
                 repository=repository,
             )
         else:
