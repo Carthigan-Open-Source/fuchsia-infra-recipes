@@ -12,7 +12,7 @@ from recipe_engine import recipe_api
 # divider will be in the last paragraph of the commit message, which will break
 # Gerrit commit-msg hooks that check for an existing Change-Id footer, and don't
 # consider footers in the last paragraph if it contains any non-footer lines.
-COMMIT_MESSAGE = """[roll] Roll {header}
+COMMIT_MESSAGE = """{prefix} {header}
 {body}
 {divider}
 
@@ -77,6 +77,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
         filter_tags: Sequence[str] = tuple(FILTER_TAGS),
         domain_prefix: str = "fuchsia.infra.roller",
+        roll_prefix: str = "[roll] Roll",
     ) -> Tuple[str, Optional[AuthorOverride]]:
         commit_lines = []
 
@@ -148,6 +149,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             )
 
         message = COMMIT_MESSAGE.format(
+            prefix=roll_prefix,
             header=header,
             body=body,
             divider=commit_divider,
