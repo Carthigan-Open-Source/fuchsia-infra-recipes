@@ -174,6 +174,16 @@ class FuchsiaTestResults:
         return skipped_tests
 
     @property
+    def has_only_infra_failures(self):
+        """Returns true if all failed tests are infra failures."""
+        infra_failures = 0
+        failed_tests = self.failed_tests
+        for failed_test in failed_tests:
+            if failed_test["result"] == self._TEST_RESULT_INFRA_FAIL:
+                infra_failures += 1
+        return infra_failures == len(failed_tests) and infra_failures > 0
+
+    @property
     def snapshot_path(self):
         """Returns the snapshot.zip path."""
         snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
@@ -604,6 +614,7 @@ class Task(swarming_retry_api.TriggeredTask):
             resultdb_artifacts=[log.name for log in to_process],
         )
         attempt.test_results = test_results
+        attempt.has_infra_failures = test_results.has_only_infra_failures
         flaked_tests = test_results.flaked_tests
         failed_tests = test_results.failed_tests
         if not result.success:
@@ -659,6 +670,7 @@ class Task(swarming_retry_api.TriggeredTask):
             'flakes') that this attempt should be presented under
         """
         show_failures_in_red = True
+
         # The 'passes' category includes all attempts of all tasks that
         # eventually passed, so it includes some failures. Show those in
         # green so people don't get confused and think the overall task
@@ -677,7 +689,10 @@ class Task(swarming_retry_api.TriggeredTask):
         name = f"{attempt.name} ({attempt_status})"
         with self._api.step.nest(name) as presentation:
             if show_failures_in_red and (not attempt.success or attempt.has_flakes):
-                presentation.status = self._api.step.FAILURE
+                if attempt.has_infra_failures:
+                    presentation.status = self._api.step.INFRA_FAILURE
+                else:
+                    presentation.status = self._api.step.FAILURE
 
             if attempt.result and attempt.result.duration_secs:
                 presentation.step_text = nice_duration(attempt.result.duration_secs)

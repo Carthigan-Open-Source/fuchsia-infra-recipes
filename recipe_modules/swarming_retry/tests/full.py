@@ -102,6 +102,11 @@ class RaisingTask(Task):
         self._api.step.empty("failing step", status=self._api.step.FAILURE)
 
 
+class InfraFailureTask(Task):
+    def process_result(self, attempt):
+        attempt.has_infra_failures = True
+
+
 class TriggeredTask(swarming_retry_api.TriggeredTask):
     def __init__(self, api, name, initial_task_id, **kwargs):
         del initial_task_id  # Unused.
@@ -133,6 +138,7 @@ def RunSteps(
         "internal_failure": InternalFailureTask,
         "raising": RaisingTask,
         "triggered": TriggeredTask,
+        "infra_failure": InfraFailureTask,
     }
 
     _create_task = task_types[task_type]  # pylint: disable=invalid-name
@@ -346,4 +352,11 @@ def GenTests(api):  # pylint: disable=invalid-name
             [test_api.failed_task("abort_early_task", 701)],
             iteration=1,
         )
+    )
+
+    yield (
+        api.test("infra_failure", status="FAILURE")
+        + api.properties(full=False, task_type="infra_failure")
+        + test_api.collect_data([test_api.failed_task("infra_fail", 100)], iteration=0)
+        + test_api.collect_data([test_api.failed_task("infra_fail", 101)], iteration=1)
     )

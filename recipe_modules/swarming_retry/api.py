@@ -30,6 +30,7 @@ class Attempt:
     # passed something failed inside that larger task.
     failure_reason = attr.ib(type=str, default="")
     has_flakes = attr.ib(type=bool, default=False)
+    has_infra_failures = attr.ib(type=bool, default=False)
     task_outputs_link = attr.ib(type=str, default=None)
     logs = attr.ib(type=dict, default=attr.Factory(dict))
 
@@ -242,13 +243,20 @@ class TaskTracker:
           None
         """
         with self._api.step.nest(self.name) as task_step_presentation:
+            infra_failures = 0
             for attempt in self._attempts:
                 self._task.present_attempt(task_step_presentation, attempt, **kwargs)
+                if attempt.has_infra_failures:
+                    infra_failures += 1
 
             # Show incomplete tasks in green so as not to be confused with
             # actual failures.
             if self.success or self.in_progress:
                 task_step_presentation.status = self._api.step.SUCCESS
+            # Show tasks in purple if all attempts in task failed with
+            # infra failures.
+            elif infra_failures == len(self._attempts) and infra_failures > 0:
+                task_step_presentation.status = self._api.step.INFRA_FAILURE
             else:
                 task_step_presentation.status = self._api.step.FAILURE
 
