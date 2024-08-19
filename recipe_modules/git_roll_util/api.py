@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 import re
-from typing import List, Optional, Sequence, Tuple, TypedDict
+from typing import Callable, List, Optional, Sequence, Tuple, TypedDict
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -174,7 +174,12 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         return message, author_override
 
-    def resolve_new_revision(self, repo: str, default_ref: str) -> str:
+    def resolve_new_revision(
+        self,
+        repo: str,
+        default_ref: str,
+        remotes_equivalent: Optional[Callable[[str, str], bool]] = None,
+    ) -> str:
         """Resolve the revision to roll to.
 
         If the triggering gitiles_commit matches the repository, use that commit's
@@ -182,11 +187,12 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         main branch).
         """
 
+        if not remotes_equivalent:
+            remotes_equivalent = lambda x, y: x == y
+
         input_commit = self.m.buildbucket.build.input.gitiles_commit
-        if (
-            input_commit.id
-            and f"https://{input_commit.host}/{input_commit.project}" == repo
-        ):
+        gitiles_remote = f"https://{input_commit.host}/{input_commit.project}"
+        if input_commit.id and remotes_equivalent(gitiles_remote, repo):
             return input_commit.id  # pragma nocover
         assert (
             default_ref
