@@ -1248,6 +1248,15 @@ def RunSteps(
                 # TODO(fxbug.dev/346349065): Remove this workaround in libcxx tests once underlying issue was fixed.
                 "std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
             ]
+            # TODO(fxbug.dev/360376573): Remove this workaround once these tests were corrected in the
+            # upstream.
+            if api.platform.is_win:
+                filter_out_regexps.extend(
+                    [
+                        "libcxx/utilities/expected/expected.expected/transform_error.mandates.verify.cpp",
+                        "libcxx/utilities/expected/expected.void/transform_error.mandates.verify.cpp",
+                    ]
+                )
             with api.context(
                 env={
                     "LIT_FILTER_OUT": "|".join(filter_out_regexps),
