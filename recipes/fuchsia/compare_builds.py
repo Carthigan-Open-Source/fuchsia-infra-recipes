@@ -13,7 +13,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "recipe_engine/path",
+    "recipe_engine/file",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -40,11 +40,13 @@ def RunSteps(api, props):
     # Build twice to different output dirs.
     # TODO(fangism): parallelize with futures API
     with api.step.nest("build 1"):
-        build_dir_1 = api.path.mkdtemp(str(output_root))
+        build_dir_1 = output_root / "build-1"
+        api.file.ensure_directory("mkdir", build_dir_1)
         run_build(api, checkout, props.fint_params_path, build_dir_1)
 
     with api.step.nest("build 2"):
-        build_dir_2 = api.path.mkdtemp(str(output_root))
+        build_dir_2 = output_root / "build-2"
+        api.file.ensure_directory("mkdir", build_dir_2)
         run_build(api, checkout, props.fint_params_path_2, build_dir_2)
 
     compare_script = checkout.root_dir / _COMPARE_SCRIPT
