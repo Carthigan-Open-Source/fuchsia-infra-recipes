@@ -2,8 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from __future__ import annotations
+
+import dataclasses
 import re
-from typing import Callable, List, Optional, Sequence, Tuple, TypedDict
+from typing import Any, Callable, List, Optional, Sequence, Tuple, TypedDict
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -59,10 +62,208 @@ class AuthorOverride(TypedDict):
     email: str
 
 
+@dataclasses.dataclass
+class Commit:
+    hash: str
+    message: str
+    gerrit_name: Optional[str] = None  # E.g., "fuchsia".
+    project: Optional[str] = None
+    number: Optional[int] = None
+    author: Optional[AuthorOverride] = None
+
+    @property
+    def gerrit_url(self) -> Optional[str]:
+        if not self.gerrit_name or not self.number:
+            return None
+        project_part = f"/c{self.project}/+/" if self.project else ""
+        return f"https://{self.gerrit_name}{project_part}{self.number}"
+
+    @property
+    def label(self) -> str:
+        """Short version of the hash, maybe with the change URL."""
+        if url := self.gerrit_url:
+            return f"{self.hash[:7]}:{url}"
+        return self.hash[:7]
+
+    @property
+    def first_line(self) -> str:
+        return self.message.splitlines()[0]
+
+    def oneline(self) -> str:
+        return f"{self.label} {self.first_line}"
+
+
+def _sanitize_lines(
+    lines: Sequence[str],
+    *,
+    escape_tags: Sequence[str],
+    filter_tags: Sequence[str],
+) -> List[str]:
+    """Sanitize lines of a commit message.
+
+    Prepend 'Original-' to lines which begin with escape_tags. Filter
+    out lines which begin with filter_tags.
+    """
+    lowercase_filter_tags = [tag.lower() for tag in filter_tags]
+    sanitized_lines = []
+    for line in lines:
+        lowercase_line = line.lower()
+        # Rolls and relands contain the original commit message with each line
+        # prefixed with "> " (likewise, a reland of a reland will contain
+        # double-prefixed lines). Bugdroid disregards the prefix when finding
+        # bugs to comment on, so to prevent it from adding comments for rolls
+        # of revert/reland CLs, we should also escape >-prefixed tags.
+        prefix_match = re.match(r"(> )*", line)
+        tag_start = prefix_match.end()
+        if any((line.startswith(tag, tag_start) for tag in escape_tags)):
+            line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
+        elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
+            continue
+        sanitized_lines.append(line)
+    return sanitized_lines
+
+
+@dataclasses.dataclass
+class Roll:
+    """Representation of an update to a submodule or other Git sub-project."""
+
+    repo_url: str
+    repo_short_name: str
+    old_revision: str
+    new_revision: str
+    commits: List[Commit] = dataclasses.field(default_factory=list)
+
+    def message_header(self, force_summary_version: bool = False) -> str:
+        assert self.commits
+        if len(self.commits) > 1 or force_summary_version:
+            return COMMIT_HEADER.format(
+                project=self.repo_short_name,
+                old=self.old_revision[:7],
+                new=self.new_revision[:7],
+                count=len(self.commits),
+            )
+
+        return SINGLE_COMMIT_HEADER.format(
+            project=self.repo_short_name,
+            original_header=self.commits[0].message.splitlines()[0],
+        )
+
+    def message_body(
+        self,
+        *,
+        force_summary_version: bool = False,
+        escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
+        filter_tags: Sequence[str] = tuple(FILTER_TAGS),
+    ) -> str:
+        assert self.commits
+        if len(self.commits) > 1 or force_summary_version:
+            return "\n" + "\n".join(x.oneline() for x in self.commits)
+
+        message_lines = _sanitize_lines(
+            self.commits[0].message.splitlines(),
+            escape_tags=escape_tags,
+            filter_tags=filter_tags,
+        )
+
+        return SINGLE_COMMIT_BODY.format(
+            original_body="\n".join(message_lines[1:]),
+            original_revision=self.commits[0].hash,
+        )
+
+    def message_footer(self, *, send_comment: bool) -> str:
+        if not send_comment:
+            return ""  # pragma: no cover
+
+        return COMMENT_FOOTERS.format(
+            # For some reason gitiles occasionally considers 7-character hashes for
+            # fuchsia.git to be ambiguous, so we use longer ones here (see
+            # http://b/148289050).
+            old=self.old_revision[:14],
+            new=self.new_revision[:14],
+            repo=self.repo_url,
+        )
+
+
 class GitRepoRollerApi(recipe_api.RecipeApi):
     """GitRepoRollerApi provides logic for roller recipes."""
 
     AuthorOverride = AuthorOverride
+    Roll = Roll
+
+    def get_roll(
+        self,
+        repo_url: str,
+        repo_short_name: str,
+        old_rev: str,
+        new_rev: str,
+        gerrit_host: str,
+    ) -> Roll:
+        commit_lines = []
+
+        log = self.m.gitiles.log(repo_url, f"{old_rev}..{new_rev}", step_name="log")
+        if not log:
+            self.m.step.empty(
+                "detected backwards roll",
+                step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
+                status=self.m.step.INFRA_FAILURE,
+            )
+
+        with self.m.step.nest("get gerrit change numbers"):
+            roll = Roll(
+                repo_url=repo_url,
+                repo_short_name=repo_short_name,
+                old_revision=old_rev,
+                new_revision=new_rev,
+            )
+            for commit in log:
+                cmt = Commit(
+                    hash=commit["id"],
+                    message=commit["message"],
+                    author=commit["author"],
+                )
+                roll.commits.append(cmt)
+
+                if gerrit_host:
+                    cmt.gerrit_name = gerrit_host
+                    step = self.m.gerrit.change_details(
+                        f"change details for {cmt.label}",
+                        commit["id"],
+                        host=gerrit_host,
+                        test_data=self.m.json.test_api.output({"_number": 12345}),
+                        ok_ret=(0, 1),
+                    )
+                    if step.retcode == 0:
+                        change = step.json.output
+                        # url.path contains a leading '/'.
+                        cmt.project = urlparse(repo_url).path
+                        cmt.number = change["_number"]
+
+                commit_lines.append(cmt.oneline())
+
+        return roll
+
+    def get_author_override(
+        self,
+        roll: Roll,
+        domain_prefix: str = "fuchsia.infra.roller",
+    ) -> Optional[AuthorOverride]:
+        # If we're rolling a single commit, override the author with the original
+        # change's author, except with the domain prefix prepended onto the email
+        # domain, so we don't truly attribute the change to the author.
+        if len(roll.commits) != 1:
+            return None
+
+        author_override = roll.commits[0].author
+        try:
+            username, domain = author_override["email"].split("@")
+        except ValueError:
+            # Don't override the author if the committer email is invalid.
+            # The commit email is user-configured and not guaranteed to be
+            # well-formed.
+            return None
+        else:
+            author_override["email"] = f"{username}@{domain_prefix}.{domain}"
+            return author_override
 
     def get_commit_message_and_author(
         self,
@@ -79,98 +280,26 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         domain_prefix: str = "fuchsia.infra.roller",
         roll_prefix: str = "[roll] Roll",
     ) -> Tuple[str, Optional[AuthorOverride]]:
-        commit_lines = []
-
-        log = self.m.gitiles.log(repo_url, f"{old_rev}..{new_rev}", step_name="log")
-        if not log:
-            self.m.step.empty(
-                "detected backwards roll",
-                step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
-                status=self.m.step.INFRA_FAILURE,
-            )
-
-        with self.m.step.nest("get gerrit change numbers"):
-            for commit in log:
-                commit_label = commit["id"][:7]
-
-                if gerrit_host:
-                    step = self.m.gerrit.change_details(
-                        f"change details for {commit_label}",
-                        commit["id"],
-                        host=gerrit_host,
-                        test_data=self.m.json.test_api.output({"_number": 12345}),
-                        ok_ret=(0, 1),
-                    )
-                    if step.retcode == 0:
-                        change = step.json.output
-                        # url.path contains a leading '/'.
-                        project_repo = urlparse(repo_url).path
-                        commit_label = f"{commit_label}:https://{gerrit_host}/c{project_repo}/+/{str(change['_number'])}"
-                commit_lines.append(
-                    f"{commit_label} {commit['message'].splitlines()[0]}"
-                )
-
-        # If we're rolling a single change, replace the roll header and body with
-        # a sanitized version of the original change's commit message.
-        if len(log) == 1:
-            commit = log[0]
-            message_lines = commit["message"].splitlines()
-            message_lines = self._sanitize_lines(
-                message_lines,
-                escape_tags=escape_tags,
-                filter_tags=filter_tags,
-            )
-            header = SINGLE_COMMIT_HEADER.format(
-                project=repo_short_name,
-                original_header=message_lines[0],
-            )
-            body = SINGLE_COMMIT_BODY.format(
-                original_body="\n".join(message_lines[1:]),
-                original_revision=commit["id"],
-            )
-        else:
-            header = COMMIT_HEADER.format(
-                project=repo_short_name,
-                old=old_rev[:7],
-                new=new_rev[:7],
-                count=len(log),
-            )
-            body = "\n" + "\n".join(commit_lines)
-
-        comment_footers = ""
-        if send_comment:
-            comment_footers = COMMENT_FOOTERS.format(
-                # For some reason gitiles occasionally considers 7-character hashes for
-                # fuchsia.git to be ambiguous, so we use longer ones here (see
-                # http://b/148289050).
-                old=old_rev[:14],
-                new=new_rev[:14],
-                repo=repo_url,
-            )
+        roll = self.get_roll(
+            repo_url=repo_url,
+            repo_short_name=repo_short_name,
+            old_rev=old_rev,
+            new_rev=new_rev,
+            gerrit_host=gerrit_host,
+        )
 
         message = COMMIT_MESSAGE.format(
             prefix=roll_prefix,
-            header=header,
-            body=body,
+            header=roll.message_header(),
+            body=roll.message_body(escape_tags=escape_tags, filter_tags=filter_tags),
             divider=commit_divider,
-            comment_footers=comment_footers,
+            comment_footers=roll.message_footer(send_comment=send_comment),
         )
 
-        # If we're rolling a single commit, override the author with the original
-        # change's author, except with the domain prefix prepended onto the email
-        # domain, so we don't truly attribute the change to the author.
-        author_override: Optional[AuthorOverride] = None
-        if len(log) == 1:
-            author_override = log[0]["author"]
-            try:
-                username, domain = author_override["email"].split("@")
-            except ValueError:
-                # Don't override the author if the committer email is invalid.
-                # The commit email is user-configured and not guaranteed to be
-                # well-formed.
-                author_override = None
-            else:
-                author_override["email"] = f"{username}@{domain_prefix}.{domain}"
+        author_override = self.get_author_override(
+            roll,
+            domain_prefix=domain_prefix,
+        )
 
         return message, author_override
 
@@ -198,33 +327,3 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             default_ref
         ), "`default_ref` property is required when there's no input commit"
         return self.m.git.get_remote_branch_head(repo, default_ref)
-
-    def _sanitize_lines(
-        self,
-        lines: Sequence[str],
-        *,
-        escape_tags: Sequence[str],
-        filter_tags: Sequence[str],
-    ) -> List[str]:
-        """Sanitize lines of a commit message.
-
-        Prepend 'Original-' to lines which begin with escape_tags. Filter
-        out lines which begin with filter_tags.
-        """
-        lowercase_filter_tags = [tag.lower() for tag in filter_tags]
-        sanitized_lines = []
-        for line in lines:
-            lowercase_line = line.lower()
-            # Rolls and relands contain the original commit message with each line
-            # prefixed with "> " (likewise, a reland of a reland will contain
-            # double-prefixed lines). Bugdroid disregards the prefix when finding
-            # bugs to comment on, so to prevent it from adding comments for rolls
-            # of revert/reland CLs, we should also escape >-prefixed tags.
-            prefix_match = re.match(r"(> )*", line)
-            tag_start = prefix_match.end()
-            if any((line.startswith(tag, tag_start) for tag in escape_tags)):
-                line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
-            elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
-                continue
-            sanitized_lines.append(line)
-        return sanitized_lines
