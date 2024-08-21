@@ -158,7 +158,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\\n> > Fixed: 456\\nAPI-Review: reviewer@foo.com\\nBug: 12345\\nCC: watcher@foo.com\\nChange-Id: IfakeAhash0\\nCommit-Queue: committer@foo.com\\nFixed: 12345\\nReviewed-by: reviewer@foo.com\\nReviewed-on: https://fuchsia-review.googlesource.com/fuchsia\\nSigned-off-by: signer@foo.com\\nTestability-Review: reviewer@foo.com\\nTested-by: tester@foo.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\\n> > Fixed: 456\\nAPI-Review: reviewer@foo.com\\nBug: 12345\\nCC: watcher@foo.com\\nChange-Id: IfakeAhash0\\nCommit-Queue: committer@foo.com\\nFixed: 12345\\nFoo-Auto-Submit: committer@foo.com\\nReviewed-by: reviewer@foo.com\\nReviewed-on: https://fuchsia-review.googlesource.com/fuchsia\\nSigned-off-by: signer@foo.com\\nTestability-Review: reviewer@foo.com\\nTested-by: tester@foo.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"83a7614b3b60951511be50db1b9561daff4bb447\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",

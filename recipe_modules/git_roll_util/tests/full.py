@@ -58,6 +58,7 @@ def GenTests(api):
                 "Signed-off-by": "signer@foo.com",
                 "CC": "watcher@foo.com",
                 "Commit-Queue": "committer@foo.com",
+                "Foo-Auto-Submit": "committer@foo.com",
                 "Testability-Review": "reviewer@foo.com",
                 "API-Review": "reviewer@foo.com",
                 "Bug": "12345",

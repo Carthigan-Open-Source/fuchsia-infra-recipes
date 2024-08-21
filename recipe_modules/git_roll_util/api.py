@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Any, Callable, List, Optional, Sequence, Tuple, TypedDict
+from typing import Callable, List, Optional, Sequence, TypedDict, Union
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -45,10 +45,10 @@ FILTER_TAGS = [
     "API-Review:",
     "Acked-by:",
     "Auto-Submit:",
+    re.compile(r"\S*-Auto-Submit:"),
     "CC:",
     "Change-Id:",
     "Commit-Queue:",
-    "Fuchsia-Auto-Submit:",
     "Lint:",
     "Reviewed-by:",
     "Signed-off-by:",
@@ -93,18 +93,27 @@ class Commit:
         return f"{self.label} {self.first_line}"
 
 
+def _match_tag(
+    line: str,
+    tag: Union[re.Pattern, str],
+    i: Optional[int] = None,
+) -> bool:
+    if hasattr(tag, "match"):
+        return bool(tag.match(line[i:]))
+    return line.lower().startswith(tag.lower(), i)
+
+
 def _sanitize_lines(
     lines: Sequence[str],
     *,
-    escape_tags: Sequence[str],
-    filter_tags: Sequence[str],
+    escape_tags: Sequence[Union[str, re.Pattern]],
+    filter_tags: Sequence[Union[str, re.Pattern]],
 ) -> List[str]:
     """Sanitize lines of a commit message.
 
     Prepend 'Original-' to lines which begin with escape_tags. Filter
     out lines which begin with filter_tags.
     """
-    lowercase_filter_tags = [tag.lower() for tag in filter_tags]
     sanitized_lines = []
     for line in lines:
         lowercase_line = line.lower()
@@ -115,9 +124,9 @@ def _sanitize_lines(
         # of revert/reland CLs, we should also escape >-prefixed tags.
         prefix_match = re.match(r"(> )*", line)
         tag_start = prefix_match.end()
-        if any((line.startswith(tag, tag_start) for tag in escape_tags)):
+        if any(_match_tag(line, tag, tag_start) for tag in escape_tags):
             line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
-        elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
+        elif any(_match_tag(line, tag) for tag in filter_tags):
             continue
         sanitized_lines.append(line)
     return sanitized_lines
@@ -152,8 +161,8 @@ class Roll:
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
-        filter_tags: Sequence[str] = tuple(FILTER_TAGS),
+        escape_tags: Sequence[Union[str, re.Pattern]] = tuple(ESCAPE_TAGS),
+        filter_tags: Sequence[Union[str, re.Pattern]] = tuple(FILTER_TAGS),
     ) -> str:
         assert self.commits
         if len(self.commits) > 1 or force_summary_version:
@@ -288,9 +297,8 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         *rolls: Roll,
         send_comment: bool,
         commit_divider: str = "",
-        escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
-        filter_tags: Sequence[str] = tuple(FILTER_TAGS),
-        force_summary_version: bool = False,
+        escape_tags: Sequence[Union[str, re.Pattern]] = tuple(ESCAPE_TAGS),
+        filter_tags: Sequence[Union[str, re.Pattern]] = tuple(FILTER_TAGS),
         roll_prefix: str = "[roll] Roll",
     ) -> str:
         if len(rolls) == 1:
