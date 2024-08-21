@@ -88,16 +88,18 @@ def RunSteps(api, props):
                 origin_host
             ), f"gerrithost returned by jiri is not a valid URL: {origin_url!r}"
 
-        commit_message, author_override = (
-            api.git_roll_util.get_commit_message_and_author(
-                repo_url=roll_from_repo,
-                repo_short_name=props.import_from,
-                old_rev=old_rev,
-                new_rev=new_rev,
-                gerrit_host=origin_host,
-                commit_divider=props.commit_divider,
-                send_comment=props.send_comment,
-            )
+        roll = api.git_roll_util.get_roll(
+            repo_url=roll_from_repo,
+            repo_short_name=props.import_from,
+            old_rev=old_rev,
+            new_rev=new_rev,
+            gerrit_host=origin_host,
+        )
+        author_override = api.git_roll_util.get_author_override(roll)
+        commit_message = api.git_roll_util.format_commit_message(
+            roll,
+            commit_divider=props.commit_divider,
+            send_comment=props.send_comment,
         )
 
         # Land the changes.

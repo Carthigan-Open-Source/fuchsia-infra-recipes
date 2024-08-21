@@ -76,12 +76,17 @@ def RunSteps(api, props):
         api.git.raw_checkout(ref="FETCH_HEAD")
 
     host = urlparse(props.remote).netloc
-    commit_message, author_override = api.git_roll_util.get_commit_message_and_author(
+
+    roll = api.git_roll_util.get_roll(
         repo_url=submodule_remote,
         repo_short_name=props.submodule_path,
         old_rev=old_rev,
         new_rev=new_rev,
         gerrit_host=host,
+    )
+    author_override = api.git_roll_util.get_author_override(roll)
+    commit_message = api.git_roll_util.format_commit_message(
+        roll,
         send_comment=props.send_comment,
     )
 

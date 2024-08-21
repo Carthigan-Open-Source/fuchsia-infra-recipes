@@ -10,14 +10,19 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.git_roll_util.get_commit_message_and_author(
+    roll = api.git_roll_util.get_roll(
         repo_url="test_repo",
         repo_short_name="foobar",
         old_rev="456",
         new_rev="123",
         gerrit_host="foobaz",
-        send_comment=True,
+    )
+
+    api.git_roll_util.get_author_override(roll)
+    api.git_roll_util.format_commit_message(
+        roll,
         commit_divider="test comment",
+        send_comment=True,
     )
 
     api.git_roll_util.resolve_new_revision("test_repo", "123")

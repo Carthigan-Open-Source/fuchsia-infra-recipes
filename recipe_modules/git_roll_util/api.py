@@ -279,43 +279,23 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             author["email"] = f"{username}@{domain_prefix}.{domain}"
             return author
 
-    def get_commit_message_and_author(
+    def format_commit_message(
         self,
-        repo_url: str,
-        repo_short_name: str,
-        old_rev: str,
-        new_rev: str,
-        gerrit_host: str,
+        roll: Roll,
+        *,
         send_comment: bool,
         commit_divider: str = "",
-        *,
         escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
         filter_tags: Sequence[str] = tuple(FILTER_TAGS),
-        domain_prefix: str = "fuchsia.infra.roller",
         roll_prefix: str = "[roll] Roll",
-    ) -> Tuple[str, Optional[AuthorOverride]]:
-        roll = self.get_roll(
-            repo_url=repo_url,
-            repo_short_name=repo_short_name,
-            old_rev=old_rev,
-            new_rev=new_rev,
-            gerrit_host=gerrit_host,
-        )
-
-        message = COMMIT_MESSAGE.format(
+    ) -> str:
+        return COMMIT_MESSAGE.format(
             prefix=roll_prefix,
             header=roll.message_header(),
             body=roll.message_body(escape_tags=escape_tags, filter_tags=filter_tags),
             divider=commit_divider,
             comment_footers=roll.message_footer(send_comment=send_comment),
         )
-
-        author_override = self.get_author_override(
-            roll,
-            domain_prefix=domain_prefix,
-        )
-
-        return message, author_override
 
     def resolve_new_revision(
         self,
