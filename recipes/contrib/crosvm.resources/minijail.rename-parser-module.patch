@@ -1,0 +1,30 @@
+diff --git a/tools/compile_seccomp_policy.py b/tools/compile_seccomp_policy.py
+index 66fadfe..5cce389 100755
+--- a/tools/compile_seccomp_policy.py
++++ b/tools/compile_seccomp_policy.py
+@@ -15,7 +15,7 @@ import sys
+ 
+ 
+ try:
+-    import parser
++    import policy_parser as parser
+ 
+     import arch
+     import bpf
+diff --git a/tools/compiler.py b/tools/compiler.py
+index 922ea0a..df79dfb 100644
+--- a/tools/compiler.py
++++ b/tools/compiler.py
+@@ -8,7 +8,7 @@ import enum
+ 
+ 
+ try:
+-    import parser  # pylint: disable=wrong-import-order
++    import policy_parser as parser  # pylint: disable=wrong-import-order
+ 
+     import bpf
+ except ImportError:
+diff --git a/tools/parser.py b/tools/policy_parser.py
+similarity index 100%
+rename from tools/parser.py
+rename to tools/policy_parser.py

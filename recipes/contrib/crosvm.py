@@ -1,0 +1,242 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for building crosvm."""
+
+from PB.recipes.fuchsia.contrib.crosvm import InputProperties
+
+DEPS = [
+    "fuchsia/cas_util",
+    "fuchsia/cipd_util",
+    "fuchsia/git",
+    "fuchsia/git_checkout",
+    "fuchsia/make",
+    "fuchsia/toolchain",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
+    "recipe_engine/properties",
+    "recipe_engine/step",
+]
+
+PROPERTIES = InputProperties
+
+
+# Bump this number whenever changing this recipe in ways that affect the
+# package built without also changing any upstream revision pin.
+RECIPE_SALT = ""
+
+# There's no particular release branch/tag that seems appropriate to use, so the
+# revision below is just what is relatively recent and determined in practice to be
+# 'known good'.
+CROSVM_REPO = "https://chromium.googlesource.com/crosvm/crosvm"
+CROSVM_REF = "refs/heads/main"
+CROSVM_REVISION = "93180de38ab7575635952ed30f73ff795ab0bf30"
+
+# Comma-separated list of crosvm build features.
+#
+# This is default - gpu + gdb:
+CROSVM_FEATURES = (
+    "audio,balloon,config-file,document-features,qcow,usb,libvda-stub,net,slirp,gdb"
+)
+
+LIBCAP_REPO = "https://kernel.googlesource.com/pub/scm/libs/libcap/libcap.git"
+LIBCAP_REF = "refs/tags/cap/v1.2.70"
+
+
+def RunSteps(api, props):
+    checkout_dir, _ = api.git_checkout(
+        CROSVM_REPO,
+        fallback_ref=CROSVM_REF,
+        revision=CROSVM_REVISION,
+        submodules=True,
+        recursive=True,
+    )
+
+    host_platform = api.cipd_util.platform_name
+    triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+
+    cipd_dir = api.path.start_dir / "cipd"
+    with api.step.nest("ensure packages"), api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+
+        # We need a newer sysroot as crosvm expects to make calls to memfd_create() and
+        # mlock2(), which the usual sysroot does not provide.
+        pkgs.add_package(
+            "fuchsia/third_party/sysroot/focal",
+            "git_revision:702eb9654703a7cec1cadf93a7e3aa269d053943",
+            "sysroot",
+        )
+
+        # The pkg-config crate, used by the crosvm build, shells out to
+        # `pkg-config`.
+        pkgs.add_package(
+            "fuchsia/third_party/pkg-config/${platform}",
+            "version:0.29.2",
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/rust/host/${platform}",
+            "latest_stable",
+        )
+        pkgs.add_package(
+            f"fuchsia/third_party/rust/target/{triple}",
+            "latest_stable",
+        )
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    sysroot = cipd_dir / "sysroot"
+
+    pkg_dir = api.path.start_dir / "pkgconfig"
+    api.file.ensure_directory("create pkgconfig", pkg_dir)
+
+    bin_dir = cipd_dir / "bin"
+    env = {
+        "CC": bin_dir / "clang",
+        "CXX": bin_dir / "clang++",
+        "AR": bin_dir / "llvm-ar",
+        "LD": bin_dir / "ld.lld",
+        "RANLIB": bin_dir / "llvm-ranlib",
+        "OBJCOPY": bin_dir / "llvm-objcopy",
+    }
+
+    with api.step.nest("libcap"):
+        build_libcap(api, sysroot, bin_dir, pkg_dir, env)
+
+    # The crosvm build prefers to ingest libminijail via a pkg config. It does have the
+    # ability to build it itself, but that indirection would prevent us from controlling
+    # it via the usual environment variables to use our toolchain and sysroot.
+    # Accordingly, we build it explicitly here and install it in the pkgconfig.
+    with api.step.nest("minijail"):
+        minijail_root = checkout_dir / "third_party" / "minijail"
+        build_libminijail(api, minijail_root, sysroot, bin_dir, pkg_dir, env)
+
+        with api.context(cwd=minijail_root):
+            # The crosvm build will execute a python script in the minijail repo that
+            # attempts to import a module defined by a neighboring file called "parser";
+            # this can conflict with the built-in "parser" module(!), so we apply a
+            # simple rename (s/parser/policy_parser).
+            api.git.apply_patchfile(api.resource("minijail.rename-parser-module.patch"))
+
+            # TODO(https://fxbug.dev/42159023): The cargo build indirectly uses the
+            # clang-sys crate for generating libminijail rust bindings, which requires
+            # being able to find a libclang.so or a libclang.a. We do not desire to
+            # install the former and do not yet distribute the latter (see bug).
+            # Accordingly, we apply a git patch in the interim that provides the
+            # generating bindings to the build directly.
+            api.git.apply_patchfile(api.resource("minijail.skip-bindgen.patch"))
+
+    lib_dirs = [
+        sysroot,
+        pkg_dir / "lib",
+        cipd_dir / "lib" / "rustlib" / triple / "lib",
+    ]
+    rustc_flags = [f"-Clink-arg=-L{lib}" for lib in lib_dirs]
+    clangxx = bin_dir / "clang++"
+    cargo_flags = [
+        "--release",
+        f"--target={triple}",
+        "--no-default-features",
+        f"--features={CROSVM_FEATURES}",
+        f'--config=target.{triple}.linker="{clangxx}"',
+        f"--config=target.{triple}.rustflags={rustc_flags!s}",
+    ]
+
+    env.update(
+        {
+            # We built libminijail ourselves and are supplying it via pkgconfig.
+            "MINIJAIL_DO_NOT_BUILD": "1",
+            "PKG_CONFIG_PATH": pkg_dir,
+            "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
+            "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
+            "PKG_CONFIG_LIBDIR": pkg_dir / "lib" / "pkgconfig",
+            # Nice to have in the event of a build-time panic.
+            "RUST_BACKTRACE": "full",
+        },
+    )
+
+    with api.context(cwd=checkout_dir, env=env, env_prefixes={"PATH": [bin_dir]}):
+        api.step("build", ["cargo", "build", *cargo_flags])
+        api.step("test", ["cargo", "test", *cargo_flags])
+
+    build_dir = checkout_dir / "target" / triple / "release"
+    upload_paths = (build_dir / "crosvm",)
+
+    # Unconditionally upload to CAS; this gives a simple view into the layout
+    # of what might eventually be uploaded to CIPD.
+    api.cas_util.upload(
+        build_dir,
+        upload_paths=upload_paths,
+        output_property="isolated",
+    )
+
+    if props.upload_package:
+        api.cipd_util.upload_package(
+            f"fuchsia/third_party/crosvm/{host_platform}",
+            build_dir,
+            search_tag={
+                "git_revision": CROSVM_REVISION
+                + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
+            },
+            pkg_paths=upload_paths,
+            repository=CROSVM_REPO,
+        )
+
+
+# Builds libcap.a and installs it in the pkgconfig.
+def build_libcap(api, sysroot, bin_dir, pkg_dir, env):
+    checkout_dir, _ = api.git_checkout(LIBCAP_REPO, fallback_ref=LIBCAP_REF)
+    api.make(
+        checkout_dir / "libcap",
+        args=[
+            "install",
+            f"prefix={pkg_dir}",
+            "lib=lib",
+            f"COPTS=--sysroot={sysroot}",
+            "SHARED=no",  # Build libcap.a and not libcap.so
+            "PAM_CAP=no",  # Not needed
+        ]
+        + [f"{k}={v}" for k, v in env.items()],
+        step_name="build",
+    )
+
+
+# Builds libminijail.a and installs it in the pkgconfig.
+def build_libminijail(api, root, sysroot, bin_dir, pkg_dir, env):
+    out_dir = root / "out"
+    env = env.copy()
+    env.update(
+        {
+            # Build libminijail.pic.a and libminijail.pie.a.
+            "BUILD_STATIC_LIBS": "yes",
+            "CPPFLAGS": f"--sysroot={sysroot} -I{pkg_dir}/include -Wno-single-bit-bitfield-constant-conversion",
+            # libminijail depends on libcap.
+            "LDFLAGS": f"--sysroot={sysroot} -L{pkg_dir}/lib",
+            "OUT": out_dir,
+        },
+    )
+    with api.context(env=env):
+        api.make(root, step_name="build")
+
+    with api.step.nest("pkgconfig installation"):
+        api.file.copy(
+            "libminijail.a",
+            out_dir / "libminijail.pie.a",
+            pkg_dir / "lib" / "libminijail.a",
+        )
+        api.file.copy(
+            "libminijail.pc",
+            root / "libminijail.pc.in",
+            pkg_dir / "lib" / "pkgconfig" / "libminijail.pc",
+        )
+        api.file.copy(
+            "libminijail.h ",
+            root / "libminijail.h",
+            pkg_dir / "include" / "libminijail.h ",
+        )
+
+
+def GenTests(api):
+    yield (api.test("no-upload") + api.properties(upload_package=False))
+    yield (api.test("upload") + api.properties(upload_package=True))
