@@ -142,7 +142,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log",
+    "name": "log foobar",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -343,6 +343,20 @@
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
       "@@@STEP_LINK@gerrit link@https://foobaz-review.googlesource.com/q/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "commit message",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar fake A msg 0@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@Original-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@",
+      "@@@STEP_LOG_LINE@commit message@test comment@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
+      "@@@STEP_LOG_END@commit message@@@"
     ]
   },
   {

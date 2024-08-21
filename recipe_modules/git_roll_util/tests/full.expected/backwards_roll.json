@@ -142,7 +142,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log",
+    "name": "log foobar",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[]@@@",

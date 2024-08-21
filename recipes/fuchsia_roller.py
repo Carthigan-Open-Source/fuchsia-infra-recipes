@@ -156,7 +156,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("log fuchsia", "A", add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -173,7 +173,7 @@ def GenTests(api):
         )
         # We should fall back to using gitiles to resolve the revision.
         + api.git.get_remote_branch_head("edit manifest.git ls-remote", DEFAULT_NEW_REV)
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("log fuchsia", "A", add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -193,7 +193,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log", "A", n=2, add_change_id=True)
+        + api.gitiles.log("log fuchsia", "A", n=2, add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -209,7 +209,7 @@ def GenTests(api):
             }
         )
         + api.gitiles.log(
-            "log",
+            "log fuchsia",
             "A",
             n=1,
             add_change_id=True,
@@ -244,7 +244,7 @@ def GenTests(api):
             }
         )
         + api.gitiles.log(
-            "log",
+            "log fuchsia",
             "A",
             n=1,
             # Email is invalid - contains multiple @ signs.
@@ -265,7 +265,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log", "A", n=2, add_change_id=True)
+        + api.gitiles.log("log fuchsia", "A", n=2, add_change_id=True)
         + api.auto_roller.success()
     )
 
@@ -295,7 +295,7 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("log fuchsia", "A", add_change_id=True)
         + api.auto_roller.dry_run_success()
     )
 
@@ -313,5 +313,5 @@ def GenTests(api):
                 "revision": "newhash",
             }
         )
-        + api.gitiles.log("log", "A", n=0)
+        + api.gitiles.log("log fuchsia", "A", n=0)
     )

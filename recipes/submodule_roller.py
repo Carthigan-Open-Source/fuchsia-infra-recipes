@@ -127,7 +127,7 @@ def GenTests(api):
         "git submodule status",
         "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
     ) + api.gitiles.log(
-        "log", "A"
+        "log foo/bar", "A"
     ) + api.auto_roller.success() + properties()
 
     yield api.buildbucket_util.test(

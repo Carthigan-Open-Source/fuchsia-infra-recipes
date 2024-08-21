@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
+    "recipe_engine/step",
 ]
 
 
@@ -19,11 +20,13 @@ def RunSteps(api):
     )
 
     api.git_roll_util.get_author_override(roll)
-    api.git_roll_util.format_commit_message(
+    message = api.git_roll_util.format_commit_message(
         roll,
         commit_divider="test comment",
         send_comment=True,
     )
+    pres = api.step.empty("commit message").presentation
+    pres.logs["commit message"] = message
 
     api.git_roll_util.resolve_new_revision("test_repo", "123")
 
@@ -31,17 +34,20 @@ def RunSteps(api):
 def GenTests(api):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
-    def test(name, **kwargs):
+    def test(name, *args, **kwargs):
         kwargs.setdefault("revision", DEFAULT_NEW_REV)
-        return api.buildbucket_util.test(name, **kwargs)
+        return api.buildbucket_util.test(name, *args, **kwargs)
 
-    yield (test("basic") + api.gitiles.log("log", "A", add_change_id=True))
+    yield test(
+        "basic",
+        api.gitiles.log("log foobar", "A", add_change_id=True),
+    )
 
     # Test a successful single-commit roll.
     yield (
         test("single_commit")
         + api.gitiles.log(
-            "log",
+            "log foobar",
             "A",
             n=1,
             add_change_id=True,
@@ -70,14 +76,14 @@ def GenTests(api):
     # should fail instead of rolling backwards.
     yield (
         test("backwards_roll", revision="oldhash", status="INFRA_FAILURE")
-        + api.gitiles.log("log", "A", n=0)
+        + api.gitiles.log("log foobar", "A", n=0)
     )
 
     # The roller should not break if the committer email is invalid.
     yield (
         test("single_commit_invalid_email")
         + api.gitiles.log(
-            "log",
+            "log foobar",
             "A",
             n=1,
             # Email is invalid - contains multiple @ signs.

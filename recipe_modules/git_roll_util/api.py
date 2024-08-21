@@ -200,7 +200,11 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
     ) -> Roll:
         commit_lines = []
 
-        log = self.m.gitiles.log(repo_url, f"{old_rev}..{new_rev}", step_name="log")
+        log = self.m.gitiles.log(
+            repo_url,
+            f"{old_rev}..{new_rev}",
+            step_name=f"log {repo_short_name}",
+        )
         if not log:
             self.m.step.empty(
                 "detected backwards roll",
@@ -281,21 +285,53 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     def format_commit_message(
         self,
-        roll: Roll,
-        *,
+        *rolls: Roll,
         send_comment: bool,
         commit_divider: str = "",
         escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
         filter_tags: Sequence[str] = tuple(FILTER_TAGS),
+        force_summary_version: bool = False,
         roll_prefix: str = "[roll] Roll",
     ) -> str:
-        return COMMIT_MESSAGE.format(
+        if len(rolls) == 1:
+            return COMMIT_MESSAGE.format(
+                prefix=roll_prefix,
+                header=rolls[0].message_header(),
+                body=rolls[0].message_body(
+                    escape_tags=escape_tags,
+                    filter_tags=filter_tags,
+                ),
+                divider=commit_divider,
+                comment_footers=rolls[0].message_footer(send_comment=send_comment),
+            )
+
+        header = ", ".join(roll.repo_short_name for roll in rolls) + "\n"
+
+        body = []
+        for roll in rolls:
+            body.append(roll.message_header(force_summary_version=True).strip())
+            body.append(
+                roll.message_body(
+                    force_summary_version=True,
+                    escape_tags=escape_tags,
+                    filter_tags=filter_tags,
+                ).strip(),
+            )
+            body.append("\n")
+
+        footer = []
+        for roll in rolls:
+            footer.append(roll.message_footer(send_comment=send_comment))
+
+        raw_commit_message = COMMIT_MESSAGE.format(
             prefix=roll_prefix,
             header=roll.message_header(),
             body=roll.message_body(escape_tags=escape_tags, filter_tags=filter_tags),
             divider=commit_divider,
             comment_footers=roll.message_footer(send_comment=send_comment),
-        )
+        ).strip()
+
+        return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
 
     def resolve_new_revision(
         self,
