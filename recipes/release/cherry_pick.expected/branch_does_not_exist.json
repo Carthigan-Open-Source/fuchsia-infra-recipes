@@ -8,7 +8,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com/integration",
+      "https://fuchsia.googlesource.com/bar-integration",
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",

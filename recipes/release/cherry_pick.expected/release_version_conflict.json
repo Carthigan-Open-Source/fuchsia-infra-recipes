@@ -8,7 +8,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com/integration",
+      "https://fuchsia.googlesource.com/bar-integration",
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
@@ -21,10 +21,14 @@
   },
   {
     "cmd": [],
+    "name": "using integration repo https://fuchsia.googlesource.com/bar-integration"
+  },
+  {
+    "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"integration\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://fuchsia/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"bar-manifest\", \"manifest_project\": \"bar-integration\", \"manifest_remote\": \"sso://fuchsia/bar-integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -192,11 +196,11 @@
       "-j=8",
       "import",
       "-name",
-      "integration",
+      "bar-integration",
       "-revision",
       "h3ll0",
-      "integration",
-      "sso://fuchsia/integration"
+      "bar-manifest",
+      "sso://fuchsia/bar-integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -401,7 +405,7 @@
       "project",
       "-json-output",
       "/path/to/tmp/json",
-      "integration"
+      "bar-integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -414,10 +418,10 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/bar-integration\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -437,7 +441,7 @@
       "--exact-match",
       "h3ll0"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[START_DIR]/fuchsia/bar-integration",
     "name": "resolve release version.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -449,7 +453,7 @@
       "git",
       "ls-remote",
       "--tags",
-      "https://fuchsia.googlesource.com/integration",
+      "https://fuchsia.googlesource.com/bar-integration",
       "releases/0.20200101.0.2"
     ],
     "name": "resolve release version.get remote tag",

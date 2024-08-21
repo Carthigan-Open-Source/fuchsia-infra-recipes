@@ -15,7 +15,10 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+import re
 from urllib.parse import urlparse
+
+from recipe_engine import post_process
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
@@ -70,8 +73,21 @@ def RunSteps(api, props):
                 summary_markdown='`target_branch` must start with "releases/"',
                 status=common_pb2.FAILURE,
             )
+
+        repo = None
+        for candidate_repo in props.integration_repo_options:
+            regex = re.compile(f"^{candidate_repo.target_branch_regex}$")
+            if regex.match(props.target_branch):
+                repo = candidate_repo
+                break
+
+        assert (
+            repo
+        ), f"None of the `integration_repo_options` branch regexes matches {props.target_branch!r}"
+
+        https_remote = api.sso.sso_to_https(repo.remote)
+
         # Assert target branch exists remotely.
-        https_remote = api.sso.sso_to_https(props.remote)
         branch_revision = api.git.get_remote_branch_head(
             step_name="get target branch HEAD",
             url=https_remote,
@@ -85,7 +101,9 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
 
-    manifest = props.manifest
+    api.step.empty(f"using integration repo {https_remote}")
+
+    manifest = repo.manifest
     # The default checkout doesn't include the recipes repo, so it's necessary
     # to use a non-default manifest that does include the recipes repo in order
     # for recipes cherry-picks to work.
@@ -101,17 +119,17 @@ def RunSteps(api, props):
         build_input=build_pb2.Build.Input(
             gitiles_commit=common_pb2.GitilesCommit(
                 id=branch_revision,
-                project=props.project,
+                project=repo.project,
                 host=urlparse(https_remote).hostname,
             ),
         ),
-        project=props.project,
+        project=repo.project,
         manifest=manifest,
-        remote=props.remote,
+        remote=repo.remote,
         # Skip for faster checkout.
         fetch_packages=False,
     )
-    integration_root = checkout.project_path(props.project)
+    integration_root = checkout.project_path(repo.project)
 
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.
@@ -216,7 +234,7 @@ def RunSteps(api, props):
     with api.context(cwd=integration_root), api.step.nest(
         "update integration"
     ) as presentation:
-        if props.target_project != props.project:
+        if props.target_project != repo.project:
             api.jiri.init()
             api.jiri.edit_manifest(
                 manifest=project_info["manifest"],
@@ -279,9 +297,14 @@ def GenTests(api):
             "target_project": default_target_project,
             "target_remote": "https://fuchsia.googlesource.com/test-project",
             "target_branch": "releases/targetbranch",
-            "project": "integration",
-            "manifest": "integration",
-            "remote": "sso://fuchsia/integration",
+            "integration_repo_options": [
+                {
+                    "target_branch_regex": r".*",
+                    "project": "bar-integration",
+                    "manifest": "bar-manifest",
+                    "remote": "sso://fuchsia/bar-integration",
+                },
+            ],
         }
         return api.properties(**{**defaults, **kwargs})
 
@@ -353,6 +376,39 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
+    )
+
+    yield (
+        api.test("integration_mapping")
+        + properties(
+            target_remote="https://fuchsia.googlesource.com/test-project",
+            target_branch="releases/f123",
+            integration_repo_options=[
+                {
+                    "target_branch_regex": "releases/DOES-NOT-MATCH",
+                    "project": "foo-integration",
+                    "manifest": "foo-manifest",
+                    "remote": "sso://fuchsia/foo-integration",
+                },
+                # This is the integration repo that should be chosen because
+                # it's the first one for which the `target_remote` and
+                # `target_branch_regex` match the `target_remote` and
+                # `target_branch` properties.
+                {
+                    "target_branch_regex": r"releases/f\d+",
+                    "project": "bar-integration",
+                    "manifest": "bar-manifest",
+                    "remote": "sso://fuchsia/bar-integration",
+                },
+            ],
+        )
+        + branch_version
+        + version_does_not_exist
+        + project_info
+        + api.post_process(
+            post_process.MustRun,
+            "using integration repo https://fuchsia.googlesource.com/bar-integration",
+        )
     )
 
     yield (

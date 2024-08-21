@@ -35,19 +35,31 @@ message InputProperties {
   // Enable dryrun mode: do not modify anything remotely.
   bool dryrun = 5;
 
-  // Integration project name.
-  string project = 6;
+  message IntegrationRepo {
+    // Use this integration repository if the target branch matches this regex.
+    // ^ and $ are implicit.
+    string target_branch_regex = 1;
 
-  // Remote integration manifest name.
-  string manifest = 7;
+    // Remote integration manifest repository.
+    string remote = 2;
 
-  // Remote integration manifest repository.
-  string remote = 8;
+    // Remote integration manifest name.
+    string manifest = 3;
+
+    // Integration project name.
+    string project = 4;
+  }
+
+  // List of potential integration repositories into which commits should be
+  // cherry-picked. The first candidate whose `target_branch_regex` matches the
+  // top-level `target_branch` property will be used as the integration repo in
+  // which to cherry-pick the commit.
+  repeated IntegrationRepo integration_repo_options = 6;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 9;
+  repeated string downstream_builders = 7;
 
   // The increment to be added to a new candidate version.
   // {major}.{date}.{release}.{candidate}.
-  int32 candidate_version_increment = 10;
+  int32 candidate_version_increment = 8;
 }
