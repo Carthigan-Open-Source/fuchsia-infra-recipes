@@ -244,19 +244,29 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     def get_author_override(
         self,
-        roll: Roll,
+        *rolls: Roll,
         domain_prefix: str = "fuchsia.infra.roller",
     ) -> Optional[AuthorOverride]:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
         # email domain, so we don't truly attribute the change to the author.
-        if not roll.commits:
+
+        # Non-standard way of checking if things match because AuthorOverride objects
+        # are not hashable.
+        authors = []
+        for roll in rolls:
+            for commit in roll.commits:
+                if commit.author:
+                    authors.append(commit.author)
+
+        if not authors:
             return None  # pragma: no cover
 
-        author = roll.commits[0].author
-        for commit in roll.commits:
-            if commit.author != author:
+        for author in authors:
+            if author != authors[0]:
                 return None
+
+        author = authors[0]
 
         try:
             username, domain = author["email"].split("@")
