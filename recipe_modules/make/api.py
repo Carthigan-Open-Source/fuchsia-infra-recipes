@@ -12,7 +12,7 @@ class MakeApi(recipe_api.RecipeApi):
     def path(self):
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
-            "fuchsia/third_party/cmake/${platform}",
+            "fuchsia/third_party/make/${platform}",
             executable_path="",
         )
 
