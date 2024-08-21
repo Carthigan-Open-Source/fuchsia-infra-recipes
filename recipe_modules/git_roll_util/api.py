@@ -247,23 +247,27 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         roll: Roll,
         domain_prefix: str = "fuchsia.infra.roller",
     ) -> Optional[AuthorOverride]:
-        # If we're rolling a single commit, override the author with the original
-        # change's author, except with the domain prefix prepended onto the email
-        # domain, so we don't truly attribute the change to the author.
-        if len(roll.commits) != 1:
-            return None
+        # If all the commits being rolled are by a single author, use that author's
+        # name for the roll change, except with domain_prefix prepended onto the
+        # email domain, so we don't truly attribute the change to the author.
+        if not roll.commits:
+            return None  # pragma: no cover
 
-        author_override = roll.commits[0].author
+        author = roll.commits[0].author
+        for commit in roll.commits:
+            if commit.author != author:
+                return None
+
         try:
-            username, domain = author_override["email"].split("@")
+            username, domain = author["email"].split("@")
         except ValueError:
             # Don't override the author if the committer email is invalid.
             # The commit email is user-configured and not guaranteed to be
             # well-formed.
             return None
         else:
-            author_override["email"] = f"{username}@{domain_prefix}.{domain}"
-            return author_override
+            author["email"] = f"{username}@{domain_prefix}.{domain}"
+            return author
 
     def get_commit_message_and_author(
         self,
