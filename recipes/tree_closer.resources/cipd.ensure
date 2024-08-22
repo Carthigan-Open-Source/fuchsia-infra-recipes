@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/autogardener/${platform} git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
+fuchsia/infra/autogardener/${platform} git_revision:8d20d37d924a2dd90ddb4592f4b979625786f383
