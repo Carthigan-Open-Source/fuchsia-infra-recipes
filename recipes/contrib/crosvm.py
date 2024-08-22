@@ -160,26 +160,34 @@ def RunSteps(api, props):
         api.step("build", ["cargo", "build", *cargo_flags])
         api.step("test", ["cargo", "test", *cargo_flags])
 
-    build_dir = checkout_dir / "target" / triple / "release"
-    upload_paths = (build_dir / "crosvm",)
+    # Create a fresh directory with the artifacts we wish to distribute: namely, crosvm
+    # itself and its license.
+    artifact_dir = api.file.symlink_tree(api.path.mkdtemp("artifacts"))
+    artifact_dir.register_link(
+        target=checkout_dir / "target" / triple / "release" / "crosvm",
+        linkname=artifact_dir.root / "crosvm",
+    )
+    artifact_dir.register_link(
+        target=checkout_dir / "LICENSE",
+        linkname=artifact_dir.root / "LICENSE",
+    )
+    artifact_dir.create_links("create artifact directory")
 
     # Unconditionally upload to CAS; this gives a simple view into the layout
     # of what might eventually be uploaded to CIPD.
     api.cas_util.upload(
-        build_dir,
-        upload_paths=upload_paths,
+        artifact_dir.root,
         output_property="isolated",
     )
 
     if props.upload_package:
         api.cipd_util.upload_package(
             f"fuchsia/third_party/crosvm/{host_platform}",
-            build_dir,
+            artifact_dir.root,
             search_tag={
                 "git_revision": CROSVM_REVISION
                 + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
             },
-            pkg_paths=upload_paths,
             repository=CROSVM_REPO,
         )
 

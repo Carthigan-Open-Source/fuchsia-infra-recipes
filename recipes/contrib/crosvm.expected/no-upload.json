@@ -1136,6 +1136,17 @@
     "name": "test"
   },
   {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"[START_DIR]/chromium-crosvm-crosvm/LICENSE\": [\"[CLEANUP]/artifacts_tmp_1/LICENSE\"], \"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release/crosvm\": [\"[CLEANUP]/artifacts_tmp_1/crosvm\"]}"
+    ],
+    "infra_step": true,
+    "name": "create artifact directory"
+  },
+  {
     "cmd": [],
     "name": "cas",
     "~followup_annotations": [
@@ -1227,7 +1238,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"crosvm\"]]"
+      "[[\"[CLEANUP]/artifacts_tmp_1\", \".\"]]"
     ],
     "infra_step": true,
     "name": "cas.archive",
