@@ -342,14 +342,35 @@ def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
     # significantly more efficient.
     for console in consoles:
         for builder in console.builders:
-            builds = last_n_builds(api, builder, count_to_fetch)
+            # TODO(ihuh): Don't hardcode builder name.
+            if "bringup.x64" in builder.name:
+                half_count = int(count_to_fetch / 2)
+                first_half_builds = last_n_builds(api, builder, half_count)
+                # Sort builds by oldest first
+                first_half_builds.sort(key=lambda b: b.start_time.seconds)
+                # Set the end time of the create time for the next query to 1
+                # second before the create_time of the oldest build from the first
+                # half.
+                end_time = first_half_builds[0].create_time
+                end_time.seconds -= 1
+                second_half_builds = last_n_builds(
+                    api,
+                    builder,
+                    count_to_fetch - half_count,
+                    create_time=common_pb2.TimeRange(end_time=end_time),
+                )
+                builds = first_half_builds + second_half_builds
+            else:
+                builds = last_n_builds(api, builder, count_to_fetch)
             # Rules only apply to builds that failed, so no need to even iterate
             # over the rules if all of its builds passed.
             if all(build.status == common_pb2.SUCCESS for build in builds):
                 continue
 
             # The buildbucket API is supposed to return builds newest-first, but
-            # we'll sort again here just to be safe.
+            # we'll sort again here just to be safe. Also, when splitting up the
+            # request, we change the order of the first set of builds, so we
+            # need to resort.
             builds.sort(key=lambda b: b.start_time.seconds, reverse=True)
 
             builds = [
@@ -426,7 +447,7 @@ def find_failed_step_match(build, step_regex):
     return None
 
 
-def last_n_builds(api, console_builder, n):
+def last_n_builds(api, console_builder, n, create_time=None):
     # builder.name is of the form
     # "buildbucket/luci.{project}.{bucket}/{builder}".
     _, full_bucket, builder_name = console_builder.name.split("/")
@@ -437,6 +458,7 @@ def last_n_builds(api, console_builder, n):
             bucket=bucket,
             project=project,
         ),
+        create_time=create_time,
         status=common_pb2.ENDED_MASK,  # Include only completed builds.
     )
     fields = api.buildbucket.DEFAULT_FIELDS.union({"steps", "summary_markdown"})
@@ -783,6 +805,7 @@ def GenTests(api):
         builder_history={
             "core.arm64-asan": [success(), failure()],
             "core.x64-asan": [success(), failure()],
+            "bringup.x64-asan": [success(), failure()],
         },
         # Non-current dates should be ignored.
         disable_on_dates=["2019-05-06"],
