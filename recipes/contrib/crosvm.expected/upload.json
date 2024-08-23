@@ -1137,14 +1137,17 @@
   },
   {
     "cmd": [
-      "python3",
+      "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
-      "--link-json",
-      "{\"[START_DIR]/chromium-crosvm-crosvm/LICENSE\": [\"[CLEANUP]/artifacts_tmp_1/LICENSE\"], \"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release/crosvm\": [\"[CLEANUP]/artifacts_tmp_1/crosvm\"]}"
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/chromium-crosvm-crosvm/LICENSE",
+      "[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release"
     ],
     "infra_step": true,
-    "name": "create artifact directory"
+    "name": "copy LICENSE"
   },
   {
     "cmd": [],
@@ -1238,7 +1241,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/artifacts_tmp_1\", \".\"]]"
+      "[[\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"crosvm\"], [\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"LICENSE\"]]"
     ],
     "infra_step": true,
     "name": "cas.archive",
@@ -1252,7 +1255,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"93180de38ab7575635952ed30f73ff795ab0bf30,1\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"93180de38ab7575635952ed30f73ff795ab0bf30,2\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/crosvm/linux-amd64\"@@@"
     ]
@@ -1262,7 +1265,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/crosvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/crosvm/linux-amd64\", \"root\": \"[CLEANUP]/artifacts_tmp_1\"}",
+      "{\"data\": [{\"file\": \"crosvm\"}, {\"file\": \"LICENSE\"}, {\"version_file\": \".versions/crosvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/crosvm/linux-amd64\", \"root\": \"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/crosvm.pkg",
       "-hash-algo",
@@ -1288,11 +1291,11 @@
       "search",
       "fuchsia/third_party/crosvm/linux-amd64",
       "-tag",
-      "git_revision:93180de38ab7575635952ed30f73ff795ab0bf30,1",
+      "git_revision:93180de38ab7575635952ed30f73ff795ab0bf30,2",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/crosvm/linux-amd64 git_revision:93180de38ab7575635952ed30f73ff795ab0bf30,1",
+    "name": "cipd.cipd search fuchsia/third_party/crosvm/linux-amd64 git_revision:93180de38ab7575635952ed30f73ff795ab0bf30,2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1309,7 +1312,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:93180de38ab7575635952ed30f73ff795ab0bf30,1",
+      "git_revision:93180de38ab7575635952ed30f73ff795ab0bf30,2",
       "-metadata",
       "bbid:0",
       "-metadata",

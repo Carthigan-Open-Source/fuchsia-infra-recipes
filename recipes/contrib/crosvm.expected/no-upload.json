@@ -1137,14 +1137,17 @@
   },
   {
     "cmd": [
-      "python3",
+      "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
-      "--link-json",
-      "{\"[START_DIR]/chromium-crosvm-crosvm/LICENSE\": [\"[CLEANUP]/artifacts_tmp_1/LICENSE\"], \"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release/crosvm\": [\"[CLEANUP]/artifacts_tmp_1/crosvm\"]}"
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/chromium-crosvm-crosvm/LICENSE",
+      "[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release"
     ],
     "infra_step": true,
-    "name": "create artifact directory"
+    "name": "copy LICENSE"
   },
   {
     "cmd": [],
@@ -1238,7 +1241,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/artifacts_tmp_1\", \".\"]]"
+      "[[\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"crosvm\"], [\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"LICENSE\"]]"
     ],
     "infra_step": true,
     "name": "cas.archive",

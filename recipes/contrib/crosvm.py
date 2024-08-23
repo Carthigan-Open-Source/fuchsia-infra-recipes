@@ -25,7 +25,7 @@ PROPERTIES = InputProperties
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "1"
+RECIPE_SALT = "2"
 
 # There's no particular release branch/tag that seems appropriate to use, so the
 # revision below is just what is relatively recent and determined in practice to be
@@ -160,34 +160,27 @@ def RunSteps(api, props):
         api.step("build", ["cargo", "build", *cargo_flags])
         api.step("test", ["cargo", "test", *cargo_flags])
 
-    # Create a fresh directory with the artifacts we wish to distribute: namely, crosvm
-    # itself and its license.
-    artifact_dir = api.file.symlink_tree(api.path.mkdtemp("artifacts"))
-    artifact_dir.register_link(
-        target=checkout_dir / "target" / triple / "release" / "crosvm",
-        linkname=artifact_dir.root / "crosvm",
-    )
-    artifact_dir.register_link(
-        target=checkout_dir / "LICENSE",
-        linkname=artifact_dir.root / "LICENSE",
-    )
-    artifact_dir.create_links("create artifact directory")
+    build_dir = checkout_dir / "target" / triple / "release"
+    api.file.copy("copy LICENSE", checkout_dir / "LICENSE", build_dir)
+    upload_paths = (build_dir / "crosvm", build_dir / "LICENSE")
 
     # Unconditionally upload to CAS; this gives a simple view into the layout
     # of what might eventually be uploaded to CIPD.
     api.cas_util.upload(
-        artifact_dir.root,
+        build_dir,
+        upload_paths=upload_paths,
         output_property="isolated",
     )
 
     if props.upload_package:
         api.cipd_util.upload_package(
             f"fuchsia/third_party/crosvm/{host_platform}",
-            artifact_dir.root,
+            build_dir,
             search_tag={
                 "git_revision": CROSVM_REVISION
                 + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
             },
+            pkg_paths=upload_paths,
             repository=CROSVM_REPO,
         )
 
