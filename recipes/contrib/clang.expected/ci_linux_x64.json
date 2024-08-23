@@ -5906,14 +5906,14 @@
   },
   {
     "cmd": [],
-    "name": "build llvm dependencies.zlib (2)",
+    "name": "build llvm dependencies.yasm",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build llvm dependencies.zlib (2).checkout",
+    "name": "build llvm dependencies.yasm.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/yasm@@@"
@@ -5967,7 +5967,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.makedirs",
+    "name": "build llvm dependencies.yasm.checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6014,7 +6014,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.git init",
+    "name": "build llvm dependencies.yasm.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6065,7 +6065,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.git remote",
+    "name": "build llvm dependencies.yasm.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6115,7 +6115,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.set core.longpaths",
+    "name": "build llvm dependencies.yasm.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6165,7 +6165,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.yasm.checkout.set fetch.uriprotocols",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6173,7 +6173,7 @@
   },
   {
     "cmd": [],
-    "name": "build llvm dependencies.zlib (2).checkout.cache",
+    "name": "build llvm dependencies.yasm.checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6226,7 +6226,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.write git cache guard file",
+    "name": "build llvm dependencies.yasm.checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -6280,7 +6280,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.makedirs",
+    "name": "build llvm dependencies.yasm.checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -6328,7 +6328,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.git init",
+    "name": "build llvm dependencies.yasm.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6378,7 +6378,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.remote set-url",
+    "name": "build llvm dependencies.yasm.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6428,7 +6428,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.set core.longpaths",
+    "name": "build llvm dependencies.yasm.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6478,7 +6478,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.yasm.checkout.cache.set fetch.uriprotocols",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6530,7 +6530,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.replace fetch configs",
+    "name": "build llvm dependencies.yasm.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6583,7 +6583,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.git fetch",
+    "name": "build llvm dependencies.yasm.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6638,7 +6638,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.makedirs object/info",
+    "name": "build llvm dependencies.yasm.checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -6691,7 +6691,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.alternates",
+    "name": "build llvm dependencies.yasm.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-yasm/objects@@@",
@@ -6745,7 +6745,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.cache.remove git cache guard file",
+    "name": "build llvm dependencies.yasm.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -6797,7 +6797,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.git fetch",
+    "name": "build llvm dependencies.yasm.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6847,7 +6847,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.git checkout",
+    "name": "build llvm dependencies.yasm.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6896,7 +6896,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.git rev-parse",
+    "name": "build llvm dependencies.yasm.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6947,7 +6947,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.git clean",
+    "name": "build llvm dependencies.yasm.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6955,7 +6955,7 @@
   },
   {
     "cmd": [],
-    "name": "build llvm dependencies.zlib (2).checkout.submodule",
+    "name": "build llvm dependencies.yasm.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7003,7 +7003,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.yasm.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -7055,7 +7055,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.yasm.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -7109,7 +7109,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).create build dir for yasm for x86_64-linux-gnu",
+    "name": "build llvm dependencies.yasm.create build dir for yasm for x86_64-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7162,7 +7162,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).create install dir for yasm for x86_64-linux-gnu",
+    "name": "build llvm dependencies.yasm.create install dir for yasm for x86_64-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7234,7 +7234,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).configure",
+    "name": "build llvm dependencies.yasm.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7282,7 +7282,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).build",
+    "name": "build llvm dependencies.yasm.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7331,7 +7331,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib (2).install",
+    "name": "build llvm dependencies.yasm.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

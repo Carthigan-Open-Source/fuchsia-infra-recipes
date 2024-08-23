@@ -1736,11 +1736,11 @@
   },
   {
     "cmd": [],
-    "name": "zlib (2)"
+    "name": "yasm"
   },
   {
     "cmd": [],
-    "name": "zlib (2).checkout",
+    "name": "yasm.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/yasm@@@"
@@ -1759,7 +1759,7 @@
       "[START_DIR]\\fuchsia-third_party-yasm"
     ],
     "infra_step": true,
-    "name": "zlib (2).checkout.makedirs",
+    "name": "yasm.checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1771,7 +1771,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.git init",
+    "name": "yasm.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1787,7 +1787,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.git remote",
+    "name": "yasm.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1802,7 +1802,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.set core.longpaths",
+    "name": "yasm.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1817,7 +1817,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.set fetch.uriprotocols",
+    "name": "yasm.checkout.set fetch.uriprotocols",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1825,7 +1825,7 @@
   },
   {
     "cmd": [],
-    "name": "zlib (2).checkout.cache",
+    "name": "yasm.checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1843,7 +1843,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.write git cache guard file",
+    "name": "yasm.checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1862,7 +1862,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.makedirs",
+    "name": "yasm.checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1875,7 +1875,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.git init",
+    "name": "yasm.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1890,7 +1890,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.remote set-url",
+    "name": "yasm.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1905,7 +1905,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.set core.longpaths",
+    "name": "yasm.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1920,7 +1920,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.set fetch.uriprotocols",
+    "name": "yasm.checkout.cache.set fetch.uriprotocols",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1937,7 +1937,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.replace fetch configs",
+    "name": "yasm.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1955,7 +1955,7 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.git fetch",
+    "name": "yasm.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1975,7 +1975,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.makedirs object/info",
+    "name": "yasm.checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1993,7 +1993,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.alternates",
+    "name": "yasm.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm\\objects@@@",
@@ -2012,7 +2012,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.cache.remove git cache guard file",
+    "name": "yasm.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2029,7 +2029,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.git fetch",
+    "name": "yasm.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2044,7 +2044,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.git checkout",
+    "name": "yasm.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2058,7 +2058,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.git rev-parse",
+    "name": "yasm.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2074,7 +2074,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.git clean",
+    "name": "yasm.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2082,7 +2082,7 @@
   },
   {
     "cmd": [],
-    "name": "zlib (2).checkout.submodule",
+    "name": "yasm.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2095,7 +2095,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.submodule.git submodule sync",
+    "name": "yasm.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2112,7 +2112,7 @@
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
-    "name": "zlib (2).checkout.submodule.git submodule update",
+    "name": "yasm.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2131,7 +2131,7 @@
       "[START_DIR]\\build-yasm-x86_64-pc-windows-msvc"
     ],
     "infra_step": true,
-    "name": "zlib (2).create build dir for yasm for x86_64-pc-windows-msvc",
+    "name": "yasm.create build dir for yasm for x86_64-pc-windows-msvc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2149,7 +2149,7 @@
       "[START_DIR]\\install-yasm-x86_64-pc-windows-msvc"
     ],
     "infra_step": true,
-    "name": "zlib (2).create install dir for yasm for x86_64-pc-windows-msvc",
+    "name": "yasm.create install dir for yasm for x86_64-pc-windows-msvc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2188,7 +2188,7 @@
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
     ],
-    "name": "zlib (2).configure",
+    "name": "yasm.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2203,7 +2203,7 @@
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) "
     },
-    "name": "zlib (2).build",
+    "name": "yasm.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2219,7 +2219,7 @@
       "DESTDIR": "[START_DIR]\\install-yasm-x86_64-pc-windows-msvc",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
-    "name": "zlib (2).install",
+    "name": "yasm.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
