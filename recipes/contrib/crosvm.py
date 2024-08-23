@@ -25,7 +25,7 @@ PROPERTIES = InputProperties
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = ""
+RECIPE_SALT = "1"
 
 # There's no particular release branch/tag that seems appropriate to use, so the
 # revision below is just what is relatively recent and determined in practice to be
