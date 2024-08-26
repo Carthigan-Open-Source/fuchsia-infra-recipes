@@ -1144,10 +1144,19 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/chromium-crosvm-crosvm/LICENSE",
-      "[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release"
+      "[CLEANUP]/artifacts_tmp_1"
     ],
     "infra_step": true,
     "name": "copy LICENSE"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bin/llvm-strip",
+      "[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release/crosvm",
+      "-o",
+      "[CLEANUP]/artifacts_tmp_1/crosvm"
+    ],
+    "name": "strip crosvm"
   },
   {
     "cmd": [],
@@ -1241,7 +1250,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"crosvm\"], [\"[START_DIR]/chromium-crosvm-crosvm/target/x86_64-unknown-linux-gnu/release\", \"LICENSE\"]]"
+      "[[\"[CLEANUP]/artifacts_tmp_1\", \".\"]]"
     ],
     "infra_step": true,
     "name": "cas.archive",

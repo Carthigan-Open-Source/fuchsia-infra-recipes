@@ -25,7 +25,7 @@ PROPERTIES = InputProperties
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "2"
+RECIPE_SALT = "3"
 
 # There's no particular release branch/tag that seems appropriate to use, so the
 # revision below is just what is relatively recent and determined in practice to be
@@ -102,7 +102,7 @@ def RunSteps(api, props):
     }
 
     with api.step.nest("libcap"):
-        build_libcap(api, sysroot, bin_dir, pkg_dir, env)
+        build_libcap(api, sysroot, pkg_dir, env)
 
     # The crosvm build prefers to ingest libminijail via a pkg config. It does have the
     # ability to build it itself, but that indirection would prevent us from controlling
@@ -110,7 +110,7 @@ def RunSteps(api, props):
     # Accordingly, we build it explicitly here and install it in the pkgconfig.
     with api.step.nest("minijail"):
         minijail_root = checkout_dir / "third_party" / "minijail"
-        build_libminijail(api, minijail_root, sysroot, bin_dir, pkg_dir, env)
+        build_libminijail(api, minijail_root, sysroot, pkg_dir, env)
 
         with api.context(cwd=minijail_root):
             # The crosvm build will execute a python script in the minijail repo that
@@ -160,33 +160,38 @@ def RunSteps(api, props):
         api.step("build", ["cargo", "build", *cargo_flags])
         api.step("test", ["cargo", "test", *cargo_flags])
 
-    build_dir = checkout_dir / "target" / triple / "release"
-    api.file.copy("copy LICENSE", checkout_dir / "LICENSE", build_dir)
-    upload_paths = (build_dir / "crosvm", build_dir / "LICENSE")
+    # Package both the license and the stripped crosvm executable.
+    artifact_dir = api.path.mkdtemp("artifacts")
+    api.file.copy("copy LICENSE", checkout_dir / "LICENSE", artifact_dir)
+
+    unstripped_crosvm = checkout_dir / "target" / triple / "release" / "crosvm"
+    stripped_crosvm = artifact_dir / "crosvm"
+    api.step(
+        "strip crosvm",
+        [bin_dir / "llvm-strip", unstripped_crosvm, "-o", stripped_crosvm],
+    )
 
     # Unconditionally upload to CAS; this gives a simple view into the layout
     # of what might eventually be uploaded to CIPD.
     api.cas_util.upload(
-        build_dir,
-        upload_paths=upload_paths,
+        artifact_dir,
         output_property="isolated",
     )
 
     if props.upload_package:
         api.cipd_util.upload_package(
             f"fuchsia/third_party/crosvm/{host_platform}",
-            build_dir,
+            artifact_dir,
             search_tag={
                 "git_revision": CROSVM_REVISION
                 + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
             },
-            pkg_paths=upload_paths,
             repository=CROSVM_REPO,
         )
 
 
 # Builds libcap.a and installs it in the pkgconfig.
-def build_libcap(api, sysroot, bin_dir, pkg_dir, env):
+def build_libcap(api, sysroot, pkg_dir, env):
     checkout_dir, _ = api.git_checkout(LIBCAP_REPO, fallback_ref=LIBCAP_REF)
     api.make(
         checkout_dir / "libcap",
@@ -204,7 +209,7 @@ def build_libcap(api, sysroot, bin_dir, pkg_dir, env):
 
 
 # Builds libminijail.a and installs it in the pkgconfig.
-def build_libminijail(api, root, sysroot, bin_dir, pkg_dir, env):
+def build_libminijail(api, root, sysroot, pkg_dir, env):
     out_dir = root / "out"
     env = env.copy()
     env.update(
