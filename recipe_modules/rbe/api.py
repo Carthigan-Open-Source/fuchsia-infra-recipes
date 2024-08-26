@@ -342,7 +342,12 @@ exec {wrapped_command} "$@\"
     def _stop(self, working_dir, config_path):
         """Stop reproxy."""
         with self.m.step.nest("teardown remote execution") as pres:
-            cmd = [self._bootstrap_path, "--shutdown"]
+            cmd = [
+                self._bootstrap_path,
+                "--shutdown",
+                "--fast_log_collection",
+                "--async_reproxy_termination",
+            ]
             if config_path:
                 cmd += [f"--cfg={config_path}"]
             try:

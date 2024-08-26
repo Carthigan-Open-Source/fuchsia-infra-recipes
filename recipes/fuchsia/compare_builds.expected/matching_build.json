@@ -2744,6 +2744,8 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/build-1/linux_x64/bootstrap",
       "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
       "--cfg=[START_DIR]/fuchsia/out/build-1/joint_reproxy.cfg"
     ],
     "env": {
@@ -4904,6 +4906,8 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/build-2/linux_x64/bootstrap",
       "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
       "--cfg=[START_DIR]/fuchsia/out/build-2/joint_reproxy.cfg"
     ],
     "env": {

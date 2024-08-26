@@ -171,7 +171,9 @@
   {
     "cmd": [
       "[CLEANUP]/rbe/bootstrap",
-      "--shutdown"
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",

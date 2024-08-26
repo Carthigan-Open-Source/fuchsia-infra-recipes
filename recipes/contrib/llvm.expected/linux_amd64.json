@@ -4210,7 +4210,9 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
-      "--shutdown"
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",

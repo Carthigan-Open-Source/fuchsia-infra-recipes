@@ -2714,6 +2714,8 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
       "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
@@ -5726,6 +5728,8 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
       "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
@@ -8188,6 +8192,8 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
       "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
@@ -10650,6 +10656,8 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
       "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
