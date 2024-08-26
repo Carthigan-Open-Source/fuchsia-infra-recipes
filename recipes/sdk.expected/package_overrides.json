@@ -2089,7 +2089,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
-      "trigger-cq",
+      "trigger-presubmit",
       "-gerrit-host",
       "foo-review.googlesource.com",
       "-gerrit-project",
@@ -2126,7 +2126,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
-      "wait-for-cq",
+      "wait-for-presubmit",
       "-gerrit-host",
       "foo-review.googlesource.com",
       "-gerrit-project",
@@ -2152,7 +2152,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.collect presubmits.bar: wait for CQ",
+    "name": "run external tests.collect presubmits.bar: wait for presubmit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",

@@ -790,9 +790,9 @@ def GenTests(api):
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + api.presubmit_util.create_cl("foo", nesting="run external tests")
-        + api.presubmit_util.wait_for_cq("foo", nesting="run external tests")
+        + api.presubmit_util.wait_for_presubmit("foo", nesting="run external tests")
         + api.presubmit_util.create_cl("bar", nesting="run external tests")
-        + api.presubmit_util.wait_for_cq("bar", nesting="run external tests")
+        + api.presubmit_util.wait_for_presubmit("bar", nesting="run external tests")
     )
     yield (
         api.buildbucket_util.test("package_overrides")
@@ -825,7 +825,7 @@ def GenTests(api):
         + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY, cas_tools=["tool1", "tool2"])
         + ci_image_builds
         + api.presubmit_util.create_cl("bar", nesting="run external tests")
-        + api.presubmit_util.wait_for_cq("bar", nesting="run external tests")
+        + api.presubmit_util.wait_for_presubmit("bar", nesting="run external tests")
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(

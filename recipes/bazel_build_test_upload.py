@@ -448,7 +448,7 @@ def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
             cipd_manifest_data(),
         )
         + api.presubmit_util.create_cl(name="bar")
-        + api.presubmit_util.wait_for_cq(name="bar")
+        + api.presubmit_util.wait_for_presubmit(name="bar")
     )
 
     yield (

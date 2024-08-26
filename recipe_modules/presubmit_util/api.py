@@ -204,10 +204,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 properties=properties,
             )
 
-        # If specific tryjobs are not listed, it's sufficient to trigger CQ
-        # and wait for CQ to finish rather than waiting on the individual
+        # If specific tryjobs are not listed, it's sufficient to trigger presubmit
+        # and wait for presubmit to finish rather than waiting on the individual
         # builders.
-        self._trigger_cq(
+        self._trigger_presubmit(
             downstream_project,
             change_num=change_num,
             labels={downstream_project.presubmit_trigger_label or "Commit-Queue": 1},
@@ -230,7 +230,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 build_ids=buildbucket_ids,
             )
         else:
-            self._wait_for_cq(downstream_project, change_num=change_num)
+            self._wait_for_presubmit(downstream_project, change_num=change_num)
 
     def _create_cl(self, downstream_project, subject, file_edits, presentation=None):
         """Create a CL.
@@ -271,7 +271,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         )
         return change_info
 
-    def _trigger_cq(self, downstream_project, change_num, labels):
+    def _trigger_presubmit(self, downstream_project, change_num, labels):
         """Trigger dryrun on a CL.
 
         Args:
@@ -289,11 +289,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         self._run(
             f"{self._get_name(downstream_project)}: trigger presubmit",
             downstream_project,
-            "trigger-cq",
+            "trigger-presubmit",
             args,
         )
 
-    def _wait_for_cq(self, downstream_project, change_num):
+    def _wait_for_presubmit(self, downstream_project, change_num):
         """Wait on a presubmit attempt for completion and get its status.
 
         Args:
@@ -312,9 +312,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 ["-gerrit-label", downstream_project.presubmit_status_gerrit_label]
             )
         step = self._run(
-            f"{self._get_name(downstream_project)}: wait for CQ",
+            f"{self._get_name(downstream_project)}: wait for presubmit",
             downstream_project,
-            "wait-for-cq",
+            "wait-for-presubmit",
             args,
         )
         passed = step.json.output
@@ -323,7 +323,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             self.m.step.empty(
                 "presubmit attempt failed",
                 status="FAILURE",
-                step_text=f"presubmit attempt failed. See [gerrit UI]({gerrit_link})",
+                step_text=f"Presubmit attempt failed. See [gerrit UI]({gerrit_link})",
             )
 
     def _abandon_cl(self, downstream_project, change_num):

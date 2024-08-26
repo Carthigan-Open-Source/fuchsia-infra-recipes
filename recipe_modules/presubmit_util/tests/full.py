@@ -134,9 +134,9 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("package_overrides_cq")
+        api.test("package_overrides_presubmit")
         + create_cl_test_data
-        + api.presubmit_util.wait_for_cq("foo_external_presubmit")
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
         + api.properties(
             use_file_edits=True,
             use_package_overrides=True,
@@ -144,13 +144,13 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("failed_cq", status="FAILURE")
+        api.test("failed_presubmit", status="FAILURE")
         + api.properties(
             use_file_edits=True,
             downstream_projects=[downstream_project()],
         )
         + create_cl_test_data
-        + api.presubmit_util.wait_for_cq("foo_external_presubmit", success=False)
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=False)
     )
     yield (
         api.test("failed_tryjobs", status="FAILURE")
@@ -172,8 +172,8 @@ def GenTests(api):
         api.test("multiple_presubmit_targets")
         + create_cl_test_data
         + api.presubmit_util.create_cl("bar_external_presubmit")
-        + api.presubmit_util.wait_for_cq("bar_external_presubmit")
-        + api.presubmit_util.wait_for_cq("foo_external_presubmit")
+        + api.presubmit_util.wait_for_presubmit("bar_external_presubmit")
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
         + api.properties(
             use_file_edits=True,
             downstream_projects=[
@@ -196,5 +196,5 @@ def GenTests(api):
                 "remote:   https://foobar.com/c/baz/+/1234 test"
             ),
         )
-        + api.presubmit_util.wait_for_cq("foo_external_presubmit", success=True)
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=True)
     )
