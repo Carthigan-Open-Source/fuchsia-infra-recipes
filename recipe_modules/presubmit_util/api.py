@@ -193,7 +193,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
         # Trigger downstream builders.
         if downstream_project.tryjobs:
-            # Trigger tryjobs directly, skipping CQ.
+            # Trigger tryjobs directly, skipping presubmit.
             properties = {}
             if gclient_variables:
                 properties["gclient_variables"] = gclient_variables
@@ -207,7 +207,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         # If specific tryjobs are not listed, it's sufficient to trigger CQ
         # and wait for CQ to finish rather than waiting on the individual
         # builders.
-        self._trigger_cq(downstream_project, change_num=change_num)
+        self._trigger_cq(
+            downstream_project,
+            change_num=change_num,
+            labels={downstream_project.presubmit_trigger_label or "Commit-Queue": 1},
+        )
         return change_num, None
 
     def _collect_downstream_presubmit(
@@ -217,7 +221,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         buildbucket_ids,
         timeout,
     ):
-        """Waits for CQ or some tryjobs to complete on a downstream project."""
+        """Waits for presubmit or some tryjobs to complete on a downstream project."""
         if buildbucket_ids:
             self._collect_tryjobs(
                 downstream_project,
@@ -267,28 +271,30 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         )
         return change_info
 
-    def _trigger_cq(self, downstream_project, change_num):
+    def _trigger_cq(self, downstream_project, change_num, labels):
         """Trigger dryrun on a CL.
 
         Args:
           downstream_project (presubmit_util.DownstreamProject): The downstream
             project's presubmit specification.
           change_num (int): Gerrit change number.
+          labels (dict): Gerrit labels to apply to the change.
         """
         args = [
             "-change-num",
             change_num,
-            "-dryrun",
         ]
+        for key, value in labels.items():
+            args.extend(["-labels", f"{key}={value}"])
         self._run(
-            f"{self._get_name(downstream_project)}: trigger CQ+1",
+            f"{self._get_name(downstream_project)}: trigger presubmit",
             downstream_project,
             "trigger-cq",
             args,
         )
 
     def _wait_for_cq(self, downstream_project, change_num):
-        """Wait on a CQ attempt for completion and get its status.
+        """Wait on a presubmit attempt for completion and get its status.
 
         Args:
           downstream_project (presubmit_util.DownstreamProject): The downstream
@@ -315,9 +321,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         if not passed:
             gerrit_link = f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
             self.m.step.empty(
-                "CQ attempt failed",
+                "presubmit attempt failed",
                 status="FAILURE",
-                step_text=f"CQ attempt failed. See [gerrit UI]({gerrit_link})",
+                step_text=f"presubmit attempt failed. See [gerrit UI]({gerrit_link})",
             )
 
     def _abandon_cl(self, downstream_project, change_num):

@@ -32,6 +32,9 @@ message DownstreamProject {
   // Script to run to update the upstream version in the downstream repository,
   // see go/fuchsiahugger.
   string update_script = 8;
+
+  // Gerrit label that triggers relevant presubmit.
+  string presubmit_trigger_label = 9;
 }
 
 message Options {

@@ -139,9 +139,10 @@
       "infra/test",
       "-change-num",
       "123456",
-      "-dryrun"
+      "-labels",
+      "Commit-Queue=1"
     ],
-    "name": "trigger presubmits.foo_external_presubmit: trigger CQ+1",
+    "name": "trigger presubmits.foo_external_presubmit: trigger presubmit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

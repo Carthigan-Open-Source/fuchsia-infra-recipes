@@ -137,9 +137,10 @@
       "infra/test",
       "-change-num",
       "123456",
-      "-dryrun"
+      "-labels",
+      "Commit-Queue=1"
     ],
-    "name": "trigger presubmits.foo_external_presubmit: trigger CQ+1",
+    "name": "trigger presubmits.foo_external_presubmit: trigger presubmit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -181,10 +182,10 @@
   },
   {
     "cmd": [],
-    "name": "collect presubmits.CQ attempt failed",
+    "name": "collect presubmits.presubmit attempt failed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@CQ attempt failed. See [gerrit UI](https://fuchsia-review.googlesource.com/c/infra/test/+/123456)@@@",
+      "@@@STEP_TEXT@presubmit attempt failed. See [gerrit UI](https://fuchsia-review.googlesource.com/c/infra/test/+/123456)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -212,7 +213,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 downstream presubmit failed: foo_external_presubmit\n\n\nStep('collect presubmits.CQ attempt failed') (retcode: 0)"
+      "humanReason": "1 downstream presubmit failed: foo_external_presubmit\n\n\nStep('collect presubmits.presubmit attempt failed') (retcode: 0)"
     },
     "name": "$result"
   }

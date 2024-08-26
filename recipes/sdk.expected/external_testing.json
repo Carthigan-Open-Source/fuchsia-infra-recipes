@@ -2049,7 +2049,8 @@
       "foo-repo",
       "-change-num",
       "123456",
-      "-dryrun"
+      "-labels",
+      "Commit-Queue=1"
     ],
     "luci_context": {
       "realm": {
@@ -2063,7 +2064,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.trigger presubmits.foo: trigger CQ+1",
+    "name": "run external tests.trigger presubmits.foo: trigger presubmit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2122,7 +2123,8 @@
       "bar-repo",
       "-change-num",
       "123456",
-      "-dryrun"
+      "-labels",
+      "Commit-Queue=1"
     ],
     "luci_context": {
       "realm": {
@@ -2136,7 +2138,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run external tests.trigger presubmits.bar: trigger CQ+1",
+    "name": "run external tests.trigger presubmits.bar: trigger presubmit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
