@@ -44,8 +44,8 @@ class EmuApi(recipe_api.RecipeApi):
         # supports 16GB. The max amount of memory supported on arm64 is 8GB.
         if (
             "coverage-rust" in build_results.set_metadata.variants
-            and build_results.set_metadata.target_arch == "x64"
-        ):
+            or "coverage" in build_results.set_metadata.variants
+        ) and build_results.set_metadata.target_arch == "x64":
             return 16384
         if [v for v in variants if v in build_results.set_metadata.variants]:
             return 8192
