@@ -44,10 +44,8 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "",
       "--tree-name",
       "fuchsia-stem",
-      "--use-new-status-app",
       "get"
     ],
     "name": "fuchsia.get current tree status",
@@ -55,11 +53,10 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@OPEN@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia-stem/status/12345\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
@@ -295,10 +292,8 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "",
       "--tree-name",
       "fuchsia-stem",
-      "--use-new-status-app",
       "get"
     ],
     "name": "test.get current tree status",
@@ -306,11 +301,10 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@OPEN@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia-stem/status/12345\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"

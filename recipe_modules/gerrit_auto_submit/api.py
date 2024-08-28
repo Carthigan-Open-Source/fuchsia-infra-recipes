@@ -305,17 +305,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     # other logic in recipes.
     def process_host(
         self,
+        tree_name,
         gerrit_host,
         auto_submit_label,
         max_attempts,
         dry_run,
         state,
         results,
-        tree_name=None,
     ):
-        tree_status = None
-        if tree_name:
-            tree_status = self.m.tree_status.get("", tree_name=tree_name)
+        tree_status = self.m.tree_status.get(tree_name=tree_name)
 
         changes = None
         with self.m.step.nest("get eligible") as presentation:
@@ -413,13 +411,13 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 host_state = state.get(gerrit_host, {})
                 submitted_changes.extend(
                     self.process_host(
+                        host_config.tree_name,
                         gerrit_host,
                         auto_submit_label,
                         max_attempts,
                         dry_run,
                         host_state,
                         results,
-                        tree_name=host_config.tree_name,
                     )
                 )
                 state[gerrit_host] = host_state.copy()

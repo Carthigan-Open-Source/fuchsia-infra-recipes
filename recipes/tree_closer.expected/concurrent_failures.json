@@ -28,7 +28,8 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "example.com",
+      "--tree-name",
+      "fuchsia",
       "get"
     ],
     "infra_step": true,
@@ -48,14 +49,13 @@
     "~followup_annotations": [
       "@@@STEP_TEXT@OPEN@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-06-20 09:59:00.000000\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345,@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN (automatic)\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"username\": \"human@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-06-20T09:59:00.000000Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia/status/12345\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@example.com@https://example.com@@@"
+      "@@@STEP_LINK@fuchsia@https://ci.chromium.org/ui/labs/tree-status/fuchsia@@@"
     ]
   },
   {
@@ -699,7 +699,8 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "example.com",
+      "--tree-name",
+      "fuchsia",
       "get"
     ],
     "infra_step": true,
@@ -719,31 +720,24 @@
     "~followup_annotations": [
       "@@@STEP_TEXT@OPEN@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-06-20T09:59:00.000000Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia/status/12345\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@example.com@https://example.com@@@"
+      "@@@STEP_LINK@fuchsia@https://ci.chromium.org/ui/labs/tree-status/fuchsia@@@"
     ]
   },
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "example.com",
+      "--tree-name",
+      "fuchsia",
       "set",
       "Tree is closed: https://fxbug.dev/605 (automatic)",
-      "--admin_hostname",
-      "admin.example.com",
-      "--username",
-      "auto-closer",
       "--state",
-      "CLOSED",
-      "--issuetracker_id",
-      "605",
-      "--update-all"
+      "CLOSED"
     ],
     "infra_step": true,
     "luci_context": {

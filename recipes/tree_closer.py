@@ -43,7 +43,6 @@ DEFAULT_GRACE_PERIOD = datetime.timedelta(hours=2)
 
 # The format used for the "date" field in HTTP responses from requests to the
 # tree status page.
-OLD_TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 TREE_STATUS_DATE_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 MESSAGE_SUFFIX = " (automatic)"
@@ -66,43 +65,8 @@ def RunSteps(api, props):
         datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
     )
 
-    auto_closer_username = api.buildbucket.build.builder.builder
-
     with api.context(infra_steps=True):
-        status = api.tree_status.get(props.tree_status_host)
-        if props.tree_name:
-            old_status = status
-            status = api.tree_status.get("", tree_name=props.tree_name)
-            # If the tree status was manually set, then the two apps will be out
-            # of sync, so copy the newer status to the other app.
-            # TODO(https://fxbug.dev/332741591): Remove when we no longer need
-            # the old app for the stats dashboards.
-            if old_status.message != status.message:
-                if old_status.date > status.date:
-                    api.tree_status.update(
-                        message=old_status.message,
-                        hostname=props.tree_status_host,
-                        admin_hostname=props.tree_status_admin_host,
-                        tree_name=props.tree_name,
-                        username=auto_closer_username,
-                        state=old_status.state.value,
-                        step_name="copy tree status to new app",
-                        last_status=status,
-                        update_all=False,
-                    )
-                    # Retrieve the newly copied status.
-                    status = api.tree_status.get("", tree_name=props.tree_name)
-                else:
-                    api.tree_status.update(
-                        message=status.message,
-                        hostname=props.tree_status_host,
-                        admin_hostname=props.tree_status_admin_host,
-                        username=auto_closer_username,
-                        state=status.state.value,
-                        step_name="copy tree status to old app",
-                        last_status=old_status,
-                        update_all=False,
-                    )
+        status = api.tree_status.get(tree_name=props.tree_name)
 
         # Under some conditions the auto-closer is guaranteed not to modify the
         # tree status regardless of the console health, in which case we can
@@ -116,9 +80,7 @@ def RunSteps(api, props):
                 status=common_pb2.SUCCESS,
             )
 
-        if not (status.message.endswith(MESSAGE_SUFFIX)) or (
-            status.username and status.username != auto_closer_username
-        ):
+        if not status.message.endswith(MESSAGE_SUFFIX):
             # If the tree is already closed by a human we shouldn't auto-reopen.
             if not status.open:
                 return RawResult(
@@ -151,10 +113,7 @@ def RunSteps(api, props):
             if not status.open:
                 api.tree_status.update(
                     message="Tree is open" + MESSAGE_SUFFIX,
-                    hostname=props.tree_status_host,
-                    admin_hostname=props.tree_status_admin_host,
                     tree_name=props.tree_name,
-                    username=auto_closer_username,
                     state="OPEN",
                     step_name="open tree",
                     last_status=status,
@@ -202,13 +161,8 @@ def RunSteps(api, props):
         message = f"Tree is closed: {bug_link}"
         api.tree_status.update(
             message=message + MESSAGE_SUFFIX,
-            hostname=props.tree_status_host,
-            admin_hostname=props.tree_status_admin_host,
             tree_name=props.tree_name,
-            username=auto_closer_username,
             state="CLOSED",
-            # Trim the URL to just the ID.
-            issuetracker_id=bug_link.replace("https://fxbug.dev/", ""),
             step_name="close tree",
             last_status=status,
         )
@@ -558,7 +512,7 @@ def GenTests(api):
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
         disable_on_dates=(),
         bug_component_id=None,
-        tree_name=None,
+        tree_name="fuchsia",
     ):
         """Create a test case for running this recipe.
 
@@ -606,8 +560,6 @@ def GenTests(api):
             console_names=["global_ci", "another_ci"],
             rules=rules,
             summary_regexp_ignore=list(summary_regexp_ignore),
-            tree_status_host="example.com",
-            tree_status_admin_host="admin.example.com",
             bug_component_id=bug_component_id,
             disable_on_dates=list(disable_on_dates),
             tree_name=tree_name,
@@ -620,94 +572,30 @@ def GenTests(api):
         res += api.time.seed(now)
 
         status_date = datetime.datetime.utcfromtimestamp(now) - tree_status_age
-        old_app_more_recent = tree_status_user != builder_name
-        old_status = tree_status
-        if tree_name:
-            old_status = "CLOSED" if tree_status == "OPEN" else "OPEN"
         res += api.step_data(
             "get current tree status",
             stdout=api.json.output(
                 {
-                    "general_state": (
-                        tree_status.lower()
-                        if old_app_more_recent
-                        else old_status.lower()
-                    ),
-                    "username": tree_status_user,
-                    "key": 12345,
-                    "date": status_date.strftime(OLD_TREE_STATUS_DATE_FORMAT),
-                    "message": f"Tree is {tree_status if old_app_more_recent else old_status}{MESSAGE_SUFFIX}",
+                    "generalState": (tree_status),
+                    "name": f"trees/{tree_name}/status/12345",
+                    "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
+                    "message": f"Tree is {tree_status}{MESSAGE_SUFFIX if tree_status_user == builder_name else ''}",
                 }
             ),
         )
-        if tree_name:
-            if old_app_more_recent:
-                status_date -= datetime.timedelta(seconds=5)
-            else:
-                status_date += datetime.timedelta(seconds=5)
+
+        if should_close_tree:
             res += api.step_data(
-                "get current tree status (2)",
+                "check for tree status collision",
                 stdout=api.json.output(
                     {
-                        "generalState": (
-                            old_status if old_app_more_recent else tree_status
-                        ),
+                        "generalState": tree_status,
                         "name": f"trees/{tree_name}/status/12345",
                         "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
-                        "message": f"Tree is {old_status if old_app_more_recent else tree_status}{MESSAGE_SUFFIX}",
+                        "message": f"Tree is {tree_status}{MESSAGE_SUFFIX if tree_status_user == builder_name else ''}",
                     }
                 ),
             )
-            if old_app_more_recent:
-                res += api.step_data(
-                    "check for tree status collision",
-                    stdout=api.json.output(
-                        {
-                            "generalState": old_status,
-                            "name": f"trees/{tree_name}/status/12345",
-                            "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
-                            "message": f"Tree is {old_status}{MESSAGE_SUFFIX}",
-                        }
-                    ),
-                )
-                res += api.step_data(
-                    "get current tree status (3)",
-                    stdout=api.json.output(
-                        {
-                            "generalState": tree_status,
-                            "name": f"trees/{tree_name}/status/12345",
-                            "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
-                            "message": f"Tree is {tree_status}{MESSAGE_SUFFIX}",
-                        }
-                    ),
-                )
-            else:
-                res += api.step_data(
-                    "check for tree status collision",
-                    stdout=api.json.output(
-                        {
-                            "general_state": old_status.lower(),
-                            "username": tree_status_user,
-                            "key": 12345,
-                            "date": (
-                                status_date - datetime.timedelta(seconds=5)
-                            ).strftime(OLD_TREE_STATUS_DATE_FORMAT),
-                            "message": f"Tree is {old_status}{MESSAGE_SUFFIX}",
-                        }
-                    ),
-                )
-            if should_close_tree:
-                res += api.step_data(
-                    "check for tree status collision (2)",
-                    stdout=api.json.output(
-                        {
-                            "generalState": tree_status,
-                            "name": f"trees/{tree_name}/status/12345",
-                            "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
-                            "message": f"Tree is {tree_status}{MESSAGE_SUFFIX}",
-                        }
-                    ),
-                )
 
         if should_check_console:
             res += api.post_process(post_process.MustRun, "check console health")
@@ -831,7 +719,6 @@ def GenTests(api):
         ],
         should_close_tree=True,
         bug_component_id=12345,
-        tree_name="fuchsia-stem",
     )
 
     # Even if there are consecutive failures, ignore them if we're only checking

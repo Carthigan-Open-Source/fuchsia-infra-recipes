@@ -9,17 +9,15 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-HOSTNAME = "fuchsia-stem-status.appspot.com"
-ADMIN_HOSTNAME = "fuchsia-status-adm.googleplex.com"
+TREE_NAME = "fuchsia"
 
 PROPERTIES = {
     "check_for_collisions": Property(default=False),
-    "tree_name": Property(default=None),
 }
 
 
-def RunSteps(api, check_for_collisions, tree_name):
-    status = api.tree_status.get(hostname=HOSTNAME, tree_name=tree_name)
+def RunSteps(api, check_for_collisions):
+    status = api.tree_status.get(tree_name=TREE_NAME)
     status.open  # pylint: disable=pointless-statement
 
     last_status = None
@@ -27,23 +25,20 @@ def RunSteps(api, check_for_collisions, tree_name):
         last_status = status
 
     api.tree_status.update(
-        hostname=HOSTNAME,
-        admin_hostname=ADMIN_HOSTNAME,
         message="Tree is closed.",
         last_status=last_status,
         state="CLOSED",
-        issuetracker_id="1337",
-        tree_name=tree_name,
+        tree_name=TREE_NAME,
     )
 
 
 def GenTests(api):
-    yield api.test("closed") + api.properties(
-        tree_name="fuchsia"
-    ) + api.tree_status.get(state="CLOSED", tree_name="fuchsia")
+    yield api.test("closed") + api.tree_status.get(state="CLOSED", tree_name=TREE_NAME)
     yield (
         api.test("collision", status="FAILURE")
         + api.properties(check_for_collisions=True)
-        + api.tree_status.get(key=123)
-        + api.tree_status.get(key=124, step_name="check for tree status collision")
+        + api.tree_status.get(key=123, tree_name=TREE_NAME)
+        + api.tree_status.get(
+            key=124, tree_name=TREE_NAME, step_name="check for tree status collision"
+        )
     )

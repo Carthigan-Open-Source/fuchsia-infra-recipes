@@ -101,10 +101,8 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "",
       "--tree-name",
       "fuchsia",
-      "--use-new-status-app",
       "get"
     ],
     "name": "get current tree status",
