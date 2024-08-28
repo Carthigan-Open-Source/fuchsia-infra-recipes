@@ -17,14 +17,8 @@ message InputProperties {
   // many seconds ago.
   int32 grace_period_seconds = 3;
 
-  // Close the tree hosted here (e.g. 'fuchsia-stem-status.appspot.com').
-  string tree_status_host = 4;
-
-  // Modify the tree hosted here (e.g. 'fuchsia-status-adm.googleplex.com').
-  string tree_status_admin_host = 5;
-
   // Conditions under which to close the tree during working hours.
-  repeated Rule rules = 6;
+  repeated Rule rules = 4;
 
   message Rule {
     // Only count builds that have a failed step whose name matches this regex.
@@ -44,16 +38,16 @@ message InputProperties {
 
   // If the build summary matches one of these regexps, then skip it when
   // checking tree closure rules.
-  repeated string summary_regexp_ignore = 7;
+  repeated string summary_regexp_ignore = 5;
 
   // Dates on which the tree closer should not run, used to disable the tree
   // closer on holidays. Each date should be of the form "YYYY-MM-DD".
   // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
-  repeated string disable_on_dates = 8;
+  repeated string disable_on_dates = 6;
 
   // Component id to set for the IssueTracker tree closure bug.
-  int32 bug_component_id = 9;
+  int32 bug_component_id = 7;
 
   // The name of the tree to get/set the status for.
-  string tree_name = 10;
+  string tree_name = 8;
 }
