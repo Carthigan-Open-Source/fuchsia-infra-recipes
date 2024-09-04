@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/catapult/linux-amd64
-	git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
-	zIEosIEw4SSkSRNWjRt1N4X_vwEZg3uk0QcZGtypAh0C
+	git_revision:283ff47bbc707036e1412b10b14792a1fbff524c
+	i6DkVylq9H5bOEWvEvGBV9VHeW-irfN-S6nnDjDqMRoC
 
 fuchsia/infra/catapult/mac-amd64
-	git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
-	CNDpvtNsN7ORE-Qt56zxHTkx6Klhuv6LjwK_vYT9qrUC
+	git_revision:283ff47bbc707036e1412b10b14792a1fbff524c
+	VMan4zHFdqHElbEyEvJYzYSCLJ6n-lfMRRt-c8JPB7IC
 
 fuchsia/infra/catapult/mac-arm64
-	git_revision:de2619f46bd5846ff76ad41f95b53bf0ab7cb92e
-	w6PhLJzDpQ3VbSWChSWAnmmVaedqXesFTBToIOzUrWcC
+	git_revision:283ff47bbc707036e1412b10b14792a1fbff524c
+	Wy9HEFssjc3DA5U98TArR9tr6vCkmzKVBZE7vazOZscC
