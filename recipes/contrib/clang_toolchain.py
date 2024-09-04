@@ -737,9 +737,6 @@ def RunSteps(
                         cpython_install_dir,
                         manifest,
                     )
-            if api.platform.is_mac:
-                with api.step.nest("lldb keychain"):
-                    make_lldb_keychain(api)
 
         api.file.write_proto(
             "source manifest", pkg_dir / "source_manifest.json", manifest, "JSONPB"
@@ -971,14 +968,7 @@ def RunSteps(
                     python3_libraries = (
                         f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.dylib"
                     )
-                options.append(
-                    # This is default, but LLDB CMake looks for it in the
-                    # system toolchain. We can't add a certificate to the
-                    # system toolchain without GUI access, but the toolchain
-                    # created earlier is on the search path, so setting this
-                    # explicitly works despite the warning.
-                    "-D{BOOTSTRAP_}LLDB_CODESIGN_IDENTITY=lldb_codesign",
-                )
+                options.append("-D{BOOTSTRAP_}LLDB_USE_SYSTEM_DEBUGSERVER=ON")
             elif should_build_cpython or should_fetch_cpython:
                 python3_rpath = "$ORIGIN/../python3/lib"
                 if api.platform.is_win:
@@ -1769,60 +1759,6 @@ def build_cpython(
 
 # Derive the string "python<MAJOR>.<MINOR>" from the version.
 PYTHON_MAJOR_MINOR = f'python{".".join(CPYTHON_VERSION.split(".")[:2])}'
-
-
-# Make a "lldb" keychain containing a self-signing key "lldb_codesign". Both
-# LLDB's server and test binaries must be signed to allow attaching a debugger
-# in the test suite without GUI interaction. Making a new keychain is somewhat
-# circuitous compared to importing the key into the system or user keychain,
-# but both of those require GUI interaction, while this procedure can succeed
-# headlessly, and it still allows codesign to use the key.
-def make_lldb_keychain(api):
-    # Builders are not hermetic, so delete the keychain if it already exists.
-    api.step(
-        "delete keychain",
-        ["security", "delete-keychain", "lldb"],
-        ok_ret="any",
-    )
-    api.step(
-        "create keychain",
-        ["security", "create-keychain", "-p", "lldb_codesign", "lldb"],
-    )
-    api.step(
-        "add keychain to search list",
-        ["security", "list-keychains", "-s", "lldb"],
-    )
-    api.step(
-        "remove keychain default settings",
-        ["security", "set-keychain-settings", "lldb"],
-    )
-    api.step(
-        "import cert",
-        [
-            "security",
-            "import",
-            api.resource("lldb_codesign.p12"),
-            "-P",
-            "lldb_codesign",
-            "-k",
-            "lldb",
-            "-T",
-            "/usr/bin/codesign",
-        ],
-    )
-    api.step(
-        "set keychain ACL",
-        [
-            "security",
-            "set-key-partition-list",
-            "-S",
-            "apple-tool:,apple:",
-            "-s",
-            "-k",
-            "lldb_codesign",
-            "lldb",
-        ],
-    )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
