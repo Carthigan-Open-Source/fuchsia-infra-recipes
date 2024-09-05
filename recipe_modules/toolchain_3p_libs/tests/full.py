@@ -16,6 +16,7 @@ def RunSteps(api):
         manifest=Manifest(),
         compiler_wrapper=api.path.start_dir.joinpath("goma", "gomacc"),
     )
+    dep_libs.ncurses.build("x86_64-apple-darwin")
     dep_libs.libxml2.build("x86_64-linux-gnu")
     dep_libs.zlib.build("x86_64-linux-gnu")
     dep_libs.zstd.build("x86_64-linux-gnu")

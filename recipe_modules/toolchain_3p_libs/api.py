@@ -10,6 +10,7 @@ from .boringssl import BoringSSL
 from .curl import Curl
 from .cpp_httplib import Cpp_HttpLib
 from .libxml2 import Libxml2
+from .ncurses import Ncurses
 from .yasm import Yasm
 from .zlib import Zlib
 from .zstd import Zstd
@@ -62,6 +63,10 @@ class Toolchain3PLibs:
     @cached_property
     def curl(self):
         return Curl(instance=self)
+
+    @cached_property
+    def ncurses(self):
+        return Ncurses(instance=self)
 
     @cached_property
     def libxml2(self):

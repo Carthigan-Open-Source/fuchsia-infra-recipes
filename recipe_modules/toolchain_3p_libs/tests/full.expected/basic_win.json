@@ -67,18 +67,54 @@
   },
   {
     "cmd": [],
-    "name": "libxml2"
+    "name": "ncurses"
   },
   {
-    "cmd": [],
-    "name": "libxml2.ensure fuchsia/third_party/ninja/${platform}",
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\build-ncurses-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "name": "ncurses.create build dir for ncurses for x86_64-apple-darwin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\install-ncurses-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "name": "ncurses.create install dir for ncurses for x86_64-apple-darwin",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "libxml2.ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "name": "ncurses.ensure fuchsia/third_party/ninja/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.ensure fuchsia/third_party/ninja/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -95,7 +131,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "libxml2.ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
+    "name": "ncurses.ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
@@ -104,7 +140,7 @@
   },
   {
     "cmd": [],
-    "name": "libxml2.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
+    "name": "ncurses.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -122,7 +158,7 @@
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "name": "libxml2.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
+    "name": "ncurses.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -141,7 +177,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "libxml2.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
+    "name": "ncurses.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -156,6 +192,551 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/ncurses@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\llvm-third_party-ncurses"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "infra_step": true,
+    "name": "ncurses.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://llvm.googlesource.com/third_party/ncurses"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]\\git"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.ensure git cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://llvm.googlesource.com/third_party/ncurses"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\llvm-third_party-ncurses\\.git\\objects\\info"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses\\objects\n",
+      "[START_DIR]\\llvm-third_party-ncurses\\.git\\objects\\info\\alternates"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses\\objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin",
+      "refs/tags/v6.4"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "infra_step": true,
+    "name": "ncurses.checkout.submodule.git submodule update",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\llvm-third_party-ncurses\\configure",
+      "--prefix=",
+      "--host=x86_64-apple-darwin",
+      "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
+      "--with-default-terminfo-dir=/usr/share/terminfo",
+      "--disable-stripping",
+      "CC=[START_DIR]\\cipd\\bin\\clang-cl.exe",
+      "CXX=[START_DIR]\\cipd\\bin\\clang-cl.exe",
+      "AR=[START_DIR]\\cipd\\bin\\llvm-lib.exe",
+      "LD=[START_DIR]\\cipd\\bin\\lld-link.exe",
+      "RANLIB=[START_DIR]\\cipd\\bin\\llvm-ranlib.exe",
+      "NM=[START_DIR]\\cipd\\bin\\llvm-nm.exe",
+      "STRIP=[START_DIR]\\cipd\\bin\\llvm-strip.exe",
+      "OBJCOPY=[START_DIR]\\cipd\\bin\\llvm-objcopy.exe",
+      "CPPFLAGS=--sysroot=[START_DIR]\\cipd\\linux --target=x86_64-apple-darwin",
+      "CFLAGS=-mmacosx-version-min=10.13 -fPIC -O3",
+      "CXXFLAGS=-mmacosx-version-min=10.13 -fPIC -O3",
+      "LDFLAGS=--sysroot=[START_DIR]\\cipd\\linux --target=x86_64-apple-darwin -nostdlib++ [START_DIR]\\cipd\\lib\\libc++.a"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "name": "ncurses.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.ensure fuchsia/third_party/make/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.ensure fuchsia/third_party/make/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::make]\\resources\\cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "infra_step": true,
+    "name": "ncurses.ensure fuchsia/third_party/make/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/make/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses.ensure fuchsia/third_party/make/${platform}.install fuchsia/third_party/make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\make\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "infra_step": true,
+    "name": "ncurses.ensure fuchsia/third_party/make/${platform}.install fuchsia/third_party/make.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\make\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/make/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "infra_step": true,
+    "name": "ncurses.ensure fuchsia/third_party/make/${platform}.install fuchsia/third_party/make.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\make\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "name": "ncurses.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\make\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\make",
+      "install",
+      "DESTDIR=[START_DIR]\\install-ncurses-x86_64-apple-darwin"
+    ],
+    "cwd": "[START_DIR]\\build-ncurses-x86_64-apple-darwin",
+    "name": "ncurses.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "libxml2"
   },
   {
     "cmd": [],
@@ -247,25 +828,6 @@
     "name": "libxml2.checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[CACHE]\\git"
-    ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
-    "infra_step": true,
-    "name": "libxml2.checkout.cache.ensure git cache dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

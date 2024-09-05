@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from functools import cached_property
+
 
 class ExternalProject:
 
@@ -55,6 +57,37 @@ class ExternalProject:
         if self._compiler_wrapper:
             options.extend(self._api.toolchain.compiler_wrapper_flags())
         return [option.format(**arguments) for option in options]
+
+    @cached_property
+    def _common_make_config_options(self):
+        return [
+            "CC={cc}",
+            "CXX={cxx}",
+            "AR={ar}",
+            "LD={ld}",
+            "RANLIB={ranlib}",
+            "NM={nm}",
+            "STRIP={strip}",
+            "OBJCOPY={objcopy}",
+        ]
+
+    def _common_cflags_args(self, target_triple):
+        arguments = {
+            "cflags": "",
+            "cxxflags": "",
+            "ldflags": "",
+        }
+        target_platform = self._api.platform_util.platform_from_triple(target_triple)
+        if target_platform.is_mac:
+            arguments.update(
+                {
+                    "cflags": "-mmacosx-version-min=10.13",
+                    "cxxflags": "-mmacosx-version-min=10.13",
+                    "ldflags": "-nostdlib++ "
+                    + str(self._toolchain_dir / "lib" / "libc++.a"),
+                }
+            )
+        return arguments
 
     def _build(self, name, src_dir, target_triple, cmake_args, use_dest_dir=True):
         platform = self._api.platform_util.platform_from_triple(target_triple)

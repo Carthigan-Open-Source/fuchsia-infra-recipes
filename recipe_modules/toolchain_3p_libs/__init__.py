@@ -5,10 +5,12 @@
 DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
+    "fuchsia/make",
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
+    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
