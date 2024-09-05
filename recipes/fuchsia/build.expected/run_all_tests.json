@@ -1262,6 +1262,7 @@
       "@@@STEP_LOG_LINE@commit message@Foo@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@Run-All-Tests: True@@@",
+      "@@@STEP_LOG_LINE@commit message@Multiply: foo_tests: 123@@@",
       "@@@STEP_LOG_END@commit message@@@"
     ]
   },
@@ -1269,7 +1270,16 @@
     "cmd": [],
     "name": "test multipliers",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@multipliers@[]@@@",
+      "@@@STEP_LOG_LINE@multipliers@[@@@",
+      "@@@STEP_LOG_LINE@multipliers@  {@@@",
+      "@@@STEP_LOG_LINE@multipliers@    \"affected\": false,@@@",
+      "@@@STEP_LOG_LINE@multipliers@    \"max_attempts\": 1,@@@",
+      "@@@STEP_LOG_LINE@multipliers@    \"max_matches\": 50,@@@",
+      "@@@STEP_LOG_LINE@multipliers@    \"name\": \"foo_tests\",@@@",
+      "@@@STEP_LOG_LINE@multipliers@    \"os\": \"\",@@@",
+      "@@@STEP_LOG_LINE@multipliers@    \"total_runs\": 123@@@",
+      "@@@STEP_LOG_LINE@multipliers@  }@@@",
+      "@@@STEP_LOG_LINE@multipliers@]@@@",
       "@@@STEP_LOG_END@multipliers@@@"
     ]
   },
@@ -3976,7 +3986,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
+      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 1, \"max_matches\": 50, \"name\": \"foo_tests\", \"os\": \"\", \"total_runs\": 123}]",
       "-affected-tests",
       "\n",
       "-affected-tests-max-attempts",
@@ -4050,12 +4060,66 @@
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"*\",@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\",@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": -1@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  },@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": false,@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_attempts\": 1,@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_matches\": 50,@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"foo_tests\",@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\",@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": 123@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@  }@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@]@@@",
       "@@@STEP_LOG_END@test_modifiers.json@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@@@@",
       "@@@STEP_LOG_END@affected_tests.txt@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"integration~123456\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "integration:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get message details",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"messages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"message\": \"At least one builder created multiplier shards on patchset 7. See tryjobs.\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~123456\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~123456@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "multiplier comment already set for patchset 7"
   },
   {
     "cmd": [],
