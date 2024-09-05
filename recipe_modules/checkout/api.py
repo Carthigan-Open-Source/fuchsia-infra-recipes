@@ -576,7 +576,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Compute the distance (in revisions) to the cache's manifest revision.
         # Is None if there is no checkout cached.
         cache_distance = float("inf")
-        cached_revision = None
+        cached_revision = ""
         if use_incremental_cache:
             cached_revision = self._resolve_cached_revision(project)
             if min_rebase_distance and cached_revision:

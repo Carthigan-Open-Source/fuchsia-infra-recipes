@@ -335,7 +335,7 @@ class JiriApi(recipe_api.RecipeApi):
             **kwargs,
         )
         if step.retcode:
-            return None
+            return ""
         return step.stdout.strip()
 
     def edit_manifest(
