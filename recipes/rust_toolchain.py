@@ -245,6 +245,7 @@ def RunSteps(api, props):
                 props.test_suites,
                 props.run_on_target,
                 host_sysroot,
+                version,
             )
 
     # We don't build the fuchsia runtime on windows
@@ -633,6 +634,7 @@ def run_tests(
     test_suites,
     run_on_target,
     host_sysroot,
+    version,
 ):
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
@@ -703,7 +705,8 @@ def run_tests(
             "--stage=2",
             f"--target={target}",
             "--verbose",
-        ]
+            # TODO: Remove this once all toolchains we build are above this version.
+        ] + (["--skip-stage0-validation"] if version >= "1.81.0" else [])
 
         extra_test_flags = []
         if run_target_test_suite:
