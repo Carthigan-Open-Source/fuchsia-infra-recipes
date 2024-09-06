@@ -381,3 +381,33 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             default_ref
         ), "`default_ref` property is required when there's no input commit"
         return self.m.git.get_remote_branch_head(repo, default_ref)
+
+    def normalize_remote(self, remote: str, base: str) -> str:
+        """Convert relative paths to absolute paths.
+
+        Support relative paths. If the top-level project is
+        "https://pigweed.googlesource.com/ex/ample" then a submodule path of
+        "./abc" maps to "https://pigweed.googlesource.com/ex/ample/abc" and
+        "../abc" maps to "https://pigweed.googlesource.com/ex/abc". Minimal
+        error-checking because git does most of these checks for us.
+
+        Also converts sso to https.
+
+        Args:
+            remote (str): Submodule remote URL.
+            base (str): Fully-qualified superproject remote URL.
+        """
+        if remote.startswith("."):
+            remote = "/".join((base.rstrip("/"), remote.lstrip("/")))
+
+            changes = 1
+            while changes:
+                changes = 0
+
+                remote, n = re.subn(r"/\./", "/", remote)
+                changes += n
+
+                remote, n = re.subn(r"/[^/]+/\.\./", "/", remote)
+                changes += n
+
+        return self.m.sso.sso_to_https(remote)

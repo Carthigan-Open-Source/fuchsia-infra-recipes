@@ -11,8 +11,11 @@ DEPS = [
 
 
 def RunSteps(api):
+    project_remote = "../test_repo"
+    base_remote = "http://foobaz.googlesource.com/root_repo"
+
     roll = api.git_roll_util.get_roll(
-        repo_url="http://foobaz.googlesource.com/test_repo",
+        repo_url=api.git_roll_util.normalize_remote(project_remote, base_remote),
         repo_short_name="foobar",
         old_rev="456",
         new_rev="123",
