@@ -70,7 +70,7 @@ FILTER_TAGS = [
 ]
 
 
-class AuthorOverride(TypedDict):
+class Account(TypedDict):
     name: str
     email: str
 
@@ -82,7 +82,7 @@ class Commit:
     gerrit_host: Optional[str] = None  # E.g., "fuchsia".
     project: Optional[str] = None
     number: Optional[int] = None
-    author: Optional[AuthorOverride] = None
+    author: Optional[Account] = None
 
     @property
     def gerrit_url(self) -> Optional[str]:
@@ -209,7 +209,7 @@ class Roll:
 class GitRepoRollerApi(recipe_api.RecipeApi):
     """GitRepoRollerApi provides logic for roller recipes."""
 
-    AuthorOverride = AuthorOverride
+    Account = Account
     Roll = Roll
 
     def get_roll(
@@ -275,12 +275,12 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         *rolls: Roll,
         domain_prefix: str = "fuchsia.infra.roller",
-    ) -> Optional[AuthorOverride]:
+    ) -> Optional[Account]:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
         # email domain, so we don't truly attribute the change to the author.
 
-        # Non-standard way of checking if things match because AuthorOverride objects
+        # Non-standard way of checking if things match because Account objects
         # are not hashable.
         authors = []
         for roll in rolls:
