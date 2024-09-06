@@ -79,17 +79,17 @@ class AuthorOverride(TypedDict):
 class Commit:
     hash: str
     message: str
-    gerrit_name: Optional[str] = None  # E.g., "fuchsia".
+    gerrit_host: Optional[str] = None  # E.g., "fuchsia".
     project: Optional[str] = None
     number: Optional[int] = None
     author: Optional[AuthorOverride] = None
 
     @property
     def gerrit_url(self) -> Optional[str]:
-        if not self.gerrit_name or not self.number:
+        if not self.gerrit_host or not self.number:
             return None
         project_part = f"/c{self.project}/+/" if self.project else ""
-        return f"https://{self.gerrit_name}{project_part}{self.number}"
+        return f"https://{self.gerrit_host}{project_part}{self.number}"
 
     @property
     def label(self) -> str:
@@ -218,8 +218,11 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         repo_short_name: str,
         old_rev: str,
         new_rev: str,
-        gerrit_host: str,
+        gerrit_host: Optional[str] = None,
     ) -> Roll:
+        if not gerrit_host:
+            gerrit_host = self.m.gerrit.normalize_host(urlparse(repo_url).netloc)
+
         commit_lines = []
 
         log = self.m.gitiles.log(
@@ -250,7 +253,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 roll.commits.append(cmt)
 
                 if gerrit_host:
-                    cmt.gerrit_name = gerrit_host
+                    cmt.gerrit_host = gerrit_host
                     step = self.m.gerrit.change_details(
                         f"change details for {cmt.label}",
                         commit["id"],

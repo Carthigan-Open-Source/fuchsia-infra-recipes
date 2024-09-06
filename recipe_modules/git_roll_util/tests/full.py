@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/gerrit",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
     "recipe_engine/step",
@@ -17,7 +16,6 @@ def RunSteps(api):
         repo_short_name="foobar",
         old_rev="456",
         new_rev="123",
-        gerrit_host=api.gerrit.normalize_host("foobaz"),
     )
 
     api.git_roll_util.get_author_override(roll)
