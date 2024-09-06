@@ -126,7 +126,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "test_repo",
+      "http://foobaz.googlesource.com/test_repo",
       "456..123"
     ],
     "infra_step": true,

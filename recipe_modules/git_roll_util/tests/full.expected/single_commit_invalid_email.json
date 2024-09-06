@@ -126,7 +126,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "test_repo",
+      "http://foobaz.googlesource.com/test_repo",
       "456..123"
     ],
     "infra_step": true,
@@ -354,7 +354,7 @@
       "@@@STEP_LOG_LINE@commit message@Original-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@",
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Repo: http://foobaz.googlesource.com/test_repo@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
       "@@@STEP_LOG_END@commit message@@@"
     ]

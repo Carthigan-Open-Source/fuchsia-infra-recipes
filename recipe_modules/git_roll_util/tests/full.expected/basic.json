@@ -126,7 +126,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "test_repo",
+      "http://foobaz.googlesource.com/test_repo",
       "456..123"
     ],
     "infra_step": true,
@@ -485,12 +485,12 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar 456..123 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz/ctest_repo/+/12345 fake A msg 0@@@",
-      "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz/ctest_repo/+/12345 fake A msg 1@@@",
-      "@@@STEP_LOG_LINE@commit message@363caa9:https://foobaz/ctest_repo/+/12345 fake A msg 2@@@",
+      "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 0@@@",
+      "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 1@@@",
+      "@@@STEP_LOG_LINE@commit message@363caa9:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 2@@@",
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Repo: http://foobaz.googlesource.com/test_repo@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
       "@@@STEP_LOG_END@commit message@@@"
     ]
