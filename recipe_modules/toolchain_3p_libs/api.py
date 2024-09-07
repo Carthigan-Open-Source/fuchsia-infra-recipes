@@ -9,6 +9,7 @@ from recipe_engine import recipe_api
 from .boringssl import BoringSSL
 from .curl import Curl
 from .cpp_httplib import Cpp_HttpLib
+from .libffi import Libffi
 from .libxml2 import Libxml2
 from .ncurses import Ncurses
 from .yasm import Yasm
@@ -67,6 +68,10 @@ class Toolchain3PLibs:
     @cached_property
     def ncurses(self):
         return Ncurses(instance=self)
+
+    @cached_property
+    def libffi(self):
+        return Libffi(instance=self)
 
     @cached_property
     def libxml2(self):
