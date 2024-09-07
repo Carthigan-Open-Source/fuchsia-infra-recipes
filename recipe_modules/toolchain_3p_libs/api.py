@@ -9,6 +9,7 @@ from recipe_engine import recipe_api
 from .boringssl import BoringSSL
 from .curl import Curl
 from .cpp_httplib import Cpp_HttpLib
+from .cpython import CPython
 from .libedit import Libedit
 from .libffi import Libffi
 from .libxml2 import Libxml2
@@ -22,13 +23,20 @@ from .zstd import Zstd
 
 class Toolchain3PLibs:
     def __init__(
-        self, instance, toolchain_dir, sysroot_dir, manifest, compiler_wrapper
+        self,
+        instance,
+        toolchain_dir,
+        sysroot_dir,
+        manifest,
+        compiler_wrapper,
+        resource_func,
     ):
         self._api = instance
         self._toolchain_dir = toolchain_dir
         self._sysroot_dir = sysroot_dir
         self._manifest = manifest
         self._compiler_wrapper = compiler_wrapper
+        self._resource_func = resource_func
 
     @cached_property
     def toolchain_dir(self):
@@ -61,6 +69,10 @@ class Toolchain3PLibs:
     @cached_property
     def cpp_httplib(self):
         return Cpp_HttpLib(instance=self)
+
+    @cached_property
+    def cpython(self):
+        return CPython(instance=self)
 
     @cached_property
     def curl(self):
@@ -107,4 +119,5 @@ class Toolchain3PLibsApi(recipe_api.RecipeApi):
             sysroot_dir=sysroot_dir,
             manifest=manifest,
             compiler_wrapper=compiler_wrapper,
+            resource_func=self.resource,
         )

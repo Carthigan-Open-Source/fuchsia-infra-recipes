@@ -17,10 +17,20 @@ def RunSteps(api):
         compiler_wrapper=api.path.start_dir.joinpath("goma", "gomacc"),
     )
     ncurses_install_dir = dep_libs.ncurses.build("x86_64-apple-darwin")
-    dep_libs.libedit.build("x86_64-linux-gnu", ncurses_install_dir)
-    dep_libs.libffi.build("x86_64-linux-gnu")
+    libedit_install_dir = dep_libs.libedit.build(
+        "x86_64-linux-gnu", ncurses_install_dir
+    )
+    libffi_install_dir = dep_libs.libffi.build("x86_64-linux-gnu")
     dep_libs.libxml2.build("x86_64-linux-gnu")
-    dep_libs.zlib.build("x86_64-linux-gnu")
+    zlib_install_dir = dep_libs.zlib.build("x86_64-linux-gnu")
+    dep_libs.cpython.build(
+        "x86_64-linux-gnu",
+        libedit_install_dir,
+        libffi_install_dir,
+        ncurses_install_dir,
+        zlib_install_dir,
+    )
+    dep_libs.cpython.python_major_minor  # pylint: disable=pointless-statement
     dep_libs.zstd.build("x86_64-linux-gnu")
     yasm_install_dir = dep_libs.yasm.build("x86_64-pc-windows-msvc")
     dep_libs.boringssl.build("x86_64-linux-gnu", yasm_install_dir=yasm_install_dir)

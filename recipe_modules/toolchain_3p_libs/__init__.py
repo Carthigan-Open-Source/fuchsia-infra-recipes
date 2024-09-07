@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/cmake",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/make",
     "fuchsia/ninja",

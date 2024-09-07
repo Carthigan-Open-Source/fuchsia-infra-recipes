@@ -2767,6 +2767,501 @@
   },
   {
     "cmd": [],
+    "name": "cpython"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build-cpython-x86_64-linux-gnu"
+    ],
+    "infra_step": true,
+    "name": "cpython.create build dir for cpython for x86_64-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/install-cpython-x86_64-linux-gnu"
+    ],
+    "infra_step": true,
+    "name": "cpython.create install dir for cpython for x86_64-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cpython.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/cpython@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/llvm-third_party-cpython"
+    ],
+    "infra_step": true,
+    "name": "cpython.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://llvm.googlesource.com/third_party/cpython"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cpython.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git/llvm.googlesource.com-third_party-cpython"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://llvm.googlesource.com/third_party/cpython"
+    ],
+    "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/llvm.googlesource.com-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/llvm-third_party-cpython/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/llvm.googlesource.com-third_party-cpython/objects\n",
+      "[START_DIR]/llvm-third_party-cpython/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-third_party-cpython/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin",
+      "refs/tags/v3.11.4"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cpython.checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "infra_step": true,
+    "name": "cpython.checkout.submodule.git submodule update",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "apply",
+      "RECIPE_MODULE[fuchsia::toolchain_3p_libs]/resources/cpython-darwin.patch"
+    ],
+    "cwd": "[START_DIR]/llvm-third_party-cpython",
+    "name": "cpython.apply patch",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/llvm-third_party-cpython/configure",
+      "--prefix=[START_DIR]/install-cpython-x86_64-linux-gnu",
+      "--enable-shared",
+      "--enable-optimizations",
+      "--with-readline=editline",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "LD=/usr/bin/ld",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux -I[START_DIR]/install-libedit-x86_64-linux-gnu/include -I[START_DIR]/install-libffi-x86_64-linux-gnu/include -I[START_DIR]/install-ncurses-x86_64-apple-darwin/include -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-ncurses-x86_64-apple-darwin/include/ncurses",
+      "CFLAGS=-O3 --sysroot=[START_DIR]/cipd/linux -I[START_DIR]/install-libedit-x86_64-linux-gnu/include -I[START_DIR]/install-libffi-x86_64-linux-gnu/include -I[START_DIR]/install-ncurses-x86_64-apple-darwin/include -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-ncurses-x86_64-apple-darwin/include/ncurses ",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux -L[START_DIR]/install-libedit-x86_64-linux-gnu/lib -L[START_DIR]/install-libffi-x86_64-linux-gnu/lib -L[START_DIR]/install-ncurses-x86_64-apple-darwin/lib -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib "
+    ],
+    "cwd": "[START_DIR]/build-cpython-x86_64-linux-gnu",
+    "name": "cpython.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/make/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/build-cpython-x86_64-linux-gnu",
+    "name": "cpython.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/make/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/make",
+      "install"
+    ],
+    "cwd": "[START_DIR]/build-cpython-x86_64-linux-gnu",
+    "name": "cpython.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/install-cpython-x86_64-linux-gnu/bin/python3",
+      "-m",
+      "pip",
+      "install",
+      "--no-deps",
+      "RECIPE_MODULE[fuchsia::toolchain_3p_libs]/resources/packaging-24.0-py3-none-any.whl"
+    ],
+    "cwd": "[START_DIR]/build-cpython-x86_64-linux-gnu",
+    "name": "cpython.install packaging",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "zstd"
   },
   {

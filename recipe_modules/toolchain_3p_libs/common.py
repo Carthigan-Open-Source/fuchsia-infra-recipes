@@ -13,6 +13,7 @@ class ExternalProject:
         self._sysroot_dir = instance.sysroot_dir
         self._manifest = instance._manifest
         self._compiler_wrapper = instance._compiler_wrapper
+        self._resource_func = instance._resource_func
 
     def checkout(self, git, ref):
         checkout_dir, revision = self._api.git_checkout(git, revision=ref)
