@@ -736,6 +736,507 @@
   },
   {
     "cmd": [],
+    "name": "libedit"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\build-libedit-x86_64-linux-gnu"
+    ],
+    "infra_step": true,
+    "name": "libedit.create build dir for libedit for x86_64-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\install-libedit-x86_64-linux-gnu"
+    ],
+    "infra_step": true,
+    "name": "libedit.create install dir for libedit for x86_64-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "libedit.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://llvm.googlesource.com/third_party/libedit@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\llvm-third_party-libedit"
+    ],
+    "cwd": "[START_DIR]\\build-libedit-x86_64-linux-gnu",
+    "infra_step": true,
+    "name": "libedit.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://llvm.googlesource.com/third_party/libedit"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "libedit.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://llvm.googlesource.com/third_party/libedit"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.set fetch.uriprotocols",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\llvm-third_party-libedit\\.git\\objects\\info"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit\\objects\n",
+      "[START_DIR]\\llvm-third_party-libedit\\.git\\objects\\info\\alternates"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\llvm.googlesource.com-third_party-libedit\\objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin",
+      "refs/tags/v20221030-3.1"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "libedit.checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
+    ],
+    "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "infra_step": true,
+    "name": "libedit.checkout.submodule.git submodule update",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]\\llvm-third_party-libedit",
+      "**/Makefile.in"
+    ],
+    "cwd": "[START_DIR]\\build-libedit-x86_64-linux-gnu",
+    "infra_step": true,
+    "name": "libedit.find makefiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "touch",
+      "[START_DIR]\\llvm-third_party-libedit\\aclocal.m4",
+      "[START_DIR]\\llvm-third_party-libedit\\configure",
+      "[START_DIR]\\llvm-third_party-libedit\\config.h.in"
+    ],
+    "cwd": "[START_DIR]\\build-libedit-x86_64-linux-gnu",
+    "name": "libedit.touch generated files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\llvm-third_party-libedit\\configure",
+      "--prefix=",
+      "--host=x86_64-linux-gnu",
+      "--with-pic",
+      "--disable-shared",
+      "CC=[START_DIR]\\cipd\\bin\\clang-cl.exe",
+      "CXX=[START_DIR]\\cipd\\bin\\clang-cl.exe",
+      "AR=[START_DIR]\\cipd\\bin\\llvm-lib.exe",
+      "LD=[START_DIR]\\cipd\\bin\\lld-link.exe",
+      "RANLIB=[START_DIR]\\cipd\\bin\\llvm-ranlib.exe",
+      "NM=[START_DIR]\\cipd\\bin\\llvm-nm.exe",
+      "STRIP=[START_DIR]\\cipd\\bin\\llvm-strip.exe",
+      "OBJCOPY=[START_DIR]\\cipd\\bin\\llvm-objcopy.exe",
+      "CPPFLAGS=--sysroot=[START_DIR]\\cipd\\linux --target=x86_64-linux-gnu -I[START_DIR]\\install-ncurses-x86_64-apple-darwin\\include -I[START_DIR]\\install-ncurses-x86_64-apple-darwin\\include\\ncurses",
+      "CFLAGS=-O3 ",
+      "LDFLAGS=--sysroot=[START_DIR]\\cipd\\linux --target=x86_64-linux-gnu  -L[START_DIR]\\install-ncurses-x86_64-apple-darwin\\lib"
+    ],
+    "cwd": "[START_DIR]\\build-libedit-x86_64-linux-gnu",
+    "name": "libedit.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\make\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]\\build-libedit-x86_64-linux-gnu",
+    "name": "libedit.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\make\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\make",
+      "install",
+      "DESTDIR=[START_DIR]\\install-libedit-x86_64-linux-gnu"
+    ],
+    "cwd": "[START_DIR]\\build-libedit-x86_64-linux-gnu",
+    "name": "libedit.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "libffi"
   },
   {
