@@ -54,6 +54,7 @@ FILTER_TAGS = [
     "Cq-Depend:",
     "CQ-Do-Not-Cancel-Tryjobs:",
     "Cq-Include-Trybots:",
+    "Docs-Not-Needed:",
     "Lint:",
     "No-Equivalent-Builders:",
     "No-Presubmit:",
