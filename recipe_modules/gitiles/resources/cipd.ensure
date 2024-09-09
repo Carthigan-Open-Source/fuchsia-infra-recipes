@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/tools/luci/gitiles/${platform} git_revision:b1f414539ac10cc67a0250890a38712cc06cf102
+infra/tools/luci/gitiles/${platform} git_revision:4487bf550da63691eff6015fb73bd80311e53069
