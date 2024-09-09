@@ -349,10 +349,10 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         raw_commit_message = COMMIT_MESSAGE.format(
             prefix=roll_prefix,
-            header=roll.message_header(),
-            body=roll.message_body(escape_tags=escape_tags, filter_tags=filter_tags),
+            header=header,
+            body="\n".join(body),
             divider=commit_divider,
-            comment_footers=roll.message_footer(send_comment=send_comment),
+            comment_footers="\n".join(footer),
         ).strip()
 
         return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
