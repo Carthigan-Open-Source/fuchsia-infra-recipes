@@ -153,13 +153,12 @@
     "cmd": [],
     "name": "detected backwards roll",
     "~followup_annotations": [
-      "@@@STEP_TEXT@expected 456 to precede 123 in git history@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_TEXT@Detected backwards roll: expected 456 to precede 123 in git history@@@"
     ]
   },
   {
     "failure": {
-      "humanReason": "Infra Failure: Step('detected backwards roll') (retcode: 0)"
+      "humanReason": "Detected backwards roll: expected 456 to precede 123 in git history"
     },
     "name": "$result"
   }

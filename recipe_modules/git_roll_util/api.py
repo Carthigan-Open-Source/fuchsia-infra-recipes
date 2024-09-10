@@ -207,10 +207,15 @@ class Roll:
         )
 
 
+class BackwardsRollError(recipe_api.InfraFailure):
+    pass
+
+
 class GitRepoRollerApi(recipe_api.RecipeApi):
     """GitRepoRollerApi provides logic for roller recipes."""
 
     Account = Account
+    BackwardsRollError = BackwardsRollError
     Roll = Roll
 
     def get_roll(
@@ -232,11 +237,13 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             step_name=f"log {repo_short_name}",
         )
         if not log:
-            self.m.step.empty(
-                "detected backwards roll",
-                step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
-                status=self.m.step.INFRA_FAILURE,
+            reason = (
+                f"Detected backwards roll: expected {old_rev[:7]} to precede "
+                f"{new_rev[:7]} in git history"
             )
+            self.m.step.empty("detected backwards roll", step_text=reason)
+
+            raise BackwardsRollError(reason)
 
         with self.m.step.nest("get gerrit change numbers"):
             roll = Roll(
