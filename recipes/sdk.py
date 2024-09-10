@@ -652,11 +652,6 @@ def run_external_tests(
                 f"gs://{bucket}/{sdk_gcs_prefix}",
             )
         ]
-    else:  # pragma: no cover
-        return RawResult(
-            summary_markdown="no SDK override mechanism specified",
-            status=common_pb2.INFRA_FAILURE,
-        )
 
     api.presubmit_util.orchestrate(
         options=external_testing,

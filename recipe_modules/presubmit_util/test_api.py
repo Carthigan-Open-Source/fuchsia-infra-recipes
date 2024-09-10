@@ -9,10 +9,12 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 
 from PB.recipe_modules.fuchsia.presubmit_util.options import Options
+from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject
 
 
 class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
     Options = Options
+    DownstreamProject = DownstreamProject
 
     def create_cl(self, name, nesting=None, test_data=None):
         step_prefix = nesting + "." if nesting else ""
