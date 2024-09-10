@@ -69,6 +69,95 @@
   },
   {
     "cmd": [
+      "python3",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/generate_license.py",
+      "--include",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/LICENSE.TXT",
+      "[CLEANUP]/clang_tmp_1/llvm/clang/LICENSE.TXT",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/llvm/polly/lib/External/isl/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp",
+      "17-63",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libxml2/Copyright",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/zlib/zlib.h",
+      "4-22",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/boringssl/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/curl/COPYING",
+      "-"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate license"
+  },
+  {
+    "cmd": [
+      "python3",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/generate_license.py",
+      "--include",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/LICENSE.TXT",
+      "[CLEANUP]/clang_tmp_1/llvm/clang/LICENSE.TXT",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp",
+      "17-63",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libxml2/Copyright",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/zlib/src/zlib.h",
+      "4-22",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/boringssl/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/curl/COPYING",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/ncurses/COPYING",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libedit/COPYING",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libffi/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/cpython/LICENSE",
+      "-"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate license (2)"
+  },
+  {
+    "cmd": [
       "git",
       "ls-remote",
       "--heads",

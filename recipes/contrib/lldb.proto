@@ -6,6 +6,14 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.lldb;
 
+import "google/protobuf/struct.proto";
+
+enum LTOMode {
+  FALSE = 0;
+  FULL = 1;
+  THIN = 2;
+}
+
 message InputProperties {
   // Git repository URL.
   string remote = 1;
@@ -18,4 +26,19 @@ message InputProperties {
 
   // Upload package to CIPD.
   bool upload_package = 4;
+
+  // LTO mode.
+  LTOMode lto_mode = 5;
+
+  // Enable assertions.
+  bool enable_assertions = 6;
+
+  // Enable backtraces.
+  bool enable_backtraces = 7;
+
+  // Enable LLDB tests
+  bool enable_lldb_test = 8;
+
+  // Toolchain prebuilt CAS path
+  string cas_digest = 9;
 }

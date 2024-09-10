@@ -182,6 +182,115 @@ class ToolchainApi(recipe_api.RecipeApi):
                 jobs=builders_by_project[project],
             )
 
+    def generate_license(
+        self,
+        llvm_dir,
+        pkg_dir,
+        projects,
+        libxml2_src_dir=None,
+        zlib_src_dir=None,
+        boringssl_src_dir=None,
+        curl_src_dir=None,
+        ncurses_src_dir=None,
+        libedit_src_dir=None,
+        libffi_src_dir=None,
+        cpython_src_dir=None,
+        is_lldb=False,
+    ):
+        license_args = ["--include"] + [
+            llvm_dir / project / "LICENSE.TXT" for project in projects
+        ]
+
+        if not is_lldb:
+            license_args.extend(
+                [
+                    "--extract",
+                    llvm_dir.joinpath("polly", "lib", "External", "isl", "LICENSE"),
+                    "-",
+                ]
+            )
+
+        license_args.extend(
+            [
+                "--extract",
+                llvm_dir.joinpath(
+                    "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
+                ),
+                "17-63",
+            ]
+        )
+        if libxml2_src_dir:
+            license_args.extend(
+                [
+                    "--extract",
+                    libxml2_src_dir / "Copyright",
+                    "-",
+                ]
+            )
+        if zlib_src_dir:
+            license_args.extend(
+                [
+                    "--extract",
+                    zlib_src_dir / "zlib.h",
+                    "4-22",
+                ]
+            )
+        if boringssl_src_dir:
+            license_args.extend(
+                [
+                    "--extract",
+                    boringssl_src_dir / "LICENSE",
+                    "-",
+                ]
+            )
+        if curl_src_dir:
+            license_args.extend(
+                [
+                    "--extract",
+                    curl_src_dir / "COPYING",
+                    "-",
+                ]
+            )
+
+        if is_lldb:
+            if ncurses_src_dir:
+                license_args.extend(
+                    [
+                        "--extract",
+                        ncurses_src_dir / "COPYING",
+                        "-",
+                    ]
+                )
+            if libedit_src_dir:
+                license_args.extend(
+                    [
+                        "--extract",
+                        libedit_src_dir / "COPYING",
+                        "-",
+                    ]
+                )
+            if libffi_src_dir:
+                license_args.extend(
+                    [
+                        "--extract",
+                        libffi_src_dir / "LICENSE",
+                        "-",
+                    ]
+                )
+            if cpython_src_dir:
+                license_args.extend(
+                    [
+                        "--extract",
+                        cpython_src_dir / "LICENSE",
+                        "-",
+                    ]
+                )
+        self.m.step(
+            "generate license",
+            cmd=["python3", self.resource("generate_license.py")] + license_args,
+            stdout=self.m.raw_io.output_text(leak_to=pkg_dir / "LICENSE"),
+        )
+
     def compiler_wrapper_flags(self):
         return [
             "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",

@@ -63,6 +63,32 @@ def RunSteps(api):
         dist="dist",
     )
 
+    api.toolchain.generate_license(
+        llvm_dir=staging_dir / "llvm",
+        pkg_dir=pkg_dir,
+        projects=["llvm", "clang"],
+        libxml2_src_dir=staging_dir / "libxml2",
+        zlib_src_dir=staging_dir / "zlib",
+        boringssl_src_dir=staging_dir / "boringssl",
+        curl_src_dir=staging_dir / "curl",
+        is_lldb=False,
+    )
+
+    api.toolchain.generate_license(
+        llvm_dir=staging_dir / "llvm",
+        pkg_dir=pkg_dir,
+        projects=["llvm", "clang"],
+        libxml2_src_dir=staging_dir / "libxml2",
+        zlib_src_dir=staging_dir / "zlib" / "src",
+        boringssl_src_dir=staging_dir / "boringssl",
+        curl_src_dir=staging_dir / "curl",
+        ncurses_src_dir=staging_dir / "ncurses",
+        libedit_src_dir=staging_dir / "libedit",
+        libffi_src_dir=staging_dir / "libffi",
+        cpython_src_dir=staging_dir / "cpython",
+        is_lldb=True,
+    )
+
     api.toolchain.trigger_build(
         "clang_toolchain",
         gitiles_repository="https://fuchsia.googlesource.com/third_party/llvm-project",
