@@ -59,4 +59,7 @@ message InputProperties {
 
   // Enable LLDB build.
   bool enable_lldb = 15;
+
+  // LLDB builders to trigger after clang build finishes.
+  repeated string lldb_builders = 16;
 }

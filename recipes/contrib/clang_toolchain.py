@@ -1204,6 +1204,15 @@ def RunSteps(
                     is_lldb=False,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
+                if props.lldb_builders:
+                    api.toolchain.trigger_build(
+                        "lldb_standalone",
+                        props.remote,
+                        revision,
+                        cas_digest,
+                        builders=props.lldb_builders,
+                        fuchsia_ref="refs/heads/releases/canary",
+                    )
 
             if build_lldb:
                 with api.step.nest("lldb"):
@@ -2066,6 +2075,9 @@ def GenTests(api):
     tot_builders = {
         "linux-amd64": ["fuchsia/linux-x64-builder-tot"],
     }
+    lldb_builders = [
+        "toolchain/lldb-linux-x64",
+    ]
     for os in ("linux", "mac"):
         yield (
             api.test(f"ci_{os}_x64")
@@ -2082,6 +2094,7 @@ def GenTests(api):
                 enable_backtraces=True,
                 builders=builders,
                 tot_builders=tot_builders,
+                lldb_builders=lldb_builders,
                 reverts=["b" * 40],
                 enable_lldb=True,
             )
