@@ -182,6 +182,7 @@ def GenTests(api):
         + properties(
             # Do not collide with other concurrent dryruns.
             create_unique_change_id=True,
+            labels_to_set={"Code-Review": 8, "Bot-Commit": 12},
             dry_run=True,
         )
         + api.auto_roller.dry_run_success()

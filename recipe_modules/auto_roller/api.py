@@ -317,12 +317,19 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if not opts.dry_run:
             if opts.bot_commit:
                 labels["Bot-Commit"] = 1
+
         if not opts.force_submit:
             labels["Commit-Queue"] = 1 if opts.dry_run else 2
 
         if opts.labels_to_set:
             labels.update(opts.labels_to_set)
             labels = {k: v for k, v in labels.items() if v}
+
+        if opts.dry_run:
+            if "Bot-Commit" in labels:
+                del labels["Bot-Commit"]
+            if "Code-Review" in labels:
+                del labels["Code-Review"]
 
         # Create the change both locally and remotely and push, applying the
         # specified labels (which will trigger CQ if the Commit-Queue label is
