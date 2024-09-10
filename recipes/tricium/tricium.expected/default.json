@@ -868,7 +868,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/incremental/fuchsia/patches.json",
+      "[CACHE]/incremental/integration/patches.json",
       "/path/to/tmp/"
     ],
     "cwd": "[CACHE]/incremental",

@@ -933,7 +933,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/fuchsia/patches.json",
+      "[START_DIR]/fuchsia/integration/patches.json",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",

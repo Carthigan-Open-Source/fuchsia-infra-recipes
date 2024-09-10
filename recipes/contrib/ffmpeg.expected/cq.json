@@ -735,7 +735,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/third_party/ffmpeg/patches.json",
+      "[START_DIR]/fuchsia/integration/patches.json",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",

@@ -1138,7 +1138,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
         # to patches.json.
-        patchfile_path = path / gerrit_change.project / "patches.json"
+        patchfile_path = path / "integration" / "patches.json"
         try:
             # Note that in recipe unit testing mode, `read_json` returns None
             # string if the file has not been mocked, rather than raising an
