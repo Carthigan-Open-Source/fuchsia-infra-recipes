@@ -282,7 +282,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
     def get_author_override(
         self,
         *rolls: Roll,
-        domain_prefix: str = "fuchsia.infra.roller",
+        domain_prefix: str = None,
     ) -> Optional[Account]:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
@@ -290,6 +290,14 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         # Non-standard way of checking if things match because Account objects
         # are not hashable.
+
+        # Set domain_prefix to the empty string to disable.
+        if domain_prefix is None:
+            project = self.m.buildbucket.build.builder.project
+            project = project.removesuffix("-internal")
+            project = project.replace("turquoise", "fuchsia")
+            domain_prefix = f"{project}.infra.roller"
+
         authors = []
         for roll in rolls:
             for commit in roll.commits:
@@ -313,7 +321,9 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             # well-formed.
             return None
         else:
-            author["email"] = f"{username}@{domain_prefix}.{domain}"
+            if domain_prefix:
+                domain_prefix = f"{domain_prefix.rstrip('.')}."
+            author["email"] = f"{username}@{domain_prefix or ''}{domain}"
             return author
 
     def format_commit_message(
