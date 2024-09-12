@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 import re
 from typing import Callable, List, Optional, Sequence, TypedDict, Union
@@ -146,8 +147,32 @@ def _sanitize_lines(
     return sanitized_lines
 
 
+class BaseRoll(abc.ABC):
+    @abc.abstractmethod
+    def short_name(self) -> str:
+        pass  # pragma: no cover
+
+    @abc.abstractmethod
+    def message_header(self, force_summary_version: bool = False) -> str:
+        pass  # pragma: no cover
+
+    @abc.abstractmethod
+    def message_body(
+        self,
+        *,
+        force_summary_version: bool = False,
+        escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
+        filter_tags: Sequence[str] = tuple(FILTER_TAGS),
+    ) -> str:
+        pass  # pragma: no cover
+
+    @abc.abstractmethod
+    def message_footer(self, *, send_comment: bool) -> str:
+        pass  # pragma: no cover
+
+
 @dataclasses.dataclass
-class Roll:
+class Roll(BaseRoll):
     """Representation of an update to a submodule or other Git sub-project."""
 
     repo_url: str
@@ -155,6 +180,9 @@ class Roll:
     old_revision: str
     new_revision: str
     commits: List[Commit] = dataclasses.field(default_factory=list)
+
+    def short_name(self) -> str:
+        return self.repo_short_name
 
     def message_header(self, force_summary_version: bool = False) -> str:
         assert self.commits
@@ -216,6 +244,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     Account = Account
     BackwardsRollError = BackwardsRollError
+    BaseRoll = BaseRoll
     Roll = Roll
 
     def get_roll(
@@ -328,17 +357,18 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     def format_commit_message(
         self,
-        *rolls: Roll,
+        *rolls: BaseRoll,
         send_comment: bool,
         commit_divider: str = "",
         escape_tags: Sequence[Union[str, re.Pattern]] = tuple(ESCAPE_TAGS),
         filter_tags: Sequence[Union[str, re.Pattern]] = tuple(FILTER_TAGS),
         roll_prefix: str = "[roll] Roll",
+        header_override: Optional[str] = None,
     ) -> str:
         if len(rolls) == 1:
             return COMMIT_MESSAGE.format(
                 prefix=roll_prefix,
-                header=rolls[0].message_header(),
+                header=header_override or rolls[0].message_header(),
                 body=rolls[0].message_body(
                     escape_tags=escape_tags,
                     filter_tags=filter_tags,
@@ -347,7 +377,9 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 comment_footers=rolls[0].message_footer(send_comment=send_comment),
             )
 
-        header = ", ".join(roll.repo_short_name for roll in rolls) + "\n"
+        header = ", ".join(roll.short_name() for roll in rolls) + "\n"
+        if header_override:
+            header = header_override  # pragma: no cover
 
         body = []
         for roll in rolls:
