@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
+    "fuchsia/roll_commit_message",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -85,7 +86,7 @@ def RunSteps(api, props):
         gerrit_host=host,
     )
     author_override = api.git_roll_util.get_author_override(roll)
-    commit_message = api.git_roll_util.format_commit_message(
+    commit_message = api.roll_commit_message.format(
         roll,
         send_comment=props.send_comment,
     )

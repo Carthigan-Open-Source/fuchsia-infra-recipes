@@ -11,6 +11,9 @@ from typing import Callable, List, Optional, Sequence, TypedDict, Union
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
+from RECIPE_MODULES.fuchsia.roll_commit_message import (
+    api as roll_commit_message_api,
+)
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break
@@ -172,7 +175,7 @@ class BaseRoll(abc.ABC):
 
 
 @dataclasses.dataclass
-class Roll(BaseRoll):
+class Roll(roll_commit_message_api.BaseRoll):
     """Representation of an update to a submodule or other Git sub-project."""
 
     repo_url: str
@@ -203,9 +206,15 @@ class Roll(BaseRoll):
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[Union[str, re.Pattern]] = tuple(ESCAPE_TAGS),
-        filter_tags: Sequence[Union[str, re.Pattern]] = tuple(FILTER_TAGS),
+        escape_tags: Sequence[Union[str, re.Pattern]] = None,
+        filter_tags: Sequence[Union[str, re.Pattern]] = None,
     ) -> str:
+        # To disable these arguments set them to an empty sequence, not None.
+        if escape_tags == None:
+            escape_tags = tuple(ESCAPE_TAGS)
+        if filter_tags == None:
+            filter_tags = tuple(FILTER_TAGS)
+
         assert self.commits
         if len(self.commits) > 1 or force_summary_version:
             return "\n" + "\n".join(x.oneline() for x in self.commits)
@@ -355,57 +364,8 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             author["email"] = f"{username}@{domain_prefix or ''}{domain}"
             return author
 
-    def format_commit_message(
-        self,
-        *rolls: BaseRoll,
-        send_comment: bool,
-        commit_divider: str = "",
-        escape_tags: Sequence[Union[str, re.Pattern]] = tuple(ESCAPE_TAGS),
-        filter_tags: Sequence[Union[str, re.Pattern]] = tuple(FILTER_TAGS),
-        roll_prefix: str = "[roll] Roll",
-        header_override: Optional[str] = None,
-    ) -> str:
-        if len(rolls) == 1:
-            return COMMIT_MESSAGE.format(
-                prefix=roll_prefix,
-                header=header_override or rolls[0].message_header(),
-                body=rolls[0].message_body(
-                    escape_tags=escape_tags,
-                    filter_tags=filter_tags,
-                ),
-                divider=commit_divider,
-                comment_footers=rolls[0].message_footer(send_comment=send_comment),
-            )
-
-        header = ", ".join(roll.short_name() for roll in rolls) + "\n"
-        if header_override:
-            header = header_override  # pragma: no cover
-
-        body = []
-        for roll in rolls:
-            body.append(roll.message_header(force_summary_version=True).strip())
-            body.append(
-                roll.message_body(
-                    force_summary_version=True,
-                    escape_tags=escape_tags,
-                    filter_tags=filter_tags,
-                ).strip(),
-            )
-            body.append("\n")
-
-        footer = []
-        for roll in rolls:
-            footer.append(roll.message_footer(send_comment=send_comment))
-
-        raw_commit_message = COMMIT_MESSAGE.format(
-            prefix=roll_prefix,
-            header=header,
-            body="\n".join(body),
-            divider=commit_divider,
-            comment_footers="\n".join(footer),
-        ).strip()
-
-        return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
+    def format_commit_message(self, *args, **kwargs) -> str:  # pragma: no cover
+        return self.m.roll_commit_message.format(*args, **kwargs)
 
     def resolve_new_revision(
         self,

@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
+    "fuchsia/roll_commit_message",
     "recipe_engine/step",
 ]
 
@@ -28,7 +29,7 @@ def RunSteps(api):
     )
 
     api.git_roll_util.get_author_override(roll1, roll2)
-    message = api.git_roll_util.format_commit_message(
+    message = api.roll_commit_message.format(
         roll1,
         roll2,
         commit_divider="test comment",

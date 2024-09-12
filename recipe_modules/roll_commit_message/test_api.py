@@ -1,0 +1,51 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from typing import Sequence
+
+from recipe_engine import recipe_test_api
+
+from RECIPE_MODULES.fuchsia.roll_commit_message import (
+    api as roll_commit_message_api,
+)
+
+
+class Roll(roll_commit_message_api.BaseRoll):
+    def __init__(
+        self,
+        short_name: str,
+        header: str,
+        body: str,
+        footer: str,
+        *args,
+        **kwargs,
+    ):
+        super().__init__(*args, **kwargs)
+        self._short_name = short_name
+        self._header = header
+        self._body = body
+        self._footer = footer
+
+    def short_name(self) -> str:
+        return self._short_name
+
+    def message_header(self, force_summary_version: bool = False) -> str:
+        return self._header
+
+    def message_body(
+        self,
+        *,
+        force_summary_version: bool = False,
+        escape_tags: Sequence[str] = None,
+        filter_tags: Sequence[str] = None,
+    ) -> str:
+        return self._body
+
+    def message_footer(self, *, send_comment: bool) -> str:
+        return self._footer
+
+
+class RollCommitMessageTestApi(recipe_test_api.RecipeTestApi):
+
+    Roll = Roll
