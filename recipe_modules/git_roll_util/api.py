@@ -364,9 +364,6 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             author["email"] = f"{username}@{domain_prefix or ''}{domain}"
             return author
 
-    def format_commit_message(self, *args, **kwargs) -> str:  # pragma: no cover
-        return self.m.roll_commit_message.format(*args, **kwargs)
-
     def resolve_new_revision(
         self,
         repo: str,
