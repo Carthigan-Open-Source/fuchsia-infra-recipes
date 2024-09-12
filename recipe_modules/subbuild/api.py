@@ -86,6 +86,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         hide_in_gerrit=True,
         include_sub_invs=True,
         experiments=None,
+        can_outlive_parent=None,
     ):
         """Launches builds with buildbucket or led.
 
@@ -103,6 +104,8 @@ class SubbuildApi(recipe_api.RecipeApi):
           hide_in_gerrit (bool): Hide buildbucket subbuilds in the Gerrit UI.
           include_sub_invs (bool): Whether the parent should inherit ResultDB
             test results from the child builds.
+          can_outlive_parent (bool|None): Whether the child build should be allowed to
+            outlive the parent. Passed through to buildbucket.schedule_request().
 
         Returns:
           launched_builds (dict): The launched_builds is a map from builder name
@@ -124,7 +127,10 @@ class SubbuildApi(recipe_api.RecipeApi):
         # between the parent and child recipes.
         if self.m.led.launched_by_led:
             builds = self._launch_with_led(
-                builder_names, properties, experiments=experiments
+                builder_names,
+                properties,
+                experiments=experiments,
+                can_outlive_parent=can_outlive_parent,
             )
         else:
             builds = self._launch_with_buildbucket(
@@ -134,6 +140,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 hide_in_gerrit=hide_in_gerrit,
                 include_sub_invs=include_sub_invs,
                 experiments=experiments,
+                can_outlive_parent=can_outlive_parent,
             )
         for builder, build in builds.items():
             presentation.links[builder] = build.url
@@ -156,7 +163,9 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         return _SplitBuilder(project, bucket, name)
 
-    def _launch_with_led(self, builder_names, properties, experiments=None):
+    def _launch_with_led(
+        self, builder_names, properties, experiments=None, can_outlive_parent=None
+    ):
         edit_args = []
         for k, v in sorted(properties.items()):
             edit_args.extend(["-p", f"{k}={self.m.json.dumps(v)}"])
@@ -201,7 +210,10 @@ class SubbuildApi(recipe_api.RecipeApi):
                     "edit-gitiles-commit", *edit_gitiles_commit_args
                 )
             led_data = self.m.led.inject_input_recipes(led_data)
-            launch_res = led_data.then("launch", "-modernize", "-bound-to-parent")
+            launch_args = ["-modernize"]
+            if not can_outlive_parent:
+                launch_args.append("-bound-to-parent")
+            launch_res = led_data.then("launch", *launch_args)
             builds[builder_name] = SubbuildResult(
                 builder=builder_name,
                 build_id=launch_res.launch_result.build_id,
@@ -217,6 +229,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         hide_in_gerrit,
         include_sub_invs,
         experiments=None,
+        can_outlive_parent=None,
     ):
         reqs = []
         swarming_parent_run_id = (
@@ -241,6 +254,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                     priority=None,  # Leave unset to avoid overriding priority from configs.
                     tags=self.m.buildbucket.tags(**bb_tags),
                     experiments=enabled_experiments,
+                    can_outlive_parent=can_outlive_parent,
                 )
             )
 
