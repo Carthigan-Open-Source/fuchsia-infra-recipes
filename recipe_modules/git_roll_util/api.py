@@ -210,9 +210,9 @@ class Roll(roll_commit_message_api.BaseRoll):
         filter_tags: Sequence[Union[str, re.Pattern]] = None,
     ) -> str:
         # To disable these arguments set them to an empty sequence, not None.
-        if escape_tags == None:
+        if escape_tags is None:
             escape_tags = tuple(ESCAPE_TAGS)
-        if filter_tags == None:
+        if filter_tags is None:
             filter_tags = tuple(FILTER_TAGS)
 
         assert self.commits

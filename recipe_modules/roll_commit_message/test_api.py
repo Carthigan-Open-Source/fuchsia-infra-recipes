@@ -30,10 +30,13 @@ class Roll(roll_commit_message_api.BaseRoll):
     def short_name(self) -> str:
         return self._short_name
 
-    def message_header(self, force_summary_version: bool = False) -> str:
+    def message_header(  # pylint: disable=unused-argument
+        self,
+        force_summary_version: bool = False,
+    ) -> str:
         return self._header
 
-    def message_body(
+    def message_body(  # pylint: disable=unused-argument
         self,
         *,
         force_summary_version: bool = False,

@@ -5,10 +5,8 @@
 from __future__ import annotations
 
 import abc
-import dataclasses
 import re
-from typing import Callable, List, Optional, Sequence, TypedDict, Union
-from urllib.parse import urlparse
+from typing import Optional, Sequence, Union
 
 from recipe_engine import recipe_api
 
