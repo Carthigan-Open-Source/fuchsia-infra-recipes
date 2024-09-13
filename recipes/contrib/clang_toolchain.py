@@ -1204,14 +1204,24 @@ def RunSteps(
                     is_lldb=False,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
-                if props.lldb_builders:
-                    api.toolchain.trigger_build(
-                        "lldb_standalone",
-                        props.remote,
-                        revision,
-                        cas_digest,
-                        builders=props.lldb_builders,
-                        fuchsia_ref="refs/heads/releases/canary",
+                # Remove shadow from bucket name if present.
+                bucket = api.buildbucket.build.builder.bucket
+                if bucket.endswith(".shadow"):
+                    bucket = bucket[: -len(".shadow")]
+                if (
+                    props.lldb_builders
+                    and host_platform == target_platform
+                    and target_platform in props.lldb_builders
+                ):
+                    api.toolchain.trigger_toolchain_build(
+                        toolchain_name="lldb_standalone",
+                        gitiles_repository=props.remote,
+                        gitiles_revision=revision,
+                        properties={
+                            "cas_digest": cas_digest,
+                        },
+                        bucket=bucket,
+                        builders=props.lldb_builders[target_platform],
                     )
 
             if build_lldb:
@@ -2075,9 +2085,9 @@ def GenTests(api):
     tot_builders = {
         "linux-amd64": ["fuchsia/linux-x64-builder-tot"],
     }
-    lldb_builders = [
-        "toolchain/lldb-linux-x64",
-    ]
+    lldb_builders = {
+        "linux-amd64": ["lldb-linux-x64"],
+    }
     for os in ("linux", "mac"):
         yield (
             api.test(f"ci_{os}_x64")
@@ -2266,4 +2276,25 @@ def GenTests(api):
             enable_lldb=True,
         )
         + api.step_data("clang.build", retcode=1)
+    )
+
+    yield (
+        api.test("ci_shadow_linux_x64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci.shadow",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(
+            platform="linux-amd64",
+            enable_assertions=True,
+            enable_backtraces=True,
+            builders=builders,
+            tot_builders=tot_builders,
+            lldb_builders=lldb_builders,
+            reverts=["b" * 40],
+            enable_lldb=True,
+        )
     )

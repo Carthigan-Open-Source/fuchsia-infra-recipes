@@ -93,6 +93,97 @@ class ToolchainApi(recipe_api.RecipeApi):
             ),
         )
 
+    def trigger_toolchain_build(
+        self,
+        toolchain_name,
+        builders,
+        gitiles_repository=None,
+        gitiles_revision=None,
+        properties=None,
+        bucket=None,
+        git_repository_info=None,
+        git_revision_info=None,
+    ):
+        """Schedules a build of LLVM with newly built clang
+
+        Required args:
+            toolchain_name (str): The name of the build property used for
+                overriding the toolchain.
+            builders ([str]): List of builders to schedule.
+
+        Optional args:
+            gitiles_repository (str): URL of the gitiles repository for this toolchain.
+            gitiles_revision (str): Hash of the toolchain commit in the gitiles repository.
+            properties ({str:str}): properties passed to the next builder.
+            bucket (str): The build bucket the builders are in. By default
+                it is inherited from the parent build.
+            git_repository_info (str): String to publish under the
+                git_repository property of the build. For informational
+                purposes. Defaults to gitiles_repository.
+            git_revision_info (str): String to publish under the
+                git_revision property of the build. For informational purposes.
+                Defaults to gitiles_revision.
+        """
+        if git_repository_info is None:
+            git_repository_info = gitiles_repository
+        if git_revision_info is None:
+            git_revision_info = gitiles_revision
+
+        final_properties = {
+            toolchain_name: {
+                # Purely for informational purposes; not consumed by
+                # any recipe or recipe module.
+                "git_repository": git_repository_info,
+                "git_revision": git_revision_info,
+            },
+        }
+
+        if properties:
+            final_properties.update(properties)
+
+        if not bucket:
+            bucket = self.m.buildbucket.INHERIT
+
+        # For some reasons, when the buildbucket api is called from a shadow
+        # build without gitiles_commit section, by default, it will put a Fuchsia
+        # integration gitile_commit into it and causing issues with indexing on
+        # the dashboard.
+        # Following code work around this issue by explicitly set gitiles_commit.
+        # TODO: Delete the debug output once we learned the gitiles_commit behavior
+        # in production.
+        b = self.m.buildbucket.build
+        gitiles_commit = (
+            b.input.gitiles_commit if b.input.HasField("gitiles_commit") else None
+        )
+        if gitiles_commit:
+            self.m.step.empty(
+                name="gitiles",
+                step_text=f"inherited gitiles_commit is {gitiles_commit.host}/{gitiles_commit.project}",
+            )
+        if gitiles_repository and gitiles_revision:
+            gitiles_commit = common_pb2.GitilesCommit(
+                host=gitiles_repository.split("://")[1].split("/")[0],
+                project=gitiles_repository.split("://")[1].split("/", 1)[1],
+                id=gitiles_revision,
+                ref="refs/heads/main",
+            )
+        return self.m.buildbucket.schedule(
+            [
+                self.m.buildbucket.schedule_request(
+                    builder,
+                    properties=final_properties,
+                    swarming_parent_run_id=self.m.swarming.task_id,
+                    bucket=bucket,
+                    can_outlive_parent=True,
+                    # Led runs will not have correct buildsets.
+                    # Constructs a new one from checkout info.
+                    inherit_buildsets=False,
+                    gitiles_commit=gitiles_commit,
+                )
+                for builder in builders
+            ],
+        )
+
     def trigger_build(
         self,
         toolchain_name,
