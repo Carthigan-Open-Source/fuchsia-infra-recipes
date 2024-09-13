@@ -350,6 +350,7 @@
     "name": "commit message",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar fake A msg 0@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@> > Original-Fixed: 456@@@",
       "@@@STEP_LOG_LINE@commit message@Original-Bug: 12345@@@",
       "@@@STEP_LOG_LINE@commit message@Original-Fixed: 12345@@@",

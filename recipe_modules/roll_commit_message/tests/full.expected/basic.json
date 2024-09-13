@@ -4,6 +4,7 @@
     "name": "commit message",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[roll] Roll header@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@body@@@",
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",

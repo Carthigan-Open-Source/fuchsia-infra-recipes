@@ -1438,7 +1438,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll foo/bar 2d214e8..h3ll0 (3 commits)\n\n3e30158:https://fuchsia.googlesource.com/c/foo/bar/+/12345 fake A msg 0\n3380b83:https://fuchsia.googlesource.com/c/foo/bar/+/12345 fake A msg 1\n363caa9:https://fuchsia.googlesource.com/c/foo/bar/+/12345 fake A msg 2\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib3673167bdf6845d0e9c028d26c86374fc037d45",
+      "[roll] Roll foo/bar 2d214e8..h3ll0 (3 commits)\n\n3e30158:https://fuchsia.googlesource.com/c/foo/bar/+/12345 fake A msg 0\n3380b83:https://fuchsia.googlesource.com/c/foo/bar/+/12345 fake A msg 1\n363caa9:https://fuchsia.googlesource.com/c/foo/bar/+/12345 fake A msg 2\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib3673167bdf6845d0e9c028d26c86374fc037d45",
       "-a",
       "--no-verify"
     ],

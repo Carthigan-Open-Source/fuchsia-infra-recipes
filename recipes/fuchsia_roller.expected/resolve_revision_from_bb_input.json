@@ -1425,7 +1425,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia 123abc..fc4dc76 (3 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n363caa9:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 2\n\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
+      "[roll] Roll fuchsia 123abc..fc4dc76 (3 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n363caa9:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 2\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
       "-a",
       "--no-verify"
     ],

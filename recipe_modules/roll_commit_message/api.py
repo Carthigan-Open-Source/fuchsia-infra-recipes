@@ -15,6 +15,7 @@ from recipe_engine import recipe_api
 # Gerrit commit-msg hooks that check for an existing Change-Id footer, and don't
 # consider footers in the last paragraph if it contains any non-footer lines.
 COMMIT_MESSAGE = """{prefix} {header}
+
 {body}
 {divider}
 
@@ -61,9 +62,9 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         header_override: Optional[str] = None,
     ) -> str:
         if len(rolls) == 1:
-            return COMMIT_MESSAGE.format(
+            raw_commit_message = COMMIT_MESSAGE.format(
                 prefix=roll_prefix,
-                header=header_override or rolls[0].message_header(),
+                header=(header_override or rolls[0].message_header()).rstrip(),
                 body=rolls[0].message_body(
                     escape_tags=escape_tags,
                     filter_tags=filter_tags,
@@ -71,10 +72,11 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
                 divider=commit_divider,
                 comment_footers=rolls[0].message_footer(send_comment=send_comment),
             )
+            return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
 
         header = ", ".join(roll.short_name() for roll in rolls) + "\n"
         if header_override:
-            header = header_override  # pragma: no cover
+            header = header_override + "\n"  # pragma: no cover
 
         body = []
         for roll in rolls:
