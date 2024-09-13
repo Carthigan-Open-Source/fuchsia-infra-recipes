@@ -105,9 +105,9 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"builders\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"foo\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bar\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"baz\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"project/bucket/foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"project/bucket/bar\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"other-project/other-bucket/baz\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"

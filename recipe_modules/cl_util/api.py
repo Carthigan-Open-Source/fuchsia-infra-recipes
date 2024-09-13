@@ -48,7 +48,13 @@ class ChangeListUtilApi(recipe_api.RecipeApi):
             "fetch required postsubmit builders",
             cmd,
             step_test_data=lambda: self.m.json.test_api.output(
-                {"builders": ["foo", "bar", "baz"]}
+                {
+                    "builders": [
+                        "project/bucket/foo",
+                        "project/bucket/bar",
+                        "other-project/other-bucket/baz",
+                    ]
+                }
             ),
             infra_step=True,
         ).json.output["builders"]

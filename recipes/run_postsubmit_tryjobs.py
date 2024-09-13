@@ -3,12 +3,13 @@
 # found in the LICENSE file.
 """Recipe for triggering builders required by ci in presubmit."""
 
+import datetime
+
 from PB.recipes.fuchsia.run_postsubmit_tryjobs import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cl_util",
-    "fuchsia/subbuild",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -26,25 +27,30 @@ def RunSteps(api, props):
         trigger_all_presubmit=props.trigger_all_presubmit,
     )
 
-    with api.step.nest("launch postsubmit builders") as presentation:
-        rpt_builds = api.subbuild.launch(
-            builder_names=rpt_builder_names,
-            presentation=presentation,
-            hide_in_gerrit=False,
-            set_swarming_parent_run_id=False,
-            include_sub_invs=False,
-        )
+    with api.step.nest("launch postsubmit builders"):
+        reqs = []
+        for full_name in rpt_builder_names:
+            project, bucket, builder = full_name.split("/")
+            reqs.append(
+                api.buildbucket.schedule_request(
+                    builder=builder,
+                    project=project,
+                    bucket=bucket,
+                )
+            )
+        rpt_builds = api.buildbucket.schedule(reqs)
 
     with api.step.nest("collect postsubmit builds"):
-        rpt_builds = api.subbuild.collect(
-            build_ids=[b.build_id for b in rpt_builds.values()],
+        rpt_builds = api.buildbucket.collect_builds(
+            build_ids=[b.id for b in rpt_builds],
+            timeout=datetime.timedelta(hours=24),
+            fields=api.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}),
         )
 
-    rpt_build_protos = [b.build_proto for b in rpt_builds.values()]
     # Display postsubmit builds status and show failures on UI, if any.
     api.buildbucket_util.display_builds(
         step_name="display postsubmit subbuilds",
-        builds=rpt_build_protos,
+        builds=rpt_builds.values(),
         raise_on_failure=True,
     )
 
