@@ -87,6 +87,9 @@ class SubbuildApi(recipe_api.RecipeApi):
         include_sub_invs=True,
         experiments=None,
         can_outlive_parent=None,
+        as_shadow_if_parent_is_led=True,
+        gerrit_changes=None,
+        gitiles_commit=None,
     ):
         """Launches builds with buildbucket or led.
 
@@ -106,6 +109,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             test results from the child builds.
           can_outlive_parent (bool|None): Whether the child build should be allowed to
             outlive the parent. Passed through to buildbucket.schedule_request().
+          as_shadow_if_parent_is_led (bool): Whether to launch the subbuild in the
+            shadow bucket if parent is led. This should be set to False if it is desired
+            to trigger a non-shadow build from a led-launched build.
 
         Returns:
           launched_builds (dict): The launched_builds is a map from builder name
@@ -120,30 +126,59 @@ class SubbuildApi(recipe_api.RecipeApi):
         if extra_properties:
             properties.update(extra_properties)
 
-        # If this task was launched by led, we launch the child with led as well.
-        # This lets us ensure that the parent and child use the same version of
-        # the recipes code. That is a requirement for testing, as well as for
-        # avoiding the need to do soft transitions when updating the interface
-        # between the parent and child recipes.
-        if self.m.led.launched_by_led:
-            builds = self._launch_with_led(
-                builder_names,
-                properties,
-                experiments=experiments,
-                can_outlive_parent=can_outlive_parent,
+        reqs = []
+        swarming_parent_run_id = (
+            self.m.swarming.task_id if set_swarming_parent_run_id else None
+        )
+        bb_tags = {"skip-retry-in-gerrit": "subbuild"}
+        if hide_in_gerrit:
+            bb_tags["hide-in-gerrit"] = "subbuild"
+        enabled_experiments = {}
+        if experiments:
+            for exp in experiments:
+                enabled_experiments[exp] = True
+        if gerrit_changes is None:
+            gerrit_changes = self.m.buildbucket.INHERIT
+        if gitiles_commit is None:
+            gitiles_commit = self.m.buildbucket.INHERIT
+        for builder_name in builder_names:
+            builder = self.split_builder(builder_name)
+            reqs.append(
+                self.m.buildbucket.schedule_request(
+                    project=builder.project,
+                    bucket=builder.bucket,
+                    builder=builder.name,
+                    properties=properties,
+                    swarming_parent_run_id=swarming_parent_run_id,
+                    priority=(
+                        self.m.buildbucket.INHERIT
+                        if self.m.led.launched_by_led
+                        else None
+                    ),  # Leave unset to avoid overriding priority from configs
+                    # unless we are triggering a build from led which defaults to
+                    # priority 255. In this case, use the priority of the parent.
+                    tags=self.m.buildbucket.tags(**bb_tags),
+                    experiments=enabled_experiments,
+                    can_outlive_parent=can_outlive_parent,
+                    as_shadow_if_parent_is_led=as_shadow_if_parent_is_led,
+                    led_inherit_parent=True,
+                    gerrit_changes=gerrit_changes,
+                    gitiles_commit=gitiles_commit,
+                )
             )
-        else:
-            builds = self._launch_with_buildbucket(
-                builder_names,
-                properties,
-                set_swarming_parent_run_id=set_swarming_parent_run_id,
-                hide_in_gerrit=hide_in_gerrit,
-                include_sub_invs=include_sub_invs,
-                experiments=experiments,
-                can_outlive_parent=can_outlive_parent,
+
+        scheduled_builds = self.m.buildbucket.schedule(
+            reqs, step_name="schedule", include_sub_invs=include_sub_invs
+        )
+
+        builds = {}
+        for build in scheduled_builds:
+            build_url = f"https://ci.chromium.org/b/{build.id}"
+            builds[build.builder.builder] = SubbuildResult(
+                builder=build.builder.builder, build_id=build.id, url=build_url
             )
-        for builder, build in builds.items():
-            presentation.links[builder] = build.url
+            presentation.links[build.builder.builder] = build_url
+
         return builds
 
     def split_builder(self, builder_name):
@@ -159,116 +194,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             bucket = prefixes[0]
         else:
             project = parent.project
-            bucket = parent.bucket
+            bucket = self.m.buildbucket.shadowed_bucket or parent.bucket
 
         return _SplitBuilder(project, bucket, name)
-
-    def _launch_with_led(
-        self, builder_names, properties, experiments=None, can_outlive_parent=None
-    ):
-        edit_args = []
-        for k, v in sorted(properties.items()):
-            edit_args.extend(["-p", f"{k}={self.m.json.dumps(v)}"])
-        edit_cr_cl_arg = None
-        edit_gitiles_commit_args = []
-        bb_input = self.m.buildbucket.build.input
-        if bb_input.gerrit_changes:
-            gerrit_change = bb_input.gerrit_changes[0]
-            edit_cr_cl_arg = f"https://{gerrit_change.host}/c/{gerrit_change.project}/+/{int(gerrit_change.change)}/{int(gerrit_change.patchset)}"
-        elif bb_input.gitiles_commit:
-            commit = bb_input.gitiles_commit
-            edit_gitiles_commit_args.extend(
-                [
-                    "-ref",
-                    f"{commit.ref}",
-                    f"https://{commit.host}/{commit.project}/+/{commit.id}",
-                ]
-            )
-
-        builds = {}
-        for builder_name in builder_names:
-            builder = self.split_builder(builder_name)
-
-            get_builder_args = [
-                # By default, led reduces the priority of tasks from their
-                # values in buildbucket which we do not want.
-                "-adjust-priority",
-                "0",
-            ]
-            if experiments:
-                for exp in experiments:
-                    get_builder_args.extend(["-experiment", f"{exp}=true"])
-            get_builder_args.append(
-                f"{builder.project}/{builder.bucket.replace('.shadow', '')}/{builder.name}"
-            )
-            led_data = self.m.led("get-builder", *get_builder_args)
-            led_data = led_data.then("edit", *edit_args)
-            if edit_cr_cl_arg:
-                led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
-            if edit_gitiles_commit_args:
-                led_data = led_data.then(
-                    "edit-gitiles-commit", *edit_gitiles_commit_args
-                )
-            led_data = self.m.led.inject_input_recipes(led_data)
-            launch_args = ["-modernize"]
-            if not can_outlive_parent:
-                launch_args.append("-bound-to-parent")
-            launch_res = led_data.then("launch", *launch_args)
-            builds[builder_name] = SubbuildResult(
-                builder=builder_name,
-                build_id=launch_res.launch_result.build_id,
-                url=launch_res.launch_result.build_url,
-            )
-        return builds
-
-    def _launch_with_buildbucket(
-        self,
-        builder_names,
-        properties,
-        set_swarming_parent_run_id,
-        hide_in_gerrit,
-        include_sub_invs,
-        experiments=None,
-        can_outlive_parent=None,
-    ):
-        reqs = []
-        swarming_parent_run_id = (
-            self.m.swarming.task_id if set_swarming_parent_run_id else None
-        )
-        bb_tags = {"skip-retry-in-gerrit": "subbuild"}
-        if hide_in_gerrit:
-            bb_tags["hide-in-gerrit"] = "subbuild"
-        enabled_experiments = {}
-        if experiments:
-            for exp in experiments:
-                enabled_experiments[exp] = True
-        for builder_name in builder_names:
-            builder = self.split_builder(builder_name)
-            reqs.append(
-                self.m.buildbucket.schedule_request(
-                    project=builder.project,
-                    bucket=builder.bucket,
-                    builder=builder.name,
-                    properties=properties,
-                    swarming_parent_run_id=swarming_parent_run_id,
-                    priority=None,  # Leave unset to avoid overriding priority from configs.
-                    tags=self.m.buildbucket.tags(**bb_tags),
-                    experiments=enabled_experiments,
-                    can_outlive_parent=can_outlive_parent,
-                )
-            )
-
-        scheduled_builds = self.m.buildbucket.schedule(
-            reqs, step_name="schedule", include_sub_invs=include_sub_invs
-        )
-
-        builds = {}
-        for build in scheduled_builds:
-            build_url = f"https://ci.chromium.org/b/{build.id}"
-            builds[build.builder.builder] = SubbuildResult(
-                builder=build.builder.builder, build_id=build.id, url=build_url
-            )
-        return builds
 
     def collect(self, build_ids, extra_fields=frozenset()):
         """Collects builds with the provided build_ids.
@@ -282,25 +210,6 @@ class SubbuildApi(recipe_api.RecipeApi):
         Returns:
           A map from build IDs to the corresponding SubbuildResult.
         """
-        builds = self._collect_from_buildbucket(build_ids, extra_fields)
-        return collections.OrderedDict(
-            sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
-        )
-
-    def get_property(self, build_proto, property_name):
-        """Retrieve an output property from a subbuild's Build proto.
-
-        Ensures a clear and unified missing property error message across all
-        builders that use this recipe module.
-        """
-        try:
-            return build_proto.output.properties[property_name]
-        except ValueError:
-            raise self.m.step.InfraFailure(
-                f"Subbuild did not set the {property_name!r} output property"
-            )
-
-    def _collect_from_buildbucket(self, build_ids, extra_fields):
         bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}).union(
             extra_fields
         )
@@ -348,9 +257,25 @@ class SubbuildApi(recipe_api.RecipeApi):
             self.m.swarming.collect(
                 f"wait for {pluralize('task', task_ids)} to complete", task_ids
             )
-        return {
+        builds = {
             str(build.id): SubbuildResult(
                 builder=build.builder.builder, build_id=build.id, build_proto=build
             )
             for build in builds.values()
         }
+        return collections.OrderedDict(
+            sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
+        )
+
+    def get_property(self, build_proto, property_name):
+        """Retrieve an output property from a subbuild's Build proto.
+
+        Ensures a clear and unified missing property error message across all
+        builders that use this recipe module.
+        """
+        try:
+            return build_proto.output.properties[property_name]
+        except ValueError:
+            raise self.m.step.InfraFailure(
+                f"Subbuild did not set the {property_name!r} output property"
+            )

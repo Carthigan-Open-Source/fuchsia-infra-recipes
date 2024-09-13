@@ -947,7 +947,7 @@ def GenTests(api):
                 ),
             }
         )
-        + api.subbuild.child_led_steps(builds=[failed_child_build])
+        + api.subbuild.child_build_steps(builds=[failed_child_build])
     )
 
     yield (
@@ -961,7 +961,7 @@ def GenTests(api):
                 ),
             }
         )
-        + api.subbuild.child_led_steps(builds=[failed_try_child_build])
+        + api.subbuild.child_build_steps(builds=[failed_try_child_build])
     )
 
     yield (

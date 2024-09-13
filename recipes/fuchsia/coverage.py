@@ -939,8 +939,9 @@ def GenTests(api):
             }
         )
         + collect_steps
-        + api.subbuild.child_led_steps(
+        + api.subbuild.child_build_steps(
             builds=[coverage_led_build, coverage_build_without_tasks],
+            launch_step="launch builders",
             collect_step="collect builds",
         )
     )

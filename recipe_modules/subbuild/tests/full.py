@@ -147,8 +147,9 @@ def GenTests(api):
                 "experiments": ["experiment1"],
             }
         )
-        + api.subbuild.child_led_steps(
+        + api.subbuild.child_build_steps(
             builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
             collect_step="collect builds",
         )
     )
@@ -162,8 +163,9 @@ def GenTests(api):
                 ),
             }
         )
-        + api.subbuild.child_led_steps(
+        + api.subbuild.child_build_steps(
             builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
             collect_step="collect builds",
         )
     )

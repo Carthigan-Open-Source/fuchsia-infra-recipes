@@ -427,10 +427,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
             else:
                 builds = self.m.subbuild.launch(
-                    # TODO(atyfto): Fix subbuild.launch so it can accept builders
-                    # with `bucket`s and/or `project`s which don't necessarily match
-                    # the current build's.
-                    builder_names=[b.split("/")[-1] for b in affected_builders],
+                    builder_names=affected_builders,
                     extra_properties=self._tryjob_properties(),
                     presentation=presentation,
                     # Present tryjobs in Gerrit since they are effectively
