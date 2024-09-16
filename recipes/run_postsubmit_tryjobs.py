@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/cl_util",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
-    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -27,25 +26,31 @@ def RunSteps(api, props):
         trigger_all_presubmit=props.trigger_all_presubmit,
     )
 
-    with api.step.nest("launch postsubmit builders"):
-        reqs = []
-        for full_name in rpt_builder_names:
-            project, bucket, builder = full_name.split("/")
-            reqs.append(
-                api.buildbucket.schedule_request(
-                    builder=builder,
-                    project=project,
-                    bucket=bucket,
-                )
+    reqs = []
+    for full_name in rpt_builder_names:
+        project, bucket, builder = full_name.split("/")
+        reqs.append(
+            api.buildbucket.schedule_request(
+                builder=builder,
+                project=project,
+                bucket=bucket,
             )
-        rpt_builds = api.buildbucket.schedule(reqs)
-
-    with api.step.nest("collect postsubmit builds"):
-        rpt_builds = api.buildbucket.collect_builds(
-            build_ids=[b.id for b in rpt_builds],
-            timeout=datetime.timedelta(hours=24),
-            fields=api.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}),
         )
+    rpt_builds = api.buildbucket.schedule(
+        reqs,
+        # No need to include ResultDB sub-invocations because the child builds
+        # will show up in the Gerrit UI themselves, so it's unnecessary to
+        # propagate their results.
+        include_sub_invs=False,
+        step_name="launch postsubmit builders",
+    )
+
+    rpt_builds = api.buildbucket.collect_builds(
+        build_ids=[b.id for b in rpt_builds],
+        timeout=datetime.timedelta(hours=24),
+        fields=api.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}),
+        step_name="collect postsubmit builds",
+    )
 
     # Display postsubmit builds status and show failures on UI, if any.
     api.buildbucket_util.display_builds(
