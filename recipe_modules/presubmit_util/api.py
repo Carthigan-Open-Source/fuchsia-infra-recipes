@@ -148,7 +148,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     "https://"
                     + downstream_project.gerrit_host.replace("-review", "")
                     + "/"
-                    + downstream_project.gerrit_project
+                    + downstream_project.gerrit_project,
+                    # Patchfiles are not enabled on all Gerrit hosts, so we can't
+                    # assume that an arbitrary downstream project's host will
+                    # have them enabled.
+                    use_packfiles=False,
                 )
                 with self.m.context(cwd=root_checkout_dir):
                     self.m.step(
