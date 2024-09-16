@@ -4,6 +4,7 @@
 
 """Recipe for building Rust toolchain."""
 
+import datetime
 import re
 from collections import namedtuple
 
@@ -54,7 +55,10 @@ def RunSteps(api, props):
     use_upstream_stage0 = props.use_upstream_stage0 or api.platform.is_win
 
     rust_dir, revision = api.git_checkout(
-        props.remote, fallback_ref=props.default_ref, recursive=True
+        props.remote,
+        fallback_ref=props.default_ref,
+        recursive=True,
+        submodule_timeout=datetime.timedelta(minutes=20),
     )
     # Fetch all refs because the "rust install" step assumes that the master
     # branch is checked out (see https://fxbug.dev/132937).
