@@ -851,13 +851,15 @@ def build_qemu(
             ]
         )
 
+    api.file.copy(
+        "mkenv.py.vpython",
+        api.resource("mkvenv.py.vpython"),
+        checkout_dir / "python" / "scripts" / ".vpython3",
+    )
+
     # TODO: Use `meson subprojects` to download all subprojects and override their URL
     # to point to https://qemu.googlesource.com/.
-
-    with api.context(
-        cwd=build_dir,
-        env={"VPYTHON_DEFAULT_SPEC": api.resource("qemu.vpython"), **variables},
-    ):
+    with api.context(cwd=build_dir, env=variables):
         try:
             api.step(
                 "configure qemu",
