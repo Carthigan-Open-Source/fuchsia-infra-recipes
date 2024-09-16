@@ -243,6 +243,13 @@ class Roll(roll_commit_message_api.BaseRoll):
             repo=self.repo_url,
         )
 
+    def output_property(self) -> dict[str, str]:
+        return {
+            "name": self.short_name(),
+            "old": self.old_revision,
+            "new": self.new_revision,
+        }
+
 
 class BackwardsRollError(recipe_api.InfraFailure):
     pass

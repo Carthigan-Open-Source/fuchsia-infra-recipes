@@ -48,6 +48,9 @@ class Roll(roll_commit_message_api.BaseRoll):
     def message_footer(self, *, send_comment: bool) -> str:
         return self._footer
 
+    def output_property(self) -> dict[str, str]:
+        return {"short_name": self.short_name()}
+
 
 class RollCommitMessageTestApi(recipe_test_api.RecipeTestApi):
 

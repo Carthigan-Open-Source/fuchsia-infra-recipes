@@ -356,7 +356,8 @@
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: http://foobaz.googlesource.com/test_repo@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
-      "@@@STEP_LOG_END@commit message@@@"
+      "@@@STEP_LOG_END@commit message@@@",
+      "@@@SET_BUILD_PROPERTY@rolls@[{\"name\": \"foobar\", \"new\": \"123\", \"old\": \"456\"}]@@@"
     ]
   },
   {

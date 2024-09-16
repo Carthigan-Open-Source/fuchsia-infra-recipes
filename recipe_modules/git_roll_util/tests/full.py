@@ -30,6 +30,7 @@ def RunSteps(api):
     )
     pres = api.step.empty("commit message").presentation
     pres.logs["commit message"] = message
+    pres.properties["rolls"] = [roll.output_property()]
 
     api.git_roll_util.resolve_new_revision("test_repo", "123")
 

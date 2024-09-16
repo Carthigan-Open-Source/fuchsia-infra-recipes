@@ -45,6 +45,11 @@ class BaseRoll(abc.ABC):
     def message_footer(self, *, send_comment: bool) -> str:
         pass  # pragma: no cover
 
+    @abc.abstractmethod
+    def output_property(self) -> dict[str, str]:
+        """Returns a dict with metadata about this roll."""
+        pass  # pragma: no cover
+
 
 class RollCommitMessageApi(recipe_api.RecipeApi):
     """RollCommitMessageApi provides logic for roller recipes."""

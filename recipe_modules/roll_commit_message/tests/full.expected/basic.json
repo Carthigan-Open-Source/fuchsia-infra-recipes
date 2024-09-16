@@ -9,7 +9,8 @@
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@footer@@@",
-      "@@@STEP_LOG_END@commit message@@@"
+      "@@@STEP_LOG_END@commit message@@@",
+      "@@@SET_BUILD_PROPERTY@rolls@[{\"short_name\": \"short_name\"}]@@@"
     ]
   },
   {

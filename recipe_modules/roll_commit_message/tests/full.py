@@ -23,6 +23,7 @@ def RunSteps(api):
     )
     pres = api.step.empty("commit message").presentation
     pres.logs["commit message"] = message
+    pres.properties["rolls"] = [roll.output_property()]
 
 
 def GenTests(api):
