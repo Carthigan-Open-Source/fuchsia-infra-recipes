@@ -150,30 +150,6 @@ def _sanitize_lines(
     return sanitized_lines
 
 
-class BaseRoll(abc.ABC):
-    @abc.abstractmethod
-    def short_name(self) -> str:
-        pass  # pragma: no cover
-
-    @abc.abstractmethod
-    def message_header(self, force_summary_version: bool = False) -> str:
-        pass  # pragma: no cover
-
-    @abc.abstractmethod
-    def message_body(
-        self,
-        *,
-        force_summary_version: bool = False,
-        escape_tags: Sequence[str] = tuple(ESCAPE_TAGS),
-        filter_tags: Sequence[str] = tuple(FILTER_TAGS),
-    ) -> str:
-        pass  # pragma: no cover
-
-    @abc.abstractmethod
-    def message_footer(self, *, send_comment: bool) -> str:
-        pass  # pragma: no cover
-
-
 @dataclasses.dataclass
 class Roll(roll_commit_message_api.BaseRoll):
     """Representation of an update to a submodule or other Git sub-project."""
@@ -260,7 +236,6 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     Account = Account
     BackwardsRollError = BackwardsRollError
-    BaseRoll = BaseRoll
     Roll = Roll
 
     def get_roll(
@@ -326,7 +301,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     def get_author_override(
         self,
-        *rolls: Roll,
+        *rolls: roll_commit_message_api.BaseRoll,
         domain_prefix: str = None,
     ) -> Optional[Account]:
         # If all the commits being rolled are by a single author, use that author's
@@ -345,7 +320,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         authors = []
         for roll in rolls:
-            for commit in roll.commits:
+            for commit in getattr(roll, "commits", ()):
                 if commit.author:
                     authors.append(commit.author)
 
