@@ -92,7 +92,8 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
 
         footer = []
         for roll in rolls:
-            footer.append(roll.message_footer(send_comment=send_comment))
+            if foot := roll.message_footer(send_comment=send_comment):
+                footer.append(foot)
 
         raw_commit_message = COMMIT_MESSAGE.format(
             prefix=roll_prefix,
