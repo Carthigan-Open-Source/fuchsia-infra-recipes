@@ -153,6 +153,8 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     # assume that an arbitrary downstream project's host will
                     # have them enabled.
                     use_packfiles=False,
+                    # Limit the depth to 1 since we only need the most recent version.
+                    depth=1,
                 )
                 with self.m.context(cwd=root_checkout_dir):
                     self.m.step(

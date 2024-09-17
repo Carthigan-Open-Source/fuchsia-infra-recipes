@@ -212,7 +212,9 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--depth",
+      "1"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
@@ -286,7 +288,9 @@
       "--jobs",
       "4",
       "origin",
-      "main"
+      "main",
+      "--depth",
+      "1"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
