@@ -194,16 +194,11 @@ def GenTests(api):
             **kwargs,
         )
 
-    yield (
-        api.buildbucket_util.test("default_ci", tryjob=False)
-        + props()
-        + api.checkout.source_info(source_info)
-    )
+    yield (api.buildbucket_util.test("default_ci", tryjob=False) + props())
 
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + props(additional_shac_project_dirs=["vendor/foo"])
-        + api.checkout.source_info(source_info)
     )
 
     yield (
@@ -211,7 +206,6 @@ def GenTests(api):
             "failed_licenses_check", tryjob=True, status="FAILURE"
         )
         + props()
-        + api.checkout.source_info(source_info)
         + api.step_data(
             "check licenses",
             stderr=api.raw_io.output_text("Encountered prohibited license types."),
@@ -224,7 +218,6 @@ def GenTests(api):
             "failed_metadata_textproto_check", tryjob=True, status="FAILURE"
         )
         + props()
-        + api.checkout.source_info(source_info)
         # TODO(olivernewman): This step name is referring to the step that seeds
         # the cache.  This is confusing as this step should be able to have its
         # own step that isn't referring to a different step.

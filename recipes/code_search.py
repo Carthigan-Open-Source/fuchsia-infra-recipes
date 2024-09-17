@@ -268,20 +268,14 @@ def GenTests(api):
             **kwargs,
         )
 
-    yield api.test("no_diff") + props() + api.checkout.source_info(source_info)
+    yield api.test("no_diff") + props()
 
     yield api.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
-    ) + api.checkout.source_info(source_info) + api.step_data(
-        "check for push", retcode=1
-    )
+    ) + api.step_data("check for push", retcode=1)
 
     yield api.test("dry_run") + props(dry_run=True) + api.step_data(
         "git diff", retcode=1
-    ) + api.checkout.source_info(source_info) + api.step_data(
-        "check for push", retcode=1
-    )
+    ) + api.step_data("check for push", retcode=1)
 
-    yield api.test("preserve_root") + props(
-        preserve_root=True
-    ) + api.checkout.source_info(source_info)
+    yield api.test("preserve_root") + props(preserve_root=True)

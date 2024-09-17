@@ -169,18 +169,18 @@ Reviewed-on: https://turquoise-internal-review.googlesource.com/c/integration/+/
 
 
 def GenTests(api):
-    source_info = [
-        {
-            "name": "integration",
-            "remote": "https://fuchsia.googlesource.com/integration",
-            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-            "relativePath": "integration",
-        },
-    ]
-
     yield (
         api.buildbucket_util.test("default", tryjob=True)
-        + api.checkout.source_info(source_info)
+        + api.checkout.source_info(
+            [
+                {
+                    "name": "integration",
+                    "remote": "https://fuchsia.googlesource.com/integration",
+                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+                    "relativePath": "integration",
+                }
+            ],
+        )
     )
 
     yield (
@@ -204,7 +204,6 @@ def GenTests(api):
         api.buildbucket_util.test(
             "global_integration_tryjob", tryjob=True, repo="integration"
         )
-        + api.checkout.source_info(source_info)
     )
 
     yield (
@@ -220,16 +219,6 @@ def GenTests(api):
                 },
                 struct_pb2.Struct(),
             ),
-        )
-        + api.checkout.source_info(
-            [
-                {
-                    "name": "smart-integration",
-                    "remote": "https://fuchsia.googlesource.com/smart-integration",
-                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-                    "relativePath": "integration",
-                },
-            ]
         )
         + api.step_data(
             "checkout.get change details",
@@ -249,7 +238,6 @@ def GenTests(api):
     # change details, we should retry until it is included.
     yield (
         api.buildbucket_util.test("gerrit_replication_delay", tryjob=True, patch_set=2)
-        + api.checkout.source_info(source_info)
         + api.step_data(
             "checkout.get change details",
             api.json.output(
@@ -286,7 +274,6 @@ def GenTests(api):
             is_release_version=True,
             attributes=["attr1", "attr2"],
         )
-        + api.checkout.source_info(source_info)
         + api.release.ref_to_release_version(
             "releases/0.20190603.0.1",
             nesting="checkout.resolve release version",
@@ -301,7 +288,6 @@ def GenTests(api):
             git_ref="refs/heads/NOT-A-RELEASE-BRANCH",
         )
         + api.properties(is_release_version=True)
-        + api.checkout.source_info(source_info)
         + api.release.ref_to_release_version(
             "releases/0.20190603.0.1",
             nesting="checkout.resolve release version",
@@ -314,7 +300,6 @@ def GenTests(api):
             tryjob=False,
             repo="integration",
         )
-        + api.checkout.source_info(source_info)
         + api.properties(enable_submodules=True)
     )
 
@@ -335,7 +320,6 @@ def GenTests(api):
             repo="not-fuchsia",
         )
         + api.properties(base_manifest_revision="base_revision")
-        + api.checkout.source_info(source_info)
     )
 
     # By default, `api.file.read_text()` will return an empty string rather than
@@ -344,7 +328,6 @@ def GenTests(api):
     # rather than returning an empty string.
     yield (
         api.buildbucket_util.test("missing_patchfile", tryjob=True)
-        + api.checkout.source_info(source_info)
         + api.step_data("checkout.read patches.json", api.file.errno("ENOENT"))
     )
 
@@ -354,7 +337,6 @@ def GenTests(api):
             "checkout.read package overrides",
             api.file.read_json({"path/to/package": "abcdef"}),
         )
-        + api.checkout.source_info(source_info)
     )
 
     yield (
@@ -406,7 +388,6 @@ def GenTests(api):
             status="SUCCESS",
         )
         + api.properties(enable_submodules=True, do_not_rebase_patch=True)
-        + api.checkout.source_info(source_info)
         + api.step_data(
             "checkout.jiri project submodule check patch",
             api.json.output(
@@ -431,7 +412,6 @@ def GenTests(api):
         api.buildbucket_util.test(
             "when_patchfile_host_has_protocol", tryjob=True, repo="fuchsia"
         )
-        + api.checkout.source_info(source_info)
         + api.checkout.patchfile(
             [
                 {
@@ -449,7 +429,6 @@ def GenTests(api):
             tryjob=True,
             repo="fuchsia",
         )
-        + api.checkout.source_info(source_info)
         + api.checkout.patchfile(
             [
                 {
@@ -471,7 +450,6 @@ def GenTests(api):
             tryjob=True,
             repo="integration",
         )
-        + api.checkout.source_info(source_info)
         + api.step_data("checkout.jiri project", api.json.output([]))
         + api.post_process(post_process.MustRun, "checkout.skipping patch")
     )
@@ -482,7 +460,6 @@ def GenTests(api):
             tryjob=True,
             repo="infra/recipes",
         )
-        + api.checkout.source_info(source_info)
         + api.step_data(
             "get changed files.jiri project",
             api.json.output([]),
@@ -492,7 +469,6 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("sso_manifest_remote", repo="not-fuchsia")
         + api.properties(remote="sso://manifest-host/manifest")
-        + api.checkout.source_info(source_info)
     )
 
     yield (
@@ -510,26 +486,23 @@ def GenTests(api):
                 }
             }
         )
-        + api.checkout.source_info(source_info)
     )
 
     yield (
         api.buildbucket_util.test("use_incremental_cache", tryjob=False)
         + api.properties(use_incremental_cache=True)
-        + api.checkout.source_info(source_info)
     )
 
     yield (
         api.buildbucket_util.test("use_incremental_cache_miss", tryjob=False)
         + api.properties(use_incremental_cache=True)
-        + api.checkout.source_info(source_info)
         + api.step_data(
             "checkout.get cached revision", api.raw_io.stream_output_text("")
         )
     )
 
     # No gerrit_changes or gitiles_commit.
-    yield api.test("empty_build_input") + api.checkout.source_info(source_info)
+    yield api.test("empty_build_input")
 
     yield (
         api.buildbucket_util.test(
@@ -538,7 +511,6 @@ def GenTests(api):
             repo="third_party/github.com/foobar/foobar",
             status="SUCCESS",
         )
-        + api.checkout.source_info(source_info)
         + api.step_data(
             "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
         )

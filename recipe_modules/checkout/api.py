@@ -37,6 +37,7 @@ class _CheckoutResults:
     def __init__(
         self,
         api,
+        recipe_unit_testing_enabled,
         root_dir,
         project,
         snapshot_file,
@@ -52,6 +53,7 @@ class _CheckoutResults:
         cache_enabled=False,
     ):
         self._api = api
+        self._recipe_unit_testing_enabled = recipe_unit_testing_enabled
         self._root_dir = root_dir
         self._project = project
         self._snapshot_file = snapshot_file
@@ -138,9 +140,17 @@ class _CheckoutResults:
         if self.contains_integration_patch:
             return self._api.buildbucket.build.input.gitiles_commit.id
         # Otherwise just use the revision that we actually checked out.
-        return [repo for repo in self.source_info if repo["name"] == self._project][0][
-            "revision"
-        ]
+        repos = [repo for repo in self.source_info if repo["name"] == self._project]
+        if not repos:
+            # It's annoying to need to provide mock data for the integration
+            # revision in every recipe unit test, so provide a default if it's
+            # not set.
+            if self._recipe_unit_testing_enabled:
+                return "abc123"
+            raise self._api.step.InfraFailure(
+                f"No such repo in checkout: {self._project!r}"
+            )  # pragma: no cover
+        return repos[0]["revision"]
 
     @property
     def contains_integration_patch(self):
@@ -387,7 +397,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Outside this module, should only be used in testing example recipes.
         """
-        return _CheckoutResults(self.m, *args, **kwargs)
+        return _CheckoutResults(self.m, self._test_data.enabled, *args, **kwargs)
 
     @_nest
     def from_spec(self, checkout_spec, **kwargs):
