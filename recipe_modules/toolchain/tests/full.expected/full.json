@@ -420,6 +420,36 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/tools/clang/include/clang/Basic/Version.inc",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Version.inc",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_MAJOR_STRING \"8\"@@@",
+      "@@@STEP_LOG_END@Version.inc@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

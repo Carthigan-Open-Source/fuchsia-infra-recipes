@@ -1183,8 +1183,8 @@ def RunSteps(
 
             # Upload toolchain to CAS before running clang tests.
             with api.context(cwd=api.path.start_dir):
-                clang_version = read_clang_version_from_build(
-                    api, build_dir, props.do_2stage
+                clang_version = api.toolchain.read_clang_version_from_build(
+                    build_dir, props.do_2stage
                 )
                 generate_clang_runtime_json(
                     api,
@@ -1962,22 +1962,6 @@ def upload_build_traces(
                     )
                 except api.step.StepFailure:  # pragma: no cover
                     pass
-
-
-def read_clang_version_from_build(api, build_dir, do_2stage):
-    step_result = api.file.read_text(
-        "Version.inc",
-        build_dir.joinpath(
-            *(
-                (["tools", "clang", "stage2-bins"] if do_2stage else [])
-                + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
-            )
-        ),
-        test_data='#define CLANG_VERSION_MAJOR_STRING "8"',
-    )
-    m = re.search(r'CLANG_VERSION_MAJOR_STRING "([a-zA-Z0-9]+)"', step_result)
-    assert m, "Cannot determine Clang version"
-    return m.group(1)
 
 
 def generate_clang_runtime_json(

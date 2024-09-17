@@ -10953,6 +10953,47 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/tools/clang/include/clang/Basic/Version.inc",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG": "[START_DIR]/cipd/clang/bin/clang",
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/cipd/clang/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build and install lldb.Version.inc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_MAJOR_STRING \"8\"@@@",
+      "@@@STEP_LOG_END@Version.inc@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload"
   },

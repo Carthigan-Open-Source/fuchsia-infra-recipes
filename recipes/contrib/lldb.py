@@ -10,6 +10,7 @@ from PB.recipes.fuchsia.contrib.lldb import InputProperties, LTOMode
 
 DEPS = [
     "fuchsia/cas_util",
+    "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/go",
@@ -415,6 +416,9 @@ def RunSteps(
                     ninja_jobs=ninja_jobs,
                     build_dir=build_dir,
                 )
+            clang_version = api.toolchain.read_clang_version_from_build(
+                build_dir, False
+            )
 
         with api.step.nest("upload"), api.context(env=env):
             api.toolchain.generate_license(
@@ -515,6 +519,14 @@ def RunSteps(
                             "packaging",
                         ],
                     )
+        if props.upload_package:
+            api.cipd_util.upload_package(
+                f"fuchsia/third_party/lldb/{target_platform}",
+                pkg_dir,
+                search_tag={"git_revision": revision},
+                repository=props.remote,
+                metadata=[("version", clang_version)],
+            )
 
 
 def fetch_and_extract_windows_python(api, py_version, install_dir):
@@ -599,6 +611,19 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.properties(
             cas_digest="a" * 40,
+        )
+    )
+    yield (
+        api.test("prod_linux_x64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="prod",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(
+            upload_package=True,
         )
     )
     yield (

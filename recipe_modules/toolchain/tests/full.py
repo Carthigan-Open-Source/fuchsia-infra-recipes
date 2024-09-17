@@ -129,6 +129,7 @@ def RunSteps(api):
     api.toolchain.curl_deps_flags(api.path.start_dir)
     api.toolchain.openssl_deps_flags(api.path.start_dir)
     api.toolchain.httplib_deps_flags(api.path.start_dir)
+    api.toolchain.read_clang_version_from_build(api.path.start_dir, False)
 
 
 def GenTests(api):

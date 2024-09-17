@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import collections
+import re
 
 from google.protobuf import json_format as jsonpb
 
@@ -272,6 +273,22 @@ class ToolchainApi(recipe_api.RecipeApi):
                 project=project,
                 jobs=builders_by_project[project],
             )
+
+    def read_clang_version_from_build(self, build_dir, do_2stage):
+        step_result = self.m.file.read_text(
+            "Version.inc",
+            (build_dir / "tools" / "clang" / "stage2-bins" if do_2stage else build_dir)
+            / "tools"
+            / "clang"
+            / "include"
+            / "clang"
+            / "Basic"
+            / "Version.inc",
+            test_data='#define CLANG_VERSION_MAJOR_STRING "8"',
+        )
+        m = re.search(r'CLANG_VERSION_MAJOR_STRING "([a-zA-Z0-9]+)"', step_result)
+        assert m, "Cannot determine Clang version"
+        return m.group(1)
 
     def generate_license(
         self,
