@@ -8,6 +8,8 @@ from recipe_engine import recipe_api
 class IssueTrackerApi(recipe_api.RecipeApi):
     """APIs for IssueTracker."""
 
+    BUG_LINK_PREFIX = "https://fxbug.dev/"
+
     def file_bug(self, step_name, summary, description, component_id):
         """File a new bug.
 
@@ -33,7 +35,30 @@ class IssueTrackerApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream({"issueId": 605}),
         )
-        link = f"https://fxbug.dev/{int(step.stdout['issueId'])}"
+        link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
+        step.presentation.links["issuetracker link"] = link
+        return link
+
+    def mark_issue_as_fixed(self, step_name, issue_id):
+        """Mark a bug as fixed and close the bug.
+
+        Args:
+            step_name (str): Name of the step.
+            issue_id (str): issue id of the bug to close
+        """
+        args = [
+            self._issuetracker_tool,
+            "mark-as-fixed",
+            "-issue-id",
+            issue_id,
+        ]
+        step = self.m.step(
+            step_name,
+            args,
+            stdout=self.m.json.output(),
+            step_test_data=lambda: self.m.json.test_api.output_stream({"issueId": 605}),
+        )
+        link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link
         return link
 

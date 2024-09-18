@@ -14,6 +14,7 @@ def RunSteps(api):
         "A detailed description",
         12345,
     )
+    api.issuetracker.mark_issue_as_fixed("make issue as fixed", "12345678")
 
 
 def GenTests(api):

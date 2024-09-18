@@ -111,6 +111,7 @@ def RunSteps(api, props):
 
         if not closure_reason:
             if not status.open:
+                previous_status_message = status.message
                 api.tree_status.update(
                     message="Tree is open" + MESSAGE_SUFFIX,
                     tree_name=props.tree_name,
@@ -118,8 +119,11 @@ def RunSteps(api, props):
                     step_name="open tree",
                     last_status=status,
                 )
-                # TODO(fxbug.dev/97321): Also close the tree closure bug when
-                # reopening the tree.
+                bug_id = parse_bug_id(api, previous_status_message)
+                if bug_id:
+                    api.issuetracker.mark_issue_as_fixed(
+                        "mark the bug as fixed", bug_id
+                    )
 
             # Builders are green enough, so no need to close the tree.
             return RawResult(
@@ -492,6 +496,15 @@ def during_working_hours(now):
     return 0 <= now.weekday() <= 4 and 9 <= now.hour < 17
 
 
+def parse_bug_id(api, tree_status_message):
+    match = re.search(
+        f"{re.escape(api.issuetracker.BUG_LINK_PREFIX)}([0-9]+)", tree_status_message
+    )
+    if not match:
+        return None
+    return match.group(1)
+
+
 def GenTests(api):
     def pseudo_random_build_id(builder_string):
         return int(int(hashlib.sha256(builder_string.encode()).hexdigest(), 16) % 1e8)
@@ -513,6 +526,7 @@ def GenTests(api):
         disable_on_dates=(),
         bug_component_id=None,
         tree_name="fuchsia",
+        is_bug_present_in_tree_status_message=False,
     ):
         """Create a test case for running this recipe.
 
@@ -572,6 +586,10 @@ def GenTests(api):
         res += api.time.seed(now)
 
         status_date = datetime.datetime.utcfromtimestamp(now) - tree_status_age
+        bug_link = ""
+        if is_bug_present_in_tree_status_message:
+            bug_link = ": https://fxbug.dev/366307034 "
+
         res += api.step_data(
             "get current tree status",
             stdout=api.json.output(
@@ -579,7 +597,7 @@ def GenTests(api):
                     "generalState": (tree_status),
                     "name": f"trees/{tree_name}/status/12345",
                     "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
-                    "message": f"Tree is {tree_status}{MESSAGE_SUFFIX if tree_status_user == builder_name else ''}",
+                    "message": f"Tree is {tree_status}{bug_link}{MESSAGE_SUFFIX if tree_status_user == builder_name else ''}",
                 }
             ),
         )
@@ -592,7 +610,7 @@ def GenTests(api):
                         "generalState": tree_status,
                         "name": f"trees/{tree_name}/status/12345",
                         "createTime": status_date.strftime(TREE_STATUS_DATE_FORMAT),
-                        "message": f"Tree is {tree_status}{MESSAGE_SUFFIX if tree_status_user == builder_name else ''}",
+                        "message": f"Tree is {tree_status}{bug_link}{MESSAGE_SUFFIX if tree_status_user == builder_name else ''}",
                     }
                 ),
             )
@@ -841,6 +859,19 @@ def GenTests(api):
             "core.arm64-asan": [success()],
         },
         should_open_tree=True,
+    )
+
+    # The bug should be closed if the tree is automatically reopened.
+    yield test(
+        name="reopen_and_close_bug",
+        tree_status="CLOSED",
+        tree_status_user=builder_name,
+        builder_history={
+            "bringup.arm64-asan": [success()],
+            "core.arm64-asan": [success()],
+        },
+        should_open_tree=True,
+        is_bug_present_in_tree_status_message=True,
     )
 
     # Builders with no builds shouldn't affect the tree status.
