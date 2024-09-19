@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/roller-configurator/${platform} git_revision:283ff47bbc707036e1412b10b14792a1fbff524c
+fuchsia/infra/roller-configurator/${platform} git_revision:a3a080df166fd268702dba938be76e159259670e
