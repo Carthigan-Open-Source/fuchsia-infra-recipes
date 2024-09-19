@@ -253,8 +253,16 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
             failures = []
             infra_failures = []
-            for b in builds:
-                with self.m.step.nest(b.builder.builder) as pres:
+            for i, b in enumerate(builds):
+                builder = b.builder.builder
+
+                # The only case where builder won't be set is if we're in a test
+                # and the builder hasn't been fully specified in test data. We
+                # don't need to fail in those cases.
+                if not builder and self._test_data.enabled:
+                    builder = f"testing-builder-{i}"  # pragma: no cover
+
+                with self.m.step.nest(builder) as pres:
                     pres.links[str(b.id)] = self.m.buildbucket.build_url(build_id=b.id)
                     if b.status == common_pb2.INFRA_FAILURE:
                         pres.status = self.m.step.EXCEPTION
