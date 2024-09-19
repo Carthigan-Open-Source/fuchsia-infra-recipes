@@ -154,7 +154,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.build_results = None
         # Whether to suggest the use of the fx tool.
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
-        self.suggest_fx = True
+        self.suggest_fx = False
         # Used to fail/pass builds.
         self.has_comments = False
 
@@ -244,16 +244,17 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # recipes check out that repo. Therefore, we default to the hard-coded
         # version and use the canonical one if present.
         inclusive_word_replacements = INCLUSIVE_WORD_REPLACEMENTS
-        inclusive_file = self.checkout.root_dir.joinpath(
-            "tools", "mdlint", "rules", "respectful_code_words.json"
-        )
-        if self.m.path.exists(inclusive_file):
-            inclusive_word_replacements = self.m.file.read_json(
-                name="reading inclusive words file",
-                source=inclusive_file,
-                test_data={"foo": ["bar", "baz"], "master": ["main", "primary"]},
-                include_log=False,
+        if self.checkout:
+            inclusive_file = self.checkout.root_dir.joinpath(
+                "tools", "mdlint", "rules", "respectful_code_words.json"
             )
+            if self.m.path.exists(inclusive_file):
+                inclusive_word_replacements = self.m.file.read_json(
+                    name="reading inclusive words file",
+                    source=inclusive_file,
+                    test_data={"foo": ["bar", "baz"], "master": ["main", "primary"]},
+                    include_log=False,
+                )
 
         enabled = True
         line_indices_per_word = {}

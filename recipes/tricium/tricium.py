@@ -34,22 +34,46 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 def RunSteps(api, props):
-    checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest,
-        remote=props.remote,
-        # Tricium should always be triggered on CLs that affect projects in
-        # the checkout, so we shouldn't skip patching any CLs.
-        skip_patch_projects=(),
-        use_incremental_cache=props.incremental_build,
-    )
-
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 
-    # If specified, download CIPD packages.
-    if props.cipd_packages:
-        with api.step.nest("ensure_packages"):
-            with api.context(infra_steps=True):
-                cipd_dir = checkout.root_dir / "cipd"
+    # TODO(olivernewman): This is basically `if fuchsia.git: ... else: ...`
+    # Ideally we should split out separate recipes for fuchsia.git and
+    # non-fuchsia.git, but with Tricium being deprecated it's not worth
+    # migrating as this recipe will need to be deleted soon.
+    if props.fint_params_path:
+        checkout = api.checkout.fuchsia_with_options(
+            manifest=props.manifest,
+            remote=props.remote,
+            # Tricium should always be triggered on CLs that affect projects in
+            # the checkout, so we shouldn't skip patching any CLs.
+            skip_patch_projects=(),
+            use_incremental_cache=props.incremental_build,
+        )
+        project_dir = api.path.abs_to_path(checkout.project(project_name)["path"])
+
+        api.tricium_analyze.build_results = api.build.with_options(
+            checkout=checkout,
+            fint_params_path=props.fint_params_path,
+            incremental=props.incremental_build,
+        )
+        api.tricium_analyze.suggest_fx = True
+        api.tricium_analyze.checkout = checkout
+
+    else:
+        checkout_dir = api.checkout.with_options(
+            manifest=props.manifest,
+            remote=props.remote,
+            # Tricium should always be triggered on CLs that affect projects in
+            # the checkout, so we shouldn't skip patching any CLs.
+            skip_patch_projects=(),
+        )
+        project_dir = api.path.abs_to_path(
+            api.checkout.project(project_name, checkout_root=checkout_dir)["path"]
+        )
+        # If specified, download CIPD packages.
+        if props.cipd_packages:
+            with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+                cipd_dir = checkout_dir / "cipd"
                 pkgs = api.cipd.EnsureFile()
                 for package in props.cipd_packages:
                     pkgs.add_package(
@@ -75,16 +99,7 @@ def RunSteps(api, props):
                     "go", platform, "bin", "gofmt"
                 )
 
-    project_dir = api.path.abs_to_path(checkout.project(project_name)["path"])
-
     api.tricium_analyze.check_commit_message()
-
-    if props.fint_params_path:
-        api.tricium_analyze.build_results = api.build.with_options(
-            checkout=checkout,
-            fint_params_path=props.fint_params_path,
-            incremental=props.incremental_build,
-        )
 
     with api.context(cwd=project_dir):
         paths = api.git.get_changed_files(
@@ -93,10 +108,6 @@ def RunSteps(api, props):
         with api.step.nest("filter tricium-disabled files"):
             paths = filter_by_git_attrs(api, paths)
 
-        api.tricium_analyze.suggest_fx = api.path.exists(
-            checkout.root_dir.joinpath("scripts", "fx")
-        )
-        api.tricium_analyze.checkout = checkout
         api.tricium_analyze(
             paths,
             enabled_analyzers=props.analyses,
