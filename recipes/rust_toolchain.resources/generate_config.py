@@ -54,6 +54,7 @@ BUILD_CONFIG = """
 change-id = 123711
 
 [llvm]
+download-ci-llvm = false
 optimize = true
 thin-lto = {llvm_thinlto}
 ccache = false
@@ -81,6 +82,7 @@ prefix = "{prefix}"
 sysconfdir = "etc"
 
 [rust]
+download-rustc = false
 optimize = true
 codegen-units = 1
 codegen-units-std = 1
