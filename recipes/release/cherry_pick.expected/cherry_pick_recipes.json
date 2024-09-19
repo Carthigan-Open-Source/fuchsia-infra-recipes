@@ -829,7 +829,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update infra/recipes to deadbeef after cherry-pick https://fuchsia-review.googlesource.com/c/infra/recipes/+/Ia123b\n\n[foo] bar\nbaz",
+      "[release] Update infra/recipes to deadbeef after cherry-pick https://fuchsia-review.googlesource.com/c/infra/recipes/+/Ia123b\n\n[foo] bar\nbaz\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",

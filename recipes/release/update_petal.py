@@ -38,10 +38,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-COMMIT_MESSAGE = (
-    "{prefix} Update {project_or_packages} to {revision_or_version}\n\nBug: {bug}"
-)
-
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
@@ -161,14 +157,15 @@ def RunSteps(api, props):
                 )
             project_or_packages = ", ".join(sorted(p["name"] for p in packages))
 
-    commit_message = COMMIT_MESSAGE.format(
-        prefix=api.release._COMMIT_MESSAGE_PREFIX,
-        project_or_packages=project_or_packages,
-        revision_or_version=props.revision or props.version,
-        bug=props.bug,
-    )
     if props.dryrun:  # pragma: no cover
         return
+
+    commit_message = api.release.format_commit_message(
+        f"Update {project_or_packages} to {props.revision or props.version}",
+        footers=[f"Bug: {props.bug}"],
+        # Unnecessary because it's added by the auto_roller module.
+        include_build_url=False,
+    )
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(
             remote=props.remote,

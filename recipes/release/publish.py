@@ -217,7 +217,7 @@ def update_channel_branch(
             api.git.snap_branch(
                 revision,
                 channel_branch,
-                f"{api.release._COMMIT_MESSAGE_PREFIX} Snap to {release_version}",
+                message=api.release.format_commit_message(f"Snap to {release_version}"),
                 path=checkout_dir,
                 # Use a unique temporary branch name to avoid collisions between
                 # snaps.
@@ -228,7 +228,9 @@ def update_channel_branch(
         else:
             api.git.raw_checkout(ref=revision)
             api.git.commit(
-                message=f"{api.release._COMMIT_MESSAGE_PREFIX} Initialize channel branch {channel_branch} to {release_version}",
+                message=api.release.format_commit_message(
+                    f"Initialize channel branch {channel_branch} to {release_version}"
+                ),
                 allow_empty=True,
             )
         api.git.push(f"HEAD:refs/heads/{channel_branch}")

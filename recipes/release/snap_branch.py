@@ -31,7 +31,6 @@ DEPS = [
     "fuchsia/lkg",
     "fuchsia/release",
     "fuchsia/sso",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -43,11 +42,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-SNAP_MESSAGE = """\
-{prefix} Snap to {revision}{maybe_equal_revision}
-
-Release-Operation-Build: {build_url}
-"""
 PROJECTS_TEST_DATA_TEMPLATE = [
     {
         "name": "foo",
@@ -246,17 +240,13 @@ def RunSteps(api, props):
         maybe_equal_revision = ""
         if source_version:
             maybe_equal_revision = f" (equal to {source_version})"
-        snap_message = SNAP_MESSAGE.format(
-            prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            revision=api.release.shorten_revision(revision),
-            maybe_equal_revision=maybe_equal_revision,
-            build_url=api.buildbucket.build_url(),
-        )
         # Snap to target revision.
         api.git.snap_branch(
             snap_ref=revision,
             branch=props.target_branch,
-            message=snap_message,
+            message=api.release.format_commit_message(
+                f"Snap to {revision}{maybe_equal_revision}"
+            ),
             path=integration_root,
             push=False,
         )
@@ -352,18 +342,14 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
         )
         if project_branch_revision:
             project_path = api.path.abs_to_path(project["path"])
-            snap_message = SNAP_MESSAGE.format(
-                prefix=api.release._COMMIT_MESSAGE_PREFIX,
-                revision=api.release.shorten_revision(project["revision"]),
-                maybe_equal_revision="",
-                build_url=api.buildbucket.build_url(),
-            )
             # Snap to target project revision.
             api.git.snap_branch(
                 step_name=f"snap {project['name']}",
                 snap_ref=project["revision"],
                 branch=target_branch,
-                message=snap_message,
+                message=api.release.format_commit_message(
+                    f"Snap to {api.release.shorten_revision(project['revision'])}"
+                ),
                 path=project_path,
                 push=False,
             )

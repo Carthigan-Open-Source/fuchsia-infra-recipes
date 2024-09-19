@@ -29,8 +29,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-COMMIT_MESSAGE = "{prefix} Increment release version to {version}\n\nBug: {bug}"
-
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
@@ -91,10 +89,9 @@ def RunSteps(api, props):
     with api.context(cwd=checkout_root), api.step.nest(
         "create release version"
     ) as presentation:
-        commit_message = COMMIT_MESSAGE.format(
-            prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            version=str(release_version),
-            bug=props.bug,
+        commit_message = api.release.format_commit_message(
+            f"Increment release version to {release_version}",
+            footers=[f"Bug: {props.bug}"],
         )
         api.git.commit(
             step_name="create empty commit",

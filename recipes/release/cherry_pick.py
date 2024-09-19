@@ -45,11 +45,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-COMMIT_MESSAGE = (
-    "{prefix} Update {project} to {revision} after cherry-pick {change_urls}"
-    "\n\n{commit_msgs}"
-)
-
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
@@ -240,15 +235,15 @@ def RunSteps(api, props):
                 manifest=project_info["manifest"],
                 projects=[(project_info["name"], new_revision)],
             )
-            update_message = COMMIT_MESSAGE.format(
-                prefix=api.release._COMMIT_MESSAGE_PREFIX,
-                project=props.target_project,
-                revision=api.release.shorten_revision(new_revision),
-                change_urls=", ".join((c.change_url for c in props.changes)),
-                commit_msgs="\n\n".join(commit_msgs),
+            short_rev = api.release.shorten_revision(new_revision)
+            urls = ", ".join((c.change_url for c in props.changes))
+            commit_message = (
+                f"Update {props.target_project} to {short_rev} after cherry-pick {urls}"
+                + "\n\n"
+                + "\n\n".join(commit_msgs)
             )
             api.git.commit(
-                message=update_message,
+                message=api.release.format_commit_message(commit_message),
                 all_tracked=True,
             )
         with api.context(infra_steps=True):

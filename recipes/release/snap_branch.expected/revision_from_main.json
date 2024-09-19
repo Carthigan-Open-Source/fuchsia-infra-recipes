@@ -622,7 +622,7 @@
       "ours",
       "origin/releases/targetbranch",
       "--message",
-      "[release] Snap to foo\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0\n"
+      "[release] Snap to foo\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
@@ -790,7 +790,7 @@
       "ours",
       "origin/releases/targetbranch",
       "--message",
-      "[release] Snap to snapme\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0\n"
+      "[release] Snap to snapme\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0"
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,

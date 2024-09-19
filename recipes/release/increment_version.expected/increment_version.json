@@ -251,7 +251,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Increment release version to 0.20200102.0.2\n\nBug: 123456",
+      "[release] Increment release version to 0.20200102.0.2\n\nBug: 123456\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
       "--allow-empty"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",

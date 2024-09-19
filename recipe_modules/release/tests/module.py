@@ -6,6 +6,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/release",
+    "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -129,6 +130,18 @@ def RunSteps(api, ref, date):
     assert api.release.validate_branch("releases/abc")
     assert not api.release.validate_branch("releases/abc/def")
     assert api.release.get_milestone_from_branch("releases/f12", "f") == 12
+    got = api.release.format_commit_message(
+        "Foo\n\nbar\nbaz\n", footers=["Hi: bye", "Hello: goodbye"]
+    )
+    want = f"""[release] Foo
+
+bar
+baz
+
+Hi: bye
+Hello: goodbye
+Release-Operation-Build: {api.buildbucket.build_url()}"""
+    assert got == want
 
 
 def GenTests(api):

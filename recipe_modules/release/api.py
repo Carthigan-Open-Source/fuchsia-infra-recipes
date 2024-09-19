@@ -107,9 +107,29 @@ class ReleaseApi(recipe_api.RecipeApi):
 
     ReleaseVersion = ReleaseVersion
 
-    _COMMIT_MESSAGE_PREFIX = "[release]"
     _REVISION_LENGTH = 10
     _BUILDSET_TEMPLATE = "commit/gitiles/{stripped_https_remote}/+/{revision}"
+
+    def format_commit_message(self, msg, footers=(), include_build_url=True):
+        """Construct a commit message of the form used for release operations.
+
+        Args:
+            msg (str): Content of the commit message.
+            footers (seq of str): Footers to add.
+            include_build_url (bool): Whether to add a footer with a link to the
+                build that generated the commit.
+
+        Returns:
+            str: Full commit message.
+        """
+        lines = [
+            f"[release] {msg.rstrip()}",
+            "",
+        ]
+        lines.extend(footers)
+        if include_build_url:
+            lines.append(f"Release-Operation-Build: {self.m.buildbucket.build_url()}")
+        return "\n".join(lines)
 
     def get_major_number(self, repo_path):
         """Get the major number from the root of the input repository in the
