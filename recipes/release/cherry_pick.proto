@@ -48,6 +48,10 @@ message InputProperties {
 
     // Integration project name.
     string project = 4;
+
+    // The increment to be added to a new candidate version.
+    // {major}.{date}.{release}.{candidate}.
+    int32 candidate_version_increment = 5;
   }
 
   // List of potential integration repositories into which commits should be
@@ -58,8 +62,4 @@ message InputProperties {
 
   // Downstream builders to display links to.
   repeated string downstream_builders = 7;
-
-  // The increment to be added to a new candidate version.
-  // {major}.{date}.{release}.{candidate}.
-  int32 candidate_version_increment = 8;
 }
