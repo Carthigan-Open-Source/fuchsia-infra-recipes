@@ -381,6 +381,15 @@ def RunSteps(
                 ]
             )
 
+        # LLDB test is OOMing on linux-arm64 during linking with LTO.
+        # Reduce the link job parallelism to 1 to mitigate that.
+        if (
+            host_platform.is_linux
+            and host_platform.arch == "arm64"
+            and props.lto_mode == LTOMode.FULL
+        ):
+            options.append("-DLLVM_PARALLEL_LINK_JOBS=1")
+
         with api.step.nest("build and install lldb"), api.context(env=env):
             api.cmake(
                 step_name="configure",
@@ -611,6 +620,20 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.properties(
             cas_digest="a" * 40,
+        )
+    )
+    yield (
+        api.test("prod_linux_arm")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="prod",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform(name="linux", bits=64, arch="arm")
+        + api.properties(
+            upload_package=True,
+            lto_mode="FULL",
         )
     )
     yield (
