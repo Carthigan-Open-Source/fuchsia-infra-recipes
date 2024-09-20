@@ -370,7 +370,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "path": f"./{shard.device_type.lower()}/bin",
                         "edk2_dir": "./edk2",
                         "target": build_results.set_metadata.target_arch,
-                        "cpu": 4,
+                        "cpu": shard.emu_dimensions.get("cores", 4),
                         "memory": (
                             8192
                             if build_results.set_metadata.target_arch == "riscv64"

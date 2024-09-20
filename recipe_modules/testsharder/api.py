@@ -32,6 +32,10 @@ class Shard:
         type=dict, converter=lambda d: {k: str(v) for k, v in d.items()}
     )
 
+    # A dictionary of dimensions to configure the emulator with if
+    # targeting an emulator.
+    emu_dimensions = attr.ib(factory=dict)
+
     # The execution timeout to set for the task that runs this shard.
     timeout_secs = attr.ib(type=int, default=0)
 
@@ -71,6 +75,7 @@ class Shard:
             name=jsond["name"],
             tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
+            emu_dimensions=jsond["environment"].get("emu_dimensions", {}),
             service_account=jsond["environment"].get("service_account", ""),
             deps=jsond.get("deps", ()),
             netboot=jsond["environment"].get("netboot", False),
