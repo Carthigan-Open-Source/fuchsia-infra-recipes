@@ -281,6 +281,15 @@
       "@@@STEP_LOG_LINE@json.output@            },@@@",
       "@@@STEP_LOG_LINE@json.output@            \"got_revision\": \"abcdef\",@@@",
       "@@@STEP_LOG_LINE@json.output@            \"integration-revision-count\": 1,@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"resultdb_sources\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"gitiles_commit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"commit_hash\": \"abc123\",@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"host\": \"foo.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"position\": 2134,@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"project\": \"bar\",@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"ref\": \"refs/heads/main\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              }@@@",
+      "@@@STEP_LOG_LINE@json.output@            },@@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
@@ -318,6 +327,53 @@
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "rpc",
+      "luci.resultdb.v1.Recorder",
+      "UpdateInvocation",
+      "-include-update-token"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.set resultdb sources",
+    "stdin": "{\"invocation\": {\"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"gitilesCommit\": {\"commitHash\": \"abc123\", \"host\": \"foo.googlesource.com\", \"position\": \"2134\", \"project\": \"bar\", \"ref\": \"refs/heads/main\"}}}}, \"updateMask\": \"sourceSpec\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"invocation\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"name\": \"invocations/build:8945511751514863184\",@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"sourceSpec\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"sources\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"commitHash\": \"abc123\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"host\": \"foo.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"position\": \"2134\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"project\": \"bar\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"ref\": \"refs/heads/main\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        }@@@",
+      "@@@STEP_LOG_LINE@json.input@      }@@@",
+      "@@@STEP_LOG_LINE@json.input@    }@@@",
+      "@@@STEP_LOG_LINE@json.input@  },@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"updateMask\": \"sourceSpec\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
     ]
   },
   {

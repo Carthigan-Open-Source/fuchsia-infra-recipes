@@ -379,7 +379,9 @@ class FuchsiaTestResults:
             cmd.append(f"--invocation-artifact={artifact}")
         self._api.step(
             "resultdb",
-            self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
+            self._api.resultdb.wrap(
+                cmd, base_variant=base_variant, include=True, inherit_sources=True
+            ),
         )
 
     def _upload_outputs(self, gcs_bucket, upload_dir):

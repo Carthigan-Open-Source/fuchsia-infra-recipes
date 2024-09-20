@@ -113,6 +113,7 @@ def RunSteps(
     unit_tests(checkout)
     assert checkout.root_dir
     assert checkout.snapshot_file
+    checkout.resultdb_sources  # pylint: disable=pointless-statement
     checkout.integration_revision  # pylint: disable=pointless-statement
     checkout.corresponding_internal_integration_revision  # pylint: disable=pointless-statement
     checkout.release_branch  # pylint: disable=pointless-statement

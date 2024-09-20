@@ -436,6 +436,17 @@
   {
     "cmd": [
       "git",
+      "rev-list",
+      "--count",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "get integration revision count",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
       "show",
       "HEAD",
       "--format=%B",
@@ -604,20 +615,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@jiri_snapshot.xml@https://storage.cloud.google.com/artifact_gcs_bucket/builds/0/jiri_snapshot.xml@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-list",
-      "--count",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "upload checkout results.set integration-revision-count property",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

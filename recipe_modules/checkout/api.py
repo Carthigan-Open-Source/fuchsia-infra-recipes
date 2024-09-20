@@ -9,6 +9,11 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.resultdb.proto.v1 import (
+    invocation as invocation_pb2,
+)
+from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
+
 from . import patch
 
 # Set as an output property and consumed by other recipes code and the results
@@ -162,6 +167,43 @@ class _CheckoutResults:
             and self._api.checkout.is_integration_project(self._project)
         )
 
+    @functools.cached_property
+    def resultdb_sources(self):
+        url = urlparse(self._api.sso.sso_to_https(self.remote))
+
+        build = self._api.buildbucket.build
+        # Note that the triggering commit won't always be integration.git.
+        commit = build.input.gitiles_commit
+        return invocation_pb2.Sources(
+            gitiles_commit=resultdb_common_pb2.GitilesCommit(
+                host=url.hostname,
+                project=url.path.lstrip("/"),
+                # Even if the triggering commit isn't in the integration repo,
+                # the ref should always match the integration ref.
+                ref=commit.ref,
+                commit_hash=self.integration_revision,
+                position=self._integration_revision_count,
+            ),
+            changelists=[
+                resultdb_common_pb2.GerritChange(
+                    host=c.host,
+                    project=c.project,
+                    change=c.change,
+                    patchset=c.patchset,
+                )
+                for c in build.input.gerrit_changes
+            ],
+        )
+
+    @functools.cached_property
+    def _integration_revision_count(self):
+        with self._api.context(cwd=self._root_dir / "integration"):
+            return self._api.git.rev_list_count(
+                "HEAD",
+                step_name="get integration revision count",
+                test_data="1",
+            )
+
     def _parse_integration_commit_id(self, message):
         # Public integration commits include a "GitOrigin-RevId" tag which indicates the internal
         # integration revision they are based on. The "GitOrigin-RevId" tag is added by Copybara, so
@@ -213,11 +255,7 @@ class _CheckoutResults:
             )
             with self._api.context(cwd=self._root_dir / "integration"):
                 presentation.properties[REVISION_COUNT_PROPERTY] = (
-                    self._api.git.rev_list_count(
-                        "HEAD",
-                        step_name=f"set {REVISION_COUNT_PROPERTY} property",
-                        test_data="1",
-                    )
+                    self._integration_revision_count
                 )
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
@@ -361,6 +399,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     CHECKOUT_INFO_PROPERTY = "checkout_info"
     GOT_REVISION_PROPERTY = "got_revision"
+    RESULTDB_SOURCES_PROPERTY = "resultdb_sources"
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     CACHED_REVISION_PROPERTY = CACHED_REVISION_PROPERTY
 
@@ -503,6 +542,14 @@ class CheckoutApi(recipe_api.RecipeApi):
             pgo_profile_path=self._pgo_profile_path,
             cache_enabled=use_incremental_cache,
         )
+
+        if self.m.resultdb.enabled:
+            self.m.resultdb.update_invocation(
+                step_name="set resultdb sources",
+                source_spec=invocation_pb2.SourceSpec(
+                    sources=checkout_result.resultdb_sources
+                ),
+            )
 
         # Verify the checkout starts in a clean state.
         checkout_result.check_clean()

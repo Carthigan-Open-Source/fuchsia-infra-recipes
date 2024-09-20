@@ -1423,6 +1423,7 @@
       "-realm",
       "fuchsia:ci",
       "-include",
+      "-inherit-sources",
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/0_tmp_2/test_results",

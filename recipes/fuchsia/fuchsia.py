@@ -30,6 +30,9 @@ from google.protobuf import struct_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
+from PB.go.chromium.org.luci.resultdb.proto.v1 import (
+    invocation as invocation_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
@@ -57,6 +60,7 @@ DEPS = [
     "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/resultdb",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -113,6 +117,16 @@ def RunSteps(api, props):
                 child_input_properties, preserving_proto_field_name=True
             ),
         )
+
+        if resultdb_sources := child_props.get(api.checkout.RESULTDB_SOURCES_PROPERTY):
+            api.resultdb.update_invocation(
+                step_name="set resultdb sources",
+                source_spec=invocation_pb2.SourceSpec(
+                    sources=json_format.ParseDict(
+                        resultdb_sources, invocation_pb2.Sources()
+                    )
+                ),
+            )
 
         skipped_because_unaffected = bool(child_props.get("skipped_because_unaffected"))
         affected_tests_no_work = bool(child_props.get("affected_tests_no_work"))
@@ -582,6 +596,15 @@ def GenTests(api):
             "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
             "checkout_info": {"manifest": "foo"},
+            "resultdb_sources": {
+                "gitiles_commit": {
+                    "host": "foo.googlesource.com",
+                    "project": "bar",
+                    "commit_hash": "abc123",
+                    "ref": "refs/heads/main",
+                    "position": 2134,
+                }
+            },
         },
         status="SUCCESS",
     )

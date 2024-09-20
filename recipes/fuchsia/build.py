@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
+from google.protobuf import json_format
+
 from recipe_engine import post_process
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -78,6 +80,9 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("got_revision") as presentation:
+        presentation.properties[api.checkout.RESULTDB_SOURCES_PROPERTY] = (
+            json_format.MessageToDict(checkout.resultdb_sources)
+        )
         # Set got_revision to the baseline integration revision for the binary-size
         # Gerrit plugin.
         # TODO(olivernewman): Move this into the checkout recipe module, as it's
