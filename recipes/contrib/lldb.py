@@ -353,6 +353,7 @@ def RunSteps(
         # Configure lldb
         options.extend(
             [
+                "-DLLVM_ENABLE_LLD=ON",
                 f"-DLLVM_ENABLE_ASSERTIONS={props.enable_assertions}",
                 f"-DLLVM_ENABLE_BACKTRACES={props.enable_backtraces}",
                 "-DLLDB_ENABLE_LZMA=OFF",

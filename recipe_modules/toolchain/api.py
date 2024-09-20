@@ -460,6 +460,7 @@ class ToolchainApi(recipe_api.RecipeApi):
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
+            "-DCMAKE_LINKER={ld}",
             "-DCMAKE_SYSROOT={target_sysroot}",
         ]
 
@@ -467,7 +468,6 @@ class ToolchainApi(recipe_api.RecipeApi):
             {
                 "linux": [
                     "-DCMAKE_AR={ar}",
-                    "-DCMAKE_LINKER={ld}",
                     "-DCMAKE_NM={nm}",
                     "-DCMAKE_OBJCOPY={objcopy}",
                     "-DCMAKE_OBJDUMP={objdump}",
@@ -481,7 +481,6 @@ class ToolchainApi(recipe_api.RecipeApi):
                 ],
                 "win": [
                     "-DCMAKE_AR={ar}",
-                    "-DCMAKE_LINKER={ld}",
                     "-DCMAKE_NM={nm}",
                     "-DCMAKE_OBJCOPY={objcopy}",
                     "-DCMAKE_OBJDUMP={objdump}",
@@ -518,7 +517,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "cc": toolchain_dir.joinpath("bin", "clang"),
                 "cxx": toolchain_dir.joinpath("bin", "clang++"),
                 "ar": toolchain_dir.joinpath("bin", "llvm-ar"),
-                "ld": "/usr/bin/ld",
+                "ld": toolchain_dir.joinpath("bin", "ld.lld"),
                 "libtool": toolchain_dir.joinpath("bin", "llvm-libtool-darwin"),
                 "lipo": toolchain_dir.joinpath("bin", "llvm-lipo"),
                 "nm": toolchain_dir.joinpath("bin", "llvm-nm"),
