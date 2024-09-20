@@ -146,20 +146,6 @@ def RunSteps(api, props):
             if not props.stop_rollout:
                 successful_channels.append(channel_info)
 
-    # TODO(fxbug.dev/72426): Remove this behavior once go/fday no longer depends
-    # on it.
-    with api.step.nest("update channel branches"):
-        for channel_info in successful_channels:
-            update_channel_branch(
-                api,
-                https_remote,
-                checkout_dir,
-                channel_info.product_shortname,
-                channel_info.channel,
-                revision,
-                release_version,
-            )
-
     if unsuccessful_channels:
         summary_title = f"failed to {step_msg} for {pluralize('channel', len(unsuccessful_channels))}, see debug logs:"
         return RawResult(
@@ -179,61 +165,6 @@ def resolve_checkout_ref(api, lkg_builders, target_branch, release_version):
             test_data="lkgrevision",
         )
     return target_branch or f"refs/tags/releases/{release_version}"
-
-
-def update_channel_branch(
-    api,
-    https_remote,
-    checkout_dir,
-    product_shortname,
-    channel,
-    revision,
-    release_version,
-):
-    """Update channel branch under refs/heads/releases/channels/ to the given
-    revision. Note this will not create a new version, but merely keep a note of
-    the version it is equivalent to in the commit message.
-
-    Args:
-        https_remote (str): Remote repository in HTTPS format.
-        checkout_dir (Path): Path to checkout.
-        product_shortname (str): Product shortname.
-        channel (str): Channel name.
-        revision (str): Revision corresponding to `release_version`.
-        release_version (release.ReleaseVersion): Release version.
-    """
-    product_channel = f"{product_shortname}-{channel}"
-    channel_branch = f"releases/channels/{product_channel}"
-    with api.step.nest(product_channel), api.context(
-        cwd=checkout_dir, infra_steps=True
-    ):
-        branch_head = api.git.get_remote_branch_head(
-            https_remote, channel_branch, step_name="get channel branch HEAD"
-        )
-        # If the channel branch exists, snap it to the current revision.
-        if branch_head:
-            api.git.fetch("origin", channel_branch)
-            api.git.raw_checkout(ref=branch_head)
-            api.git.snap_branch(
-                revision,
-                channel_branch,
-                message=api.release.format_commit_message(f"Snap to {release_version}"),
-                path=checkout_dir,
-                # Use a unique temporary branch name to avoid collisions between
-                # snaps.
-                tmp_branch=product_channel,
-                push=False,
-            )
-        # Otherwise, create the channel branch with an empty commit.
-        else:
-            api.git.raw_checkout(ref=revision)
-            api.git.commit(
-                message=api.release.format_commit_message(
-                    f"Initialize channel branch {channel_branch} to {release_version}"
-                ),
-                allow_empty=True,
-            )
-        api.git.push(f"HEAD:refs/heads/{channel_branch}")
 
 
 def GenTests(api):
@@ -378,9 +309,5 @@ def GenTests(api):
         + api.step_data(
             "propose release for product GI build 1.20210101.0.1 to new-channel",
             api.json.output({"proposal": "http://releases/proposal"}),
-        )
-        + api.step_data(
-            "update channel branches.product-new-channel.get channel branch HEAD",
-            api.raw_io.stream_output_text(""),
         )
     )
