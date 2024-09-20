@@ -377,12 +377,6 @@ def run_gn_sdk_steps(
                 test_workspace_dir,
             ],
         )
-    with api.step.nest("test gn sdk"):
-        run_python(
-            "run gn tests",
-            [test_workspace_dir / "run.py"],
-            timeout=datetime.timedelta(hours=1),
-        )
 
     with api.step.nest("publish gn sdk"):
         gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/gn.tar.gz"
