@@ -15,6 +15,7 @@ from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/release",
     "recipe_engine/assertions",
@@ -292,6 +293,53 @@ def GenTests(api):
         + api.release.ref_to_release_version(
             "releases/0.20190603.0.1",
             nesting="checkout.resolve release version",
+        )
+    )
+
+    # Test handling of the release branch resolution when the triggering
+    # `git_ref` is a tag rather than a branch name.
+    yield (
+        api.buildbucket_util.test(
+            "release_version_non_branch_ref",
+            tryjob=False,
+            repo="integration",
+            git_ref="refs/tags/1.2.3.4",
+        )
+        + api.properties(is_release_version=True)
+        + api.git.branch(
+            "checkout.resolve release branch.list branches containing commit",
+            ["releases/f20"],
+            remotes=True,
+        )
+    )
+    yield (
+        api.buildbucket_util.test(
+            "release_version_non_branch_ref_no_branches",
+            tryjob=False,
+            repo="integration",
+            git_ref="refs/tags/1.2.3.4",
+        )
+        + api.properties(is_release_version=True)
+        + api.git.branch(
+            "checkout.resolve release branch.list branches containing commit",
+            # Cover the codepath where the commit is not on a branch.
+            [],
+            remotes=True,
+        )
+    )
+    yield (
+        api.buildbucket_util.test(
+            "release_version_non_branch_ref_multiple_branches",
+            tryjob=False,
+            repo="integration",
+            git_ref="refs/tags/1.2.3.4",
+        )
+        + api.properties(is_release_version=True)
+        + api.git.branch(
+            "checkout.resolve release branch.list branches containing commit",
+            # Cover the codepath where the commit is on multiple branches.
+            ["releases/f20", "releases/f21"],
+            remotes=True,
         )
     )
 

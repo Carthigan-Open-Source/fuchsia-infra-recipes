@@ -525,7 +525,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             release_version = release_branch = None
             if is_release_version:
                 release_version = self._get_release_version(path)
-                release_branch = self._get_release_branch()
+                release_branch = self._get_release_branch(path)
 
         checkout_result = self.CheckoutResults(
             root_dir=path,
@@ -1379,15 +1379,39 @@ class CheckoutApi(recipe_api.RecipeApi):
             presentation.properties["release_version"] = str(release_version)
         return release_version
 
-    def _get_release_branch(self):
+    def _get_release_branch(self, path):
         with self.m.step.nest("resolve release branch") as presentation:
-            ref = self.m.buildbucket.build.input.gitiles_commit.ref.replace(
-                "refs/heads/", ""
-            )
-            if not self.m.release.validate_branch(ref):
-                return None
-            presentation.properties["release_branch"] = ref
-            return ref
+            ref = self.m.buildbucket.build.input.gitiles_commit.ref
+            ref = ref.removeprefix("refs/heads/")
+            if self.m.release.validate_branch(ref):
+                # If the builder's triggering ref was the branch itself, we're
+                # done.
+                branch = ref
+            else:
+                # Some builders trigger on tags rather than on branch refs. In
+                # that case, we need to check which branch the commit is on.
+                with self.m.context(cwd=path / "integration"):
+                    branches = self.m.git.branch(
+                        contains=ref.removeprefix("refs/tags/"),
+                        remotes=True,
+                        step_name="list branches containing commit",
+                    )
+                if not branches:
+                    presentation.step_text = "(not on a release branch)"
+                    return None
+                if len(branches) > 1:
+                    # Some commits show up on multiple release branches, but
+                    # it's unusual for builds to be triggered on those commits
+                    # because a new branch will generally be initialized with a
+                    # new commit that's only on that branch. So it's probably ok
+                    # to just give up in this case.
+                    presentation.step_text = "(on multiple release branches)"
+                    return None
+                branch = branches[0]
+            presentation.step_text = branch
+            # NOTE: Downstream product testing depends on this output property.
+            presentation.properties["release_branch"] = branch
+            return branch
 
     def _fetch_toolchain_or_pgo_profile(self, path, name, toolchain, cipd_package):
         """Fetch prebuilt toolchain or PGO profile from CAS or CIPD.
