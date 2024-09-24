@@ -649,6 +649,7 @@
     "name": "checkout.resolve release branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@releases/foo@@@",
       "@@@SET_BUILD_PROPERTY@release_branch@\"releases/foo\"@@@"
     ]
   },

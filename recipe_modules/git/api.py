@@ -111,7 +111,7 @@ class GitApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(),
         )
         step.presentation.logs["stdout"] = step.stdout
-        lines = step.stdout.strip().split("\n")
+        lines = step.stdout.strip().splitlines()
         branches = []
         for line in lines:
             branch = line.strip()
