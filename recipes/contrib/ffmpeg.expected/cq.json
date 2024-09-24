@@ -1879,6 +1879,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -2049,6 +2050,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "arm64-default.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -4408,14 +4417,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "arm64-default.build.sponge links",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -5443,6 +5444,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -5613,6 +5615,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "arm64-max.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -7136,14 +7146,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "arm64-max.build.sponge links",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -7923,6 +7925,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -8093,6 +8096,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "x64-default.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -9616,14 +9627,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "x64-default.build.sponge links",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -10403,6 +10406,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -10573,6 +10577,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "x64-max.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -12093,14 +12105,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184_3/fuchsia_ninja_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-artifacts/builds/8945511751514863184_3/fuchsia_ninja_trace.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "x64-max.build.sponge links",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@sponge invocations@http://sponge/invocations/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {

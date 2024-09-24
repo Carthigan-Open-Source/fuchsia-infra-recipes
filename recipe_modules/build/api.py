@@ -975,6 +975,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         gn_trace_path=self.m.path.join(
                             context.artifact_dir, "mock-gn-trace.json"
                         ),
+                        build_event_service="resultstore",
                         enable_rbe=True,
                         metadata=dict(
                             board="boards/x64.gni",
@@ -1057,6 +1058,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
+
+        # The search links to bazel build results are valid even before
+        # the build begins.  Results stream and appear in search results
+        # as bazel invocations launch.
+        build_event_service = gn_results.fint_set_artifacts.build_event_service
+        if build_event_service:
+            self._show_build_event_service_search_links(build_event_service)
 
         if gn_results.fint_set_artifacts.enable_rbe:
             rbe_context = self.m.rbe(
@@ -1487,10 +1495,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
                 )
 
-        with self.m.step.nest("sponge links") as presentation:
-            # Link to find all of the bazel subinvocations' sponge pages
-            presentation.links["sponge invocations"] = (
-                f"http://sponge/invocations/?q=BUILDBUCKET_ID:{self.m.buildbucket_util.id}"
+    def _show_build_event_service_search_links(self, build_event_service):
+        BES_LINK_MAP = {
+            "sponge": "http://sponge/invocations/",
+            "resultstore": "http://go/fxbtx/",
+        }
+        with self.m.step.nest(f"{build_event_service} links") as presentation:
+            # Link to find all of the bazel subinvocations' pages
+            presentation.links[f"{build_event_service} invocations"] = (
+                BES_LINK_MAP[build_event_service]
+                + f"?q=BUILDBUCKET_ID:{self.m.buildbucket_util.id}"
             )
 
     def _repro_line(self):

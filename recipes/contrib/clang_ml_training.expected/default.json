@@ -8271,6 +8271,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -8441,6 +8442,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "corpus.arm64.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -11187,6 +11196,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_2/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -11357,6 +11367,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "corpus.x64.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -16338,6 +16356,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -16508,6 +16527,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "evaluate.fuchsia.arm64.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
@@ -18411,6 +18438,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_2/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
@@ -18581,6 +18609,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "evaluate.fuchsia.x64.build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@"
     ]
   },
   {
