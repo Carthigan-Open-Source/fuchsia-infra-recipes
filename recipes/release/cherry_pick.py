@@ -102,10 +102,9 @@ def RunSteps(api, props):
     # The default checkout doesn't include the recipes repo, so it's necessary
     # to use a non-default manifest that does include the recipes repo in order
     # for recipes cherry-picks to work.
-    # TODO(olivernewman): This is a hack, the better solution would be to add a
-    # new Jiri manifest to integration.git that includes all existing repos as
-    # well as the recipes manifest, and configure all builders that use this
-    # recipe to use that manifest.
+    # TODO(fxbug.dev/369566968): This hack can be removed after f23 and earlier
+    # branches are no longer supported, since cherry-pick builders on later
+    # branches use a manifest that includes recipes.git.
     if props.target_project == "infra/recipes":
         manifest = "infra/recipes"
 
