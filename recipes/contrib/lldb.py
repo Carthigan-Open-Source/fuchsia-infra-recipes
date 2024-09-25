@@ -389,7 +389,7 @@ def RunSteps(
             and host_platform.arch == "arm64"
             and props.lto_mode == LTOMode.FULL
         ):
-            options.append("-DLLVM_PARALLEL_LINK_JOBS=1")
+            options.append("-DLLVM_PARALLEL_LINK_JOBS=4")
 
         with api.step.nest("build and install lldb"), api.context(env=env):
             api.cmake(

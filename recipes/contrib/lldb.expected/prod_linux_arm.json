@@ -10948,7 +10948,7 @@
       "-DLLVM_DISTRIBUTIONS=Debugger",
       "-DLLVM_Debugger_DISTRIBUTION_COMPONENTS=lldb;liblldb;lldb-server;lldb-argdumper;lldb-dap;lldb-python-scripts",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
-      "-DLLVM_PARALLEL_LINK_JOBS=1"
+      "-DLLVM_PARALLEL_LINK_JOBS=4"
     ],
     "env": {
       "CLANG": "[START_DIR]/cipd/clang/bin/clang",
