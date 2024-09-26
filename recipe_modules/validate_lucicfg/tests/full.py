@@ -13,8 +13,8 @@ from PB.recipe_modules.fuchsia.validate_lucicfg.tests.full import InputPropertie
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_checkout",
-    "fuchsia/luci_config",
     "fuchsia/validate_lucicfg",
+    "recipe_engine/luci_config",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
 ]
