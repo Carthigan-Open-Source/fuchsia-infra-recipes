@@ -558,7 +558,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"cpu\": 4,\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"memory\": 4096,\n    \"path\": \"./aemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"aemu\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
+      "[\n  {\n    \"cpu\": 4,\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"memory\": 16384,\n    \"path\": \"./aemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"aemu\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
       "[START_DIR]/out/not-default/NAME.botanist.json"
     ],
     "infra_step": true,
@@ -584,7 +584,7 @@
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"fvm_tool\": \"linux_x64/fvm\",@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"kvm\": true,@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"logfile\": \"../../serial_logs/serial_log.txt\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"memory\": 4096,@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"memory\": 16384,@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"path\": \"./aemu/bin\",@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"serial\": false,@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"target\": \"x64\",@@@",
@@ -606,7 +606,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/NAME_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ffx\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
+      "[[\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/NAME_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ffx\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-profdata\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -695,7 +695,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]\", \"out/not-default/NAME2_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
+      "[[\"[START_DIR]\", \"out/not-default/NAME2_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-profdata\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -764,7 +764,8 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:AEMU-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:187bb5f9d8ad1ed724470232221bbeafa27af55c00a774eaee78ef6f65e95eeb\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:187bb5f9d8ad1ed724470232221bbeafa27af55c00a774eaee78ef6f65e95eeb\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"variants:coverage\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",
@@ -811,6 +812,8 @@
       "@@@STEP_LOG_LINE@requests@            \"-level\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"debug\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"run\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-llvm-profdata\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"linux_x64/llvm-profdata\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-images\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-timeout\",@@@",
@@ -983,7 +986,8 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:406dddc3a1642c317e315dfe5d9e69e03849f027244a315ab90475f2b08c2b79\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:406dddc3a1642c317e315dfe5d9e69e03849f027244a315ab90475f2b08c2b79\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"variants:coverage\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",
@@ -1020,6 +1024,8 @@
       "@@@STEP_LOG_LINE@requests@            \"-level\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"debug\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"run\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"-llvm-profdata\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"linux_x64/llvm-profdata\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-skip-setup\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-out-dir\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"out\",@@@",

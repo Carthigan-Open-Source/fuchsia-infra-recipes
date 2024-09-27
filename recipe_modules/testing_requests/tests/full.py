@@ -304,9 +304,10 @@ def GenTests(api):
     yield api.buildbucket_util.test("aemu_ffx") + api.properties(
         device_type="AEMU",
         use_product_bundle=True,
+        variants=["coverage"],
     )
     yield api.buildbucket_util.test("device_ffx_max_level") + api.properties(
-        device_type="DEVICE TYPE", use_ffx_max=True
+        device_type="DEVICE TYPE", use_ffx_max=True, variants=["coverage-rust"]
     )
 
     yield api.buildbucket_util.test("gce_not_enabled") + api.properties(

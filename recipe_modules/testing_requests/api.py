@@ -271,6 +271,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             ]
         )
 
+        if "coverage-rust" in build_results.set_metadata.variants:
+            cmd.extend(["-llvm-profdata", register_tool("llvm-profdata-rust")])
+        elif "coverage" in build_results.set_metadata.variants:
+            cmd.extend(["-llvm-profdata", register_tool("llvm-profdata")])
+
         if shard.targets_fuchsia:
             # EMU and non-EMU tasks all use the same serial log name and directory
             # so add it to the expected outputs for all tasks that target Fuchsia.
