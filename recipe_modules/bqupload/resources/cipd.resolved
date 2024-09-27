@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/tools/bqupload/linux-amd64
-	git_revision:6ef9ef38ad9fc2d425bfa172a6b50031f3ddc844
-	6Mu28ZU5fcwagiYXTADYpe_H083Kb6Ys6EG9QptHNjgC
+	git_revision:b2adf7bb88dba47108968740148a923442e3e428
+	zke_yJF44UnDUDNI6J3-kvMp_Yj8vQduNiDYIzMHjegC
 
 infra/tools/bqupload/mac-amd64
-	git_revision:6ef9ef38ad9fc2d425bfa172a6b50031f3ddc844
-	bj7UO7EzW-r1q_NTd7SPvESM_GKch3N3W9XIAz2FpUEC
+	git_revision:b2adf7bb88dba47108968740148a923442e3e428
+	1R_TKHzlvm30zY5UYjL4ZVIahgy2Egtgb6pJgcvddHMC
 
 infra/tools/bqupload/mac-arm64
-	git_revision:6ef9ef38ad9fc2d425bfa172a6b50031f3ddc844
-	7fiKo9yiA05tvEnxWEQe5b1u7n1ZssgXROppblma1SEC
+	git_revision:b2adf7bb88dba47108968740148a923442e3e428
+	i_RnTdnGgq6wHShRFHvDdf9XX4VzvEc7LtvfXuoqslwC
