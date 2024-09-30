@@ -25,7 +25,7 @@ class GitApi(recipe_api.RecipeApi):
     _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 
     def __init__(self, props, *args, **kwargs):
-        super(GitApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._trace = props.trace
 
     def __call__(self, step_name, *args, **kwargs):

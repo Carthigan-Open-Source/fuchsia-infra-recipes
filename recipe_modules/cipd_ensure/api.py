@@ -18,7 +18,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
     PLATFORM_RE = re.compile(r"\${platform}")
 
     def __init__(self, **kwargs):
-        super(CIPDEnsureApi, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self._installed_tools = {}
         self._lock = None
 
