@@ -65,6 +65,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         filter_tags: Sequence[Union[str, re.Pattern]] = None,
         roll_prefix: str = "[roll] Roll",
         header_override: Optional[str] = None,
+        footers: Sequence[str] = (),
     ) -> str:
         if len(rolls) == 1:
             raw_commit_message = COMMIT_MESSAGE.format(
@@ -101,6 +102,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         for roll in rolls:
             if foot := roll.message_footer(send_comment=send_comment):
                 footer.append(foot)
+        footer.extend(footers)
 
         raw_commit_message = COMMIT_MESSAGE.format(
             prefix=roll_prefix,
