@@ -95,6 +95,8 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
             )
             body.append("\n")
 
+        body.append("\n")
+
         footer = []
         for roll in rolls:
             if foot := roll.message_footer(send_comment=send_comment):
