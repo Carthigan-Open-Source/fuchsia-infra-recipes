@@ -658,7 +658,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 LLVM_SYMBOLIZER_OPTS="--debuginfod --debug-file-directory "
                 + str(self.m.path.cache_dir)
                 + "/symbol",
-                DEBUGINFOD_URLS=f"https://storage.googleapis.com/{self.m.artifacts.gcs_bucket}",
+                DEBUGINFOD_URLS=self.m.artifacts.debug_symbol_url(),
             )
         # Used for uploading to Chromeperf/Catapult in a way that is
         # compatible with Skia Perf
