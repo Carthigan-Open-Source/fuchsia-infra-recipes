@@ -21,8 +21,10 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     del api
+    if props.build_status == common_pb2.STATUS_UNSPECIFIED:
+        props.build_status = common_pb2.SUCCESS
     return result_pb2.RawResult(
-        summary_markdown=props.summary_markdown, status=common_pb2.SUCCESS
+        summary_markdown=props.summary_markdown, status=props.build_status
     )
 
 
@@ -30,4 +32,14 @@ def GenTests(api):
     yield (
         api.test("basic")
         + api.properties(InputProperties(summary_markdown="This is a no-op"))
+    )
+
+    yield (
+        api.test("fail", status="FAILURE")
+        + api.properties(
+            InputProperties(
+                summary_markdown="This is a no-op",
+                build_status=common_pb2.FAILURE,
+            )
+        )
     )
