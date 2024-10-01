@@ -17,13 +17,13 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    checkout = api.checkout.fuchsia_with_options(
+    checkout_dir = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
     )
 
     # Start the cobalt build process.
-    with api.context(cwd=checkout.root_dir / "cobalt"):
+    with api.context(cwd=checkout_dir / "cobalt"):
         api.step("setup", ["./cobaltb.py", "setup"])
         api.step("build", ["./cobaltb.py", "build"])
         api.step("lint", ["./cobaltb.py", "lint", "--all"])
