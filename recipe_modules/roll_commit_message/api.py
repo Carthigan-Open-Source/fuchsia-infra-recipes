@@ -68,6 +68,9 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         footers: Sequence[str] = (),
     ) -> str:
         if len(rolls) == 1:
+            footer = [rolls[0].message_footer(send_comment=send_comment)]
+            footer.extend(footers)
+
             raw_commit_message = COMMIT_MESSAGE.format(
                 prefix=roll_prefix,
                 header=(header_override or rolls[0].message_header()).rstrip(),
@@ -76,7 +79,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
                     filter_tags=filter_tags,
                 ),
                 divider=commit_divider,
-                comment_footers=rolls[0].message_footer(send_comment=send_comment),
+                comment_footers="\n".join(footer),
             )
             return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
 
