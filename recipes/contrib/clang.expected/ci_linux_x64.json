@@ -233,7 +233,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.set fetch.uriprotocols",
+    "name": "checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -439,7 +439,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.cache.set fetch.uriprotocols",
+    "name": "checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1666,7 +1666,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.zlib.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1979,7 +1979,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.zlib.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3292,7 +3292,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zstd.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.zstd.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3605,7 +3605,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zstd.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.zstd.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -4725,7 +4725,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libxml2.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.libxml2.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -5038,7 +5038,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libxml2.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.libxml2.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -6165,7 +6165,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.yasm.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.yasm.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6478,7 +6478,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.yasm.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.yasm.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -7868,7 +7868,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.boringssl.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.boringssl.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -8181,7 +8181,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.boringssl.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.boringssl.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -9301,7 +9301,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.curl.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.curl.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -9614,7 +9614,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.curl.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.curl.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -10739,7 +10739,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.cpp-httplib.checkout.set fetch.uriprotocols",
+    "name": "build llvm dependencies.cpp-httplib.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -11052,7 +11052,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.cpp-httplib.checkout.cache.set fetch.uriprotocols",
+    "name": "build llvm dependencies.cpp-httplib.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"

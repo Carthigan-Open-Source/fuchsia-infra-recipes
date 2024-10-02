@@ -187,7 +187,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "checkout.set fetch.uriprotocols",
+    "name": "checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

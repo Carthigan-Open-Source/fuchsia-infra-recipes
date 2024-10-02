@@ -1092,7 +1092,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cpuinfo.checkout.set fetch.uriprotocols",
+    "name": "cpuinfo.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1267,7 +1267,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cpuinfo.checkout.cache.set fetch.uriprotocols",
+    "name": "cpuinfo.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1798,7 +1798,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ruy.checkout.set fetch.uriprotocols",
+    "name": "ruy.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1973,7 +1973,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ruy.checkout.cache.set fetch.uriprotocols",
+    "name": "ruy.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2505,7 +2505,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "absl.checkout.set fetch.uriprotocols",
+    "name": "absl.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2680,7 +2680,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "absl.checkout.cache.set fetch.uriprotocols",
+    "name": "absl.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3210,7 +3210,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "eigen.checkout.set fetch.uriprotocols",
+    "name": "eigen.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -3385,7 +3385,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "eigen.checkout.cache.set fetch.uriprotocols",
+    "name": "eigen.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3915,7 +3915,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "neon2sse.checkout.set fetch.uriprotocols",
+    "name": "neon2sse.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -4090,7 +4090,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "neon2sse.checkout.cache.set fetch.uriprotocols",
+    "name": "neon2sse.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4618,7 +4618,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "flatbuffers.checkout.set fetch.uriprotocols",
+    "name": "flatbuffers.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -4793,7 +4793,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "flatbuffers.checkout.cache.set fetch.uriprotocols",
+    "name": "flatbuffers.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -5322,7 +5322,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "tensorflow.checkout.set fetch.uriprotocols",
+    "name": "tensorflow.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -5497,7 +5497,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "tensorflow.checkout.cache.set fetch.uriprotocols",
+    "name": "tensorflow.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6040,7 +6040,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.set fetch.uriprotocols",
+    "name": "protobuf.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -6215,7 +6215,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.set fetch.uriprotocols",
+    "name": "protobuf.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6744,7 +6744,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.checkout.set fetch.uriprotocols",
+    "name": "llvm.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -6919,7 +6919,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.checkout.cache.set fetch.uriprotocols",
+    "name": "llvm.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

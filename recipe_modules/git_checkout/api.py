@@ -184,6 +184,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
             if use_packfiles:
                 self._enable_packfiles(**kwargs)
+            else:
+                self._disable_packfiles(**kwargs)
 
             if cache:
                 with self.m.step.nest("cache"), self.m.cache.guard("git"):
@@ -221,6 +223,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
                         if use_packfiles:
                             self._enable_packfiles(**kwargs)
+                        else:
+                            self._disable_packfiles(**kwargs)
 
                         # Make sure to fetch all refs into the cache, not just
                         # the current HEAD.
@@ -302,5 +306,15 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         serve packfiles directly.
         """
         self.m.git.config(
-            "fetch.uriprotocols", "https", step_name="set fetch.uriprotocols", **kwargs
+            "fetch.uriprotocols", "https", step_name="enable packfiles", **kwargs
+        )
+
+    def _disable_packfiles(self, **kwargs):
+        """Disable downloading precomputed packfiles from a CDN.
+
+        This is needed when ACLs are granted through twosync, which isn't
+        supported by the packfile CDN. (See also b/263109465.)
+        """
+        self.m.git.config(
+            "fetch.uriprotocols", "", step_name="disable packfiles", **kwargs
         )

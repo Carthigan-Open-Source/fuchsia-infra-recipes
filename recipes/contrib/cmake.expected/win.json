@@ -464,7 +464,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.checkout.set fetch.uriprotocols",
+    "name": "boringssl.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -726,7 +726,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.checkout.cache.set fetch.uriprotocols",
+    "name": "boringssl.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1645,7 +1645,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.set fetch.uriprotocols",
+    "name": "checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1868,7 +1868,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.cache.set fetch.uriprotocols",
+    "name": "checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

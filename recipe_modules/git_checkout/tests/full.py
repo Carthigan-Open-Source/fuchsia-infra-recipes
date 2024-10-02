@@ -16,13 +16,15 @@ REMOTE = "https://foo.googlesource.com/foo"
 
 PROPERTIES = {
     "ignore_build_input": Property(default=False),
+    "use_packfiles": Property(default=True),
 }
 
 
-def RunSteps(api, ignore_build_input):
+def RunSteps(api, ignore_build_input, use_packfiles):
     api.git_checkout(
         REMOTE,
         ignore_build_input=ignore_build_input,
+        use_packfiles=use_packfiles,
         recursive=True,
         submodules=True,
         submodule_force=True,
@@ -36,5 +38,5 @@ def RunSteps(api, ignore_build_input):
 def GenTests(api):
     yield api.buildbucket_util.test("ci", git_repo=REMOTE)
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
-    yield api.test("no_build_input")
+    yield api.test("no_build_input") + api.properties(use_packfiles=False)
     yield api.test("ignore_build_input") + api.properties(ignore_build_input=True)

@@ -222,7 +222,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout build/soong.set fetch.uriprotocols",
+    "name": "clone android repos.checkout build/soong.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -428,7 +428,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout build/soong.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout build/soong.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -898,7 +898,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout development.set fetch.uriprotocols",
+    "name": "clone android repos.checkout development.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1073,7 +1073,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout development.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout development.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1543,7 +1543,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/avb.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/avb.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1718,7 +1718,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/avb.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/avb.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2188,7 +2188,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/boringssl.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/boringssl.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2363,7 +2363,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/boringssl.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/boringssl.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2833,7 +2833,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/fmtlib.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/fmtlib.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -3008,7 +3008,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/fmtlib.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/fmtlib.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3478,7 +3478,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/googletest.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/googletest.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -3653,7 +3653,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout external/googletest.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout external/googletest.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4123,7 +4123,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/core.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/core.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -4298,7 +4298,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/core.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/core.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4767,7 +4767,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/extras.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/extras.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -4942,7 +4942,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/extras.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/extras.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -5412,7 +5412,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/libbase.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/libbase.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -5587,7 +5587,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/libbase.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/libbase.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6057,7 +6057,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/libziparchive.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/libziparchive.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -6232,7 +6232,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/libziparchive.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/libziparchive.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6702,7 +6702,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/logging.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/logging.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -6877,7 +6877,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/logging.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/logging.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7347,7 +7347,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/tools/mkbootimg.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/tools/mkbootimg.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7522,7 +7522,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clone android repos.checkout system/tools/mkbootimg.cache.set fetch.uriprotocols",
+    "name": "clone android repos.checkout system/tools/mkbootimg.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -8317,7 +8317,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.set fetch.uriprotocols",
+    "name": "zlib.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -8492,7 +8492,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.set fetch.uriprotocols",
+    "name": "zlib.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

@@ -83,7 +83,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "infra_step": true,
-    "name": "checkout.set fetch.uriprotocols",
+    "name": "checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -213,7 +213,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "infra_step": true,
-    "name": "checkout.cache.set fetch.uriprotocols",
+    "name": "checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -750,7 +750,7 @@
       ]
     },
     "infra_step": true,
-    "name": "meson.checkout.set fetch.uriprotocols",
+    "name": "meson.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -925,7 +925,7 @@
       ]
     },
     "infra_step": true,
-    "name": "meson.checkout.cache.set fetch.uriprotocols",
+    "name": "meson.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1455,7 +1455,7 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.checkout.set fetch.uriprotocols",
+    "name": "sdl.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1630,7 +1630,7 @@
       ]
     },
     "infra_step": true,
-    "name": "sdl.checkout.cache.set fetch.uriprotocols",
+    "name": "sdl.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2447,7 +2447,7 @@
       ]
     },
     "infra_step": true,
-    "name": "zlib.checkout.set fetch.uriprotocols",
+    "name": "zlib.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2622,7 +2622,7 @@
       ]
     },
     "infra_step": true,
-    "name": "zlib.checkout.cache.set fetch.uriprotocols",
+    "name": "zlib.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3188,7 +3188,7 @@
       ]
     },
     "infra_step": true,
-    "name": "bzip2.checkout.set fetch.uriprotocols",
+    "name": "bzip2.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -3363,7 +3363,7 @@
       ]
     },
     "infra_step": true,
-    "name": "bzip2.checkout.cache.set fetch.uriprotocols",
+    "name": "bzip2.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3995,7 +3995,7 @@
       ]
     },
     "infra_step": true,
-    "name": "pixman.checkout.set fetch.uriprotocols",
+    "name": "pixman.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -4170,7 +4170,7 @@
       ]
     },
     "infra_step": true,
-    "name": "pixman.checkout.cache.set fetch.uriprotocols",
+    "name": "pixman.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4881,7 +4881,7 @@
       ]
     },
     "infra_step": true,
-    "name": "libffi.checkout.set fetch.uriprotocols",
+    "name": "libffi.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -5056,7 +5056,7 @@
       ]
     },
     "infra_step": true,
-    "name": "libffi.checkout.cache.set fetch.uriprotocols",
+    "name": "libffi.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -5703,7 +5703,7 @@
       ]
     },
     "infra_step": true,
-    "name": "pcre2.checkout.set fetch.uriprotocols",
+    "name": "pcre2.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -5878,7 +5878,7 @@
       ]
     },
     "infra_step": true,
-    "name": "pcre2.checkout.cache.set fetch.uriprotocols",
+    "name": "pcre2.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -6449,7 +6449,7 @@
       ]
     },
     "infra_step": true,
-    "name": "glib.checkout.set fetch.uriprotocols",
+    "name": "glib.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -6632,7 +6632,7 @@
       ]
     },
     "infra_step": true,
-    "name": "glib.checkout.cache.set fetch.uriprotocols",
+    "name": "glib.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7355,7 +7355,7 @@
       ]
     },
     "infra_step": true,
-    "name": "libslirp.checkout.set fetch.uriprotocols",
+    "name": "libslirp.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7530,7 +7530,7 @@
       ]
     },
     "infra_step": true,
-    "name": "libslirp.checkout.cache.set fetch.uriprotocols",
+    "name": "libslirp.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

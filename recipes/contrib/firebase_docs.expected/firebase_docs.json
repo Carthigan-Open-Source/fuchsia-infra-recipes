@@ -230,7 +230,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout api docs.checkout.set fetch.uriprotocols",
+    "name": "checkout api docs.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -436,7 +436,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout api docs.checkout.cache.set fetch.uriprotocols",
+    "name": "checkout api docs.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

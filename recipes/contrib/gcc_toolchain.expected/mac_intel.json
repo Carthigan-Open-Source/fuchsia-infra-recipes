@@ -137,7 +137,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "binutils-gdb.set fetch.uriprotocols",
+    "name": "binutils-gdb.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -343,7 +343,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "binutils-gdb.cache.set fetch.uriprotocols",
+    "name": "binutils-gdb.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -811,7 +811,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcc.set fetch.uriprotocols",
+    "name": "gcc.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -986,7 +986,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcc.cache.set fetch.uriprotocols",
+    "name": "gcc.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2483,7 +2483,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.set fetch.uriprotocols",
+    "name": "zstd.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2658,7 +2658,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.set fetch.uriprotocols",
+    "name": "zstd.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

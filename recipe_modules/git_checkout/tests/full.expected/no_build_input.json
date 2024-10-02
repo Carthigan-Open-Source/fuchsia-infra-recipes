@@ -73,11 +73,11 @@
       "git",
       "config",
       "fetch.uriprotocols",
-      "https"
+      ""
     ],
     "cwd": "[START_DIR]/foo-foo",
     "infra_step": true,
-    "name": "checkout.set fetch.uriprotocols",
+    "name": "checkout.disable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -195,11 +195,11 @@
       "git",
       "config",
       "fetch.uriprotocols",
-      "https"
+      ""
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "infra_step": true,
-    "name": "checkout.cache.set fetch.uriprotocols",
+    "name": "checkout.cache.disable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

@@ -500,7 +500,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
-    "name": "checkout super manifest project.checkout.set fetch.uriprotocols",
+    "name": "checkout super manifest project.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -603,7 +603,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "infra_step": true,
-    "name": "checkout super manifest project.checkout.cache.set fetch.uriprotocols",
+    "name": "checkout super manifest project.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
