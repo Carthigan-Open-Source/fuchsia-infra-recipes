@@ -35,6 +35,12 @@ message DownstreamProject {
 
   // Gerrit label that triggers relevant presubmit.
   string presubmit_trigger_label = 9;
+
+  // Change number of an existing CL
+  int32 change_number = 10;
+
+  // Patch number of an existing CL
+  int32 patchset_number = 11;
 }
 
 message Options {

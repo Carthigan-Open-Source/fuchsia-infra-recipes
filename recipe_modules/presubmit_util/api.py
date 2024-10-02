@@ -133,6 +133,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         assert (
             file_edits or gclient_variables or downstream_project.update_script
         ), "Either file_edits, package_overrides, gclient_variables, or update_script must be specified to meaningfully run a presubmit."
+        assert not downstream_project.change_number or not (
+            file_edits or downstream_project.update_script
+        ), "If change_number is set, file_edits and update_script should be unset."
+        assert bool(downstream_project.change_number) == bool(
+            downstream_project.patchset_number
+        ), "Either both change_number and patchset_number must be supplied, or neither."
 
         change_num = None
 
@@ -196,6 +202,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             patchset_num = change_info["revisions"][change_info["current_revision"]][
                 "number"
             ]
+        if downstream_project.change_number:
+            change_num = downstream_project.change_number
+            patchset_num = downstream_project.patchset_number
 
         # Trigger downstream builders.
         if downstream_project.tryjobs:

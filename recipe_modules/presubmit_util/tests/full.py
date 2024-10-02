@@ -71,6 +71,8 @@ def GenTests(api):
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         presubmit_status_gerrit_label="Verified",
         update_script=None,
+        change_number=None,
+        patchset_number=None,
     ):
         return DownstreamProject(
             name=name,
@@ -81,6 +83,8 @@ def GenTests(api):
             tryjobs_gerrit_host=tryjobs_gerrit_host,
             presubmit_status_gerrit_label=presubmit_status_gerrit_label,
             update_script=update_script,
+            change_number=change_number,
+            patchset_number=patchset_number,
         )
 
     create_cl_test_data = api.presubmit_util.create_cl("foo_external_presubmit")
@@ -108,6 +112,25 @@ def GenTests(api):
             downstream_projects=[downstream_project(tryjobs=tryjobs)],
         )
         + create_cl_test_data
+        + api.presubmit_util.trigger_tryjobs(
+            "foo_external_presubmit",
+            tryjob_msgs=passed_tryjob_msgs,
+        )
+        + api.presubmit_util.collect_tryjobs(
+            "foo_external_presubmit",
+            tryjob_msgs=passed_tryjob_msgs,
+        )
+    )
+    yield (
+        api.test("tryjobs_with_hardcoded_change_num_and_patchset_num")
+        + api.properties(
+            use_gclient_override=True,
+            downstream_projects=[
+                downstream_project(
+                    tryjobs=tryjobs, change_number=123456, patchset_number=1
+                )
+            ],
+        )
         + api.presubmit_util.trigger_tryjobs(
             "foo_external_presubmit",
             tryjob_msgs=passed_tryjob_msgs,
