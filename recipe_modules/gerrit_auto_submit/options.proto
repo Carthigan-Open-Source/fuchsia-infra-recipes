@@ -26,4 +26,11 @@ message Options {
   // Keep the build alive and continuously poll for this amount of time. If
   // unset, only do one round of polling.
   int32 repeat_duration_seconds = 3;
+
+  // The LUCI project to use when querying for the correct CQ group and tree
+  // status. Defaults to the current project.
+  string project = 4;
+
+  // The CV service config file name to use. Defaults to 'commit-queue.cfg'.
+  string cq_config_name = 5;
 }
