@@ -836,7 +836,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard fuchsia-0000.write qemu config",
+    "name": "shard fuchsia-0000.write emu config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@fuchsia-0000.botanist.json@[@@@",
@@ -1174,7 +1174,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard fuchsia-0002.write qemu config",
+    "name": "shard fuchsia-0002.write emu config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@fuchsia-0002.botanist.json@[@@@",

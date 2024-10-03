@@ -17,12 +17,16 @@ DEPS = [
 
 def RunSteps(api):
     api.emu.is_emulator_type("AEMU")
+    api.emu.is_emulator_type("crosvm")
     api.emu.is_emulator_type("QEMU")
 
     ensure_file = api.cipd.EnsureFile()
     checkout_root = api.path.start_dir
 
     api.emu.add_aemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="aemu")
+    api.emu.add_crosvm_to_ensure_file(
+        ensure_file, checkout=checkout_root, subdir="crosvm"
+    )
     api.emu.add_qemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="qemu")
     api.emu.add_edk2_to_ensure_file(ensure_file, checkout=checkout_root, subdir="edk2")
 

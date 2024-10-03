@@ -414,7 +414,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard multiplied:fuchsia-0000.write qemu config",
+    "name": "shard multiplied:fuchsia-0000.write emu config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@multiplied:fuchsia-0000.botanist.json@[@@@",

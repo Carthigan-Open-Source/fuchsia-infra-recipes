@@ -610,7 +610,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard NAME.write qemu config",
+    "name": "shard NAME.write emu config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@[@@@",

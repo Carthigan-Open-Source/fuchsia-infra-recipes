@@ -369,7 +369,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:
-                qemu_config = [
+                emu_config = [
                     {
                         "type": shard.device_type.lower(),
                         "path": f"./{shard.device_type.lower()}/bin",
@@ -415,14 +415,20 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         checkout=build_results.checkout.root_dir,
                         subdir=self.m.path.join(relative_cwd, "qemu"),
                     )
+                elif shard.device_type == "crosvm":
+                    self.m.emu.add_crosvm_to_ensure_file(
+                        ensure_file,
+                        checkout=build_results.checkout.root_dir,
+                        subdir=self.m.path.join(relative_cwd, "crosvm"),
+                    )
 
                 config_basename = shard.name + ".botanist.json"
                 config = "./" + config_basename
 
                 self.m.file.write_json(
-                    "write qemu config",
+                    "write emu config",
                     build_results.build_dir / config_basename,
-                    qemu_config,
+                    emu_config,
                     indent=2,
                 )
                 cleanup_upload_paths.append(build_results.build_dir / config_basename)

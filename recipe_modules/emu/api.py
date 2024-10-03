@@ -12,12 +12,20 @@ class EmuApi(recipe_api.RecipeApi):
         Args:
           device_type (str): The device to check.
         """
-        return device_type == "QEMU" or device_type == "AEMU"
+        return device_type in ["AEMU", "QEMU", "crosvm"]
 
     def add_aemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
         self._add_to_ensure_file(
             ensure_file,
             "fuchsia/third_party/android/aemu/release/${platform}",
+            checkout,
+            subdir=subdir,
+        )
+
+    def add_crosvm_to_ensure_file(self, ensure_file, checkout, subdir=None):
+        self._add_to_ensure_file(
+            ensure_file,
+            "fuchsia/third_party/crosvm/${platform}",
             checkout,
             subdir=subdir,
         )

@@ -310,6 +310,8 @@ def GenTests(api):
         device_type="DEVICE TYPE", use_ffx_max=True, variants=["coverage-rust"]
     )
 
+    yield api.buildbucket_util.test("crosvm") + api.properties(device_type="crosvm")
+
     yield api.buildbucket_util.test("gce_not_enabled") + api.properties(
         device_type="GCE", pool="fuchsia.dev.tests"
     )
