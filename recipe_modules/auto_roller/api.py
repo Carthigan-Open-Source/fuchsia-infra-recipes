@@ -747,7 +747,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "restore CL from previous roll attempt",
                     change_id,
                     host=gerrit_host,
-                    message="Retrying CQ.",
+                    message="Retrying presubmits.",
                 )
                 restore_step.presentation.step_text = (
                     "\nfound an identical roll CL that was abandoned."

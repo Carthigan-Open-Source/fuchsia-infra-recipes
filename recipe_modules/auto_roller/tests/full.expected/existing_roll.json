@@ -1011,7 +1011,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"input\": {\"message\": \"Retrying CQ.\"}}",
+      "{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"input\": {\"message\": \"Retrying presubmits.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1039,7 +1039,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Retrying CQ.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Retrying presubmits.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
