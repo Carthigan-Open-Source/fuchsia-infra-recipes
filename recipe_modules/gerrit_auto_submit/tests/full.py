@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/gerrit_auto_submit",
     "fuchsia/tree_status",
     "recipe_engine/json",
+    "recipe_engine/luci_config",
     "recipe_engine/properties",
 ]
 
@@ -22,6 +23,33 @@ def RunSteps(api, props):
         opts=props.gerrit_auto_submit_options,
         dry_run=props.dry_run,
     )
+
+
+MOCK_COMMIT_QUEUE_CFG = """
+cq_status_host: "internal-cq-status.appspot.com"
+config_groups {
+  name: "project"
+  gerrit {
+    url: "https://project-review.googlesource.com"
+    projects {
+      name: "project"
+      ref_regexp: "refs/heads/.+"
+    }
+  }
+  verifiers {
+    tree_status {
+      tree_name: "tree"
+    }
+    tryjob {
+      builders {
+        name: "project/bucket.try/builder"
+        includable_only: true
+        result_visibility: COMMENT_LEVEL_RESTRICTED
+      }
+    }
+  }
+}
+"""
 
 
 def GenTests(api):
@@ -78,11 +106,19 @@ def GenTests(api):
     # If the tree is closed we should wait to retry changes.
     yield (
         api.test("state_tree_closed")
-        + api.gerrit_auto_submit.options(
-            api.gerrit_auto_submit.host_config(tree_name="fuchsia")
-        )
+        + api.gerrit_auto_submit.options()
         + api.builder_state(previous_state_retryable)
-        + api.tree_status.get(state="CLOSED", tree_name="fuchsia")
+        + api.luci_config.mock_config(
+            project="project",
+            config_name="commit-queue.cfg",
+            data=MOCK_COMMIT_QUEUE_CFG,
+            nesting="cq.3965",
+        )
+        + api.tree_status.get(
+            state="CLOSED",
+            tree_name="fuchsia",
+            prefix="cq.3965",
+        )
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
     )
@@ -92,6 +128,7 @@ def GenTests(api):
         + api.gerrit_auto_submit.options()
         + api.step_data("get eligible.get changes", api.json.output([]))
     )
+
     yield (
         api.test("changes_submitted_together")
         + api.gerrit_auto_submit.options()
@@ -100,6 +137,7 @@ def GenTests(api):
             other_change_count=1
         )
     )
+
     yield (
         api.test("unmergeable")
         + api.gerrit_auto_submit.options()
@@ -107,6 +145,7 @@ def GenTests(api):
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data(mergeable=False)
     )
+
     yield (
         api.test("unmergeable_nontrivial_merge_conflict")
         + api.gerrit_auto_submit.options()
@@ -120,10 +159,10 @@ def GenTests(api):
         api.test("dry_run_multiple")
         + api.gerrit_auto_submit.options(
             api.gerrit_auto_submit.host_config(
-                gerrit_host="fuchsia-review.googlesource.com"
+                gerrit_host="fuchsia-review.googlesource.com",
             ),
             api.gerrit_auto_submit.host_config(
-                gerrit_host="test-review.googlesource.com"
+                gerrit_host="test-review.googlesource.com",
             ),
             max_attempts=4,
         )
@@ -140,12 +179,7 @@ def GenTests(api):
 
     yield (
         api.test("multiple_iterations")
-        + api.gerrit_auto_submit.options(
-            api.gerrit_auto_submit.host_config(
-                gerrit_host="fuchsia-review.googlesource.com"
-            ),
-            repeat_duration_seconds=10,
-        )
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
         + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
         + api.gerrit_auto_submit.mergeable_test_data(iteration=0)

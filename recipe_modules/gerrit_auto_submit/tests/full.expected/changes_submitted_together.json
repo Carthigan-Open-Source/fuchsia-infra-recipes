@@ -38,26 +38,6 @@
     ]
   },
   {
-    "cmd": [
-      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "--tree-name",
-      "fuchsia-stem",
-      "get"
-    ],
-    "name": "get current tree status",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@OPEN@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia-stem/status/12345\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "get eligible",
     "~followup_annotations": [
@@ -274,6 +254,13 @@
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get eligible.get details for 3965.found dependent changes, not submitting",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

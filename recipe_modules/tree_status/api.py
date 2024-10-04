@@ -49,6 +49,9 @@ class TreeStatus:
 
 
 class TreeStatusApi(recipe_api.RecipeApi):
+
+    TreeStatus = TreeStatus
+
     @property
     def _tree_status_script(self):
         return self.resource("tree_status.py")

@@ -8,6 +8,9 @@ from recipe_engine import recipe_test_api
 class TreeStatusTestApi(recipe_test_api.RecipeTestApi):
     def get(self, **kwargs):
         step_name = kwargs.pop("step_name", "get current tree status")
+        prefix = kwargs.pop("prefix", "").rstrip(".")
+        if prefix:
+            step_name = f"{prefix}.{step_name}"  # pragma: no cover
         return self.step_data(step_name, self.status_step_data(**kwargs))
 
     def status_step_data(self, state="OPEN", key=12345, tree_name="fuchsia"):

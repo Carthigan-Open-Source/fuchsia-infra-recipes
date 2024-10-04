@@ -3,12 +3,15 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/buildbucket_util",
     "fuchsia/builder_state",
     "fuchsia/gerrit",
     "fuchsia/tree_status",
     "fuchsia/utils",
+    "recipe_engine/buildbucket",
+    "recipe_engine/change_verifier",
+    "recipe_engine/cv",
     "recipe_engine/json",
+    "recipe_engine/luci_config",
     "recipe_engine/properties",
     "recipe_engine/random",
     "recipe_engine/step",

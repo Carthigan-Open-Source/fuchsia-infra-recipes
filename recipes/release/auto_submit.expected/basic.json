@@ -213,6 +213,13 @@
   },
   {
     "cmd": [],
+    "name": "get eligible.get details for 3965.eligible",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "submit change 3965"
   },
   {

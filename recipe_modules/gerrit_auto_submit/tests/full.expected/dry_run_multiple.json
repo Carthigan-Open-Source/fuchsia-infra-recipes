@@ -42,27 +42,6 @@
     "name": "fuchsia"
   },
   {
-    "cmd": [
-      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "--tree-name",
-      "fuchsia-stem",
-      "get"
-    ],
-    "name": "fuchsia.get current tree status",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@OPEN@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia-stem/status/12345\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "fuchsia.get eligible",
     "~followup_annotations": [
@@ -279,36 +258,137 @@
   },
   {
     "cmd": [],
+    "name": "fuchsia.get eligible.get details for 3965.eligible",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "fuchsia.cq",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@https://fuchsia-review.googlesource.com/c/myProject/+/3965@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.cq.3965",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.cq.3965.fetch project commit-queue.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "config.luci.app",
+      "config.service.v2.Configs.GetConfig"
+    ],
+    "infra_step": true,
+    "name": "fuchsia.cq.3965.fetch project commit-queue.cfg.get",
+    "stdin": "{\n  \"config_set\": \"projects/project\",\n  \"path\": \"commit-queue.cfg\"\n}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@proto.output@{@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@}@@@",
+      "@@@STEP_LOG_END@proto.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.cq.3965.install infra/tools/luci-cv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci-cv/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227"
+    ],
+    "infra_step": true,
+    "name": "fuchsia.cq.3965.install infra/tools/luci-cv.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci-cv/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227",
+      "-ensure-file",
+      "infra/tools/luci-cv/${platform} swarming_module_pin",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "fuchsia.cq.3965.install infra/tools/luci-cv.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-swarming_module_\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci-cv/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci-cv/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/luci-cv",
+      "match-config",
+      "",
+      "https://fuchsia-review.googlesource.com/3965"
+    ],
+    "name": "fuchsia.cq.3965.match-config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@chromium-src@@@",
+      "@@@STEP_LINK@gerrit@https://fuchsia-review.googlesource.com/3965@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.cq.3965.no state, can submit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.cq.3965.dry run, skipping submit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
     "name": "test"
-  },
-  {
-    "cmd": [
-      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "--tree-name",
-      "fuchsia-stem",
-      "get"
-    ],
-    "name": "test.get current tree status",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@OPEN@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia-stem/status/12345\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem@https://ci.chromium.org/ui/labs/tree-status/fuchsia-stem@@@"
-    ]
   },
   {
     "cmd": [],
@@ -439,17 +519,58 @@
   },
   {
     "cmd": [],
+    "name": "test.get eligible.get details for 3965.eligible",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "test.cq",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@https://test-review.googlesource.com/c/myProject/+/3965@https://test-review.googlesource.com/c/myProject/+/3965@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test.cq.3965",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci-cv/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/luci-cv",
+      "match-config",
+      "",
+      "https://test-review.googlesource.com/3965"
+    ],
+    "name": "test.cq.3965.match-config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@chromium-src@@@",
+      "@@@STEP_LINK@gerrit@https://test-review.googlesource.com/3965@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test.cq.3965.no state, can submit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test.cq.3965.dry run, skipping submit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {}, \\\"test-review.googlesource.com\\\": {}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1337000003}}, \\\"test-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1337000004}}}\"@@@"
     ]
   },
   {
