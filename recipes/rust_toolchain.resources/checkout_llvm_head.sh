@@ -23,7 +23,7 @@ cd ../../
 # Unmerged PRs we care about, via the `llvm-main` label on GitHub. The PR author
 # should be able to apply the label themselves, or anyone with the right
 # permissions can do so with `@rustbot label +llvm-main` in a comment.
-UNMERGED_PRS="$(curl --silent -H "Accept: application/vnd.github.v3+json" 'https://api.github.com/search/issues?q=is:open+label:llvm-main' | \
+UNMERGED_PRS="$(curl --silent -H "Accept: application/vnd.github.v3+json" 'https://api.github.com/search/issues?q=is:open+is:pr+repo:rust-lang/rust+label:llvm-main' | \
   python3 -c 'import json,sys; data = json.load(sys.stdin) ; print(" ".join(str(pr["number"]) for pr in data["items"]))')"
 
 for pr in $UNMERGED_PRS; do
