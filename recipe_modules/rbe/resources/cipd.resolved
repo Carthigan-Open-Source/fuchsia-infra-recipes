@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/rbe/client/linux-amd64
-	re_client_version:0.167.0.35f6eec2-gomaip
-	2w4Od2SllSgZBMk6VmG1M1NL1IGMHjU8D20sP51Ep54C
+	re_client_version:0.168.0.c46e68bc-gomaip
+	fezB5G54LERolvqLfbPA1ISX2oDBzwnTv4NaFTjMXokC
 
 infra/rbe/client/mac-amd64
-	re_client_version:0.167.0.35f6eec2-gomaip
-	J9ocx_m0cZ1Hj7VzQLHe2AEFTlxeEdGnjUZ0weFIuY4C
+	re_client_version:0.168.0.c46e68bc-gomaip
+	jzi2vTqFTndpW4MdUeux53-umn8A7H0WrbfvWSd6RcYC
 
 infra/rbe/client/mac-arm64
-	re_client_version:0.167.0.35f6eec2-gomaip
-	So8jZ60FCQRk_TpCKenMofmj_CG0xe-M_WL8Pm7sD74C
+	re_client_version:0.168.0.c46e68bc-gomaip
+	pG6yexgOR5mYODvHIwGbNwJgclcZs7rqN50nEX0v20AC
