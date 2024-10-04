@@ -54,8 +54,17 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         bucket: str,
         builder: str,
     ) -> bool:
-        if project != self.m.buildbucket.build.builder.project:
+        this_builder = self.m.buildbucket.build.builder
+        if project != this_builder.project:
             raise Exception("only the current project is supported")  # pragma: no cover
+
+        if (
+            project == this_builder.project
+            and bucket.removesuffix(".shadow")
+            == this_builder.bucket.removesuffix(".shadow")
+            and builder == this_builder.builder
+        ):
+            return True
 
         # Most test cases won't hinge on whether a builder exists, so if no buckets
         # or builders are present in the buildbucket config just pretend any

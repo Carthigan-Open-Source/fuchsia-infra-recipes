@@ -20,6 +20,14 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    # Invoking _does_builder_exist directly for coverage.
+    this_builder = api.buildbucket.build.builder
+    api.builder_status._does_builder_exist(  # pylint: disable=protected-access
+        project=this_builder.project,
+        bucket=this_builder.bucket,
+        builder=this_builder.builder,
+    )
+
     builder = api.builder_status.retrieve(
         bucket="ci",
         builder="test",
