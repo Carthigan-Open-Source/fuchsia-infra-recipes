@@ -791,7 +791,7 @@
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/crosvm/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default/crosvm\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default/crosvm/bin\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",

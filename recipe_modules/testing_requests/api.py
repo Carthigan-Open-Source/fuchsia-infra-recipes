@@ -419,7 +419,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     self.m.emu.add_crosvm_to_ensure_file(
                         ensure_file,
                         checkout=build_results.checkout.root_dir,
-                        subdir=self.m.path.join(relative_cwd, "crosvm"),
+                        subdir=self.m.path.join(relative_cwd, "crosvm/bin"),
                     )
 
                 config_basename = shard.name + ".botanist.json"
