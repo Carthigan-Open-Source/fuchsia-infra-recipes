@@ -91,7 +91,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("cleanup presubmits"):
             for downstream_project, change_num, buildbucket_ids in triggered_presubmits:
-                if change_num:
+                has_hardcoded_cl = (
+                    downstream_project.change_number
+                    and downstream_project.patchset_number
+                )
+                if change_num and not has_hardcoded_cl:
                     self._abandon_cl(downstream_project, change_num)
 
         if failing_presubmits:
