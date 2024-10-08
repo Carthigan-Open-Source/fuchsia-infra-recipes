@@ -155,23 +155,23 @@ def prohibited_properties(ctx):
     """ Checks that recipe protobufs do not contain prohibited properties
     https://crrev.com/783ca64715fa405f0a4339d1ecd8b5a8d49caa7f/buildbucket/appengine/rpc/schedule_build.go#223
 
-    Recipes with prohobited properties can cause issues with led builds after
+    Recipes with prohibited properties can cause issues with led builds after
     migrating to real builds because properties with prohibited names can not
     be changed with `led edit`.
     """
 
     # Renaming schema for prohibited properties.
-    # Each occurence of a prohibited property (keys) must be replaced with its corresponding value.
+    # Each occurrence of a prohibited property (keys) must be replaced with its corresponding value.
     # We only need to be concerned with properties that can be set in protobufs.
     renaming_schema = {
         "repository": "remote",
         "branch": "git_branch",
         "buildername": "builder_name",
-        "buildbucket": "build_bucket"
+        "buildbucket": "build_bucket",
     }
     for file in ctx.scm.affected_files():
         if not file.endswith(".proto"):
-             continue
+            continue
         contents = str(ctx.io.read_file(file))
         for i, line in enumerate(contents.splitlines()):
             # Check line for declaration of prohibited properties.
@@ -182,13 +182,12 @@ def prohibited_properties(ctx):
             property_name = match.groups[2]
             if property_name not in renaming_schema:
                 continue
-            data_type = match.groups[1]
             ctx.emit.finding(
                 level = "error",
                 filepath = file,
                 line = i + 1,
                 col = len(match.groups[1]) + 4,
-                end_col =  len(match.groups[1]) + 4 + len(match.groups[2]),
+                end_col = len(match.groups[1]) + 4 + len(match.groups[2]),
                 message = "%r is a prohibited property. Replace this with %r." % (
                     property_name,
                     renaming_schema[property_name],
