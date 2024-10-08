@@ -25,14 +25,14 @@ PROPERTIES = InputProperties
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "3"
+RECIPE_SALT = ""
 
 # There's no particular release branch/tag that seems appropriate to use, so the
 # revision below is just what is relatively recent and determined in practice to be
 # 'known good'.
 CROSVM_REPO = "https://chromium.googlesource.com/crosvm/crosvm"
 CROSVM_REF = "refs/heads/main"
-CROSVM_REVISION = "93180de38ab7575635952ed30f73ff795ab0bf30"
+CROSVM_REVISION = "dc2488b3f3276d5a945f211916beb943f6051383"
 
 # Comma-separated list of crosvm build features.
 #
