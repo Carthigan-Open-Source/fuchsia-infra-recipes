@@ -199,7 +199,7 @@ def RunSteps(api, props):
             )
 
         options.append(
-            f"-DLLVM_LIT_ARGS=--resultdb-output={api.resultdb_util.resultdb_filename} -v"
+            f"-DLLVM_LIT_ARGS=--resultdb-output={api.resultdb_util.resultdb_filename} -v --max-time=600"
         )
 
         with api.step.nest("clang"), api.context(env=env):
@@ -240,6 +240,7 @@ def RunSteps(api, props):
                 api.ninja(
                     "tests",
                     [
+                        "-k0",
                         "check-clang",
                         "check-llvm",
                         "check-lld",
