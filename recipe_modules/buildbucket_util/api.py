@@ -264,7 +264,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
                 with self.m.step.nest(builder) as pres:
                     pres.links[str(b.id)] = self.m.buildbucket.build_url(build_id=b.id)
-                    if b.status == common_pb2.INFRA_FAILURE:
+                    if b.status in (common_pb2.INFRA_FAILURE, common_pb2.CANCELED):
                         pres.status = self.m.step.EXCEPTION
                         infra_failures.append(b)
                     elif b.status == common_pb2.FAILURE:
