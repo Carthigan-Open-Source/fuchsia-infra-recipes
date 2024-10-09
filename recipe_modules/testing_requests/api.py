@@ -666,10 +666,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 LLVM_SYMBOLIZER_OPTS="--debuginfod --debug-file-directory "
                 + str(self.m.path.cache_dir)
                 + "/symbol",
-                # TODO(ihuh): Change to correct URL after test using this env
-                # var has been migrated to the SYMBOL_SERVER_URLS.
-                DEBUGINFOD_URLS=self.m.artifacts.debug_symbol_url(),
-                SYMBOL_SERVER_URLS=self.m.artifacts.debug_symbol_url(),
+                DEBUGINFOD_URLS=self.m.artifacts.debuginfod_url(),
             )
         # Used for uploading to Chromeperf/Catapult in a way that is
         # compatible with Skia Perf

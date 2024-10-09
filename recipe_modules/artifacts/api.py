@@ -40,6 +40,10 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """Returns the URL (str) of the artifact bucket's debug symbol path."""
         return f"{self._base_url()}/debug"
 
+    def debuginfod_url(self):
+        """Returns the URL (str) of the artifact bucket's debuginfod server path."""
+        return self.m.gsutil.http_url(self.gcs_bucket, "", unauthenticated_url=True)
+
     def build_url(self, host=None):
         """Returns the URL (str) of the uploaded build subdirectory.
 

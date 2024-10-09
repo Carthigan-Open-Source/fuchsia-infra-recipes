@@ -49,6 +49,7 @@ def RunSteps(api):
     )
     api.artifacts.download("download artifact", "src", api.path.start_dir / "dest")
     api.artifacts.debug_symbol_url()
+    api.artifacts.debuginfod_url()
     api.artifacts.package_repo_url()
     api.artifacts.package_repo_url(host="127.0.0.1")
     api.artifacts.package_blob_url()

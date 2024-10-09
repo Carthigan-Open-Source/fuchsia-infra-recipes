@@ -526,7 +526,7 @@ def process_coverage(
         cmd.extend(
             [
                 "-debuginfod-server",
-                api.gsutil.http_url(gcs_bucket, "", unauthenticated_url=True),
+                api.artifacts.debuginfod_url(),
                 "-debuginfod-cache",
                 temp_dir / "debuginfod",
             ]
