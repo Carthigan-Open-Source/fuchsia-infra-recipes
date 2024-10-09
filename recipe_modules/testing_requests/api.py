@@ -272,9 +272,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
 
         if "coverage-rust" in build_results.set_metadata.variants:
-            cmd.extend(["-llvm-profdata", register_tool("llvm-profdata-rust")])
+            cmd.extend(
+                ["-llvm-profdata", f'{register_tool("llvm-profdata-rust")}=rust']
+            )
         elif "coverage" in build_results.set_metadata.variants:
-            cmd.extend(["-llvm-profdata", register_tool("llvm-profdata")])
+            cmd.extend(["-llvm-profdata", f'{register_tool("llvm-profdata")}=clang'])
 
         if shard.targets_fuchsia:
             # EMU and non-EMU tasks all use the same serial log name and directory
