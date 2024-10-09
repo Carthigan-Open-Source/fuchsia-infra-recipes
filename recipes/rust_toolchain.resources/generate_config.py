@@ -51,7 +51,7 @@ rustfmt = "{stage0}/bin/rustfmt"
 """
 
 BUILD_CONFIG = """
-change-id = 123711
+change-id = 129295
 
 [llvm]
 download-ci-llvm = false
