@@ -346,6 +346,7 @@ def RunSteps(
                     [
                         "-DSWIG_DIR=" + f"{cipd_dir / 'Lib'}",
                         "-DSWIG_EXECUTABLE=" + f"{cipd_dir / 'swig.exe'}",
+                        "-DLLDB_INCLUDE_TESTS=OFF",
                     ]
                 )
         # Finished building LLVM dependencies.

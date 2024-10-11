@@ -7348,6 +7348,7 @@
       "-DPython3_INCLUDE_DIRS=[START_DIR]/lldb_install/python3/include",
       "-DSWIG_DIR=[START_DIR]/cipd/Lib",
       "-DSWIG_EXECUTABLE=[START_DIR]/cipd/swig.exe",
+      "-DLLDB_INCLUDE_TESTS=OFF",
       "-DLLVM_ENABLE_LLD=ON",
       "-DLLVM_ENABLE_ASSERTIONS=False",
       "-DLLVM_ENABLE_BACKTRACES=False",
