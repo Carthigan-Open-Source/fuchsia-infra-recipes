@@ -342,7 +342,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def summary_message(
         self,
         raw_text,
-        truncation_message,
+        truncation_message="(truncated)",
         max_line_length=400,
         truncate_length=None,
         escape_markdown=True,

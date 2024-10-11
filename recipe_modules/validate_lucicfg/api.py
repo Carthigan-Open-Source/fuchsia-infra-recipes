@@ -100,7 +100,11 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             if ret.retcode:
                 ret.presentation.status = self.m.step.FAILURE
                 raise self.m.step.StepFailure(
-                    f"`lucicfg validate` failed:\n\n```\n{ret.stderr.strip()}\n```"
+                    "`lucicfg validate` failed:\n\n"
+                    + self.m.buildbucket_util.summary_message(
+                        ret.stderr.strip(),
+                        truncation_message="(truncated, see stderr for full output)",
+                    )
                 )
 
     def _check_for_deployment_race_conditions(self, generated_dir):
@@ -193,7 +197,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 msg = NEW_BUILDERS_IN_CQ_MSG + "".join(
                     [f"\n- {b}" for b in nonexistent_builders]
                 )
-                raise self.m.step.StepFailure(msg)
+                raise self.m.step.StepFailure(
+                    self.m.buildbucket_util.summary_message(msg, escape_markdown=False)
+                )
 
             live_cq_config = self.m.luci_config.commit_queue(
                 project=project,
@@ -208,7 +214,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 msg = CQ_BUILDERS_DELETED_MSG + "".join(
                     [f"\n- {b}" for b in nonexistent_builders]
                 )
-                raise self.m.step.StepFailure(msg)
+                raise self.m.step.StepFailure(
+                    self.m.buildbucket_util.summary_message(msg, escape_markdown=False)
+                )
 
     def _all_builder_names(self, project_name, bb_config):
         for bucket in bb_config.buckets:
