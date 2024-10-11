@@ -653,6 +653,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Used by the fuchsia-specific Swarming pre-task hook.
             IMAGE_MANIFEST_PATH=image_manifest,
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
+            # Used for symbolization and also used for merging profiles in
+            # botanist.
+            DEBUGINFOD_URLS=self.m.artifacts.debuginfod_url(),
         )
         if llvm_symbolizer_path:
             # Used for symbolization.
@@ -666,7 +669,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 LLVM_SYMBOLIZER_OPTS="--debuginfod --debug-file-directory "
                 + str(self.m.path.cache_dir)
                 + "/symbol",
-                DEBUGINFOD_URLS=self.m.artifacts.debuginfod_url(),
             )
         # Used for uploading to Chromeperf/Catapult in a way that is
         # compatible with Skia Perf
