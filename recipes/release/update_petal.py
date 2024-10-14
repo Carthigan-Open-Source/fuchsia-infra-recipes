@@ -136,13 +136,14 @@ def RunSteps(api, props):
                 manifest=target_manifest,
                 projects=[(props.target_project, props.revision)],
             )
-            project_or_packages = props.target_project
+            commit_message = f"Update {props.target_project} to {props.revision}"
 
     # If updating package(s), move their pins in integration to `version` and
     # update lockfiles.
     else:
         with api.step.nest("update packages"), api.context(cwd=integration_root):
-            packages = api.jiri.package(packages=list(props.packages))
+            package_names = sorted(set(props.packages))
+            packages = api.jiri.package(packages=package_names)
             for package in packages:
                 api.jiri.edit_manifest(
                     manifest=package["manifest"],
@@ -155,13 +156,21 @@ def RunSteps(api, props):
                     output=lock,
                     manifests=[manifest],
                 )
-            project_or_packages = ", ".join(sorted(p["name"] for p in packages))
+            if len(package_names) == 1:
+                descriptor = package_names[0]
+            elif common_prefix := common_package_prefix(package_names):
+                descriptor = f"{common_prefix} packages"
+            else:
+                descriptor = f"{len(packages)} packages"
+            commit_message = f"Update {descriptor} to {props.version}\n\n" + "\n".join(
+                f"- {p}" for p in package_names
+            )
 
     if props.dryrun:  # pragma: no cover
         return
 
     commit_message = api.release.format_commit_message(
-        f"Update {project_or_packages} to {props.revision or props.version}",
+        commit_message,
         footers=[f"Bug: {props.bug}"],
         # Unnecessary because it's added by the auto_roller module.
         include_build_url=False,
@@ -181,138 +190,145 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
+def common_package_prefix(packages):
+    """Given a list of package names, find the longest common prefix.
+
+    Returns an empty string if there is no common prefix.
+
+    E.g.:
+        [
+            "fuchsia/foo/bar/linux-amd64",
+            "fuchsia/foo/linux-amd64",
+            "fuchsia/foo/mac-amd64",
+        ] -> "fuchsia/foo"
+    """
+    split_packages = [p.split("/") for p in packages]
+    for i in range(max(len(p) for p in split_packages)):
+        for split_package in split_packages:
+            if split_package[i] != split_packages[0][i]:
+                return "/".join(split_package[:i])
+    return packages[0]  # pragma: no cover
+
+
 def GenTests(api):
-    default_revision = "foo"
-    default_target_project = "test-project"
-    default_version = "version:abc"
     default_packages = ["fuchsia/foo/linux-amd64", "fuchsia/foo/linux-arm64"]
-    default_bug = "123456"
-    default_lockfiles = ["foo/bar=baz.lock"]
-    default_project = "integration"
-    default_manifest = "integration"
-    default_remote = "sso://fuchsia/integration"
-    default_branch = "releases/targetbranch"
-    empty_output = api.raw_io.stream_output_text("")
-    project_info = api.step_data(
-        "update project.jiri project",
-        api.jiri.package(
-            [
-                {
-                    "name": default_target_project,
-                    "manifest": "fuchsia/manifest",
-                    "path": "path/to/project",
-                    "gerrithost": "https://fuchsia-review.googlesource.com",
-                },
-            ]
-        ),
-    )
-    package_info = api.step_data(
-        "update packages.jiri package",
-        api.jiri.package(
-            [
-                {
-                    "name": "fuchsia/foo/linux-amd64",
-                    "path": "path/linux-amd64",
-                    "manifest": "test/manifest",
-                },
-                {
-                    "name": "fuchsia/foo/linux-arm64",
-                    "path": "path/linux-arm64",
-                    "manifest": "test/manifest",
-                },
-            ]
-        ),
-    )
+
+    def properties(packages=None, target_project="", **kwargs):
+        props = {
+            "packages": packages,
+            "version": "version:abc" if packages else "",
+            "target_project": target_project,
+            "revision": "foo" if target_project else "",
+            "lockfiles": ["foo/bar=baz.lock"],
+            "bug": "123456",
+            "target_branch": "releases/targetbranch",
+            "project": "integration",
+            "manifest": "integration",
+            "remote": "sso://fuchsia/integration",
+            "reviewer": "foo@google.com",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    def package_info(package_names):
+        return api.step_data(
+            "update packages.jiri package",
+            api.jiri.package(
+                [
+                    {"name": pkg, "path": pkg, "manifest": "test/manifest"}
+                    for pkg in package_names
+                ]
+            ),
+        )
 
     yield api.test("missing_project_or_package_input", status="FAILURE")
     yield (
         api.test("missing_revision_input", status="FAILURE")
-        + api.properties(target_project=default_target_project)
+        + properties(target_project="test-project", revision="")
     )
     yield (
         api.test("missing_project_input", status="FAILURE")
-        + api.properties(revision=default_revision)
+        + properties(target_project="", revision="foo")
     )
     yield (
         api.test("missing_version_input", status="FAILURE")
-        + api.properties(packages=default_packages)
+        + properties(packages=default_packages, version="")
     )
     yield (
         api.test("missing_packages_input", status="FAILURE")
-        + api.properties(revision=default_version)
+        + properties(version="version:abc")
     )
     yield (
         api.test("missing_lockfiles_input", status="FAILURE")
-        + api.properties(packages=default_packages, version=default_version)
+        + properties(packages=default_packages, lockfiles=[])
     )
     yield (
         api.test("missing_bug_input", status="FAILURE")
-        + api.properties(
+        + properties(
             packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
+            bug="",
         )
     )
     yield (
         api.test("invalid_branch_input", status="FAILURE")
-        + api.properties(
+        + properties(
             packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
             target_branch="invalidbranch",
         )
     )
     yield (
         api.test("branch_does_not_exist", status="FAILURE")
-        + api.properties(
+        + properties(
             packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
-            target_branch=default_branch,
         )
-        + api.step_data("check inputs.get target branch HEAD", empty_output)
+        + api.step_data(
+            "check inputs.get target branch HEAD", api.raw_io.stream_output_text("")
+        )
     )
     yield (
         api.test("invalid_project_input", status="FAILURE")
-        + api.properties(
-            target_project=default_target_project,
-            revision=default_revision,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
+        + properties(
+            target_project="test-project",
         )
         + api.step_data("update project.jiri project", api.jiri.project([]))
     )
     yield (
         api.test("update_project")
-        + api.properties(
-            target_project=default_target_project,
-            revision=default_revision,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            reviewer="foo@google.com",
+        + properties(
+            target_project="test-project",
         )
-        + project_info
+        + api.step_data(
+            "update project.jiri project",
+            api.jiri.package(
+                [
+                    {
+                        "name": "test-project",
+                        "manifest": "fuchsia/manifest",
+                        "path": "path/to/project",
+                        "gerrithost": "https://fuchsia-review.googlesource.com",
+                    },
+                ]
+            ),
+        )
     )
     yield (
         api.test("update_packages")
-        + api.properties(
+        + properties(
             packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            reviewer="foo@google.com",
         )
-        + package_info
+        + package_info(default_packages)
+    )
+    yield (
+        api.test("update_one_package")
+        + properties(
+            packages=["fuchsia/foo/linux-amd64"],
+        )
+        + package_info(["fuchsia/foo/linux-amd64"])
+    )
+    yield (
+        api.test("update_packages_no_common_prefix")
+        + properties(
+            packages=["fuchsia/foo/linux-amd64", "foo/bar/baz"],
+        )
+        + package_info(["fuchsia/foo/linux-amd64", "foo/bar/baz"])
     )
