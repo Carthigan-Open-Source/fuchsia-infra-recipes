@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
     "fuchsia/git_checkout",
+    "fuchsia/roll_commit_message",
     "recipe_engine/cipd",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -58,7 +59,7 @@ def RunSteps(api, props):
         )
         api.cipd.ensure_file_resolve(checkout_dir / ensure_file)
 
-    commit_message = api.auto_roller.generate_package_roll_message(
+    commit_message = api.roll_commit_message.package(
         packages=all_packages,
         version=version,
         dry_run=props.roll_options.dry_run,

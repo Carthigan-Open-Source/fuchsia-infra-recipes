@@ -33,14 +33,6 @@ def RunSteps(api, props):
     # Do some changes to the repo.
     # ...
 
-    # Generate a commit message (for CIPD package rolls only).
-    api.auto_roller.generate_package_roll_message(
-        ["foo", "bar"],
-        "version:2",
-        old_version="version:1",
-        dry_run=props.roll_options.dry_run,
-    )
-
     # Land the changes.
     change = api.auto_roller.attempt_roll(
         props.roll_options,

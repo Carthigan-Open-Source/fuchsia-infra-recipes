@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import abc
 import re
+import textwrap
 from typing import Optional, Sequence, Union
 
 from recipe_engine import recipe_api
@@ -20,6 +21,8 @@ COMMIT_MESSAGE = """{prefix} {header}
 {divider}
 
 {comment_footers}"""
+
+CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
 
 class BaseRoll(abc.ABC):
@@ -116,3 +119,73 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         ).strip()
 
         return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
+
+    def package(
+        self,
+        packages,
+        version,
+        old_version=None,
+        multiply="",
+        divider="",
+        dry_run=False,
+    ):
+        """Generate a commit message for a set of rolling CIPD packages."""
+        roller_string = self.m.buildbucket.builder_name.replace("-roller", "").replace(
+            "-dryrun", ""
+        )
+
+        package_line = f"{{package}} {'old:{old}' if old_version else ''} new:{{new}}"
+        packages_with_urls = []
+        for package in sorted(packages):
+            format_kwargs = {
+                "new": CIPD_URL.format(package=package, version=version),
+                "package": package,
+            }
+            if old_version:
+                format_kwargs["old"] = CIPD_URL.format(
+                    package=package, version=old_version
+                )
+            packages_with_urls.append(package_line.format(**format_kwargs))
+
+        title_fmt = "{prepend}[{type}] {type_descr} {roller} packages to {version}\n"
+
+        commit_message_fmt = textwrap.dedent(
+            """
+            {packages}
+
+            From: {old_version}
+            To: {version}
+            {multiply}
+            {divider}
+            """
+        )
+
+        if dry_run:
+            message_title = title_fmt.format(
+                prepend="DO NOT SUBMIT ",
+                type="dryrun",
+                type_descr="Dry run",
+                roller=roller_string,
+                version=version,
+            )
+        else:
+            message_title = title_fmt.format(
+                prepend="",
+                type="roll",
+                type_descr="Roll",
+                roller=roller_string,
+                version=version,
+            )
+
+        message_body = commit_message_fmt.format(
+            roller=roller_string,
+            packages="\n".join(packages_with_urls),
+            old_version=old_version,
+            version=version,
+            builder=self.m.buildbucket.builder_name,
+            build_id=self.m.buildbucket_util.id,
+            multiply=multiply,
+            divider=divider,
+        )
+
+        return f"{message_title}{message_body}"

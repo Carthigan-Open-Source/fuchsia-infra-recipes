@@ -17,24 +17,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common
 
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
-COMMIT_MESSAGE_TITLE = (
-    """{prepend}[{type}] {type_descr} {roller} packages to {version}"""
-)
-
-COMMIT_MESSAGE_DO_NOT_SUBMIT = "DO NOT SUBMIT "
-
-COMMIT_MESSAGE = """
-
-{packages}
-
-From: {old_version}
-To: {version}
-{multiply}
-{divider}
-"""
-
-CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
-
 UPSTREAM_REF = "main"
 
 # The name of the link to the Gerrit change created for a roll. This is
@@ -458,63 +440,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
             summary_markdown="Nothing to roll.",
             status=common.SUCCESS,
         )
-
-    def generate_package_roll_message(
-        self,
-        packages,
-        version,
-        old_version=None,
-        multiply="",
-        divider="",
-        dry_run=False,
-    ):
-        """Generate a commit message for a set of rolling CIPD packages."""
-        roller_string = self.m.buildbucket.builder_name.replace("-roller", "").replace(
-            "-dryrun", ""
-        )
-
-        package_line = f"{{package}} {'old:{old}' if old_version else ''} new:{{new}}"
-        packages_with_urls = []
-        for package in sorted(packages):
-            format_kwargs = {
-                "new": CIPD_URL.format(package=package, version=version),
-                "package": package,
-            }
-            if old_version:
-                format_kwargs["old"] = CIPD_URL.format(
-                    package=package, version=old_version
-                )
-            packages_with_urls.append(package_line.format(**format_kwargs))
-
-        if dry_run:
-            message_title = COMMIT_MESSAGE_TITLE.format(
-                prepend=COMMIT_MESSAGE_DO_NOT_SUBMIT,
-                type="dryrun",
-                type_descr="Dry run",
-                roller=roller_string,
-                version=version,
-            )
-        else:
-            message_title = COMMIT_MESSAGE_TITLE.format(
-                prepend="",
-                type="roll",
-                type_descr="Roll",
-                roller=roller_string,
-                version=version,
-            )
-
-        message_body = COMMIT_MESSAGE.format(
-            roller=roller_string,
-            packages="\n".join(packages_with_urls),
-            old_version=old_version,
-            version=version,
-            builder=self.m.buildbucket.builder_name,
-            build_id=self.m.buildbucket_util.id,
-            multiply=multiply,
-            divider=divider,
-        )
-
-        return f"{message_title}{message_body}"
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
         """Checks whether the git repository at repo_dir has any changes.

@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/debug_symbols",
     "fuchsia/jiri",
+    "fuchsia/roll_commit_message",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -126,7 +127,7 @@ def RunSteps(api, props):
     if props.test_multipliers:
         multiply = f"\nMULTIPLY: `{api.json.dumps([jsonpb.MessageToDict(m, preserving_proto_field_name=True) for m in props.test_multipliers], indent=2)}`\n"
 
-    message = api.auto_roller.generate_package_roll_message(
+    message = api.roll_commit_message.package(
         packages=all_packages,
         version=version,
         old_version=old_version,

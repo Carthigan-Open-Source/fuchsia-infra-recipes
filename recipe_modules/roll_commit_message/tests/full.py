@@ -10,6 +10,18 @@ DEPS = [
 
 
 def RunSteps(api):
+    api.roll_commit_message.package(
+        ["foo", "bar"],
+        "version:2",
+        old_version="version:1",
+    )
+    api.roll_commit_message.package(
+        ["foo", "bar"],
+        "version:2",
+        old_version="version:1",
+        dry_run=True,
+    )
+
     roll = api.roll_commit_message.test_api.Roll(
         short_name="short_name",
         header="header",
