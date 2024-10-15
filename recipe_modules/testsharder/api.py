@@ -166,6 +166,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         step_name,
         testsharder_path,
         build_dir,
+        params_file=None,
         max_shard_size=None,
         target_test_count=None,
         target_duration_secs=0,
@@ -195,6 +196,8 @@ class TestsharderApi(recipe_api.RecipeApi):
           testsharder_path (Path): path to the testsharder tool.
           build_dir (Path): path to a Fuchsia build directory root, in
             which GN has been run (ninja need not have been executed).
+          params_file (Path): path to a textproto which contains parameters to
+            pass to testsharder.
           max_shard_size (long or None):  Additional shards will be created if needed
             to keep the number of tests per shard <= this number.
           target_test_count (long or None): If >0, testsharder will try to produce
@@ -239,31 +242,53 @@ class TestsharderApi(recipe_api.RecipeApi):
             "-output-file",
             self.m.json.output(leak_to=output_file),
         ]
-        if max_shard_size:
-            cmd += ["-max-shard-size", max_shard_size]
-        if target_test_count:
-            cmd += ["-target-test-count", target_test_count]
-        if target_duration_secs:
-            cmd += ["-target-duration-secs", target_duration_secs]
-        if per_test_timeout_secs:
-            cmd += ["-per-test-timeout-secs", per_test_timeout_secs]
-        if max_shards_per_env:
-            # TODO(10404): this conditional is only necessary for backwards
-            # compatibility; by only setting this flag when we want to use a value
-            # that's not the testsharder default, we can avoid breaking builds that
-            # run against old versions of fuchsia.git from before this flag was
-            # implemented. Once backwards compatibility is no longer needed and/or
-            # recipe versioning is complete, we can remove the default flag value
-            # from testsharder into the specs, and unconditionally set this flag.
-            cmd += ["-max-shards-per-env", max_shards_per_env]
+        if params_file:
+            cmd += ["-params-file", params_file]
+        else:
+            if max_shard_size:
+                cmd += ["-max-shard-size", max_shard_size]
+            if target_test_count:
+                cmd += ["-target-test-count", target_test_count]
+            if target_duration_secs:
+                cmd += ["-target-duration-secs", target_duration_secs]
+            if per_test_timeout_secs:
+                cmd += ["-per-test-timeout-secs", per_test_timeout_secs]
+            if max_shards_per_env:
+                # TODO(10404): this conditional is only necessary for backwards
+                # compatibility; by only setting this flag when we want to use a value
+                # that's not the testsharder default, we can avoid breaking builds that
+                # run against old versions of fuchsia.git from before this flag was
+                # implemented. Once backwards compatibility is no longer needed and/or
+                # recipe versioning is complete, we can remove the default flag value
+                # from testsharder into the specs, and unconditionally set this flag.
+                cmd += ["-max-shards-per-env", max_shards_per_env]
+            for tag in tags:
+                cmd += ["-tag", tag]
+            if product_bundle_name:
+                cmd.extend(["-product-bundle-name", product_bundle_name])
+            if image_deps:
+                cmd.append("-image-deps")
+            if hermetic_deps:
+                cmd.append("-hermetic-deps")
+            if per_shard_package_repos:
+                cmd.append("-per-shard-package-repos")
+            if cache_test_packages:
+                cmd.append("-cache-test-packages")
+            if pave:
+                cmd.append("-pave")
+            if use_affected_tests:
+                cmd.extend(
+                    [
+                        "-affected-tests-multiply-threshold",
+                        affected_tests_multiply_threshold,
+                    ]
+                )
         if modifiers:
             input_json = [
                 m.render_to_jsonish() for m in self._combine_modifiers(modifiers)
             ]
             cmd += ["-modifiers", self.m.json.input(input_json)]
             logs["test_modifiers.json"] = self.m.json.dumps(input_json, indent=2)
-        for tag in tags:
-            cmd += ["-tag", tag]
 
         if use_affected_tests:
             affected_tests_text = "\n".join(affected_tests) + "\n"
@@ -272,28 +297,12 @@ class TestsharderApi(recipe_api.RecipeApi):
                 self.m.raw_io.input(affected_tests_text),
                 "-affected-tests-max-attempts",
                 affected_tests_max_attempts,
-                "-affected-tests-multiply-threshold",
-                affected_tests_multiply_threshold,
             ]
             logs["affected_tests.txt"] = affected_tests_text
         if affected_only:
             cmd.append("-affected-only")
         if skip_unaffected_tests:
             cmd.append("-skip-unaffected")
-
-        if product_bundle_name:
-            cmd.extend(["-product-bundle-name", product_bundle_name])
-        if image_deps:
-            cmd.append("-image-deps")
-        if hermetic_deps:
-            cmd.append("-hermetic-deps")
-        if per_shard_package_repos:
-            cmd.append("-per-shard-package-repos")
-        if cache_test_packages:
-            cmd.append("-cache-test-packages")
-
-        if pave:
-            cmd.append("-pave")
 
         step = self.m.step(
             step_name,

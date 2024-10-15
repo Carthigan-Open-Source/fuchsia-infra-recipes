@@ -154,7 +154,6 @@ def RunSteps(
     if use_ffx_max:
         ffx_experiment_level = 2
     test_spec = Fuchsia.Test(
-        pave=pave,
         pool=pool,
         timeout_secs=task_timeout_secs,
         swarming_grace_period_secs=30,

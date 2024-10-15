@@ -5331,18 +5331,18 @@
       "300",
       "-max-shards-per-env",
       "8",
+      "-product-bundle-name",
+      "core.x64",
+      "-pave",
+      "-affected-tests-multiply-threshold",
+      "0",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-affected-tests",
       "test1\ntest2\n",
       "-affected-tests-max-attempts",
       "2",
-      "-affected-tests-multiply-threshold",
-      "0",
-      "-skip-unaffected",
-      "-product-bundle-name",
-      "core.x64",
-      "-pave"
+      "-skip-unaffected"
     ],
     "luci_context": {
       "realm": {

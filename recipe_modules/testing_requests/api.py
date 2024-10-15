@@ -363,7 +363,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 )
                 outputs.append(self.SYSLOG_DIR)
 
-            if not test_spec.pave or shard.netboot:
+            if shard.netboot:
                 cmd.append("-netboot")
 
             for arg in test_spec.zircon_args:
@@ -392,7 +392,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "serial": need_serial,
                         # Used to dynamically extend fvm.blk to fit downloaded
                         # test packages.
-                        "fvm_tool": register_tool("fvm") if test_spec.pave else "",
+                        "fvm_tool": register_tool("fvm") if not shard.netboot else "",
                         # Used to embed the ssh key into the zbi.
                         "zbi_tool": register_tool("zbi"),
                         "logfile": serial_log_path if not need_serial else "",

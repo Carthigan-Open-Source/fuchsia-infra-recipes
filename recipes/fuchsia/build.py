@@ -439,6 +439,11 @@ def run_build_steps(
             "create test shards",
             testsharder_path=build_results.tool("testsharder"),
             build_dir=build_results.build_dir,
+            params_file=(
+                checkout.root_dir / spec.test.testsharder_params_path
+                if spec.test.testsharder_params_path
+                else None
+            ),
             max_shard_size=spec.test.max_shard_size,
             target_test_count=spec.test.target_test_count,
             target_duration_secs=spec.test.target_shard_duration_secs,

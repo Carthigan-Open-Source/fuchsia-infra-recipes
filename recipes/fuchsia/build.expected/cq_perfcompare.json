@@ -5355,11 +5355,11 @@
       "300",
       "-max-shards-per-env",
       "8",
-      "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-product-bundle-name",
       "core.x64",
-      "-pave"
+      "-pave",
+      "-modifiers",
+      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "luci_context": {
       "realm": {
@@ -9300,11 +9300,11 @@
       "300",
       "-max-shards-per-env",
       "8",
-      "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-product-bundle-name",
       "core.x64",
-      "-pave"
+      "-pave",
+      "-modifiers",
+      "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "luci_context": {
       "realm": {

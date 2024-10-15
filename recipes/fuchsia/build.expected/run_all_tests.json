@@ -4031,17 +4031,17 @@
       "300",
       "-max-shards-per-env",
       "8",
+      "-product-bundle-name",
+      "core.x64",
+      "-pave",
+      "-affected-tests-multiply-threshold",
+      "0",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 1, \"max_matches\": 50, \"name\": \"foo_tests\", \"os\": \"\", \"total_runs\": 123}]",
       "-affected-tests",
       "\n",
       "-affected-tests-max-attempts",
-      "2",
-      "-affected-tests-multiply-threshold",
-      "0",
-      "-product-bundle-name",
-      "core.x64",
-      "-pave"
+      "2"
     ],
     "luci_context": {
       "realm": {

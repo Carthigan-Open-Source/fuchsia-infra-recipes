@@ -20,10 +20,13 @@ PROPERTIES = {
     "disabled_device_types": Property(
         kind=List(str), help="The device types to not return shards for", default=()
     ),
+    "use_params_file": Property(
+        kind=bool, help="Whether to use the params-file", default=False
+    ),
 }
 
 
-def RunSteps(api, multiplied_tests, disabled_device_types):
+def RunSteps(api, multiplied_tests, disabled_device_types, use_params_file):
     multiplier_unittests(api)
     should_skip_unittests()
     run_all_tests_unittests(api)
@@ -36,6 +39,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         "shard test specs",
         testsharder_path="path/to/testsharder",
         build_dir=api.path.start_dir / "out",
+        params_file=api.path.start_dir / "params-file" if use_params_file else None,
         max_shard_size=200,
         # It's actually invalid to pass both `target_test_count` and
         # `target_duration_secs` to the testshadder executable; we just do it
@@ -305,7 +309,7 @@ def GenTests(api):
 
     yield (
         api.test("basic")
-        + api.properties(disabled_device_types=["NUC"])
+        + api.properties(disabled_device_types=["NUC"], use_params_file=True)
         + shards_data()
     )
 
