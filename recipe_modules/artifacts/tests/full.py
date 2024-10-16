@@ -9,7 +9,6 @@ from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
-    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
@@ -40,7 +39,7 @@ def RunSteps(api):
         upload_manifest,
     )
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
-    api.artifacts.namespace = api.buildbucket_util.id
+    api.artifacts.namespace = str(api.buildbucket.build.id)
     api.artifacts.upload(
         "upload artifacts",
         upload_manifest,

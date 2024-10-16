@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -48,7 +49,7 @@ def RunSteps(api, props):
         with api.step.nest(f"{build.target}-{build.profile}"):
             # Create a unique namespace per-build since we may build and upload
             # more than once.
-            api.artifacts.namespace = f"{api.buildbucket_util.id}_{int(idx)}"
+            api.artifacts.namespace = f"{api.buildbucket.build.id}_{int(idx)}"
             build_results = api.build.with_options(
                 checkout=checkout,
                 fint_params_path=build.fint_params_path,

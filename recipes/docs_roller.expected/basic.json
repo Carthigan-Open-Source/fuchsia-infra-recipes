@@ -1615,7 +1615,7 @@
       "git",
       "commit",
       "-m",
-      "[gndoc] Update GN build arguments documentation\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
+      "[gndoc] Update GN build arguments documentation\n\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
       "-a",
       "--no-verify"
     ],

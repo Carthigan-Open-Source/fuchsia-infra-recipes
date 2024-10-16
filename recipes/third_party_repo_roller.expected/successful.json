@@ -991,7 +991,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia c22471f..123abd (2 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n\nRoller-URL: https://ci.chromium.org/b/0\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic42e2adc21e51877c21ce043876310f40a23ba91",
+      "[roll] Roll fuchsia c22471f..123abd (2 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic42e2adc21e51877c21ce043876310f40a23ba91",
       "-a",
       "--no-verify"
     ],

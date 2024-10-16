@@ -1961,7 +1961,7 @@
       "git",
       "commit",
       "-m",
-      "[foo] bar\nbaz\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
+      "[foo] bar\nbaz\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
       "-a",
       "--no-verify"
     ],

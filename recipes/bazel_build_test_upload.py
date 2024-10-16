@@ -52,6 +52,7 @@ DEPS = [
     "fuchsia/presubmit_util",
     "fuchsia/release",
     "fuchsia/swarming_retry",
+    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -74,7 +75,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     checkout_dir = api.path.mkdtemp("checkout")
     _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
-    upload_namespace = api.buildbucket_util.id
+    upload_namespace = str(api.buildbucket.build.id)
 
     # TODO(fxbug.dev/101594): These should be configured higher in the stack in
     # one of {swarming_bot, bbagent, recipe_wrapper}. Set them here for now to
@@ -237,7 +238,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     if cas_digests and props.HasField("external_presubmit_options"):
         api.presubmit_util.orchestrate(
             options=props.external_presubmit_options,
-            cl_subject=f"[test] Dryrun build {api.buildbucket_util.id}",
+            cl_subject=f"[test] Dryrun build {api.buildbucket.build.id}",
             package_overrides=cas_digests,
         )
 

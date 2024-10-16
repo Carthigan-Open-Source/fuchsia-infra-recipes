@@ -12,7 +12,6 @@ from PB.recipes.fuchsia.contrib.clang_toolchain import InputProperties, LTOMode
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 DEPS = [
-    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
@@ -1138,7 +1137,7 @@ def RunSteps(
                     api,
                     crash_report_dir,
                     props.artifact_gcs_bucket,
-                    api.buildbucket_util.id,
+                    str(api.buildbucket.build.id),
                 )
 
             # Extract build traces.
@@ -1148,7 +1147,7 @@ def RunSteps(
                 cipd_dir,
                 build_dir,
                 props.artifact_gcs_bucket,
-                api.buildbucket_util.id,
+                str(api.buildbucket.build.id),
             )
 
             with api.context(env={"DESTDIR": pkg_dir}):

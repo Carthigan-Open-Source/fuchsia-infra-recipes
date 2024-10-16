@@ -78,7 +78,7 @@ def RunSteps(api, props):
     # internally.
     child_build_id = int(props.child_build_id) if props.child_build_id else None
 
-    orchestrator_id = api.buildbucket_util.id
+    orchestrator_id = str(api.buildbucket.build.id)
 
     run_fxt_tests = any(
         [

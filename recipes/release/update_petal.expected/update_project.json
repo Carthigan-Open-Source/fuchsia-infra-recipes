@@ -709,7 +709,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update test-project to foo\n\nBug: 123456\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iedd57fec672452f50f2a157d4e40964889f99847",
+      "[release] Update test-project to foo\n\nBug: 123456\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iedd57fec672452f50f2a157d4e40964889f99847",
       "-a",
       "--no-verify"
     ],

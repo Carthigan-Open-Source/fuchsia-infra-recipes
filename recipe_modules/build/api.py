@@ -1334,7 +1334,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "XDG_STATE_HOME",
         ]
         env = self.m.context.env
-        env["BUILDBUCKET_ID"] = self.m.buildbucket_util.id
+        env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
         env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
         fint_cmd = [
             fint_path,
@@ -1504,9 +1504,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # Link to find all of the bazel subinvocations' pages
             presentation.links[f"{build_event_service} invocations"] = (
                 BES_LINK_MAP[build_event_service]
-                + f"?q=BUILDBUCKET_ID:{self.m.buildbucket_util.id}"
+                + f"?q=BUILDBUCKET_ID:{self.m.buildbucket.build.id}"
             )
 
     def _repro_line(self):
         # Adding the extra breakline characters to express a line break in markdown
-        return f"\n\nYou can reproduce this build by running `fx repro {self.m.buildbucket_util.id}`"
+        return f"\n\nYou can reproduce this build by running `fx repro {self.m.buildbucket.build.id}`"

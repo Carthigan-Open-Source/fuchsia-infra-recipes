@@ -11,7 +11,6 @@ from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
@@ -80,7 +79,6 @@ def RunSteps(api, props):
     # Land the changes
     commit_message = COMMIT_MESSAGE.format(
         builder=api.buildbucket.builder_name,
-        build_id=api.buildbucket_util.id,
     )
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(

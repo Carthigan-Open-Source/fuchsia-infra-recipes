@@ -9,6 +9,5 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/led",
     "recipe_engine/step",
-    "recipe_engine/swarming",
     "recipe_engine/time",
 ]

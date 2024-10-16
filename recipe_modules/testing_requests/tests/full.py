@@ -148,7 +148,7 @@ def RunSteps(
 
     # Configure context of uploaded artifacts for test task construction.
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
-    api.artifacts.namespace = api.buildbucket_util.id
+    api.artifacts.namespace = str(api.buildbucket.build.id)
 
     ffx_experiment_level = 0
     if use_ffx_max:

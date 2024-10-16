@@ -522,7 +522,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._push(opts)
 
             extra_footers = [
-                f"Roller-URL: {self.m.buildbucket_util.build_url}",
+                f"Roller-URL: {self.m.buildbucket.build_url()}",
             ]
             if opts.roller_owners:
                 # Purely for informational purposes; it's useful for build
@@ -779,7 +779,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             tsa if tsa else "",
         ]
         if create_unique_id:
-            hash_inputs.append(self.m.buildbucket_util.id)
+            hash_inputs.append(str(self.m.buildbucket.build.id))
         hash_inputs.extend(extra_hash_inputs)
         hash_step = self.m.git.hash_object(
             # Separate hash inputs with a special string just to be extra

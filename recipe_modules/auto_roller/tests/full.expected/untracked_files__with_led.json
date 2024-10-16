@@ -995,7 +995,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://ci.chromium.org/swarming/task/fake-task-id?server=\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ifaefba5eafa0a5dd6c789ce73a66adbaeb4e81f8",
+      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ifaefba5eafa0a5dd6c789ce73a66adbaeb4e81f8",
       "-a",
       "--no-verify"
     ],

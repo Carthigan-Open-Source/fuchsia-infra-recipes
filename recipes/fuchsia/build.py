@@ -113,7 +113,7 @@ def RunSteps(api, props):
     # Give SDK subbuilds their own namespaces for upload, so they do not clobber
     # in the case of multiple subbuilds.
     if not props.parent_id or spec.build.sdk_subbuild:
-        upload_namespace = api.buildbucket_util.id
+        upload_namespace = str(api.buildbucket.build.id)
     else:
         upload_namespace = props.parent_id
 

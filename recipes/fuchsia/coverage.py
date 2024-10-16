@@ -407,7 +407,7 @@ def upload_incremental(api, test_coverage, build_dir):
         f"--change_id={change.change}",
         f"--patchset={int(change.patchset)}",
         f"--uploader_name={api.buildbucket.build.builder.builder}",
-        f"--uploader_id={api.buildbucket_util.id}",
+        f"--uploader_id={api.buildbucket.build.id}",
         "--format=LLVM",
         f"--coverage_file={test_coverage}",
         f"--insert_dir_prefix={build_dir}",
@@ -431,7 +431,7 @@ def upload_absolute(
         f"--project={absolute_coverage_args.project}",
         f"--ref={gitiles_commit.ref}",
         f"--uploader_name={api.buildbucket.build.builder.builder}",
-        f"--uploader_id={api.buildbucket_util.id}",
+        f"--uploader_id={api.buildbucket.build.id}",
         "--format=LLVM",
         f"--coverage_file={test_coverage}",
         f"--insert_path_prefix={build_dir}",
@@ -648,7 +648,7 @@ def process_coverage(
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
-    dst = f"builds/{api.buildbucket_util.id}/coverage"
+    dst = f"builds/{api.buildbucket.build.id}/coverage"
     try:
         # For CTF coverage, upload the test coverage.json to our GCS bucket to
         # be available for postprocessing. Also upload the source list to see

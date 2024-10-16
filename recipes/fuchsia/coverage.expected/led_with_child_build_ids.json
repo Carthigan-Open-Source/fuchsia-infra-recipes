@@ -1242,7 +1242,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "BUILDBUCKET_BUILDER": "fuchsia/try/builder",
-      "BUILDBUCKET_ID": "led/user_example.com/abc123",
+      "BUILDBUCKET_ID": "8945511751514863184",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
@@ -1330,7 +1330,7 @@
       "--",
       "vpython3",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/led/user_example.com/abc123/gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/led/user_example.com/abc123/gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
+      "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -3002,7 +3002,7 @@
       "--change_id=123456",
       "--patchset=7",
       "--uploader_name=builder",
-      "--uploader_id=led/user_example.com/abc123",
+      "--uploader_id=8945511751514863184",
       "--format=LLVM",
       "--coverage_file=[CLEANUP]/covargs_tmp_1/coverage.json",
       "--insert_dir_prefix=out/not-default"
@@ -3040,7 +3040,7 @@
       "-j",
       "html",
       "[CLEANUP]/coverage",
-      "gs://fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage"
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/coverage"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -3058,14 +3058,14 @@
     },
     "name": "upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage@@@"
     ]
   },
   {
     "cmd": [],
     "name": "coverage report",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage/index.html@@@"
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/index.html@@@"
     ]
   },
   {

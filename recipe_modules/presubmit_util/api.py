@@ -173,7 +173,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                             root_checkout_dir / downstream_project.update_script,
                             "--no-commit",
                             "--build-id",
-                            self.m.buildbucket_util.id,
+                            str(self.m.buildbucket.build.id),
                         ],
                     )
                     self.m.git.commit(cl_subject)

@@ -771,7 +771,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update 2 packages to version:abc\n\n- foo/bar/baz\n- fuchsia/foo/linux-amd64\n\nBug: 123456\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iedd57fec672452f50f2a157d4e40964889f99847",
+      "[release] Update 2 packages to version:abc\n\n- foo/bar/baz\n- fuchsia/foo/linux-amd64\n\nBug: 123456\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iedd57fec672452f50f2a157d4e40964889f99847",
       "-a",
       "--no-verify"
     ],

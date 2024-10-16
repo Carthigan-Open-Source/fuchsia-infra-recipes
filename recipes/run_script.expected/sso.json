@@ -795,7 +795,7 @@
       "git",
       "commit",
       "-m",
-      "Run \"run-tests.py,run-tests2.py\"\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
+      "Run \"run-tests.py,run-tests2.py\"\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
       "-a",
       "--no-verify"
     ],

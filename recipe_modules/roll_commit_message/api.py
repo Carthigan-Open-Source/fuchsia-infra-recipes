@@ -183,7 +183,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
             old_version=old_version,
             version=version,
             builder=self.m.buildbucket.builder_name,
-            build_id=self.m.buildbucket_util.id,
+            build_id=self.m.buildbucket.build.id,
             multiply=multiply,
             divider=divider,
         )

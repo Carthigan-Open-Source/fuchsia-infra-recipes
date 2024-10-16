@@ -142,7 +142,7 @@ class PreparedStep:
 
         return {
             log_name: LOGDOG_LINK_FORMAT.format(
-                build_id=self._api.buildbucket_util.id,
+                build_id=self._api.buildbucket.build.id,
                 step_name=self._step.name,
                 log_name=log_name,
             )

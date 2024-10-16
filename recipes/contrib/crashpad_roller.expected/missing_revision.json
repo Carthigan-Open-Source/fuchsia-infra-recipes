@@ -883,7 +883,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update crashpad and mini chromium\n\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic42e2adc21e51877c21ce043876310f40a23ba91",
+      "[roll] Update crashpad and mini chromium\n\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic42e2adc21e51877c21ce043876310f40a23ba91",
       "-a",
       "--no-verify"
     ],

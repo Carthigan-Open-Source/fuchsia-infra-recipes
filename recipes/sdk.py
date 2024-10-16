@@ -90,7 +90,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    sdk_id = api.buildbucket_util.id
+    sdk_id = str(api.buildbucket.build.id)
     checkout = api.checkout.fuchsia_with_options(
         project=props.project,
         manifest=props.manifest,

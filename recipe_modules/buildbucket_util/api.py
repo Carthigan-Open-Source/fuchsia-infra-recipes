@@ -29,14 +29,6 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     DEFAULT_SEARCH_TIMEOUT = DEFAULT_SEARCH_TIMEOUT
 
     @property
-    def id(self):
-        """A unique string identifier for the current build."""
-        if self.m.led.launched_by_led and not self.m.led.led_build:
-            return self.m.led.run_id
-        else:
-            return str(self.m.buildbucket.build.id)
-
-    @property
     def bucket(self):
         if self.m.led.shadowed_bucket:
             return self.m.led.shadowed_bucket
@@ -64,13 +56,6 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def is_dev_or_try(self):
         """Whether the current build is running as a tryjob or in dev environments."""
         return self.is_dev_environment or self.is_tryjob
-
-    @property
-    def build_url(self):
-        if self.m.led.launched_by_led:
-            return f"https://ci.chromium.org/swarming/task/{self.m.swarming.task_id}?server={self.m.buildbucket.backend_hostname}"
-        else:
-            return f"https://ci.chromium.org/b/{int(self.m.buildbucket.build.id)}"
 
     @functools.cached_property
     def triggering_ref(self):

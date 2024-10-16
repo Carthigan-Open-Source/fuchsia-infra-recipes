@@ -311,7 +311,7 @@ exec {wrapped_command} "$@\"
             "RBE_server_address": f"unix://{working_dir / 'reproxy.sock'}",
             "RBE_socket_path": working_dir / "reproxy.sock",
             # Pass build id to rewrapper --invocation_id.
-            "RBE_invocation_id": f"bbid:{self.m.buildbucket_util.id}",
+            "RBE_invocation_id": f"bbid:{self.m.buildbucket.build.id}",
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
             "RBE_use_application_default_credentials": "false",
@@ -437,19 +437,12 @@ exec {wrapped_command} "$@\"
                     ] = lines
 
     def _upload_metrics(self, working_dir):
-        if (
-            # Skip the upload if it does not have build input information...
-            not self.m.buildbucket.builder_name
-            or not self.m.buildbucket_util.id
-            # ... or if it's a led job.
-            # TODO(https://fxbug.dev/42073261): This will no longer be necessary once
-            # led jobs use Buildbucket.
-            or not self.m.buildbucket_util.id.isdigit()
-        ):
+        # Skip the upload if it does not have build input information.
+        if not self.m.buildbucket.builder_name:
             return
 
         bq_pb = rbe_metrics.RbeMetrics()
-        bq_pb.build_id = self.m.buildbucket_util.id
+        bq_pb.build_id = str(self.m.buildbucket.build.id)
         bq_pb.builder_name = self.m.buildbucket.builder_name
         bq_pb.created_at.FromDatetime(self.m.time.utcnow())
         bq_pb.instance = self._instance
@@ -496,8 +489,8 @@ exec {wrapped_command} "$@\"
         step_result.presentation.logs["json.output"] = stats_readable.splitlines()
 
     def _upload_logs(self, working_dir):
-        if not (self.m.buildbucket.builder_name and self.m.buildbucket_util.id):
-            # Skip the upload if it does not have build input information.
+        # Skip the upload if it does not have build input information.
+        if not self.m.buildbucket.builder_name:
             return
 
         cmd = [

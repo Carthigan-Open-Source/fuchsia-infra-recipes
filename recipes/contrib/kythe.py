@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/kythe",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/time",
@@ -46,7 +47,7 @@ def RunSteps(api, props):
 
     if api.buildbucket_util.is_dev_or_try:
         final_path = (
-            f"testing/kythe/{api.buildbucket_util.id}/{kzip_name_with_revision}"
+            f"testing/kythe/{api.buildbucket.build.id}/{kzip_name_with_revision}"
         )
     else:
         final_path = f"prod/{kzip_name_with_revision}"
