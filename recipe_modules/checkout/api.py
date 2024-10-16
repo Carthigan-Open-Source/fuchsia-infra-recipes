@@ -257,7 +257,11 @@ class _CheckoutResults:
         if not bb_input.gerrit_changes:
             return []
 
-        kwargs.setdefault("base", self.release_branch or "origin/main")
+        change_details, _ = self._api.checkout._get_change_details(
+            bb_input.gerrit_changes[0]
+        )
+        kwargs.setdefault("base", f"origin/{change_details['branch']}")
+
         cache_key = tuple(kwargs.items())
         if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
             with self._api.step.nest("get changed files"):
@@ -381,6 +385,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._rust_toolchain_dir = None
         self._pgo_profile = props.pgo_profile
         self._pgo_profile_path = None
+
+        self._change_details_cache = {}
 
     def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
@@ -1267,6 +1273,8 @@ class CheckoutApi(recipe_api.RecipeApi):
     def _get_change_details(self, gerrit_change):
         """Fetches the details of a Gerrit change.
 
+        Successful fetch results are cached.
+
         Retries if the response does not include details for the desired
         patchset, as replication lag may cause recently created patchsets to not
         immediately appear in responses from all Gerrit backends.
@@ -1304,12 +1312,17 @@ class CheckoutApi(recipe_api.RecipeApi):
                     f"missing details for patchset {gerrit_change.patchset}"
                 )
                 raise self.m.step.InfraFailure(
-                    f"Failed to fetch details for patchset {gerrit_change.patchset}."
+                    f"Failed to fetch details for patchset {gerrit_change.patchset}. "
                     f"This may be due to Gerrit replication lag."
                 )
             return step.json.output, current_patchsets[0]
 
-        return self.m.utils.retry(impl, max_attempts=7, sleep=15, backoff_factor=2)
+        cache_key = (gerrit_change.host, gerrit_change.project, gerrit_change.change)
+        if cache_key not in self._change_details_cache:
+            self._change_details_cache[cache_key] = self.m.utils.retry(
+                impl, max_attempts=7, sleep=15, backoff_factor=2
+            )
+        return self._change_details_cache[cache_key]
 
     def _get_release_version(self, path):
         """Get release version corresponding to HEAD."""
