@@ -1,6 +1,24 @@
 [
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/params-file",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read testsharder params",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@params-file@field: \"value\"@@@",
+      "@@@STEP_LOG_END@params-file@@@"
+    ]
+  },
+  {
+    "cmd": [
       "path/to/testsharder",
       "-build-dir",
       "[START_DIR]/out",

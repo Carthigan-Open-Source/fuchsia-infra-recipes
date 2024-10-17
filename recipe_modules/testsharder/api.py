@@ -243,6 +243,11 @@ class TestsharderApi(recipe_api.RecipeApi):
             self.m.json.output(leak_to=output_file),
         ]
         if params_file:
+            self.m.file.read_text(
+                "read testsharder params",
+                params_file,
+                test_data='field: "value"',
+            )
             cmd += ["-params-file", params_file]
         else:
             if max_shard_size:
