@@ -281,7 +281,12 @@ message Fuchsia {
     // Whether to enable sandboxing for host tests.
     bool enable_sandboxing = 32;
 
-    // Whether to run emulators using TCG.
+    // Whether to run emulators using TCG (QEMU's Tiny Code Generator) rather
+    // than kvm.
+    //
+    // This is necessary when the emulator emulates a machine with a different
+    // CPU architecture than the host machine, but should be avoided otherwise
+    // because it brings a major performance hit.
     bool use_tcg = 33;
 
     // Target number of tests in a given testing swarming task.
