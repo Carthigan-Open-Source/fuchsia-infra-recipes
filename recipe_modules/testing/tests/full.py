@@ -29,9 +29,6 @@ PROPERTIES = {
         help="GCS bucket for uploading checkout, build, and test results",
         default="fuchsia_infra",
     ),
-    "pave": Property(
-        kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
-    ),
     "upload_to_catapult": Property(kind=bool, default=False),
     "max_attempts": Property(
         kind=int,
@@ -44,7 +41,6 @@ PROPERTIES = {
 def RunSteps(
     api,
     gcs_bucket,
-    pave,
     upload_to_catapult,
     max_attempts,
 ):
@@ -93,7 +89,6 @@ def RunSteps(
     api.artifacts.namespace = str(api.buildbucket.build.id)
 
     test_spec = Fuchsia.Test(
-        pave=pave,
         pool="fuchsia.tests",
         default_service_account="default_service_account",
         max_attempts=max_attempts,
@@ -103,7 +98,10 @@ def RunSteps(
     spec = Fuchsia(test=test_spec)
 
     shards = api.testsharder.execute(
-        "load test shards", "testsharder", build_dir, product_bundle_name="core.x64"
+        "load test shards",
+        "testsharder",
+        build_dir,
+        params_file=checkout_root / "params-file",
     )
     shards_to_run = [s for s in shards if not s.should_skip]
     task_requests = api.testing_requests.task_requests(

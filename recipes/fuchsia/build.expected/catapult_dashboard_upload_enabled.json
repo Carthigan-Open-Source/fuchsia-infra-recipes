@@ -29,18 +29,13 @@
       "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@properties@      \"pave\": true,@@@",
       "@@@STEP_LOG_LINE@properties@      \"pool\": \"fuchsia.tests\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_expiration_timeout_secs\": 600,@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_io_timeout_secs\": 300,@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_grace_period_secs\": 30,@@@",
       "@@@STEP_LOG_LINE@properties@      \"botanist_grace_period_secs\": 60,@@@",
-      "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 1800,@@@",
       "@@@STEP_LOG_LINE@properties@      \"default_service_account\": \"service_account\",@@@",
-      "@@@STEP_LOG_LINE@properties@      \"per_test_timeout_secs\": 300,@@@",
       "@@@STEP_LOG_LINE@properties@      \"targets_serial\": true,@@@",
-      "@@@STEP_LOG_LINE@properties@      \"target_shard_duration_secs\": 600,@@@",
-      "@@@STEP_LOG_LINE@properties@      \"max_shards_per_env\": 8,@@@",
       "@@@STEP_LOG_LINE@properties@      \"catapult_dashboard_master\": \"example.fuchsia.global.ci\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"catapult_dashboard_bot\": \"example-core.x64-nuc\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
@@ -4848,22 +4843,43 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read testsharder params",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@fuchsia@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fuchsia@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/testsharder",
       "-build-dir",
       "[START_DIR]/fuchsia/out/not-default",
       "-output-file",
       "/path/to/tmp/json",
-      "-target-duration-secs",
-      "600",
-      "-per-test-timeout-secs",
-      "300",
-      "-max-shards-per-env",
-      "8",
-      "-product-bundle-name",
-      "core.x64",
-      "-pave",
-      "-affected-tests-multiply-threshold",
-      "0",
+      "-params-file",
+      "[START_DIR]/fuchsia",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-affected-tests",

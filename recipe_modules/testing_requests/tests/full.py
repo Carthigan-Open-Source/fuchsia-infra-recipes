@@ -155,7 +155,6 @@ def RunSteps(
         ffx_experiment_level = 2
     test_spec = Fuchsia.Test(
         pool=pool,
-        timeout_secs=task_timeout_secs,
         swarming_grace_period_secs=30,
         botanist_grace_period_secs=60,
         default_service_account="default_service_account",
@@ -189,7 +188,7 @@ def RunSteps(
             netboot=not pave,
             expects_ssh=pave,
             service_account="foo@bar.com",
-            timeout_secs=1800,
+            timeout_secs=task_timeout_secs or 1800,
             pkg_repo="path/to/pkg/repo",
             product_bundle="product_bundle" if use_product_bundle else "",
             bootup_timeout_secs=600 if use_product_bundle else 0,
@@ -209,7 +208,7 @@ def RunSteps(
             netboot=not pave,
             expects_ssh=pave,
             service_account="foo@bar.com",
-            timeout_secs=1800,
+            timeout_secs=task_timeout_secs or 1800,
             pkg_repo="path/to/pkg/repo",
         ),
     )

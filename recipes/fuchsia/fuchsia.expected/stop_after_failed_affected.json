@@ -20,7 +20,6 @@
       "@@@STEP_LOG_LINE@properties@      \"swarming_io_timeout_secs\": 300,@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_grace_period_secs\": 30,@@@",
       "@@@STEP_LOG_LINE@properties@      \"botanist_grace_period_secs\": 60,@@@",
-      "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 1800,@@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"gcs-bucket\"@@@",

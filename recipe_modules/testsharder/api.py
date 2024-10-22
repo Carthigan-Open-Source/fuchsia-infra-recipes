@@ -166,28 +166,15 @@ class TestsharderApi(recipe_api.RecipeApi):
         step_name,
         testsharder_path,
         build_dir,
-        params_file=None,
-        max_shard_size=None,
-        target_test_count=None,
-        target_duration_secs=0,
-        per_test_timeout_secs=0,
-        max_shards_per_env=0,
+        params_file,
         modifiers=None,
         output_file=None,
-        tags=(),
         use_affected_tests=False,
         affected_tests=None,
-        affected_tests_multiply_threshold=0,
         affected_tests_max_attempts=0,
         affected_only=False,
-        product_bundle_name=None,
-        image_deps=False,
-        hermetic_deps=False,
-        pave=False,
         disabled_device_types=(),
         skip_unaffected_tests=False,
-        per_shard_package_repos=False,
-        cache_test_packages=False,
     ):
         """Executes the testsharder tool.
 
@@ -198,42 +185,26 @@ class TestsharderApi(recipe_api.RecipeApi):
             which GN has been run (ninja need not have been executed).
           params_file (Path): path to a textproto which contains parameters to
             pass to testsharder.
-          max_shard_size (long or None):  Additional shards will be created if needed
-            to keep the number of tests per shard <= this number.
-          target_test_count (long or None): If >0, testsharder will try to produce
-            shards of approximately this size.
-          target_duration_secs (int): If >0, testsharder will try to produce
-            shards of approximately this duration.
-          per_test_timeout_secs (int): Any test that executes for longer than
-            this will be considered failed.
-          max_shards_per_env (int): Testsharder will limit each environment to
-            this many shards, regardless of the values of max_shard_size and
-            target_duration_secs. If 0, testsharder will use its hardcoded
-            default max; if <0, no max will be set.
           modifiers (list(TestModifier)): the test modifiers specifying
             tests to run multiple times or to label as affected tests; if
             supplied, new shards will be created to run them.
           output_file (Path): optional file path to leak output to.
-          tags (list(str)): tags on which to filter test specs.
           use_affected_tests (bool): whether or not to pass affected tests flags to testsharder.
           affected_tests (list(str)): names of affected tests.
-          affected_tests_multiply_threshold (int): if there are <= this many affected
-            tests, they'll be considered for multiplication.
           affected_tests_max_attempts (int): max attempts for affected tests which are
             not multiplied.
           affected_only (bool): whether to only create shards for affected tests.
-          product_bundle_name (str): the name of the product bundle to add to the shard deps.
-          image_deps (bool): whether to include image deps in the shard deps.
-          hermetic_deps (bool): whether to include all deps in the shard deps.
-          pave (bool): whether the shards should pave or netboot fuchsia.
           disabled_device_types (list(str)): the device types to not return shards for.
           skip_unaffected_tests (bool): whether to skip running unaffected tests.
-          per_shard_package_repos (bool): whether to generate per-shard package repos.
-          cache_test_packages (bool): whether to cache test packages in CAS.
 
         Returns:
           A list of Shards, each representing one test shard.
         """
+        self.m.file.read_text(
+            "read testsharder params",
+            params_file,
+            test_data='field: "value"',
+        )
         logs = {}
         cmd = [
             testsharder_path,
@@ -241,53 +212,9 @@ class TestsharderApi(recipe_api.RecipeApi):
             build_dir,
             "-output-file",
             self.m.json.output(leak_to=output_file),
+            "-params-file",
+            params_file,
         ]
-        if params_file:
-            self.m.file.read_text(
-                "read testsharder params",
-                params_file,
-                test_data='field: "value"',
-            )
-            cmd += ["-params-file", params_file]
-        else:
-            if max_shard_size:
-                cmd += ["-max-shard-size", max_shard_size]
-            if target_test_count:
-                cmd += ["-target-test-count", target_test_count]
-            if target_duration_secs:
-                cmd += ["-target-duration-secs", target_duration_secs]
-            if per_test_timeout_secs:
-                cmd += ["-per-test-timeout-secs", per_test_timeout_secs]
-            if max_shards_per_env:
-                # TODO(10404): this conditional is only necessary for backwards
-                # compatibility; by only setting this flag when we want to use a value
-                # that's not the testsharder default, we can avoid breaking builds that
-                # run against old versions of fuchsia.git from before this flag was
-                # implemented. Once backwards compatibility is no longer needed and/or
-                # recipe versioning is complete, we can remove the default flag value
-                # from testsharder into the specs, and unconditionally set this flag.
-                cmd += ["-max-shards-per-env", max_shards_per_env]
-            for tag in tags:
-                cmd += ["-tag", tag]
-            if product_bundle_name:
-                cmd.extend(["-product-bundle-name", product_bundle_name])
-            if image_deps:
-                cmd.append("-image-deps")
-            if hermetic_deps:
-                cmd.append("-hermetic-deps")
-            if per_shard_package_repos:
-                cmd.append("-per-shard-package-repos")
-            if cache_test_packages:
-                cmd.append("-cache-test-packages")
-            if pave:
-                cmd.append("-pave")
-            if use_affected_tests:
-                cmd.extend(
-                    [
-                        "-affected-tests-multiply-threshold",
-                        affected_tests_multiply_threshold,
-                    ]
-                )
         if modifiers:
             input_json = [
                 m.render_to_jsonish() for m in self._combine_modifiers(modifiers)

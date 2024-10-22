@@ -255,13 +255,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             dimensions["gce"] = "1"
             dimensions["cores"] = "8"
 
-        # Default to the dynamically computed shard timeout, but allow
-        # overriding in case the dynamically computed timeouts are too short for
-        # some reason.
-        shard_timeout_secs = shard.timeout_secs
-        if test_spec.timeout_secs:
-            shard_timeout_secs = test_spec.timeout_secs
-
         cmd.extend(
             [
                 "./" + register_tool("botanist"),
@@ -297,7 +290,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     "-images",
                     image_manifest,
                     "-timeout",
-                    f"{int(shard_timeout_secs)}s",
+                    f"{int(shard.timeout_secs)}s",
                 ]
             )
 
@@ -567,7 +560,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             .with_io_timeout_secs(test_spec.swarming_io_timeout_secs)
             .with_grace_period_secs(test_spec.swarming_grace_period_secs)
             .with_execution_timeout_secs(
-                shard_timeout_secs + test_spec.botanist_grace_period_secs
+                shard.timeout_secs + test_spec.botanist_grace_period_secs
             )
             .with_outputs(outputs)
             .with_cipd_ensure_file(ensure_file)

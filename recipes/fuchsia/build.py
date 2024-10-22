@@ -439,28 +439,13 @@ def run_build_steps(
             "create test shards",
             testsharder_path=build_results.tool("testsharder"),
             build_dir=build_results.build_dir,
-            params_file=(
-                checkout.root_dir / spec.test.testsharder_params_path
-                if spec.test.testsharder_params_path
-                else None
-            ),
-            max_shard_size=spec.test.max_shard_size,
-            target_test_count=spec.test.target_test_count,
-            target_duration_secs=spec.test.target_shard_duration_secs,
-            per_test_timeout_secs=spec.test.per_test_timeout_secs,
-            max_shards_per_env=spec.test.max_shards_per_env,
+            params_file=checkout.root_dir / spec.test.testsharder_params_path,
             modifiers=modifiers,
-            tags=spec.build.environment_tags,
             use_affected_tests=use_affected_tests,
             affected_tests=affected_tests,
-            affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
             # Only run affected tests when collecting incremental coverage.
             affected_only=props.affected_tests_only and affected_tests,
-            product_bundle_name=build_results.product_bundle_name,
-            image_deps=spec.test.use_cas_for_images,
-            hermetic_deps=spec.test.use_cas,
-            pave=spec.test.pave,
             disabled_device_types=spec.test.disabled_device_types,
             skip_unaffected_tests=(
                 spec.test.skip_unaffected_tests
@@ -471,8 +456,6 @@ def run_build_steps(
                 and not checkout.contains_integration_patch
                 and not api.recipe_testing.enabled
             ),
-            per_shard_package_repos=spec.test.per_shard_package_repos,
-            cache_test_packages=spec.test.cache_test_packages,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:
@@ -674,7 +657,6 @@ def GenTests(api):
         sdk_subbuild=False,
         run_tests=True,
         gcs_bucket=None,
-        pave=True,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
         max_attempts_per_test=0,
@@ -696,12 +678,6 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                max_shard_size=0,
-                target_test_count=0,
-                target_shard_duration_secs=10 * 60,
-                per_test_timeout_secs=5 * 60,
-                max_shards_per_env=8,
-                timeout_secs=30 * 60,
                 pool="fuchsia.tests",
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
@@ -710,7 +686,6 @@ def GenTests(api):
                 default_service_account="service_account",
                 targets_serial=True,
                 test_on_gce=test_on_gce,
-                pave=pave,
                 catapult_dashboard_master=catapult_dashboard_master,
                 catapult_dashboard_bot=catapult_dashboard_bot,
                 max_attempts_per_test=max_attempts_per_test,

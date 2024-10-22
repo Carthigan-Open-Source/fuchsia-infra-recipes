@@ -552,8 +552,6 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                max_shard_size=0,
-                timeout_secs=30 * 60,
                 pool="fuchsia.tests",
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,

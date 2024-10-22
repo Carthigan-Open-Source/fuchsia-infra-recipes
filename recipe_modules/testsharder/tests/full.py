@@ -20,13 +20,10 @@ PROPERTIES = {
     "disabled_device_types": Property(
         kind=List(str), help="The device types to not return shards for", default=()
     ),
-    "use_params_file": Property(
-        kind=bool, help="Whether to use the params-file", default=False
-    ),
 }
 
 
-def RunSteps(api, multiplied_tests, disabled_device_types, use_params_file):
+def RunSteps(api, multiplied_tests, disabled_device_types):
     multiplier_unittests(api)
     should_skip_unittests()
     run_all_tests_unittests(api)
@@ -39,31 +36,15 @@ def RunSteps(api, multiplied_tests, disabled_device_types, use_params_file):
         "shard test specs",
         testsharder_path="path/to/testsharder",
         build_dir=api.path.start_dir / "out",
-        params_file=api.path.start_dir / "params-file" if use_params_file else None,
-        max_shard_size=200,
-        # It's actually invalid to pass both `target_test_count` and
-        # `target_duration_secs` to the testshadder executable; we just do it
-        # here for code coverage.
-        target_test_count=200,
-        target_duration_secs=10 * 60,
-        per_test_timeout_secs=5 * 60,
-        max_shards_per_env=8,
+        params_file=api.path.start_dir / "params-file",
         modifiers=modifiers,
         output_file=api.path.start_dir / "leak_output_here",
-        tags=("one-tag", "two-tag", "red-tag", "blue-tag"),
         use_affected_tests=True,
         affected_tests=["foo", "bar"],
-        affected_tests_multiply_threshold=1,
         affected_tests_max_attempts=1,
         affected_only=True,
-        product_bundle_name="core.x64",
-        image_deps=True,
-        hermetic_deps=True,
-        pave=True,
         disabled_device_types=disabled_device_types,
         skip_unaffected_tests=True,
-        per_shard_package_repos=True,
-        cache_test_packages=True,
     )
 
     # pylint: disable=pointless-statement
@@ -309,7 +290,7 @@ def GenTests(api):
 
     yield (
         api.test("basic")
-        + api.properties(disabled_device_types=["NUC"], use_params_file=True)
+        + api.properties(disabled_device_types=["NUC"])
         + shards_data()
     )
 

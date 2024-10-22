@@ -150,8 +150,7 @@ def RunSteps(
         "create test shards",
         testsharder_path=build_results.tool("testsharder"),
         build_dir=build_results.build_dir,
-        tags=[],
-        product_bundle_name="core.x64",
+        params_file=checkout_root / "params-file",
     )
 
     if extract_artifacts:
@@ -166,7 +165,6 @@ def RunSteps(
             api.buildbucket.build,
             Fuchsia.Test(
                 pool="PLACEHOLDER.POOL",
-                pave=True,
                 swarming_grace_period_secs=30,
                 botanist_grace_period_secs=60,
             ),
