@@ -1560,13 +1560,20 @@
   },
   {
     "cmd": [],
-    "name": "collect builds"
+    "name": "process builds"
   },
   {
     "cmd": [],
-    "name": "collect builds.collect",
+    "name": "process builds.collect builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.collect builds.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1577,6 +1584,7 @@
       "cr-buildbucket.appspot.com",
       "-interval",
       "20s",
+      "-eager",
       "8945511751514863188"
     ],
     "infra_step": true,
@@ -1592,10 +1600,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect builds.collect.wait",
+    "name": "process builds.collect builds.collect.wait",
     "timeout": 86400.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1618,10 +1626,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect builds.collect.get",
+    "name": "process builds.collect builds.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"8945511751514863188\"}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",

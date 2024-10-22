@@ -1195,13 +1195,23 @@
   },
   {
     "cmd": [],
-    "name": "collect builds"
+    "name": "process builds",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "collect builds.collect",
+    "name": "process builds.collect builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.collect builds.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1212,6 +1222,7 @@
       "cr-buildbucket.appspot.com",
       "-interval",
       "20s",
+      "-eager",
       "8945511751514863184",
       "8945511751514863185"
     ],
@@ -1228,10 +1239,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect builds.collect.wait",
+    "name": "process builds.collect builds.collect.wait",
     "timeout": 86400.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1254,10 +1265,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect builds.collect.get",
+    "name": "process builds.collect builds.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"8945511751514863184\"}}, {\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"8945511751514863185\"}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -1374,7 +1385,10 @@
   },
   {
     "cmd": [],
-    "name": "download test orchestration inputs"
+    "name": "process builds.download test orchestration inputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1400,18 +1414,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.read infra revision",
+    "name": "process builds.download test orchestration inputs.read infra revision",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
       "@@@STEP_LOG_END@infra.sha1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "download test orchestration inputs.install infra/tools/luci/cas",
+    "name": "process builds.download test orchestration inputs.install infra/tools/luci/cas",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1439,9 +1453,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.install infra/tools/luci/cas.ensure package directory",
+    "name": "process builds.download test orchestration inputs.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1470,9 +1484,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.install infra/tools/luci/cas.ensure_installed",
+    "name": "process builds.download test orchestration inputs.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1510,9 +1524,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.download test orchestration inputs",
+    "name": "process builds.download test orchestration inputs.download test orchestration inputs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1539,9 +1553,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load skipped shards",
+    "name": "process builds.download test orchestration inputs.load skipped shards",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@skipped_shards.json@\"\"@@@",
       "@@@STEP_LOG_END@skipped_shards.json@@@"
     ]
@@ -1570,9 +1584,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load task requests",
+    "name": "process builds.download test orchestration inputs.load task requests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@task_requests.json@[@@@",
       "@@@STEP_LOG_LINE@task_requests.json@  {@@@",
       "@@@STEP_LOG_LINE@task_requests.json@    \"name\": \"QEMU\",@@@",
@@ -1655,9 +1669,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load fint set metadata",
+    "name": "process builds.download test orchestration inputs.load fint set metadata",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@{@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@  \"board\": \"board.gni\",@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@  \"optimize\": \"debug\",@@@",
@@ -1691,9 +1705,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load generated sources",
+    "name": "process builds.download test orchestration inputs.load generated sources",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources/out/default/bye.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources/out/default/hi.txt@@@",
       "@@@STEP_LOG_END@listdir@@@"
@@ -1723,9 +1737,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load triage sources",
+    "name": "process builds.download test orchestration inputs.load triage sources",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@triage_sources.json@[@@@",
       "@@@STEP_LOG_LINE@triage_sources.json@  \"triage/config.triage\",@@@",
       "@@@STEP_LOG_LINE@triage_sources.json@  \"other/triage/config.triage\"@@@",
@@ -1735,13 +1749,16 @@
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}"
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.get packages",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1768,18 +1785,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1807,9 +1824,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1838,9 +1855,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1875,17 +1892,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy generated sources to checkout"
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/gsutil"
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/gsutil.get packages",
+    "name": "process builds.copy generated sources to checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.ensure infra/3pp/tools/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.ensure infra/3pp/tools/gsutil.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1912,18 +1935,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/gsutil.get packages.read ensure file",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1951,9 +1974,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1982,9 +2005,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2020,7 +2043,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get build-ids.json"
+    "name": "process builds.get build-ids.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2046,8 +2072,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read build-ids.json",
+    "name": "process builds.read build-ids.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@{@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@  \"malformed_id\": \"//src/sys/appmgr/integration_tests/logs:log_tests_bin\",@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@  \"valid_id\": \"//expected/valid/test\"@@@",
@@ -2077,8 +2104,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get ctf_fidl_mangled_to_api_mapping.json",
+    "name": "process builds.get ctf_fidl_mangled_to_api_mapping.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2104,142 +2132,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get test_coverage_report.plasa.json",
+    "name": "process builds.get test_coverage_report.plasa.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
-      "--source_dir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
-      "--dest_dir",
-      "[START_DIR]/fuchsia"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "copy generated sources to checkout (2)"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://None/builds/8945511751514863185/build-ids.json",
-      "[CLEANUP]/tmp_tmp_5"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get build-ids.json (2)"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/tmp_tmp_5",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read build-ids.json (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tmp_tmp_5@{@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_5@  \"malformed_id\": \"//src/sys/appmgr/integration_tests/logs:log_tests_bin\",@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_5@  \"valid_id\": \"//expected/valid/test\"@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_5@}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://None/builds/8945511751514863185/ctf_fidl_mangled_to_api_mapping.json",
-      "[CLEANUP]/tmp_tmp_6"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get ctf_fidl_mangled_to_api_mapping.json (2)"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://None/builds/8945511751514863185/test_coverage_report.plasa.json",
-      "[CLEANUP]/tmp_tmp_7"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get test_coverage_report.plasa.json (2)"
-  },
-  {
     "cmd": [],
-    "name": "install infra/tools/luci/swarming"
+    "name": "process builds.install infra/tools/luci/swarming",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2266,9 +2170,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install infra/tools/luci/swarming.ensure package directory",
+    "name": "process builds.install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2297,9 +2201,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install infra/tools/luci/swarming.ensure_installed",
+    "name": "process builds.install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2349,8 +2253,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect",
+    "name": "process builds.collect",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\",@@@",
@@ -2467,7 +2372,10 @@
   },
   {
     "cmd": [],
-    "name": "process result for Linux"
+    "name": "process builds.process result for Linux",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2493,9 +2401,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for Linux.extract",
+    "name": "process builds.process result for Linux.extract",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2521,15 +2429,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for Linux.get extracted files",
+    "name": "process builds.process result for Linux.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "process result for QEMU-(2)"
+    "name": "process builds.process result for QEMU-(2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2555,9 +2466,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for QEMU-(2).extract",
+    "name": "process builds.process result for QEMU-(2).extract",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2583,15 +2494,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for QEMU-(2).get extracted files",
+    "name": "process builds.process result for QEMU-(2).get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "process result for QEMU-(3)"
+    "name": "process builds.process result for QEMU-(3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2617,9 +2531,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for QEMU-(3).extract",
+    "name": "process builds.process result for QEMU-(3).extract",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2645,10 +2559,151 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "process result for QEMU-(3).get extracted files",
+    "name": "process builds.process result for QEMU-(3).get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
+      "--source_dir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
+      "--dest_dir",
+      "[START_DIR]/fuchsia"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process builds.copy generated sources to checkout (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://None/builds/8945511751514863185/build-ids.json",
+      "[CLEANUP]/tmp_tmp_5"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process builds.get build-ids.json (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_5",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process builds.read build-ids.json (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@listdir@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_5@{@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_5@  \"malformed_id\": \"//src/sys/appmgr/integration_tests/logs:log_tests_bin\",@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_5@  \"valid_id\": \"//expected/valid/test\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_5@}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://None/builds/8945511751514863185/ctf_fidl_mangled_to_api_mapping.json",
+      "[CLEANUP]/tmp_tmp_6"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process builds.get ctf_fidl_mangled_to_api_mapping.json (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://None/builds/8945511751514863185/test_coverage_report.plasa.json",
+      "[CLEANUP]/tmp_tmp_7"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process builds.get test_coverage_report.plasa.json (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -198,7 +198,7 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         return _SplitBuilder(project, bucket, name)
 
-    def collect(self, build_ids, extra_fields=frozenset()):
+    def collect(self, build_ids, extra_fields=frozenset(), eager=False):
         """Collects builds with the provided build_ids.
 
         Args:
@@ -206,6 +206,7 @@ class SubbuildApi(recipe_api.RecipeApi):
           presentation (StepPresentation): The presentation to add logs to.
           extra_fields (set): Extra fields to include in the buildbucket
             response.
+          eager (bool): Passed through to builbucket.collect_builds().
 
         Returns:
           A map from build IDs to the corresponding SubbuildResult.
@@ -220,9 +221,14 @@ class SubbuildApi(recipe_api.RecipeApi):
             timeout=COLLECT_TIMEOUT,
             step_name="collect",
             fields=bb_fields,
+            eager=eager,
         )
 
-        failed_builds = [b for b in builds.values() if b.status != common_pb2.SUCCESS]
+        failed_builds = [
+            b
+            for b in builds.values()
+            if b.status != common_pb2.SUCCESS and b.status & common_pb2.ENDED_MASK
+        ]
         if failed_builds:
             task_ids = [
                 self.m.buildbucket.backend_task_id_from_build(b) for b in failed_builds
@@ -262,6 +268,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 builder=build.builder.builder, build_id=build.id, build_proto=build
             )
             for build in builds.values()
+            if build.status & common_pb2.ENDED_MASK
         }
         return collections.OrderedDict(
             sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))

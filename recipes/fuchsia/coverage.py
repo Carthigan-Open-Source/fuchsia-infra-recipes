@@ -140,7 +140,6 @@ def RunSteps(api, props):
         # append the paths to the checkout root to make them absolute.
         instrumentation_files = [checkout.root_dir / f for f in profile_source_list]
 
-    builds = collect_builds(api, build_ids)
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
@@ -152,77 +151,124 @@ def RunSteps(api, props):
     testing_skipped = True
     failed_builds_summaries = []
     build_ids_to_labels = {}
-    for build in builds:
-        skipped_because_unaffected = get_output_property(
-            build, "skipped_because_unaffected"
-        )
-        affected_tests_no_work = get_output_property(build, "affected_tests_no_work")
-        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
-        # If skipping all unaffected tests, the build may not have run any
-        # tests if there were no affected tests.
-        no_tests_run = (
-            props.affected_tests_only
-            and build.status == common_pb2.SUCCESS
-            and (not task_ids or len(list(task_ids)) == 0)
-        )
-        if (
-            skipped_because_unaffected or affected_tests_no_work or no_tests_run
-        ) and not api.recipe_testing.enabled:
-            continue
-        testing_skipped = False
-        orchestration_inputs_hash = get_output_property(
-            build, api.build.test_orchestration_inputs_property_name(False)
-        )
-        if not orchestration_inputs_hash:
-            # Only return an InfraFailure if all failures are infra failures.
-            # Otherwise, return a StepFailure.
-            if build.status == common_pb2.FAILURE:
-                exception_type = api.step.StepFailure
-            failed_builds_summaries.append(build.summary_markdown)
-            continue
-        if not orchestration_inputs:
-            orchestration_inputs = api.build.download_test_orchestration_inputs(
-                orchestration_inputs_hash
-            )
-        # Collect generated sources from all builds.
-        if api.path.exists(orchestration_inputs.generated_sources_root):
-            api.python3(
-                "copy generated sources to checkout",
-                [
-                    api.resource("copy_sources.py"),
-                    "--source_dir",
-                    orchestration_inputs.generated_sources_root,
-                    "--dest_dir",
-                    checkout.root_dir,
-                ],
-            )
-        # Collect build-ids.json for all builds.
-        build_ids_file = api.path.mkstemp()
-        api.artifacts.gcs_bucket = get_output_property(build, "artifact_gcs_bucket")
-        api.artifacts.namespace = build.id
-        api.artifacts.download(
-            "get build-ids.json",
-            "build-ids.json",
-            build_ids_file,
-        )
-        build_ids_json = api.file.read_json(
-            "read build-ids.json",
-            build_ids_file,
-            test_data={
-                "malformed_id": "//src/sys/appmgr/integration_tests/logs:log_tests_bin",
-                "valid_id": "//expected/valid/test",
-            },
-        )
-        build_ids_to_labels.update(build_ids_json)
-
-        # Collect FIDL mapping and PlaSA definition for CTF coverage.
-        if is_ctf_coverage(api):
-            if fidl_api_mapping_list is None:
-                fidl_api_mapping_list = download_artifact(
-                    api, FIDL_API_MAPPING_LIST, build.id, errors
+    # Configure context of uploaded artifacts to get debug_symbol url.
+    api.artifacts.gcs_bucket = props.artifact_gcs_bucket
+    summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
+    covargs_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("covargs_inputs"))
+    builds_to_collect = set(build_ids)
+    with api.step.nest("process builds"):
+        while len(builds_to_collect) > 0:
+            builds_to_collect = sorted(builds_to_collect)
+            builds = collect_builds(api, builds_to_collect, eager=True)
+            for build in builds:
+                builds_to_collect.remove(str(build.id))
+                skipped_because_unaffected = get_output_property(
+                    build, "skipped_because_unaffected"
                 )
-            if plasa_list is None:
-                plasa_list = download_artifact(api, PLASA_LIST, build.id, errors)
+                affected_tests_no_work = get_output_property(
+                    build, "affected_tests_no_work"
+                )
+                task_ids = get_output_property(build, TASK_IDS_PROPERTY)
+                # If skipping all unaffected tests, the build may not have run any
+                # tests if there were no affected tests.
+                no_tests_run = (
+                    props.affected_tests_only
+                    and build.status == common_pb2.SUCCESS
+                    and (not task_ids or len(list(task_ids)) == 0)
+                )
+                if (
+                    skipped_because_unaffected or affected_tests_no_work or no_tests_run
+                ) and not api.recipe_testing.enabled:
+                    continue
+                testing_skipped = False
+                orchestration_inputs_hash = get_output_property(
+                    build, api.build.test_orchestration_inputs_property_name(False)
+                )
+                if not orchestration_inputs_hash:
+                    # Only return an InfraFailure if all failures are infra failures.
+                    # Otherwise, return a StepFailure.
+                    if build.status == common_pb2.FAILURE:
+                        exception_type = api.step.StepFailure
+                    failed_builds_summaries.append(build.summary_markdown)
+                    continue
+                if not orchestration_inputs:
+                    orchestration_inputs = api.build.download_test_orchestration_inputs(
+                        orchestration_inputs_hash
+                    )
+                # Collect generated sources from all builds.
+                if api.path.exists(orchestration_inputs.generated_sources_root):
+                    api.python3(
+                        "copy generated sources to checkout",
+                        [
+                            api.resource("copy_sources.py"),
+                            "--source_dir",
+                            orchestration_inputs.generated_sources_root,
+                            "--dest_dir",
+                            checkout.root_dir,
+                        ],
+                    )
+                # Collect build-ids.json for all builds.
+                build_ids_file = api.path.mkstemp()
+                api.artifacts.gcs_bucket = get_output_property(
+                    build, "artifact_gcs_bucket"
+                )
+                api.artifacts.namespace = build.id
+                api.artifacts.download(
+                    "get build-ids.json",
+                    "build-ids.json",
+                    build_ids_file,
+                )
+                build_ids_json = api.file.read_json(
+                    "read build-ids.json",
+                    build_ids_file,
+                    test_data={
+                        "malformed_id": "//src/sys/appmgr/integration_tests/logs:log_tests_bin",
+                        "valid_id": "//expected/valid/test",
+                    },
+                )
+                build_ids_to_labels.update(build_ids_json)
+
+                # Collect FIDL mapping and PlaSA definition for CTF coverage.
+                if is_ctf_coverage(api):
+                    if fidl_api_mapping_list is None:
+                        fidl_api_mapping_list = download_artifact(
+                            api, FIDL_API_MAPPING_LIST, build.id, errors
+                        )
+                    if plasa_list is None:
+                        plasa_list = download_artifact(
+                            api, PLASA_LIST, build.id, errors
+                        )
+
+                builder = build.builder.builder
+                version_type = CLANG_TYPE
+                if ".rs" in props.coverage_builders[builder]:
+                    version_type = RUST_TYPE
+                task_ids = get_output_property(build, TASK_IDS_PROPERTY)
+                if not task_ids:
+                    continue
+                # All tasks should have been completed, so there's no need to have a timeout.
+                results = api.swarming.collect(
+                    "collect",
+                    list(task_ids),
+                    output_dir=api.path.mkdtemp("swarming"),
+                )
+                for result in results:
+                    if not result.success:
+                        continue
+                    with api.step.nest(f"process result for {result.name}"):
+                        results_dir = api.testing.extract_test_results(
+                            step_name="extract",
+                            task_result=result,
+                        )
+                        summary_files[version_type].append(
+                            results_dir / api.testing.TEST_SUMMARY_JSON
+                        )
+                        covargs_inputs_tree.register_link(
+                            target=results_dir,
+                            linkname=covargs_inputs_tree.root.joinpath(
+                                f"{build.builder.builder}-{result.name}"
+                            ),
+                        )
 
     if testing_skipped:
         # TODO(fxbug.dev/119485): Point to fuchsia.dev instead.
@@ -243,45 +289,10 @@ def RunSteps(api, props):
             else "no orchestration inputs found"
         )
 
-    # Configure context of uploaded artifacts to get debug_symbol url.
-    api.artifacts.gcs_bucket = props.artifact_gcs_bucket
-    summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
-    covargs_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("covargs_inputs"))
-    for build in builds:
-        builder = build.builder.builder
-        version_type = CLANG_TYPE
-        if ".rs" in props.coverage_builders[builder]:
-            version_type = RUST_TYPE
-        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
-        if not task_ids:
-            continue
-        # All tasks should have been completed, so there's no need to have a timeout.
-        results = api.swarming.collect(
-            "collect",
-            list(task_ids),
-            output_dir=api.path.mkdtemp("swarming"),
-        )
-        for result in results:
-            if not result.success:
-                continue
-            with api.step.nest(f"process result for {result.name}"):
-                results_dir = api.testing.extract_test_results(
-                    step_name="extract",
-                    task_result=result,
-                )
-                summary_files[version_type].append(
-                    results_dir / api.testing.TEST_SUMMARY_JSON
-                )
-                covargs_inputs_tree.register_link(
-                    target=results_dir,
-                    linkname=covargs_inputs_tree.root.joinpath(
-                        f"{build.builder.builder}-{result.name}"
-                    ),
-                )
-
     if not summary_files[CLANG_TYPE] and not summary_files[RUST_TYPE]:
         raise api.step.StepFailure("no summary files could be retrieved")
 
+    api.artifacts.gcs_bucket = props.artifact_gcs_bucket
     # The covargs tool must be run from the build dir since it deals with
     # relative filepaths to the build dir. The build dir is expected to be
     # "checkout_root/out/not-default" as set in api.build.gen().
@@ -381,9 +392,9 @@ def get_builds(api, builder_names, affected_tests_only=False, collect_absolute=F
     return [build.build_id for build in builds.values()]
 
 
-def collect_builds(api, build_ids):
+def collect_builds(api, build_ids, eager=False):
     with api.step.nest("collect builds"):
-        builds = api.subbuild.collect(build_ids)
+        builds = api.subbuild.collect(build_ids, eager=eager)
         return [build.build_proto for build in builds.values()]
 
 
@@ -780,7 +791,7 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
 def GenTests(api):
     collect_steps = (
         api.step_data(
-            "collect",
+            "process builds.collect",
             api.swarming.collect(
                 [
                     api.swarming.task_result(
@@ -809,10 +820,10 @@ def GenTests(api):
         )
         + api.testing.task_requests_step_data(
             [api.testing.task_request_jsonish()],
-            "download test orchestration inputs.load task requests",
+            "process builds.download test orchestration inputs.load task requests",
         )
         + api.step_data(
-            "download test orchestration inputs.load triage sources",
+            "process builds.download test orchestration inputs.load triage sources",
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
     )
@@ -907,7 +918,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )
 
@@ -923,10 +934,10 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
-        + api.step_data(f"get {FIDL_API_MAPPING_LIST}", retcode=1)
-        + api.step_data(f"get {PLASA_LIST}", retcode=1)
+        + api.step_data(f"process builds.get {FIDL_API_MAPPING_LIST}", retcode=1)
+        + api.step_data(f"process builds.get {PLASA_LIST}", retcode=1)
     )
 
     yield (
@@ -942,7 +953,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_led_build, coverage_build_without_tasks],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )
 
@@ -958,7 +969,7 @@ def GenTests(api):
         )
         + collect_steps
         + api.buildbucket.simulated_collect_output(
-            step_name="collect builds.collect",
+            step_name="process builds.collect builds.collect",
             builds=[coverage_build, coverage_build_without_tasks],
         )
     )
@@ -969,7 +980,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build_without_tasks],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )
 
@@ -981,7 +992,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build_with_infra_failure, coverage_build_with_failure],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )
 
@@ -991,7 +1002,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build_with_no_affected_tests],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )
 
@@ -1001,7 +1012,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build_with_skipped_build],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )
 
@@ -1019,7 +1030,7 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_rust_build, coverage_build_without_tasks],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
         + api.step_data(
             "check malformed binaries.read malformed binaries",
@@ -1036,10 +1047,10 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
         + api.step_data(
-            "read build-ids.json",
+            "process builds.read build-ids.json",
             api.file.read_json(
                 {
                     "valid_id": "//expected/valid/test",
@@ -1062,6 +1073,6 @@ def GenTests(api):
         + api.subbuild.child_build_steps(
             builds=[coverage_build],
             launch_step="launch builders",
-            collect_step="collect builds",
+            collect_step="process builds.collect builds",
         )
     )

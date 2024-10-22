@@ -1150,13 +1150,20 @@
   },
   {
     "cmd": [],
-    "name": "collect builds"
+    "name": "process builds"
   },
   {
     "cmd": [],
-    "name": "collect builds.collect",
+    "name": "process builds.collect builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.collect builds.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1167,6 +1174,7 @@
       "cr-buildbucket.appspot.com",
       "-interval",
       "20s",
+      "-eager",
       "8945511751514863185"
     ],
     "infra_step": true,
@@ -1182,10 +1190,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect builds.collect.wait",
+    "name": "process builds.collect builds.collect.wait",
     "timeout": 86400.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1208,10 +1216,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "collect builds.collect.get",
+    "name": "process builds.collect builds.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"8945511751514863185\"}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -1274,7 +1282,10 @@
   },
   {
     "cmd": [],
-    "name": "download test orchestration inputs"
+    "name": "process builds.download test orchestration inputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1300,18 +1311,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.read infra revision",
+    "name": "process builds.download test orchestration inputs.read infra revision",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
       "@@@STEP_LOG_END@infra.sha1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "download test orchestration inputs.install infra/tools/luci/cas",
+    "name": "process builds.download test orchestration inputs.install infra/tools/luci/cas",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1339,9 +1350,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.install infra/tools/luci/cas.ensure package directory",
+    "name": "process builds.download test orchestration inputs.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1370,9 +1381,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.install infra/tools/luci/cas.ensure_installed",
+    "name": "process builds.download test orchestration inputs.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1410,9 +1421,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.download test orchestration inputs",
+    "name": "process builds.download test orchestration inputs.download test orchestration inputs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1439,9 +1450,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load skipped shards",
+    "name": "process builds.download test orchestration inputs.load skipped shards",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@skipped_shards.json@\"\"@@@",
       "@@@STEP_LOG_END@skipped_shards.json@@@"
     ]
@@ -1470,9 +1481,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load task requests",
+    "name": "process builds.download test orchestration inputs.load task requests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@task_requests.json@\"\"@@@",
       "@@@STEP_LOG_END@task_requests.json@@@"
     ]
@@ -1501,9 +1512,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load fint set metadata",
+    "name": "process builds.download test orchestration inputs.load fint set metadata",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@{@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@  \"board\": \"board.gni\",@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@  \"optimize\": \"debug\",@@@",
@@ -1537,9 +1548,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load generated sources",
+    "name": "process builds.download test orchestration inputs.load generated sources",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources/out/default/bye.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources/out/default/hi.txt@@@",
       "@@@STEP_LOG_END@listdir@@@"
@@ -1569,22 +1580,25 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load triage sources",
+    "name": "process builds.download test orchestration inputs.load triage sources",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@triage_sources.json@\"\"@@@",
       "@@@STEP_LOG_END@triage_sources.json@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}"
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.get packages",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1611,18 +1625,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1650,9 +1664,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1681,9 +1695,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "name": "process builds.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1718,17 +1732,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy generated sources to checkout"
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/gsutil"
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/gsutil.get packages",
+    "name": "process builds.copy generated sources to checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.ensure infra/3pp/tools/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process builds.ensure infra/3pp/tools/gsutil.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1755,18 +1775,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/gsutil.get packages.read ensure file",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1794,9 +1814,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1825,9 +1845,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
+    "name": "process builds.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1863,7 +1883,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get build-ids.json"
+    "name": "process builds.get build-ids.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1889,8 +1912,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read build-ids.json",
+    "name": "process builds.read build-ids.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@{@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@  \"malformed_id\": \"//src/sys/appmgr/integration_tests/logs:log_tests_bin\",@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@  \"valid_id\": \"//expected/valid/test\"@@@",
