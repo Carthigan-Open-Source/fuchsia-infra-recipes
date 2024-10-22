@@ -209,6 +209,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         commit_message,
         author_override=None,
         raise_on_failure=True,
+        wait_for_presubmit=True,
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -261,6 +262,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 author of the commit.
             raise_on_failure (bool): Whether to raise an exception if the
                 roll fails.
+            wait_for_presubmit (bool): Whether to wait for presubmit to complete.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
@@ -349,9 +351,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._force_submit(change)
             return change
 
-        # If uploading the CL for manual review, don't bother to wait for CQ,
+        # If uploading the CL for manual review or wait_for_presubmit is set to False, don't wait for CQ,
         # and don't try to submit/abandon.
-        if opts.reviewer_emails:
+        if opts.reviewer_emails or not wait_for_presubmit:
             change.presubmit_result = PresubmitResult.LEFT_FOR_MANUAL_REVIEW
             return change
 

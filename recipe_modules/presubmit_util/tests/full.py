@@ -8,10 +8,11 @@ from recipe_engine.recipe_api import Property
 from PB.recipe_modules.fuchsia.presubmit_util.options import Options, DownstreamProject
 
 DEPS = [
+    "fuchsia/auto_roller",
     "fuchsia/presubmit_util",
     "recipe_engine/buildbucket",
+    "recipe_engine/json",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
 ]
 
 
@@ -212,11 +213,19 @@ def GenTests(api):
         api.test("project_with_update_script")
         + api.properties(
             downstream_projects=[downstream_project(update_script="update.sh")],
+            roll_options=api.auto_roller.Options(
+                remote="https://example.googlesource.com/foo", dry_run=True
+            ),
+            wait_for_presubmit=False,
         )
         + api.step_data(
-            "trigger presubmits.build and upload sdk prebuilt to git.git push",
-            api.raw_io.stream_output_text(
-                "remote:   https://foobar.com/c/baz/+/1234 test"
+            "trigger presubmits.run update_script.get change details",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "status": "NEW",
+                }
             ),
         )
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=True)

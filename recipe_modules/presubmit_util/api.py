@@ -153,16 +153,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             assert (
                 not file_edits
             ), "If update_script is set for the downstream project, file_edits should be None."
-            with self.m.step.nest("build and upload sdk prebuilt to git"):
+            with self.m.step.nest("run update_script"):
                 root_checkout_dir, _ = self.m.git_checkout(
                     "https://"
                     + downstream_project.gerrit_host.replace("-review", "")
                     + "/"
                     + downstream_project.gerrit_project,
-                    # Patchfiles are not enabled on all Gerrit hosts, so we can't
-                    # assume that an arbitrary downstream project's host will
-                    # have them enabled.
-                    use_packfiles=False,
                     # Limit the depth to 1 since we only need the most recent version.
                     depth=1,
                 )
@@ -176,19 +172,30 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                             str(self.m.buildbucket.build.id),
                         ],
                     )
-                    self.m.git.commit(cl_subject)
 
-                    # Parse stdout of git push to get change number.
-                    # Pushing a commit to Gerrit for review should produce stdout containing a line of the form:
-                    # remote:   https://<hostname>/c/<project>/+/<change_num> <commit_msg> [NEW]
-                    push_stdout = self.m.git.upload_cl(
-                        stdout=self.m.raw_io.output_text()
-                    ).stdout
-                    lines = push_stdout.split("\n")
-                    for line in lines:
-                        match = re.search(r"\/\+\/(\d+)", line)
-                        if match:
-                            change_num = match.group(1)
+                    change = self.m.auto_roller.attempt_roll(
+                        self.m.auto_roller.Options(
+                            remote="https://"
+                            + downstream_project.gerrit_host.replace("-review", "")
+                            + "/"
+                            + downstream_project.gerrit_project,
+                            # Never submit the change, it is only used to run presubmit
+                            dry_run=True,
+                            push_options=["banned-words~skip"],
+                            push_timeout_secs=60 * 60,
+                            labels_to_set={
+                                downstream_project.presubmit_trigger_label: 1,
+                                "Commit-Queue": 0,
+                            },
+                            commit_untracked=True,
+                        ),
+                        repo_dir=root_checkout_dir,
+                        commit_message=cl_subject,
+                        wait_for_presubmit=False,
+                    )
+
+                    details = change.get_details("get change details")
+                    return details["_number"], None
 
         # Optionally create a CL.
         # In certain cases need not edit any files to meaningfully
