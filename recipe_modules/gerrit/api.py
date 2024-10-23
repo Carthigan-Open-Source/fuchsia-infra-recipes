@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import functools
+from typing import Optional, Union
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -215,6 +216,54 @@ class GerritApi(recipe_api.RecipeApi):
         return self._run(
             name=name, subcmd="set-review", input_json=input_json, **kwargs
         )
+
+    def wip(
+        self,
+        name: str,
+        change_id: Union[str, int],
+        message: Optional[str] = None,
+        **kwargs,
+    ):
+        """Marks a change as work-in-progress.
+
+        Args:
+          name: The name of the step.
+          change_id: A change ID that uniquely defines a change on the host.
+          message: A message to be added as a review comment.
+          **kwargs: Passed through to __call__().
+        """
+        input_json = {
+            "change_id": str(change_id),
+            "input": {},
+        }
+        if message:
+            input_json["input"]["message"] = message
+
+        return self._run(name=name, subcmd="wip", input_json=input_json, **kwargs)
+
+    def ready(
+        self,
+        name: str,
+        change_id: Union[str, int],
+        message: Optional[str] = None,
+        **kwargs,
+    ):
+        """Marks a change as ready-for-review (or no longer work-in-progress).
+
+        Args:
+          name: The name of the step.
+          change_id: A change ID that uniquely defines a change on the host.
+          message: A message to be added as a review comment.
+          **kwargs: Passed through to __call__().
+        """
+        input_json = {
+            "change_id": str(change_id),
+            "input": {},
+        }
+        if message:
+            input_json["input"]["message"] = message
+
+        return self._run(name=name, subcmd="ready", input_json=input_json, **kwargs)
 
     def submit(self, name, change_id, **kwargs):
         """Submit a change a repository.

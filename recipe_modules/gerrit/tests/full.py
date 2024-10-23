@@ -70,6 +70,9 @@ def RunSteps(api):
         ignore_automatic_attention_set_rules=True,
     )
 
+    api.gerrit.wip("wip", change_id, message="Setting Work-in-Progress.")
+    api.gerrit.ready("ready", change_id, message="Setting Ready-for-Review.")
+
     api.gerrit.submit(
         "submit",
         change_id,
