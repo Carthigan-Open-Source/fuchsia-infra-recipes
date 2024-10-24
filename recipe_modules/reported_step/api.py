@@ -2,9 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import json
 from recipe_engine import recipe_api
-from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
+from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult, TestStatus
 
 # step_name must include all parents steps separated by | (pipe), this is the
 # default for `step.name` e.g. parent|nested|step
@@ -104,24 +103,22 @@ class PreparedStep:
             if self._test_status is not None
             else self._status_to_test_result(self._step.presentation.status)
         )
-        expected = status == TestStatus.PASS
 
-        test_result = {
-            "testId": self._test_id,
-            "expected": expected,
-            "summaryHtml": _build_summary_html(self._logs_to_links()),
-            "status": TestStatus.Name(status),
-        }
+        test_result = TestResult(
+            test_id=self._test_id,
+            expected=status == TestStatus.PASS,
+            summary_html=_build_summary_html(self._logs_to_links()),
+            status=status,
+        )
 
         cmd = [
             "vpython3",
             self._resultdb_resource,
-            json.dumps(test_result),
+            self._api.proto.encode(test_result, "JSONPB"),
         ]
 
-        if self._artifacts:
-            for name, contents in self._artifacts.items():
-                cmd.extend(["--artifact", name, self._artifact_to_raw_input(contents)])
+        for name, contents in self._artifacts.items():
+            cmd.extend(["--artifact", name, self._artifact_to_raw_input(contents)])
 
         if not self._api.runtime.in_global_shutdown:
             self._api.step(

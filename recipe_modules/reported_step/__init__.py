@@ -4,6 +4,7 @@
 
 DEPS = [
     "recipe_engine/buildbucket",
+    "recipe_engine/proto",
     "recipe_engine/raw_io",
     "recipe_engine/resultdb",
     "recipe_engine/runtime",
