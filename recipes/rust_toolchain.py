@@ -49,6 +49,8 @@ PackageInfo = namedtuple(
     ],
 )
 
+DEFAULT_LLVM_REPO = "https://llvm.googlesource.com/llvm-project"
+
 
 def RunSteps(api, props):
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
@@ -67,7 +69,10 @@ def RunSteps(api, props):
 
     host_platform = api.cipd_util.platform_name
     use_breakpad = host_platform == "linux-amd64"
-    llvm_head = props.product == "rust_newllvm"
+    # TODO: remove this once all Rust builders set the llvm_revision
+    # property.
+    force_use_llvm_head = props.product == "rust_newllvm"
+    used_vanilla_llvm = False
     cipd_dir = fetch_cipd_packages(
         api, rust_dir, host_platform, use_breakpad, use_upstream_stage0
     )
@@ -81,30 +86,35 @@ def RunSteps(api, props):
             "0644",
         )
 
-    with api.context(cwd=rust_dir.joinpath("src", "llvm-project")):
-        if llvm_head:
-            llvm_repository = props.llvm_repository
-            llvm_ref = props.llvm_ref
-            api.step(
-                "checkout LLVM head",
-                [
-                    api.resource("checkout_llvm_head.sh"),
-                    llvm_repository,
-                    llvm_ref,
-                ],
+    llvm_dir = rust_dir / "src" / "llvm-project"
+    with api.step.nest("update llvm"), api.context(cwd=llvm_dir):
+        llvm_ref = "refs/heads/main"
+        if force_use_llvm_head:
+            llvm_repo, llvm_revision = checkout_llvm(
+                api, llvm_dir, props.llvm_repository or DEFAULT_LLVM_REPO, llvm_ref
             )
+            used_vanilla_llvm = True
         else:
-            llvm_repository = api.step(
-                "get LLVM repository",
-                ["git", "remote", "get-url", "origin"],
-                stdout=api.raw_io.output_text(name="llvm-repository"),
-            ).stdout.strip()
-            llvm_ref = None
-        llvm_revision = api.step(
-            "get LLVM revision",
-            ["git", "rev-parse", "HEAD"],
-            stdout=api.raw_io.output_text(name="llvm-revision"),
-        ).stdout.strip()
+            llvm_repo, llvm_revision = checkout_llvm(
+                api, llvm_dir, props.llvm_repository, props.llvm_revision
+            )
+            if llvm_repo:
+                used_vanilla_llvm = True
+            else:
+                # LLVM properties are not explicitly defined.
+                # Do no change the llvm-project under the rust repo
+                # Only read the repo url and revision.
+                llvm_ref = None
+                llvm_repo = api.step(
+                    "get LLVM repository",
+                    ["git", "remote", "get-url", "origin"],
+                    stdout=api.raw_io.output_text(name="llvm-repository"),
+                ).stdout.strip()
+                llvm_revision = api.step(
+                    "get LLVM revision",
+                    ["git", "rev-parse", "HEAD"],
+                    stdout=api.raw_io.output_text(name="llvm-revision"),
+                ).stdout.strip()
 
     # build rust
     staging_dir = api.path.start_dir / "staging"
@@ -159,7 +169,7 @@ def RunSteps(api, props):
                 channel,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
-            + (["--llvm-is-vanilla"] if llvm_head else []),
+            + (["--llvm-is-vanilla"] if used_vanilla_llvm else []),
             stdout=api.raw_io.output_text(
                 leak_to=build_dir / config_file, add_output_log=True
             ),
@@ -313,7 +323,9 @@ def RunSteps(api, props):
         rust_repository=props.remote,
         rust_ref=api.buildbucket.build.input.gitiles_commit.ref,
         llvm_revision=llvm_revision,
-        llvm_repository=props.llvm_repository,
+        llvm_repository=llvm_repo,
+        # TODO: Consider remove llvm_ref property if it is not used
+        # by other tools.
         llvm_ref=llvm_ref,
     )
     fail_if_exists = not props.ignore_existing_package
@@ -763,6 +775,38 @@ def exe(name, api):
     return name
 
 
+def checkout_llvm(api, llvm_dir, llvm_repo=None, llvm_revision=None):
+    if llvm_repo and llvm_revision:
+        return checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision)
+    # Check the gitilescommit property.
+    gitiles_commit = api.buildbucket.build.input.gitiles_commit
+    if gitiles_commit and "llvm-project" in gitiles_commit.project:
+        return checkout_llvm_impl(
+            api,
+            llvm_dir,
+            f"https://{gitiles_commit.host}/{gitiles_commit.project}",
+            gitiles_commit.id,
+        )
+    return None, None
+
+
+def checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision):
+    with api.context(cwd=llvm_dir):
+        git_remote_step = api.git(
+            "remote",
+            "remote",
+            stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("llvm"),
+        )
+        if "llvm" in git_remote_step.stdout.strip():
+            api.git("remove remote llvm", "remote", "remove", "llvm")
+        api.git.remote_add("llvm", llvm_repo)
+        api.git.fetch(repository="llvm", refspec=llvm_revision)
+        api.git.raw_checkout("FETCH_HEAD")
+        revision = api.git.rev_parse("HEAD")
+        return llvm_repo, revision
+
+
 def GenTests(api):
     recipe_arch_to_cipd_arch = {
         "intel": "amd64",
@@ -801,10 +845,14 @@ def GenTests(api):
                             channel="beta" if "beta" in branch else None,
                         )
                         + api.step_data(
-                            "get LLVM repository",
+                            "update llvm.get LLVM repository",
                             stdout=api.raw_io.output_text(
                                 "https://github.com/rust-lang/llvm-project.git"
                             ),
+                        )
+                        + api.step_data(
+                            "update llvm.get LLVM revision",
+                            stdout=api.raw_io.output_text("deadbeef"),
                         )
                     )
                     if platform != "win":
@@ -819,6 +867,16 @@ def GenTests(api):
                     if not legacy_stage0:
                         test += api.path.exists(api.path.start_dir / "mock_stage0")
                     yield test
+    yield (
+        api.buildbucket_util.test(
+            "rust_llvm-linux-x64",
+            repo="third_party/rust",
+            git_repo="https://llvm.googlesource.com/llvm-project",
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties()
+    )
     yield (
         api.buildbucket_util.test("rust_intel_linux_newllvm", repo="third_party/rust")
         + api.platform.name("linux")

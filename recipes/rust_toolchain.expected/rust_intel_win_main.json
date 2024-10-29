@@ -834,6 +834,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "update llvm"
+  },
+  {
     "cmd": [
       "git",
       "remote",
@@ -853,7 +857,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get LLVM repository"
+    "name": "update llvm.get LLVM repository",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -874,7 +881,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get LLVM revision"
+    "name": "update llvm.get LLVM revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2030,6 +2040,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2045,6 +2059,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "-metadata",
+      "llvm_revision:deadbeef",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -2200,6 +2218,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2215,6 +2237,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "-metadata",
+      "llvm_revision:deadbeef",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",

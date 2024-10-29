@@ -844,6 +844,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "update llvm"
+  },
+  {
     "cmd": [
       "git",
       "remote",
@@ -863,7 +867,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get LLVM repository"
+    "name": "update llvm.get LLVM repository",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -884,7 +891,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get LLVM revision"
+    "name": "update llvm.get LLVM revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

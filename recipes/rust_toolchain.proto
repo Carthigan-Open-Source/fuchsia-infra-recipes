@@ -22,6 +22,7 @@ message InputProperties {
   string llvm_repository = 4;
 
   // LLVM ref; only used if product=rust_newllvm.
+  // TODO: Remove it after all builders use llvm_revision property.
   string llvm_ref = 5;
 
   // Ref to check out if the build has no input commit/change.
@@ -49,4 +50,7 @@ message InputProperties {
   // Don't fail the whole recipe if a cipd package that it attempts to upload
   // already exists
   bool ignore_existing_package = 13;
+
+  // The LLVM revision.
+  string llvm_revision = 14;
 }

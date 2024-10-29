@@ -844,10 +844,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "update llvm"
+  },
+  {
     "cmd": [
-      "RECIPE[fuchsia::rust_toolchain].resources/checkout_llvm_head.sh",
-      "",
-      ""
+      "git",
+      "remote"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
     "luci_context": {
@@ -862,7 +865,116 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout LLVM head"
+    "name": "update llvm.remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "remove",
+      "llvm"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update llvm.remove remote llvm",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "llvm",
+      "https://llvm.googlesource.com/llvm-project"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update llvm.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--jobs",
+      "4",
+      "llvm",
+      "refs/heads/main"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update llvm.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-rust/src/llvm-project",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update llvm.FETCH_HEAD",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -883,7 +995,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get LLVM revision"
+    "name": "update llvm.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2030,6 +2146,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2045,6 +2165,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -2199,6 +2323,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2214,6 +2342,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -2368,6 +2500,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2383,6 +2519,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -2537,6 +2677,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2552,6 +2696,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -2706,6 +2854,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2721,6 +2873,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -2875,6 +3031,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -2890,6 +3050,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
@@ -3044,6 +3208,10 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "llvm_ref:refs/heads/main",
+      "-tag",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
+      "-tag",
       "ref:refs/heads/main",
       "-tag",
       "rust_ref:refs/heads/main",
@@ -3059,6 +3227,10 @@
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "llvm_ref:refs/heads/main",
+      "-metadata",
+      "llvm_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "ref:refs/heads/main",
       "-metadata",
