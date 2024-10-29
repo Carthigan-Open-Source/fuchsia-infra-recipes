@@ -939,26 +939,6 @@
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
-      "generate-gitmodules",
-      "--redir-root",
-      "--generate-script",
-      "foo.py",
-      ".gitmodules"
-    ],
-    "name": "jiri generate-gitmodules",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
       "check-clean"
     ],
     "name": "jiri check-clean",

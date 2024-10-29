@@ -169,10 +169,6 @@ def RunSteps(api, override):
     # Reset to JIRI_HEAD.
     api.jiri.reset()
 
-    api.jiri.generate_gitmodules(
-        ".gitmodules", generate_script="foo.py", redirect_root=True
-    )
-
     api.jiri.check_clean()
     api.jiri.clean()
 

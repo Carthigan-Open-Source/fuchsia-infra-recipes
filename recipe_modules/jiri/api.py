@@ -722,17 +722,6 @@ class JiriApi(recipe_api.RecipeApi):
         # Strip whitespace from any attribute values and discard empty values.
         return {k: v.strip() for k, v in element_json.items() if v.strip()}
 
-    def generate_gitmodules(
-        self, gitmodules_path, generate_script=None, redirect_root=False
-    ):
-        cmd = ["generate-gitmodules"]
-        if redirect_root:
-            cmd.append("--redir-root")
-        if generate_script:
-            cmd.extend(["--generate-script", generate_script])
-        cmd.append(gitmodules_path)
-        return self._run(*cmd)
-
     @property
     def runhooks_env(self):
         """Returns env so Jiri hooks can behave differently in infrastructure.
