@@ -904,7 +904,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "download-file",
       "https://fuchsia.googlesource.com/fuchsia",
-      "9dc231cd04a9203cf9931a3077c8a27995db99b3",
+      "4168b74d0335907395ad94bb37fb2bb5acc61ada",
       "scripts/clang/generate_cmake_sdk.py"
     ],
     "infra_step": true,
@@ -954,7 +954,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "download-file",
       "https://fuchsia.googlesource.com/fuchsia",
-      "9dc231cd04a9203cf9931a3077c8a27995db99b3",
+      "4168b74d0335907395ad94bb37fb2bb5acc61ada",
       "scripts/clang/fuchsia_test_runner.py"
     ],
     "infra_step": true,
