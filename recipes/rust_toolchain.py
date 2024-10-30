@@ -17,9 +17,11 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/platform_util",
     "fuchsia/python3",
     "fuchsia/toml",
     "fuchsia/toolchain",
+    "fuchsia/toolchain_3p_libs",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -138,6 +140,27 @@ def RunSteps(api, props):
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
+        # build llvm dependencies
+        llvm_cflags = ""
+        llvm_ldflags = ""
+        rustflags = ""
+        with api.step.nest("build llvm dependencies"):
+            host_dep_libs = api.toolchain_3p_libs(
+                toolchain_dir=cipd_dir,
+                sysroot_dir=host_sysroot,
+            )
+            host_triple = api.platform_util.host.triple
+            LD_PATH_FLAG = "-L" if not api.platform_util.host.is_win else "/LIBPATH:"
+            zlib_install_dir = host_dep_libs.zlib.build(host_triple)
+            llvm_cflags += f' -I{zlib_install_dir / "include"}'
+            llvm_ldflags += f' {LD_PATH_FLAG}{zlib_install_dir / "lib"}'
+            rustflags += f' -Clink-arg={LD_PATH_FLAG}{zlib_install_dir / "lib"}'
+
+            zstd_install_dir = host_dep_libs.zstd.build(host_triple)
+            llvm_cflags += f' -I{zstd_install_dir / "include"}'
+            llvm_ldflags += f' {LD_PATH_FLAG}{zstd_install_dir / "lib"}'
+            rustflags += f' -Clink-arg={LD_PATH_FLAG}{zstd_install_dir / "lib"}'
+
         # We use generate_config's default target list, which is all the targets
         # needed for a Fuchsia build on the current host platform. We don't
         # actually upload all of them, so some are just there to make sure they
@@ -167,6 +190,10 @@ def RunSteps(api, props):
                 host_sysroot,
                 "--channel",
                 channel,
+                "--zlib-path",
+                zlib_install_dir,
+                "--zstd-path",
+                zstd_install_dir,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--llvm-is-vanilla"] if used_vanilla_llvm else []),
@@ -226,6 +253,10 @@ def RunSteps(api, props):
 
         env = {
             "TEST_TOOLCHAIN_TMP_DIR": api.path.mkdtemp(),
+            "CFLAGS": llvm_cflags,
+            "CXXFLAGS": llvm_cflags,
+            "LDFLAGS": llvm_ldflags,
+            "RUSTFLAGS": rustflags,
         }
         for line in env_data.stdout.splitlines():
             key, value = line.split("=", 1)

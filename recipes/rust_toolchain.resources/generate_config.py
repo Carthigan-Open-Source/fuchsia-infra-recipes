@@ -5,6 +5,7 @@
 
 from collections import OrderedDict
 from os import path, getcwd
+from pathlib import Path
 import argparse
 import glob
 import json
@@ -59,6 +60,7 @@ optimize = true
 thin-lto = {llvm_thinlto}
 ccache = false
 ninja = true
+libzstd=true
 targets = "AArch64;ARM;RISCV;WebAssembly;X86"
 {cmake_settings}
 use-libcxx = true
@@ -188,15 +190,36 @@ def generate_config_toml(args):
     def string_list(items):
         return ", ".join('"%s"' % item for item in items)
 
-    cmake_fragment = (
-        'build-config = { CMAKE_SYSROOT="%s" }' % args.host_sysroot
-        if "windows" in args.host
-        else CMAKE_SETTINGS.format(
+    build_config = {}
+    is_win = "windows" in args.host
+    if is_win:
+        build_config["CMAKE_SYSROOT"] = args.host_sysroot
+    if args.zlib_path:
+        zlib_path = Path(args.zlib_path)
+        build_config["ZLIB_INCLUDE_DIR"] = zlib_path / "include"
+        build_config["ZLIB_LIBRARY"] = (
+            zlib_path / "lib" / ("zlibstatic.lib" if is_win else "libz.a")
+        )
+    if args.zstd_path:
+        zstd_path = Path(args.zstd_path)
+        build_config["zstd_INCLUDE_DIR"] = zstd_path / "include"
+        build_config["zstd_LIBRARY"] = (
+            zstd_path / "lib" / ("zstd_static.lib" if is_win else "libzstd.a")
+        )
+    build_config_str = ""
+    for key, item in build_config.items():
+        build_config_str += f' {key}="{item}",'
+    cmake_fragment = ""
+    if build_config_str:
+        build_config_str = build_config_str[:-1]
+        build_config_str = "{ " + build_config_str + " }"
+        cmake_fragment += f"build-config = {build_config_str}\n"
+    if not is_win:
+        cmake_fragment += CMAKE_SETTINGS.format(
             cflags=_cflags(args.host_sysroot),
             cxxflags=_cxxflags(args.host_sysroot),
             ldflags=_ldflags(args, args.host_sysroot),
         )
-    )
 
     config_toml = BUILD_CONFIG.format(
         prefix=args.prefix,
@@ -484,6 +507,16 @@ def main():
         "--tools",
         help="comma-separated list of tools to build",
         default=",".join(DEFAULT_TOOLS),
+    )
+    parser_config.add_argument(
+        "--zlib-path",
+        help="path to zlib install directory",
+        default="",
+    )
+    parser_config.add_argument(
+        "--zstd-path",
+        help="path to ZSTD install directory",
+        default="",
     )
     parser_config.set_defaults(func=generate_config_toml)
 
