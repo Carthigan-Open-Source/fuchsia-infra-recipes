@@ -680,6 +680,16 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 catapult_dashboard_master, catapult_dashboard_bot, commit_ref
             )
         )
+
+        main_debuginfod = {"url": self.m.artifacts.debuginfod_url()}
+        if internal_integration_revision or smart_integration_revision:
+            main_debuginfod["require_authentication"] = True
+        env_vars.update(
+            SYMBOL_INDEX_INCLUDE=recipe_api.json.dumps(
+                {"debuginfod": [main_debuginfod]}
+            )
+        )
+
         # For some reason, empty string environment variables sent to the swarming
         # API get interpreted as null and rejected. So don't bother sending them to
         # avoid breaking the task request.
