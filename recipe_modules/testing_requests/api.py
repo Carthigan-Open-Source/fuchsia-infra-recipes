@@ -646,9 +646,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Used by the fuchsia-specific Swarming pre-task hook.
             IMAGE_MANIFEST_PATH=image_manifest,
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
-            # Used for symbolization and also used for merging profiles in
-            # botanist.
-            DEBUGINFOD_URLS=self.m.artifacts.debuginfod_url(),
         )
         if llvm_symbolizer_path:
             # Used for symbolization.
@@ -663,16 +660,24 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 + str(self.m.path.cache_dir)
                 + "/symbol",
             )
-        # Used for uploading to Chromeperf/Catapult in a way that is
-        # compatible with Skia Perf
+        if public_integration_revision:
+            # Used for uploading to Chromeperf/Catapult in a way that is
+            # compatible with Skia Perf
+            env_vars.update(INTEGRATION_PUBLIC_GIT_COMMIT=public_integration_revision)
+            # Used for symbolization and also used for merging profiles in
+            # botanist.
+            env_vars.update(DEBUGINFOD_URLS=self.m.artifacts.debuginfod_url())
+
         if internal_integration_revision:
+            # Used for uploading to Chromeperf/Catapult in a way that is
+            # compatible with Skia Perf
             env_vars.update(
                 INTEGRATION_INTERNAL_GIT_COMMIT=internal_integration_revision
             )
-        if public_integration_revision:
-            env_vars.update(INTEGRATION_PUBLIC_GIT_COMMIT=public_integration_revision)
 
         if smart_integration_revision:
+            # Used for uploading to Chromeperf/Catapult in a way that is
+            # compatible with Skia Perf
             env_vars.update(SMART_INTEGRATION_GIT_COMMIT=smart_integration_revision)
 
         env_vars.update(
