@@ -90,13 +90,16 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         timeout: Union[datetime.timedelta, int, float] = (
             buildbucket_util.DEFAULT_SEARCH_TIMEOUT
         ),
+        assume_existence: bool = False,
     ) -> BuilderStatus:  # pylint: disable=undefined-variable
         this_builder: builder_common_pb2.BuilderID = self.m.buildbucket.build.builder
         project: str = project or this_builder.project
         bucket: str = bucket or this_builder.bucket
         builder: str = builder or this_builder.builder
 
-        exists: bool = self._does_builder_exist(project, bucket, builder)
+        exists = True
+        if not assume_existence:
+            exists = self._does_builder_exist(project, bucket, builder)
 
         builds: Sequence[build_pb2.Build] = ()
         if exists:
