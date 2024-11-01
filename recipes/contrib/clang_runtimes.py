@@ -184,7 +184,6 @@ endif()""",
                 "-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON",
                 "-DHAVE_LLVM_LIT=ON",
                 "-DCLANG_RESOURCE_DIR=",
-                "-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON",
                 "-DCMAKE_C_COMPILER_TARGET={target_triple}",
                 "-DCMAKE_CXX_COMPILER_TARGET={target_triple}",
                 "-DCMAKE_ASM_COMPILER_TARGET={target_triple}",
@@ -205,6 +204,7 @@ endif()""",
 
         with api.step.nest("build runtimes"):
             for runtime_triple in props.targets:
+                extra_options = []
                 arguments["target_triple"] = runtime_triple
                 runtime_arch, runtime_platform = parse_triple(runtime_triple)
                 arch = runtime_arch
@@ -220,11 +220,25 @@ endif()""",
                     else:
                         arguments["target_sysroot"] = linux_sysroot
                 elif runtime_platform == "fuchsia":
+                    extra_options.append("-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=ON")
                     arguments["target_sysroot"] = fuchsia_sdk_dir.joinpath(
                         "arch", arch, "sysroot"
                     )
                     compiler_flags += f"-I{fuchsia_sdk_dir.joinpath('pkg', 'sync', 'include')} -I{fuchsia_sdk_dir.joinpath('pkg', 'fdio', 'include')}"
                     linker_flags = f"-L{fuchsia_sdk_dir.joinpath('arch', arch, 'lib')}"
+                elif runtime_platform in ("elf", "eabi"):
+                    runtime_platform = "generic"
+                    arguments["target_sysroot"] = ""
+                    extra_options.append("-DCOMPILER_RT_BAREMETAL_BUILD=ON")
+                if runtime_triple == "armv6m-unknown-eabi":
+                    compiler_flags = (
+                        "--target=armv6m-unknown-eabi -mcpu=cortex-m0plus -mthumb"
+                    )
+                    extra_options.append("-DCMAKE_SYSTEM_PROCESSOR=arm")
+                elif runtime_triple == "riscv32-unknown-elf":
+                    compiler_flags = '--target=riscv32-unknown-elf -march=rv32imc_zicsr_zifencei -mabi=ilp32 -Wno-atomic-alignment "-Dvfprintf(stream, format, vlist)=vprintf(format, vlist)" "-Dfprintf(stream, format, ...)=printf(format)" "-Dtimeval=struct timeval{int tv_sec; int tv_usec;}" "-Dgettimeofday(tv, tz)" -D_LIBCPP_PRINT=1'
+                    extra_options.append("-DCMAKE_SYSTEM_PROCESSOR=RISCV")
+
                 arguments.update(
                     {
                         "target_triple": runtime_triple,
@@ -241,7 +255,7 @@ endif()""",
                     runtime_triple=runtime_triple,
                     toolchain_dir=toolchain_dir,
                     llvm_dir=llvm_dir,
-                    options=options,
+                    options=options + extra_options,
                     arguments=arguments,
                     ninja_jobs=ninja_jobs,
                     env=env,
@@ -256,7 +270,7 @@ endif()""",
                     runtime_triple=runtime_triple,
                     toolchain_dir=toolchain_dir,
                     llvm_dir=llvm_dir,
-                    options=options,
+                    options=options + extra_options,
                     arguments=arguments,
                     ninja_jobs=ninja_jobs,
                     env=env,
@@ -336,26 +350,55 @@ def build_runtimes(
                 f"-DLLVM_RUNTIMES_TARGET={runtime_triple}",
                 "-DCOMPILER_RT_BUILD_BUILTINS=OFF",
                 "-DLLVM_LIBC_FULL_BUILD=ON",
-                "-DLLVM_INCLUDE_TESTS=ON",
-                "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
                 "-DLLVM_USE_LINKER=lld",
-                "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
-                "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
-                "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
-                "-DLIBCXXABI_USE_COMPILER_RT=ON",
-                "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
-                "-DLIBCXX_ABI_VERSION=2",
-                "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
-                "-DLIBCXX_USE_COMPILER_RT=ON",
-                "-DLIBUNWIND_USE_COMPILER_RT=ON",
                 "-DLLVM_ENABLE_ASSERTIONS=OFF",
                 f"-DLLVM_TOOLS_DIR={toolchain_dir.joinpath('bin')}",
-                "-DSANITIZER_CXX_ABI=libc++",
-                "-DSANITIZER_CXX_ABI_INTREE=ON",
-                "-DSANITIZER_TEST_CXX=libc++",
-                "-DSANITIZER_TEST_CXX_INTREE=ON",
+                "-DLIBC_HDRGEN_EXE={hdrgen}",
+                "-DLIBC_USE_NEW_HEADER_GEN=OFF",
+                "-DLIBCXX_ENABLE_SHARED=OFF",
+                "-DLIBCXX_USE_COMPILER_RT=ON",
             ]
         )
+
+        if runtime_platform == "generic":
+            runtimes_options.extend(
+                [
+                    "-DLLVM_ENABLE_RUNTIMES=libc;libcxx",
+                    "-DLLVM_INCLUDE_TESTS=OFF",
+                    "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+                    "-DLIBC_ENABLE_USE_BY_CLANG=ON",
+                    "-DLIBCXX_ENABLE_STATIC=ON",
+                    "-DLIBCXX_SHARED_OUTPUT_NAME=c++-shared",
+                    "-DLIBCXX_LIBC=llvm-libc",
+                    "-DLIBCXX_CXX_ABI=none",
+                    "-DLIBCXX_ENABLE_FILESYSTEM=OFF",
+                    "-DLIBCXX_ENABLE_RANDOM_DEVICE=OFF",
+                    "-DLIBCXX_ENABLE_LOCALIZATION=OFF",
+                    "-DLIBCXX_ENABLE_UNICODE=OFF",
+                    "-DLIBCXX_ENABLE_WIDE_CHARACTERS=OFF",
+                    "-DLIBCXX_ENABLE_EXCEPTIONS=OFF",
+                    "-DLIBCXX_ENABLE_RTTI=OFF",
+                    "-DLIBCXX_ENABLE_THREADS=OFF",
+                    "-DLIBCXX_ENABLE_MONOTONIC_CLOCK=OFF",
+                ]
+            )
+        else:
+            runtimes_options.extend(
+                [
+                    "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+                    "-DLLVM_INCLUDE_TESTS=ON",
+                    "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
+                    "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
+                    "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
+                    "-DLIBCXXABI_USE_COMPILER_RT=ON",
+                    "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+                    "-DLIBCXX_ABI_VERSION=2",
+                    "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+                    "-DLIBUNWIND_USE_COMPILER_RT=ON",
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    "-DCOMPILER_RT_USE_ATOMIC_LIBRARY=ON",
+                ]
+            )
 
         if runtime_platform == "linux":
             runtimes_options.extend(
@@ -363,8 +406,11 @@ def build_runtimes(
                     "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
                     "-DLIBCXXABI_ENABLE_SHARED=OFF",
                     "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
-                    "-DLIBCXX_ENABLE_SHARED=OFF",
                     "-DLIBUNWIND_ENABLE_SHARED=OFF",
+                    "-DSANITIZER_CXX_ABI=libc++",
+                    "-DSANITIZER_CXX_ABI_INTREE=ON",
+                    "-DSANITIZER_TEST_CXX=libc++",
+                    "-DSANITIZER_TEST_CXX_INTREE=ON",
                 ]
             )
 
@@ -408,7 +454,6 @@ def build_runtimes(
                     )
                 if "compat" in multilib:
                     arguments["cxxflags"] += " -fc++-abi=itanium"
-
         runtimes_build_dir = toolchain_dir.joinpath("runtimes", runtime_string)
         api.cmake(
             step_name="configure",
@@ -524,6 +569,8 @@ def GenTests(api):
                 "x86_64-fuchsia",
                 "riscv64-unknown-fuchsia",
                 "aarch64-unknown-fuchsia",
+                "armv6m-unknown-eabi",
+                "riscv32-unknown-elf",
             ],
             cas_digest="a" * 40,
             enable_fuchsia_multilib=True,
