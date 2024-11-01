@@ -31,6 +31,40 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 # we have a concrete solution.
 FUCHSIA_SDK_VERSION = "f18"
 
+FUCHSIA_MULTILIBS = [
+    "compat",
+    "asan",
+    "noexcept",
+    "asan+noexcept",
+    "hwasan",
+    "hwasan+noexcept",
+]
+
+FUCHSIA_MULTILIBS_TARGET = {
+    "compat": [
+        "x86_64-unknown-fuchsia",
+        "aarch64-unknown-fuchsia",
+        "riscv64-unknown-fuchsia",
+    ],
+    "asan": [
+        "x86_64-unknown-fuchsia",
+        "aarch64-unknown-fuchsia",
+        "riscv64-unknown-fuchsia",
+    ],
+    "noexcept": [
+        "x86_64-unknown-fuchsia",
+        "aarch64-unknown-fuchsia",
+        "riscv64-unknown-fuchsia",
+    ],
+    "asan+noexcept": [
+        "x86_64-unknown-fuchsia",
+        "aarch64-unknown-fuchsia",
+        "riscv64-unknown-fuchsia",
+    ],
+    "hwasan": ["aarch64-unknown-fuchsia", "riscv64-unknown-fuchsia"],
+    "hwasan+noexcept": ["aarch64-unknown-fuchsia", "riscv64-unknown-fuchsia"],
+}
+
 
 def RunSteps(api, props):
     # default values
@@ -172,7 +206,7 @@ endif()""",
         with api.step.nest("build runtimes"):
             for runtime_triple in props.targets:
                 arguments["target_triple"] = runtime_triple
-                runtime_arch, runtime_plat = parse_triple(runtime_triple)
+                runtime_arch, runtime_platform = parse_triple(runtime_triple)
                 arch = runtime_arch
                 if arch in ("x86_64", "i386"):
                     arch = "x64"
@@ -180,12 +214,12 @@ endif()""",
                     arch = "arm64"
                 compiler_flags = f"--target={runtime_triple} "
                 linker_flags = "-fuse-ld=lld"
-                if runtime_plat == "linux":
+                if runtime_platform == "linux":
                     if runtime_arch == "riscv64":
                         arguments["target_sysroot"] = linux_riscv_sysroot
                     else:
                         arguments["target_sysroot"] = linux_sysroot
-                elif runtime_plat == "fuchsia":
+                elif runtime_platform == "fuchsia":
                     arguments["target_sysroot"] = fuchsia_sdk_dir.joinpath(
                         "arch", arch, "sysroot"
                     )
@@ -194,7 +228,8 @@ endif()""",
                 arguments.update(
                     {
                         "target_triple": runtime_triple,
-                        "target_platform": runtime_plat[0].upper() + runtime_plat[1:],
+                        "target_platform": runtime_platform[0].upper()
+                        + runtime_platform[1:],
                         "cflags": compiler_flags,
                         "cxxflags": compiler_flags,
                         "ldflags": linker_flags,
@@ -212,7 +247,7 @@ endif()""",
                     env=env,
                 )
 
-                if runtime_arch == "i386" and runtime_plat == "fuchsia":
+                if runtime_arch == "i386" and runtime_platform == "fuchsia":
                     # Skip i386 Fuchsia runtime build.
                     continue
 
@@ -225,8 +260,24 @@ endif()""",
                     arguments=arguments,
                     ninja_jobs=ninja_jobs,
                     env=env,
-                    runtime_plat=runtime_plat,
+                    runtime_platform=runtime_platform,
                 )
+
+                if props.enable_fuchsia_multilib:
+                    for multilib in FUCHSIA_MULTILIBS:
+                        if runtime_triple in FUCHSIA_MULTILIBS_TARGET[multilib]:
+                            build_runtimes(
+                                api=api,
+                                runtime_triple=runtime_triple,
+                                toolchain_dir=toolchain_dir,
+                                llvm_dir=llvm_dir,
+                                options=options,
+                                arguments=arguments,
+                                ninja_jobs=ninja_jobs,
+                                env=env,
+                                runtime_platform=runtime_platform,
+                                multilib=multilib,
+                            )
             api.cas_util.upload(toolchain_dir, output_property="isolated")
 
 
@@ -270,9 +321,14 @@ def build_runtimes(
     arguments,
     ninja_jobs,
     env,
-    runtime_plat,
+    runtime_platform,
+    multilib=None,
 ):
-    with api.step.nest(f"runtimes-{runtime_triple}"), api.context(env=env):
+    runtime_triple_with_sufix = runtime_triple
+    if multilib:
+        runtime_triple_with_sufix += f"+{multilib}"
+    runtime_string = f"runtimes-{runtime_triple_with_sufix}"
+    with api.step.nest(runtime_string), api.context(env=env):
         runtimes_options = options[:]
         runtimes_options.extend(
             [
@@ -283,19 +339,14 @@ def build_runtimes(
                 "-DLLVM_INCLUDE_TESTS=ON",
                 "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
                 "-DLLVM_USE_LINKER=lld",
-                "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
                 "-DCOMPILER_RT_CXX_LIBRARY=libcxx",
                 "-DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON",
                 "-DCOMPILER_RT_USE_LLVM_UNWINDER=ON",
-                "-DLIBCXXABI_ENABLE_SHARED=OFF",
-                "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
                 "-DLIBCXXABI_USE_COMPILER_RT=ON",
                 "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
                 "-DLIBCXX_ABI_VERSION=2",
-                "-DLIBCXX_ENABLE_SHARED=OFF",
                 "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
                 "-DLIBCXX_USE_COMPILER_RT=ON",
-                "-DLIBUNWIND_ENABLE_SHARED=OFF",
                 "-DLIBUNWIND_USE_COMPILER_RT=ON",
                 "-DLLVM_ENABLE_ASSERTIONS=OFF",
                 f"-DLLVM_TOOLS_DIR={toolchain_dir.joinpath('bin')}",
@@ -306,7 +357,18 @@ def build_runtimes(
             ]
         )
 
-        if runtime_plat == "fuchsia":
+        if runtime_platform == "linux":
+            runtimes_options.extend(
+                [
+                    "-DCOMPILER_RT_CAN_EXECUTE_TESTS=ON",
+                    "-DLIBCXXABI_ENABLE_SHARED=OFF",
+                    "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+                    "-DLIBCXX_ENABLE_SHARED=OFF",
+                    "-DLIBUNWIND_ENABLE_SHARED=OFF",
+                ]
+            )
+
+        if runtime_platform == "fuchsia":
             runtimes_options.extend(
                 [
                     "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON",
@@ -317,9 +379,37 @@ def build_runtimes(
                     "-DLIBUNWIND_HIDE_SYMBOLS=ON",
                 ]
             )
-        runtimes_build_dir = toolchain_dir.joinpath(
-            "runtimes", f"runtimes-{runtime_triple}"
-        )
+            if multilib:
+                runtimes_options.extend(
+                    [
+                        f"-DLLVM_RUNTIMES_PREFIX={runtime_triple}/",
+                        f"-DLLVM_RUNTIMES_LIBDIR_SUBDIR={multilib}",
+                        "-DLLVM_BUILD_COMPILER_RT=OFF",
+                    ]
+                )
+                if "asan" in multilib or "hwasan" in multilib:
+                    runtimes_options.extend(
+                        [
+                            (
+                                "-DLLVM_USE_SANITIZER=" + "Address"
+                                if "asan" in multilib
+                                else "HWAddress"
+                            ),
+                            "-DLIBCXXABI_ENABLE_NEW_DELETE_DEFINITIONS=OFF",
+                            "-DLIBCXX_ENABLE_NEW_DELETE_DEFINITIONS=OFF",
+                        ]
+                    )
+                if "noexcept" in multilib or "compat" in multilib:
+                    runtimes_options.extend(
+                        [
+                            "-DLIBCXXABI_ENABLE_EXCEPTIONS=OFF",
+                            "-DLIBCXX_ENABLE_EXCEPTIONS=OFF",
+                        ]
+                    )
+                if "compat" in multilib:
+                    arguments["cxxflags"] += " -fc++-abi=itanium"
+
+        runtimes_build_dir = toolchain_dir.joinpath("runtimes", runtime_string)
         api.cmake(
             step_name="configure",
             src_dir=llvm_dir.joinpath("runtimes"),
@@ -335,6 +425,15 @@ def build_runtimes(
             ninja_jobs=ninja_jobs,
             build_dir=runtimes_build_dir,
         )
+        env_install = dict(env)
+        env_install["DESTDIR"] = toolchain_dir
+        with api.context(env=env_install):
+            api.ninja(
+                "install",
+                ninja_args=["install"],
+                build_dir=runtimes_build_dir,
+                ninja_jobs=ninja_jobs,
+            )
 
 
 def ensure_llvm_deps_prebuilts(api, manifest=None, fetch_integration_toolchain=True):
@@ -427,5 +526,6 @@ def GenTests(api):
                 "aarch64-unknown-fuchsia",
             ],
             cas_digest="a" * 40,
+            enable_fuchsia_multilib=True,
         )
     )
