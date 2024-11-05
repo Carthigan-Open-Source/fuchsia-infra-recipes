@@ -179,7 +179,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # serial. A boot test shard is distinguished by a non-empty
         # product_bundle field.
         need_ssh = shard.expects_ssh
-        need_serial = not need_ssh and not bool(shard.product_bundle)
+        # TODO(https://fxbug.dev/368091674): Remove once shards set the
+        # is_boot_test field themselves.
+        is_boot_test = shard.is_boot_test
+        if (
+            shard.product_bundle != ""
+            and shard.product_bundle != build_results.product_bundle_name
+        ):
+            is_boot_test = True
+        need_serial = not need_ssh and not bool(is_boot_test)
 
         # This command spins up a metadata server that allows its subcommands to
         # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
@@ -314,7 +322,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     product_bundle_name,
                 ]
             )
-            if shard.product_bundle:
+            if is_boot_test:
                 cmd.append("-boot-test")
             if shard.bootup_timeout_secs:
                 cmd.extend(["-bootup-timeout", f"{shard.bootup_timeout_secs}s"])

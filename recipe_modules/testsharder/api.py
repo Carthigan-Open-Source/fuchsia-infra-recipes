@@ -63,6 +63,9 @@ class Shard:
     # SSH.
     expects_ssh = attr.ib(type=bool, default=False)
 
+    # Whether the test is a boot test.
+    is_boot_test = attr.ib(type=bool, default=False)
+
     # A summary containing the test results of this shard. This is only
     # populated if all the contained tests were skipped.
     summary = attr.ib(factory=dict)
@@ -84,6 +87,7 @@ class Shard:
             product_bundle=jsond.get("product_bundle", ""),
             bootup_timeout_secs=jsond.get("bootup_timeout_secs", 0),
             expects_ssh=jsond.get("expects_ssh", False),
+            is_boot_test=jsond.get("is_boot_test", False),
             summary=jsond.get("summary", {}),
         )
 
