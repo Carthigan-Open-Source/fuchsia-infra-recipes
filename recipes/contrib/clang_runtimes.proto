@@ -24,4 +24,7 @@ message InputProperties {
 
   // Build Fuchsia Runtimes with MultiLib.
   bool enable_fuchsia_multilib = 6;
+
+  // Upload package to CIPD.
+  bool upload_package = 7;
 }

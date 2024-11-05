@@ -78,8 +78,6 @@ def RunSteps(api, props):
 
     manifest = Manifest()
     staging_dir = api.path.start_dir
-    pkg_dir = staging_dir.joinpath("llvm_install")
-    api.file.ensure_directory("create pkg dir", pkg_dir)
 
     cipd_dir = ensure_llvm_deps_prebuilts(
         api,
@@ -118,11 +116,13 @@ endif()""",
 
     toolchain_dir = staging_dir.joinpath("llvm_build")
     api.file.ensure_directory("create llvm build dir", toolchain_dir)
+    pkg_dir = staging_dir.joinpath("llvm_install")
     if props.cas_digest:
         api.cas_util.download(
             props.cas_digest,
             toolchain_dir,
         )
+    api.file.ensure_directory("create pkg dir", pkg_dir)
 
     with api.step.nest("update sdk"):
         fuchsia_sdk_dir = api.path.start_dir / "sdk"
@@ -250,6 +250,7 @@ endif()""",
                     }
                 )
 
+                triple_install_dir = pkg_dir / runtime_triple
                 build_builtins(
                     api=api,
                     runtime_triple=runtime_triple,
@@ -259,6 +260,7 @@ endif()""",
                     arguments=arguments,
                     ninja_jobs=ninja_jobs,
                     env=env,
+                    install_dir=triple_install_dir,
                 )
 
                 if runtime_arch == "i386" and runtime_platform == "fuchsia":
@@ -275,6 +277,7 @@ endif()""",
                     ninja_jobs=ninja_jobs,
                     env=env,
                     runtime_platform=runtime_platform,
+                    install_dir=triple_install_dir,
                 )
 
                 if props.enable_fuchsia_multilib:
@@ -291,12 +294,29 @@ endif()""",
                                 env=env,
                                 runtime_platform=runtime_platform,
                                 multilib=multilib,
+                                install_dir=triple_install_dir,
                             )
-            api.cas_util.upload(toolchain_dir, output_property="isolated")
+                api.cas_util.upload(triple_install_dir, output_property=runtime_triple)
+                if props.upload_package:
+                    # The published package has the same name for every platform.
+                    api.cipd_util.upload_package(
+                        f"fuchsia/third_party/clang/target/{runtime_triple}",
+                        triple_install_dir,
+                        search_tag={"git_revision": revision},
+                        repository=props.remote,
+                    )
 
 
 def build_builtins(
-    api, runtime_triple, toolchain_dir, llvm_dir, options, arguments, ninja_jobs, env
+    api,
+    runtime_triple,
+    toolchain_dir,
+    llvm_dir,
+    options,
+    arguments,
+    ninja_jobs,
+    env,
+    install_dir,
 ):
     with api.step.nest(f"builtins-{runtime_triple}"), api.context(env=env):
         builtins_options = options[:]
@@ -324,6 +344,15 @@ def build_builtins(
             ninja_jobs=ninja_jobs,
             build_dir=builtins_build_dir,
         )
+        env_install = dict(env)
+        env_install["DESTDIR"] = install_dir
+        with api.context(env=env_install):
+            api.ninja(
+                "install",
+                ninja_args=["install"],
+                build_dir=builtins_build_dir,
+                ninja_jobs=ninja_jobs,
+            )
 
 
 def build_runtimes(
@@ -336,6 +365,7 @@ def build_runtimes(
     ninja_jobs,
     env,
     runtime_platform,
+    install_dir,
     multilib=None,
 ):
     runtime_triple_with_sufix = runtime_triple
@@ -471,7 +501,7 @@ def build_runtimes(
             build_dir=runtimes_build_dir,
         )
         env_install = dict(env)
-        env_install["DESTDIR"] = toolchain_dir
+        env_install["DESTDIR"] = install_dir
         with api.context(env=env_install):
             api.ninja(
                 "install",
@@ -574,5 +604,6 @@ def GenTests(api):
             ],
             cas_digest="a" * 40,
             enable_fuchsia_multilib=True,
+            upload_package=True,
         )
     )
