@@ -55,6 +55,9 @@ def RunSteps(api, props):
     if api.builder_status.has_recently_passed(builder):
         api.step("has recently passed", [])
 
+    if api.builder_status.has_recently_passed(builder, n=2):
+        api.step("has recently passed 2", [])
+
     with api.step.nest("link") as pres:
         pres.links["link"] = builder.link
 
@@ -91,8 +94,14 @@ def GenTests(api):  # pylint: disable=invalid-name
     def assert_recently_passed():
         return api.post_process(post_process.MustRun, "has recently passed")
 
+    def assert_recently_passed_2():
+        return api.post_process(post_process.MustRun, "has recently passed 2")
+
     def assert_not_recently_passed():
         return api.post_process(post_process.DoesNotRun, "has recently passed")
+
+    def assert_not_recently_passed_2():
+        return api.post_process(post_process.DoesNotRun, "has recently passed 2")
 
     def drop_expectations_must_be_last():
         # No need for expectation files, everything of note here is tested by
@@ -131,6 +140,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_not_passing()
         + assert_recently_passed()
+        + assert_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -143,6 +153,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_skipped_incomplete()
         + assert_passing()
         + assert_recently_passed()
+        + assert_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -161,6 +172,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_incomplete()
         + assert_passing()
         + assert_recently_passed()
+        + assert_not_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -173,6 +185,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
+        + assert_not_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -191,6 +204,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
+        + assert_not_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -205,6 +219,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_passing()
         + assert_recently_passed()
+        + assert_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -219,6 +234,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_not_passing()
         + assert_recently_passed()
+        + assert_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -231,6 +247,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_passing()
         + assert_recently_passed()
+        + assert_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -243,6 +260,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
+        + assert_not_recently_passed_2()
         + drop_expectations_must_be_last()
     )
 
@@ -255,5 +273,6 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_not_incomplete()
         + assert_not_passing()
         + assert_not_recently_passed()
+        + assert_not_recently_passed_2()
         + drop_expectations_must_be_last()
     )
