@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.clang;
 
+import "google/protobuf/struct.proto";
+
 message InputProperties {
   // Git repository URL.
   string remote = 1;
@@ -15,4 +17,7 @@ message InputProperties {
 
   // CIPD platform for the target.
   string platform = 3;
+
+  // Mapping from platform name to list of runtime builders.
+  map<string, google.protobuf.ListValue> runtime_builders = 4;
 }

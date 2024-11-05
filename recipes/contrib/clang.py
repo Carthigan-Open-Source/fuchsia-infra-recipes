@@ -235,7 +235,7 @@ def RunSteps(api, props):
                     build_dir.joinpath("bin", hdrgen),
                     pkg_dir.joinpath("bin", hdrgen),
                 )
-            api.cas_util.upload(pkg_dir, output_property="isolated")
+            cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
             with api.resultdb_util.upload_to_resultdb(build_dir):
                 api.ninja(
                     "tests",
@@ -248,6 +248,27 @@ def RunSteps(api, props):
                     ninja_jobs=ninja_jobs,
                     build_dir=build_dir,
                 )
+        bucket = api.buildbucket.build.builder.bucket
+        if bucket.endswith(".shadow"):
+            bucket = bucket[: -len(".shadow")]
+        if (
+            props.runtime_builders
+            and target_platform.platform in props.runtime_builders
+        ):
+            api.toolchain.trigger_toolchain_build(
+                toolchain_name="clang_runtimes",
+                gitiles_repository=props.remote,
+                gitiles_revision=revision,
+                properties={
+                    "cas_digest": cas_digest,
+                    "targets": [
+                        # TODO(haowei): move this into builder config.
+                        "riscv32-unknown-elf",
+                    ],
+                },
+                bucket=bucket,
+                builders=props.runtime_builders[target_platform.platform],
+            )
 
 
 def ensure_llvm_deps_prebuilts(
@@ -303,7 +324,18 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties()
+        + api.properties(runtime_builders={"linux-amd64": ["clang-runtimes-linux-x64"]})
+    )
+    yield (
+        api.test("ci_shadow_linux_x64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci.shadow",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(runtime_builders={"linux-amd64": ["clang-runtimes-linux-x64"]})
     )
     yield (
         api.test("ci_win_x64")
