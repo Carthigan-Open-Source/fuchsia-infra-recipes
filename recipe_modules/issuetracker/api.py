@@ -2,15 +2,31 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine import recipe_api
+import dataclasses
+
+from recipe_engine import config_types, recipe_api
+
+
+@dataclasses.dataclass
+class Bug:
+    id: int
+    link: str
 
 
 class IssueTrackerApi(recipe_api.RecipeApi):
     """APIs for IssueTracker."""
 
+    Bug = Bug
+
     BUG_LINK_PREFIX = "https://fxbug.dev/"
 
-    def file_bug(self, step_name, summary, description, component_id):
+    def file_bug(
+        self,
+        step_name: str,
+        summary: str,
+        description: str,
+        component_id: int,
+    ) -> Bug:
         """File a new bug.
 
         Args:
@@ -37,9 +53,9 @@ class IssueTrackerApi(recipe_api.RecipeApi):
         )
         link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link
-        return link
+        return Bug(id=step.stdout["issueId"], link=link)
 
-    def mark_issue_as_fixed(self, step_name, issue_id):
+    def mark_issue_as_fixed(self, step_name: str, issue_id: int) -> Bug:
         """Mark a bug as fixed and close the bug.
 
         Args:
@@ -60,10 +76,10 @@ class IssueTrackerApi(recipe_api.RecipeApi):
         )
         link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link
-        return link
+        return Bug(id=issue_id, link=link)
 
     @property
-    def _issuetracker_tool(self):
+    def _issuetracker_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/issuetracker/${platform}",

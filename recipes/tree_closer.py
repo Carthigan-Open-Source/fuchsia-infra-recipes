@@ -160,7 +160,7 @@ def RunSteps(api, props):
 
         bug_link = file_bug(
             api, closure_reason, props.bug_component_id, culprit_ranking_text
-        )
+        ).link
 
         message = f"Tree is closed: {bug_link}"
         api.tree_status.update(
