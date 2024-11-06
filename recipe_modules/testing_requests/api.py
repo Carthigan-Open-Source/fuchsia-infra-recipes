@@ -176,18 +176,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         is_gce_type = shard.device_type == "GCE"
         # Shards that don't expect SSH require serial, but boot tests which
         # only need to read from serial do not require access to write to
-        # serial. A boot test shard is distinguished by a non-empty
-        # product_bundle field.
+        # serial.
         need_ssh = shard.expects_ssh
-        # TODO(https://fxbug.dev/368091674): Remove once shards set the
-        # is_boot_test field themselves.
-        is_boot_test = shard.is_boot_test
-        if (
-            shard.product_bundle != ""
-            and shard.product_bundle != build_results.product_bundle_name
-        ):
-            is_boot_test = True
-        need_serial = not need_ssh and not bool(is_boot_test)
+        need_serial = not need_ssh and not bool(shard.is_boot_test)
 
         # This command spins up a metadata server that allows its subcommands to
         # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
@@ -308,10 +299,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
                 )
 
-            product_bundle_name = (
-                shard.product_bundle or build_results.product_bundle_name
-            )
-            if not product_bundle_name:  # pragma: nocover
+            if not shard.product_bundle:  # pragma: nocover
                 raise self.m.step.StepFailure("missing product bundle name")
 
             cmd.extend(
@@ -319,10 +307,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     "-product-bundles",
                     PRODUCT_BUNDLES_JSON,
                     "-product-bundle-name",
-                    product_bundle_name,
+                    shard.product_bundle,
                 ]
             )
-            if is_boot_test:
+            if shard.is_boot_test:
                 cmd.append("-boot-test")
             if shard.bootup_timeout_secs:
                 cmd.extend(["-bootup-timeout", f"{shard.bootup_timeout_secs}s"])

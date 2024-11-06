@@ -764,7 +764,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:AEMU-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:391320161becfd85127d5e010d670357277a541784937d23106600223ff5ff78\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:4ae47b4388766aad4499d21abb725910e4bcba0f502c19cde2147e399dea73b3\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:coverage\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
