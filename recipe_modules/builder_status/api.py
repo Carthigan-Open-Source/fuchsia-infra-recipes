@@ -167,3 +167,26 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             if build.status == common_pb2.SUCCESS:
                 return True
         return False
+
+    def has_recently_failed(
+        self,
+        status: BuilderStatus,
+        *,
+        n: Optional[int] = None,
+    ) -> bool:
+        """Has any recent build failed?"""
+        # Most test cases want most builders to appear passing. Make that the default
+        # in cases where test data was not supplied.
+        if self._test_data.enabled and not status.builds:
+            return False
+
+        for i, build in enumerate(status.builds):
+            if n and i >= n:
+                break
+            if build.status in (
+                common_pb2.FAILURE,
+                common_pb2.INFRA_FAILURE,
+                common_pb2.CANCELED,
+            ):
+                return True
+        return False
