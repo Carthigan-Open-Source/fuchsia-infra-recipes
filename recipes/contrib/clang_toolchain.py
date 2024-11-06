@@ -1260,6 +1260,20 @@ def RunSteps(
                 }
             ):
                 maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
+            # Trigger Rust builders
+            if (
+                props.rust_builders
+                and host_platform == target_platform
+                and target_platform in props.rust_builders
+            ):
+                api.toolchain.trigger_toolchain_build(
+                    toolchain_name="rust_llvm",
+                    gitiles_repository=props.remote,
+                    gitiles_revision=revision,
+                    properties={},
+                    bucket=bucket,
+                    builders=props.rust_builders[target_platform],
+                )
 
         def maybe_upload(name, pkg_dir):
             if props.upload_package and clang_version:
@@ -2060,6 +2074,9 @@ def GenTests(api):
     lldb_builders = {
         "linux-amd64": ["lldb-linux-x64"],
     }
+    rust_builders = {
+        "linux-amd64": ["rust_llvm-linux-x64"],
+    }
     for os in ("linux", "mac"):
         yield (
             api.test(f"ci_{os}_x64")
@@ -2266,6 +2283,7 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             lldb_builders=lldb_builders,
+            rust_builders=rust_builders,
             reverts=["b" * 40],
             enable_lldb=True,
         )
