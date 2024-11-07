@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from typing import Dict
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
@@ -16,7 +18,7 @@ class BuilderStateApi(recipe_api.RecipeApi):
     `state` can be any JSON-serializable Python object.
     """
 
-    def fetch_previous_state(self, limit=5):
+    def fetch_previous_state(self, limit: int = 5) -> Dict:
         """Fetch the state of the previous build of the current builder.
 
         Looks at the last `limit` builds in case the immediately previous
@@ -36,18 +38,19 @@ class BuilderStateApi(recipe_api.RecipeApi):
 
         for run in previous_runs:
             try:
-                previous_state = run.output.properties["state"]
+                previous_state: Dict = run.output.properties["state"]
             except ValueError:
                 continue
             if previous_state:
                 state = self.m.json.loads(previous_state)
                 break
+
         return state
 
-    def save(self, state):
+    def save(self, state, step_name="record state"):
         """Save the current build's state to an output property.
 
         So that it can be fetched by the next build.
         """
-        step = self.m.step.empty("record state")
+        step = self.m.step.empty(step_name)
         step.presentation.properties["state"] = self.m.json.dumps(state)
