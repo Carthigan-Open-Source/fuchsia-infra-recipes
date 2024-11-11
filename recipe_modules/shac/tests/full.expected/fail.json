@@ -943,7 +943,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Checks failed:\n\n- check_with_lots_of_errors\n  - src/foo0.py: oops there's a problem\n  - src/foo1.py(1): oops there's a problem\n  - src/foo2.py(2): oops there's a problem\n  - src/foo3.py(3): oops there's a problem\n  - src/foo4.py(4): oops there's a problem\n  - src/foo5.py(5): oops there's a problem\n  - src/foo6.py(6): oops there's a problem\n  - src/foo7.py(7): oops there's a problem\n  - src/foo8.py(8): oops there's a problem\n  - src/foo9.py(9): oops there's a problem\n  - (10 more errors)\n- commit_message_checker\n  - /COMMIT_MSG(4): found an issue\n- foo\n  - src/script.py(10): preexisting comment\n  - src/script.py: preexisting file-level comment\n  - src/script.py(4): found an issue\n- patchset_level_checker\n  - /PATCHSET_LEVEL: found an issue\n"
+      "humanReason": "Checks failed:\n\n- check_with_lots_of_errors\n  - `src/foo0.py`: oops there's a problem\n  - `src/foo1.py(1)`: oops there's a problem\n  - `src/foo2.py(2)`: oops there's a problem\n  - `src/foo3.py(3)`: oops there's a problem\n  - `src/foo4.py(4)`: oops there's a problem\n  - `src/foo5.py(5)`: oops there's a problem\n  - `src/foo6.py(6)`: oops there's a problem\n  - `src/foo7.py(7)`: oops there's a problem\n  - `src/foo8.py(8)`: oops there's a problem\n  - `src/foo9.py(9)`: oops there's a problem\n  - (10 more errors)\n- commit_message_checker\n  - `/COMMIT_MSG(4)`: found an issue\n- foo\n  - `src/script.py(10)`: preexisting comment\n  - `src/script.py`: preexisting file-level comment\n  - `src/script.py(4)`: found an issue\n- patchset_level_checker\n  - `/PATCHSET_LEVEL`: found an issue\n"
     },
     "name": "$result"
   }

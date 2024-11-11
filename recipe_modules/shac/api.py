@@ -122,7 +122,7 @@ class ShacApi(recipe_api.RecipeApi):
                     # Only include the first line of the message, other lines
                     # will mess up formatting of the build summary.
                     msg = result.message.text.splitlines()[0]
-                    errors_by_check[check_name].append(f"{path}{line}: {msg}")
+                    errors_by_check[check_name].append(f"`{path}{line}`: {msg}")
 
                 # Not used by the Gerrit API, but useful for pre-processing.
                 comment["level"] = result.level

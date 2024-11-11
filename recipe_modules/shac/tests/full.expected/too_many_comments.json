@@ -2051,7 +2051,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Checks failed:\n\n- check_with_lots_of_errors\n  - src/script.py: oops there's a problem\n  - src/script.py(1): oops there's a problem\n  - src/script.py(2): oops there's a problem\n  - src/script.py(3): oops there's a problem\n  - src/script.py(4): oops there's a problem\n  - src/script.py(5): oops there's a problem\n  - src/script.py(6): oops there's a problem\n  - src/script.py(7): oops there's a problem\n  - src/script.py(8): oops there's a problem\n  - src/script.py(9): oops there's a problem\n  - (50 more errors)\n"
+      "humanReason": "Checks failed:\n\n- check_with_lots_of_errors\n  - `src/script.py`: oops there's a problem\n  - `src/script.py(1)`: oops there's a problem\n  - `src/script.py(2)`: oops there's a problem\n  - `src/script.py(3)`: oops there's a problem\n  - `src/script.py(4)`: oops there's a problem\n  - `src/script.py(5)`: oops there's a problem\n  - `src/script.py(6)`: oops there's a problem\n  - `src/script.py(7)`: oops there's a problem\n  - `src/script.py(8)`: oops there's a problem\n  - `src/script.py(9)`: oops there's a problem\n  - (50 more errors)\n"
     },
     "name": "$result"
   }
