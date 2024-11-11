@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/catapult/${platform} git_revision:e041af9f0455b2275cc3f938aeb10a2f8bf01e9e
+fuchsia/infra/catapult/${platform} git_revision:8aa5c6216c52e56dc2dd9eed98f9d24c00a01e03
