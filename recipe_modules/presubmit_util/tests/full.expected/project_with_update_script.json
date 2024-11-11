@@ -5,14 +5,15 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@gerrit_link@https://fuchsia-review.googlesource.com/c/infra/test/+/456@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.checkout",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@https://fuchsia.googlesource.com/infra/test@@@"
@@ -31,7 +32,7 @@
       "[START_DIR]/fuchsia-infra-test"
     ],
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.makedirs",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -43,7 +44,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.git init",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -59,7 +60,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.git remote",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -74,7 +75,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.set core.longpaths",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -89,7 +90,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.enable packfiles",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -97,7 +98,7 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.checkout.cache",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -116,7 +117,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.ensure git cache dir",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -134,7 +135,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.write git cache guard file",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -153,7 +154,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.makedirs",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -166,7 +167,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.git init",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -181,7 +182,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.remote set-url",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -196,7 +197,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.set core.longpaths",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -211,7 +212,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.enable packfiles",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -228,7 +229,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.replace fetch configs",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -248,7 +249,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.git fetch",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -268,7 +269,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.makedirs object/info",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -286,7 +287,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.alternates",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-infra-test/objects@@@",
@@ -305,7 +306,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.cache.remove git cache guard file",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -324,7 +325,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.git fetch",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -339,7 +340,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.git checkout",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -353,7 +354,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.git rev-parse",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -369,7 +370,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.git clean",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -377,7 +378,7 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.checkout.submodule",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -390,7 +391,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.submodule.git submodule sync",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -407,7 +408,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.checkout.submodule.git submodule update",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -421,7 +422,7 @@
       "0"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
-    "name": "trigger presubmits.run update_script.run update.sh",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.run update.sh",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -436,7 +437,7 @@
       "--others"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
-    "name": "trigger presubmits.run update_script.check for no-op commit",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.check for no-op commit",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -452,7 +453,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.git add",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.git add",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -466,7 +467,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.git rev-parse",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -474,7 +475,7 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.calculate Change-Id",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.calculate Change-Id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@Iedd57fec672452f50f2a157d4e40964889f99847@@@"
@@ -489,7 +490,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.calculate Change-Id.git diff",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.calculate Change-Id.git diff",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -517,7 +518,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.calculate Change-Id.git hash-object",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.calculate Change-Id.git hash-object",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -525,14 +526,14 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -550,7 +551,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
@@ -559,7 +560,7 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -578,7 +579,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -598,7 +599,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -627,7 +628,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.check for identical roll",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.check for identical roll",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -658,7 +659,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.git commit",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.git commit",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -677,7 +678,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.git push",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.git push",
     "timeout": 3600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -688,7 +689,7 @@
   },
   {
     "cmd": [],
-    "name": "trigger presubmits.run update_script.output gerrit change id",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.output gerrit change id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"infra/test~main~Iedd57fec672452f50f2a157d4e40964889f99847\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
@@ -707,7 +708,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
-    "name": "trigger presubmits.run update_script.get change details",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.get change details",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -733,6 +734,14 @@
   {
     "cmd": [],
     "name": "collect presubmits"
+  },
+  {
+    "cmd": [],
+    "name": "collect presubmits.foo_external_presubmit: change URL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/infra/test/+/456@@@"
+    ]
   },
   {
     "cmd": [],
@@ -855,13 +864,8 @@
       "-gerrit-label",
       "Verified"
     ],
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337001801.5
-      }
-    },
     "name": "collect presubmits.foo_external_presubmit: wait for presubmit",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",

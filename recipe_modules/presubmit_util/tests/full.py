@@ -38,6 +38,8 @@ PROPERTIES = {
     ),
 }
 
+TIMEOUT_SECS = 30 * 60
+
 
 def RunSteps(
     api,
@@ -49,7 +51,7 @@ def RunSteps(
     api.presubmit_util.orchestrate(
         options=Options(
             downstream_projects=downstream_projects,
-            timeout_secs=1800,
+            timeout_secs=TIMEOUT_SECS,
         ),
         cl_subject="[infra] Very good code",
         file_edits=(
@@ -177,6 +179,17 @@ def GenTests(api):
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=False)
     )
     yield (
+        api.test("presubmit_timeout", status="FAILURE")
+        + api.properties(
+            use_file_edits=True,
+            downstream_projects=[downstream_project()],
+        )
+        + create_cl_test_data
+        + api.presubmit_util.wait_for_presubmit(
+            "foo_external_presubmit", success=False, times_out_after=TIMEOUT_SECS + 1
+        )
+    )
+    yield (
         api.test("failed_tryjobs", status="FAILURE")
         + create_cl_test_data
         + api.properties(
@@ -219,7 +232,7 @@ def GenTests(api):
             wait_for_presubmit=False,
         )
         + api.step_data(
-            "trigger presubmits.run update_script.get change details",
+            "trigger presubmits.foo_external_presubmit: run update_script.get change details",
             api.json.output(
                 {
                     "_number": 456,

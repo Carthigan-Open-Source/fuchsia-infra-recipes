@@ -2192,6 +2192,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "run external tests.collect presubmits.foo: change URL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/foo-repo/+/123456@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
       "wait-for-presubmit",
@@ -2225,6 +2233,14 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.collect presubmits.bar: change URL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@gerrit link@https://bar-review.googlesource.com/c/bar-repo/+/123456@@@"
     ]
   },
   {

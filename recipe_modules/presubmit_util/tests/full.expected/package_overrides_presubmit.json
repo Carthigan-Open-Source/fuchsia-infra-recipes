@@ -152,6 +152,14 @@
     "name": "collect presubmits"
   },
   {
+    "cmd": [],
+    "name": "collect presubmits.foo_external_presubmit: change URL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/infra/test/+/123456@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/cl-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/cl-util",
       "wait-for-presubmit",
@@ -166,13 +174,8 @@
       "-gerrit-label",
       "Verified"
     ],
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337001801.5
-      }
-    },
     "name": "collect presubmits.foo_external_presubmit: wait for presubmit",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@true@@@",

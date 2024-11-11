@@ -3,11 +3,10 @@
 # found in the LICENSE file.
 
 import json
-import re
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
@@ -18,14 +17,6 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
     """APIs for running presubmit tests in external projects."""
 
     Options = Options
-
-    def _get_name(self, downstream_project):
-        """Gets a best-effort name identifier for the given presubmit option."""
-        return (
-            downstream_project.name
-            or downstream_project.gerrit_project
-            or pluralize("tryjob", len(downstream_project.tryjobs))
-        )
 
     def orchestrate(
         self,
@@ -87,6 +78,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                         timeout=options.timeout_secs,
                     )
                 except self.m.step.StepFailure as e:
+                    timeout_exc = self.m.step.StepFailure(
+                        f"presubmit timed out after {nice_duration(options.timeout_secs)}"
+                    )
+                    if e.had_timeout:
+                        e = timeout_exc
                     failing_presubmits.append((downstream_project, e))
 
         with self.m.step.nest("cleanup presubmits"):
@@ -153,7 +149,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             assert (
                 not file_edits
             ), "If update_script is set for the downstream project, file_edits should be None."
-            with self.m.step.nest("run update_script"):
+            with self.m.step.nest(
+                f"{self._get_name(downstream_project)}: run update_script"
+            ) as presentation:
                 root_checkout_dir, _ = self.m.git_checkout(
                     "https://"
                     + downstream_project.gerrit_host.replace("-review", "")
@@ -195,7 +193,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     )
 
                     details = change.get_details("get change details")
-                    return details["_number"], None
+                    change_num = details["_number"]
+                    presentation.links["gerrit_link"] = self._change_url(
+                        downstream_project, change_num
+                    )
+                    return change_num, None
 
         # Optionally create a CL.
         # In certain cases need not edit any files to meaningfully
@@ -256,7 +258,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 build_ids=buildbucket_ids,
             )
         else:
-            self._wait_for_presubmit(downstream_project, change_num=change_num)
+            self._wait_for_presubmit(
+                downstream_project, change_num=change_num, timeout=timeout
+            )
 
     def _create_cl(self, downstream_project, subject, file_edits, presentation=None):
         """Create a CL.
@@ -292,8 +296,8 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         )
         change_info = step.json.output
         presentation = presentation or step.presentation
-        presentation.links["gerrit_link"] = (
-            f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{int(change_info['number'])}"
+        presentation.links["gerrit_link"] = self._change_url(
+            downstream_project, int(change_info["number"])
         )
         return change_info
 
@@ -319,13 +323,14 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             args,
         )
 
-    def _wait_for_presubmit(self, downstream_project, change_num):
+    def _wait_for_presubmit(self, downstream_project, change_num, timeout):
         """Wait on a presubmit attempt for completion and get its status.
 
         Args:
           downstream_project (presubmit_util.DownstreamProject): The downstream
             project's presubmit specification.
           change_num (int): Gerrit change number.
+          timeout (int): Timeout in seconds.
         """
         args = [
             "-change-num",
@@ -337,19 +342,30 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             args.extend(
                 ["-gerrit-label", downstream_project.presubmit_status_gerrit_label]
             )
+
+        # It's not possible to add links to the "wait for presubmit" step until
+        # it completes, so instead attach a Gerrit link to a separate preceding
+        # step so it's easy to navigate to the CL while presubmits are running.
+        gerrit_link = self._change_url(downstream_project, change_num)
+        self.m.step.empty(
+            f"{self._get_name(downstream_project)}: change URL"
+        ).presentation.links["gerrit link"] = gerrit_link
+
         step = self._run(
             f"{self._get_name(downstream_project)}: wait for presubmit",
             downstream_project,
             "wait-for-presubmit",
             args,
+            # Doesn't actually have any effect since the timeout is also set at
+            # a higher level, but setting a timeout is necessary in order for
+            # this step to be mocked as having timed out in tests.
+            timeout=timeout,
         )
         passed = step.json.output
         if not passed:
-            gerrit_link = f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
-            self.m.step.empty(
-                "presubmit attempt failed",
-                status="FAILURE",
-                step_text=f"Presubmit attempt failed. See [gerrit UI]({gerrit_link})",
+            step.presentation.status = self.m.step.FAILURE
+            raise self.m.step.StepFailure(
+                f"Presubmit attempt failed. See [gerrit UI]({gerrit_link})"
             )
 
     def _abandon_cl(self, downstream_project, change_num):
@@ -482,7 +498,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 ]
                 gerrit_link = None
                 if change_num:
-                    gerrit_link = f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
+                    gerrit_link = self._change_url(downstream_project, change_num)
                 raise self.m.step.StepFailure(
                     "%s failed:%s\n\n%s"
                     % (
@@ -493,7 +509,18 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 )
             return builds
 
-    def _run(self, step_name, downstream_project, subcmd_name, args, infra_step=False):
+    def _get_name(self, downstream_project):
+        """Gets a best-effort name identifier for the given presubmit option."""
+        return (
+            downstream_project.name
+            or downstream_project.gerrit_project
+            or pluralize("tryjob", len(downstream_project.tryjobs))
+        )
+
+    def _change_url(self, downstream_project, change_num):
+        return f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
+
+    def _run(self, step_name, downstream_project, subcmd_name, args, **kwargs):
         assert downstream_project.gerrit_host
         assert downstream_project.gerrit_project
         cmd = [
@@ -504,7 +531,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             "-gerrit-project",
             downstream_project.gerrit_project,
         ] + args
-        return self.m.step(step_name, cmd, infra_step=infra_step)
+        return self.m.step(step_name, cmd, **kwargs)
 
     @property
     def _presubmit_util_tool(self):

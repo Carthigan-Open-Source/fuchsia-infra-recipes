@@ -29,11 +29,14 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
             self.m.json.output(test_data),
         )
 
-    def wait_for_presubmit(self, name, success=True, nesting=None):
+    def wait_for_presubmit(
+        self, name, success=True, times_out_after=None, nesting=None
+    ):
         step_prefix = nesting + "." if nesting else ""
         return self.step_data(
             f"{step_prefix}collect presubmits.{name}: wait for presubmit",
             self.m.json.output(success),
+            times_out_after=times_out_after,
         )
 
     def trigger_tryjobs(self, name, tryjob_msgs, nesting=None):
