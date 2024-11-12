@@ -11,9 +11,7 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-BASE_URL = (
-    "https://dashboards.corp.google.com/edit/_4c3c64ed_5124_441c_b422_e1bc395a0cdc"
-)
+BASE_URL = "go/fuchsia-cl-tests"
 
 
 def RunSteps(api):
