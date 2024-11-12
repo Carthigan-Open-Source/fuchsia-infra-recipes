@@ -383,7 +383,7 @@ endian = 'little'
 
 def build_meson(api, pkg_dir):
     MESON_GIT = "https://qemu.googlesource.com/meson"
-    src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.2.1")
+    src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.6.0")
 
     bin_dir = pkg_dir / "bin"
     api.file.ensure_directory("bin", bin_dir)

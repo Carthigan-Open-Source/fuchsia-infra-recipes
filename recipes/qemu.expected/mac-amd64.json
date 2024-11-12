@@ -1146,7 +1146,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/1.2.1"
+      "refs/tags/1.6.0"
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
