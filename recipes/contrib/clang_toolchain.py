@@ -1765,6 +1765,15 @@ def build_cpython(
         )
         api.step("build", ["make", f"-j{api.platform.cpu_count}"])
         api.step("install", ["make", "install"])
+
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("infra/python/wheels/packaging-py3", "version:24.1")
+        pkgs.add_package(
+            "infra/python/wheels/pyyaml/${platform}_cp311_cp311",
+            "version:5.4.1.chromium.2",
+        )
+        cipd_dir = base_dir / "cipd"
+        api.cipd.ensure(cipd_dir, pkgs)
         api.step(
             "install packaging",
             [
@@ -1773,7 +1782,8 @@ def build_cpython(
                 "pip",
                 "install",
                 "--no-deps",
-                api.resource("packaging-24.0-py3-none-any.whl"),
+                cipd_dir / "packaging-24.1-py3-none-any.whl",
+                cipd_dir / "PyYAML-5.4.1-py2.py3-none-any.whl",
             ],
         )
 
