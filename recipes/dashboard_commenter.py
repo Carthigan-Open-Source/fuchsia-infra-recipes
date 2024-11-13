@@ -11,7 +11,8 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-BASE_URL = "go/fuchsia-cl-tests"
+BASE_URL = "https://goto2.corp.google.com/fuchsia-cl-tests"
+GO_LINK = "go/fuchsia-cl-tests"
 
 
 def RunSteps(api):
@@ -28,7 +29,7 @@ def RunSteps(api):
     )
 
     # create comment on CL with dashboard link
-    comment = "Peruse test data and search for tests at: " + dashboard_link
+    comment = f"Peruse test data and search for tests at: [{GO_LINK}]({dashboard_link})"
     api.gerrit.set_review(
         "add dashboard link in new comment",
         change_id=gerrit_change.change,
