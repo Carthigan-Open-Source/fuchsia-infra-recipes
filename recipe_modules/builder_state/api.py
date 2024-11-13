@@ -8,6 +8,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_modules.fuchsia.builder_state.properties import InputProperties
 from recipe_engine import recipe_api
 
 
@@ -18,6 +19,10 @@ class BuilderStateApi(recipe_api.RecipeApi):
     `state` can be any JSON-serializable Python object.
     """
 
+    def __init__(self, props: InputProperties, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._purge = props.purge
+
     def fetch_previous_state(self, limit: int = 5) -> Dict:
         """Fetch the state of the previous build of the current builder.
 
@@ -25,6 +30,9 @@ class BuilderStateApi(recipe_api.RecipeApi):
         build did not save its state (for example, because it infra-failed
         before it was able to save its state).
         """
+        if self._purge:
+            return {}
+
         state = {}
         previous_runs = self.m.buildbucket.search(
             builds_service_pb2.BuildPredicate(
