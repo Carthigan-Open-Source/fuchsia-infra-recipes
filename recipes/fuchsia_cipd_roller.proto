@@ -61,4 +61,7 @@ message InputProperties {
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 15;
+
+  // Link to a playbook or other type of document.
+  string extra_commit_message_content = 16;
 }

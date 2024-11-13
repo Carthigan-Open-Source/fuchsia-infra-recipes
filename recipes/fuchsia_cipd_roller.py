@@ -134,6 +134,7 @@ def RunSteps(api, props):
         multiply=multiply,
         divider=props.commit_divider,
         dry_run=props.roll_options.dry_run,
+        extra_commit_message_content=props.extra_commit_message_content,
     )
 
     if props.preroll_debug_symbol_gcs_buckets:
@@ -293,6 +294,7 @@ def GenTests(api):
                 dry_run=dry_run,
                 roller_owners=["nobody@google.com", "noreply@google.com"],
             ),
+            "extra_commit_message_content": "playbook link",
         }
         props.update(kwargs)
         return api.properties(**props)

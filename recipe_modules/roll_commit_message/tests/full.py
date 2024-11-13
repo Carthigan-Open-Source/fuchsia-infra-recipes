@@ -20,6 +20,7 @@ def RunSteps(api):
         "version:2",
         old_version="version:1",
         dry_run=True,
+        extra_commit_message_content="playbook link",
     )
 
     roll = api.roll_commit_message.test_api.Roll(

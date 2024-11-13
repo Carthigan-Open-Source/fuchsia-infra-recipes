@@ -127,6 +127,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         old_version=None,
         multiply="",
         divider="",
+        extra_commit_message_content="",
         dry_run=False,
     ):
         """Generate a commit message for a set of rolling CIPD packages."""
@@ -155,6 +156,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
 
             From: {old_version}
             To: {version}
+            {extra_commit_message_content}
             {multiply}
             {divider}
             """
@@ -177,6 +179,8 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
                 version=version,
             )
 
+        if extra_commit_message_content:
+            extra_commit_message_content = "\n" + extra_commit_message_content + "\n"
         message_body = commit_message_fmt.format(
             roller=roller_string,
             packages="\n".join(packages_with_urls),
@@ -186,6 +190,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
             build_id=self.m.buildbucket.build.id,
             multiply=multiply,
             divider=divider,
+            extra_commit_message_content=extra_commit_message_content,
         )
 
         return f"{message_title}{message_body}"
