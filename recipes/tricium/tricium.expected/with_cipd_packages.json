@@ -1401,7 +1401,7 @@
       }
     },
     "name": "upload findings as an invocation artifact",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA+Py4+Jxyy/KTSzRd893yy0RsuEy4JJPK03OKM5M1C1KLctMLddLz89Pz0ktzi8tSk7VS87PFWKHKpA4cIRdgV2IIyM1JycfqEyBCQBCHyc7UAAAAA==\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACAzXMsQrCMBSFYXSpXJw6iYv3BRKdRde6O7qV9KYNJLklSa2+kk/h4IMZJG4HzscPrwWsGw6uTfsLNy7VJzjATk9qiKYVge6GZtkz95YiT0GRVOzqqoDN+1NhVa8GspYz294aYwk9J9S/aKIOx8AjBfuUcJ08poHyl/lsfI+JCzwC6EfZQnFHKITOrXj+t3H5BSg+jp6tAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1411,7 +1411,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-8945511751514863184\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA+Py4+Jxyy/KTSzRd893yy0RsuEy4JJPK03OKM5M1C1KLctMLddLz89Pz0ktzi8tSk7VS87PFWKHKpA4cIRdgV2IIyM1JycfqEyBCQBCHyc7UAAAAA==\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACAzXMsQrCMBSFYXSpXJw6iYv3BRKdRde6O7qV9KYNJLklSa2+kk/h4IMZJG4HzscPrwWsGw6uTfsLNy7VJzjATk9qiKYVge6GZtkz95YiT0GRVOzqqoDN+1NhVa8GspYz294aYwk9J9S/aKIOx8AjBfuUcJ08poHyl/lsfI+JCzwC6EfZQnFHKITOrXj+t3H5BSg+jp6tAAAA\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",

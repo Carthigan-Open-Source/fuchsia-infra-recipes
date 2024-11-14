@@ -5381,7 +5381,7 @@
       }
     },
     "name": "upload findings as an invocation artifact",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA+MK5uL2zEvOKS3OLMssqRRy4jLgkk8rTc4ozkzULUoty0wt10vPz0/PSS3OLy1KTtVLzs8VYocqkDhwhF2BWYjL2d/X1zMk3jfYXYqJg1GBiSuFi88nM69E3zknMS89JDOlUiiADHNl9PT04aggsSRDvyRfPy0zB6i4oECBCQAD3lUwuwAAAA==\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA52PsWrDMBiEiTukqJDBQymmUG1eEqmzx2YogZoGnK2UoEi/bYHiX0i/XNL24Tr0AfpIzZD0AQoHd8PHHcd+JuxqNWiXoh0tHfIHds/u2qT7aNUiwGjhTXSInYOIKWgQGvf59ATcfH1P+UXOls91vdps6+axyC4nxcfagYrA1YjW8LJFLAVvUtdBJDA8gHdKwx4GihV/KXcqlHN+tPfyVTDWAPCeyMdKytOOMDCe8yIGLTUOFOwuEcgA0YOmNrmtRgM8Y59s9mQHkkunhm5jzSFf/+PUrRDyT15RLwlla90R9r64PrcZaFVyVHEIAQPPfgEkT7zCUQEAAA==\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -5391,7 +5391,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-8945511751514863184\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA+MK5uL2zEvOKS3OLMssqRRy4jLgkk8rTc4ozkzULUoty0wt10vPz0/PSS3OLy1KTtVLzs8VYocqkDhwhF2BWYjL2d/X1zMk3jfYXYqJg1GBiSuFi88nM69E3zknMS89JDOlUiiADHNl9PT04aggsSRDvyRfPy0zB6i4oECBCQAD3lUwuwAAAA==\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA52PsWrDMBiEiTukqJDBQymmUG1eEqmzx2YogZoGnK2UoEi/bYHiX0i/XNL24Tr0AfpIzZD0AQoHd8PHHcd+JuxqNWiXoh0tHfIHds/u2qT7aNUiwGjhTXSInYOIKWgQGvf59ATcfH1P+UXOls91vdps6+axyC4nxcfagYrA1YjW8LJFLAVvUtdBJDA8gHdKwx4GihV/KXcqlHN+tPfyVTDWAPCeyMdKytOOMDCe8yIGLTUOFOwuEcgA0YOmNrmtRgM8Y59s9mQHkkunhm5jzSFf/+PUrRDyT15RLwlla90R9r64PrcZaFVyVHEIAQPPfgEkT7zCUQEAAA==\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
