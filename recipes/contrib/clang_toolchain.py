@@ -949,6 +949,13 @@ def RunSteps(
                 ]
             )
 
+        # Directory name for storing clang reproducers during clang build
+        crash_report_dir = build_dir / "clang-crashreports"
+        env = {
+            "CLANG_MODULE_CACHE_PATH": "",
+            "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
+        }
+
         if build_lldb:
             if api.platform.is_mac:
                 if should_build_cpython:
@@ -1039,13 +1046,25 @@ def RunSteps(
                             "-DSWIG_EXECUTABLE=" + f"{cipd_dir / 'swig.exe'}",
                         ]
                     )
-
-        # Directory name for storing clang reproducers during clang build
-        crash_report_dir = build_dir / "clang-crashreports"
-        env = {
-            "CLANG_MODULE_CACHE_PATH": "",
-            "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
-        }
+        else:
+            result = api.step(
+                "which vpython3",
+                [api.resource("which.py"), "vpython3"],
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "/path/to/vpython3"
+                ),
+                stdout=api.raw_io.output_text(add_output_log=True),
+            )
+            options.extend(
+                [
+                    f"-DPython3_EXECUTABLE={result.stdout.strip()}",
+                ]
+            )
+            env.update(
+                {
+                    "VPYTHON_DEFAULT_SPEC": api.resource("clang.vpython"),
+                }
+            )
 
         if api.platform.is_linux:
             env_prefixes = {"PATH": [cipd_dir.joinpath("binutils-gdb", "bin")]}
