@@ -5222,7 +5222,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/checkout/out/not-default/linux_x64/go",
+      "[START_DIR]/go",
       "vet",
       "-json"
     ],

@@ -43,6 +43,8 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
             "tools", "mdlint", "rules", "respectful_code_words.json"
         )
     )
+    api.tricium_analyze.go = api.path.start_dir / "go"
+    api.tricium_analyze.gofmt = api.path.start_dir / "gofmt"
 
     api.tricium_analyze.suggest_fx = suggest_fx
     api.tricium_analyze.checkout = checkout

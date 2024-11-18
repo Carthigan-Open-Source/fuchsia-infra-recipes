@@ -417,8 +417,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _GoFmt(self, filename):
         with self._diff_format("GoFmt", filename):
             with self.m.step.nest("gofmt"):
-                if not self.gofmt:
-                    self.gofmt = self.build_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
 
     def _ClangFormat(self, filename):
@@ -486,8 +484,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     @functools.lru_cache(maxsize=None)
     def _go_vet_package(self, package_dir):
         with self.m.context(cwd=package_dir):
-            if not self.go:
-                self.go = self.build_results.tool("go")
             step = self.m.step(
                 "run",
                 [self.go, "vet", "-json"],
