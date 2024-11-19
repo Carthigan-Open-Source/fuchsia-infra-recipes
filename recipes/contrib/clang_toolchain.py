@@ -1047,7 +1047,7 @@ def RunSteps(
                         ]
                     )
         else:
-            result = api.step(
+            result = api.python3(
                 "which vpython3",
                 [api.resource("which.py"), "vpython3"],
                 step_test_data=lambda: api.raw_io.test_api.stream_output_text(
