@@ -36,6 +36,9 @@ class Shard:
     # targeting an emulator.
     emu_dimensions = attr.ib(factory=dict)
 
+    # The virtual device spec to run `ffx emu start` with.
+    virtual_device_spec = attr.ib(factory=dict)
+
     # The execution timeout to set for the task that runs this shard.
     timeout_secs = attr.ib(type=int, default=0)
 
@@ -79,6 +82,7 @@ class Shard:
             tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
             emu_dimensions=jsond["environment"].get("emu_dimensions", {}),
+            virtual_device_spec=jsond["environment"].get("virtual_device_spec", {}),
             service_account=jsond["environment"].get("service_account", ""),
             deps=jsond.get("deps", ()),
             netboot=jsond["environment"].get("netboot", False),
