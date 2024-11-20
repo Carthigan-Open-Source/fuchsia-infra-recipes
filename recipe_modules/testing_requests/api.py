@@ -360,6 +360,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:
+                if test_spec.use_tcg:
+                    # Used by botanist to scale the test timeout since tests can
+                    # run much slower on QEMU bots running with TCG.
+                    cmd.extend(["-test-timeout-scale-factor", "2"])
                 emu_config = [
                     {
                         "type": shard.device_type.lower(),
