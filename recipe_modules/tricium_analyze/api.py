@@ -185,13 +185,39 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         with self.m.defer.context() as defer:
             with self.m.step.nest("check for inclusivity"):
+                # Ideally, we would read the canonical source for inclusive words:
+                # https://source.corp.google.com/fuchsia/tools/mdlint/rules/respectful_code_words.json
+                # However, that file resides in the Fuchsia repository, and not all
+                # recipes check out that repo. Therefore, we default to the hard-coded
+                # version and use the canonical one if present.
+                inclusive_word_replacements = INCLUSIVE_WORD_REPLACEMENTS
+                if self.checkout:
+                    inclusive_file = self.checkout.root_dir.joinpath(
+                        "tools", "mdlint", "rules", "respectful_code_words.json"
+                    )
+                    if self.m.path.exists(inclusive_file):
+                        inclusive_word_replacements = self.m.file.read_json(
+                            name="reading inclusive words file",
+                            source=inclusive_file,
+                            test_data={
+                                "foo": ["bar", "baz"],
+                                "master": ["main", "primary"],
+                            },
+                            include_log=False,
+                        )
+
                 defer(
                     self._check_for_inclusivity,
                     "",
+                    inclusive_word_replacements,
                     contents=self._commit_message(),
                 )
                 for filename in filenames:
-                    defer(self._check_for_inclusivity, filename)
+                    defer(
+                        self._check_for_inclusivity,
+                        filename,
+                        inclusive_word_replacements,
+                    )
 
             if enabled_luci_analyzers:
                 with self.m.step.nest("run luci analyzers"):
@@ -213,7 +239,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
             defer(self.m.tricium.write_comments)
 
-    def _check_for_inclusivity(self, filename, contents=""):
+    def _check_for_inclusivity(
+        self, filename, inclusive_word_replacements, contents=""
+    ):
         if not contents:
             path = self.m.context.cwd / filename
             if self.m.path.isdir(path):
@@ -240,24 +268,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         else:
             change_line_ranges = [Range(1, len(contents.splitlines()) + 1)]
         content_lines = contents.splitlines()
-
-        # Ideally, we would read the canonical source for inclusive words:
-        # https://source.corp.google.com/fuchsia/tools/mdlint/rules/respectful_code_words.json
-        # However, that file resides in the Fuchsia repository, and not all
-        # recipes check out that repo. Therefore, we default to the hard-coded
-        # version and use the canonical one if present.
-        inclusive_word_replacements = INCLUSIVE_WORD_REPLACEMENTS
-        if self.checkout:
-            inclusive_file = self.checkout.root_dir.joinpath(
-                "tools", "mdlint", "rules", "respectful_code_words.json"
-            )
-            if self.m.path.exists(inclusive_file):
-                inclusive_word_replacements = self.m.file.read_json(
-                    name="reading inclusive words file",
-                    source=inclusive_file,
-                    test_data={"foo": ["bar", "baz"], "master": ["main", "primary"]},
-                    include_log=False,
-                )
 
         enabled = True
         line_indices_per_word = {}
