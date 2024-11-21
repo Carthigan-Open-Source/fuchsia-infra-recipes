@@ -58,24 +58,3 @@ class EmuApi(recipe_api.RecipeApi):
         if [v for v in variants if v in build_results.set_metadata.variants]:
             return 8192
         return 4096
-
-    def get_virtual_device_spec_for_variant(self, build_results):
-        # The default virtual device specs available in a product bundle and
-        # their respective memory size/cpu count are:
-        #
-        #   virtual_device_recommended (default): 4GB, 4cpu
-        #   virtual_device_large: 8GB, 4cpu
-        #   virtual_device_xlarge: 28GB, 8cpu
-        variants = ("asan", "asan-ubsan", "coverage", "coverage-rust", "profile")
-        # Only x64 supports 28GB. The max amount of memory supported on arm64 is
-        # 8GB.
-        if (
-            "coverage-rust" in build_results.set_metadata.variants
-            or "coverage" in build_results.set_metadata.variants
-        ) and build_results.set_metadata.target_arch == "x64":
-            return "virtual_device_xlarge"
-        if [
-            v for v in variants if v in build_results.set_metadata.variants
-        ] or build_results.set_metadata.target_arch == "riscv64":
-            return "virtual_device_large"
-        return "virtual_device_recommended"
