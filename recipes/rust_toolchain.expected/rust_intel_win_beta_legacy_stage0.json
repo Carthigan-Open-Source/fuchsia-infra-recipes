@@ -42,6 +42,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -70,6 +79,15 @@
       "https://fuchsia.googlesource.com/third_party/rust"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -97,6 +115,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -124,6 +151,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -163,6 +199,15 @@
       "[CACHE]\\git"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -193,6 +238,15 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -224,6 +278,15 @@
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -249,6 +312,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -276,6 +348,15 @@
       "https://fuchsia.googlesource.com/third_party/rust"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -303,6 +384,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -330,6 +420,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -359,6 +458,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -389,6 +497,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -421,6 +538,15 @@
       "[START_DIR]\\fuchsia-third_party-rust\\.git\\objects\\info"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -451,6 +577,15 @@
       "[START_DIR]\\fuchsia-third_party-rust\\.git\\objects\\info\\alternates"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -482,6 +617,15 @@
       "[CACHE]\\git\\.GUARD_FILE"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -511,6 +655,15 @@
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -538,6 +691,15 @@
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -564,6 +726,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -592,6 +763,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -625,6 +805,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -648,13 +837,59 @@
     "cmd": [
       "git",
       "submodule",
+      "status"
+    ],
+    "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.submodule.submodule status",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
       "update",
       "--init",
       "--recursive",
       "--jobs",
-      "4"
+      "4",
+      "foo",
+      "bar"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_KEY_1": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_2": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://github.com/rust-lang",
+      "GIT_CONFIG_VALUE_1": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_2": "https://github.com/EnzymeAD/Enzyme.git"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

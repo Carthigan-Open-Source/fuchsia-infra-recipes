@@ -53,6 +53,20 @@ PackageInfo = namedtuple(
 
 DEFAULT_LLVM_REPO = "https://llvm.googlesource.com/llvm-project"
 
+RUST_INSTEADOF_MAP = {
+    "https://github.com/rust-lang": "https://rust.googlesource.com/rust-lang",
+    "https://github.com/rust-embedded/book.git": "https://rust.googlesource.com/rust-embedded/book",
+    "https://github.com/EnzymeAD/Enzyme.git": "https://rust.googlesource.com/EnzymeAD/Enzyme",
+}
+
+RUST_EXCLUDED_SUBMODULES = [
+    # It is complicated to get the rustc-perf satisfy
+    # licensing requirement for GoB mirroring. Exclude it for now.
+    "src/tools/rustc-perf",
+    # TODO(haowei): Fix the edition-guide ACL and add it back.
+    "src/doc/edition-guide",
+]
+
 
 def RunSteps(api, props):
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
@@ -63,6 +77,8 @@ def RunSteps(api, props):
         fallback_ref=props.default_ref,
         recursive=True,
         submodule_timeout=datetime.timedelta(minutes=20),
+        insteadof=RUST_INSTEADOF_MAP,
+        excluded_submodules=RUST_EXCLUDED_SUBMODULES,
     )
     # Fetch all refs because the "rust install" step assumes that the master
     # branch is checked out (see https://fxbug.dev/132937).
