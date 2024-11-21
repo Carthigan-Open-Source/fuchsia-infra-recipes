@@ -215,9 +215,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     def _check_for_inclusivity(self, filename, contents=""):
         if not contents:
+            path = self.m.context.cwd / filename
+            if self.m.path.isdir(path):
+                return  # pragma: no cover
             contents = self.m.file.read_text(
                 f"read {filename}",
-                self.m.context.cwd / filename,
+                path,
                 include_log=False,
             )
             change_diff = self.m.git(
