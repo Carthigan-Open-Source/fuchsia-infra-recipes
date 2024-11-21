@@ -30,6 +30,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.git init",
     "timeout": 300.0,
@@ -46,6 +51,11 @@
       "https://foo.googlesource.com/foo"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.git remote",
     "timeout": 600.0,
@@ -61,6 +71,11 @@
       "true"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.set core.longpaths",
     "timeout": 300.0,
@@ -76,6 +91,11 @@
       "https"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.enable packfiles",
     "timeout": 300.0,
@@ -103,6 +123,11 @@
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
@@ -121,6 +146,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
@@ -140,6 +170,11 @@
       "[CACHE]/git/foo.googlesource.com-foo"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
@@ -153,6 +188,11 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.git init",
     "timeout": 300.0,
@@ -168,6 +208,11 @@
       "https://foo.googlesource.com/foo"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -183,6 +228,11 @@
       "true"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -198,6 +248,11 @@
       "https"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -215,6 +270,11 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -233,6 +293,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -253,6 +318,11 @@
       "[START_DIR]/foo-foo/.git/objects/info"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
@@ -271,6 +341,11 @@
       "[START_DIR]/foo-foo/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
@@ -290,6 +365,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
@@ -308,6 +388,11 @@
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.git fetch",
     "timeout": 1200.0,
@@ -323,6 +408,11 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.git checkout",
     "timeout": 600.0,
@@ -337,6 +427,11 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "timeout": 300.0,
@@ -353,6 +448,11 @@
       "-x"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.git clean",
     "timeout": 600.0,
@@ -374,8 +474,32 @@
       "sync"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "status"
+    ],
+    "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
+    "infra_step": true,
+    "name": "checkout.submodule.submodule status",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -390,9 +514,15 @@
       "--recursive",
       "--force",
       "--jobs",
-      "4"
+      "4",
+      "foo"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,

@@ -140,6 +140,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         filters=None,
         use_packfiles=True,
         tags=True,
+        insteadof=None,
+        excluded_submodules=None,
         **kwargs,
     ):
         """Clone a repo and return the checked out directory and revision.
@@ -162,6 +164,9 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 True, uses "blob:none".
             use_packfiles (bool): Enable downloading precomputed packfiles from
                 a CDN.
+            insteadof ({str:str}) or None: map of url for setting up git insteadof
+                rules. This also applies to submodules {old: new}.
+            excluded_submodules [str] or None: list of submodules not to checkout.
         """
         if path is None:
             path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(url))
@@ -169,14 +174,24 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             raise ValueError("checkout must not be rooted at start_dir")
 
         self.m.file.ensure_directory("makedirs", path)
+        # Setting up url.insteadOf rules for git checkout and submodules
+        # using GIT_CONFIG environment variables.
+        env = {}
+        if insteadof:
+            count = 0
+            for key, value in insteadof.items():
+                env[f"GIT_CONFIG_KEY_{count}"] = f"url.{value}.insteadOf"
+                env[f"GIT_CONFIG_VALUE_{count}"] = key
+                count += 1
+            if count > 0:
+                env["GIT_CONFIG_COUNT"] = count
 
-        with self.m.context(cwd=path):
+        with self.m.context(cwd=path, env=env):
             if self.m.path.exists(path / ".git"):  # pragma: no cover
                 self.m.git.config_remove_section(f"remote.{remote}", **kwargs)
             else:
                 self.m.git.init(**kwargs)
             self.m.git.remote_add(remote or "origin", url)
-
             # Enable the use of long paths to avoid path limit issues on Windows.
             self.m.git.config(
                 "core.longpaths", "true", step_name="set core.longpaths", **kwargs
@@ -289,6 +304,22 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             if submodules:
                 with self.m.step.nest("submodule"):
                     self.m.git.submodule_sync(**kwargs)
+                    if excluded_submodules:
+                        if not submodule_paths:
+                            submodule_status = self.m.git(
+                                "submodule status",
+                                "submodule",
+                                "status",
+                                stdout=self.m.raw_io.output_text(),
+                                step_test_data=lambda: self.test_api.m.raw_io.stream_output_text(
+                                    "-0000000000000000000000000000000000000000 foo\n"
+                                    "-1111111111111111111111111111111111111111 bar\n"
+                                ),
+                            ).stdout.splitlines()
+                            submodule_paths = [x.split()[1] for x in submodule_status]
+                        for sub in excluded_submodules:
+                            if sub in submodule_paths:
+                                submodule_paths.remove(sub)
                     self.m.git.submodule_update(
                         recursive=recursive,
                         force=submodule_force,

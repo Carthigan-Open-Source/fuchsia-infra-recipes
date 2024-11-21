@@ -28,6 +28,10 @@ def RunSteps(api, ignore_build_input, use_packfiles):
         recursive=True,
         submodules=True,
         submodule_force=True,
+        insteadof={
+            "https://foo.googlesource.com/foo": "https://foo.googlesource.com/bar",
+        },
+        excluded_submodules=["bar"],
     )
 
     # Checkouts should not be allowed to be rooted in start_dir.
