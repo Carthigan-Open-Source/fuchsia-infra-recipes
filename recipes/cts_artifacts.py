@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/release",
     "recipe_engine/buildbucket",
+    "recipe_engine/path",
     "recipe_engine/properties",
 ]
 
@@ -49,12 +50,15 @@ def RunSteps(api, props):
         fint_params_path=props.fint_params_path,
         sdk_id=sdk_id,
     )
-    assert build_results.cts_artifacts
+
+    artifacts_file_path = build_results.ctf_artifacts_file_path
+    artifact_file_directory = api.path.dirname(artifacts_file_path)
+    assert build_results.ctf_artifacts
 
     api.cipd_util.upload_package(
         props.cipd_package,
-        build_results.build_dir,
-        pkg_paths=build_results.cts_artifacts,
+        artifact_file_directory,
+        pkg_paths=build_results.ctf_artifacts,
         search_tag={"git_revision": api.buildbucket.build.input.gitiles_commit.id},
         refs=cipd_package_refs,
         repository=props.remote,

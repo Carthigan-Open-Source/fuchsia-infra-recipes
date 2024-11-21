@@ -33,7 +33,7 @@ FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 BOARDS_JSON = "boards.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
-CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
+CTF_ARTIFACTS_PATH_JSON = "ctf_artifacts_path.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
@@ -194,17 +194,33 @@ class _FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def cts_artifacts(self):
-        """The paths to CTS artifacts relative to the checkout root."""
-        relpaths = self._api.file.read_json(
-            "read cts artifacts manifest",
-            self.build_dir / CTF_ARTIFACTS_JSON,
-            test_data=["foo.far", "bar.far"],
+    def ctf_artifacts_file_path(self):
+        """Return the path to the ctf_artifacts.json file relative to the build directory."""
+        relpath = self._api.file.read_json(
+            "read ctf artifacts manifest path",
+            self.build_dir / CTF_ARTIFACTS_PATH_JSON,
+            test_data=["ctf_release/ctf_artifacts.json"],
         )
+
+        assert len(relpath) == 1
+
+        return self._api.path.abs_to_path(
+            self._api.path.realpath(self.build_dir / relpath[0])
+        )
+
+    @functools.cached_property
+    def ctf_artifacts(self):
+        """Return the list of CTF artifacts"""
+        relpaths = self._api.file.read_json(
+            "read ctf artifacts manifest",
+            self.ctf_artifacts_file_path,
+            test_data=["test1.far, test2.far"],
+        )
+
+        artifacts_dir = self._api.path.dirname(self.ctf_artifacts_file_path)
+
         return [
-            self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir / relpath)
-            )
+            self._api.path.abs_to_path(self._api.path.realpath(artifacts_dir / relpath))
             for relpath in relpaths
         ]
 
