@@ -35,6 +35,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
+GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
 def RunSteps(api, props):
@@ -75,7 +76,7 @@ def RunSteps(api, props):
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
     git_checkout.repo_url = props.remote
     git_checkout.revision = revision
-    env_prefixes = {"PATH": [cipd_dir.joinpath("bin")]}
+    env_prefixes = {"PATH": [cipd_dir.joinpath("usr", "bin"), cipd_dir.joinpath("bin")]}
     target_triple = target_platform.triple
     host_triple = host_platform.triple
     linux_sysroot = cipd_dir.joinpath("linux")
@@ -304,6 +305,10 @@ def ensure_llvm_deps_prebuilts(
             pkgs.add_package(
                 "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
             )
+        if api.platform.is_win:
+            # Clang tests rely on POSIX tools provided by 'git for windows'
+            # package and they need to be in PATH.
+            pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
 
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
