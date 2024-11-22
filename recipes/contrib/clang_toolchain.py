@@ -1060,10 +1060,10 @@ def RunSteps(
                     f"-DPython3_EXECUTABLE={result.stdout.strip()}",
                 ]
             )
-            env.update(
-                {
-                    "VPYTHON_DEFAULT_SPEC": api.resource("clang.vpython"),
-                }
+            api.file.copy(
+                "llvm.vpython",
+                api.resource("llvm.vpython"),
+                llvm_dir / ".vpython3",
             )
 
         if api.platform.is_linux:

@@ -8564,6 +8564,37 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/llvm.vpython",
+      "[START_DIR]/llvm-llvm-project/.vpython3"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "llvm.vpython"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "glob",
       "[START_DIR]",
       "*install*"
@@ -8832,8 +8863,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -8870,8 +8900,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -8908,8 +8937,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -8951,8 +8979,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -8996,8 +9023,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9031,8 +9057,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9090,8 +9115,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9139,8 +9163,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9180,8 +9203,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9231,8 +9253,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9273,8 +9294,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9312,8 +9332,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/llvm_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -9350,8 +9369,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9393,8 +9411,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9457,8 +9474,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
@@ -9505,8 +9521,7 @@
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
-      "CLANG_MODULE_CACHE_PATH": "",
-      "VPYTHON_DEFAULT_SPEC": "RECIPE[fuchsia::contrib/clang_toolchain].resources/clang.vpython"
+      "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
       "PATH": [
