@@ -70,7 +70,7 @@ class GitilesApi(recipe_api.RecipeApi):
         return self.m.step(
             step_name,
             full_cmd,
-            step_test_data=lambda: self.m.raw_io.test_api.output(test_data),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(test_data),
             infra_step=True,
             timeout=datetime.timedelta(minutes=5),
             **kwargs,
