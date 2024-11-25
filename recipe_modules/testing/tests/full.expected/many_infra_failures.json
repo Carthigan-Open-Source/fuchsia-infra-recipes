@@ -1413,6 +1413,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read syslog.txt (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test00/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -2105,7 +2134,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"syslog.txt\", \"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"syslog.txt\", \"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"syslog.txt\", \"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"syslog.txt\", \"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"syslog.txt\", \"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"syslog.txt\", \"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"syslog.txt\", \"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"syslog.txt\", \"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"syslog.txt\", \"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"syslog.txt\", \"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"syslog.txt\", \"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"syslog.txt\", \"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"syslog.txt\", \"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"syslog.txt\", \"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"syslog.txt\", \"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"syslog.txt\", \"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"syslog.txt\", \"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"syslog.txt\", \"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"syslog.txt\", \"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -2123,8 +2152,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test00",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2133,8 +2162,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test00 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2143,8 +2172,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test01",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test01:test01(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test01:test01(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2153,8 +2182,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test02:test02(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test02:test02(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2163,8 +2192,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test03",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test03:test03(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test03:test03(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2173,8 +2202,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test04",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test04:test04(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test04:test04(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2183,8 +2212,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test05",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test05:test05(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test05:test05(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2193,8 +2222,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test06",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test06:test06(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test06:test06(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2203,8 +2232,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test07",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test07:test07(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test07:test07(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2213,8 +2242,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test08",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test08:test08(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test08:test08(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2223,8 +2252,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test09",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test09:test09(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test09:test09(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2233,8 +2262,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test10",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test10:test10(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test10:test10(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2243,8 +2272,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test11",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test11:test11(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test11:test11(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2253,8 +2282,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test12",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test12:test12(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test12:test12(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2263,8 +2292,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test13",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test13:test13(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test13:test13(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2273,8 +2302,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test14",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test14:test14(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test14:test14(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2283,8 +2312,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test15",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test15:test15(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test15:test15(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2293,8 +2322,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test16",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test16:test16(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test16:test16(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2303,8 +2332,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test17",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test17:test17(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test17:test17(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2313,8 +2342,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test18",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test18:test18(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test18:test18(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2323,8 +2352,8 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test19",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test19:test19(//toolchain)@@@",
-      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test19:test19(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -2348,7 +2377,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"syslog.txt\", \"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"syslog.txt\", \"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"syslog.txt\", \"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"syslog.txt\", \"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"syslog.txt\", \"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"syslog.txt\", \"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"syslog.txt\", \"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"syslog.txt\", \"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"syslog.txt\", \"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"syslog.txt\", \"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"syslog.txt\", \"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"syslog.txt\", \"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"syslog.txt\", \"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"syslog.txt\", \"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"syslog.txt\", \"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"syslog.txt\", \"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"syslog.txt\", \"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"syslog.txt\", \"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"syslog.txt\", \"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/170/summary.json"
     ],
     "infra_step": true,
@@ -2367,7 +2396,7 @@
     "name": "upload fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"syslog.txt\", \"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"syslog.txt\", \"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"syslog.txt\", \"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"syslog.txt\", \"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"syslog.txt\", \"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"syslog.txt\", \"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"syslog.txt\", \"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"syslog.txt\", \"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"syslog.txt\", \"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"syslog.txt\", \"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"syslog.txt\", \"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"syslog.txt\", \"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"syslog.txt\", \"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"syslog.txt\", \"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"syslog.txt\", \"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"syslog.txt\", \"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"syslog.txt\", \"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"syslog.txt\", \"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"syslog.txt\", \"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2520,7 +2549,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test00"
+      "[CLEANUP]/swarming_tmp_1/170"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2548,8 +2577,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test00/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test00/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2579,7 +2608,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test01"
+      "[CLEANUP]/swarming_tmp_1/170/test00"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2607,8 +2636,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test01/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test01/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test00/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test00/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2638,7 +2667,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test02"
+      "[CLEANUP]/swarming_tmp_1/170/test01"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2666,8 +2695,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test02/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test02/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test01/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test01/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2697,7 +2726,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test03"
+      "[CLEANUP]/swarming_tmp_1/170/test02"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2725,8 +2754,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test03/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test03/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test02/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test02/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2756,7 +2785,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test04"
+      "[CLEANUP]/swarming_tmp_1/170/test03"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2784,8 +2813,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test04/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test04/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test03/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test03/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2815,7 +2844,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test05"
+      "[CLEANUP]/swarming_tmp_1/170/test04"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2843,8 +2872,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test05/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test05/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test04/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test04/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2874,7 +2903,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test06"
+      "[CLEANUP]/swarming_tmp_1/170/test05"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2902,8 +2931,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test06/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test06/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test05/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test05/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2933,7 +2962,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test07"
+      "[CLEANUP]/swarming_tmp_1/170/test06"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2961,8 +2990,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test07/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test07/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test06/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test06/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2992,7 +3021,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test08"
+      "[CLEANUP]/swarming_tmp_1/170/test07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3020,8 +3049,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test08/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test08/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test07/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test07/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3051,7 +3080,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test09"
+      "[CLEANUP]/swarming_tmp_1/170/test08"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3079,8 +3108,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test09/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test09/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test08/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test08/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3110,7 +3139,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test10"
+      "[CLEANUP]/swarming_tmp_1/170/test09"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3138,8 +3167,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test10/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test10/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test09/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test09/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3169,7 +3198,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test11"
+      "[CLEANUP]/swarming_tmp_1/170/test10"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3197,8 +3226,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test11/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test11/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test10/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test10/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3228,7 +3257,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test12"
+      "[CLEANUP]/swarming_tmp_1/170/test11"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3256,8 +3285,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test12/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test12/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test11/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test11/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3287,7 +3316,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test13"
+      "[CLEANUP]/swarming_tmp_1/170/test12"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3315,8 +3344,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test13/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test13/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test12/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test12/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3346,7 +3375,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test14"
+      "[CLEANUP]/swarming_tmp_1/170/test13"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3374,8 +3403,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test14/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test14/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test13/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test13/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3405,7 +3434,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test15"
+      "[CLEANUP]/swarming_tmp_1/170/test14"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3433,8 +3462,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test15/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test15/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test14/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test14/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3464,7 +3493,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test16"
+      "[CLEANUP]/swarming_tmp_1/170/test15"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3492,8 +3521,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test16/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test16/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test15/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test15/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3523,7 +3552,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test17"
+      "[CLEANUP]/swarming_tmp_1/170/test16"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3551,8 +3580,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test17/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test17/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test16/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test16/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3582,7 +3611,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test18"
+      "[CLEANUP]/swarming_tmp_1/170/test17"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3610,8 +3639,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test18/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test18/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test17/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test17/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3641,7 +3670,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test19"
+      "[CLEANUP]/swarming_tmp_1/170/test18"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3657,6 +3686,65 @@
       }
     },
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (21)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test18/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test18/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (21)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test19"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (22)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3685,7 +3773,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload fuchsia-0000 test results.move test outputs.mv (21)",
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (22)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

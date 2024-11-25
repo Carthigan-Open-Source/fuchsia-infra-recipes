@@ -214,6 +214,13 @@ class FuchsiaTestResults:
                     self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red):
+        logs_to_present = [
+            self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
+            "stdout-and-stderr.txt",
+            "serial_log.txt",
+            "syslog.txt",
+        ]
+
         def show_failed_tests(tests):
             for test in tests:
                 infra_failure = False
@@ -230,14 +237,18 @@ class FuchsiaTestResults:
                     # self._outputs by Task.process_result().
                     output = self._outputs[output_file]
                     log_name = self._api.path.basename(output_file)
+                    if log_name not in logs_to_present:
+                        continue
                     if not output.strip():
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = output.splitlines()
 
                 # If present, show the GN label to aid debugging.
+                summary_text = ""
                 label = test.get("gn_label")
                 if label:
-                    step.presentation.step_summary_text = label
+                    summary_text = f"{label}\n\n"
+                step.presentation.step_summary_text = f"{summary_text}See extra test artifacts (if available) in Test Results tab."
 
                 if infra_failure:
                     step.presentation.status = self._api.step.INFRA_FAILURE
