@@ -5097,7 +5097,7 @@
       }
     },
     "name": "upload findings as an invocation artifact",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA52PsUrEQBRFSSw2jIVLqiWNr5vGzVhvqcWyYFCI2Igsk8lLMjCbF2beRNSfs/AD/CQXXH/A6p7iwOGK70Sc70bjYrCz5bf8RlyLyy6aIVi99jhbfC17ot5hoOgNloYO+eIkrD6/FnCWi9v7qto97qt6W6RZUnw8ONQBQc9kW5AdkSyhjn2PgbEFj5PTBg84ctjAs2y0l1dwnHf5UgpRI8LAPIWNUqdO2eL8x+vgjTI0srdNZFQew4SGu+j2hlqEVJAQd3ZktaUn5Lz6x6GLSfOgmFRnHR7tIsvkMllJSItlHD1qM+jGIfwGfwBhmXwURAEAAA==\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA52PsWrDMBRFiTvEKEODp+Clb9PSWJ2zZgiBmhZcuoQSZPnZFih+RnpyaftzHfoD/aMGmv5Ap3uGA4crvmdisR+Mi8FOlt+yrbgTN200fbB67XGy+Fp0RJ3DQNEbLAydsvlFWH1+zeEqW6jtQ1nun45ltcuTdJZ/PDrUAUFPZBuQLZEsoIpdh4GxAY+j0wZPOHDYwEHW2stbOM+7fCmEqBChZx7DRqlLqGhw+uN18EYZGtjbOjIqj2FEw210R0MNQiJIiHs7sNrRM3JW/uPR9ai5V0yqtQ7Pdp6mcjlbSUjyZRw8atPr2iH8Bn8AhaN5UUUBAAA=\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -5107,7 +5107,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-8945511751514863184\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA52PsUrEQBRFSSw2jIVLqiWNr5vGzVhvqcWyYFCI2Igsk8lLMjCbF2beRNSfs/AD/CQXXH/A6p7iwOGK70Sc70bjYrCz5bf8RlyLyy6aIVi99jhbfC17ot5hoOgNloYO+eIkrD6/FnCWi9v7qto97qt6W6RZUnw8ONQBQc9kW5AdkSyhjn2PgbEFj5PTBg84ctjAs2y0l1dwnHf5UgpRI8LAPIWNUqdO2eL8x+vgjTI0srdNZFQew4SGu+j2hlqEVJAQd3ZktaUn5Lz6x6GLSfOgmFRnHR7tIsvkMllJSItlHD1qM+jGIfwGfwBhmXwURAEAAA==\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA52PsWrDMBRFiTvEKEODp+Clb9PSWJ2zZgiBmhZcuoQSZPnZFih+RnpyaftzHfoD/aMGmv5Ap3uGA4crvmdisR+Mi8FOlt+yrbgTN200fbB67XGy+Fp0RJ3DQNEbLAydsvlFWH1+zeEqW6jtQ1nun45ltcuTdJZ/PDrUAUFPZBuQLZEsoIpdh4GxAY+j0wZPOHDYwEHW2stbOM+7fCmEqBChZx7DRqlLqGhw+uN18EYZGtjbOjIqj2FEw210R0MNQiJIiHs7sNrRM3JW/uPR9ai5V0yqtQ7Pdp6mcjlbSUjyZRw8atPr2iH8Bn8AhaN5UUUBAAA=\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
