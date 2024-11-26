@@ -224,6 +224,7 @@ class Roll(roll_commit_message_api.BaseRoll):
     def output_property(self) -> dict[str, str]:
         return {
             "name": self.short_name(),
+            "remote": self.repo_url,
             "old": self.old_revision,
             "new": self.new_revision,
         }
