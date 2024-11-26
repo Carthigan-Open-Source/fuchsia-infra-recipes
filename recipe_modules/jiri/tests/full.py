@@ -223,6 +223,10 @@ def GenTests(api):
             "jiri run-hooks", retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE
         )
     )
+    yield (
+        api.test("cipd_other_error_runhooks", status="FAILURE")
+        + api.step_data("jiri run-hooks", retcode=1)
+    )
 
     # This should result in a non-infra failure.
     yield (
@@ -231,6 +235,10 @@ def GenTests(api):
             "jiri fetch-packages",
             retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
         )
+    )
+    yield (
+        api.test("cipd_other_error_fetch_packages", status="FAILURE")
+        + api.step_data("jiri fetch-packages", retcode=1)
     )
 
     yield (

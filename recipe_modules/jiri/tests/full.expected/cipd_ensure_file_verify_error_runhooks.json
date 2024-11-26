@@ -502,7 +502,8 @@
     "name": "jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {

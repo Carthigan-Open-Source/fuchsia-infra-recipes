@@ -299,12 +299,12 @@ class JiriApi(recipe_api.RecipeApi):
         else:
             cmd.extend([f"-package-to-skip={p}" for p in packages_to_skip])
         with self.m.context(env=self.runhooks_env):
-            step_result = self._run(
-                *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
-            )
-            if step_result.retcode == self.EnsureFileVerificationError.EXIT_CODE:
-                raise self.EnsureFileVerificationError("bad cipd package entry")
-            return step_result
+            try:
+                return self._run(*cmd)
+            except self.m.step.StepFailure as e:
+                if e.retcode == self.EnsureFileVerificationError.EXIT_CODE:
+                    raise self.EnsureFileVerificationError("bad cipd package entry")
+                raise
 
     def fetch_packages(self, local_manifest=False, packages_to_skip=(), attempts=3):
         cmd = [
@@ -314,12 +314,12 @@ class JiriApi(recipe_api.RecipeApi):
         if local_manifest:
             cmd.append("-local-manifest=true")
         cmd.extend([f"-package-to-skip={p}" for p in packages_to_skip])
-        step_result = self._run(
-            *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
-        )
-        if step_result.retcode == self.EnsureFileVerificationError.EXIT_CODE:
-            raise self.EnsureFileVerificationError("bad cipd package entry")
-        return step_result
+        try:
+            return self._run(*cmd)
+        except self.m.step.StepFailure as e:
+            if e.retcode == self.EnsureFileVerificationError.EXIT_CODE:
+                raise self.EnsureFileVerificationError("bad cipd package entry")
+            raise
 
     def import_manifest(
         self,
@@ -497,17 +497,16 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-rebase-revision", rebase_revision])
         cmd.extend([ref])
 
-        step_result = self._run(
-            *cmd,
-            ok_ret=(0, self.NoSuchProjectError.EXIT_CODE, self.RebaseError.EXIT_CODE),
-        )
-        if step_result.retcode == self.NoSuchProjectError.EXIT_CODE:
-            raise self.NoSuchProjectError(
-                f"Project {project} is not part of the checkout"
-            )
-        elif step_result.retcode == self.RebaseError.EXIT_CODE:
-            raise self.RebaseError("Failed to rebase")
-        return step_result
+        try:
+            return self._run(*cmd)
+        except self.m.step.StepFailure as e:
+            if e.retcode == self.NoSuchProjectError.EXIT_CODE:
+                raise self.NoSuchProjectError(
+                    f"Project {project} is not part of the checkout"
+                )
+            if e.retcode == self.RebaseError.EXIT_CODE:
+                raise self.RebaseError("Failed to rebase")
+            raise
 
     def override(self, project, remote, new_revision="HEAD"):
         """Overrides a given project entry with a new revision.
@@ -758,9 +757,8 @@ class JiriApi(recipe_api.RecipeApi):
             )
         except self.m.step.StepFailure as e:
             step = self.m.step.active_result
-            msg = e.reason
             # The last line of stderr generally indicates the root cause of the
             # failure, propagate it to the build summary.
             if step.stderr:
-                msg += ":\n\n" + step.stderr.splitlines()[-1]
-            raise type(e)(msg)
+                e.reason += ":\n\n" + step.stderr.splitlines()[-1]
+            raise e
