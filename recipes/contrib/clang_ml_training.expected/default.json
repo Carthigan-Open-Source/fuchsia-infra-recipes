@@ -905,6 +905,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13383,6 +13384,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13417,6 +13419,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13452,6 +13455,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13767,6 +13771,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13801,6 +13806,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13836,6 +13842,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14147,6 +14154,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14181,6 +14189,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14216,6 +14225,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14527,6 +14537,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14561,6 +14572,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14596,6 +14608,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14907,6 +14920,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14941,6 +14955,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14976,6 +14991,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15287,6 +15303,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15321,6 +15338,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15356,6 +15374,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15667,6 +15686,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15701,6 +15721,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15736,6 +15757,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"

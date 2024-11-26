@@ -625,6 +625,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cipd.build fuchsia/third_party/tzres",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -647,6 +648,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cipd.cipd search fuchsia/third_party/tzres version:2022b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -670,6 +672,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cipd.register fuchsia/third_party/tzres",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

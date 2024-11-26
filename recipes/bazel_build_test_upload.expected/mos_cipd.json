@@ -935,6 +935,7 @@
       "XDG_HOME": "[CLEANUP]",
       "XDG_STATE_HOME": "[CLEANUP]"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -980,6 +981,7 @@
       "XDG_HOME": "[CLEANUP]",
       "XDG_STATE_HOME": "[CLEANUP]"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1028,6 +1030,7 @@
       "XDG_HOME": "[CLEANUP]",
       "XDG_STATE_HOME": "[CLEANUP]"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

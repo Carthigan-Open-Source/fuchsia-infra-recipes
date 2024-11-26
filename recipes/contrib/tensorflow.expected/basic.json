@@ -66,6 +66,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "linux-amd64.cipd.build fuchsia/third_party/libtensorflow/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -88,6 +89,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "linux-amd64.cipd.cipd search fuchsia/third_party/libtensorflow/linux-amd64 version:2.5.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -111,6 +113,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "linux-amd64.cipd.register fuchsia/third_party/libtensorflow/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -191,6 +194,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "mac-amd64.cipd.build fuchsia/third_party/libtensorflow/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -213,6 +217,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "mac-amd64.cipd.cipd search fuchsia/third_party/libtensorflow/mac-amd64 version:2.5.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -236,6 +241,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "mac-amd64.cipd.register fuchsia/third_party/libtensorflow/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -316,6 +322,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "windows-amd64.cipd.build fuchsia/third_party/libtensorflow/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -338,6 +345,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "windows-amd64.cipd.cipd search fuchsia/third_party/libtensorflow/windows-amd64 version:2.5.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -361,6 +369,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "windows-amd64.cipd.register fuchsia/third_party/libtensorflow/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

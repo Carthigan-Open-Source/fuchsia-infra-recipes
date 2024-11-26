@@ -765,6 +765,7 @@
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -810,6 +811,7 @@
     "env": {
       "COMMIT_MESSAGE_FILE": "[CLEANUP]/tmp_tmp_1/commit_message.txt"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"

@@ -55,6 +55,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "ensure_installed",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -271,6 +272,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cipd.build fuchsia/test/winsdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -293,6 +295,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cipd.cipd search fuchsia/test/winsdk lock_hash:3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -320,6 +323,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cipd.register fuchsia/test/winsdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

@@ -10953,6 +10953,7 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

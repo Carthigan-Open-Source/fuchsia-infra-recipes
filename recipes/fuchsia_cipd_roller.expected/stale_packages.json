@@ -1046,6 +1046,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1189,6 +1190,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

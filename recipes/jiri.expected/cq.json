@@ -1383,6 +1383,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1481,6 +1482,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1577,6 +1579,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1673,6 +1676,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"

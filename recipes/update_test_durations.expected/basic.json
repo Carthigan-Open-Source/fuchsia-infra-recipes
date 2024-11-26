@@ -16,6 +16,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -159,6 +160,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia.cipd.build fuchsia/test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -181,6 +183,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia.cipd.cipd search fuchsia/test_durations version:20120514125321",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -204,6 +207,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia.cipd.register fuchsia/test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -234,6 +238,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia-internal.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -289,6 +294,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia-internal.cipd.build fuchsia-internal/test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -311,6 +317,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia-internal.cipd.cipd search fuchsia-internal/test_durations version:20120514125321",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -334,6 +341,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "fuchsia-internal.cipd.register fuchsia-internal/test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

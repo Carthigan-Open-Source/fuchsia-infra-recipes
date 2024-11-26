@@ -3587,6 +3587,7 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "infra_step": true,
     "name": "cipd.build fuchsia/tools/breakpad/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -3615,6 +3616,7 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "infra_step": true,
     "name": "cipd.cipd search fuchsia/tools/breakpad/${platform} git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -3646,6 +3648,7 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "infra_step": true,
     "name": "cipd.register fuchsia/tools/breakpad/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

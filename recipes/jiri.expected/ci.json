@@ -966,6 +966,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1010,6 +1011,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1057,6 +1059,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1354,6 +1357,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1398,6 +1402,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1445,6 +1450,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1586,6 +1592,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1630,6 +1637,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1677,6 +1685,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1818,6 +1827,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1862,6 +1872,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1909,6 +1920,7 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
