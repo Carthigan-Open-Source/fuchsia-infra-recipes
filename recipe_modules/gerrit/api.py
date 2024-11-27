@@ -81,7 +81,7 @@ class GerritApi(recipe_api.RecipeApi):
             change.
           notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
             specifying whom to send notifications to.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {"change_id": str(change_id)}
         if message:
@@ -107,7 +107,7 @@ class GerritApi(recipe_api.RecipeApi):
           branch (str): The branch onto which the change will be made.
           topic (str): A gerrit topic that can be used to atomically land the
             change with other changes in the same topic.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {
             "input": {"project": project, "subject": subject, "branch": branch}
@@ -164,7 +164,7 @@ class GerritApi(recipe_api.RecipeApi):
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#robot-comment-input
           ignore_automatic_attention_set_rules (bool): Don't automatically add
             anybody to the attention set.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {
             "change_id": str(change_id),
@@ -230,7 +230,7 @@ class GerritApi(recipe_api.RecipeApi):
           name: The name of the step.
           change_id: A change ID that uniquely defines a change on the host.
           message: A message to be added as a review comment.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {
             "change_id": str(change_id),
@@ -254,7 +254,7 @@ class GerritApi(recipe_api.RecipeApi):
           name: The name of the step.
           change_id: A change ID that uniquely defines a change on the host.
           message: A message to be added as a review comment.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {
             "change_id": str(change_id),
@@ -274,7 +274,7 @@ class GerritApi(recipe_api.RecipeApi):
           name (str): The name of the step.
           change_id (str): A change ID that uniquely defines a change on the
             host.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         return self._run(
             name=name,
@@ -294,7 +294,7 @@ class GerritApi(recipe_api.RecipeApi):
                 host.
             on_behalf_of_uploader (bool): Rebase on behalf of the user that
                 uploaded the change instead of as the caller.
-            **kwargs: Passed through to __call__().
+            **kwargs: Passed through to _run().
         """
         input_json = {"change_id": str(change_id), "input": {}}
         if on_behalf_of_uploader:
@@ -317,7 +317,7 @@ class GerritApi(recipe_api.RecipeApi):
           query_params (list): A list of Gerrit REST query parameters (strings).
             Documented at
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         query_params = query_params or []
         input_json = {"change_id": str(change_id)}
@@ -338,7 +338,7 @@ class GerritApi(recipe_api.RecipeApi):
             host.
           message (str): An optional message explaining the reason for restoring
             the change.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {"change_id": str(change_id)}
         if message:
@@ -359,7 +359,7 @@ class GerritApi(recipe_api.RecipeApi):
           query_params (list): A list of Gerrit REST query parameters (strings).
             Documented at
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the search results in its `json.output`.
@@ -382,7 +382,7 @@ class GerritApi(recipe_api.RecipeApi):
             host.
           revision_id (str): An ID that uniquely identifies the patchset in
             the change.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         return self._run(
             name=name,
@@ -402,7 +402,7 @@ class GerritApi(recipe_api.RecipeApi):
           query_params (list): A list of Gerrit REST query parameters (strings).
             Documented at
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
         """
         input_json = {"change_id": str(change_id)}
         if query_params:
@@ -426,7 +426,7 @@ class GerritApi(recipe_api.RecipeApi):
             host.
           revision_id (str): An ID that uniquely identifies the patchset in the
           change. If omitted, comments from all patchsets will be returned.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the results in its `json.output`.
@@ -449,7 +449,7 @@ class GerritApi(recipe_api.RecipeApi):
           name (str): The name of the step.
           change_id (str): A change ID that uniquely defines a change on the
             host.
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the results in its `json.output`.
@@ -490,7 +490,7 @@ class GerritApi(recipe_api.RecipeApi):
           query_params (list): A list of Gerrit REST query parameters (strings).
             Documented at
             https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html
-          **kwargs: Passed through to __call__().
+          **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the results in its `json.output`.
