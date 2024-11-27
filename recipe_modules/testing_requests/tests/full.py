@@ -193,6 +193,18 @@ def RunSteps(
             product_bundle="product_bundle",
             is_boot_test=use_product_bundle,
             bootup_timeout_secs=600 if use_product_bundle else 0,
+            cipd_packages=[
+                {
+                    "name": "emu_package",
+                    "version": "emu_version",
+                    "subdir": "emu/bin",
+                },
+                {
+                    "name": "edk2_package",
+                    "version": "edk2_version",
+                    "subdir": "edk2",
+                },
+            ],
         ),
         api.testsharder.Shard(
             "NAME2",
@@ -342,13 +354,13 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
     ) + api.properties(
         remote="https://fuchsia.googlesource.com/integration"
     ) + api.git.get_commit_message(
-        "shard NAME2.get commit msg", sample_public_commit_message
+        "shard NAME.get commit msg", sample_public_commit_message
     )
 
     yield (
         api.buildbucket_util.test("ci_commit_id_smart_integration", tryjob=False)
         + api.properties(remote="sso://turquoise-internal/smart-integration")
         + api.git.get_commit_message(
-            "shard NAME2.get commit msg", sample_public_commit_message
+            "shard NAME.get commit msg", sample_public_commit_message
         )
     )

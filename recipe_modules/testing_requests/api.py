@@ -395,31 +395,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     }
                 ]
 
-                # UEFI-related emulator firmware.
-                self.m.emu.add_edk2_to_ensure_file(
-                    ensure_file,
-                    checkout=build_results.checkout.root_dir,
-                    subdir=self.m.path.join(relative_cwd, "edk2"),
-                )
-                if shard.device_type == "AEMU":
-                    self.m.emu.add_aemu_to_ensure_file(
-                        ensure_file,
-                        checkout=build_results.checkout.root_dir,
-                        subdir=self.m.path.join(relative_cwd, "aemu/bin"),
-                    )
-                elif shard.device_type == "QEMU":
-                    self.m.emu.add_qemu_to_ensure_file(
-                        ensure_file,
-                        checkout=build_results.checkout.root_dir,
-                        subdir=self.m.path.join(relative_cwd, "qemu"),
-                    )
-                elif shard.device_type == "crosvm":
-                    self.m.emu.add_crosvm_to_ensure_file(
-                        ensure_file,
-                        checkout=build_results.checkout.root_dir,
-                        subdir=self.m.path.join(relative_cwd, "crosvm/bin"),
-                    )
-
                 config_basename = shard.name + ".botanist.json"
                 config = "./" + config_basename
 
@@ -452,6 +427,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             cmd.append("-skip-setup")
 
         cmd.extend(flags)
+
+        for cipd_package in shard.cipd_packages:
+            ensure_file.add_package(
+                cipd_package["name"],
+                cipd_package["version"],
+                subdir=self.m.path.join(relative_cwd, cipd_package["subdir"]),
+            )
 
         if shard:
             upload_paths.extend(

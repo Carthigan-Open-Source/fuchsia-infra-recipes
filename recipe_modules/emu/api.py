@@ -14,37 +14,6 @@ class EmuApi(recipe_api.RecipeApi):
         """
         return device_type in ["AEMU", "QEMU", "crosvm"]
 
-    def add_aemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
-        self._add_to_ensure_file(
-            ensure_file,
-            "fuchsia/third_party/android/aemu/release/${platform}",
-            checkout,
-            subdir=subdir,
-        )
-
-    def add_crosvm_to_ensure_file(self, ensure_file, checkout, subdir=None):
-        self._add_to_ensure_file(
-            ensure_file,
-            "fuchsia/third_party/crosvm/${platform}",
-            checkout,
-            subdir=subdir,
-        )
-
-    def add_qemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
-        self._add_to_ensure_file(
-            ensure_file, "fuchsia/third_party/qemu/${platform}", checkout, subdir=subdir
-        )
-
-    def add_edk2_to_ensure_file(self, ensure_file, checkout, subdir=None):
-        self._add_to_ensure_file(
-            ensure_file, "fuchsia/third_party/edk2", checkout, subdir=subdir
-        )
-
-    def _add_to_ensure_file(self, ensure_file, package, checkout, subdir=None):
-        with self.m.context(cwd=checkout):
-            emu_version = self.m.jiri.package([package])[0]["version"]
-        ensure_file.add_package(package, emu_version, subdir=subdir)
-
     def get_memory_for_variant(self, build_results):
         variants = ("asan", "asan-ubsan", "coverage", "coverage-rust", "profile")
         # TODO(fxbug.dev/74006): This test requires more memory. Remove when

@@ -50,4 +50,16 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "summary": shard.summary,
             "expects_ssh": not shard.netboot,
             "product_bundle": shard.product_bundle or "core.x64",
+            "cipd_packages": [
+                {
+                    "name": "emu_package",
+                    "version": "emu_version",
+                    "subdir": "emu/bin",
+                },
+                {
+                    "name": "edk2_package",
+                    "version": "edk2_version",
+                    "subdir": "edk2",
+                },
+            ],
         }

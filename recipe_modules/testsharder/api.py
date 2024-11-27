@@ -73,6 +73,9 @@ class Shard:
     # populated if all the contained tests were skipped.
     summary = attr.ib(factory=dict)
 
+    # The CIPD packages to install on the Swarming task that runs this shard.
+    cipd_packages = attr.ib(factory=tuple, converter=tuple)
+
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
@@ -93,6 +96,7 @@ class Shard:
             expects_ssh=jsond.get("expects_ssh", False),
             is_boot_test=jsond.get("is_boot_test", False),
             summary=jsond.get("summary", {}),
+            cipd_packages=jsond.get("cipd_packages", ()),
         )
 
     @property

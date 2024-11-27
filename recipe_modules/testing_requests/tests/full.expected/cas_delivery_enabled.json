@@ -155,17 +155,50 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "shard NAME.ensure fuchsia/tools/jiri/${platform}",
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"cpu\": 4,\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"memory\": 4096,\n    \"path\": \"./qemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"qemu\",\n    \"use_product_bundle\": false,\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
+      "[START_DIR]/out/not-default/NAME.botanist.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME.write emu config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "shard NAME.ensure fuchsia/tools/jiri/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@[@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@  {@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"cpu\": 4,@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"edk2_dir\": \"./edk2\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"fvm_tool\": \"linux_x64/fvm\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"kvm\": true,@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"logfile\": \"../../serial_logs/serial_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"memory\": 4096,@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"path\": \"./qemu/bin\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"serial\": false,@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"target\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"type\": \"qemu\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"use_product_bundle\": false,@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"virtual_device\": \"\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"zbi_tool\": \"linux_x64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@  }@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@]@@@",
+      "@@@STEP_LOG_END@NAME.botanist.json@@@"
     ]
   },
   {
@@ -176,7 +209,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -192,11 +225,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard NAME.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
+    "name": "shard NAME.read infra revision",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
     ]
   },
   {
@@ -280,118 +313,8 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME2.read infra revision",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
-      "@@@STEP_LOG_END@infra.sha1@@@"
-    ]
-  },
-  {
     "cmd": [],
-    "name": "shard NAME.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "fuchsia/tools/jiri/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "shard NAME2.install infra/tools/luci/cas",
+    "name": "shard NAME.install infra/tools/luci/cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -421,7 +344,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard NAME2.install infra/tools/luci/cas.ensure package directory",
+    "name": "shard NAME.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -452,7 +375,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard NAME2.install infra/tools/luci/cas.ensure_installed",
+    "name": "shard NAME.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -466,135 +389,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "package",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/edk2"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.jiri package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/edk2/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/edk2\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/edk2\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "package",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/qemu/${platform}"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.jiri package (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/qemu/${platform}/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/qemu/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/qemu/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[\n  {\n    \"cpu\": 4,\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"memory\": 4096,\n    \"path\": \"./qemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"qemu\",\n    \"use_product_bundle\": false,\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
-      "[START_DIR]/out/not-default/NAME.botanist.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.write emu config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@[@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@  {@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"cpu\": 4,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"edk2_dir\": \"./edk2\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"fvm_tool\": \"linux_x64/fvm\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"kvm\": true,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"logfile\": \"../../serial_logs/serial_log.txt\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"memory\": 4096,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"path\": \"./qemu/bin\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"serial\": false,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"target\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"type\": \"qemu\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"use_product_bundle\": false,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"virtual_device\": \"\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"zbi_tool\": \"linux_x64/zbi\"@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@  }@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@]@@@",
-      "@@@STEP_LOG_END@NAME.botanist.json@@@"
     ]
   },
   {
@@ -766,7 +560,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:QEMU-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:ca53e28b93237c221c7de1947aabd7dc7daa3234ed3c3517ad4a0d18b50574d3\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:b155e86fb9751440b6194d2535ec6a396f27496dae63480f888419189a220918\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",
@@ -792,14 +586,14 @@
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/edk2\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"edk2_package\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default/edk2\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"edk2_version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/qemu/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default/qemu\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"emu_package\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default/emu/bin\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"emu_version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",
       "@@@STEP_LOG_LINE@requests@            ]@@@",
       "@@@STEP_LOG_LINE@requests@          },@@@",
@@ -983,7 +777,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:629cd79410f69ce0b99702829b9f23cfa6479901a02ad85245983c406659103b\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:4a70c0883f67d09796a85877c99675aea72200925fd3310a079f9f0fe4430352\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",
