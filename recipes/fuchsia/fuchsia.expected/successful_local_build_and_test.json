@@ -1,0 +1,1602 @@
+[
+  {
+    "cmd": [],
+    "name": "input properties",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@properties@{@@@",
+      "@@@STEP_LOG_LINE@properties@  \"local_build_artifacts_cas_digest\": \"12345/123\",@@@",
+      "@@@STEP_LOG_LINE@properties@  \"local_build_dir\": \"out/not-default\",@@@",
+      "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
+      "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
+      "@@@STEP_LOG_LINE@properties@      \"manifest\": \"manifest\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"remote\": \"remote\"@@@",
+      "@@@STEP_LOG_LINE@properties@    },@@@",
+      "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
+      "@@@STEP_LOG_LINE@properties@      \"run_tests\": true,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
+      "@@@STEP_LOG_LINE@properties@    },@@@",
+      "@@@STEP_LOG_LINE@properties@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@properties@      \"pool\": \"fuchsia.tests\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"swarming_expiration_timeout_secs\": 600,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"swarming_io_timeout_secs\": 300,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"swarming_grace_period_secs\": 30,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"botanist_grace_period_secs\": 60,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
+      "@@@STEP_LOG_LINE@properties@    },@@@",
+      "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"gcs-bucket\"@@@",
+      "@@@STEP_LOG_LINE@properties@  },@@@",
+      "@@@STEP_LOG_LINE@properties@  \"$recipe_engine/buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
+      "@@@STEP_LOG_LINE@properties@      \"id\": \"8945511751514863184\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@properties@        \"project\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@properties@        \"bucket\": \"ci\",@@@",
+      "@@@STEP_LOG_LINE@properties@        \"builder\": \"builder\"@@@",
+      "@@@STEP_LOG_LINE@properties@      },@@@",
+      "@@@STEP_LOG_LINE@properties@      \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"createTime\": \"2018-05-25T23:50:17Z\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"input\": {@@@",
+      "@@@STEP_LOG_LINE@properties@        \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@properties@          \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@properties@          \"project\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@properties@          \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\",@@@",
+      "@@@STEP_LOG_LINE@properties@          \"ref\": \"refs/heads/main\"@@@",
+      "@@@STEP_LOG_LINE@properties@        }@@@",
+      "@@@STEP_LOG_LINE@properties@      },@@@",
+      "@@@STEP_LOG_LINE@properties@      \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@properties@        \"resultdb\": {@@@",
+      "@@@STEP_LOG_LINE@properties@          \"invocation\": \"invocations/build:8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@properties@        },@@@",
+      "@@@STEP_LOG_LINE@properties@        \"backend\": {@@@",
+      "@@@STEP_LOG_LINE@properties@          \"config\": {@@@",
+      "@@@STEP_LOG_LINE@properties@            \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@properties@          },@@@",
+      "@@@STEP_LOG_LINE@properties@          \"task\": {@@@",
+      "@@@STEP_LOG_LINE@properties@            \"id\": {@@@",
+      "@@@STEP_LOG_LINE@properties@              \"target\": \"swarming://chromium-swarm\"@@@",
+      "@@@STEP_LOG_LINE@properties@            }@@@",
+      "@@@STEP_LOG_LINE@properties@          }@@@",
+      "@@@STEP_LOG_LINE@properties@        }@@@",
+      "@@@STEP_LOG_LINE@properties@      },@@@",
+      "@@@STEP_LOG_LINE@properties@      \"executionTimeout\": \"36000s\"@@@",
+      "@@@STEP_LOG_LINE@properties@    }@@@",
+      "@@@STEP_LOG_LINE@properties@  }@@@",
+      "@@@STEP_LOG_LINE@properties@}@@@",
+      "@@@STEP_LOG_END@properties@@@",
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.install infra/tools/luci/cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "download",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-digest",
+      "12345/123",
+      "-dir",
+      "[CLEANUP]/local_checkout_tmp_1"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.download",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/shards.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read shards",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@shards.json@[@@@",
+      "@@@STEP_LOG_LINE@shards.json@  {@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"cipd_packages\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"emu_package\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"subdir\": \"emu/bin\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"version\": \"emu_version\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      },@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"edk2_package\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"subdir\": \"edk2\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"version\": \"edk2_version\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    ],@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"deps\": [],@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"environment\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"device_type\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    },@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"expects_ssh\": true,@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"name\": \"QEMU\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"product_bundle\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"summary\": {},@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"hello\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      },@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"goodbye\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    ],@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"timeout_secs\": 1800@@@",
+      "@@@STEP_LOG_LINE@shards.json@  }@@@",
+      "@@@STEP_LOG_LINE@shards.json@]@@@",
+      "@@@STEP_LOG_END@shards.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.construct task requests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.construct task requests.shard QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"name\": \"hello\"\n  },\n  {\n    \"name\": \"goodbye\"\n  }\n]",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU_tests.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.construct task requests.shard QEMU.write test manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@[@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@    \"name\": \"hello\"@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@  },@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@    \"name\": \"goodbye\"@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@QEMU_tests.json@]@@@",
+      "@@@STEP_LOG_END@QEMU_tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"cpu\": 4,\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"memory\": 4096,\n    \"path\": \"./qemu/bin\",\n    \"serial\": false,\n    \"target\": \"\",\n    \"type\": \"qemu\",\n    \"use_product_bundle\": false,\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU.botanist.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.construct task requests.shard QEMU.write emu config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@[@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@  {@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"cpu\": 4,@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"edk2_dir\": \"./edk2\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"fvm_tool\": \"linux_x64/fvm\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"kvm\": true,@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"logfile\": \"../../serial_logs/serial_log.txt\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"memory\": 4096,@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"path\": \"./qemu/bin\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"serial\": false,@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"target\": \"\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"type\": \"qemu\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"use_product_bundle\": false,@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"virtual_device\": \"\",@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@    \"zbi_tool\": \"linux_x64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@  }@@@",
+      "@@@STEP_LOG_LINE@QEMU.botanist.json@]@@@",
+      "@@@STEP_LOG_END@QEMU.botanist.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/QEMU.botanist.json\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/QEMU_tests.json\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/bootserver_new\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/botanist\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/ffx\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/fvm\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/ssh\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/zbi\"]]"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.construct task requests.shard QEMU.upload task inputs to CAS",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU_tests.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.construct task requests.shard QEMU.remove QEMU_tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU.botanist.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.construct task requests.shard QEMU.remove QEMU.botanist.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/triage_sources.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read triage_sources manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@triage_sources.json@[@@@",
+      "@@@STEP_LOG_LINE@triage_sources.json@  \"../../config.triage\",@@@",
+      "@@@STEP_LOG_LINE@triage_sources.json@  \"../../other/config.triage\"@@@",
+      "@@@STEP_LOG_LINE@triage_sources.json@]@@@",
+      "@@@STEP_LOG_END@triage_sources.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect"
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@QEMU passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.QEMU (attempt 0)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.QEMU (attempt 0).install infra/tools/luci/swarming",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.launch.QEMU (attempt 0).install infra/tools/luci/swarming.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227",
+      "-ensure-file",
+      "infra/tools/luci/swarming/${platform} swarming_module_pin",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.launch.QEMU (attempt 0).install infra/tools/luci/swarming.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-swarming_module_\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/swarming/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/swarming",
+      "spawn-tasks",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-json-input",
+      "{\"requests\": [{\"name\": \"QEMU\", \"priority\": \"200\", \"realm\": \"fuchsia:ci\", \"service_account\": \"\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"role:tester\", \"task_name:QEMU\", \"test_environment_name:QEMU-\", \"test_shard_hash:ea4a525a7a6cb1a1dd0dc11fccb969552a1e71a0af810e52a4863cfeec985290\"], \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"edk2_package\", \"path\": \"out/not-default/edk2\", \"version\": \"edk2_version\"}, {\"package_name\": \"emu_package\", \"path\": \"out/not-default/emu/bin\", \"version\": \"emu_version\"}]}, \"command\": [\"./linux_x64/botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\", \"-timeout\", \"1800s\", \"-ffx\", \"./linux_x64/ffx\", \"-product-bundles\", \"product_bundles.json\", \"-product-bundle-name\", \"core.x64\", \"-expects-ssh\", \"-syslog-dir\", \"../../syslogs\", \"-config\", \"./QEMU.botanist.json\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"QEMU_tests.json\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"BOOTSERVER_PATH\", \"value\": \"./linux_x64/bootserver_new\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"SYMBOL_INDEX_INCLUDE\", \"value\": \"{\\\"debuginfod\\\": [{\\\"url\\\": \\\"https://storage.googleapis.com/gcs-bucket/\\\"}]}\"}], \"env_prefixes\": [{\"key\": \"PATH\", \"value\": [\"out/not-default/linux_x64\"]}], \"execution_timeout_secs\": \"1860\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"300\", \"outputs\": [\"serial_logs\", \"syslogs\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.launch.QEMU (attempt 0).trigger",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"610\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"resultdb_info\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"invocation\": \"invocations/610\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"requests\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@    {@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"name\": \"QEMU\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"priority\": \"200\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"realm\": \"fuchsia:ci\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"service_account\": \"\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"buildbucket_bucket:ci\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"buildbucket_builder:builder\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"role:tester\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"task_name:QEMU\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"test_environment_name:QEMU-\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"test_shard_hash:ea4a525a7a6cb1a1dd0dc11fccb969552a1e71a0af810e52a4863cfeec985290\"@@@",
+      "@@@STEP_LOG_LINE@json.input@      ],@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"task_slices\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@        {@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"600\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            },@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@                {@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"package_name\": \"edk2_package\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"path\": \"out/not-default/edk2\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"version\": \"edk2_version\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                },@@@",
+      "@@@STEP_LOG_LINE@json.input@                {@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"package_name\": \"emu_package\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"path\": \"out/not-default/emu/bin\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"version\": \"emu_version\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                }@@@",
+      "@@@STEP_LOG_LINE@json.input@              ]@@@",
+      "@@@STEP_LOG_LINE@json.input@            },@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"./linux_x64/botanist\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-level\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"debug\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"run\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-images\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-timeout\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"1800s\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-ffx\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"./linux_x64/ffx\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-product-bundles\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"product_bundles.json\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-product-bundle-name\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-expects-ssh\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-syslog-dir\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"../../syslogs\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-config\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"./QEMU.botanist.json\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-out-dir\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"out\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"-snapshot-output\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"snapshot.zip\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"QEMU_tests.json\"@@@",
+      "@@@STEP_LOG_LINE@json.input@            ],@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"containment\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"containment_type\": \"NONE\"@@@",
+      "@@@STEP_LOG_LINE@json.input@            },@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"cpu\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"kvm\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"os\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"Debian\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            ],@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"env\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"BOOTSERVER_PATH\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"./linux_x64/bootserver_new\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"BUILDBUCKET_ID\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"BUILDER_NAME\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"builder\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"BUILD_CREATE_TIME\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"1527292217\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"FUCHSIA_DEVICE_TYPE\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"FUCHSIA_TEST_OUTDIR\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"${ISOLATED_OUTDIR}\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"IMAGE_MANIFEST_PATH\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"INPUT_COMMIT_HOST\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"fuchsia.googlesource.com\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"SWARMING_BOT_FILE\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"${SWARMING_BOT_FILE}\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              },@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"SYMBOL_INDEX_INCLUDE\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"{\\\"debuginfod\\\": [{\\\"url\\\": \\\"https://storage.googleapis.com/gcs-bucket/\\\"}]}\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            ],@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"env_prefixes\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@              {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"key\": \"PATH\",@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"out/not-default/linux_x64\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                ]@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            ],@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"1860\",@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\",@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false,@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"300\",@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"serial_logs\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"syslogs\"@@@",
+      "@@@STEP_LOG_LINE@json.input@            ],@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"relative_cwd\": \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@json.input@          },@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"wait_for_capacity\": false@@@",
+      "@@@STEP_LOG_LINE@json.input@        }@@@",
+      "@@@STEP_LOG_LINE@json.input@      ]@@@",
+      "@@@STEP_LOG_LINE@json.input@    }@@@",
+      "@@@STEP_LOG_LINE@json.input@  ]@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@task UI: QEMU@https://example.swarmingserver.appspot.com/task?id=610@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/swarming",
+      "collect",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "dir:[CLEANUP]/task-outputs_tmp_1",
+      "-output-dir",
+      "[CLEANUP]/swarming_tmp_1",
+      "-verbose",
+      "-eager",
+      "610"
+    ],
+    "cost": {
+      "cpu": 100,
+      "disk": 0,
+      "memory": 50,
+      "net": 0
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"cas_output_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"cas_instance\": \"projects/example-project/instances/default_instance\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"hash\": \"24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"size_bytes\": \"73\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35,@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": \"0\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"resultdb_info\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"invocation\": \"invocations/some-inv-name\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"610\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: QEMU@@@",
+      "@@@STEP_LINK@task cas outputs: QEMU@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"cas_output_root\": {\"cas_instance\": \"projects/example-project/instances/default_instance\", \"digest\": {\"hash\": \"24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca\", \"size_bytes\": \"73\"}}, \"duration\": 62.35, \"exit_code\": \"0\", \"name\": \"QEMU\", \"resultdb_info\": {\"invocation\": \"invocations/some-inv-name\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}",
+      "[CLEANUP]/610_tmp_1"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/task-outputs_tmp_1/610.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.read task stdio",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.write infra_and_test_std_and_klog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
+      "gs://gcs-bucket/debug",
+      "--symbol-cache",
+      "[CACHE]/symbol"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.symbolize infra_and_test_std_and_klog.txt",
+    "timeout": 300,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/swarming_tmp_1/610/out",
+      "[CLEANUP]/610_tmp_2/test_results"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/610_tmp_2/test_results"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_2/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_2/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_2/test_results/goodbye/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_2/test_results/hello/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_2/test_results/summary.json@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/610_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.copy infra_and_test_std_and_klog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/610_tmp_1",
+      "-swarming-host",
+      "example.swarmingserver.appspot.com",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt",
+      "-outputs-dir",
+      "[CLEANUP]/610_tmp_2/test_results",
+      "-test-summary-json",
+      "[CLEANUP]/610_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/610_tmp_2/test_results/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.QEMU.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/610_tmp_2/test_results/snapshot.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/snapshot_tmp_1\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_1"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.passed tasks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@QEMU (attempt 0)@https://example.swarmingserver.appspot.com/task?id=610@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@1 passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.QEMU.attempt 0 (pass)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@triage_output@triage info@@@",
+      "@@@STEP_LOG_END@triage_output@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
+      "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
+      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/610/snapshot.zip@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.QEMU.attempt 0 (pass).all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
+      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "flakes",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 flaked@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 failed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "all tasks passed"
+  },
+  {
+    "cmd": [],
+    "name": "upload test results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"610\"]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload test results.upload QEMU test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}",
+      "[CLEANUP]/swarming_tmp_1/610/summary.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload test results.upload QEMU test results.write summary.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:",
+      "-var",
+      "test_environment:QEMU-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/linux_x64/resultdb",
+      "--output=[CLEANUP]/610_tmp_2/test_results",
+      "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json",
+      "--tag=shard_name:QEMU",
+      "--tag=swarming_task_id:610",
+      "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=610",
+      "--tag=swarming_bot_id:vm-123",
+      "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag=cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact=infra_and_test_std_and_klog.txt",
+      "--invocation-artifact=triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload test results.upload QEMU test results.resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "aggregate task outputs into single directory",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_instance@\"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@SET_BUILD_PROPERTY@perf_dataset_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/perf_dataset"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aggregate task outputs into single directory.make directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/perf_dataset/with_cl/by_boot"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.make results directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[CLEANUP]/610_tmp_2/test_results",
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/perf_dataset/with_cl\", \".\"]]"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aggregate task outputs into single directory.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "[CLEANUP]/local_checkout_tmp_1/out/not-default/linux_x64/perfcompare/perfcompare.py",
+      "compare_perf",
+      "--expected_sample_size=1",
+      "[CLEANUP]/perf_dataset/with_cl"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "summary of perf test results"
+  },
+  {
+    "name": "$result",
+    "summaryMarkdown": "2 tests passed."
+  }
+]

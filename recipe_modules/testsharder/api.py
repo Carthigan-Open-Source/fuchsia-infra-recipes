@@ -76,6 +76,10 @@ class Shard:
     # The CIPD packages to install on the Swarming task that runs this shard.
     cipd_packages = attr.ib(factory=tuple, converter=tuple)
 
+    # The fint set artifacts metadata attached to the shard when running with
+    # local build artifacts.
+    build_metadata = attr.ib(factory=dict)
+
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
@@ -97,6 +101,7 @@ class Shard:
             is_boot_test=jsond.get("is_boot_test", False),
             summary=jsond.get("summary", {}),
             cipd_packages=jsond.get("cipd_packages", ()),
+            build_metadata=jsond.get("build_metadata", {}),
         )
 
     @property

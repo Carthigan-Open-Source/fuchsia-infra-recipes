@@ -27,10 +27,10 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         """
         return self.step_data(
             step_name,
-            self.m.json.output([self._shard_to_dict(shard) for shard in shards]),
+            self.m.json.output([self.shard_to_dict(shard) for shard in shards]),
         )
 
-    def _shard_to_dict(self, shard):
+    def shard_to_dict(self, shard):
         """Returns a JSON-compatible dict representing the Shard.
 
         The format follows the format os testsharder.Shard found here:

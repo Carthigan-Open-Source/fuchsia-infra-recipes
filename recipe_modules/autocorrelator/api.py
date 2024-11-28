@@ -66,7 +66,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 # correlate it, plus the recipe engine doesn't allow running
                 # more steps after a cancellation anyway.
                 raise
-            if self.m.buildbucket_util.is_tryjob:
+            if self.m.buildbucket_util.is_tryjob and ci_base_commit:
                 with self.m.step.nest("check for correlated failures") as presentation:
                     self._check_try(
                         "check try",

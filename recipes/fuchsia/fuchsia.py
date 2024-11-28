@@ -33,6 +33,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
 from PB.go.chromium.org.luci.resultdb.proto.v1 import (
     invocation as invocation_pb2,
 )
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
@@ -54,6 +57,8 @@ DEPS = [
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "fuchsia/testing",
+    "fuchsia/testing_requests",
+    "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",
@@ -88,6 +93,8 @@ def RunSteps(api, props):
         ]
     )
 
+    use_local_build = bool(props.local_build_artifacts_cas_digest)
+
     if not spec.build.run_tests and not run_fxt_tests:
         raise api.step.InfraFailure(
             "if not running tests, use the fuchsia/build recipe directly"
@@ -109,14 +116,17 @@ def RunSteps(api, props):
             # Set by the coverage.py recipe to be passed through to build.py.
             coverage_collection=props.coverage_collection,
         )
-        child_build, child_props = run_build_steps(
-            api,
-            presentation,
-            child_build_id,
-            json_format.MessageToDict(
-                child_input_properties, preserving_proto_field_name=True
-            ),
-        )
+        child_build = None
+        child_props = {}
+        if not use_local_build:
+            child_build, child_props = run_build_steps(
+                api,
+                presentation,
+                child_build_id,
+                json_format.MessageToDict(
+                    child_input_properties, preserving_proto_field_name=True
+                ),
+            )
 
         if resultdb_sources := child_props.get(api.checkout.RESULTDB_SOURCES_PROPERTY):
             api.resultdb.update_invocation(
@@ -149,7 +159,7 @@ def RunSteps(api, props):
             return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
         # Present the link to the build artifacts uploaded by the child build.
-        if api.artifacts.gcs_bucket:
+        if api.artifacts.gcs_bucket and not use_local_build:
             # If child_build_id is provided, the namespace used for the
             # artifacts URL must be retrieved from the `parent_id` input
             # property of the child build.
@@ -160,7 +170,11 @@ def RunSteps(api, props):
             # changed above.
             api.artifacts.namespace = orchestrator_id
 
-        if spec.build.run_tests:
+        if use_local_build:
+            # If using local build, run_tests is expected to be true. If not,
+            # the build will fail.
+            orchestration_inputs = run_with_local_build(api, spec, props)
+        elif spec.build.run_tests:
             (
                 orchestration_inputs,
                 orchestration_inputs_hash,
@@ -202,7 +216,7 @@ def RunSteps(api, props):
                 raise api.step.StepFailure(summary_markdown)
             raise exc
 
-        if props.perfcompare:
+        if props.perfcompare and not use_local_build:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
                     api,
@@ -336,6 +350,68 @@ def run_build_steps(
     return output_build, output_props
 
 
+def run_with_local_build(api, spec, props):
+    checkout_root = api.path.mkdtemp("local_checkout")
+    api.cas_util.download(props.local_build_artifacts_cas_digest, checkout_root)
+
+    checkout = api.checkout.CheckoutResults(
+        root_dir=checkout_root,
+        project=spec.checkout.project,
+        snapshot_file="",
+        release_branch="",
+        release_version="",
+        source_info="",
+        remote=spec.checkout.remote,
+    )
+
+    assert spec.build.run_tests, "this builder doesn't run tests"
+    buildbucket_build = api.buildbucket.build
+
+    local_build_dir = checkout_root / props.local_build_dir
+
+    shards_json = local_build_dir / "shards.json"
+    shards = []
+    for s in api.file.read_json("read shards", shards_json):
+        shard = api.testsharder.Shard.from_jsonish(s)
+        if not shard.tests:  # pragma: no cover
+            raise api.step.StepFailure(f"shard {shard.name} has no tests to run")
+        if (
+            spec.test.disabled_device_types
+            and shard.device_type in spec.test.disabled_device_types
+        ):  # pragma: no cover
+            continue
+        shards.append(shard)
+
+    artifacts = fint_set_artifacts_pb2.SetArtifacts(
+        metadata=shards[0].build_metadata,
+    )
+    build_results = api.build.build_results(
+        build_dir=local_build_dir,
+        checkout=checkout,
+        gn_results=api.build.gn_results(local_build_dir, artifacts),
+    )
+
+    shards_to_run = [s for s in shards if not s.should_skip]
+    if not shards_to_run:  # pragma: no cover
+        raise api.step.StepFailure("there are no shards to run")
+
+    with api.step.nest("construct task requests"):
+        task_requests = api.testing_requests.task_requests(
+            shards_to_run,
+            build_results,
+            buildbucket_build,
+            spec.test,
+            use_local_build=True,
+        )
+
+    return api.build.test_orchestration_inputs_from_build_results(
+        build_results,
+        task_requests,
+        shards,
+        include_generated_sources=False,
+    )
+
+
 def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     tryjob = api.buildbucket_util.is_tryjob
 
@@ -374,9 +450,11 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
 
     # Upload test results
     if spec.test.upload_results:
-        assert (
-            spec.artifact_gcs_bucket
-        ), "artifact_gcs_bucket must be set if test.upload_results is"
+        use_local_build = bool(props.local_build_artifacts_cas_digest)
+        if not use_local_build:
+            assert (
+                spec.artifact_gcs_bucket
+            ), "artifact_gcs_bucket must be set if test.upload_results is"
         with api.step.nest("upload test results") as presentation:
             swarming_task_ids = []
             resultdb_base_variant = {
@@ -411,10 +489,12 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                         tags.update(
                             cas_outputs=result.task_output_link,
                         )
+
                 result.upload_results(
-                    gcs_bucket=spec.artifact_gcs_bucket,
+                    gcs_bucket=spec.artifact_gcs_bucket if not use_local_build else "",
                     upload_to_catapult=(
                         not tryjob
+                        and not use_local_build
                         and spec.test.catapult_dashboard_master
                         and spec.test.catapult_dashboard_bot
                     ),
@@ -527,15 +607,15 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    def test_step_data(id="610", failure=False):
+    def test_step_data(id="610", failure=False, skip_download_step=False):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
-        return download_step_data() + (
-            api.testing.task_retry_step_data(
-                [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)]
-            )
-            + api.testing.test_step_data(shard_name=shard_name, failure=failure)
-        )
+        step_data = api.testing.task_retry_step_data(
+            [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)]
+        ) + api.testing.test_step_data(shard_name=shard_name, failure=failure)
+        if not skip_download_step:
+            step_data += download_step_data()
+        return step_data
 
     def properties(
         run_tests=True,
@@ -665,6 +745,28 @@ def GenTests(api):
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[child_build])
         + test_step_data()
+    )
+
+    yield (
+        api.buildbucket_util.test("successful_local_build_and_test")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            local_build_artifacts_cas_digest="12345/123",
+            local_build_dir="out/not-default",
+        )
+        + api.step_data(
+            "build.read shards",
+            api.file.read_json(
+                [
+                    api.testsharder.shard_to_dict(
+                        api.testsharder.shard(
+                            name="QEMU", dimensions=dict(device_type="QEMU")
+                        )
+                    ),
+                ]
+            ),
+        )
+        + test_step_data(skip_download_step=True)
     )
 
     yield (

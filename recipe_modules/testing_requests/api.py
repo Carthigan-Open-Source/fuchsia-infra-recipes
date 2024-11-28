@@ -45,6 +45,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         build_results,
         buildbucket_build,
         test_spec,
+        use_local_build=False,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -66,7 +67,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             def create_request(shard):
                 with self.m.step.nest(f"shard {shard.name}"):
                     return self._create_request(
-                        shard, build_results, buildbucket_build, test_spec
+                        shard,
+                        build_results,
+                        buildbucket_build,
+                        test_spec,
+                        use_local_build=use_local_build,
                     )
 
             futures.append(self.m.futures.spawn(create_request, shard))
@@ -74,7 +79,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         self.m.futures.wait(futures)
         return [f.result() for f in futures]
 
-    def _create_request(self, shard, build_results, buildbucket_build, test_spec):
+    def _create_request(
+        self, shard, build_results, buildbucket_build, test_spec, use_local_build=False
+    ):
         """Returns a swarming.TaskRequest for the given shard.
 
         Args:
@@ -479,7 +486,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # internal revision.
         remote = build_results.checkout.remote
 
-        if remote == "sso://turquoise-internal/integration":
+        if use_local_build:  # pragma: no cover
+            internal_integration_revision = None
+        elif remote == "sso://turquoise-internal/integration":
             internal_integration_revision = build_results.checkout.integration_revision
         elif remote == "https://fuchsia.googlesource.com/integration":
             internal_integration_revision = (

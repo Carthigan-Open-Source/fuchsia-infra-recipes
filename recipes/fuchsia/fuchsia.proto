@@ -61,4 +61,11 @@ message InputProperties {
   // convenience of the caller, the property is a top-level property such that
   // the caller does not need to read and modify the statically set fxt_options.
   repeated string guitar_test_filter_exprs = 8;
+
+  // The digest of the CAS archive containing local build artifacts to use
+  // instead of checking out and building fuchsia in the builder.
+  string local_build_artifacts_cas_digest = 9;
+
+  // The relative path to the build dir within the CAS archive specified above.
+  string local_build_dir = 10;
 }
