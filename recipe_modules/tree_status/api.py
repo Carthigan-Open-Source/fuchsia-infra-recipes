@@ -103,10 +103,6 @@ class TreeStatusApi(recipe_api.RecipeApi):
             last_status (TreeStatus or None): Only update the tree status if it
                 has not changed since the specified status change.
         """
-        # Collision checking *should* be handled by the tree status app itself,
-        # but it doesn't do collision checking for status changes that use the
-        # bot-specific endpoint (as opposed to the web UI form):
-        # https://chromium.googlesource.com/infra/infra/+/09d53b324dd786b96d69c6cbb8ee6c389b22fd3f/appengine/chromium_status/appengine_module/chromium_status/status.py#426
         if last_status:
             current_status = self.get(
                 tree_name=tree_name,
