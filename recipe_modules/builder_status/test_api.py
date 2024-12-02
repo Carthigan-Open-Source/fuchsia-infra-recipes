@@ -34,17 +34,17 @@ class BuilderStatusTestApi(recipe_test_api.RecipeTestApi):
             data=cfg,
         )
 
-    def scheduled(self):
-        return build_pb2.Build(status=common_pb2.SCHEDULED)
+    def scheduled(self, **kwargs):
+        return build_pb2.Build(status=common_pb2.SCHEDULED, **kwargs)
 
-    def running(self):
-        return build_pb2.Build(status=common_pb2.STARTED)
+    def running(self, **kwargs):
+        return build_pb2.Build(status=common_pb2.STARTED, **kwargs)
 
-    def failure(self):
-        return build_pb2.Build(status=common_pb2.FAILURE)
+    def failure(self, **kwargs):
+        return build_pb2.Build(status=common_pb2.FAILURE, **kwargs)
 
-    def infra_failure(self):
-        return build_pb2.Build(status=common_pb2.INFRA_FAILURE)
+    def infra_failure(self, **kwargs):
+        return build_pb2.Build(status=common_pb2.INFRA_FAILURE, **kwargs)
 
-    def passed(self):
-        return build_pb2.Build(status=common_pb2.SUCCESS)
+    def passed(self, **kwargs):
+        return build_pb2.Build(status=common_pb2.SUCCESS, **kwargs)
