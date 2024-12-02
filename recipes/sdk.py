@@ -81,6 +81,7 @@ PRODUCT_BUNDLES_JSON = "product_bundles.json"
 # fuchsia/build.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
+RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 # This represents a map of tool name to CAS digest for the tools listed in the
 # tool_overrides property and passed to the fuchsia/build.py recipe through the
 # cas_tools property. Needs to be kept in sync with fuchsia/build.py.
@@ -195,10 +196,16 @@ def RunSteps(api, props):
         )
 
     bazel_sdk_path = run_bazel_sdk_steps(api, sdk_build)
+    rules_fuchsia_path = run_rules_fuchsia_steps(api, sdk_build)
 
     assert (
         core_sdk_archive_path or bazel_sdk_path
     ), "neither a core nor Bazel SDK were built"
+
+    if bazel_sdk_path:
+        assert (
+            rules_fuchsia_path
+        ), "rules_fuchsia not present when building the Bazel SDK"
 
     tools_digests = None
     if props.sdk_override_configs.tool_overrides:
@@ -230,6 +237,7 @@ def RunSteps(api, props):
         props,
         core_sdk_archive_path,
         bazel_sdk_path,
+        rules_fuchsia_path,
         tools_digests,
         pbv2_path,
         checkout,
@@ -407,6 +415,15 @@ def run_bazel_sdk_steps(api, sdk_build):
     )
 
 
+def run_rules_fuchsia_steps(api, sdk_build):
+    return fetch_sdk_from_subbuild(
+        api,
+        sdk_build,
+        RULES_FUCHSIA_OUTPUT_KEY,
+        "rules_fuchsia",
+    )
+
+
 def run_companion_image_steps(
     api,
     props,
@@ -479,6 +496,7 @@ def run_upload_steps(
     props,
     core_sdk_archive_path,
     bazel_sdk_path,
+    rules_fuchsia_path,
     tools_digests,
     pbv2_path,
     checkout,
@@ -551,19 +569,28 @@ def run_upload_steps(
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(cipd_staging_dir)
     if bazel_sdk_path:
+        cipd_kwargs = {
+            "search_tag": {"git_revision": revision},
+            "repository": None,
+            "refs": update_refs,
+            "metadata": cipd_metadata,
+        }
         with api.step.nest("upload bazel SDK"):
             cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
             if props.is_release_version:
-                api.cipd_util.upload_package(
-                    cipd_pkg,
-                    bazel_sdk_path,
-                    search_tag={"git_revision": revision},
-                    repository=None,
-                    refs=update_refs,
-                    metadata=cipd_metadata,
-                )
+                api.cipd_util.upload_package(cipd_pkg, bazel_sdk_path, **cipd_kwargs)
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
+
+        # Only upload rules_fuchsia if we are uploading the bazel sdk
+        with api.step.nest("upload rules_fuchsia"):
+            cipd_pkg = f"{props.cipd_root}/development/rules_fuchsia"
+            if props.is_release_version:
+                api.cipd_util.upload_package(
+                    cipd_pkg, rules_fuchsia_path, **cipd_kwargs
+                )
+            else:
+                package_overrides[cipd_pkg] = api.cas_util.upload(rules_fuchsia_path)
 
     if tools_digests:
         for tool in props.sdk_override_configs.tool_overrides:
@@ -670,7 +697,7 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def sdk_subbuild(output_key, cas_tools=()):
+    def sdk_subbuild(output_key, cas_tools=(), output_props=None):
         b = api.subbuild.ci_build_message(
             build_id=123,
             builder="builder-subbuild",
@@ -685,6 +712,9 @@ def GenTests(api):
             tools_digests[tool] = f"cas-digest/{i}"
         if tools_digests:
             b.output.properties[CAS_TOOLS_OUTPUT_KEY] = tools_digests
+        if output_props:
+            for k, v in output_props.items():
+                b.output.properties[k] = v
         return api.subbuild.child_build_steps(
             builds=[b],
             launch_step="SDK build",
@@ -811,7 +841,11 @@ def GenTests(api):
                 ]
             },
         )
-        + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY, cas_tools=["tool1", "tool2"])
+        + sdk_subbuild(
+            BAZEL_SDK_OUTPUT_KEY,
+            cas_tools=["tool1", "tool2"],
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
+        )
         + ci_image_builds
         + api.presubmit_util.create_cl("bar", nesting="run external tests")
         + api.presubmit_util.wait_for_presubmit("bar", nesting="run external tests")
@@ -874,7 +908,10 @@ def GenTests(api):
             is_release_version=True,
             ref_settings=ref_settings,
         )
-        + sdk_subbuild(BAZEL_SDK_OUTPUT_KEY)
+        + sdk_subbuild(
+            BAZEL_SDK_OUTPUT_KEY,
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
+        )
         + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + release_versions
     )

@@ -116,6 +116,7 @@ def RunSteps(
     build_results.no_work
     build_results.bazel_sdk_path
     build_results.ctf_artifacts
+    build_results.rules_fuchsia_path
     build_results.vnames_json_path
     build_results.product_bundle_name
     build_results.package_archives

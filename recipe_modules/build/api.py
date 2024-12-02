@@ -40,6 +40,7 @@ ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
 NINJA_SUBBUILDS_JSON = "ninja_subbuilds.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 RBE_SETTINGS_JSON = "rbe_settings.json"
+RULES_FUCHSIA_INFO_JSON = "rules_fuchsia_info.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 PACKAGE_ARCHIVES_JSON = "package_archives.json"
 PARTITIONS_JSON = "partitions.json"
@@ -124,6 +125,22 @@ class _FuchsiaBuildResults:
             )
         return self._api.path.abs_to_path(
             self._api.path.realpath(self.build_dir / bazel_sdk_info[0]["location"])
+        )
+
+    @functools.cached_property
+    def rules_fuchsia_path(self):
+        """The rules_fuchsia path relative to the build output directory."""
+        rules_fuchsia_info = self._api.file.read_json(
+            f"read {RULES_FUCHSIA_INFO_JSON}",
+            self.build_dir / RULES_FUCHSIA_INFO_JSON,
+            test_data=[{"location": "../../bazel_rules_fuchsia"}],
+        )
+        if len(rules_fuchsia_info) != 1:  # pragma: no cover
+            raise self._api.step.StepFailure(
+                f"expected exactly 1 rules_fuchsia entry, got {len(rules_fuchsia_info)}"
+            )
+        return self._api.path.abs_to_path(
+            self._api.path.realpath(self.build_dir / rules_fuchsia_info[0]["location"])
         )
 
     @functools.cached_property

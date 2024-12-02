@@ -17,6 +17,7 @@ from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
+RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 # This represents a map of tool name to CAS digest for the tools provided in the
 # cas_tools property. Must be kept in sync with sdk.py.
 CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
@@ -361,12 +362,10 @@ def run_build_steps(
                 sdk_archive_digest
             )
 
-        with api.step.nest("upload bazel sdk to cas"):
+        with api.step.nest("upload bazel sdk to cas") as presentation:
             upload_dir = api.path.mkdtemp("bazel-sdk") / "upload-sdk"
             api.path.mock_add_paths(build_results.bazel_sdk_path)
             if api.path.exists(build_results.bazel_sdk_path):
-                # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
-                # symlinks that point outside the directory being uploaded.
                 api.file.copytree(
                     f"materialize symlinks for {build_results.bazel_sdk_path}",
                     build_results.bazel_sdk_path,
@@ -380,12 +379,30 @@ def run_build_steps(
                 # Bazel SDK is a symlink back into the checkout. Including
                 # OWNERS files in the SDK would disrupt downstream consumers
                 # who also use OWNERS files.
-                api.file.rmglob("Remove OWNERS file", upload_dir, "**/OWNERS")
+                api.file.rmglob("remove OWNERS file", upload_dir, "**/OWNERS")
 
                 bazel_sdk_digest = api.cas_util.upload(upload_dir)
-                api.step.active_result.presentation.properties[BAZEL_SDK_OUTPUT_KEY] = (
-                    bazel_sdk_digest
+                presentation.properties[BAZEL_SDK_OUTPUT_KEY] = bazel_sdk_digest
+
+        with api.step.nest("upload rules_fuchsia to cas") as presentation:
+            upload_dir = api.path.mkdtemp("rules-fuchsia") / "upload-rules-fuchsia"
+            api.path.mock_add_paths(build_results.rules_fuchsia_path)
+            if api.path.exists(build_results.rules_fuchsia_path):
+                api.file.copytree(
+                    f"materialize symlinks for {build_results.rules_fuchsia_path}",
+                    build_results.rules_fuchsia_path,
+                    upload_dir,
+                    # Don't preserve symlinks, replace them with copies of their
+                    # target files.
+                    symlinks=False,
                 )
+
+                # Remove OWNERS files, which are present in the fuchsia tree and
+                # can cause issues with downstream consumers.
+                api.file.rmglob("remove OWNERS file", upload_dir, "**/OWNERS")
+
+                rules_fuchsia_digest = api.cas_util.upload(upload_dir)
+                presentation.properties[RULES_FUCHSIA_OUTPUT_KEY] = rules_fuchsia_digest
 
     if props.cas_tools:
         tools_cas_digests = {}

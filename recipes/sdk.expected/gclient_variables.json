@@ -1853,6 +1853,10 @@
   },
   {
     "cmd": [],
+    "name": "fetch rules_fuchsia artifacts"
+  },
+  {
+    "cmd": [],
     "name": "collect companion image subbuilds"
   },
   {
