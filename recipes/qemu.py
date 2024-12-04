@@ -38,8 +38,8 @@ def RunSteps(api, props):
         props.remote,
         fallback_ref=props.ref or "refs/heads/master",
         submodules=True,
-        config={
-            "url.https://qemu.googlesource.com/.insteadOf": "https://gitlab.com/qemu-project/"
+        insteadof={
+            "https://gitlab.com/qemu-project/": "https://qemu.googlesource.com/",
         },
     )
     qemu_version = api.file.read_text(
@@ -639,14 +639,14 @@ def build_pcre2(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
 
 
 def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
-    GLIB_GIT = "https://fuchsia.googlesource.com/third_party/glib"
+    # TODO(phosek): We should be using our mirror.
+    GLIB_GIT = "https://gitlab.gnome.org/GNOME/glib"
     src_dir, revision = api.git_checkout(
         GLIB_GIT,
         revision="refs/tags/2.77.0",
         submodules=True,
-        config={
-            # TODO(phosek): We should be using our mirror.
-            "url.https://gitlab.gnome.org/GNOME/gvdb.insteadOf": "https://fuchsia.googlesource.com/GNOME/gvdb"
+        insteadof={
+            # "https://gnome.googlesource.com/": "https://gitlab.gnome.org/GNOME/",
         },
     )
     git_checkout = manifest.directories[str(src_dir)].git_checkout
