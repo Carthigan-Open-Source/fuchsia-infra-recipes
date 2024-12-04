@@ -9043,8 +9043,7 @@
       "-C",
       "[START_DIR]\\llvm_build",
       "-j8",
-      "toolchain-distribution",
-      "libc-hdrgen"
+      "toolchain-distribution"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
@@ -9109,47 +9108,6 @@
       }
     },
     "name": "clang.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]\\llvm_build\\bin\\libc-hdrgen.exe",
-      "[START_DIR]\\llvm_install\\bin\\libc-hdrgen.exe"
-    ],
-    "env": {
-      "CLANG_MODULE_CACHE_PATH": "",
-      "DESTDIR": "[START_DIR]\\llvm_install",
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
-        "[START_DIR]\\cipd\\usr\\bin",
-        "[START_DIR]\\cipd\\bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "clang.copy libc-hdrgen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -218,7 +218,7 @@ def RunSteps(api, props):
             # Build the toolchain distribution.
             api.ninja(
                 "build",
-                ["toolchain-distribution", "libc-hdrgen"],
+                ["toolchain-distribution"],
                 ninja_jobs=ninja_jobs,
                 build_dir=build_dir,
             )
@@ -229,12 +229,6 @@ def RunSteps(api, props):
                     ["install-toolchain-distribution"],
                     ninja_jobs=ninja_jobs,
                     build_dir=build_dir,
-                )
-                hdrgen = "libc-hdrgen.exe" if api.platform.is_win else "libc-hdrgen"
-                api.file.copy(
-                    "copy libc-hdrgen",
-                    build_dir.joinpath("bin", hdrgen),
-                    pkg_dir.joinpath("bin", hdrgen),
                 )
             cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
             with api.resultdb_util.upload_to_resultdb(build_dir):
