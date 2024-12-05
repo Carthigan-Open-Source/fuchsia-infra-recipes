@@ -383,8 +383,6 @@ def build_runtimes(
                 "-DLLVM_USE_LINKER=lld",
                 "-DLLVM_ENABLE_ASSERTIONS=OFF",
                 f"-DLLVM_TOOLS_DIR={toolchain_dir.joinpath('bin')}",
-                "-DLIBC_HDRGEN_EXE={hdrgen}",
-                "-DLIBC_USE_NEW_HEADER_GEN=OFF",
                 "-DLIBCXX_ENABLE_SHARED=OFF",
                 "-DLIBCXX_USE_COMPILER_RT=ON",
             ]
