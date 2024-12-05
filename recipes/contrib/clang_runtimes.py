@@ -249,7 +249,7 @@ endif()""",
                     )
                     extra_options.append("-DCMAKE_SYSTEM_PROCESSOR=arm")
                 elif runtime_triple == "riscv32-unknown-elf":
-                    compiler_flags = '--target=riscv32-unknown-elf -march=rv32imc_zicsr_zifencei -mabi=ilp32 -Wno-atomic-alignment "-Dvfprintf(stream, format, vlist)=vprintf(format, vlist)" "-Dfprintf(stream, format, ...)=printf(format)" -D_LIBCPP_PRINT=1'
+                    compiler_flags = '--target=riscv32-unknown-elf -march=rv32imc_zicsr_zifencei -mabi=ilp32 -Wno-atomic-alignment "-Dvfprintf(stream, format, vlist)=vprintf(format, vlist)" "-Dfprintf(stream, format, ...)=printf(format)" "-Dgettimeofday(tv, tz)" -D_LIBCPP_PRINT=1'
                     extra_options.append("-DCMAKE_SYSTEM_PROCESSOR=RISCV")
 
                 arguments.update(
