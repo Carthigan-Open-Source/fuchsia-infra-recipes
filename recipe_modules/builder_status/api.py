@@ -120,6 +120,12 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                 )
             )
 
+            if self._test_data.enabled:
+                for build in builds:
+                    build.builder.project = project
+                    build.builder.bucket = bucket
+                    build.builder.builder = builder
+
         return BuilderStatus(
             _api=self.m,
             project=project,
