@@ -1047,22 +1047,15 @@ def RunSteps(
                         ]
                     )
         else:
-            result = api.python3(
-                "which vpython3",
-                [api.resource("which.py"), "vpython3"],
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "/path/to/vpython3"
-                ),
-                stdout=api.raw_io.output_text(add_output_log=True),
-            )
+            vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
             options.extend(
                 [
-                    f"-DPython3_EXECUTABLE={result.stdout.strip()}",
+                    f"-DPython3_EXECUTABLE={vpython3_path}",
                 ]
             )
             api.file.copy(
-                "llvm.vpython",
-                api.resource("llvm.vpython"),
+                "pyyaml.vpython",
+                vpython_config,
                 llvm_dir / ".vpython3",
             )
 

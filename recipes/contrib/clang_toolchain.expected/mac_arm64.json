@@ -8531,7 +8531,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE[fuchsia::contrib/clang_toolchain].resources/which.py",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/which.py",
       "vpython3"
     ],
     "env_prefixes": {
@@ -8565,7 +8565,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE[fuchsia::contrib/clang_toolchain].resources/llvm.vpython",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/pyyaml.vpython",
       "[START_DIR]/llvm-llvm-project/.vpython3"
     ],
     "env_prefixes": {
@@ -8586,7 +8586,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.vpython"
+    "name": "pyyaml.vpython"
   },
   {
     "cmd": [

@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/python3",
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",

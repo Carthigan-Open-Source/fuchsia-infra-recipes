@@ -541,3 +541,15 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "config": toolchain_dir.joinpath("bin", "llvm-config"),
             },
         }[platform]
+
+    def get_pyyaml_vpython(self):
+        result = self.m.python3(
+            "which vpython3",
+            [self.resource("which.py"), "vpython3"],
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "/path/to/vpython3"
+            ),
+            stdout=self.m.raw_io.output_text(add_output_log=True),
+        )
+        vpython_path = result.stdout.strip()
+        return vpython_path, self.resource("pyyaml.vpython")

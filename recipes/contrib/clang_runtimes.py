@@ -163,6 +163,19 @@ endif()""",
             manifest,
             "JSONPB",
         )
+
+        vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
+        options.extend(
+            [
+                f"-DPython3_EXECUTABLE={vpython3_path}",
+            ]
+        )
+        api.file.copy(
+            "pyyaml.vpython",
+            vpython_config,
+            llvm_dir / ".vpython3",
+        )
+
         # build builtin + runtimes
         options.extend(
             [
@@ -172,7 +185,7 @@ endif()""",
                 "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                 "-DCMAKE_EXPORT_COMPILE_COMMANDS=1",
                 "-DPACKAGE_VERSION={package_version}",
-                "-DLLVM_BINARY_DIR={toolchain_dir}",
+                "-DLLVM_BINARY_DIR={toolchain_dir}/bin",
                 "-DLLVM_CONFIG_PATH={config}",
                 "-DLLVM_ENABLE_WERROR=OFF",
                 "-DLLVM_HOST_TRIPLE={host_triple}",
