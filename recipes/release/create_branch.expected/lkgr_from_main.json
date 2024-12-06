@@ -615,7 +615,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Initialize branch releases/newbranch to revision lkgrevision",
+      "[release] Initialize branch releases/newbranch to revision lkgrevision\n\nRelease-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
       "--allow-empty"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

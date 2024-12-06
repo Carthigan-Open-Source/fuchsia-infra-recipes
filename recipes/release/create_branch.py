@@ -140,18 +140,15 @@ def RunSteps(api, props):
     with api.context(cwd=integration_root), api.step.nest(
         "create release branch"
     ) as presentation:
-        # Construct commit message.
-        create_message = (
-            f"[release] Initialize branch {props.target_branch} to revision "
-            f"{revision}"
-        )
+        commit_msg = f"Initialize branch {props.target_branch} to revision {revision}"
+
         # If the source revision is a release version, make a note in the commit
         # message.
         source_version = api.release.ref_to_release_version(
             ref=revision, repo_path=integration_root
         )
         if source_version:
-            create_message = f"{create_message} (equal to {source_version})"
+            commit_msg += f" (equal to {source_version})"
 
         if props.incremental_settings_path:
             disable_builder_settings(
@@ -175,7 +172,7 @@ def RunSteps(api, props):
         # any config changes from above.
         api.git.commit(
             step_name="create release commit",
-            message=create_message,
+            message=api.release.format_commit_message(commit_msg),
             allow_empty=True,
             all_files=True,
         )
