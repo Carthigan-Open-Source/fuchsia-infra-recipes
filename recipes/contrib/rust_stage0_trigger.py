@@ -1,0 +1,88 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+"""Recipe for triggering rust stage0 builders"""
+
+import re
+
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipes.fuchsia.contrib.rust_stage0_trigger import InputProperties
+
+DEPS = [
+    "fuchsia/buildbucket_util",
+    "fuchsia/gitiles",
+    "fuchsia/toml",
+    "recipe_engine/buildbucket",
+    "recipe_engine/properties",
+    "recipe_engine/step",
+    "recipe_engine/swarming",
+    "recipe_engine/url",
+]
+PROPERTIES = InputProperties
+
+DEFAULT_RUST_REPO = "https://rust.googlesource.com/rust-lang/rust"
+
+
+def RunSteps(api, props):
+    if not props.remote:
+        props.remote = DEFAULT_RUST_REPO
+    if not props.revision:
+        props.revision = "master"
+
+    url_list = props.remote[props.remote.index("://") + len("://") :].split(
+        "/", maxsplit=1
+    )
+    host = url_list[0]
+    project = url_list[1]
+    stage0_file = api.gitiles.fetch(
+        host=host,
+        project=project,
+        path="src/stage0",
+        ref=props.revision,
+        step_name="fetch sdk cmake generator",
+        test_data=b"compiler_date=01-01-1970\ncompiler_version=beta\n",
+    ).decode()
+    api.step.empty("present").presentation.logs["stdout"] = stage0_file
+    stage0_date_re = re.compile("compiler_date=(.*)")
+    stage0_version_re = re.compile("compiler_version=(.*)")
+    stage0_date = stage0_date_re.search(stage0_file).group(1)
+    stage0_version = stage0_version_re.search(stage0_file).group(1)
+    api.url.get_file(
+        f"https://static.rust-lang.org/dist/{stage0_date}/channel-rust-{stage0_version}.toml",
+        "stage0.toml",
+        "download corresponding rust manifest",
+    )
+    stage0_rust_commit_hash = api.toml.read_file(
+        "parse commit_hash from manifest",
+        "stage0.toml",
+        test_data={"pkg": {"rust": {"git_commit_hash": "abad1dea"}}},
+    )["pkg"]["rust"]["git_commit_hash"]
+    gitiles_commit = common_pb2.GitilesCommit(
+        host=host,
+        project=project,
+        id=stage0_rust_commit_hash,
+        ref="refs/heads/beta",
+    )
+    build_results = api.buildbucket.run(
+        schedule_build_requests=[
+            api.buildbucket.schedule_request(
+                builder,
+                bucket=props.bucket,
+                swarming_parent_run_id=api.swarming.task_id,
+                gitiles_commit=gitiles_commit,
+            )
+            for builder in props.triggers
+        ]
+    )
+    api.buildbucket_util.display_builds(
+        step_name="display builds", builds=build_results, raise_on_failure=True
+    )
+
+
+def GenTests(api):
+    default_properties = api.properties(
+        triggers=["rust-stage0-linux-x64"],
+        bucket="prod",
+    )
+    yield api.buildbucket_util.test("default") + default_properties
