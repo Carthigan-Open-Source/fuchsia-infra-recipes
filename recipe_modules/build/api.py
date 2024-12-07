@@ -1315,7 +1315,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ],
             cache_dir=str(self.m.path.cache_dir),
             release_version=(
-                str(checkout.release_version) if checkout.release_version else ""
+                str(checkout.release_version)
+                if checkout.release_version
+                else str(self.m.buildbucket.build.id)
             ),
             clang_toolchain_dir=str(checkout.clang_toolchain_dir),
             gcc_toolchain_dir=str(checkout.gcc_toolchain_dir),
