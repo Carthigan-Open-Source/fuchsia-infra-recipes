@@ -27,29 +27,19 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     checkout_dir, _ = api.git_checkout(
         props.remote,
-        # No need to actually check out all the submodules, we're just going to
-        # update their pinned versions.
+        # No need to clone submodules, we're just going to update the
+        # submodule's pinned version.
         submodules=False,
     )
 
     with api.context(cwd=checkout_dir):
-        api.git.submodule_update(
-            paths=[props.submodule_path],
-            # We don't initialize submodules during the checkout. `git
-            # submodule update` doesn't work on uninitialized submodules, so we
-            # have to initialize the submodules that we're rolling.
-            init=True,
-        )
+        submodule_dict = api.git.list_submodules()
 
-    # Determine submodule remote url
     submodule_remote = None
-    with api.context(cwd=checkout_dir):
-        if props.submodule_path:
-            submodule_dict = api.git.list_submodules()
-            for _, info in submodule_dict.items():
-                if info.get("path") == props.submodule_path:
-                    submodule_remote = info.get("url")
-    assert submodule_remote, "failed to determine submodule url"
+    for info in submodule_dict.values():
+        if info.get("path") == props.submodule_path:
+            submodule_remote = info.get("url")
+    assert submodule_remote, f"no submodule with path {props.submodule_path}"
 
     new_rev = api.git_roll_util.resolve_new_revision(
         repo=submodule_remote, default_ref=props.default_ref
@@ -72,9 +62,15 @@ def RunSteps(api, props):
         api.step.empty("nothing to roll", step_text="detected noop roll")
         return api.auto_roller.nothing_to_roll()
 
-    with api.context(cwd=checkout_dir / props.submodule_path):
-        api.git.fetch("origin", refspec=new_rev)
-        api.git.raw_checkout(ref="FETCH_HEAD")
+    # Update the submodule's pinned revision by operating directly on the git
+    # index, to avoid needing to clone the submodule.
+    with api.context(cwd=checkout_dir):
+        api.git(
+            "update submodule revision",
+            "update-index",
+            "--cacheinfo",
+            f"160000,{new_rev},{props.submodule_path}",
+        )
 
     host = urlparse(props.remote).netloc
 

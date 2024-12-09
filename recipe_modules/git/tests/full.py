@@ -214,6 +214,7 @@ def RunSteps(
 
         # Get status of the working directory and the staging area.
         api.git.status()
+        api.git.status(short=True, untracked=False)
 
         # Get log.
         api.git.log(fmt="%H")

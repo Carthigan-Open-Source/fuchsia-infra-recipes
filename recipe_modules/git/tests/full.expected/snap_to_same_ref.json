@@ -2779,15 +2779,14 @@
   },
   {
     "cmd": [],
-    "name": "git log"
+    "name": "git status (3)"
   },
   {
     "cmd": [
       "git",
-      "log",
-      "-n",
-      "10",
-      "--pretty=%H"
+      "status",
+      "--short",
+      "--no-untracked"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -2800,8 +2799,8 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_PACKET.log"
     },
-    "name": "git log.git log",
-    "timeout": 300.0,
+    "name": "git status (3).git status",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2829,7 +2828,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_46/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "git log.GIT_TRACE.log",
+    "name": "git status (3).GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -2837,13 +2836,15 @@
   },
   {
     "cmd": [],
-    "name": "apply patch"
+    "name": "git log"
   },
   {
     "cmd": [
       "git",
-      "apply",
-      "[TMP_BASE]/git.patch"
+      "log",
+      "-n",
+      "10",
+      "--pretty=%H"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -2856,7 +2857,7 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_PACKET.log"
     },
-    "name": "apply patch.apply patch",
+    "name": "git log.git log",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2885,7 +2886,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_47/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "apply patch.GIT_TRACE.log",
+    "name": "git log.GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -2893,14 +2894,13 @@
   },
   {
     "cmd": [],
-    "name": "git push"
+    "name": "apply patch"
   },
   {
     "cmd": [
       "git",
-      "push",
-      "origin",
-      "HEAD:refs/for/main%l=Label+1,notify=NONE,cc=foo@google.com,r=bar@google.com"
+      "apply",
+      "[TMP_BASE]/git.patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -2913,8 +2913,8 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_PACKET.log"
     },
-    "name": "git push.git push",
-    "timeout": 600.0,
+    "name": "apply patch.apply patch",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2942,7 +2942,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_48/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "git push.GIT_TRACE.log",
+    "name": "apply patch.GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -2950,19 +2950,14 @@
   },
   {
     "cmd": [],
-    "name": "git push (2)"
+    "name": "git push"
   },
   {
     "cmd": [
       "git",
       "push",
-      "--atomic",
-      "--dry-run",
-      "--push-option",
-      "nokeycheck",
       "origin",
-      "HEAD:refs/heads/main",
-      "refs/tags/foo"
+      "HEAD:refs/for/main%l=Label+1,notify=NONE,cc=foo@google.com,r=bar@google.com"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -2975,7 +2970,7 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_PACKET.log"
     },
-    "name": "git push (2).git push",
+    "name": "git push.git push",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3004,7 +2999,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_49/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "git push (2).GIT_TRACE.log",
+    "name": "git push.GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -3012,14 +3007,19 @@
   },
   {
     "cmd": [],
-    "name": "remove section"
+    "name": "git push (2)"
   },
   {
     "cmd": [
       "git",
-      "config",
-      "--remove-section",
-      "feature.experimental"
+      "push",
+      "--atomic",
+      "--dry-run",
+      "--push-option",
+      "nokeycheck",
+      "origin",
+      "HEAD:refs/heads/main",
+      "refs/tags/foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -3032,8 +3032,8 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_PACKET.log"
     },
-    "name": "remove section.remove section",
-    "timeout": 300.0,
+    "name": "git push (2).git push",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3061,7 +3061,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_50/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "remove section.GIT_TRACE.log",
+    "name": "git push (2).GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -3069,14 +3069,14 @@
   },
   {
     "cmd": [],
-    "name": "git rev-list --count"
+    "name": "remove section"
   },
   {
     "cmd": [
       "git",
-      "rev-list",
-      "--count",
-      "foo..bar"
+      "config",
+      "--remove-section",
+      "feature.experimental"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -3089,8 +3089,8 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_PACKET.log"
     },
-    "name": "git rev-list --count.git rev-list --count",
-    "timeout": 600.0,
+    "name": "remove section.remove section",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3118,7 +3118,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_51/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "git rev-list --count.GIT_TRACE.log",
+    "name": "remove section.GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -3126,14 +3126,14 @@
   },
   {
     "cmd": [],
-    "name": "git rev-list --count (2)"
+    "name": "git rev-list --count"
   },
   {
     "cmd": [
       "git",
       "rev-list",
       "--count",
-      "foo"
+      "foo..bar"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -3146,7 +3146,7 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_PACKET.log"
     },
-    "name": "git rev-list --count (2).git rev-list --count",
+    "name": "git rev-list --count.git rev-list --count",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3173,6 +3173,63 @@
       "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_52/GIT_TRACE2_EVENT.log",
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_52/GIT_TRACE_PACKET.log"
+    },
+    "infra_step": true,
+    "name": "git rev-list --count.GIT_TRACE.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@GIT_TRACE.log@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "git rev-list --count (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-list",
+      "--count",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_53/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_DAPPER_TRACE.log",
+      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_53/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
+    },
+    "name": "git rev-list --count (2).git rev-list --count",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_53/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_DAPPER_TRACE.log",
+      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_53/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
     "name": "git rev-list --count (2).GIT_TRACE.log",
@@ -3205,14 +3262,14 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_53/GIT_BACKENDINFO.log",
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_54/GIT_BACKENDINFO.log",
       "GIT_CURL_VERBOSE": "1",
-      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_DAPPER_TRACE.log",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
-      "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
-      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_53/GIT_TRACE2_EVENT.log",
-      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL.log",
-      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_54/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_PACKET.log"
     },
     "name": "remotes.get remotes.get remotes",
     "timeout": 300.0,
@@ -3228,19 +3285,19 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
+      "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_53/GIT_BACKENDINFO.log",
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_54/GIT_BACKENDINFO.log",
       "GIT_CURL_VERBOSE": "1",
-      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_DAPPER_TRACE.log",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
-      "GIT_TRACE": "[CLEANUP]/tmp_tmp_53/GIT_TRACE.log",
-      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_53/GIT_TRACE2_EVENT.log",
-      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_CURL.log",
-      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_53/GIT_TRACE_PACKET.log"
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_54/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
     "name": "remotes.get remotes.GIT_TRACE.log",
@@ -3271,65 +3328,6 @@
     ],
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
-      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_54/GIT_BACKENDINFO.log",
-      "GIT_CURL_VERBOSE": "1",
-      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_DAPPER_TRACE.log",
-      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
-      "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
-      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_54/GIT_TRACE2_EVENT.log",
-      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL.log",
-      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_PACKET.log"
-    },
-    "name": "snap branch.git fetch.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[CLEANUP]/snap_branch_tmp_1",
-    "env": {
-      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_54/GIT_BACKENDINFO.log",
-      "GIT_CURL_VERBOSE": "1",
-      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_DAPPER_TRACE.log",
-      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
-      "GIT_TRACE": "[CLEANUP]/tmp_tmp_54/GIT_TRACE.log",
-      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_54/GIT_TRACE2_EVENT.log",
-      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_CURL.log",
-      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_54/GIT_TRACE_PACKET.log"
-    },
-    "infra_step": true,
-    "name": "snap branch.git fetch.GIT_TRACE.log",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@GIT_TRACE.log@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "snap branch.git checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "snap_branch"
-    ],
-    "cwd": "[CLEANUP]/snap_branch_tmp_1",
-    "env": {
       "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_55/GIT_BACKENDINFO.log",
       "GIT_CURL_VERBOSE": "1",
       "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_55/GIT_DAPPER_TRACE.log",
@@ -3339,8 +3337,8 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_PACKET.log"
     },
-    "name": "snap branch.git checkout.git checkout",
-    "timeout": 600.0,
+    "name": "snap branch.git fetch.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3368,7 +3366,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_55/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
-    "name": "snap branch.git checkout.GIT_TRACE.log",
+    "name": "snap branch.git fetch.GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@GIT_TRACE.log@@@"
@@ -3376,7 +3374,7 @@
   },
   {
     "cmd": [],
-    "name": "snap branch.git rev-parse",
+    "name": "snap branch.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3384,8 +3382,8 @@
   {
     "cmd": [
       "git",
-      "rev-parse",
-      "HEAD"
+      "checkout",
+      "snap_branch"
     ],
     "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "env": {
@@ -3398,8 +3396,8 @@
       "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_CURL.log",
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_PACKET.log"
     },
-    "name": "snap branch.git rev-parse.git rev-parse",
-    "timeout": 300.0,
+    "name": "snap branch.git checkout.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3427,6 +3425,65 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_56/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
+    "name": "snap branch.git checkout.GIT_TRACE.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@GIT_TRACE.log@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "snap branch.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
+    "env": {
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_57/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_DAPPER_TRACE.log",
+      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_57/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_PACKET.log"
+    },
+    "name": "snap branch.git rev-parse.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
+    "env": {
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_57/GIT_BACKENDINFO.log",
+      "GIT_CURL_VERBOSE": "1",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_DAPPER_TRACE.log",
+      "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_57/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_PACKET.log"
+    },
+    "infra_step": true,
     "name": "snap branch.git rev-parse.GIT_TRACE.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -3446,14 +3503,14 @@
       ".gitmodules"
     ],
     "env": {
-      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_57/GIT_BACKENDINFO.log",
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_58/GIT_BACKENDINFO.log",
       "GIT_CURL_VERBOSE": "1",
-      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_DAPPER_TRACE.log",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_58/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
-      "GIT_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
-      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_57/GIT_TRACE2_EVENT.log",
-      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_CURL.log",
-      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_PACKET.log"
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_58/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_58/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_58/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_58/GIT_TRACE_PACKET.log"
     },
     "name": "list submodules.list submodules",
     "timeout": 300.0,
@@ -3469,18 +3526,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
+      "[CLEANUP]/tmp_tmp_58/GIT_TRACE.log",
       "/path/to/tmp/"
     ],
     "env": {
-      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_57/GIT_BACKENDINFO.log",
+      "GIT_BACKENDINFO": "[CLEANUP]/tmp_tmp_58/GIT_BACKENDINFO.log",
       "GIT_CURL_VERBOSE": "1",
-      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_DAPPER_TRACE.log",
+      "GIT_DAPPER_TRACE": "[CLEANUP]/tmp_tmp_58/GIT_DAPPER_TRACE.log",
       "GIT_SSH_COMMAND": "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO",
-      "GIT_TRACE": "[CLEANUP]/tmp_tmp_57/GIT_TRACE.log",
-      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_57/GIT_TRACE2_EVENT.log",
-      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_CURL.log",
-      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_57/GIT_TRACE_PACKET.log"
+      "GIT_TRACE": "[CLEANUP]/tmp_tmp_58/GIT_TRACE.log",
+      "GIT_TRACE2_EVENT": "[CLEANUP]/tmp_tmp_58/GIT_TRACE2_EVENT.log",
+      "GIT_TRACE_CURL": "[CLEANUP]/tmp_tmp_58/GIT_TRACE_CURL.log",
+      "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_58/GIT_TRACE_PACKET.log"
     },
     "infra_step": true,
     "name": "list submodules.GIT_TRACE.log",

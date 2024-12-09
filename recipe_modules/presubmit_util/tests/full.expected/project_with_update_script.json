@@ -430,18 +430,15 @@
   {
     "cmd": [
       "git",
-      "ls-files",
-      "--modified",
-      "--deleted",
-      "--exclude-standard",
-      "--others"
+      "status",
+      "--short"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "name": "trigger presubmits.foo_external_presubmit: run update_script.check for no-op commit",
-    "timeout": 300.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@hello@@@",
+      "@@@STEP_LOG_LINE@stdout@M foo.txt@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
   },

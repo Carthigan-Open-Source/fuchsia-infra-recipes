@@ -454,14 +454,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
           True if there are, and False if not.
         """
         with self.m.context(cwd=repo_dir):
-            step_result = self.m.git.ls_files(
+            step_result = self.m.git.status(
                 step_name="check for no-op commit",
-                modified=True,
-                deleted=True,
-                exclude_standard=True,
-                others=check_untracked,
+                short=True,
+                untracked=check_untracked,
+                stdout=self.m.raw_io.output_text(),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                    "M foo.txt"
+                ),
             )
-        step_result.presentation.logs["stdout"] = step_result.stdout.split("\n")
+        step_result.presentation.logs["stdout"] = step_result.stdout.splitlines()
         return bool(step_result.stdout.strip())
 
     def _create_gerrit_change(

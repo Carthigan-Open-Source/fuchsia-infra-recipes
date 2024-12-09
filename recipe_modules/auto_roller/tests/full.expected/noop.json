@@ -676,10 +676,9 @@
   {
     "cmd": [
       "git",
-      "ls-files",
-      "--modified",
-      "--deleted",
-      "--exclude-standard"
+      "status",
+      "--short",
+      "--no-untracked"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
@@ -695,9 +694,8 @@
       }
     },
     "name": "check for no-op commit",
-    "timeout": 300.0,
+    "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
   },

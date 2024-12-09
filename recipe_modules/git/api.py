@@ -577,14 +577,20 @@ class GitApi(recipe_api.RecipeApi):
         lines = step.stdout.strip().split("\n")
         return lines
 
-    def status(self, step_name="git status", **kwargs):
+    def status(self, step_name="git status", short=False, untracked=True, **kwargs):
         """
         Displays the state of the working directory and staging area.
 
         Args:
-          step_name (str): Name of the step.
+            step_name (str): Name of the step.
+            short (bool): Whether to show short status.
+            untracked (bool): Whether to include untracked files.
         """
         args = ["status"]
+        if short:
+            args.append("--short")
+        if not untracked:
+            args.append("--no-untracked")
         return self(step_name, *args, **kwargs)
 
     def ls_files(
