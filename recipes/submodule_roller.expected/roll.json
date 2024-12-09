@@ -614,6 +614,32 @@
   {
     "cmd": [
       "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4",
+      "foo/bar"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git submodule update",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
       "config",
       "--list",
       "--file",
@@ -691,11 +717,13 @@
   {
     "cmd": [
       "git",
-      "update-index",
-      "--cacheinfo",
-      "160000,h3ll0,foo/bar"
+      "fetch",
+      "--jobs",
+      "4",
+      "origin",
+      "h3ll0"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-integration/foo/bar",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -708,7 +736,29 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "update submodule revision",
+    "name": "git fetch",
+    "timeout": 1200.0
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration/foo/bar",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git checkout",
     "timeout": 600.0
   },
   {
@@ -1194,9 +1244,10 @@
   {
     "cmd": [
       "git",
-      "status",
-      "--short",
-      "--no-untracked"
+      "ls-files",
+      "--modified",
+      "--deleted",
+      "--exclude-standard"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
@@ -1212,9 +1263,9 @@
       }
     },
     "name": "check for no-op commit",
-    "timeout": 600.0,
+    "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@M foo.txt@@@",
+      "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
   },
