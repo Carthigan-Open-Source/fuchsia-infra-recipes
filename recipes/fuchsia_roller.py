@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/roll_commit_message",
     "fuchsia/sso",
     "recipe_engine/context",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -40,7 +41,7 @@ def RunSteps(api, props):
                 "owners", step_text=", ".join(props.roll_options.roller_owners)
             )
 
-    checkout = api.checkout.fuchsia_with_options(
+    checkout_root = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
@@ -50,7 +51,9 @@ def RunSteps(api, props):
         build_input=build_pb2.Build.Input(),
         fetch_packages=False,
     )
-    project_path = checkout.project_path(props.project)
+    project_path = api.path.abs_to_path(
+        api.checkout.project(props.project, checkout_root=checkout_root)["path"]
+    )
 
     with api.context(cwd=project_path):
         with api.step.nest("edit manifest"):

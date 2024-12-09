@@ -22,6 +22,7 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -38,7 +39,7 @@ def RunSteps(api, props):
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
 
-    checkout = api.checkout.fuchsia_with_options(
+    checkout_root = api.checkout.with_options(
         manifest=props.checkout_manifest,
         remote=props.remote,
         project=props.project,
@@ -47,7 +48,9 @@ def RunSteps(api, props):
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
     )
-    project_path = checkout.project_path(props.project)
+    project_path = api.path.abs_to_path(
+        api.checkout.project(props.project, checkout_root=checkout_root)["path"]
+    )
 
     packages_requiring_ref = set(props.packages_requiring_ref)
 
