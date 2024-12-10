@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 turquoise_internal/infra/android-build-downloader/linux-amd64
-	git_revision:6baa2777634b9cfde66c643b9a555b8fce1b1dcc
-	_qHedQj6yWwSiIGI8-WwPHBrks8aN30IYLOad2vzu8oC
+	git_revision:39a0ff6d245046b33c52fcbbc1a7f6620ed51671
+	GgC-K66vZsA2VCY5BniLb6HCj5g62PNc2kmq0zwvw4sC
 
 turquoise_internal/infra/android-build-downloader/mac-amd64
-	git_revision:6baa2777634b9cfde66c643b9a555b8fce1b1dcc
-	tS6hFCA0aJ8TenQw3m7TXp4k8aUypeBz-DU1dPDbtRgC
+	git_revision:39a0ff6d245046b33c52fcbbc1a7f6620ed51671
+	ihw3hVe2Brz2Vlc90ciHfA1NF_AwlpzfueqxnnjwM3cC
 
 turquoise_internal/infra/android-build-downloader/mac-arm64
-	git_revision:6baa2777634b9cfde66c643b9a555b8fce1b1dcc
-	GCHbEd0np5nPPdDGIQ_K2Oqi5SURCA5xLGD1-m5HQNsC
+	git_revision:39a0ff6d245046b33c52fcbbc1a7f6620ed51671
+	UdMJnqT9CZPMGggo91H-COMNoFU6zOP0OzjI5XQH_zgC
