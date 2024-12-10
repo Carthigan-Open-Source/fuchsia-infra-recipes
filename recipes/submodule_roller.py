@@ -39,6 +39,9 @@ def RunSteps(api, props):
             # submodule update` doesn't work on uninitialized submodules, so we
             # have to initialize the submodules that we're rolling.
             init=True,
+            # Force the submodule to be cloned even if it has `update = none` in
+            # its entry in the .gitmodules file.
+            checkout=True,
         )
 
     # Determine submodule remote url

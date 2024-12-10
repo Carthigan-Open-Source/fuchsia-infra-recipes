@@ -778,6 +778,7 @@
       "update",
       "--init",
       "--remote",
+      "--checkout",
       "--jobs",
       "4",
       "--filter=blob:none",

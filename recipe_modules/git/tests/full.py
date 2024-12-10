@@ -132,7 +132,11 @@ def RunSteps(
 
         # Update specified submodules from remote.
         api.git.submodule_update(
-            paths=["a", "b", "c"], recursive=False, remote=True, filters=True
+            paths=["a", "b", "c"],
+            recursive=False,
+            remote=True,
+            filters=True,
+            checkout=True,
         )
         api.git.submodule_update(
             paths=["a", "b", "c"],

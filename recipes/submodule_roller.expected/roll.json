@@ -617,6 +617,7 @@
       "submodule",
       "update",
       "--init",
+      "--checkout",
       "--jobs",
       "4",
       "foo/bar"

@@ -414,6 +414,7 @@ class GitApi(recipe_api.RecipeApi):
         remote=False,
         filters=False,
         fetch=True,
+        checkout=False,
         **kwargs,
     ):
         """Run `git submodule update`.
@@ -431,6 +432,8 @@ class GitApi(recipe_api.RecipeApi):
           filters (bool or str or seq[str]): Use git's --filter option. If
             True, uses "blob:none".
           fetch (bool): Whether to fetch when doing the submodule update.
+          checkout (bool): Force submodules to be checked out even if they have
+            `update = none` in .gitmodules.
         """
         args = ["submodule", "update"]
         if init:
@@ -441,6 +444,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--force")
         if remote:
             args.append("--remote")
+        if checkout:
+            args.append("--checkout")
         if not fetch:
             args.append("--no-fetch")
         args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
