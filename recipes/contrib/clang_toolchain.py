@@ -25,7 +25,6 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/resultdb_util",
-    "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
     "fuchsia/zlib",
@@ -150,15 +149,11 @@ def RunSteps(
                 "git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd",
                 "focal",
             )
-            if not target_platform in [
-                "linux-arm64",
-                "mac-arm64",
-            ]:
-                pkgs.add_package(
-                    f"fuchsia/model/inlining/{target_platform}",
-                    "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
-                    "model",
-                )
+            pkgs.add_package(
+                f"fuchsia/model/inlining/{target_platform}",
+                "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
+                "model",
+            )
             if use_breakpad:
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
@@ -934,20 +929,21 @@ def RunSteps(
                 "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s" % props.enable_backtraces
             )
 
-        if not target_platform in [
-            "linux-arm64",
-            "mac-arm64",
-        ]:
-            options.extend(
-                [
-                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % api.tensorflow.path,
-                    "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
-                    % cipd_dir.joinpath("model", "InlinerSizeModel.h"),
-                    "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
-                    % cipd_dir.joinpath("model", "InlinerSizeModel.o"),
-                    "-D{STAGE2_}LLVM_RAEVICT_MODEL_PATH=none",
-                ]
-            )
+        options.extend(
+            [
+                "-D{STAGE2_}TENSORFLOW_AOT_PATH="
+                + f"{cipd_dir / 'model' / 'tensorflow'}",
+            ]
+        )
+        options.extend(
+            [
+                "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
+                % cipd_dir.joinpath("model", "InlinerSizeModel.h"),
+                "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
+                % cipd_dir.joinpath("model", "InlinerSizeModel.o"),
+                "-D{STAGE2_}LLVM_RAEVICT_MODEL_PATH=none",
+            ]
+        )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir / "clang-crashreports"
