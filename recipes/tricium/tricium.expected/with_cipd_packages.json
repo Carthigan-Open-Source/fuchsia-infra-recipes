@@ -1379,6 +1379,40 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload 1 findings to ResultDB",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@artifact_id: findings-00000000-0000-0000-0000-000000001337@@@",
+      "@@@STEP_LOG_LINE@findings.json@{@@@",
+      "@@@STEP_LOG_LINE@findings.json@  \"findings\": [@@@",
+      "@@@STEP_LOG_LINE@findings.json@    {@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"category\": \"Format/GoFmt\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"location\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"file_path\": \"hello.go\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"gerrit_change_ref\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"change\": \"123456\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"host\": \"fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"patchset\": \"7\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@        }@@@",
+      "@@@STEP_LOG_LINE@findings.json@      },@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"message\": \"File not formatted properly.\\nRun the following to format:\\n\\nfx format-code --files=hello.go\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"severity_level\": \"SEVERITY_LEVEL_WARNING\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@    }@@@",
+      "@@@STEP_LOG_LINE@findings.json@  ]@@@",
+      "@@@STEP_LOG_LINE@findings.json@}@@@",
+      "@@@STEP_LOG_END@findings.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload 1 findings to ResultDB.buildbucket.add_tags_to_current_build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@$recipe_engine/buildbucket/runtime-tags@{\"has_code_findings\": [\"true\"]}@@@"
+    ]
+  },
+  {
     "cmd": [
       "rdb",
       "rpc",
@@ -1400,16 +1434,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload findings as an invocation artifact",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACAzXMsQrCMBSFYXSpXJw6iYv3BRKdRde6O7qV9KYNJLklSa2+kk/h4IMZJG4HzscPrwWsGw6uTfsLNy7VJzjATk9qiKYVge6GZtkz95YiT0GRVOzqqoDN+1NhVa8GspYz294aYwk9J9S/aKIOx8AjBfuUcJ08poHyl/lsfI+JCzwC6EfZQnFHKITOrXj+t3H5BSg+jp6tAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "name": "upload 1 findings to ResultDB.upload_invocation_artifacts",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACAzXMsQrCMBSFYXSpXJw6iYv3BRKdRde6O7qV9KYNJLklSa2+kk/h4IMZJG4HzscPrwWsGw6uTfsLNy7VJzjATk9qiKYVge6GZtkz95YiT0GRVOzqqoDN+1NhVa8GspYz294aYwk9J9S/aKIOx8AjBfuUcJ08poHyl/lsfI+JCzwC6EfZQnFHKITOrXj+t3H5BSg+jp6tAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"requests\": [@@@",
       "@@@STEP_LOG_LINE@json.input@    {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-8945511751514863184\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACAzXMsQrCMBSFYXSpXJw6iYv3BRKdRde6O7qV9KYNJLklSa2+kk/h4IMZJG4HzscPrwWsGw6uTfsLNy7VJzjATk9qiKYVge6GZtkz95YiT0GRVOzqqoDN+1NhVa8GspYz294aYwk9J9S/aKIOx8AjBfuUcJ08poHyl/lsfI+JCzwC6EfZQnFHKITOrXj+t3H5BSg+jp6tAAAA\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",

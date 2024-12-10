@@ -5152,6 +5152,58 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload 2 findings to ResultDB",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@artifact_id: findings-00000000-0000-0000-0000-000000001337@@@",
+      "@@@STEP_LOG_LINE@findings.json@{@@@",
+      "@@@STEP_LOG_LINE@findings.json@  \"findings\": [@@@",
+      "@@@STEP_LOG_LINE@findings.json@    {@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"category\": \"Inclusivity\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"location\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"file_path\": \"/COMMIT_MSG\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"gerrit_change_ref\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"change\": \"123456\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"host\": \"fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"patchset\": \"3\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@        },@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"range\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"end_line\": 1,@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"start_line\": 1@@@",
+      "@@@STEP_LOG_LINE@findings.json@        }@@@",
+      "@@@STEP_LOG_LINE@findings.json@      },@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"message\": \"Please avoid 'foo'. Suggested replacements: ['bar', 'baz'].\\n\\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"severity_level\": \"SEVERITY_LEVEL_WARNING\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@    },@@@",
+      "@@@STEP_LOG_LINE@findings.json@    {@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"category\": \"Lint/ClangTidy\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"location\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"file_path\": \"../../../../path/to/file.cpp\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@        \"gerrit_change_ref\": {@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"change\": \"123456\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"host\": \"fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"patchset\": \"3\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@        }@@@",
+      "@@@STEP_LOG_LINE@findings.json@      },@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"message\": \"fuchsia-default: error\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"severity_level\": \"SEVERITY_LEVEL_WARNING\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@    }@@@",
+      "@@@STEP_LOG_LINE@findings.json@  ]@@@",
+      "@@@STEP_LOG_LINE@findings.json@}@@@",
+      "@@@STEP_LOG_END@findings.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload 2 findings to ResultDB.buildbucket.add_tags_to_current_build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@$recipe_engine/buildbucket/runtime-tags@{\"has_code_findings\": [\"true\"]}@@@"
+    ]
+  },
+  {
     "cmd": [
       "rdb",
       "rpc",
@@ -5173,18 +5225,19 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload findings as an invocation artifact",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-8945511751514863184\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA52PsWrDMBiEiTukKNDBQymm0H/z0kidvXoogZoGnK2UoEi/bYFiCemXS9o+XIe+QN+oGZI+QOHgbvi449jPjC1Wo7IpmsnQIa/ZA7vrkhqikcuAk8E33jvXW4wuBYVcuX0+PwE3X99zuMgXon5umtVm27SPRXY5Kz7WFmVEkJMzGsrOuZJDm/oeI6GGgN5KhXscKVbwUu5kKO/haO/lK2esRYSByMdKiNMQ1zid8zIGJZQbKZhdIhQBo0dFXbJb5TRCxj7Z1ZMZSdRWjv3G6EO+/serW87Fn7ykQZATnbFH2Pvi+tymsZPJUgUYgguQ/QI4ZEZbUgEAAA==\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "name": "upload 2 findings to ResultDB.upload_invocation_artifacts",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA52PwUoDMRiE2SpUUvCwBymLYG57sYnnvRaRgouF9iZS0uTf3UC6f0j+rFR9OA++gS/UHlofQBiYOXzMMOw3Y5NFr12KdrC0zx/ZA7trku6iVbMAg4V30SK2DiKmoEFo3OXjEzD9/hnzi3wi5y91vVhv6tVTcXmVTbPic+lAReBqQGt42SCWgq9S20IkMDyAd0rDDnqKFX8ttyqU9/xoH+WbYGwFwDsiHyspT1PCwHDOsxi01NhTsNtEIANED5qa5DYaDfAR+2LXz7YnOXeqb9fW7PPlP37dCiH/5BV1klA21h1h74ubc5uBRiVHFYcQMPDRAe7X48pUAQAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"requests\": [@@@",
       "@@@STEP_LOG_LINE@json.input@    {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-8945511751514863184\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA52PsWrDMBiEiTukKNDBQymm0H/z0kidvXoogZoGnK2UoEi/bYFiCemXS9o+XIe+QN+oGZI+QOHgbvi449jPjC1Wo7IpmsnQIa/ZA7vrkhqikcuAk8E33jvXW4wuBYVcuX0+PwE3X99zuMgXon5umtVm27SPRXY5Kz7WFmVEkJMzGsrOuZJDm/oeI6GGgN5KhXscKVbwUu5kKO/haO/lK2esRYSByMdKiNMQ1zid8zIGJZQbKZhdIhQBo0dFXbJb5TRCxj7Z1ZMZSdRWjv3G6EO+/serW87Fn7ykQZATnbFH2Pvi+tymsZPJUgUYgguQ/QI4ZEZbUgEAAA==\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA52PwUoDMRiE2SpUUvCwBymLYG57sYnnvRaRgouF9iZS0uTf3UC6f0j+rFR9OA++gS/UHlofQBiYOXzMMOw3Y5NFr12KdrC0zx/ZA7trku6iVbMAg4V30SK2DiKmoEFo3OXjEzD9/hnzi3wi5y91vVhv6tVTcXmVTbPic+lAReBqQGt42SCWgq9S20IkMDyAd0rDDnqKFX8ttyqU9/xoH+WbYGwFwDsiHyspT1PCwHDOsxi01NhTsNtEIANED5qa5DYaDfAR+2LXz7YnOXeqb9fW7PPlP37dCiH/5BV1klA21h1h74ubc5uBRiVHFYcQMPDRAe7X48pUAQAA\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
