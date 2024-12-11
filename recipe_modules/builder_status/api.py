@@ -91,6 +91,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             buildbucket_util.DEFAULT_SEARCH_TIMEOUT
         ),
         assume_existence: bool = False,
+        fields: Optional[Sequence[str]] = None,
     ) -> BuilderStatus:  # pylint: disable=undefined-variable
         this_builder: builder_common_pb2.BuilderID = self.m.buildbucket.build.builder
         project: str = project or this_builder.project
@@ -114,7 +115,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     builder=builder,
                     status=status,
                     n=n,
-                    fields=("status",),
+                    fields=fields,
                     max_age=max_age,
                     timeout=timeout,
                 )
