@@ -53,13 +53,20 @@ def RunSteps(api, props):
         relative_output_path = repos_json_dict.setdefault(
             repo, api.path.join(host, project.replace("/", "-"), "rollers.json")
         )
+        absolute_output_path = (
+            integration_checkout_dir
+            / "infra/config/common/roller_configs"
+            / relative_output_path
+        )
         if not api.path.exists(path_to_roller_config):
-            api.file.remove("delete roller config", relative_output_path)
+            api.file.remove("delete roller config", absolute_output_path)
             del repos_json_dict[repo]
             continue
-        resolve_roller_config(
-            api, integration_checkout_dir, relative_output_path, path_to_roller_config
+        # Run roller-configurator resolve to get JSON output
+        api.file.ensure_directory(
+            "ensure output directory", absolute_output_path.parent
         )
+        api.roller_configurator.resolve(absolute_output_path, path_to_roller_config)
 
     api.file.write_json("write repos list", repos_json_path, repos_json_dict, indent=2)
     # Run gen.sh to update the list of builders
@@ -70,21 +77,6 @@ def RunSteps(api, props):
         commit_message=commit_message,
     )
     return api.auto_roller.raw_result(gerrit_change)
-
-
-def resolve_roller_config(
-    api, integration_checkout_dir, relative_output_path, path_to_roller_config
-):
-    """Resolve roller config textproto"""
-
-    # Run roller-configurator resolve to get JSON output
-    absolute_output_path = (
-        integration_checkout_dir
-        / "infra/config/common/roller_configs"
-        / relative_output_path
-    )
-    api.file.ensure_directory("ensure output directory", absolute_output_path.parent)
-    api.roller_configurator.resolve(absolute_output_path, path_to_roller_config)
 
 
 def GenTests(api):

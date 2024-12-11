@@ -804,7 +804,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "fuchsia.googlesource.com/boards-emac/rollers.json"
+      "[START_DIR]/fuchsia-integration/infra/config/common/roller_configs/fuchsia.googlesource.com/boards-emac/rollers.json"
     ],
     "infra_step": true,
     "name": "delete roller config"

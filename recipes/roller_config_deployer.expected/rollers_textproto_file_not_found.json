@@ -1355,7 +1355,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "/fuchsia"
+      "[START_DIR]/fuchsia-integration/infra/config/common/roller_configs/fuchsia"
     ],
     "infra_step": true,
     "luci_context": {
