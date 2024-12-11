@@ -9547,6 +9547,41 @@
   {
     "cmd": [
       "vpython3",
+      "-vpython-root",
+      "[CLEANUP]\\tensorflow-venv",
+      "RECIPE_MODULE[fuchsia::tensorflow]\\resources\\get_tensorflow.py"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get tensorflow",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]\\tensorflow-venv\\lib\\python3.8\\site-packages\\tensorflow@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
       "--json-output",
@@ -9824,7 +9859,7 @@
       "-DSTAGE2_LLVM_LIT_ARGS=--resultdb-output=r.j -v --max-time=600",
       "-DSTAGE2_CROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe;-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DSTAGE2_LLVM_ENABLE_LTO=False",
-      "-DSTAGE2_TENSORFLOW_AOT_PATH=[START_DIR]/cipd/model/tensorflow",
+      "-DSTAGE2_TENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DSTAGE2_LLVM_RAEVICT_MODEL_PATH=none",
