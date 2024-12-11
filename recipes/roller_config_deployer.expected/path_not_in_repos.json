@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@STEP_TEXT@https://fuchsia.googlesource.com/fuchsia@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/integration@@@"
     ]
   },
   {
@@ -16,7 +16,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-fuchsia"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
     "luci_context": {
@@ -41,7 +41,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -67,9 +67,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/fuchsia"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -96,7 +96,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -123,7 +123,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -162,7 +162,7 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -192,7 +192,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -221,9 +221,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/fuchsia.googlesource.com-fuchsia"
+      "[CACHE]/git/fuchsia.googlesource.com-integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -248,7 +248,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -273,9 +273,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/fuchsia"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -302,7 +302,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -329,7 +329,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -358,7 +358,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -388,7 +388,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -418,9 +418,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-fuchsia/.git/objects/info"
+      "[START_DIR]/fuchsia-integration/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -447,10 +447,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects\n",
-      "[START_DIR]/fuchsia-fuchsia/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
+      "[START_DIR]/fuchsia-integration/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -467,7 +467,7 @@
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -481,7 +481,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -507,9 +507,10 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "main"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -534,9 +535,9 @@
       "git",
       "checkout",
       "-f",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
+      "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -562,7 +563,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -590,7 +591,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -623,7 +624,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -652,7 +653,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -673,10 +674,40 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-integration/infra/config/common/roller_configs/repos.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read repos list",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@repos.json@{}@@@",
+      "@@@STEP_LOG_END@repos.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout (2)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@https://fuchsia.googlesource.com/integration@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/fuchsia@@@"
     ]
   },
   {
@@ -689,7 +720,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-integration"
+      "[START_DIR]/fuchsia-fuchsia"
     ],
     "infra_step": true,
     "luci_context": {
@@ -714,7 +745,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -740,9 +771,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/integration"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -769,7 +800,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -796,7 +827,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -834,7 +865,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -863,9 +894,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/fuchsia.googlesource.com-integration"
+      "[CACHE]/git/fuchsia.googlesource.com-fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -890,7 +921,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -915,9 +946,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/integration"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -944,7 +975,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -971,7 +1002,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1000,7 +1031,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1030,7 +1061,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1060,9 +1091,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-integration/.git/objects/info"
+      "[START_DIR]/fuchsia-fuchsia/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1089,10 +1120,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
-      "[START_DIR]/fuchsia-integration/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects\n",
+      "[START_DIR]/fuchsia-fuchsia/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1109,7 +1140,7 @@
     "name": "checkout (2).cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -1123,7 +1154,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1149,10 +1180,9 @@
       "--tags",
       "--jobs",
       "4",
-      "origin",
-      "main"
+      "origin"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1177,9 +1207,9 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1205,7 +1235,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1233,7 +1263,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1266,7 +1296,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1295,7 +1325,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1313,66 +1343,6 @@
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-integration/infra/config/common/roller_configs/repos.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read repos list",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@repos.json@{}@@@",
-      "@@@STEP_LOG_END@repos.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"https://fuchsia.googlesource.com/fuchsia\": \"fuchsia.googlesource.com/fuchsia/rollers.json\"}",
-      "[START_DIR]/fuchsia-integration/infra/config/common/roller_configs/repos.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "write repos list",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@repos.json@{\"https://fuchsia.googlesource.com/fuchsia\": \"fuchsia.googlesource.com/fuchsia/rollers.json\"}@@@",
-      "@@@STEP_LOG_END@repos.json@@@"
     ]
   },
   {
@@ -1543,6 +1513,38 @@
       }
     },
     "name": "resolve"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"https://fuchsia.googlesource.com/fuchsia\": \"fuchsia.googlesource.com/fuchsia/rollers.json\"\n}",
+      "[START_DIR]/fuchsia-integration/infra/config/common/roller_configs/repos.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write repos list",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@repos.json@{@@@",
+      "@@@STEP_LOG_LINE@repos.json@  \"https://fuchsia.googlesource.com/fuchsia\": \"fuchsia.googlesource.com/fuchsia/rollers.json\"@@@",
+      "@@@STEP_LOG_LINE@repos.json@}@@@",
+      "@@@STEP_LOG_END@repos.json@@@"
+    ]
   },
   {
     "cmd": [
