@@ -29,6 +29,8 @@ def RunSteps(api, props):
         props.remote = DEFAULT_RUST_REPO
     if not props.revision:
         props.revision = "master"
+    if not props.bucket:
+        props.bucket = api.buildbucket.build.builder.bucket
 
     url_list = props.remote[props.remote.index("://") + len("://") :].split(
         "/", maxsplit=1
@@ -62,13 +64,16 @@ def RunSteps(api, props):
         host=host,
         project=project,
         id=stage0_rust_commit_hash,
+        # The stage0 revision can come from either beta or stable branch.
+        # However, it appears the recipe git checkout logic will not consume
+        # the 'ref' field. Therefore, set it to 'beta' for simplicity for now.
         ref="refs/heads/beta",
     )
     build_results = api.buildbucket.run(
         schedule_build_requests=[
             api.buildbucket.schedule_request(
                 builder,
-                bucket=props.bucket,
+                bucket=props.bucket.removesuffix(".shadow"),
                 swarming_parent_run_id=api.swarming.task_id,
                 gitiles_commit=gitiles_commit,
             )
@@ -83,6 +88,10 @@ def RunSteps(api, props):
 def GenTests(api):
     default_properties = api.properties(
         triggers=["rust-stage0-linux-x64"],
-        bucket="prod",
+    )
+    shadow_properties = api.properties(
+        triggers=["rust-stage0-linux-x64"],
+        bucket="toolchain.ci.shadow",
     )
     yield api.buildbucket_util.test("default") + default_properties
+    yield api.buildbucket_util.test("shadow") + shadow_properties
