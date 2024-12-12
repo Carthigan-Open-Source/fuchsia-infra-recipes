@@ -20,4 +20,7 @@ message InputProperties {
 
   // Bucket for builders to trigger.
   string bucket = 4;
+
+  // Time to wait for the builds to end.
+  int32 timeout_secs = 5;
 }

@@ -31,6 +31,10 @@ def RunSteps(api, props):
         props.revision = "master"
     if not props.bucket:
         props.bucket = api.buildbucket.build.builder.bucket
+    if not props.timeout_secs:
+        # Default to 2hrs to accommodate with schedule delays
+        # due to competing for resources.
+        props.timeout_secs = 3600 * 2
 
     url_list = props.remote[props.remote.index("://") + len("://") :].split(
         "/", maxsplit=1
@@ -78,7 +82,8 @@ def RunSteps(api, props):
                 gitiles_commit=gitiles_commit,
             )
             for builder in props.triggers
-        ]
+        ],
+        timeout=props.timeout_secs,
     )
     api.buildbucket_util.display_builds(
         step_name="display builds", builds=build_results, raise_on_failure=True
