@@ -21,3 +21,4 @@ per-file llvm_test_suite.**   = file:/TOOLCHAIN_OWNERS
 per-file mingw.**             = file:/TOOLCHAIN_OWNERS
 per-file tensorflow.**        = file:/TOOLCHAIN_OWNERS
 per-file toolchain_trigger.** = file:/TOOLCHAIN_OWNERS
+per-file rust_stage0_trigger.** = file:/TOOLCHAIN_OWNERS

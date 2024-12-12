@@ -10,10 +10,9 @@
 per-file TOOLCHAIN_OWNERS = file:/TOOLCHAIN_OWNERS
 
 # Keep sorted.
-abrachet@google.com
 caslyn@google.com
-davidroth@google.com
 dthorn@google.com
+etryzelaar@google.com
 gulfem@google.com
 haowei@google.com
 leonardchan@google.com
