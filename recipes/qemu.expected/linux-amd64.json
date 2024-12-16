@@ -5470,6 +5470,31 @@
   },
   {
     "cmd": [
+      "git",
+      "apply",
+      "RECIPE[fuchsia::qemu].resources/0001-Move-cfi_startproc-after-CNAME-label-857.patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-libffi",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig:[START_DIR]/pkgconfig/lib64/pkgconfig",
+      "PKG_CONFIG_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "libffi.apply patch",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

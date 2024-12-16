@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
@@ -525,6 +526,12 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = LIBFFI_GIT
     git_checkout.revision = revision
+
+    # Workaround the CFI issue with newer Clang on Darwin arm64.
+    with api.context(cwd=src_dir):
+        api.git.apply_patchfile(
+            api.resource("0001-Move-cfi_startproc-after-CNAME-label-857.patch")
+        )
 
     build_dir = api.path.start_dir / "libffi"
     api.file.ensure_directory("libffi", build_dir)
