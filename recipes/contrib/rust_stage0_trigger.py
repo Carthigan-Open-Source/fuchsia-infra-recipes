@@ -6,7 +6,13 @@
 
 import re
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from google.protobuf import timestamp_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+    builds_service as builds_service_pb2,
+    common as common_pb2,
+)
+
 from PB.recipes.fuchsia.contrib.rust_stage0_trigger import InputProperties
 
 DEPS = [
@@ -17,11 +23,14 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/swarming",
+    "recipe_engine/time",
     "recipe_engine/url",
 ]
 PROPERTIES = InputProperties
 
 DEFAULT_RUST_REPO = "https://rust.googlesource.com/rust-lang/rust"
+
+_SECONDS_PER_MONTH = 24 * 3600 * 30
 
 
 def RunSteps(api, props):
@@ -73,21 +82,55 @@ def RunSteps(api, props):
         # the 'ref' field. Therefore, set it to 'beta' for simplicity for now.
         ref="refs/heads/beta",
     )
-    build_results = api.buildbucket.run(
-        schedule_build_requests=[
-            api.buildbucket.schedule_request(
-                builder,
-                bucket=props.bucket.removesuffix(".shadow"),
-                swarming_parent_run_id=api.swarming.task_id,
-                gitiles_commit=gitiles_commit,
+    api.step.empty(f"stage0 revision {stage0_rust_commit_hash}")
+    bucket = props.bucket.removesuffix(".shadow")
+    if not find_already_built(
+        api,
+        stage0_rust_commit_hash,
+        bucket,
+        props.triggers,
+    ):
+        build_results = api.buildbucket.run(
+            schedule_build_requests=[
+                api.buildbucket.schedule_request(
+                    builder,
+                    bucket=bucket,
+                    swarming_parent_run_id=api.swarming.task_id,
+                    gitiles_commit=gitiles_commit,
+                )
+                for builder in props.triggers
+            ],
+            timeout=props.timeout_secs,
+        )
+        api.buildbucket_util.display_builds(
+            step_name="display builds", builds=build_results, raise_on_failure=True
+        )
+
+
+# TODO(haowei): make it part of a module.
+def find_already_built(api, revision, bucket, builders):
+    now = int(api.time.time())
+    # stage0 in primary branch are usually updated once per month
+    time_range = common_pb2.TimeRange(
+        start_time=timestamp_pb2.Timestamp(seconds=now - _SECONDS_PER_MONTH),
+        end_time=timestamp_pb2.Timestamp(seconds=now),
+    )
+    existing_builds = api.buildbucket.search_with_multiple_predicates(
+        predicate=[
+            builds_service_pb2.BuildPredicate(
+                builder=builder_common_pb2.BuilderID(
+                    project=api.buildbucket.build.builder.project,
+                    bucket=bucket,
+                    builder=builder,
+                ),
+                create_time=time_range,
+                include_experimental=True,
             )
-            for builder in props.triggers
+            for builder in builders
         ],
-        timeout=props.timeout_secs,
+        step_name="check scheduled tasks",
     )
-    api.buildbucket_util.display_builds(
-        step_name="display builds", builds=build_results, raise_on_failure=True
-    )
+    return revision in {b.input.gitiles_commit.id for b in existing_builds}
 
 
 def GenTests(api):
