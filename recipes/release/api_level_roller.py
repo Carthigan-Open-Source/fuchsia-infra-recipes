@@ -89,16 +89,16 @@ def GenTests(api):
         "data": {
             "api_levels": {
                 "1": {
-                    "status": "unsupported",
+                    "phase": "unsupported",
                 },
                 "2": {
-                    "status": "supported",
+                    "phase": "supported",
                 },
                 "3": {
-                    "status": "supported",
+                    "phase": "supported",
                 },
                 "4": {
-                    "status": "in-development",
+                    "phase": "in-development",
                 },
             }
         }

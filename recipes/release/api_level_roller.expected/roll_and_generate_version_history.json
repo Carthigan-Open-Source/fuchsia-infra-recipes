@@ -538,13 +538,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"data\": {\"api_levels\": {\"1\": {\"status\": \"unsupported\"}, \"2\": {\"status\": \"supported\"}, \"3\": {\"status\": \"supported\"}, \"4\": {\"status\": \"in-development\"}}}}",
+      "{\"data\": {\"api_levels\": {\"1\": {\"phase\": \"unsupported\"}, \"2\": {\"phase\": \"supported\"}, \"3\": {\"phase\": \"supported\"}, \"4\": {\"phase\": \"in-development\"}}}}",
       "[START_DIR]/fuchsia/integration/config/version_history.json"
     ],
     "infra_step": true,
     "name": "synchronize supported API levels",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@version_history.json@{\"data\": {\"api_levels\": {\"1\": {\"status\": \"unsupported\"}, \"2\": {\"status\": \"supported\"}, \"3\": {\"status\": \"supported\"}, \"4\": {\"status\": \"in-development\"}}}}@@@",
+      "@@@STEP_LOG_LINE@version_history.json@{\"data\": {\"api_levels\": {\"1\": {\"phase\": \"unsupported\"}, \"2\": {\"phase\": \"supported\"}, \"3\": {\"phase\": \"supported\"}, \"4\": {\"phase\": \"in-development\"}}}}@@@",
       "@@@STEP_LOG_END@version_history.json@@@"
     ]
   },
