@@ -203,7 +203,7 @@ class _TestOrchestrationInputs:
                     target_arch="x64",
                     board="board.gni",
                     product="product.gni",
-                    optimize="debug",
+                    compilation_mode="debug",
                 ),
             )
 

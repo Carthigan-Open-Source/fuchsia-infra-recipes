@@ -706,7 +706,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 build_results.set_metadata.board
                 or build_results.set_metadata.target_arch
             ),
-            "build_type": build_results.set_metadata.optimize,
+            "build_type": build_results.set_metadata.compilation_mode,
             "buildbucket_bucket": buildbucket_build.builder.bucket,
             "buildbucket_builder": buildbucket_build.builder.builder,
             "product": build_results.set_metadata.product,

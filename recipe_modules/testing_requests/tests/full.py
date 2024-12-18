@@ -128,7 +128,7 @@ def RunSteps(
                 product=product,
                 target_arch=target_arch,
                 board="boards/bar.gni",
-                optimize="release",
+                compilation_mode="release",
             )
         ),
     )

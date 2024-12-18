@@ -1012,7 +1012,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         enable_rbe=True,
                         metadata=dict(
                             board="boards/x64.gni",
-                            optimize="debug",
+                            compilation_mode="debug",
                             product="products/core.gni",
                             target_arch="x64",
                             variants=["asan"],

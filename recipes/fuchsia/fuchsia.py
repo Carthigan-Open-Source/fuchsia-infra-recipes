@@ -459,7 +459,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             swarming_task_ids = []
             resultdb_base_variant = {
                 "board": orchestration_inputs.fint_set_metadata.board,
-                "build_type": orchestration_inputs.fint_set_metadata.optimize,
+                "build_type": orchestration_inputs.fint_set_metadata.compilation_mode,
                 "product": orchestration_inputs.fint_set_metadata.product,
             }
             # All test results, including non-final attempts that were retried.
