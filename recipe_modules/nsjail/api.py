@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import collections
 from functools import cached_property
 
 from recipe_engine import recipe_api
@@ -15,7 +16,7 @@ class NsjailCmdBuilder:
     def __init__(self, api, bin_path, dumb_init_path):
         self._api = api
 
-        self._path = ""
+        self._path_parts = collections.deque()
         self._bin_path = bin_path
         self._dumb_init_path = str(dumb_init_path)
         self._ro_mounts = [self._dumb_init_path]
@@ -24,10 +25,7 @@ class NsjailCmdBuilder:
         self._env = {}
 
     def _prepend_to_path(self, val):
-        if self._path:
-            self._path = f"{val}:{self._path}"
-        else:
-            self._path = val
+        self._path_parts.appendleft(val)
 
     def build(self, subcmd):
         """
@@ -60,7 +58,7 @@ class NsjailCmdBuilder:
         ]
 
         # Initialize the PATH variable.
-        self._env["PATH"] = self._path
+        self._env["PATH"] = ":".join(self._path_parts)
 
         # Create a tmpdir for use by this sandbox.
         # Ideally, we would just use a tmpfs, but nsjail limits the size of
@@ -219,7 +217,7 @@ class NsjailCmdBuilder:
             "/lib64",
         ]
         # The set of directories to add to PATH.
-        path_additions = {"/bin": True}
+        path_additions = {"/bin"}
 
         tool_paths = self._api.nsjail._which(
             "find tool paths",
@@ -228,13 +226,12 @@ class NsjailCmdBuilder:
         )
         for tool_path in tool_paths:
             mounts.append(tool_path)
-            path_additions[self._api.path.dirname(tool_path)] = True
+            path_additions.add(self._api.path.dirname(tool_path))
 
         self.add_ro_mounts(mounts)
 
         # Sort and add all path additions.
-        paths = sorted(path_additions.keys())
-        for p in paths:
+        for p in sorted(path_additions):
             self._prepend_to_path(p)
 
 
