@@ -60,10 +60,6 @@ LIBFFI_GIT = "https://llvm.googlesource.com/third_party/libffi"
 CPYTHON_GIT = "https://llvm.googlesource.com/third_party/cpython"
 CPYTHON_VERSION = "3.11.4"
 
-# TODO(https://fxbug.dev/327507421): Remove this temporary SDK version pin when
-# we have a concrete solution.
-FUCHSIA_SDK_VERSION = "f18"
-
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 NINJA_LOG = ".ninja_log"
@@ -129,7 +125,7 @@ def RunSteps(
             pkgs = api.cipd.EnsureFile()
             # Use Linux x64 SDK on all platforms. We only need the sysroot, we
             # don't use any tools so the host architecture is irrelevant.
-            pkgs.add_package("fuchsia/sdk/core/linux-amd64", FUCHSIA_SDK_VERSION, "sdk")
+            pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:
