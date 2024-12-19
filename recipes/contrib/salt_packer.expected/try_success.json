@@ -1634,7 +1634,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@DRYRUN SUCCEEDED@@@",
-      "@@@STEP_LOG_LINE@output@DRYRUN SUCCEEDED@@@",
+      "@@@STEP_LOG_LINE@output@Skipping image creation...@@@",
       "@@@STEP_LOG_END@output@@@"
     ]
   },

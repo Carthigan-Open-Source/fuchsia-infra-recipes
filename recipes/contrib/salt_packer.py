@@ -111,7 +111,7 @@ def do_packer_builder(api, revision, dry_run, template_path):
 
         if dry_run:
             for line in output.splitlines():
-                if "DRYRUN SUCCEEDED" in line:
+                if "Skipping image creation" in line:
                     result.presentation.step_text = "DRYRUN SUCCEEDED"
                     return True
             result.presentation.step_text = "DRYRUN FAILED"
@@ -224,7 +224,7 @@ def GenTests(api):
         )
         + api.step_data(
             "pass.packer build",
-            api.raw_io.stream_output_text("DRYRUN SUCCEEDED"),
+            api.raw_io.stream_output_text("Skipping image creation..."),
             retcode=1,
         )
     )
