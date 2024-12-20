@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
     "fuchsia/git_checkout",
     "fuchsia/roller_configurator",
     "recipe_engine/buildbucket",
@@ -31,9 +30,13 @@ def RunSteps(api, props):
     )
     repos_json_dict = api.file.read_json("read repos list", repos_json_path)
     commit_message = ""
-    if api.buildbucket.build.input.HasField("gitiles_commit"):
-        host = api.buildbucket.build.input.gitiles_commit.host
-        project = api.buildbucket.build.input.gitiles_commit.project
+    # Fetch an unmodified buildbucket Build proto. This is necessary because
+    # recipe_wrapper adds a gitiles_commit to the build input if one is not
+    # present.
+    raw_build = api.buildbucket.get(api.buildbucket.build.id)
+    if raw_build.input.HasField("gitiles_commit"):
+        host = raw_build.input.gitiles_commit.host
+        project = raw_build.input.gitiles_commit.project
         repo = "https://" + host + "/" + project
         repos_to_process = [repo]
         commit_message = f"Deploy roller configs for {repo}"
@@ -87,35 +90,56 @@ def GenTests(api):
         ),
     )
 
-    yield api.buildbucket_util.test(
+    yield api.test(
         "path_in_repos",
-        project="fuchsia",
-        git_repo="https://fuchsia.googlesource.com/fuchsia",
     ) + api.properties(input_properties) + api.auto_roller.success() + api.step_data(
         "read repos list",
         api.file.read_json({"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}),
     ) + api.path.exists(
         api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
+    ) + api.buildbucket.simulated_get(
+        {
+            "input": {
+                "gitiles_commit": {
+                    "host": "fuchsia.googlesource.com",
+                    "project": "fuchsia",
+                }
+            }
+        }
     )
 
-    yield api.buildbucket_util.test(
+    yield api.test(
         "path_not_in_repos",
-        project="fuchsia",
-        git_repo="https://fuchsia.googlesource.com/fuchsia",
     ) + api.properties(input_properties) + api.auto_roller.success() + api.step_data(
         "read repos list", api.file.read_json({})
     ) + api.path.exists(
         api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
+    ) + api.buildbucket.simulated_get(
+        {
+            "input": {
+                "gitiles_commit": {
+                    "host": "fuchsia.googlesource.com",
+                    "project": "fuchsia",
+                }
+            }
+        }
     )
 
-    yield api.buildbucket_util.test(
+    yield api.test(
         "rollers_textproto_file_not_found",
-        project="fuchsia",
-        git_repo="https://fuchsia.googlesource.com/fuchsia",
     ) + api.properties(input_properties) + api.step_data(
         "read repos list",
         api.file.read_json({"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}),
-    ) + api.auto_roller.success()
+    ) + api.auto_roller.success() + api.buildbucket.simulated_get(
+        {
+            "input": {
+                "gitiles_commit": {
+                    "host": "fuchsia.googlesource.com",
+                    "project": "fuchsia",
+                }
+            }
+        }
+    )
 
     yield api.test(
         "no_input_gitiles_commit_present",
