@@ -136,6 +136,7 @@ def RunSteps(api, props):
                         resultdb_sources, invocation_pb2.Sources()
                     )
                 ),
+                is_source_spec_final=True,
             )
 
         skipped_because_unaffected = bool(child_props.get("skipped_because_unaffected"))

@@ -555,6 +555,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 source_spec=invocation_pb2.SourceSpec(
                     sources=checkout_result.resultdb_sources
                 ),
+                is_source_spec_final=True,
             )
 
         # Verify the checkout starts in a clean state.
