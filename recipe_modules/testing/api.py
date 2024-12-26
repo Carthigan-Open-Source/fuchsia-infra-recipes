@@ -4,7 +4,6 @@
 
 import attr
 import collections
-import functools
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -36,7 +35,7 @@ class FuchsiaTestResults:
       shard_name (str): The name of the task that ran these tests.
       api (RecipeApi): The api to use for accessing recipe modules from this
         object.
-      summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
+      summary (dict): The contents of TEST_SUMMARY_JSON.
     """
 
     from_fuchsia = attr.ib(type=bool)
@@ -48,8 +47,8 @@ class FuchsiaTestResults:
     swarming_host = attr.ib(type=str)
     env_name = attr.ib(type=str)
     shard_name = attr.ib(type=str)
+    summary = attr.ib(type=bytes)
     _api = attr.ib(type=recipe_api.RecipeApi)
-    _summary_bytes = attr.ib(type=bytes)
     # A list of files to upload to resultdb as invocation-level artifacts.
     # These should be relative paths to the results_dir.
     _resultdb_artifacts = attr.ib(type=list)
@@ -101,23 +100,9 @@ class FuchsiaTestResults:
             shard_name=shard.name,
             api=api,
             skipped=True,
-            summary_bytes=api.json.dumps(shard.summary),
+            summary=shard.summary,
             resultdb_artifacts=[],
         )
-
-    @functools.cached_property
-    def summary(self):
-        """The parsed summary file as a Dict or {} if missing."""
-        if not self._summary_bytes:
-            return {}
-
-        try:
-            return self._api.json.loads(self._summary_bytes)
-        except ValueError as e:  # pragma: no cover
-            # TODO(olivernewman): JSONDecodeError in python >=3.5
-            raise self._api.step.StepFailure(
-                f"Invalid {TEST_SUMMARY_JSON}: {e.args[0]}"
-            )
 
     @property
     def passed_tests(self):
@@ -601,15 +586,16 @@ class Task(swarming_retry_api.TriggeredTask):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
 
         tefmocheck_cmd.extend(
-            ("-json-output", self._api.raw_io.output_text(suffix="json"))
+            ("-json-output", self._api.json.output(add_json_log=False))
         )
-        summary_bytes = self._api.step("tefmocheck", tefmocheck_cmd).raw_io.output_text
-        attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+        summary = self._api.step(
+            "tefmocheck",
+            tefmocheck_cmd,
+            step_test_data=lambda: self._api.json.test_api.output({}),
+        ).json.output
+        attempt.logs[TEST_SUMMARY_JSON] = self._api.json.dumps(summary, indent=2)
 
-        tags = {}
-        for tag in self._request.tags:
-            k, v = tag.split(":", 1)
-            tags[k] = v
+        tags = dict(tag.split(":", 1) for tag in self._request.tags)
 
         test_results = FuchsiaTestResults(
             from_fuchsia=targets_fuchsia,
@@ -622,7 +608,7 @@ class Task(swarming_retry_api.TriggeredTask):
             api=self._api,
             task_output_dir=result.output_dir,
             task_output_link=result.cas_outputs.url if result.cas_outputs else "",
-            summary_bytes=summary_bytes,
+            summary=summary,
             resultdb_artifacts=[log.name for log in to_process],
         )
         attempt.test_results = test_results
