@@ -31,6 +31,9 @@ class RepoApi(recipe_api.RecipeApi):
             build_input = self.m.buildbucket.build.input
             args = [
                 "init",
+                "--use-superproject",  # We need to choose a superproject option or else `repo`
+                # attempts to write a default to /etc/.repo_gitconfig.json,
+                # which isn't writeable.
                 "--manifest-url",
                 remote,
             ]
