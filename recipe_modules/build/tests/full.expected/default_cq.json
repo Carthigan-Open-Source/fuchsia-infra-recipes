@@ -4044,6 +4044,41 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/exported_files.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read exported_files manifest list",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@exported_files.json@[@@@",
+      "@@@STEP_LOG_LINE@exported_files.json@  {@@@",
+      "@@@STEP_LOG_LINE@exported_files.json@    \"name\": \"boot-shim\",@@@",
+      "@@@STEP_LOG_LINE@exported_files.json@    \"path\": \"kernel.phys_arm64/test-boot-shim.bin\"@@@",
+      "@@@STEP_LOG_LINE@exported_files.json@  }@@@",
+      "@@@STEP_LOG_LINE@exported_files.json@]@@@",
+      "@@@STEP_LOG_END@exported_files.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/cipd_assembly_artifacts.json",
       "/path/to/tmp/"
     ],

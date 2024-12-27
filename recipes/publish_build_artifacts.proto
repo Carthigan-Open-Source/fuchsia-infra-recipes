@@ -51,4 +51,9 @@ message InputProperties {
   //
   // [1]: https://docs.python.org/3/library/string.html#template-strings
   string package_archive_cipd_path = 7;
+
+  // If specified, uploads all build artifacts listed exported_files
+  // build API module to CIPD.
+  // This is the root destination CIPD package path.
+  string root_build_artifacts_cipd_path = 8;
 }

@@ -85,6 +85,30 @@ def RunSteps(api, props):
                 cipd_dest,
             )
 
+    if props.root_build_artifacts_cipd_path:
+        # Compute effective CIPD destination for each file and ensuring no collisions.
+        cipd_dest_to_file = {}
+        for file in build_results.exported_files:
+            filename = file["name"]
+            filepath = file["path"]
+            cipd_dest = props.root_build_artifacts_cipd_path + "/" + filename
+            assert (
+                cipd_dest not in cipd_dest_to_file
+            ), f"packages {cipd_dest_to_file[cipd_dest]} and {(filename, filepath)!r} resolve to the same cipd dest: {cipd_dest}"
+            cipd_dest_to_file[cipd_dest] = (filename, filepath)
+
+        # Upload each file.
+        for cipd_dest, (filename, filepath) in cipd_dest_to_file.items():
+            publish_artifact(
+                api,
+                filename,
+                filepath,
+                checkout.root_dir,
+                props.remote,
+                cas_digests,
+                cipd_dest,
+            )
+
     if api.buildbucket_util.is_dev_or_try:
         with api.step.nest("set cas_digests output property") as presentation:
             presentation.properties["cas_digests"] = cas_digests
@@ -219,6 +243,7 @@ def GenTests(api):
                 ),
             ],
             package_archive_cipd_path="base/package-${name}/cpu-${cpu}/api-${api_level}",
+            root_build_artifacts_cipd_path="base/files",
         )
         ret = api.test(name) + api.properties(properties)
         if tryjob:

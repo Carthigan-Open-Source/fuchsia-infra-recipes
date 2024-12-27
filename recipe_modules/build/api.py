@@ -34,6 +34,7 @@ BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 BOARDS_JSON = "boards.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTF_ARTIFACTS_PATH_JSON = "ctf_artifacts_path.json"
+EXPORTED_FILES_JSON = "exported_files.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
@@ -394,6 +395,11 @@ class _FuchsiaBuildResults:
         """The the list of package archive instances exposed by the package_archives build API."""
         return self.gn_results.package_archives
 
+    @property
+    def exported_files(self):
+        """The the list of files exposed by the exported_files build API."""
+        return self.gn_results.exported_files
+
     def upload_artifacts(self, sign_artifacts=False):
         """Upload artifacts to GCS based on the manifest emitted by the
         artifactory tool.
@@ -747,6 +753,25 @@ class _GNResults:
             package_archives.append((archive_path, package_archive))
 
         return package_archives
+
+    @functools.cached_property
+    def exported_files(self):
+        """The the release instances exposed by the exported_files
+        build API in the form [*(name, path)]."""
+        exported_files = self._api.file.read_json(
+            "read exported_files manifest list",
+            self.build_dir / EXPORTED_FILES_JSON,
+            test_data=[
+                {"name": "boot-shim", "path": "kernel.phys_arm64/test-boot-shim.bin"},
+            ],
+        )
+
+        exported_files = [
+            {"name": entry["name"], "path": self.build_dir / entry["path"]}
+            for entry in exported_files
+        ]
+
+        return exported_files
 
     @functools.cached_property
     def triage_sources(self):

@@ -120,6 +120,7 @@ def RunSteps(
     build_results.vnames_json_path
     build_results.product_bundle_name
     build_results.package_archives
+    build_results.exported_files
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
