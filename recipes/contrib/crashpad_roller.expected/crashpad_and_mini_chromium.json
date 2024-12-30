@@ -669,10 +669,27 @@
       "--exclude-standard"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "check for no-op commit",
+    "name": "check for no-op commit: unstaged / ignored files",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "HEAD",
+      "--cached",
+      "--name-only"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "check for no-op commit: staged files",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@staged-foo.txt@@@",
+      "@@@STEP_LOG_LINE@stdout@staged-bar.txt@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
   },

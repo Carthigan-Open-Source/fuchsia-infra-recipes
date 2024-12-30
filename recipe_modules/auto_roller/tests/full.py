@@ -148,7 +148,14 @@ def GenTests(api):
     yield (
         test("noop")
         + properties()
-        + api.step_data("check for no-op commit", api.raw_io.stream_output_text(""))
+        + api.step_data(
+            "check for no-op commit: unstaged / ignored files",
+            api.raw_io.stream_output_text(""),
+        )
+        + api.step_data(
+            "check for no-op commit: staged files", api.raw_io.stream_output_text("")
+        )
+        + api.step_data("no changes to roll")
     )
 
     yield (

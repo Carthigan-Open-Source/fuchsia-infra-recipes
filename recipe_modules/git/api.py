@@ -648,6 +648,7 @@ class GitApi(recipe_api.RecipeApi):
         unified=None,
         cached=False,
         exit_code=False,
+        name_only=False,
         step_test_data=None,
         **kwargs,
     ):
@@ -661,6 +662,7 @@ class GitApi(recipe_api.RecipeApi):
           unified (int): Generate diff with `unified` lines of context.
           cached (bool): Get staged files.
           exit_code (bool): Exit with codes similar to diff(1).
+          name_only (bool): Show only the name of each changed file.
         """
         if step_test_data is None:
             step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
@@ -691,6 +693,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--cached")
         if exit_code:
             args.append("--exit-code")
+        if name_only:
+            args.append("--name-only")
         # Raise the timeout if it takes more time, commits that "rewrite the
         # world" could take more time.
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)

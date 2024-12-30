@@ -671,7 +671,8 @@
       "HEAD",
       "--unified=5",
       "--cached",
-      "--exit-code"
+      "--exit-code",
+      "--name-only"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git diff (2)",

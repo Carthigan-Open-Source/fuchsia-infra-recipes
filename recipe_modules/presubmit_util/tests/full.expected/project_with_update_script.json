@@ -437,11 +437,29 @@
       "--others"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
-    "name": "trigger presubmits.foo_external_presubmit: run update_script.check for no-op commit",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.check for no-op commit: unstaged / ignored files",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdout@hello@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "HEAD",
+      "--cached",
+      "--name-only"
+    ],
+    "cwd": "[START_DIR]/fuchsia-infra-test",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.check for no-op commit: staged files",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@staged-foo.txt@@@",
+      "@@@STEP_LOG_LINE@stdout@staged-bar.txt@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
   },

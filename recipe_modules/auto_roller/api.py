@@ -213,6 +213,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
     ):
         """Commit and attempt to submit local edits to a git repo.
 
+        The caller need not run `git add`; any modified files will be
+        automatically staged and committed. Untracked files will be ignored
+        unless `opts.commit_untracked` is set. Any staged files will also be
+        included in the commit.
+
         The high-level steps it performs are as follows (some of these steps
         will differ slightly in practice depending on argument values, but
         this is what most rollers do):
@@ -454,15 +459,39 @@ class AutoRollerApi(recipe_api.RecipeApi):
           True if there are, and False if not.
         """
         with self.m.context(cwd=repo_dir):
-            step_result = self.m.git.ls_files(
-                step_name="check for no-op commit",
+            unstaged_result = self.m.git.ls_files(
+                step_name="check for no-op commit: unstaged / ignored files",
                 modified=True,
                 deleted=True,
                 exclude_standard=True,
                 others=check_untracked,
             )
-        step_result.presentation.logs["stdout"] = step_result.stdout.split("\n")
-        return bool(step_result.stdout.strip())
+            unstaged_result.presentation.logs["stdout"] = (
+                unstaged_result.stdout.splitlines()
+            )
+
+            # The caller of `attempt_roll` need not stage files since modified
+            # files will be automatically added, but any files they stage will
+            # be included in the commit, so it's important to check for them.
+            # For simplicity, generally the caller should not stage files, but
+            # in some cases (e.g. when using `git rm` to delete a submodule)
+            # it's difficult to make a change without staging it.
+
+            staged_result = self.m.git.diff(
+                step_name="check for no-op commit: staged files",
+                cached=True,
+                name_only=True,
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                    "staged-foo.txt\n" "staged-bar.txt\n"
+                ),
+            )
+            staged_result.presentation.logs["stdout"] = (
+                staged_result.stdout.splitlines()
+            )
+
+        return bool(unstaged_result.stdout.strip()) or bool(
+            staged_result.stdout.strip()
+        )
 
     def _create_gerrit_change(
         self, opts, repo_dir, commit_message, author_override, labels

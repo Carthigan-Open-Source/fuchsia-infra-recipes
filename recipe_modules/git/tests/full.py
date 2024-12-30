@@ -208,6 +208,7 @@ def RunSteps(
             unified=5,
             cached=True,
             exit_code=True,
+            name_only=True,
         )
 
         # Do a raw checkout.
