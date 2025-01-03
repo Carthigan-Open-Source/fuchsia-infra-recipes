@@ -119,51 +119,6 @@ def run_all_tests_unittests(api):
 
 def multiplier_unittests(api):
     cases = {
-        # Raw JSON
-        """MULTIPLY: `[
-        {
-          "name": "testsharder_tests",
-          "os": "linux",
-          "total_runs": 5
-        }
-      ]`""": [
-            TestModifier("testsharder_tests", "linux", 5, 0),
-        ],
-        # Equals instead of colon
-        """MULTIPLY = `[
-        {
-          "name": "testsharder_tests",
-          "os": "linux",
-          "total_runs": 5
-        }
-      ]`""": [
-            TestModifier("testsharder_tests", "linux", 5, 0),
-        ],
-        # No total_runs or os
-        """MULTIPLY = `[
-        {
-          "name": "testsharder_tests",
-        }
-      ]`""": [
-            TestModifier("testsharder_tests", "", 0, 0),
-        ],
-        # Custom max_matches
-        """MULTIPLY = `[
-        {
-          "name": "testsharder_tests",
-          "max_matches": 100
-        }
-      ]`""": [
-            TestModifier("testsharder_tests", max_matches=100),
-        ],
-        # Invalid field names
-        """MULTIPLY: `[
-        {
-          "name": "sometest",
-          "foo": "testsharder_tests",
-          "bar": "linux",
-        }
-      ]`""": api.step.StepFailure,
         # Friendly format
         "MULTIPLY: testsharder_tests (linux): 123": [
             TestModifier("testsharder_tests", "linux", 123, 0),

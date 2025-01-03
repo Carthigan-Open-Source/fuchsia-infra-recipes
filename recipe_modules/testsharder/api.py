@@ -328,43 +328,21 @@ class TestsharderApi(recipe_api.RecipeApi):
     def extract_multipliers(self, commit_message):
         """Extracts the value of the "Multiply/MULTIPLY" footer.
 
-        We support two multiply syntaxes:
-        1. Raw JSON:
-          Multiply: `[
-            {
-              "name": "test_name",
-              "os": "linux",
-              "total_runs": 123
-            }
-          ]`
-        2. "Friendly":
-          Multiply: testsharder_tests (linux): 123, foo_tests (fuchsia): 5
+        Syntax:
+            Multiply: testsharder_tests (linux): 123, foo_tests (fuchsia): 5
 
         Args:
-          commit_message (str): The commit message in which to search for the footer.
+            commit_message (str): The commit message in which to search for the footer.
 
         Returns:
-          A list of `TestModifier`, which will be empty if the commit message
-          doesn't contain the footer.
+            A list of `TestModifier`, which will be empty if the commit message
+            doesn't contain the footer.
         """
         multipliers = []
 
         prefix = r"^\s*(MULTIPLY|Multiply)\s*[:=]\s*"
-        json_multiplier_regex = prefix + r"[\s\n]*`(?P<json>(.|\n)*?)`"
-        json_match = re.search(json_multiplier_regex, commit_message, re.MULTILINE)
-        if json_match:
-            multiplier_json = self.m.jsonutil.permissive_loads(json_match.group("json"))
-            for raw_multiplier in multiplier_json:
-                try:
-                    multiplier = TestModifier(**raw_multiplier)
-                except (ValueError, TypeError):
-                    raise self.m.step.StepFailure(
-                        f"invalid test multiplier: {self.m.json.dumps(raw_multiplier)}"
-                    )
-                multipliers.append(multiplier)
-            return multipliers
 
-        friendly_multiplier_regex = re.compile(
+        multiplier_regex = re.compile(
             r"""
         # Required name. It cannot contain commas, spaces, or parentheses. The
         # question mark makes it non-greedy to prevent the colon preceding the
@@ -373,18 +351,18 @@ class TestsharderApi(recipe_api.RecipeApi):
         \s*
         # Optional "os" in parentheses
         (
-          \(
+            \(
             \s*
             (?P<os>\w*)
             \s*
-          \)
+            \)
         )?
         \s*
         # Optional "total_runs" integer, preceded by a colon and any number of
         # spaces.
         (
-          :\s*
-          (?P<total_runs>\d+)
+            :\s*
+            (?P<total_runs>\d+)
         )?
         """,
             re.VERBOSE,
@@ -399,7 +377,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             raw_multipliers = line[footer_match.end() :].strip(" ,").split(",")
             for raw_multiplier in raw_multipliers:
                 raw_multiplier = raw_multiplier.strip()
-                match = friendly_multiplier_regex.fullmatch(raw_multiplier)
+                match = multiplier_regex.fullmatch(raw_multiplier)
                 if not match:
                     raise self.m.step.StepFailure(
                         f"invalid multiplier {raw_multiplier!r}"

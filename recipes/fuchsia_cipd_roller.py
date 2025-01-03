@@ -128,7 +128,8 @@ def RunSteps(api, props):
 
     multiply = ""
     if props.test_multipliers:
-        multiply = f"\nMULTIPLY: `{api.json.dumps([jsonpb.MessageToDict(m, preserving_proto_field_name=True) for m in props.test_multipliers], indent=2)}`\n"
+        multipliers = [format_multiplier(m) for m in props.test_multipliers]
+        multiply = "\n".join([f"Multiply: {m}" for m in multipliers]) + "\n"
 
     message = api.roll_commit_message.package(
         packages=all_packages,
@@ -187,6 +188,23 @@ def RunSteps(api, props):
         change,
         success_text=(None if props.roll_options.dry_run else f"Rolled to {version}"),
     )
+
+
+def format_multiplier(multiplier):
+    """Formats a test multiplier into the correct syntax.
+
+    Args:
+        multiplier: A infra.test_multiplier.TestMultiplier object.
+
+    Returns:
+        A string representation of the multiplier.
+    """
+    result = multiplier.name
+    if multiplier.os:
+        result += f" ({multiplier.os})"
+    if multiplier.total_runs:
+        result += f":{multiplier.total_runs}"
+    return result
 
 
 def manifest_up_to_date(api, manifest, packages, candidate_versions):
@@ -328,7 +346,7 @@ def GenTests(api):
         api.buildbucket_util.test("default_with_multipliers", builder="chromium-roller")
         + properties(
             packages_requiring_ref=default_packages[:1],
-            test_multipliers=[{"name": "test1", "total_runs": 5}],
+            test_multipliers=[{"name": "test1", "total_runs": 5, "os": "linux"}],
         )
         + resolved_tags(["version:2", "version:3"])
         + api.auto_roller.success()
