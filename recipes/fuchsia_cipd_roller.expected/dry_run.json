@@ -1397,7 +1397,7 @@
     "~followup_annotations": [
       "@@@STEP_TEXT@dry run passed@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I310ec657540e6918d2768a1027b5f4c595687f07\",@@@",

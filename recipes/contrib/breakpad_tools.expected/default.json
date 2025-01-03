@@ -1498,7 +1498,7 @@
     "name": "gclient sync (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@SET_BUILD_PROPERTY@got_revision@\"9eac2058b70615519b2c4d8c6bdbfca1bd079e39\"@@@"
     ]
