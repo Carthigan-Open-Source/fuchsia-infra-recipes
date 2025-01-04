@@ -81,6 +81,7 @@ DEFAULT_COMPONENTS = [
     "LLVMDebugInfoPDB",
     "LLVMDemangle",
     "LLVMExecutionEngine",
+    "LLVMFrontendAtomic",
     "LLVMFrontendOffloading",
     "LLVMFrontendOpenMP",
     "LLVMGlobalISel",
