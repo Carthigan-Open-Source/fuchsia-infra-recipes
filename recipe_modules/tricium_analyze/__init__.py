@@ -11,6 +11,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/defer",
     "recipe_engine/file",
+    "recipe_engine/findings",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/raw_io",
