@@ -1211,6 +1211,7 @@
       "--json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/local_checkout_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1245,6 +1246,7 @@
       "--data",
       "[CLEANUP]/snapshot_tmp_1"
     ],
+    "cwd": "[CLEANUP]/local_checkout_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {

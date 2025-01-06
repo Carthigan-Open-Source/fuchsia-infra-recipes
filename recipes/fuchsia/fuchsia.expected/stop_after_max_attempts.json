@@ -1438,6 +1438,7 @@
       "--json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/test-orchestration-inputs_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1472,6 +1473,7 @@
       "--data",
       "[CLEANUP]/snapshot_tmp_1"
     ],
+    "cwd": "[CLEANUP]/test-orchestration-inputs_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1970,6 +1972,7 @@
       "--json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/test-orchestration-inputs_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2004,6 +2007,7 @@
       "--data",
       "[CLEANUP]/snapshot_tmp_2"
     ],
+    "cwd": "[CLEANUP]/test-orchestration-inputs_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2503,6 +2507,7 @@
       "--json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/test-orchestration-inputs_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2537,6 +2542,7 @@
       "--data",
       "[CLEANUP]/snapshot_tmp_3"
     ],
+    "cwd": "[CLEANUP]/test-orchestration-inputs_tmp_1",
     "infra_step": true,
     "luci_context": {
       "realm": {

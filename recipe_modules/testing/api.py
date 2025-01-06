@@ -391,12 +391,14 @@ class FuchsiaTestResults:
             rsync=False,
         )
 
-    def run_triage(self, triage_tool, triage_sources):
+    def run_triage(self, triage_tool, triage_sources, triage_sources_root):
         snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
             return
-        with self._api.step.nest("run triage"):
+        with self._api.step.nest("run triage"), self._api.context(
+            cwd=triage_sources_root
+        ):
             snapshot_dir = self._api.path.mkdtemp("snapshot")
             self._api.archive.extract(
                 "extract snapshot", archive_file=snapshot_zip, output=snapshot_dir
@@ -655,6 +657,7 @@ class Task(swarming_retry_api.TriggeredTask):
         triage_step = test_results.run_triage(
             self._orchestration_inputs.triage,
             self._orchestration_inputs.triage_sources,
+            self._orchestration_inputs.triage_sources_root,
         )
         if triage_step:
             attempt.logs["triage_output"] = triage_step.stdout.splitlines()
