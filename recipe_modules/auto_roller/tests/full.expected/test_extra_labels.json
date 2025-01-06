@@ -780,7 +780,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@I520324b8ea4bfe51bb4d3690983686816663e896@@@"
+      "@@@STEP_TEXT@I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
@@ -828,7 +828,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder############"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder####dry-run########"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
@@ -981,7 +981,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1012,7 +1012,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"DETAILED_ACCOUNTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -1023,7 +1023,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
+      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
       "-a",
       "--no-verify"
     ],
@@ -1053,7 +1053,7 @@
       "--push-option",
       "opt1",
       "origin",
-      "HEAD:refs/for/main%l=Commit-Queue+2,l=Trigger+1,notify=ALL,cc=noreply@example.com"
+      "HEAD:refs/for/main%l=Commit-Queue+1,l=Trigger+1,notify=ALL,cc=noreply@example.com"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
@@ -1074,14 +1074,14 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I520324b8ea4bfe51bb4d3690983686816663e896@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
@@ -1099,7 +1099,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DETAILED_ACCOUNTS\"]}}",
+      "{\"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DETAILED_ACCOUNTS\", \"SUBMITTABLE\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1141,20 +1141,22 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"submittable\": false@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"DETAILED_ACCOUNTS\"@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"DETAILED_ACCOUNTS\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"SUBMITTABLE\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ]@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I520324b8ea4bfe51bb4d3690983686816663e896@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
@@ -1176,11 +1178,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
-      "submit",
+      "change-abandon",
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\"}",
+      "{\"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\", \"input\": {\"message\": \"Dry run passed.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1197,21 +1199,26 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "force-submit change",
+    "name": "abandon roll",
     "timeout": 600,
     "~followup_annotations": [
+      "@@@STEP_TEXT@dry run passed@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I520324b8ea4bfe51bb4d3690983686816663e896\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run passed.\",@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I520324b8ea4bfe51bb4d3690983686816663e896@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I520324b8ea4bfe51bb4d3690983686816663e896)"
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69)"
   }
 ]

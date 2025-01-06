@@ -185,6 +185,10 @@ class GerritChange:
                 # Include account emails so we can filter for changes from the
                 # CV service account.
                 "DETAILED_ACCOUNTS",
+                # Include whether the change is submittable. If we're no longer
+                # waiting on labels and the change is not submittable we'll fail
+                # the roll.
+                "SUBMITTABLE",
             ],
             max_attempts=3,
         )
@@ -946,6 +950,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # the roller to time out.
         if opts.wait_for_merge and details["status"] != "MERGED":
             return None
+
+        # By now we have passed all the non-CQ labels, so if we're not in a dry run
+        # then the change should be submittable. If not, then we're not going to be
+        # able to submit. The most likely case for this would be a drive-by CR-2
+        # vote.
+        if not opts.dry_run and not details["submittable"]:
+            return PresubmitResult.FAILURE
 
         set_cq = opts.labels_to_set.get("Commit-Queue")
 

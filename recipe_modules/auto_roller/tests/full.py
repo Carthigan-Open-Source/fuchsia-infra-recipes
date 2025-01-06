@@ -433,10 +433,18 @@ def GenTests(api):
         + api.auto_roller.success()
     )
 
+    # Non-dry run roller fails immediately because change is not submittable.
+    yield (
+        test("unsubmittable", status="FAILURE")
+        + properties(dry_run=False)
+        + api.auto_roller.dry_run_success()
+    )
+
     # Set extra labels on push, and wait for extra labels at end.
     yield (
         test("test_extra_labels")
         + properties(
+            dry_run=True,
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
         )
@@ -456,6 +464,7 @@ def GenTests(api):
     yield (
         test("test_extra_labels_permit_recommended")
         + properties(
+            dry_run=True,
             labels_to_wait_on=["Verified"],
             permit_recommended=True,
         )
