@@ -44,9 +44,15 @@ class BuilderStatusApi(recipe_api.RecipeApi):
 
     BuilderStatus = BuilderStatus
 
-    @functools.cached_property
-    def buildbucket_config(self):
-        return self.m.luci_config.buildbucket()
+    # functools.cache was added in Python 3.9.
+    @functools.cache  # pylint: disable=no-member
+    def _buildbucket_config(self, project: str):
+        return self.m.luci_config.buildbucket(project=project)
+
+    def buildbucket_config(self, project: Optional[str] = None):
+        return self._buildbucket_config(
+            project or self.m.buildbucket.build.builder.project
+        )
 
     def _does_builder_exist(
         self,
@@ -55,8 +61,6 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: str,
     ) -> bool:
         this_builder = self.m.buildbucket.build.builder
-        if project != this_builder.project:
-            raise Exception("only the current project is supported")  # pragma: no cover
 
         if (
             project == this_builder.project
@@ -69,12 +73,13 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         # Most test cases won't hinge on whether a builder exists, so if no buckets
         # or builders are present in the buildbucket config just pretend any
         # requested builders exist.
-        if self._test_data.enabled and not self.buildbucket_config.buckets:
+        bb_cfg = self.buildbucket_config(project)
+        if self._test_data.enabled and not bb_cfg.buckets:
             return True
 
         return any(
             bkt.name == bucket and b.name == builder
-            for bkt in self.buildbucket_config.buckets
+            for bkt in bb_cfg.buckets
             for b in bkt.swarming.builders
         )
 
