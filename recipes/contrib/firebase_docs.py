@@ -20,14 +20,12 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-GENERATORS = ["rustdoc", "clangdoc"]
+GENERATORS = ["clang-doc", "rustdoc"]
 
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resources"
 
 PROPERTIES = InputProperties
-
-FIDLDOC_COMMIT_MESSAGE = "[fidldoc] Updating fidl reference docs"
 
 
 def RunSteps(api, props):
@@ -62,8 +60,8 @@ def RunSteps(api, props):
     api.file.rmtree("remove old docs", docs_dir)
     api.file.copytree("copy resources", resources_dir, docs_dir)
 
-    if "clangdoc" in props.generators:
-        with api.step.nest("clangdoc"):
+    if "clang-doc" in props.generators:
+        with api.step.nest("clang-doc"):
             gen_clang_doc(api, docs_dir, build_results)
     if "rustdoc" in props.generators:
         with api.step.nest("rustdoc"):

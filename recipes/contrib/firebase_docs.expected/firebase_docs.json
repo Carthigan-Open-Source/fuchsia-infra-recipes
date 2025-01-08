@@ -4573,7 +4573,7 @@
   },
   {
     "cmd": [],
-    "name": "clangdoc"
+    "name": "clang-doc"
   },
   {
     "cmd": [
@@ -4599,7 +4599,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clangdoc.read compdb",
+    "name": "clang-doc.read compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4626,7 +4626,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clangdoc.run clang-doc",
+    "name": "clang-doc.run clang-doc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
