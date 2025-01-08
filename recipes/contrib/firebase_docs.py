@@ -246,6 +246,7 @@ def gen_clang_doc(api, docs_dir, build_results):
             "run clang-doc",
             [
                 build_results.tool("clang-doc"),
+                "--executor=all-TUs",
                 "--output",
                 docs_dir.joinpath("public", "cpp"),
                 "--public",

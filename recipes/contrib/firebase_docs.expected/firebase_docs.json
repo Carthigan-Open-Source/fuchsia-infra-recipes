@@ -4607,6 +4607,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/clang-doc",
+      "--executor=all-TUs",
       "--output",
       "[START_DIR]/fuchsia/firebase/public/cpp",
       "--public",
