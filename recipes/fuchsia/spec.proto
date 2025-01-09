@@ -217,8 +217,8 @@ message Fuchsia {
     }
     GCEMediator gce_mediator = 16;
 
-    // The level of experimental ffx features to enable in infra.
-    int32 ffx_experiment_level = 17;
+    // The experiments to enable in infra.
+    repeated string experiments = 17;
 
     // Whether to use CAS to transfer test artifacts.
     bool use_cas = 18;
@@ -253,5 +253,9 @@ message Fuchsia {
     // The product bundle to run tests against instead of the default
     // product.board.
     string product_bundle_override = 25;
+
+    // The level of experimental ffx features to enable in infra.
+    // TODO(ihuh): Remove once it's no longer set.
+    int32 ffx_experiment_level = 26;
   }
 }

@@ -305,6 +305,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 cmd.extend(
                     ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
                 )
+            for exp in test_spec.experiments:
+                cmd.extend(["-experiment", exp])
 
             if not shard.product_bundle:  # pragma: nocover
                 raise self.m.step.StepFailure("missing product bundle name")

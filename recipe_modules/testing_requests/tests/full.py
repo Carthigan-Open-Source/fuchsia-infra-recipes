@@ -151,8 +151,10 @@ def RunSteps(
     api.artifacts.namespace = str(api.buildbucket.build.id)
 
     ffx_experiment_level = 0
+    experiments = []
     if use_ffx_max:
         ffx_experiment_level = 2
+        experiments = ["use_ffx_test"]
     test_spec = Fuchsia.Test(
         pool=pool,
         swarming_grace_period_secs=30,
@@ -166,6 +168,7 @@ def RunSteps(
             machine_shape="n2-standard-4",
         ),
         ffx_experiment_level=ffx_experiment_level,
+        experiments=experiments,
         test_on_gce=test_on_gce,
         use_cas=use_cas,
         enable_sandboxing=True,
