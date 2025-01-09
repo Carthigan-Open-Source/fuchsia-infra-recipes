@@ -188,59 +188,6 @@ def gen_clang_doc(api, docs_dir, build_results):
         docs_dir (Path): The output directory for documentation.
         build_results (FuchsiaBuildResults): Result of a fuchsia build.
     """
-
-    # Assumes that the current builder is configured to generate compdbs.
-    compdb = api.file.read_json(
-        "read compdb",
-        build_results.compdb_path,
-        test_data=[
-            {
-                "directory": "[START_DIR]/out/not-default",
-                "file": "../../foo.cpp",
-                "command": "clang++ foo.cpp",
-            },
-            {
-                "directory": "[START_DIR]/out/not-default",
-                "file": "../../third_party/foo.cpp",
-                "command": "clang++ third_party/foo.cpp",
-            },
-            {
-                "directory": "[START_DIR]/out/not-default",
-                "file": "../../out/not-default/foo.cpp",
-                "command": "clang++ foo.cpp",
-            },
-            {
-                "directory": "[START_DIR]/out/not-default",
-                "file": "/bin/ln",
-                "command": "/bin/ln -s foo bar",
-            },
-        ],
-        include_log=False,
-    )
-
-    def keep_in_compdb(entry):
-        # Filenames are relative to the build directory, and the build
-        # directory is absolute.
-        build_dir = api.path.abs_to_path(entry["directory"])
-        abspath = api.path.realpath(api.path.join(build_dir, entry["file"]))
-        try:
-            path = api.path.abs_to_path(abspath)
-        except ValueError:
-            # This happens if `abspath` is not rooted in one of the path
-            # module's known paths, which is the case for paths in `/bin`,
-            # for example. That also implies that the path isn't in the
-            # build directory, so skip it.
-            return False
-
-        if build_dir in path.parents:
-            return False
-
-        if "third_party" in entry["file"].split(api.path.sep):
-            return False
-        return True
-
-    compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
-
     with api.context(cwd=build_results.checkout.root_dir):
         api.step(
             "run clang-doc",
@@ -250,8 +197,9 @@ def gen_clang_doc(api, docs_dir, build_results):
                 "--output",
                 docs_dir.joinpath("public", "cpp"),
                 "--public",
+                "--filter=(.*fuchsia.(sdk|src|zircon).*)",
                 "--format=html",
-                api.json.input(compdb_filtered),
+                api.json.input(build_results.compdb_path),
             ],
         )
 
