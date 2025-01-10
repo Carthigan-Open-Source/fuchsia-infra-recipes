@@ -7,12 +7,6 @@ syntax = "proto3";
 package recipes.fuchsia.jiri;
 
 message InputProperties {
-  // Jiri remote manifest project.
-  string project = 1;
-
-  // Jiri manifest to use.
-  string manifest = 2;
-
-  // Remote manifest repository.
-  string remote = 3;
+  // Remote repository.
+  string remote = 1;
 }
