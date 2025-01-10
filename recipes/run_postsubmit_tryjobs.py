@@ -34,6 +34,7 @@ def RunSteps(api, props):
                 builder=builder,
                 project=project,
                 bucket=bucket,
+                can_outlive_parent=False,
             )
         )
     rpt_builds = api.buildbucket.schedule(
