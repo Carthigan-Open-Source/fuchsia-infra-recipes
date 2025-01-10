@@ -7,11 +7,10 @@ from PB.recipes.fuchsia.jiri import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/gsutil",
-    "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -32,21 +31,11 @@ GO_OS_ARCH = (
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
-        manifest=props.manifest,
-        remote=props.remote,
-        project=props.project,
-    )
-    revision = api.checkout.project(props.project, checkout_root=checkout_dir)[
-        "revision"
-    ]
+    checkout_dir, revision = api.git_checkout(props.remote)
 
     staging_dir = api.path.mkdtemp("jiri")
 
-    with api.context(
-        cwd=checkout_dir / "go/src/fuchsia.googlesource.com/jiri",
-        env_prefixes={"PATH": [api.go.go_bin]},
-    ):
+    with api.context(cwd=checkout_dir, env_prefixes={"PATH": [api.go.go_bin]}):
         # Run all the tests.
         api.go.build(["./..."])
         api.go.test(["-v", "./..."])
@@ -100,20 +89,16 @@ def GenTests(api):
         api.test("ci")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/jiri",
-            revision=api.jiri.example_revision,
+            revision="c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
         )
         + api.properties(
-            project="jiri",
-            manifest="jiri",
-            remote="https://fuchsia.googlesource.com/manifest",
+            remote="https://fuchsia.googlesource.com/jiri",
         )
     )
     yield (
         api.test("cq")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/jiri")
         + api.properties(
-            project="jiri",
-            manifest="jiri",
-            remote="https://fuchsia.googlesource.com/manifest",
+            remote="https://fuchsia.googlesource.com/jiri",
         )
     )

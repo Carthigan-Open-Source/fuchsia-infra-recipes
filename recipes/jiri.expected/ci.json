@@ -3,8 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"jiri\", \"manifest_project\": \"jiri\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": []}@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/jiri@@@"
     ]
   },
   {
@@ -17,7 +16,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-manifest"
+      "[START_DIR]/fuchsia-jiri"
     ],
     "infra_step": true,
     "luci_context": {
@@ -32,7 +31,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure checkout dir",
+    "name": "checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -40,12 +39,9 @@
   {
     "cmd": [
       "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/manifest",
-      "main"
+      "init"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -59,281 +55,99 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.resolve head of 'main' branch",
-    "timeout": 600.0,
+    "name": "checkout.git init",
+    "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}",
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/jiri"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.enable packfiles",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages",
+    "name": "checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "fuchsia/tools/jiri/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "init",
-      "-analytics-opt=false",
-      "-rewrite-sso-to-https=true",
-      "-cache",
-      "[CACHE]/git",
-      "-fetch-optional=",
-      "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true",
-      "[START_DIR]/fuchsia-manifest"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-manifest/.jiri_root/config",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.read jiri config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@config@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "import",
-      "-name",
-      "jiri",
-      "-revision",
-      "h3ll0",
-      "jiri",
-      "https://fuchsia.googlesource.com/manifest"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "override",
-      "-revision",
-      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "jiri",
-      "https://fuchsia.googlesource.com/jiri"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri override",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -348,7 +162,7 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -362,9 +176,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.ensure git cache dir",
+    "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -378,7 +192,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -392,27 +206,24 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.write git cache guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "update",
-      "-autoupdate=false",
-      "-attempts=1",
-      "-gc=true",
-      "-run-hooks=false",
-      "-fetch-packages=false"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git/fuchsia.googlesource.com-jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -426,11 +237,238 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.jiri update",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/jiri"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.enable packfiles",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia-jiri/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-jiri/objects\n",
+      "[START_DIR]/fuchsia-jiri/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-jiri/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -443,7 +481,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -457,27 +495,102 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.remove git cache guard file",
+    "name": "checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "runp",
-      "--",
+      "git",
+      "checkout",
+      "-f",
+      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia-jiri",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "clean",
-      "-ff",
-      "-d"
+      "-f",
+      "-d",
+      "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -492,24 +605,25 @@
       }
     },
     "name": "checkout.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-manifest/package_overrides.json",
-      "/path/to/tmp/"
+      "git",
+      "submodule",
+      "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -523,29 +637,22 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.read package overrides",
+    "name": "checkout.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@package_overrides.json@\"\"@@@",
-      "@@@STEP_LOG_END@package_overrides.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "run-hooks",
-      "-attempts=3"
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--jobs",
+      "4"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "env": {
-      "HOME": "[START_DIR]/fuchsia-manifest",
-      "INFRA_RECIPES": "1"
-    },
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -559,58 +666,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.jiri run-hooks",
+    "name": "checkout.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "project",
-      "-json-output",
-      "/path/to/tmp/json",
-      "jiri"
-    ],
-    "cwd": "[START_DIR]/fuchsia-manifest",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "jiri project",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"jiri\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-manifest/jiri\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"jiri\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/jiri\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -795,7 +854,7 @@
       "build",
       "./..."
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -828,7 +887,7 @@
       "-v",
       "./..."
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -862,7 +921,7 @@
       "-race",
       "./..."
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -899,10 +958,10 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:21.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=deadbeef\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:21.500000\"",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -938,7 +997,7 @@
     "name": "linux-amd64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/tools/jiri/linux-amd64\"@@@"
     ]
@@ -956,7 +1015,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -997,11 +1056,11 @@
       "search",
       "fuchsia/tools/jiri/linux-amd64",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1024,7 +1083,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "linux-amd64.cipd.cipd search fuchsia/tools/jiri/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "linux-amd64.cipd.cipd search fuchsia/tools/jiri/linux-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1041,15 +1100,15 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/manifest",
+      "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1110,7 +1169,7 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1159,7 +1218,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1200,7 +1259,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1248,9 +1307,9 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/linux-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "gs://fuchsia-build/jiri/linux-amd64/deadbeef"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1276,7 +1335,7 @@
     "name": "linux-amd64.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/linux-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/linux-amd64/deadbeef@@@"
     ]
   },
   {
@@ -1290,10 +1349,10 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=deadbeef\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1329,7 +1388,7 @@
     "name": "linux-arm64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/tools/jiri/linux-arm64\"@@@"
     ]
@@ -1347,7 +1406,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1388,11 +1447,11 @@
       "search",
       "fuchsia/tools/jiri/linux-arm64",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1415,7 +1474,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "linux-arm64.cipd.cipd search fuchsia/tools/jiri/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "linux-arm64.cipd.cipd search fuchsia/tools/jiri/linux-arm64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1432,15 +1491,15 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/manifest",
+      "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1485,9 +1544,9 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/linux-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "gs://fuchsia-build/jiri/linux-arm64/deadbeef"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1513,7 +1572,7 @@
     "name": "linux-arm64.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/linux-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/linux-arm64/deadbeef@@@"
     ]
   },
   {
@@ -1527,10 +1586,10 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:27.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=deadbeef\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:27.500000\"",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "GOARCH": "amd64",
@@ -1564,7 +1623,7 @@
     "name": "mac-amd64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/tools/jiri/mac-amd64\"@@@"
     ]
@@ -1582,7 +1641,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -1623,11 +1682,11 @@
       "search",
       "fuchsia/tools/jiri/mac-amd64",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -1650,7 +1709,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "mac-amd64.cipd.cipd search fuchsia/tools/jiri/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "mac-amd64.cipd.cipd search fuchsia/tools/jiri/mac-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1667,15 +1726,15 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/manifest",
+      "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -1720,9 +1779,9 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/darwin-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "gs://fuchsia-build/jiri/darwin-amd64/deadbeef"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -1748,7 +1807,7 @@
     "name": "mac-amd64.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/darwin-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/darwin-amd64/deadbeef@@@"
     ]
   },
   {
@@ -1762,10 +1821,10 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:30.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=deadbeef\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:30.500000\"",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "CC": "[START_DIR]/cipd/go/clang/bin/clang",
       "GOARCH": "arm64",
@@ -1799,7 +1858,7 @@
     "name": "mac-arm64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/tools/jiri/mac-arm64\"@@@"
     ]
@@ -1817,7 +1876,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "darwin"
@@ -1858,11 +1917,11 @@
       "search",
       "fuchsia/tools/jiri/mac-arm64",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "darwin"
@@ -1885,7 +1944,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "mac-arm64.cipd.cipd search fuchsia/tools/jiri/mac-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "mac-arm64.cipd.cipd search fuchsia/tools/jiri/mac-arm64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1902,15 +1961,15 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:deadbeef",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/manifest",
+      "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "darwin"
@@ -1955,9 +2014,9 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/darwin-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "gs://fuchsia-build/jiri/darwin-arm64/deadbeef"
     ],
-    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "darwin"
@@ -1983,7 +2042,7 @@
     "name": "mac-arm64.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/darwin-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/darwin-arm64/deadbeef@@@"
     ]
   },
   {

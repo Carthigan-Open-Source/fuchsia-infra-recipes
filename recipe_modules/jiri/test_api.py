@@ -41,10 +41,6 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, stdout=step_output)
 
     @property
-    def example_revision(self):  # pragma: no cover
-        return "c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
-
-    @property
     def example_snapshot(self):
         return """<manifest>
   <projects>
