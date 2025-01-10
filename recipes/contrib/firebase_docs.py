@@ -14,7 +14,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -199,7 +198,7 @@ def gen_clang_doc(api, docs_dir, build_results):
                 "--public",
                 "--filter=(.*fuchsia.(sdk|src|zircon).*)",
                 "--format=html",
-                api.json.input(build_results.compdb_path),
+                build_results.compdb_path,
             ],
         )
 
