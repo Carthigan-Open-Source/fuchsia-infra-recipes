@@ -59,9 +59,7 @@ PROPERTIES = {
     "zircon_args": Property(
         kind=list, help="kernel command-line arguments", default=[]
     ),
-    "use_ffx_max": Property(
-        kind=bool, help="Whether to use the max ffx experiment level", default=False
-    ),
+    "experiments": Property(kind=list, help="experiments to enable", default=[]),
     "use_cas": Property(
         kind=bool,
         help="Whether to enable using CAS delivery of images and blobs",
@@ -92,7 +90,7 @@ def RunSteps(
     zircon_args,
     pool,
     product,
-    use_ffx_max,
+    experiments,
     use_cas,
     use_product_bundle,
     use_tcg,
@@ -150,11 +148,6 @@ def RunSteps(
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
     api.artifacts.namespace = str(api.buildbucket.build.id)
 
-    ffx_experiment_level = 0
-    experiments = []
-    if use_ffx_max:
-        ffx_experiment_level = 2
-        experiments = ["use_ffx_test"]
     test_spec = Fuchsia.Test(
         pool=pool,
         swarming_grace_period_secs=30,
@@ -167,7 +160,6 @@ def RunSteps(
             cloud_project="gcem-cloud-project",
             machine_shape="n2-standard-4",
         ),
-        ffx_experiment_level=ffx_experiment_level,
         experiments=experiments,
         test_on_gce=test_on_gce,
         use_cas=use_cas,
@@ -320,8 +312,10 @@ def GenTests(api):
         use_product_bundle=True,
         variants=["coverage"],
     )
-    yield api.buildbucket_util.test("device_ffx_max_level") + api.properties(
-        device_type="DEVICE TYPE", use_ffx_max=True, variants=["coverage-rust"]
+    yield api.buildbucket_util.test("device_ffx_test") + api.properties(
+        device_type="DEVICE TYPE",
+        experiments=["use_ffx_test"],
+        variants=["coverage-rust"],
     )
 
     yield api.buildbucket_util.test("crosvm") + api.properties(device_type="crosvm")

@@ -253,9 +253,5 @@ message Fuchsia {
     // The product bundle to run tests against instead of the default
     // product.board.
     string product_bundle_override = 25;
-
-    // The level of experimental ffx features to enable in infra.
-    // TODO(ihuh): Remove once it's no longer set.
-    int32 ffx_experiment_level = 26;
   }
 }

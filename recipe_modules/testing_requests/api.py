@@ -301,10 +301,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
 
             cmd.extend(["-ffx", "./" + register_tool("ffx")])
-            if test_spec.ffx_experiment_level > 0:
-                cmd.extend(
-                    ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
-                )
             for exp in test_spec.experiments:
                 cmd.extend(["-experiment", exp])
 
