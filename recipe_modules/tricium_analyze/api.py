@@ -344,28 +344,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             break
                 line_indices_per_word[word] = line_indices
 
-        if "tricium" in self.m.buildbucket.build.created_by:  # pragma: no cover
-            for word, replacements in inclusive_word_replacements.items():
-                line_indices = line_indices_per_word.get(word, [])
-                # If a non-inclusive word appears too many times in a file, combine
-                # all occurrences into one comment to avoid overwhelming Tricium
-                # with too many comments.
-                if len(line_indices) > 3:
-                    self.m.tricium.add_comment(
-                        "Inclusivity",
-                        f"Please avoid '{word}' found on lines {str(line_indices)}. Suggested replacements: {str(replacements)}.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code",
-                        filename,
-                    )
-                else:
-                    for i in line_indices:
-                        self.m.tricium.add_comment(
-                            "Inclusivity",
-                            f"Please avoid '{word}'. Suggested replacements: {str(replacements)}.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code",
-                            filename,
-                            start_line=i,
-                        )
-        else:
-            self.m.findings.upload_findings(findings)
+        self.m.findings.upload_findings(findings)
 
     def _run_luci_analyzers(self, enabled_luci_analyzers, checkout_dir, filenames):
         all_analyzers = self.m.tricium.analyzers.by_name()
@@ -467,23 +446,16 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         intersection = self._intersect_ranges(change_line_ranges, formatted_line_ranges)
         if intersection:
             self.has_comments = True
-            if "tricium" in self.m.buildbucket.build.created_by:  # pragma: no cover
-                self.m.tricium.add_comment(
-                    f"Format/{category}",
-                    f"{FORMATTING_MESSAGE}{cmd_format % filename}",
-                    filename,
-                )
-            else:
-                finding = findings_pb.Finding(
-                    category=f"fuchsia_format_{category}",
-                    location=findings_pb.Location(
-                        file_path=filename or self.m.findings.COMMIT_MESSAGE_FILE_PATH,
-                    ),
-                    message=f"{FORMATTING_MESSAGE}{cmd_format % filename}",
-                    severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
-                )
-                self.m.findings.populate_source_from_current_build(finding.location)
-                self.m.findings.upload_findings([finding])
+            finding = findings_pb.Finding(
+                category=f"fuchsia_format_{category}",
+                location=findings_pb.Location(
+                    file_path=filename or self.m.findings.COMMIT_MESSAGE_FILE_PATH,
+                ),
+                message=f"{FORMATTING_MESSAGE}{cmd_format % filename}",
+                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+            )
+            self.m.findings.populate_source_from_current_build(finding.location)
+            self.m.findings.upload_findings([finding])
         self.m.git("reset", "reset", "--hard", "HEAD")
 
     def _GoFmt(self, filename):
@@ -533,41 +505,28 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             presentation.logs["warnings"] = self.m.json.dumps(
                 package_warnings, indent=2
             ).splitlines()
-
+        findings = []
         for warning in package_warnings:
             warning_file = self.m.path.relpath(warning.path, cwd)
             if warning_file != filename:
                 continue
-            if "tricium" in self.m.buildbucket.build.created_by:  # pragma: no cover
-                self.m.tricium.add_comment(
-                    "Lint/GoVet",
-                    warning.message,
-                    # All file paths reported to tricium should be relative
-                    # to the root of the git repo. The caller ensures that
-                    # cwd is the root of the git repo.
-                    filename,
-                    start_line=warning.line,
-                    end_line=warning.line,
-                    start_char=warning.char,
-                    end_char=warning.char + 1,
-                )
-            else:
-                finding = findings_pb.Finding(
-                    category="fuchsia_lint_go_vet",
-                    location=findings_pb.Location(
-                        file_path=filename,
-                        range=findings_pb.Location.Range(
-                            start_line=warning.line,
-                            start_column=warning.char,
-                            end_line=warning.line,
-                            end_column=warning.char + 1,
-                        ),
+            finding = findings_pb.Finding(
+                category="fuchsia_lint_go_vet",
+                location=findings_pb.Location(
+                    file_path=filename,
+                    range=findings_pb.Location.Range(
+                        start_line=warning.line,
+                        start_column=warning.char,
+                        end_line=warning.line,
+                        end_column=warning.char + 1,
                     ),
-                    message=warning.message,
-                    severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
-                )
-                self.m.findings.populate_source_from_current_build(finding.location)
-                self.m.findings.upload_findings([finding])
+                ),
+                message=warning.message,
+                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+            )
+            self.m.findings.populate_source_from_current_build(finding.location)
+            findings.append(finding)
+        self.m.findings.upload_findings(findings)
 
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
 
@@ -628,8 +587,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     self._GoVetWarning(
                         path=abspath,
                         line=int(line),
-                        # go vet emits 1-based column indices, but tricium
-                        # expects 0-based.
+                        # go vet emits 1-based column indices, but finding location
+                        # range expects 0-based.
                         char=int(column) - 1,
                         message=warning["message"],
                     )
@@ -690,6 +649,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 self.m.path.mock_add_paths(
                     self.checkout.root_dir.joinpath("path", "to", "file.cpp")
                 )
+                findings = []
                 # We iterate through all produced error sets...
                 for check in errors:
                     # ...and for each check, iterate through all the errors it produced...
@@ -713,50 +673,31 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         end_line, end_char = sline, schar + 1
                         if (sline, schar) == (0, 0):
                             end_line, end_char = 0, 0  # file level comment.
-
-                        if (
-                            "tricium" in self.m.buildbucket.build.created_by
-                        ):  # pragma: no cover
-                            # Add the comment to Tricium.
-                            self.m.tricium.add_comment(
-                                "Lint/ClangTidy",
-                                f"{err['DiagnosticName']}: {err['DiagnosticMessage']['Message']}",
-                                # All file paths reported to tricium should be relative to the root of the git repo.
-                                # The caller ensures that cwd is the root of the git repo.
-                                self.m.path.relpath(
+                        finding = findings_pb.Finding(
+                            category="fuchsia_lint_clang_tidy",
+                            location=findings_pb.Location(
+                                # All file paths reported should be relative to the
+                                # root of the git repo. The caller ensures that cwd
+                                # is the root of the git repo.
+                                file_path=self.m.path.relpath(
                                     str(err["DiagnosticMessage"]["FilePath"]),
                                     self.m.path.abspath(self.m.context.cwd),
                                 ),
-                                start_line=sline,
-                                start_char=schar,
-                                end_line=end_line,
-                                end_char=end_char,
-                            )
-                        else:
-                            finding = findings_pb.Finding(
-                                category="fuchsia_lint_clang_tidy",
-                                location=findings_pb.Location(
-                                    # All file paths reported should be relative to the
-                                    # root of the git repo. The caller ensures that cwd
-                                    # is the root of the git repo.
-                                    file_path=self.m.path.relpath(
-                                        str(err["DiagnosticMessage"]["FilePath"]),
-                                        self.m.path.abspath(self.m.context.cwd),
-                                    ),
-                                    range=findings_pb.Location.Range(
-                                        start_line=sline,
-                                        start_column=schar,
-                                        end_line=end_line,
-                                        end_column=end_char,
-                                    ),
+                                range=findings_pb.Location.Range(
+                                    start_line=sline,
+                                    start_column=schar,
+                                    end_line=end_line,
+                                    end_column=end_char,
                                 ),
-                                message=f"{err['DiagnosticName']}: {err['DiagnosticMessage']['Message']}",
-                                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
-                            )
-                            self.m.findings.populate_source_from_current_build(
-                                finding.location
-                            )
-                            self.m.findings.upload_findings([finding])
+                            ),
+                            message=f"{err['DiagnosticName']}: {err['DiagnosticMessage']['Message']}",
+                            severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                        )
+                        self.m.findings.populate_source_from_current_build(
+                            finding.location
+                        )
+                        findings.append(finding)
+                self.m.findings.upload_findings(findings)
 
     def _parse_warnings(self, warnings_file):
         """Parse all warnings output by clang-tidy.
@@ -941,23 +882,16 @@ newlineoutput""",
                 self._gerrit_change()["labels"].get("Commit-Message-has-tags", None)
                 == {}
             ):
-                if "tricium" in self.m.buildbucket.build.created_by:  # pragma: no cover
-                    self.m.tricium.add_comment(
-                        "Format/CommitTag",
-                        MISSING_COMMIT_TAG_MESSAGE,
-                        "",
-                    )
-                else:
-                    finding = findings_pb.Finding(
-                        category=f"fuchsia_format_commit_tag",
-                        location=findings_pb.Location(
-                            file_path=self.m.findings.COMMIT_MESSAGE_FILE_PATH,
-                        ),
-                        message=MISSING_COMMIT_TAG_MESSAGE,
-                        severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
-                    )
-                    self.m.findings.populate_source_from_current_build(finding.location)
-                    self.m.findings.upload_findings([finding])
+                finding = findings_pb.Finding(
+                    category=f"fuchsia_format_commit_tag",
+                    location=findings_pb.Location(
+                        file_path=self.m.findings.COMMIT_MESSAGE_FILE_PATH,
+                    ),
+                    message=MISSING_COMMIT_TAG_MESSAGE,
+                    severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                )
+                self.m.findings.populate_source_from_current_build(finding.location)
+                self.m.findings.upload_findings([finding])
 
     @functools.lru_cache(maxsize=None)
     def _gerrit_change(self):

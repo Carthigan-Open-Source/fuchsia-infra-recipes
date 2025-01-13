@@ -5285,7 +5285,7 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cpp.clang-tidy.upload 1 findings to ResultDB",
+    "name": "analyze path/to/file.cpp.clang-tidy.upload 2 findings to ResultDB",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@artifact_id: findings-00000000-0000-0000-0000-00000000133a@@@",
@@ -5310,63 +5310,7 @@
       "@@@STEP_LOG_LINE@findings.json@      },@@@",
       "@@@STEP_LOG_LINE@findings.json@      \"message\": \"fuchsia-default: error\",@@@",
       "@@@STEP_LOG_LINE@findings.json@      \"severity_level\": \"SEVERITY_LEVEL_WARNING\"@@@",
-      "@@@STEP_LOG_LINE@findings.json@    }@@@",
-      "@@@STEP_LOG_LINE@findings.json@  ]@@@",
-      "@@@STEP_LOG_LINE@findings.json@}@@@",
-      "@@@STEP_LOG_END@findings.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "rdb",
-      "rpc",
-      "luci.resultdb.v1.Recorder",
-      "BatchCreateArtifacts",
-      "-include-update-token"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "analyze path/to/file.cpp.clang-tidy.upload 1 findings to ResultDB.upload_invocation_artifacts",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-00000000133a\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA+PqZ+QSTytNzijOTIzPycwriU/OScxLjy/JTKkUiuIy4JKHSuoWpZZlppbrpefnp+ekFueXFiWn6iXn5wqxQxVIHDjCrsAsJKOnpw9HBYklGfol+fppmTlAxQUFUhwczAKsEswKbFJiMHNTUtMSS3NKrBRSi4ryixSYALwgUzOSAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"requests\": [@@@",
-      "@@@STEP_LOG_LINE@json.input@    {@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-00000000133a\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA+PqZ+QSTytNzijOTIzPycwriU/OScxLjy/JTKkUiuIy4JKHSuoWpZZlppbrpefnp+ekFueXFiWn6iXn5wqxQxVIHDjCrsAsJKOnpw9HBYklGfol+fppmTlAxQUFUhwczAKsEswKbFJiMHNTUtMSS3NKrBRSi4ryixSYALwgUzOSAAAA\"@@@",
-      "@@@STEP_LOG_LINE@json.input@      },@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
-      "@@@STEP_LOG_LINE@json.input@    }@@@",
-      "@@@STEP_LOG_LINE@json.input@  ]@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.cpp.clang-tidy.upload 1 findings to ResultDB (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@artifact_id: findings-00000000-0000-0000-0000-00000000133d@@@",
-      "@@@STEP_LOG_LINE@findings.json@{@@@",
-      "@@@STEP_LOG_LINE@findings.json@  \"findings\": [@@@",
+      "@@@STEP_LOG_LINE@findings.json@    },@@@",
       "@@@STEP_LOG_LINE@findings.json@    {@@@",
       "@@@STEP_LOG_LINE@findings.json@      \"category\": \"fuchsia_lint_clang_tidy\",@@@",
       "@@@STEP_LOG_LINE@findings.json@      \"location\": {@@@",
@@ -5414,8 +5358,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "analyze path/to/file.cpp.clang-tidy.upload 1 findings to ResultDB (2).upload_invocation_artifacts",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-00000000133d\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA+PqZ+QSTytNzijOTIzPycwriU/OScxLjy/JTKkUiuIy4JKHSuoWpZZlppbrpefnp+ekFueXFiWn6iXn5wqxQxVIHDjCrsAsJKOnpw9HBYklGfol+fppmTlAxQUFUhwczAKcEswKXFJiMHNTUtMSS3NKrBRSi4ryixSYAL94MNySAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "name": "analyze path/to/file.cpp.clang-tidy.upload 2 findings to ResultDB.upload_invocation_artifacts",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-00000000133a\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA+PqZ+QSTytNzijOTIzPycwriU/OScxLjy/JTKkUiuIy4JKHSuoWpZZlppbrpefnp+ekFueXFiWn6iXn5wqxQxVIHDjCrsAsJKOnpw9HBYklGfol+fppmTlAxQUFUhwczAKsEswKbFJiMHNTUtMSS3NKrBRSi4ryixSYuOjvIk6gi7hwuwgATEhJUCQBAAA=\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -5424,9 +5368,9 @@
       "@@@STEP_LOG_LINE@json.input@  \"requests\": [@@@",
       "@@@STEP_LOG_LINE@json.input@    {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-00000000133d\",@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-00000000133a\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA+PqZ+QSTytNzijOTIzPycwriU/OScxLjy/JTKkUiuIy4JKHSuoWpZZlppbrpefnp+ekFueXFiWn6iXn5wqxQxVIHDjCrsAsJKOnpw9HBYklGfol+fppmTlAxQUFUhwczAKcEswKXFJiMHNTUtMSS3NKrBRSi4ryixSYAL94MNySAAAA\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA+PqZ+QSTytNzijOTIzPycwriU/OScxLjy/JTKkUiuIy4JKHSuoWpZZlppbrpefnp+ekFueXFiWn6iXn5wqxQxVIHDjCrsAsJKOnpw9HBYklGfol+fppmTlAxQUFUhwczAKsEswKbFJiMHNTUtMSS3NKrBRSi4ryixSYuOjvIk6gi7hwuwgATEhJUCQBAAA=\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
