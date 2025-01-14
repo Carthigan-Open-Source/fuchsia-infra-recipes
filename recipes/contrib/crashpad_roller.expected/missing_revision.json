@@ -98,8 +98,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true"
+      "-enable-submodules=false"
     ],
     "infra_step": true,
     "name": "jiri init",

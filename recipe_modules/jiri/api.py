@@ -70,10 +70,6 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-enable-submodules=true")
         else:
             cmd.append("-enable-submodules=false")
-            # -force-disable-submodules-infra-only ensures that submodules are disabled
-            # even when the -enable-submodules=false flag stops working.
-            cmd.append("-force-disable-submodules-infra-only=true")
-
         if directory:
             cmd.append(directory)
 

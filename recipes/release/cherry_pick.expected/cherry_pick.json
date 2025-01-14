@@ -155,7 +155,6 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -777,8 +776,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true"
+      "-enable-submodules=false"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
     "name": "update integration.jiri init",

@@ -149,7 +149,6 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true",
       "[START_DIR]/foo-other-integration"
     ],
     "cwd": "[START_DIR]/foo-other-integration",
@@ -366,7 +365,6 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true",
       "[START_DIR]/foo-integration"
     ],
     "cwd": "[START_DIR]/foo-integration",

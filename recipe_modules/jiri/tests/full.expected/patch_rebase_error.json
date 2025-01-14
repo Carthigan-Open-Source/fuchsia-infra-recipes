@@ -100,7 +100,6 @@
       "-fetch-optional=a,b",
       "-dissociate=true",
       "-enable-submodules=false",
-      "-force-disable-submodules-infra-only=true",
       "dir"
     ],
     "name": "jiri init",
