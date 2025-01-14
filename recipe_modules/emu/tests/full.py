@@ -7,10 +7,7 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 )
 
 DEPS = [
-    "fuchsia/build",
-    "fuchsia/checkout",
     "fuchsia/emu",
-    "recipe_engine/path",
 ]
 
 
@@ -18,34 +15,6 @@ def RunSteps(api):
     api.emu.is_emulator_type("AEMU")
     api.emu.is_emulator_type("crosvm")
     api.emu.is_emulator_type("QEMU")
-
-    checkout_root = api.path.start_dir
-    build_dir = checkout_root.joinpath("out", "not-default")
-    gn_results = api.build.gn_results(
-        build_dir, fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts()
-    )
-
-    checkout = api.checkout.CheckoutResults(
-        checkout_root,
-        project="integration",
-        snapshot_file=api.path.start_dir / "snapshot",
-        release_branch=None,
-        release_version=None,
-        source_info={},
-        remote=None,
-    )
-    build_results = api.build.build_results(
-        checkout=checkout, build_dir=build_dir, gn_results=gn_results
-    )
-    build_results.set_metadata.variants.append("host_asan")
-    api.emu.get_memory_for_variant(build_results)
-
-    build_results.set_metadata.variants.append("asan")
-    api.emu.get_memory_for_variant(build_results)
-
-    build_results.set_metadata.variants.append("coverage-rust")
-    build_results.set_metadata.target_arch = "x64"
-    api.emu.get_memory_for_variant(build_results)
 
 
 def GenTests(api):

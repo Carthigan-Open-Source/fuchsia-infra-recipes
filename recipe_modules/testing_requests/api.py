@@ -375,15 +375,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "path": f"./{shard.device_type.lower()}/bin",
                         "edk2_dir": "./edk2",
                         "target": build_results.set_metadata.target_arch,
-                        "cpu": shard.emu_dimensions.get("cores", 4),
-                        "memory": (
-                            8192
-                            if build_results.set_metadata.target_arch == "riscv64"
-                            else self.m.emu.get_memory_for_variant(build_results)
-                        ),
                         "virtual_device": shard.virtual_device_spec.get("name", ""),
-                        "use_product_bundle": "use_ffx_emu_product_bundle"
-                        in buildbucket_build.input.experiments,
                         "kvm": not test_spec.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup
