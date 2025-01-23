@@ -1,13 +1,13 @@
 # Copyright 2022 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for flagging large-scale changes (LSCs) that may impact downstream projects."""
+"""Recipe for flagging changes that may impact downstream projects."""
 
 import datetime
 
 from recipe_engine import post_process
 
-from PB.recipes.fuchsia.lsc_suggester import InputProperties
+from PB.recipes.fuchsia.gerrit_nudge import InputProperties
 
 DEPS = [
     "fuchsia/gerrit",

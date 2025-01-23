@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipes.fuchsia.lsc_suggester;
+package recipes.fuchsia.gerrit_nudge;
 
 message InputProperties {
   // Required. Gerrit host to run against.
