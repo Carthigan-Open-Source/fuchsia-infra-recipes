@@ -9,4 +9,10 @@ package recipes.fuchsia.lsc_suggester;
 message InputProperties {
   // Required. Gerrit host to run against.
   string gerrit_host = 1;
+
+  // List of directories to check for eligible changes in.
+  repeated string dirs = 2;
+
+  // Labels to narrow down list of eligible changes
+  repeated string labels = 3;
 }
