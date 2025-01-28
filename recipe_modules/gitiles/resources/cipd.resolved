@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/tools/luci/gitiles/linux-amd64
-	git_revision:e3703a4d1c29e8355653c19b59b0aa793a850956
-	tBfhUldpoczjQZPeqrL3u4ZhH2COe7aORGoWrl_rdW4C
+	git_revision:83f8c966f0ca5b6d249d042c7ca6f6deba3c7464
+	H_iwL7xJuPLl6YY9epyK216gfGYTcfWDMwRnhyuITd0C
 
 infra/tools/luci/gitiles/mac-amd64
-	git_revision:e3703a4d1c29e8355653c19b59b0aa793a850956
-	KxJ_Tw3mfXos7bXrKqAGmXSWpS_gKnPIaoMc6cbyfscC
+	git_revision:83f8c966f0ca5b6d249d042c7ca6f6deba3c7464
+	gAkWAyIXICgzu-gHwT_F07C8dqERkCOcSAoYElj3o-8C
 
 infra/tools/luci/gitiles/mac-arm64
-	git_revision:e3703a4d1c29e8355653c19b59b0aa793a850956
-	csVX2KDQctu_NxgghgPqyAF3XgSMAgPWqc99bVNsF9sC
+	git_revision:83f8c966f0ca5b6d249d042c7ca6f6deba3c7464
+	ceYqkh6SfjEsWX6BBBI1oDILiOiMRfEZUyqwrc8tEbsC
