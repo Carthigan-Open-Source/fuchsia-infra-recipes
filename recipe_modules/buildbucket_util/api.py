@@ -4,12 +4,14 @@
 
 import datetime
 import functools
+from collections import OrderedDict
 from typing import List, Optional, Sequence, Union
 
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
+    builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
@@ -304,6 +306,185 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         raise exception_type(
             f"{pluralize('build', num_failed)} failed:\n\n{failure_message}",
         )
+
+    def _parse_build_commit_ids(self, builds):
+        retmap = OrderedDict()
+        # builds are sorted from newest to oldest.
+        for build in builds:
+            if build.builder.builder not in retmap:
+                retmap[build.builder.builder] = OrderedDict()
+            retmap[build.builder.builder][build.input.gitiles_commit.id] = (
+                build.status and build.status == common_pb2.Status.SUCCESS
+            )
+
+        for builder, results in retmap.items():
+            log = "\n".join(results)
+            step_result = self.m.step.empty(f"commits from {builder}")
+            step_result.presentation.logs["stdout"] = log
+        return retmap
+
+    def _find_green_commits(self, commit_history, commit_status_map):
+        # Use OrderedDict instead of set so we can have sorted commit hashes in the log.
+        retmap = OrderedDict()
+        for builder in commit_status_map:
+            # Use it as a orderedset.
+            green_commits = OrderedDict()
+            status = False
+            for commit in commit_history:
+                if commit in commit_status_map[builder]:
+                    status = commit_status_map[builder][commit]
+                if status:
+                    green_commits[commit] = None
+            log = "\n".join(green_commits)
+            step_result = self.m.step.empty(f"green commits from {builder}")
+            step_result.presentation.logs["stdout"] = log
+            retmap[builder] = green_commits
+        return retmap
+
+    def find_common_green_commits_exact(
+        self,
+        project: Optional[str] = None,
+        bucket: Optional[str] = None,
+        builders: Optional[Sequence[str]] = None,
+        max_age: Optional[datetime.timedelta] = datetime.timedelta(days=1),
+        n: int = 10,
+        timeout=DEFAULT_SEARCH_TIMEOUT,
+        step_name=None,
+    ) -> List[str]:
+        """Read the build results from the input builders, and find and return
+        the list of common gitiles_commit ids which are BUILT and green on
+        all input builders.
+
+        Args:
+          project: LUCI project. If None, defaults to current build's project.
+          bucket: BuildBucket bucket. If None, defaults to current build's
+              bucket.
+          builders: List of buildBucket builders. If None, this function will do
+              nothing.
+          max_age: Max age of builds to return.
+          n: Max number of builds to look up per builder.
+          timeout: Timeout for buildbucket query.
+
+        Returns:
+          List of candidate commits, new to old.
+        """
+        if not step_name:
+            step_name = "lookup build history"
+        green_commit_map = None
+        with self.m.step.nest(step_name):
+            for builder in builders:
+                builder_id = builder_common_pb2.BuilderID(
+                    project=project or self.m.buildbucket.build.builder.project,
+                    bucket=bucket or self.m.buildbucket.build.builder.bucket,
+                    builder=builder,
+                )
+                build_predicate = builds_service_pb2.BuildPredicate(
+                    builder=builder_id,
+                    include_experimental=True,
+                )
+                build_predicate.create_time.start_time.FromDatetime(
+                    self.m.time.utcnow() - max_age
+                )
+                builds = self.m.buildbucket.search(
+                    predicate=build_predicate,
+                    step_name=f"lookup existing builds for {builder}",
+                    limit=n,
+                    timeout=timeout,
+                )
+                green_commits = OrderedDict()
+                commit_status_map = self._parse_build_commit_ids(builds)
+                for _, results in commit_status_map.items():
+                    for commit, status in results.items():
+                        if status:
+                            green_commits[commit] = None
+                if green_commit_map is None:
+                    green_commit_map = green_commits
+                else:
+                    # Do intersection
+                    temp_map = OrderedDict()
+                    for commit in green_commits.keys():
+                        if commit in green_commit_map.keys():
+                            temp_map[commit] = None
+                    green_commit_map = temp_map
+        return [] if not green_commit_map else list(green_commit_map.keys())
+
+    def find_common_green_commits(
+        self,
+        project: Optional[str] = None,
+        bucket: Optional[str] = None,
+        builders: Optional[Sequence[str]] = None,
+        commits_history: Optional[Sequence[str]] = None,
+        max_age: Optional[datetime.timedelta] = datetime.timedelta(days=1),
+        n: int = 10,
+        timeout=DEFAULT_SEARCH_TIMEOUT,
+        step_name=None,
+    ) -> List[str]:
+        """Read the build results from the input builders, and find and return
+        the list of common gitiles_commit's commits which are green on
+        all input builders. This function is used by clang prod builders to
+        determine which clang commit to build by using build status from clang
+        CI builders.
+
+        The definition of a green commit is that a commit that is built by a builder
+        and it passed, or a commit that is between 2 commits which are built by builders
+        and passed.
+
+        Args:
+          project: LUCI project. If None, defaults to current build's project.
+          bucket: BuildBucket bucket. If None, defaults to current build's
+              bucket.
+          builders: List of buildBucket builders. If None, this function will do
+              nothing.
+          commits_history: List of commit history.
+          max_age: Max age of builds to return.
+          n: Max number of builds to look up per builder.
+          timeout: Timeout for buildbucket query.
+
+        Returns:
+          List of candidate commits, new to old.
+        """
+
+        if not step_name:
+            step_name = "lookup build history"
+        green_commits_map = {}
+        with self.m.step.nest(step_name):
+            build_predicate_list = []
+            for builder in builders:
+                builder_id = builder_common_pb2.BuilderID(
+                    project=project or self.m.buildbucket.build.builder.project,
+                    bucket=bucket or self.m.buildbucket.build.builder.bucket,
+                    builder=builder,
+                )
+                build_predicate = builds_service_pb2.BuildPredicate(
+                    builder=builder_id,
+                    include_experimental=True,
+                )
+                build_predicate.create_time.start_time.FromDatetime(
+                    self.m.time.utcnow() - max_age
+                )
+                build_predicate_list.append(build_predicate)
+            builds = self.m.buildbucket.search_with_multiple_predicates(
+                predicate=build_predicate_list,
+                step_name="lookup existing builds",
+                limit=n,
+                timeout=timeout,
+            )
+            commit_status_map = self._parse_build_commit_ids(builds)
+            green_commits_map = self._find_green_commits(
+                commits_history, commit_status_map
+            )
+
+        candidate_commits = []
+        if green_commits_map:
+            for commit in commits_history:
+                # If green_commits_map is empty, the all function will return True.
+                green_on_all_builders = all(
+                    commit in gc for gc in green_commits_map.values()
+                )
+                if green_on_all_builders:
+                    candidate_commits.append(commit)
+                    break
+        return candidate_commits
 
     def _summary_section(self, build, truncate_length):
         url = self.m.buildbucket.build_url(build_id=build.id)

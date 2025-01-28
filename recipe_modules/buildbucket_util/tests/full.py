@@ -92,9 +92,98 @@ def RunSteps(api):
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.bucket
     # pylint: enable=pointless-statement
+    commits = api.buildbucket_util.find_common_green_commits_exact(
+        bucket="toolchain.ci",
+        builders=[
+            "clang-linux-arm64",
+            "clang-linux-x64",
+            "clang-mac-x64",
+            "clang-windows-x64",
+        ],
+    )
+    log = "\n".join(commits)
+    step_result = api.step.empty("find_common_green_commit_exact results")
+    step_result.presentation.logs["stdout"] = log
+
+    commits = api.buildbucket_util.find_common_green_commits(
+        bucket="toolchain.ci",
+        builders=[
+            "clang-linux-arm64",
+            "clang-linux-x64",
+            "clang-mac-x64",
+            "clang-windows-x64",
+        ],
+        commits_history=[
+            "6" * 40,
+            "5" * 40,
+            "4" * 40,
+            "3" * 40,
+            "2" * 40,
+            "1" * 40,
+        ],
+    )
+    log = "\n".join(commits)
+    step_result = api.step.empty("find_common_green_commit results")
+    step_result.presentation.logs["stdout"] = log
+
+
+def gen_build_message(
+    api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
+):
+    return api.buildbucket.ci_build_message(
+        build_id=8945511751514863184 + id_offset,
+        project="fuchsia",
+        bucket=bucket,
+        builder=builder,
+        revision=revision,
+        status=status,
+    )
 
 
 def GenTests(api):
+    mock_search_data = api.buildbucket.simulated_multi_predicates_search_results(
+        step_name="lookup build history (2).lookup existing builds",
+        builds=[
+            gen_build_message(api, 0, "clang-linux-x64", "1" * 40),
+            gen_build_message(api, 1, "clang-mac-x64", "2" * 40, status="FAILURE"),
+            gen_build_message(api, 2, "clang-windows-x64", "4" * 40),
+            gen_build_message(api, 3, "clang-linux-arm64", "5" * 40),
+            gen_build_message(api, 4, "clang-linux-x64", "3" * 40),
+            gen_build_message(api, 5, "clang-mac-x64", "4" * 40),
+            gen_build_message(api, 6, "clang-linux-x64", "5" * 40),
+        ],
+    )
+    mock_search_data_exact = (
+        api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-linux-x64",
+            builds=[
+                gen_build_message(api, 0, "clang-linux-x64", "1" * 40),
+                gen_build_message(api, 4, "clang-linux-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-mac-x64",
+            builds=[
+                gen_build_message(api, 1, "clang-mac-x64", "1" * 40),
+                gen_build_message(api, 5, "clang-mac-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-windows-x64",
+            builds=[
+                gen_build_message(api, 2, "clang-windows-x64", "1" * 40),
+                gen_build_message(api, 6, "clang-windows-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-linux-arm64",
+            builds=[
+                gen_build_message(api, 3, "clang-linux-arm64", "1" * 40),
+                gen_build_message(api, 7, "clang-linux-arm64", "2" * 40),
+            ],
+        )
+    )
+
     yield (
         api.buildbucket_util.test("basic_tryjob", tryjob=True)
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
@@ -112,5 +201,9 @@ def GenTests(api):
         api.buildbucket_util.test("led_real_build")
         + api.properties(**{"$recipe_engine/led": {"shadowed_bucket": "shade"}})
     )
+
+    yield api.buildbucket_util.test("green_build") + mock_search_data
+
+    yield api.buildbucket_util.test("exact_match") + mock_search_data_exact
 
     yield api.test("empty_build_input")
