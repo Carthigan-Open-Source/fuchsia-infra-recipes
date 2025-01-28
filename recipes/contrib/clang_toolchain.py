@@ -1260,6 +1260,12 @@ def RunSteps(
                     [
                         "libcxx/utilities/expected/expected.expected/transform_error.mandates.verify.cpp",
                         "libcxx/utilities/expected/expected.void/transform_error.mandates.verify.cpp",
+                        # TODO(fxbug.dev/392954079): Remove this workaround when CodeGen tests are fixed.
+                        "clang/test/CodeGen/extend-variable-liveness-except.cpp",
+                        "clang/test/CodeGen/fake-use-determinism.c",
+                        "clang/test/CodeGen/fake-use-noreturn.cpp",
+                        "clang/test/CodeGen/fake-use-sanitizer.cpp",
+                        "clang/test/CodeGen/fake-use-this.cpp",
                     ]
                 )
             with api.context(
