@@ -27,4 +27,10 @@ message InputProperties {
 
   // Time to wait for the builds to end.
   int32 timeout_secs = 7;
+
+  // Set to true to use exact revision used by the input_builders.
+  bool exact_match = 8;
+
+  // Earliest build from today.
+  int32 start_time_delta_days = 9;
 }

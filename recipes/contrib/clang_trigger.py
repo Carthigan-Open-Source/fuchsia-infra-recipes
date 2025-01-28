@@ -4,7 +4,7 @@
 
 """Recipe for triggering clang prod builds."""
 
-from collections import OrderedDict
+import datetime
 from urllib.parse import urlparse
 
 from google.protobuf import timestamp_pb2
@@ -33,6 +33,8 @@ SHALLOW_DEPTH = 256
 
 
 def RunSteps(api, props):
+    if not props.start_time_delta_days:
+        props.start_time_delta_days = 1
     # Read repo commit history.
     parsed = urlparse(props.repo)
     git_host, git_project = parsed.hostname, parsed.path.strip("/")
@@ -47,48 +49,36 @@ def RunSteps(api, props):
         limit=256,
         step_name="read commit history",
     )
-    commit_history = [entry["id"] for entry in output]
+    commits_history = [entry["id"] for entry in output]
     api.step.empty(f"commit history of {repo_url}").presentation.logs[
         "stdout"
-    ] = commit_history
+    ] = commits_history
     # Query the build results.
     now = int(api.time.time())
-    # Set time range to past 24h.
     time_range = common_pb2.TimeRange(
-        start_time=timestamp_pb2.Timestamp(seconds=now - _SECONDS_PER_DAY),
+        start_time=timestamp_pb2.Timestamp(
+            seconds=now - _SECONDS_PER_DAY * props.start_time_delta_days
+        ),
         end_time=timestamp_pb2.Timestamp(seconds=now),
     )
-    green_commits_map = {}
-    with api.step.nest("lookup build history"):
-        build_predicate_list = []
-        for builder in props.input_builders:
-            builder_id = builder_common_pb2.BuilderID(
-                project=api.buildbucket.build.builder.project,
-                bucket=props.input_builder_bucket,
-                builder=builder,
-            )
-            build_predicate = builds_service_pb2.BuildPredicate(
-                builder=builder_id,
-                create_time=time_range,
-                include_experimental=True,
-            )
-            build_predicate_list.append(build_predicate)
-        builds = api.buildbucket.search_with_multiple_predicates(
-            predicate=build_predicate_list, step_name="lookup existing builds"
+    if props.exact_match:
+        candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
+            builders=props.input_builders,
+            bucket=props.input_builder_bucket,
+            max_age=datetime.timedelta(days=props.start_time_delta_days),
         )
-        commit_status_map = parse_builds(api, builds)
-        green_commits_map = find_green_commits(api, commit_history, commit_status_map)
-
-    candidate_commit = ""
-    for commit in commit_history:
-        green_on_all_builders = all(commit in gc for gc in green_commits_map.values())
-        if green_on_all_builders:
-            candidate_commit = commit
-            break
-    if not candidate_commit:
+    else:
+        candidate_commits = api.buildbucket_util.find_common_green_commits(
+            builders=props.input_builders,
+            bucket=props.input_builder_bucket,
+            max_age=datetime.timedelta(days=props.start_time_delta_days),
+            commits_history=commits_history,
+        )
+    if not candidate_commits:
         raise api.step.StepFailure(
             "candidate_commit cannot be found"
         )  # pragma: no cover
+    candidate_commit = candidate_commits[0]
     # TODO(haowei): Change it to the trigger builder once this change
     # lands.
     prod_builds = api.buildbucket.search_with_multiple_predicates(
@@ -151,42 +141,6 @@ def RunSteps(api, props):
     )
 
 
-def find_green_commits(api, commit_history, commit_status_map):
-    # Use OrderedDict instead of set so we can have sorted commit hashes in the log.
-    retmap = {}
-    for builder in commit_status_map:
-        # Use it as a orderedset.
-        green_commits = OrderedDict()
-        status = False
-        for commit in commit_history:
-            if commit in commit_status_map[builder]:
-                status = commit_status_map[builder][commit]
-            if status:
-                green_commits[commit] = None
-        log = "\n".join(green_commits)
-        step_result = api.step.empty(f"green commits from {builder}")
-        step_result.presentation.logs["stdout"] = log
-        retmap[builder] = green_commits
-    return retmap
-
-
-def parse_builds(api, builds):
-    retmap = {}
-    # builds are sorted from newest to oldest.
-    for build in builds:
-        if build.builder.builder not in retmap:
-            retmap[build.builder.builder] = OrderedDict()
-        retmap[build.builder.builder][build.input.gitiles_commit.id] = (
-            build.status and build.status == common_pb2.Status.SUCCESS
-        )
-
-    for builder, results in retmap.items():
-        log = "\n".join(results)
-        step_result = api.step.empty(f"commits from {builder}")
-        step_result.presentation.logs["stdout"] = log
-    return retmap
-
-
 def gen_build_message(
     api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
 ):
@@ -208,6 +162,20 @@ def GenTests(api):
             "clang-mac-x64",
             "clang-windows-x64",
         ],
+        input_builder_bucket="toolchain.ci",
+        triggers=["clang-prod-trigger"],
+        bucket="prod",
+        timeout_secs=3600,
+    )
+    exact_match_properties = api.properties(
+        input_builders=[
+            "clang-linux-arm64",
+            "clang-linux-x64",
+            "clang-mac-x64",
+            "clang-windows-x64",
+        ],
+        exact_match=True,
+        start_time_delta_days=30,
         input_builder_bucket="toolchain.ci",
         triggers=["clang-prod-trigger"],
         bucket="prod",
@@ -238,13 +206,49 @@ def GenTests(api):
         ],
     )
 
+    mock_search_data_exact = (
+        api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-linux-x64",
+            builds=[
+                gen_build_message(api, 0, "clang-linux-x64", "1" * 40),
+                gen_build_message(api, 4, "clang-linux-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-mac-x64",
+            builds=[
+                gen_build_message(api, 1, "clang-mac-x64", "1" * 40),
+                gen_build_message(api, 5, "clang-mac-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-windows-x64",
+            builds=[
+                gen_build_message(api, 2, "clang-windows-x64", "1" * 40),
+                gen_build_message(api, 6, "clang-windows-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for clang-linux-arm64",
+            builds=[
+                gen_build_message(api, 3, "clang-linux-arm64", "1" * 40),
+                gen_build_message(api, 7, "clang-linux-arm64", "2" * 40),
+            ],
+        )
+    )
+
     mock_search_data_prod = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="check scheduled tasks",
         builds=[gen_build_message(api, 7, "clang-linux-x64", "4" * 40, bucket="prod")],
     )
+
     yield api.buildbucket_util.test(
         "default"
     ) + default_properties + gitiles_step_data + mock_search_data
+
+    yield api.buildbucket_util.test(
+        "exact_match"
+    ) + exact_match_properties + gitiles_step_data + mock_search_data_exact
 
     yield api.buildbucket_util.test(
         "already_scheduled"
