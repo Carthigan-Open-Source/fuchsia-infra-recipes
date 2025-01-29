@@ -18,14 +18,8 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-# TODO(akbiggs): Remove message once changes to add comment have been tested.
 FX_LSC_MESSAGE = """
-Please run `fx lsc presubmit` on API+1 changes. See http://go/run-fx-lsc-presubmit.
-
-Note that the LSC tryjobs are non-blocking. You will need to check the results manually.
-"""
-FX_LSC_COMMENT = """
-`fx lsc presubmit` must be run on API+1 changes. Please run `fx lsc presubmit` and then resolve this comment. See http://go/run-fx-lsc-presubmit.
+Please run `fx lsc presubmit{f' {project}' if project else ''}`. See http://go/run-fx-lsc-presubmit.
 
 Note that the LSC tryjobs are non-blocking. You will need to check the results manually.
 """
@@ -45,29 +39,22 @@ def RunSteps(api, props):
             message.get("tag") == FX_LSC_TAG for message in change["messages"]
         )
 
-        # Add an unresolved comment instead of a message when
-        # akbiggs@google.com is the author of the commit.
-        # TODO(akbiggs): Simplify this logic once changes have been tested.
-        author_is_akbiggs = (
-            change.get("author") and change["author"]["email"] == "akbiggs@google.com"
-        )
-
-        comment = None
         step_name = f"add fx lsc message to {int(change['_number'])}"
-        if author_is_akbiggs:
-            comment = {"message": FX_LSC_COMMENT, "unresolved": True}
-            step_name = f"add fx lsc message V2 to {int(change['_number'])}"
+
+        if props.lsc_project:  # pragma nocover
+            message = f"{FX_LSC_MESSAGE.format(project=props.lsc_project)}"
+        else:
+            message = FX_LSC_MESSAGE
 
         if not has_fx_lsc_tag:
             api.gerrit.set_review(
                 step_name,
                 api.url.unquote(change["id"]),
-                patchset_level_comment=comment,
                 # We leave a message on the commit with a tag to easily identify
                 # commits that have already been commented on. We need a message
                 # because get_eligible_changes_with_messages uses
                 # Gerrit.ChangeQuery, which can only retrieve messages, not comments.
-                message=FX_LSC_MESSAGE,
+                message=message,
                 tag=FX_LSC_TAG,
                 notify="OWNER",
                 host=props.gerrit_host,
@@ -156,22 +143,6 @@ def GenTests(api):
                     ],
                 },
                 {
-                    "id": "myProject~main~1002",
-                    "project": "myProject",
-                    "status": "NEW",
-                    "_number": 1002,
-                    "author": {
-                        "name": "Alexander Biggs",
-                        "email": "akbiggs@google.com",
-                        "date": "2012-04-24 18:08:08.000000000",
-                        "tz": 120,
-                    },
-                    "messages": [
-                        {"message": ""},
-                        {"message": "nothing"},
-                    ],
-                },
-                {
                     "id": "myProject~main~1003",
                     "project": "myProject",
                     "status": "NEW",
@@ -196,9 +167,4 @@ def GenTests(api):
                 },
             ]
         ),
-    ) + api.post_process(
-        post_process.MustRun,
-        "add fx lsc message to 1000",
-        "add fx lsc message to 1001",
-        "add fx lsc message V2 to 1002",
     )

@@ -15,4 +15,7 @@ message InputProperties {
 
   // Labels to narrow down list of eligible changes
   repeated string labels = 3;
+
+  // Specific project to run fx lsc presubmit for, if relevant.
+  string lsc_project = 4;
 }
