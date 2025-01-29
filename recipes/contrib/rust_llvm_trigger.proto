@@ -1,0 +1,45 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.rust_llvm_trigger;
+
+message InputProperties {
+  // List of rust toolchain builders to query.
+  repeated string input_rust_builders = 1;
+
+  // Build bucket of the input rust builders.
+  string input_rust_builder_bucket = 2;
+
+  // Earliest build from today.
+  int32 start_time_delta_days = 3;
+
+  // List of LLVM Toolchain builders to query.
+  repeated string input_llvm_builders = 4;
+
+  // Build bucket of the input clang builders.
+  string input_llvm_builder_bucket = 5;
+
+  // List of triggers to trigger.
+  repeated string triggers = 6;
+
+  // Bucket for builders to trigger.
+  string bucket = 7;
+
+  // URL for RUST git repo.
+  string rust_repo = 8;
+
+  // URL for LLVM git repo.
+  string llvm_repo = 9;
+
+  // LLVM revision.
+  string llvm_revision = 10;
+
+  // Delay between requests when waiting.
+  int32 interval_secs = 11;
+
+  // Time to wait for the builds to end.
+  int32 timeout_secs = 12;
+}

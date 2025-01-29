@@ -1,0 +1,264 @@
+# Copyright 2025 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+"""Recipe for triggering rust LLVM builds."""
+
+import datetime
+from urllib.parse import urlparse
+
+from google.protobuf import timestamp_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+    builds_service as builds_service_pb2,
+    common as common_pb2,
+)
+from PB.recipes.fuchsia.contrib.rust_llvm_trigger import InputProperties
+
+
+DEPS = [
+    "fuchsia/buildbucket_util",
+    "fuchsia/gitiles",
+    "recipe_engine/buildbucket",
+    "recipe_engine/json",
+    "recipe_engine/properties",
+    "recipe_engine/step",
+    "recipe_engine/swarming",
+    "recipe_engine/time",
+]
+
+PROPERTIES = InputProperties
+_SECONDS_PER_DAY = 24 * 3600
+SHALLOW_DEPTH = 256
+
+
+def RunSteps(api, props):
+    if not props.start_time_delta_days:
+        props.start_time_delta_days = 1
+    parsed = urlparse(props.llvm_repo)
+    git_host_llvm, git_project_llvm = parsed.hostname, parsed.path.strip("/")
+    candidate_commit_llvm = props.llvm_revision
+    if not props.llvm_repo:
+        gitiles_commit = api.buildbucket.build.input.gitiles_commit
+        git_host_llvm = gitiles_commit.host
+        git_project_llvm = gitiles_commit.project
+
+    now = int(api.time.time())
+    time_range = common_pb2.TimeRange(
+        start_time=timestamp_pb2.Timestamp(
+            seconds=now - _SECONDS_PER_DAY * props.start_time_delta_days
+        ),
+        end_time=timestamp_pb2.Timestamp(seconds=now),
+    )
+
+    # Query the rust builder build results.
+    rust_candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
+        bucket=props.input_rust_builder_bucket,
+        builders=props.input_rust_builders,
+        max_age=datetime.timedelta(days=props.start_time_delta_days),
+    )
+
+    if not rust_candidate_commits:
+        raise api.step.StepFailure(
+            "candidate_commit cannot be found for rust"
+        )  # pragma: no cover
+
+    api.step.empty("candidate commits of rust").presentation.logs["stdout"] = "\n".join(
+        rust_candidate_commits
+    )
+    candidate_commit_rust = rust_candidate_commits[0]
+
+    # If not triggered with explicit llvm_revision , query the llvm builder build results.
+    if not candidate_commit_llvm:
+        repo_url = f"https://{git_host_llvm}/{git_project_llvm}"
+        output = api.gitiles.log(
+            url=repo_url,
+            treeish="refs/heads/main",
+            limit=SHALLOW_DEPTH,
+            step_name="read commit history",
+        )
+        commits_history = [entry["id"] for entry in output]
+        api.step.empty(f"commit history of {repo_url}").presentation.logs[
+            "stdout"
+        ] = commits_history
+        llvm_candidate_commits = api.buildbucket_util.find_common_green_commits(
+            builders=props.input_llvm_builders,
+            bucket=props.input_llvm_builder_bucket,
+            max_age=datetime.timedelta(days=props.start_time_delta_days),
+            commits_history=commits_history,
+        )
+        if not llvm_candidate_commits:
+            raise api.step.StepFailure(
+                "candidate_commit cannot be found for llvm"
+            )  # pragma: no cover
+        api.step.empty("candidate commits of llvm").presentation.logs["stdout"] = (
+            "\n".join(llvm_candidate_commits)
+        )
+        candidate_commit_llvm = llvm_candidate_commits[0]
+
+    prod_builds = api.buildbucket.search_with_multiple_predicates(
+        predicate=[
+            builds_service_pb2.BuildPredicate(
+                builder=builder_common_pb2.BuilderID(
+                    project=api.buildbucket.build.builder.project,
+                    bucket=props.bucket,
+                    builder=builder,
+                ),
+                create_time=time_range,
+                include_experimental=True,
+            )
+            for builder in props.triggers
+        ],
+        step_name="check scheduled tasks",
+    )
+    already_scheduled = candidate_commit_llvm in {
+        b.input.gitiles_commit.id for b in prod_builds
+    }
+    if already_scheduled:
+        api.step.empty(
+            f"candidate commit {candidate_commit_llvm} was already scheduled"
+        )
+        return
+    # Schedule the build.
+    api.step.empty(
+        f"candidate commit rust:{candidate_commit_rust}, llvm:{candidate_commit_llvm}"
+    )
+
+    gitiles_commit = common_pb2.GitilesCommit(
+        host=git_host_llvm,
+        project=git_project_llvm,
+        id=candidate_commit_llvm,
+        ref="refs/heads/main",
+    )
+
+    build_results = api.buildbucket.run(
+        schedule_build_requests=[
+            api.buildbucket.schedule_request(
+                builder,
+                bucket=props.bucket,
+                gitiles_commit=gitiles_commit,
+                swarming_parent_run_id=api.swarming.task_id,
+                inherit_buildsets=True,
+                properties={
+                    "remote": props.rust_repo,
+                    "llvm_repository": props.llvm_repo,
+                    "llvm_revision": candidate_commit_llvm,
+                    "default_ref": candidate_commit_rust,
+                },
+            )
+            for builder in props.triggers
+        ],
+        step_name="schedule builds",
+        collect_interval=props.interval_secs,
+        timeout=props.timeout_secs,
+    )
+
+    api.buildbucket_util.display_builds(
+        step_name="display builds", builds=build_results, raise_on_failure=True
+    )
+
+
+def gen_build_message(
+    api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
+):
+    return api.buildbucket.ci_build_message(
+        build_id=8945511751514863184 + id_offset,
+        project="fuchsia",
+        bucket=bucket,
+        builder=builder,
+        revision=revision,
+        status=status,
+    )
+
+
+def GenTests(api):
+    default_properties = api.properties(
+        input_rust_builders=[
+            "rust-linux-arm64",
+            "rust-linux-x64",
+            "rust-mac-x64",
+            "rust-windows-x64",
+        ],
+        input_rust_builder_bucket="toolchain.ci",
+        input_llvm_builders=[
+            "clang-linux-arm64",
+            "clang-linux-x64",
+            "clang-mac-x64",
+            "clang-windows-x64",
+        ],
+        input_llvm_builder_bucket="toolchain.ci",
+        triggers=["rust-prod-trigger"],
+        bucket="prod",
+        rust_repo="https://rust.googlesource.com/rust-lang/rust",
+        start_time_delta_days=0,
+        timeout_secs=3600,
+    )
+    gitiles_json_test_data = [
+        {"id": "6" * 40},
+        {"id": "5" * 40},
+        {"id": "4" * 40},
+        {"id": "3" * 40},
+        {"id": "2" * 40},
+        {"id": "1" * 40},
+    ]
+
+    gitiles_step_data = api.step_data(
+        "read commit history", api.json.output(gitiles_json_test_data)
+    )
+    mock_search_data_rust = (
+        api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for rust-linux-x64",
+            builds=[
+                gen_build_message(api, 0, "rust-linux-x64", "1" * 40),
+                gen_build_message(api, 4, "rust-linux-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for rust-mac-x64",
+            builds=[
+                gen_build_message(api, 1, "rust-mac-x64", "1" * 40),
+                gen_build_message(api, 5, "rust-mac-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for rust-windows-x64",
+            builds=[
+                gen_build_message(api, 2, "rust-windows-x64", "1" * 40),
+                gen_build_message(api, 6, "rust-windows-x64", "2" * 40),
+            ],
+        )
+        + api.buildbucket.simulated_search_results(
+            step_name="lookup build history.lookup existing builds for rust-linux-arm64",
+            builds=[
+                gen_build_message(api, 3, "rust-linux-arm64", "1" * 40),
+                gen_build_message(api, 7, "rust-linux-arm64", "2" * 40),
+            ],
+        )
+    )
+
+    mock_search_data_llvm = api.buildbucket.simulated_multi_predicates_search_results(
+        step_name="lookup build history (2).lookup existing builds",
+        builds=[
+            gen_build_message(api, 0, "clang-linux-x64", "1" * 40),
+            gen_build_message(api, 1, "clang-mac-x64", "2" * 40, status="FAILURE"),
+            gen_build_message(api, 2, "clang-windows-x64", "4" * 40),
+            gen_build_message(api, 3, "clang-linux-arm64", "5" * 40),
+            gen_build_message(api, 4, "clang-linux-x64", "3" * 40),
+            gen_build_message(api, 5, "clang-mac-x64", "4" * 40),
+            gen_build_message(api, 6, "clang-linux-x64", "5" * 40),
+        ],
+    )
+
+    mock_search_data_prod = api.buildbucket.simulated_multi_predicates_search_results(
+        step_name="check scheduled tasks",
+        builds=[
+            gen_build_message(api, 7, "rust-prod-trigger", "4" * 40, bucket="prod")
+        ],
+    )
+    yield api.buildbucket_util.test(
+        "default"
+    ) + default_properties + gitiles_step_data + mock_search_data_rust + mock_search_data_llvm
+
+    yield api.buildbucket_util.test(
+        "already_scheduled"
+    ) + default_properties + gitiles_step_data + mock_search_data_rust + mock_search_data_llvm + mock_search_data_prod
