@@ -332,6 +332,8 @@ def RunSteps(
                 "mac": [
                     "-DCMAKE_LIBTOOL={libtool}",
                     "-DCMAKE_LIPO={lipo}",
+                    "-DCMAKE_AR={ar}",
+                    "-DCMAKE_RANLIB={ranlib}",
                 ],
                 "win": [
                     "-DCMAKE_AR={ar}",
@@ -835,6 +837,8 @@ def RunSteps(
                         f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
+                    + ["-D{STAGE2_}CMAKE_RANLIB={ranlib}"]
+                    + ["-D{STAGE2_}CMAKE_AR={ar}"]
                     + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not props.enable_lld else [])
                 )
             else:
