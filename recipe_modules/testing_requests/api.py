@@ -142,8 +142,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # manifest will be present in the working directory.
         if test_spec.use_cas or test_spec.use_cas_for_images:
             image_manifest = IMAGES_JSON
-            if "no_prefetch" not in buildbucket_build.input.experiments:
-                flags.append("-prefetch-packages")
 
         if not shard.expects_ssh:
             flags.append("-use-serial")
