@@ -25,6 +25,8 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    assert props.submodule_path, "submodule_path is required"
+
     checkout_dir, _ = api.git_checkout(
         props.remote,
         # No need to actually check out all the submodules, we're just going to
@@ -44,15 +46,16 @@ def RunSteps(api, props):
             checkout=True,
         )
 
+    with api.context(cwd=checkout_dir):
+        submodules = api.git.list_submodules().values()
+
     # Determine submodule remote url
     submodule_remote = None
-    with api.context(cwd=checkout_dir):
-        if props.submodule_path:
-            submodule_dict = api.git.list_submodules()
-            for _, info in submodule_dict.items():
-                if info.get("path") == props.submodule_path:
-                    submodule_remote = info.get("url")
-    assert submodule_remote, "failed to determine submodule url"
+    for submodule in submodules:
+        if submodule["path"] == props.submodule_path:
+            submodule_remote = submodule["url"]
+            break
+    assert submodule_remote, f"no submodule with path {props.submodule_path!r}"
 
     new_rev = api.git_roll_util.resolve_new_revision(
         repo=submodule_remote, default_ref=props.default_ref
