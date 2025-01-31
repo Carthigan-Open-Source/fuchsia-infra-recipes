@@ -75,6 +75,7 @@ def RunSteps(api, props):
             build_type="Release",
             ninja_jobs=api.platform.cpu_count,
             extra_args=[
+                f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                 f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
                 f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
                 f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
