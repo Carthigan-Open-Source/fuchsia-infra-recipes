@@ -19,7 +19,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 FX_LSC_MESSAGE = """
-Please run `fx lsc presubmit{f' {project}' if project else ''}`. See http://go/run-fx-lsc-presubmit.
+Please run `fx lsc presubmit{project}`. See http://go/run-fx-lsc-presubmit.
 
 Note that the LSC tryjobs are non-blocking. You will need to check the results manually.
 """
@@ -42,9 +42,9 @@ def RunSteps(api, props):
         step_name = f"add fx lsc message to {int(change['_number'])}"
 
         if props.lsc_project:  # pragma nocover
-            message = f"{FX_LSC_MESSAGE.format(project=props.lsc_project)}"
+            message = FX_LSC_MESSAGE.format(project=" " + props.lsc_project)
         else:
-            message = FX_LSC_MESSAGE
+            message = FX_LSC_MESSAGE.format(project="")
 
         if not has_fx_lsc_tag:
             api.gerrit.set_review(
@@ -149,7 +149,7 @@ def GenTests(api):
                     "_number": 1003,
                     "messages": [
                         {"message": ""},
-                        {"message": FX_LSC_MESSAGE, "tag": FX_LSC_TAG},
+                        {"message": "foo", "tag": FX_LSC_TAG},
                         {"message": "nothing"},
                     ],
                 },
