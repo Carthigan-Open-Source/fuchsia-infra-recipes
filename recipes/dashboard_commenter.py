@@ -37,6 +37,7 @@ def RunSteps(api):
         host=gerrit_change.host,
         message=comment,
         notify="NONE",
+        ignore_automatic_attention_set_rules=True,
     )
 
 
