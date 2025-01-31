@@ -24,7 +24,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for rust-linux-arm64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-linux-arm64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:23Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 50, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-linux-arm64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:23Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -100,7 +100,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 50,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -152,7 +152,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for rust-linux-x64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:24.500Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 50, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:24.500Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -228,7 +228,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 50,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -280,7 +280,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for rust-mac-x64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:26Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 50, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:26Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -356,7 +356,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 50,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -408,7 +408,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for rust-windows-x64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-windows-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:27.500Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 50, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"rust-windows-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-05-13T12:53:27.500Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -484,7 +484,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 50,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -721,7 +721,7 @@
       "-json",
       "-nopage",
       "-n",
-      "10",
+      "50",
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
       "-predicate",

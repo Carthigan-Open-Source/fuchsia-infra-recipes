@@ -51,12 +51,15 @@ def RunSteps(api, props):
         end_time=timestamp_pb2.Timestamp(seconds=now),
     )
 
-    # Query the rust builder build results.
-    rust_candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
-        bucket=props.input_rust_builder_bucket,
-        builders=props.input_rust_builders,
-        max_age=datetime.timedelta(days=props.start_time_delta_days),
-    )
+    rust_candidate_commits = props.rust_revision
+    if not rust_candidate_commits:
+        # Query the rust builder build results.
+        rust_candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
+            bucket=props.input_rust_builder_bucket,
+            builders=props.input_rust_builders,
+            max_age=datetime.timedelta(days=props.start_time_delta_days),
+            n=50,
+        )
 
     if not rust_candidate_commits:
         raise api.step.StepFailure(
@@ -86,6 +89,7 @@ def RunSteps(api, props):
             bucket=props.input_llvm_builder_bucket,
             max_age=datetime.timedelta(days=props.start_time_delta_days),
             commits_history=commits_history,
+            n=50,
         )
         if not llvm_candidate_commits:
             raise api.step.StepFailure(
