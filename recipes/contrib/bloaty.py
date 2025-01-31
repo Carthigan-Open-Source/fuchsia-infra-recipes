@@ -48,6 +48,10 @@ def RunSteps(api, props):
             "fuchsia/rust/${platform}",
             "git_revision:cbe7c5ce705896d4e22bf6096590bc1f17993b78",
         )
+        pkgs.add_package(
+            "fuchsia/third_party/ninja/${platform}",
+            "git_revision:4d9df71730a08c643583ec18db002b17dee823d7",
+        )
         api.cipd.ensure(cipd_dir, pkgs)
 
     env = {"RUSTC": cipd_dir.joinpath("bin", "rustc")}
