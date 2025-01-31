@@ -142,13 +142,19 @@ def RunSteps(api, props):
                 bucket=props.bucket,
                 gitiles_commit=gitiles_commit,
                 swarming_parent_run_id=api.swarming.task_id,
-                inherit_buildsets=True,
+                inherit_buildsets=False,
                 properties={
                     "remote": props.rust_repo,
                     "llvm_repository": props.llvm_repo,
                     "llvm_revision": candidate_commit_llvm,
                     "default_ref": candidate_commit_rust,
                 },
+                tags=[
+                    common_pb2.StringPair(
+                        key="buildset",
+                        value=f"commit/gitiles/{git_host_llvm}/{git_project_llvm}/+/{candidate_commit_llvm}",
+                    ),
+                ],
             )
             for builder in props.triggers
         ],
