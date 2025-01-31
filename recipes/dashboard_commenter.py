@@ -36,7 +36,7 @@ def RunSteps(api):
         revision=gerrit_change.patchset,
         host=gerrit_change.host,
         message=comment,
-        notify="OWNER",
+        notify="NONE",
     )
 
 
