@@ -905,8 +905,6 @@
       "bid:1@1234567",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1027,8 +1025,6 @@
       "bid:1@1234567",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],

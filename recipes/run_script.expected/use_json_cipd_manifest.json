@@ -758,8 +758,6 @@
       "latest",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -806,8 +804,6 @@
       "stable",
       "-tag",
       "git_revision:abc",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],

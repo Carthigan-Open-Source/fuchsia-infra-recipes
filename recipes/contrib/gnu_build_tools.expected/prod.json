@@ -721,8 +721,6 @@
       "version:4.3",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1141,8 +1139,6 @@
       "version:1.4.18",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1613,8 +1609,6 @@
       "version:2.69",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2095,8 +2089,6 @@
       "version:1.16.2",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2545,8 +2537,6 @@
       "version:1.47.16",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3051,8 +3041,6 @@
       "version:2.4.6",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3527,8 +3515,6 @@
       "version:0.29.2",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4008,8 +3994,6 @@
       "version:3.7",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4499,8 +4483,6 @@
       "version:2.6.4",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5046,8 +5028,6 @@
       "version:6.8.0",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5553,8 +5533,6 @@
       "version:1.6.2",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],

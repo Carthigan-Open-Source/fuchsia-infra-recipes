@@ -1104,8 +1104,6 @@
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "build_id:8945511751514863184",
-      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
@@ -1497,8 +1495,6 @@
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "build_id:8945511751514863184",
-      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
@@ -1734,8 +1730,6 @@
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "build_id:8945511751514863184",
-      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
       "/path/to/tmp/json"
@@ -1970,8 +1964,6 @@
       "git_revision:deadbeef",
       "-metadata",
       "bbid:8945511751514863184",
-      "-metadata",
-      "build_id:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/jiri",
       "-json-output",
