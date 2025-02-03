@@ -56,6 +56,14 @@ def RunSteps(api, props):
     )
     commit_msg = dest_log[0]["message"]
 
+    # Skip any Copybara commits. If a commit in repo "foo" is a Copybara'd from
+    # a roller commit in repo "bar", then it's safe to assume that the commit in
+    # repo "bar" already triggered a roll comment on the original CL, and
+    # subsequent rolling via Copybara is of less interest.
+    if from_copybara(api, commit_msg):
+        api.step.empty("triggering commit is from copybara")
+        return
+
     source_repo = api.git.read_commit_footer(commit_msg, ROLLED_REPO_FOOTER)
     if not source_repo:
         api.step.empty(f'no "{ROLLED_REPO_FOOTER}" footer in commit message')
@@ -87,10 +95,6 @@ def RunSteps(api, props):
             change_id = api.git.read_commit_footer(commit_msg, CHANGE_ID_FOOTER)
             reviewed_on = api.git.read_commit_footer(commit_msg, REVIEWED_ON_FOOTER)
 
-            # TODO(47289): If we make the error output of the gerrit CLI more
-            # structured and informative, we can remove this footer-checking logic.
-            # We can instead always attempt to comment on the CL, and handle a
-            # failure differently based on the cause as reported by the output.
             skip_reason = None
             if not change_id:
                 # If no Change-Id is in the message then commenting will fail, so don't
@@ -99,10 +103,7 @@ def RunSteps(api, props):
                 # cherry-picking and are less reliable than a change number at uniquely
                 # identifying a CL.
                 skip_reason = f"no {CHANGE_ID_FOOTER}"
-            elif any(
-                api.git.read_commit_footer(commit_msg, footer)
-                for footer in COPYBARA_FOOTERS
-            ):
+            elif from_copybara(api, commit_msg):
                 # Skip any commits made by Copybara that bypassed Gerrit.
                 skip_reason = "copybara bypassed gerrit"
             elif not reviewed_on:
@@ -153,6 +154,13 @@ def RunSteps(api, props):
             )
 
 
+def from_copybara(api, commit_message):
+    for footer in COPYBARA_FOOTERS:
+        if api.git.read_commit_footer(commit_message, footer):
+            return True
+    return False
+
+
 def GenTests(api):
     def properties(**kwargs):
         defaults = {
@@ -198,6 +206,21 @@ def GenTests(api):
             },
         )
         + api.gitiles.log("log source repo", "B", n=1, add_change_id=True)
+    )
+
+    yield (
+        api.buildbucket_util.test("triggering_commit_from_copybara")
+        + properties()
+        + api.gitiles.log(
+            "get commit message",
+            "A",
+            n=1,
+            extra_footers={
+                ROLLED_REPO_FOOTER: remote,
+                ROLLED_COMMITS_FOOTER: "1000005..100000a",
+                COPYBARA_FOOTERS[0]: "blah",
+            },
+        )
     )
 
     yield (
