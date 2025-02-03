@@ -377,6 +377,8 @@
       "project_a:foo",
       "-tag",
       "project_b:foo",
+      "-metadata",
+      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -423,6 +425,8 @@
       "project_a:foo",
       "-tag",
       "project_b:foo",
+      "-metadata",
+      "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
