@@ -110,6 +110,8 @@
       "version:2.5.0",
       "-metadata",
       "bbid:0",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -238,6 +240,8 @@
       "version:2.5.0",
       "-metadata",
       "bbid:0",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -366,6 +370,8 @@
       "version:2.5.0",
       "-metadata",
       "bbid:0",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],

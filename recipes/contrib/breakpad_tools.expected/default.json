@@ -3638,6 +3638,8 @@
       "-metadata",
       "bbid:0",
       "-metadata",
+      "build_id:0",
+      "-metadata",
       "git_repository:https://chromium.googlesource.com/breakpad/breakpad",
       "-json-output",
       "/path/to/tmp/json"

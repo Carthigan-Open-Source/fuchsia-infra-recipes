@@ -439,6 +439,8 @@
       "0123456789ABCDEF",
       "-ref",
       "integration",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -471,6 +473,8 @@
       "0123456789ABCDEF",
       "-ref",
       "integration",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -503,6 +507,8 @@
       "0123456789ABCDEF,1",
       "-ref",
       "integration",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -535,6 +541,8 @@
       "DEADBEAF",
       "-ref",
       "integration",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
