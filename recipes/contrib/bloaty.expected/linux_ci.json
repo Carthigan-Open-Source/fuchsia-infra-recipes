@@ -1149,6 +1149,7 @@
       "-DCMAKE_C_COMPILER_TARGET=x86_64-linux-gnu",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-linux-gnu",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-DRUST_TOOLCHAIN_PREFIX=[START_DIR]/cipd/bin",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",

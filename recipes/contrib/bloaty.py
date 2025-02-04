@@ -80,6 +80,7 @@ def RunSteps(api, props):
                 f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
                 f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
                 f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
+                f"-DCMAKE_SYSROOT={platform_sysroot(api, target_platform)}",
                 f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir / 'bin'}",
             ]
             + options,
@@ -98,6 +99,14 @@ def RunSteps(api, props):
             search_tag={"git_revision": revision},
             repository=repo,
         )
+
+
+def platform_sysroot(api, platform):
+    if platform.is_linux:
+        return api.linux_sdk.sysroot
+    if platform.is_mac:
+        return api.macos_sdk.sysroot
+    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
 def GenTests(api):

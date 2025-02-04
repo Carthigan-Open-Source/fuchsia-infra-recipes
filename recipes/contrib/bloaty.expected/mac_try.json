@@ -2067,6 +2067,7 @@
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DRUST_TOOLCHAIN_PREFIX=[START_DIR]/cipd/bin"
     ],
     "env": {
