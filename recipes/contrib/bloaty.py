@@ -54,11 +54,15 @@ def RunSteps(api, props):
         )
         api.cipd.ensure(cipd_dir, pkgs)
 
-    env = {"RUSTC": cipd_dir.joinpath("bin", "rustc")}
+    ld_path = cipd_dir.joinpath("bin", "ld.lld")
+    env = {
+        "RUSTC": cipd_dir.joinpath("bin", "rustc"),
+        "RUSTFLAGS": f"-C linker={ld_path}",
+    }
     with api.linux_sdk(), api.macos_sdk(), api.context(env=env):
         options = (
             [
-                f"-DCMAKE_LINKER={cipd_dir.joinpath('bin', 'ld.lld')}",
+                f"-DCMAKE_LINKER={ld_path}",
                 f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
                 f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
                 f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
