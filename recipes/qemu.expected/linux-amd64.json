@@ -9075,6 +9075,8 @@
       "-metadata",
       "bbid:0",
       "-metadata",
+      "build_id:0",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/qemu",
       "-metadata",
       "version:8.0.50",

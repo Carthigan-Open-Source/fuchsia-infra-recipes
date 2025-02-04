@@ -745,6 +745,8 @@
       "git_revision:deadbeef",
       "-metadata",
       "bbid:0",
+      "-metadata",
+      "build_id:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
