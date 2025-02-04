@@ -33,7 +33,7 @@ def RunSteps(api, fail_if_exists=False):
         "fuchsia/foo/${platform}",
         source_dir,
         pkg_paths=upload_paths,
-        search_tag={"git_revision": "abc1234"},
+        search_tag={"git_revision": "abc1234", "rust_revision": "1" * 40},
         repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
         fail_if_exists=fail_if_exists,
@@ -43,7 +43,8 @@ def RunSteps(api, fail_if_exists=False):
 
 def GenTests(api):
     pkg = "fuchsia/foo/${platform}"
-    revision = "abc1234"
+    revision_git = "abc1234"
+    revision_rust = "1" * 40
 
     yield (
         api.buildbucket_util.test("basic")
@@ -57,7 +58,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("existing_package")
         + api.step_data(
-            f"cipd.cipd search {pkg} git_revision:{revision}",
+            f"cipd.cipd search {pkg} git_revision:{revision_git}",
             api.cipd.example_search(pkg),
         )
     )
@@ -67,7 +68,20 @@ def GenTests(api):
             "existing_package_with_fail_if_exists", status="FAILURE"
         )
         + api.step_data(
-            f"cipd.cipd search {pkg} git_revision:{revision}",
+            f"cipd.cipd search {pkg} git_revision:{revision_git}",
+            api.cipd.example_search(pkg),
+        )
+        + api.properties(
+            fail_if_exists=True,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "existing_package_with_fail_if_exists_rust", status="FAILURE"
+        )
+        + api.step_data(
+            f"cipd.cipd search {pkg} rust_revision:{revision_rust}",
             api.cipd.example_search(pkg),
         )
         + api.properties(

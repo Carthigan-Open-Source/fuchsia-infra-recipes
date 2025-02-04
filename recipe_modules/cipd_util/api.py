@@ -66,8 +66,9 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         Args:
             pkg_name: The CIPD package to publish to.
             pkg_root: The absolute path to the parent directory of the package.
-            search_tag: The tag to search for the CIPD pin with. This should contain one
-                element and be either `git_revision` or `version`.
+            search_tag: The tags to search for the CIPD pin with. This should contain
+                at least one element and one of the elements needs to be either
+                `git_revision` or `version`.
             pkg_paths: A list of Path objects which specify the paths to directories
                 or files to upload. Defaults to [pkg_root].
             repository: The git repository where code for the package lives.
@@ -119,27 +120,26 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 return cipd_pin.instance_id
 
             assert (
-                len(search_tag) == 1
-            ), "search_tag must contain one (key: value) pair to search for."
-            search_tag_key = list(search_tag.keys())[0]
-            search_tag_value = search_tag[search_tag_key]
-            assert (
-                search_tag_value
-            ), f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"
-            cipd_pins = self.m.cipd.search(
-                pkg_name,
-                f"{search_tag_key}:{search_tag_value}",
-                test_instances=[],
-            )
-            if cipd_pins:
-                if fail_if_exists:
-                    raise self.m.step.StepFailure(
-                        "Package already exists %s: %s"
-                        % (search_tag_key, search_tag_value)
-                    )
-                self.m.step.empty("package is up-to-date")
-                assert len(cipd_pins) == 1, f"{pkg_name} has too many pins"
-                return cipd_pins[0].instance_id
+                len(search_tag) >= 1
+            ), "search_tag must contain at least one (key: value) pair to search for."
+            for search_tag_key, search_tag_value in search_tag.items():
+                assert (
+                    search_tag_value
+                ), f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"
+                cipd_pins = self.m.cipd.search(
+                    pkg_name,
+                    f"{search_tag_key}:{search_tag_value}",
+                    test_instances=[],
+                )
+                if cipd_pins:
+                    if fail_if_exists:
+                        raise self.m.step.StepFailure(
+                            "Package already exists %s: %s"
+                            % (search_tag_key, search_tag_value)
+                        )
+                    self.m.step.empty("package is up-to-date")
+                    assert len(cipd_pins) == 1, f"{pkg_name} has too many pins"
+                    return cipd_pins[0].instance_id
 
             tags = {}
             tags.update(search_tag)

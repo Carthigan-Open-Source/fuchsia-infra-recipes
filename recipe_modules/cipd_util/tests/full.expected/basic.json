@@ -5,7 +5,8 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"abc1234\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/foo/resolved-platform\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/foo/resolved-platform\"@@@",
+      "@@@SET_BUILD_PROPERTY@rust_revision@\"1111111111111111111111111111111111111111\"@@@"
     ]
   },
   {
@@ -81,12 +82,46 @@
   {
     "cmd": [
       "cipd",
+      "search",
+      "fuchsia/foo/${platform}",
+      "-tag",
+      "rust_revision:1111111111111111111111111111111111111111",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd.cipd search fuchsia/foo/${platform} rust_revision:1111111111111111111111111111111111111111",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/foo.pkg",
       "-ref",
       "latest",
       "-tag",
       "git_revision:abc1234",
+      "-tag",
+      "rust_revision:1111111111111111111111111111111111111111",
       "-tag",
       "version:abc1234",
       "-metadata",
