@@ -10,12 +10,16 @@ message InputProperties {
   // Required. Gerrit host to run against.
   string gerrit_host = 1;
 
+  // Specific project to run fx lsc presubmit for, if relevant.
+  string lsc_project = 2;
+
+  // Gerrit query to determine eligible changes.
+  string query = 3;
+
+  // TODO(danikay): Delete dirs and labels once builders transition to using query
   // List of directories to check for eligible changes in.
-  repeated string dirs = 2;
+  repeated string dirs = 4;
 
   // Labels to narrow down list of eligible changes
-  repeated string labels = 3;
-
-  // Specific project to run fx lsc presubmit for, if relevant.
-  string lsc_project = 4;
+  repeated string labels = 5;
 }
