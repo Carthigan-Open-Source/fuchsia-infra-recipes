@@ -144,9 +144,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             tags = {}
             tags.update(search_tag)
 
-            final_metadata = [
-                self.m.cipd.Metadata("bbid", str(self.m.buildbucket.build.id)),
-            ]
+            final_metadata = []
             if repository:
                 final_metadata.append(
                     self.m.cipd.Metadata("git_repository", repository)

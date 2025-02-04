@@ -864,8 +864,6 @@
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
       "build_id:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"

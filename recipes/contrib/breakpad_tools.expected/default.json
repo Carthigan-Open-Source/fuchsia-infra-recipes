@@ -3636,8 +3636,6 @@
       "-tag",
       "git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
       "-metadata",
-      "bbid:0",
-      "-metadata",
       "build_id:0",
       "-metadata",
       "git_repository:https://chromium.googlesource.com/breakpad/breakpad",

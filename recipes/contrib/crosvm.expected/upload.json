@@ -1325,8 +1325,6 @@
       "-tag",
       "git_revision:dc2488b3f3276d5a945f211916beb943f6051383",
       "-metadata",
-      "bbid:0",
-      "-metadata",
       "build_id:0",
       "-metadata",
       "git_repository:https://chromium.googlesource.com/crosvm/crosvm",
