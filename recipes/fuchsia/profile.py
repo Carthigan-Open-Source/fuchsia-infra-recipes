@@ -144,9 +144,10 @@ def RunSteps(api, props):
         api.step("llvm-profdata merge", cmd)
 
         if props.cipd_package:
-            # TODO(fxbug.dev/124418): determine the required search tags
             api.cipd_util.upload_package(
-                props.cipd_package, profile_path, {"pgo": "pgo"}
+                props.cipd_package,
+                profile_path,
+                search_tag={"git_revision": checkout.integration_revision},
             )
 
         cas_digest = api.cas_util.upload(profile_dir, [profile_path])
