@@ -117,19 +117,14 @@ def RunSteps(api, override):
     api.jiri.update(rebase_submodules=True, run_hooks=False)
 
     # Run hooks separately.
-    api.jiri.update(rebase_tracked=True, run_hooks=False)
+    api.jiri.update(rebase_tracked=True, run_hooks=False, fetch_packages=False)
     with api.context(cwd=api.path.start_dir):
         api.jiri.run_hooks(
             local_manifest=True, fetch_packages=False, hook_timeout_secs=60
         )
         api.jiri.run_hooks(packages_to_skip=("a", "b"))
 
-    # Fetch packages separately.
-    with api.context(cwd=api.path.start_dir):
-        api.jiri.update(rebase_tracked=True, fetch_packages=False)
-    api.jiri.fetch_packages(local_manifest=True, packages_to_skip=("a", "b"))
-
-    # Tals_ke a snapshot.
+    # Take a snapshot.
     api.jiri.snapshot(api.path.start_dir / "test/snapshot")
 
     # Take additional cipd ensure and version snapshots.
@@ -226,19 +221,6 @@ def GenTests(api):
     yield (
         api.test("cipd_other_error_runhooks", status="FAILURE")
         + api.step_data("jiri run-hooks", retcode=1)
-    )
-
-    # This should result in a non-infra failure.
-    yield (
-        api.test("cipd_ensure_file_verify_error_fetch_packages", status="FAILURE")
-        + api.step_data(
-            "jiri fetch-packages",
-            retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
-        )
-    )
-    yield (
-        api.test("cipd_other_error_fetch_packages", status="FAILURE")
-        + api.step_data("jiri fetch-packages", retcode=1)
     )
 
     yield (

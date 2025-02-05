@@ -302,21 +302,6 @@ class JiriApi(recipe_api.RecipeApi):
                     raise self.EnsureFileVerificationError("bad cipd package entry")
                 raise
 
-    def fetch_packages(self, local_manifest=False, packages_to_skip=(), attempts=3):
-        cmd = [
-            "fetch-packages",
-            f"-attempts={int(attempts)}",
-        ]
-        if local_manifest:
-            cmd.append("-local-manifest=true")
-        cmd.extend([f"-package-to-skip={p}" for p in packages_to_skip])
-        try:
-            return self._run(*cmd)
-        except self.m.step.StepFailure as e:
-            if e.retcode == self.EnsureFileVerificationError.EXIT_CODE:
-                raise self.EnsureFileVerificationError("bad cipd package entry")
-            raise
-
     def import_manifest(
         self,
         manifest,

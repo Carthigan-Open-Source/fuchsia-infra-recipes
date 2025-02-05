@@ -459,7 +459,8 @@
       "-autoupdate=false",
       "-attempts=1",
       "-rebase-tracked",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "name": "jiri update (3)",
     "~followup_annotations": [
