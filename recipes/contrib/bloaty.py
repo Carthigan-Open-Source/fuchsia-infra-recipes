@@ -55,9 +55,10 @@ def RunSteps(api, props):
         api.cipd.ensure(cipd_dir, pkgs)
 
     ld_path = cipd_dir.joinpath("bin", "ld.lld")
+    clang_path = cipd_dir.joinpath("bin", "clang")
     env = {
         "RUSTC": cipd_dir.joinpath("bin", "rustc"),
-        "RUSTFLAGS": f"-C linker={ld_path}",
+        "RUSTFLAGS": f"-C linker={clang_path} -C link-arg=-fuse-ld=lld",
     }
     with api.linux_sdk(), api.macos_sdk(), api.context(env=env):
         options = (

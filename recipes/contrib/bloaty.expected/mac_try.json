@@ -1816,7 +1816,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "infra_step": true,
     "luci_context": {
@@ -1859,7 +1859,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "infra_step": true,
     "luci_context": {
@@ -1894,7 +1894,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "infra_step": true,
     "luci_context": {
@@ -1949,7 +1949,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "infra_step": true,
     "luci_context": {
@@ -1992,7 +1992,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "infra_step": true,
     "luci_context": {
@@ -2027,7 +2027,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "infra_step": true,
     "luci_context": {
@@ -2078,7 +2078,7 @@
     ],
     "env": {
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "luci_context": {
       "realm": {
@@ -2104,7 +2104,7 @@
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "luci_context": {
       "realm": {
@@ -2130,7 +2130,7 @@
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "luci_context": {
       "realm": {
@@ -2156,7 +2156,7 @@
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
       "RUSTC": "[START_DIR]/cipd/bin/rustc",
-      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/ld.lld"
+      "RUSTFLAGS": "-C linker=[START_DIR]/cipd/bin/clang -C link-arg=-fuse-ld=lld"
     },
     "luci_context": {
       "realm": {
