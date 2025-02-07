@@ -5155,8 +5155,6 @@
       "latest",
       "-tag",
       "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
-      "-tag",
-      "version:,2.27.0",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",

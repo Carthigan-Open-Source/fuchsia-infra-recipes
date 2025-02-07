@@ -11575,8 +11575,6 @@
       "latest",
       "-tag",
       "git_revision:deadbeef",
-      "-tag",
-      "version:8",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",

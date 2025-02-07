@@ -2162,8 +2162,6 @@
       "-ref",
       "latest",
       "-tag",
-      "dart_sdk_version:2.0.0-edge.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-metadata",
       "build_id:8945511751514863184",

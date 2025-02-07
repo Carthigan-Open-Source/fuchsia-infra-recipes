@@ -58,6 +58,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         step_name: str = "cipd",
         verification_timeout: Optional[str] = None,
         fail_if_exists: bool = False,
+        tags: Optional[Dict[str, str]] = None,
     ) -> str:
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -82,6 +83,8 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             verification_timeout: Passed through to self.m.cipd.register().
             fail_if_exists: Fails the build if a package already exists in CIPD
                 with this tag.
+            tags: The tags to be registered for the CIPD Pin. CIPD will not check their
+                uniqueness.
 
         Returns:
             The CIPDApi.Pin instance_id.
@@ -141,8 +144,10 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     assert len(cipd_pins) == 1, f"{pkg_name} has too many pins"
                     return cipd_pins[0].instance_id
 
-            tags = {}
-            tags.update(search_tag)
+            final_tags = {}
+            final_tags.update(search_tag)
+            if tags:
+                final_tags.update(tags)
 
             final_metadata = []
             if repository:
@@ -157,14 +162,12 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     else:
                         key, value = metadatum
                         final_metadata.append(self.m.cipd.Metadata(key, value))
-                        # TODO(fxbug.dev/85982) Remove metadata from tags.
-                        tags[key] = value
 
             cipd_pin = self.m.cipd.register(
                 package_name=pkg_name,
                 package_path=pkg_path,
                 refs=refs,
-                tags=tags,
+                tags=final_tags,
                 metadata=final_metadata,
                 verification_timeout=verification_timeout,
             )

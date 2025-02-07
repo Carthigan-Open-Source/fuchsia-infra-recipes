@@ -3070,8 +3070,6 @@
       "latest",
       "-tag",
       "git_revision:deadbeef",
-      "-tag",
-      "version:1.10.2.git",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",

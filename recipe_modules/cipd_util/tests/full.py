@@ -37,6 +37,7 @@ def RunSteps(api, fail_if_exists=False):
         repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
         fail_if_exists=fail_if_exists,
+        tags={"key": "value"},
     )
     api.cipd_util.hardlink_tree(source_dir)
 

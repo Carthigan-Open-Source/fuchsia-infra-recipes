@@ -8619,8 +8619,6 @@
       "latest",
       "-tag",
       "git_revision:deadbeef",
-      "-tag",
-      "version:8.0.50",
       "-metadata",
       "build_id:0",
       "-metadata",

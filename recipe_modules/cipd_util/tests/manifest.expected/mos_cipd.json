@@ -847,8 +847,6 @@
       "latest",
       "-tag",
       "git_revision:deadbeef",
-      "-tag",
-      "version:23.20240813.3.1",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",

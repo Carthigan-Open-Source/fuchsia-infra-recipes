@@ -6194,8 +6194,6 @@
       "latest",
       "-tag",
       "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
-      "-tag",
-      "version:7.0.0svn",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
