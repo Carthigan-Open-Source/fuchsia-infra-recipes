@@ -98,16 +98,6 @@ def RunSteps(api, props):
 
     api.step.empty(f"using integration repo {https_remote}")
 
-    manifest = repo.manifest
-    # The default checkout doesn't include the recipes repo, so it's necessary
-    # to use a non-default manifest that does include the recipes repo in order
-    # for recipes cherry-picks to work.
-    # TODO(fxbug.dev/369566968): This hack can be removed after f23 and earlier
-    # branches are no longer supported, since cherry-pick builders on later
-    # branches use a manifest that includes recipes.git.
-    if props.target_project == "infra/recipes":
-        manifest = "infra/recipes"
-
     # Checkout at branch revision.
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(
@@ -118,7 +108,7 @@ def RunSteps(api, props):
             ),
         ),
         project=repo.project,
-        manifest=manifest,
+        manifest=repo.manifest,
         remote=repo.remote,
         # Skip for faster checkout.
         fetch_packages=False,

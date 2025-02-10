@@ -28,7 +28,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"infra/recipes\", \"manifest_project\": \"bar-integration\", \"manifest_remote\": \"sso://fuchsia/bar-integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"bar-manifest\", \"manifest_project\": \"bar-integration\", \"manifest_remote\": \"sso://fuchsia/bar-integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -198,7 +198,7 @@
       "bar-integration",
       "-revision",
       "h3ll0",
-      "infra/recipes",
+      "bar-manifest",
       "sso://fuchsia/bar-integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
