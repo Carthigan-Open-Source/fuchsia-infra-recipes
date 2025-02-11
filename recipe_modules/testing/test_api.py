@@ -156,7 +156,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 summary_test = {
                     "name": name,
                     "result": test_status,
-                    "output_files": ["syslog.txt", output_file],
+                    "output_files": ["syslog.txt", "stdio.txt"],
+                    "output_dir": f"{name}",
                     "is_testing_failure_mode": tefmocheck_failure,
                     "duration_milliseconds": 1000,
                 }

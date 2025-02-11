@@ -1998,7 +1998,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/501_tmp_2/test_results/syslog.txt",
+      "[CLEANUP]/501_tmp_2/test_results/hello/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2014,7 +2014,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.1.process results.affected:Shard1.read syslog.txt",
+    "name": "launch/collect.1.process results.affected:Shard1.read hello/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2044,6 +2044,35 @@
       }
     },
     "name": "launch/collect.1.process results.affected:Shard1.read hello/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/501_tmp_2/test_results/goodbye/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.affected:Shard1.read goodbye/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2243,9 +2272,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2254,9 +2284,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -2544,7 +2575,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/501/summary.json"
     ],
     "infra_step": true,
@@ -2563,7 +2594,7 @@
     "name": "upload test results.upload affected:Shard1 test results (2).write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2783,7 +2814,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/501/hello"
+      "[CLEANUP]/swarming_tmp_1/501/goodbye"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2811,8 +2842,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/501_tmp_2/test_results/hello/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/501/hello/stdio.txt"
+      "[CLEANUP]/501_tmp_2/test_results/goodbye/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/501/goodbye/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2842,7 +2873,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/501"
+      "[CLEANUP]/swarming_tmp_1/501/hello"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2870,8 +2901,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/501_tmp_2/test_results/syslog.txt",
-      "[CLEANUP]/swarming_tmp_1/501/syslog.txt"
+      "[CLEANUP]/501_tmp_2/test_results/hello/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/501/hello/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2887,6 +2918,65 @@
       }
     },
     "name": "upload test results.upload affected:Shard1 test results (2).move test outputs.mv (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/501/hello"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload test results.upload affected:Shard1 test results (2).move test outputs.mkdir (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/501_tmp_2/test_results/hello/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/501/hello/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload test results.upload affected:Shard1 test results (2).move test outputs.mv (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

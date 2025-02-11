@@ -3597,7 +3597,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/610_tmp_2/test_results/syslog.txt",
+      "[CLEANUP]/610_tmp_2/test_results/hello/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3613,7 +3613,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.1.process results.affected:fuchsia-0000.read syslog.txt (2)",
+    "name": "launch/collect.1.process results.affected:fuchsia-0000.read hello/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3643,6 +3643,35 @@
       }
     },
     "name": "launch/collect.1.process results.affected:fuchsia-0000.read hello/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/610_tmp_2/test_results/goodbye/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.affected:fuchsia-0000.read goodbye/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4209,7 +4238,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/910_tmp_2/test_results/syslog.txt",
+      "[CLEANUP]/910_tmp_2/test_results/hello/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4225,7 +4254,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.1.process results.fuchsia-0003.read syslog.txt (2)",
+    "name": "launch/collect.1.process results.fuchsia-0003.read hello/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4255,6 +4284,35 @@
       }
     },
     "name": "launch/collect.1.process results.fuchsia-0003.read hello/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/910_tmp_2/test_results/goodbye/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0003.read goodbye/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -5048,9 +5106,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5059,9 +5118,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -5116,9 +5176,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5127,9 +5188,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5138,9 +5200,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5149,9 +5212,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -5231,9 +5295,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5242,9 +5307,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5253,9 +5319,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5264,9 +5331,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -5352,9 +5420,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"hello\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"hello/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -5363,9 +5432,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": false,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"goodbye\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"goodbye/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -5476,7 +5546,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
     "infra_step": true,
@@ -5495,7 +5565,7 @@
     "name": "upload affected:fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -5707,7 +5777,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/610/hello"
+      "[CLEANUP]/swarming_tmp_1/610/goodbye"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5735,8 +5805,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_2/test_results/hello/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/610/hello/stdio.txt"
+      "[CLEANUP]/610_tmp_2/test_results/goodbye/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/610/goodbye/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5766,7 +5836,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/610"
+      "[CLEANUP]/swarming_tmp_1/610/hello"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5794,8 +5864,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_2/test_results/syslog.txt",
-      "[CLEANUP]/swarming_tmp_1/610/syslog.txt"
+      "[CLEANUP]/610_tmp_2/test_results/hello/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/610/hello/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5811,6 +5881,65 @@
       }
     },
     "name": "upload affected:fuchsia-0000 test results.move test outputs.mv (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/610/hello"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload affected:fuchsia-0000 test results.move test outputs.mkdir (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/610_tmp_2/test_results/hello/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/610/hello/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload affected:fuchsia-0000 test results.move test outputs.mv (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5984,7 +6113,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_1/810/summary.json"
     ],
     "infra_step": true,
@@ -6003,7 +6132,7 @@
     "name": "upload affected:fuchsia-0002 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -6191,7 +6320,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_1/910/summary.json"
     ],
     "infra_step": true,
@@ -6210,7 +6339,7 @@
     "name": "upload fuchsia-0003 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"syslog.txt\", \"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -6422,7 +6551,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/910/hello"
+      "[CLEANUP]/swarming_tmp_1/910/goodbye"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6450,8 +6579,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/910_tmp_2/test_results/hello/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/910/hello/stdio.txt"
+      "[CLEANUP]/910_tmp_2/test_results/goodbye/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/910/goodbye/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6481,7 +6610,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/910"
+      "[CLEANUP]/swarming_tmp_1/910/hello"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6509,8 +6638,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/910_tmp_2/test_results/syslog.txt",
-      "[CLEANUP]/swarming_tmp_1/910/syslog.txt"
+      "[CLEANUP]/910_tmp_2/test_results/hello/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/910/hello/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6526,6 +6655,65 @@
       }
     },
     "name": "upload fuchsia-0003 test results.move test outputs.mv (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/910/hello"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0003 test results.move test outputs.mkdir (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/910_tmp_2/test_results/hello/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/910/hello/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0003 test results.move test outputs.mv (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

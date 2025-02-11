@@ -1435,7 +1435,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/170_tmp_2/test_results/syslog.txt",
+      "[CLEANUP]/170_tmp_2/test_results/test00/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1451,7 +1451,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.0.process results.fuchsia-0000.read syslog.txt (2)",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test00/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1493,6 +1493,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test01/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test01/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test01/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1510,6 +1539,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test01/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test02/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test02/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1551,6 +1609,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test03/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test03/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test03/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1568,6 +1655,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test03/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test04/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test04/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1609,6 +1725,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test05/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test05/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test05/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1626,6 +1771,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test05/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test06/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test06/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1667,6 +1841,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test07/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test07/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test07/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1684,6 +1887,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test07/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test08/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test08/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1725,6 +1957,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test09/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test09/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test09/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1742,6 +2003,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test09/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test10/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test10/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1783,6 +2073,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test11/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test11/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test11/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1800,6 +2119,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test11/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test12/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test12/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1841,6 +2189,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test13/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test13/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test13/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1858,6 +2235,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test13/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test14/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test14/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1899,6 +2305,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test15/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test15/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test15/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1916,6 +2351,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test15/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test16/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test16/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1957,6 +2421,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test17/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test17/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test17/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -1986,6 +2479,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test18/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test18/syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/170_tmp_2/test_results/test18/stdio.txt",
       "/path/to/tmp/"
     ],
@@ -2003,6 +2525,35 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read test18/stdio.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/170_tmp_2/test_results/test19/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.read test19/syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2166,9 +2717,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test00:test00(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test00\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test00\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test00/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2177,9 +2729,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test01:test01(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test01\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test01\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test01/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2188,9 +2741,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test02:test02(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test02\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test02\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test02/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2199,9 +2753,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test03:test03(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test03\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test03\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test03/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2210,9 +2765,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test04:test04(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test04\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test04\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test04/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2221,9 +2777,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test05:test05(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test05\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test05\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test05/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2232,9 +2789,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test06:test06(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test06\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test06\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test06/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2243,9 +2801,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test07:test07(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test07\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test07\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test07/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2254,9 +2813,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test08:test08(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test08\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test08\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test08/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2265,9 +2825,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test09:test09(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test09\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test09\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test09/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2276,9 +2837,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test10:test10(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test10\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test10\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test10/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2287,9 +2849,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test11:test11(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test11\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test11\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test11/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2298,9 +2861,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test12:test12(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test12\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test12\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test12/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2309,9 +2873,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test13:test13(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test13\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test13\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test13/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2320,9 +2885,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test14:test14(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test14\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test14\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test14/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2331,9 +2897,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test15:test15(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test15\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test15\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test15/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2342,9 +2909,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test16:test16(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test16\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test16\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test16/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2353,9 +2921,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test17:test17(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test17\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test17\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test17/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2364,9 +2933,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test18:test18(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test18\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test18\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test18/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2375,9 +2945,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test19:test19(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test19\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test19\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test19/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
@@ -2386,9 +2957,10 @@
       "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test00:test00(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test00\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test00\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
-      "@@@STEP_LOG_LINE@summary.json@        \"test00/stdio.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -2636,7 +3208,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"syslog.txt\", \"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"syslog.txt\", \"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"syslog.txt\", \"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"syslog.txt\", \"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"syslog.txt\", \"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"syslog.txt\", \"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"syslog.txt\", \"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"syslog.txt\", \"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"syslog.txt\", \"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"syslog.txt\", \"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"syslog.txt\", \"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"syslog.txt\", \"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"syslog.txt\", \"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"syslog.txt\", \"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"syslog.txt\", \"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"syslog.txt\", \"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"syslog.txt\", \"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"syslog.txt\", \"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"syslog.txt\", \"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_dir\": \"test00\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_dir\": \"test01\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_dir\": \"test02\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_dir\": \"test03\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_dir\": \"test04\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_dir\": \"test05\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_dir\": \"test06\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_dir\": \"test07\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_dir\": \"test08\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_dir\": \"test09\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_dir\": \"test10\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_dir\": \"test11\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_dir\": \"test12\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_dir\": \"test13\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_dir\": \"test14\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_dir\": \"test15\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_dir\": \"test16\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_dir\": \"test17\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_dir\": \"test18\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_dir\": \"test19\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_dir\": \"test00\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/170/summary.json"
     ],
     "infra_step": true,
@@ -2655,7 +3227,7 @@
     "name": "upload fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_files\": [\"syslog.txt\", \"test01/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_files\": [\"syslog.txt\", \"test02/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_files\": [\"syslog.txt\", \"test03/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_files\": [\"syslog.txt\", \"test04/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_files\": [\"syslog.txt\", \"test05/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_files\": [\"syslog.txt\", \"test06/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_files\": [\"syslog.txt\", \"test07/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_files\": [\"syslog.txt\", \"test08/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_files\": [\"syslog.txt\", \"test09/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_files\": [\"syslog.txt\", \"test10/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_files\": [\"syslog.txt\", \"test11/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_files\": [\"syslog.txt\", \"test12/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_files\": [\"syslog.txt\", \"test13/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_files\": [\"syslog.txt\", \"test14/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_files\": [\"syslog.txt\", \"test15/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_files\": [\"syslog.txt\", \"test16/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_files\": [\"syslog.txt\", \"test17/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_files\": [\"syslog.txt\", \"test18/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_files\": [\"syslog.txt\", \"test19/stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_files\": [\"syslog.txt\", \"test00/stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_dir\": \"test00\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test01\", \"output_dir\": \"test01\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test02\", \"output_dir\": \"test02\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test03\", \"output_dir\": \"test03\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test04\", \"output_dir\": \"test04\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test05\", \"output_dir\": \"test05\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test06\", \"output_dir\": \"test06\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test07\", \"output_dir\": \"test07\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test08\", \"output_dir\": \"test08\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test09\", \"output_dir\": \"test09\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test10\", \"output_dir\": \"test10\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test11\", \"output_dir\": \"test11\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test12\", \"output_dir\": \"test12\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test13\", \"output_dir\": \"test13\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test14\", \"output_dir\": \"test14\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test15\", \"output_dir\": \"test15\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test16\", \"output_dir\": \"test16\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test17\", \"output_dir\": \"test17\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test18\", \"output_dir\": \"test18\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test19\", \"output_dir\": \"test19\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test00\", \"output_dir\": \"test00\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2808,7 +3380,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170"
+      "[CLEANUP]/swarming_tmp_1/170/test00"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2836,8 +3408,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/syslog.txt",
-      "[CLEANUP]/swarming_tmp_1/170/syslog.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test00/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test00/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2895,8 +3467,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test00/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test00/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test00/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test00/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2985,7 +3557,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test02"
+      "[CLEANUP]/swarming_tmp_1/170/test01"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3013,8 +3585,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test02/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test02/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test01/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test01/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3044,7 +3616,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test03"
+      "[CLEANUP]/swarming_tmp_1/170/test02"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3072,8 +3644,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test03/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test03/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test02/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test02/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3103,7 +3675,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test04"
+      "[CLEANUP]/swarming_tmp_1/170/test02"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3131,8 +3703,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test04/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test04/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test02/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test02/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3162,7 +3734,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test05"
+      "[CLEANUP]/swarming_tmp_1/170/test03"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3190,8 +3762,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test05/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test05/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test03/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test03/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3221,7 +3793,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test06"
+      "[CLEANUP]/swarming_tmp_1/170/test03"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3249,8 +3821,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test06/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test06/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test03/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test03/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3280,7 +3852,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test07"
+      "[CLEANUP]/swarming_tmp_1/170/test04"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3308,8 +3880,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test07/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test07/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test04/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test04/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3339,7 +3911,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test08"
+      "[CLEANUP]/swarming_tmp_1/170/test04"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3367,8 +3939,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test08/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test08/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test04/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test04/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3398,7 +3970,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test09"
+      "[CLEANUP]/swarming_tmp_1/170/test05"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3426,8 +3998,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test09/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test09/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test05/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test05/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3457,7 +4029,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test10"
+      "[CLEANUP]/swarming_tmp_1/170/test05"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3485,8 +4057,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test10/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test10/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test05/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test05/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3516,7 +4088,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test11"
+      "[CLEANUP]/swarming_tmp_1/170/test06"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3544,8 +4116,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test11/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test11/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test06/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test06/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3575,7 +4147,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test12"
+      "[CLEANUP]/swarming_tmp_1/170/test06"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3603,8 +4175,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test12/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test12/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test06/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test06/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3634,7 +4206,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test13"
+      "[CLEANUP]/swarming_tmp_1/170/test07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3662,8 +4234,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test13/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test13/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test07/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test07/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3693,7 +4265,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test14"
+      "[CLEANUP]/swarming_tmp_1/170/test07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3721,8 +4293,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test14/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test14/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test07/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test07/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3752,7 +4324,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test15"
+      "[CLEANUP]/swarming_tmp_1/170/test08"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3780,8 +4352,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test15/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test15/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test08/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test08/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3811,7 +4383,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test16"
+      "[CLEANUP]/swarming_tmp_1/170/test08"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3839,8 +4411,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test16/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test16/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test08/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test08/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3870,7 +4442,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test17"
+      "[CLEANUP]/swarming_tmp_1/170/test09"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3898,8 +4470,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test17/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test17/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test09/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test09/stdio.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3929,7 +4501,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test18"
+      "[CLEANUP]/swarming_tmp_1/170/test09"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3957,8 +4529,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/170_tmp_2/test_results/test18/stdio.txt",
-      "[CLEANUP]/swarming_tmp_1/170/test18/stdio.txt"
+      "[CLEANUP]/170_tmp_2/test_results/test09/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test09/syslog.txt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3988,7 +4560,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/swarming_tmp_1/170/test19"
+      "[CLEANUP]/swarming_tmp_1/170/test10"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4004,6 +4576,1068 @@
       }
     },
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (22)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test10/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test10/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (22)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test10"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (23)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test10/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test10/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (23)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test11"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (24)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test11/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test11/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (24)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test11"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (25)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test11/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test11/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (25)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test12"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (26)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test12/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test12/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (26)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test12"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (27)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test12/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test12/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (27)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test13"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (28)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test13/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test13/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (28)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test13"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (29)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test13/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test13/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (29)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test14"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (30)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test14/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test14/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (30)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test14"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (31)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test14/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test14/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (31)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test15"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (32)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test15/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test15/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (32)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test15"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (33)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test15/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test15/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (33)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test16"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (34)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test16/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test16/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (34)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test16"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (35)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test16/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test16/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (35)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test17"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (36)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test17/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test17/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (36)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test17"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (37)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test17/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test17/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (37)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test18"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (38)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test18/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test18/stdio.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (38)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test18"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (39)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test18/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test18/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (39)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test19"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (40)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4032,7 +5666,66 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload fuchsia-0000 test results.move test outputs.mv (22)",
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (40)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/swarming_tmp_1/170/test19"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir (41)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/170_tmp_2/test_results/test19/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/170/test19/syslog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload fuchsia-0000 test results.move test outputs.mv (41)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

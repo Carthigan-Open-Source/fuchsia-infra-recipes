@@ -220,6 +220,9 @@ class FuchsiaTestResults:
                 for output_file in test["output_files"]:
                     # Failed test output files should have been read into
                     # self._outputs by Task.process_result().
+                    test_output_dir = test.get("output_dir", "")
+                    if test_output_dir != "":
+                        output_file = f"{test_output_dir}/{output_file}"
                     output = self._outputs[output_file]
                     log_name = self._api.path.basename(output_file)
                     if log_name not in logs_to_present:
@@ -649,6 +652,9 @@ class Task(swarming_retry_api.TriggeredTask):
         for tests_by_name in [failed_tests] + [flaked_tests]:
             for test in tests_by_name:
                 for output_file in test["output_files"]:
+                    test_output_dir = test.get("output_dir", "")
+                    if test_output_dir != "":
+                        output_file = f"{test_output_dir}/{output_file}"
                     # Proactively read the log so that we can use an empty step
                     # that doesn't have "execution details" or "stdout" logs to
                     # present the failed test more clearly.
