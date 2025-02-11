@@ -404,6 +404,7 @@ def run_gn_sdk_steps(
                 repository=None,
                 refs=update_refs,
                 metadata=cipd_metadata,
+                tags=cipd_metadata,
             )
 
 
@@ -563,6 +564,7 @@ def run_upload_steps(
                     repository=None,
                     refs=update_refs,
                     metadata=cipd_metadata,
+                    tags=cipd_metadata,
                     # The default timeout (5 mins) is sometime not sufficient. See
                     # crbug.com/1404130 for more details.
                     verification_timeout="10m",
@@ -575,6 +577,7 @@ def run_upload_steps(
             "repository": None,
             "refs": update_refs,
             "metadata": cipd_metadata,
+            "tags": cipd_metadata,
         }
         with api.step.nest("upload bazel SDK"):
             cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
@@ -620,6 +623,7 @@ def run_upload_steps(
                     repository=None,
                     refs=update_refs,
                     metadata=cipd_metadata,
+                    tags=cipd_metadata,
                 )
             else:
                 package_overrides[pbv2_cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)
