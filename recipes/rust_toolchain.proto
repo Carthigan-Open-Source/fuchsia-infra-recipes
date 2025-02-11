@@ -8,6 +8,11 @@ package recipes.fuchsia.rust_toolchain;
 
 import "google/protobuf/struct.proto";
 
+enum BuildType {
+  Regular = 0;
+  Stage0 = 1;
+}
+
 message InputProperties {
   // Rust git repository URL.
   string remote = 1;
@@ -53,4 +58,7 @@ message InputProperties {
 
   // The LLVM revision.
   string llvm_revision = 14;
+
+  // The build type of the toolchain. Affects how toolchain pages is tagged.
+  BuildType build_type = 15;
 }

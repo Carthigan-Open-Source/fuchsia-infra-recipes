@@ -8,7 +8,7 @@ import datetime
 import re
 from collections import namedtuple
 
-from PB.recipes.fuchsia.rust_toolchain import InputProperties
+from PB.recipes.fuchsia.rust_toolchain import InputProperties, BuildType
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -48,6 +48,11 @@ PackageInfo = namedtuple(
         "llvm_revision",
         "llvm_repository",
         "llvm_ref",
+        "llvm_version",
+        "rust_stage0_toolchain",
+        "rust_stage0_toolchain_instance_host",
+        "rust_stage0_toolchain_instance_target",
+        "rust_stage0_toolchain_revision",
     ],
 )
 
@@ -91,8 +96,11 @@ def RunSteps(api, props):
     # property.
     force_use_llvm_head = props.product == "rust_newllvm"
     used_vanilla_llvm = False
-    cipd_dir = fetch_cipd_packages(
-        api, rust_dir, host_platform, use_breakpad, use_upstream_stage0
+    stage0_rust_commit_hash = ""
+    if not use_upstream_stage0:
+        stage0_rust_commit_hash = get_stage0_rust_commit_hash(api, rust_dir)
+    cipd_dir, ensure_results = fetch_cipd_packages(
+        api, stage0_rust_commit_hash, host_platform, use_breakpad, use_upstream_stage0
     )
 
     with api.step.nest("update sdk"):
@@ -362,7 +370,20 @@ def RunSteps(api, props):
                 digest,
                 builders=builders,
             )
-
+    stage0_host_instance = ""
+    stage0_target_instance = ""
+    if "stage0" in ensure_results:
+        stage0_pkgs = ensure_results["stage0"]
+        for pkg in stage0_pkgs:
+            if "host" in pkg.package:
+                stage0_host_instance = pkg.instance_id
+            if "target" in pkg.package:
+                stage0_target_instance = pkg.instance_id
+    llvm_version_data = api.file.read_text(
+        name="Read LLVM version",
+        source=llvm_dir.joinpath("cmake", "Modules", "LLVMVersion.cmake"),
+    )
+    llvm_version = parse_llvm_version(llvm_version_data)
     # package rust
     pkg_info = PackageInfo(
         rust_version=f"{version}-{channel}",
@@ -371,9 +392,18 @@ def RunSteps(api, props):
         rust_ref=api.buildbucket.build.input.gitiles_commit.ref,
         llvm_revision=llvm_revision,
         llvm_repository=llvm_repo,
+        rust_stage0_toolchain_revision=(
+            revision if props.build_type == BuildType.Stage0 else ""
+        ),
+        rust_stage0_toolchain=(
+            stage0_rust_commit_hash if stage0_rust_commit_hash else ""
+        ),
+        rust_stage0_toolchain_instance_host=stage0_host_instance,
+        rust_stage0_toolchain_instance_target=stage0_target_instance,
         # TODO: Consider remove llvm_ref property if it is not used
         # by other tools.
         llvm_ref=llvm_ref,
+        llvm_version=llvm_version,
     )
     fail_if_exists = not props.ignore_existing_package
     pretend = props.local or not props.upload_to_cipd
@@ -386,7 +416,7 @@ def RunSteps(api, props):
 
 
 def fetch_cipd_packages(
-    api, rust_dir, host_platform, use_breakpad, use_upstream_stage0
+    api, stage0_rust_commit_hash, host_platform, use_breakpad, use_upstream_stage0
 ):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -420,47 +450,6 @@ def fetch_cipd_packages(
                     "fuchsia/third_party/sysroot/linux", "integration", "linux"
                 )
 
-                stage0_file = rust_dir.joinpath("src", "stage0")
-                stage0_date = None
-                stage0_version = None
-
-                if api.path.exists(api.path.start_dir / "mock_stage0"):
-                    api.path.mock_add_paths(stage0_file)
-                else:
-                    api.path.mock_remove_paths(stage0_file)
-
-                if api.path.exists(stage0_file):
-                    stage0_date_re = re.compile("compiler_date=(.*)")
-                    stage0_version_re = re.compile("compiler_version=(.*)")
-                    stage0_data = api.file.read_text(
-                        "read stage0 version info",
-                        stage0_file,
-                        test_data="compiler_date=01-01-1970\ncompiler_version=beta\n",
-                    )
-                    stage0_date = stage0_date_re.search(stage0_data).group(1)
-                    stage0_version = stage0_version_re.search(stage0_data).group(1)
-                else:
-                    stage0_compiler = api.file.read_json(
-                        "read stage0 version info",
-                        rust_dir.joinpath("src", "stage0.json"),
-                        test_data={
-                            "compiler": {"date": "01-01-1970", "version": "beta"}
-                        },
-                    )["compiler"]
-                    stage0_date = stage0_compiler["date"]
-                    stage0_version = stage0_compiler["version"]
-
-                api.url.get_file(
-                    f"https://static.rust-lang.org/dist/{stage0_date}/channel-rust-{stage0_version}.toml",
-                    "stage0.toml",
-                    "download corresponding rust manifest",
-                )
-                stage0_rust_commit_hash = api.toml.read_file(
-                    "parse commit_hash from manifest",
-                    "stage0.toml",
-                    test_data={"pkg": {"rust": {"git_commit_hash": "abad1dea"}}},
-                )["pkg"]["rust"]["git_commit_hash"]
-
                 host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
                     "arm64-apple-darwin", "aarch64-apple-darwin"
                 )
@@ -487,8 +476,8 @@ def fetch_cipd_packages(
                     "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
                 )
             cipd_dir = api.path.start_dir / "cipd"
-            api.cipd.ensure(cipd_dir, pkgs)
-            return cipd_dir
+            ensure_results = api.cipd.ensure(cipd_dir, pkgs)
+            return cipd_dir, ensure_results
 
 
 def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend):
@@ -665,25 +654,111 @@ def upload_package(
         upstream_branch = pkg_info.rust_ref.removeprefix(upstream_prefix)
         cipd_refs = ("latest_" + upstream_branch,)
 
-    # Convert PackageInfo to metadata and add "legacy" items.
-    metadata = list(pkg_info._asdict().items()) + [
-        ("version", pkg_info.rust_version),
-        ("ref", pkg_info.rust_ref),
-    ]
-    metadata = [(k, v) for (k, v) in metadata if v]
+    metadata = {
+        "rust_stage0_toolchain": pkg_info.rust_stage0_toolchain,
+        "rust_stage0_toolchain_instance_host": pkg_info.rust_stage0_toolchain_instance_host,
+        "rust_stage0_toolchain_instance_target": pkg_info.rust_stage0_toolchain_instance_target,
+    }
+    metadata = [(k, v) for (k, v) in metadata.items() if v]
+    search_tag = {
+        "git_revisions": f"{pkg_info.rust_revision},{pkg_info.llvm_revision}",
+    }
+    if pkg_info.rust_stage0_toolchain_revision:
+        search_tag["rust_stage0_toolchain_revision"] = (
+            pkg_info.rust_stage0_toolchain_revision
+        )
+
+    nonsearch_tags = {
+        "rust_revision": pkg_info.rust_revision,
+        "llvm_revision": pkg_info.llvm_revision,
+        "rust_version": pkg_info.rust_version,
+        "llvm_version": pkg_info.llvm_version,
+    }
 
     if not pretend:
         api.cipd_util.upload_package(
             pkg_name,
             pkg_root,
-            search_tag={"git_revision": pkg_info.rust_revision},
-            repository=pkg_info.rust_repository,
+            search_tag=search_tag,
+            repository=f"{pkg_info.rust_repository},{pkg_info.llvm_repository}",
             metadata=metadata,
             refs=cipd_refs,
             name=version_name,
             fail_if_exists=fail_if_exists,
+            tags=nonsearch_tags,
             **kwargs,
         )
+
+
+# TODO(haowei): Implement this in a module.
+def get_stage0_rust_commit_hash(api, rust_dir):
+    stage0_file = rust_dir.joinpath("src", "stage0")
+    stage0_date = None
+    stage0_version = None
+
+    if api.path.exists(api.path.start_dir / "mock_stage0"):
+        api.path.mock_add_paths(stage0_file)
+    else:
+        api.path.mock_remove_paths(stage0_file)
+
+    if api.path.exists(stage0_file):
+        stage0_date_re = re.compile("compiler_date=(.*)")
+        stage0_version_re = re.compile("compiler_version=(.*)")
+        stage0_data = api.file.read_text(
+            "read stage0 version info",
+            stage0_file,
+            test_data="compiler_date=01-01-1970\ncompiler_version=beta\n",
+        )
+        stage0_date = stage0_date_re.search(stage0_data).group(1)
+        stage0_version = stage0_version_re.search(stage0_data).group(1)
+    else:
+        stage0_compiler = api.file.read_json(
+            "read stage0 version info",
+            rust_dir.joinpath("src", "stage0.json"),
+            test_data={"compiler": {"date": "01-01-1970", "version": "beta"}},
+        )["compiler"]
+        stage0_date = stage0_compiler["date"]
+        stage0_version = stage0_compiler["version"]
+
+    api.url.get_file(
+        f"https://static.rust-lang.org/dist/{stage0_date}/channel-rust-{stage0_version}.toml",
+        "stage0.toml",
+        "download corresponding rust manifest",
+    )
+    return api.toml.read_file(
+        "parse commit_hash from manifest",
+        "stage0.toml",
+        test_data={"pkg": {"rust": {"git_commit_hash": "abad1dea"}}},
+    )["pkg"]["rust"]["git_commit_hash"]
+
+
+# TODO(haowei): Implement this in a module.
+def parse_llvm_version(version_data):
+    lines = version_data.splitlines()
+    major = "0"
+    minor = "0"
+    patch = "0"
+    suffix = "git"
+    keywords = {
+        "major": "set(LLVM_VERSION_MAJOR",
+        "minor": "set(LLVM_VERSION_MINOR",
+        "patch": "set(LLVM_VERSION_PATCH",
+        "suffix": "set(LLVM_VERSION_SUFFIX",
+    }
+
+    def parse_value(data, keyword):
+        return data[data.index(keyword) + len(keyword) : data.index(")")].strip()
+
+    for line in lines:
+        if keywords["major"] in line:
+            major = parse_value(line, keywords["major"])
+        elif keywords["minor"] in line:
+            minor = parse_value(line, keywords["minor"])
+        elif keywords["patch"] in line:
+            patch = parse_value(line, keywords["patch"])
+        elif keywords["suffix"] in line:
+            suffix = parse_value(line, keywords["suffix"])
+    return f"{major}.{minor}.{patch}{suffix}"
 
 
 def run_tests(
@@ -860,6 +935,26 @@ def GenTests(api):
         "arm": "arm64",
     }
 
+    read_llvm_test_data = api.step_data(
+        "Read LLVM version",
+        api.raw_io.output_text(
+            """# The LLVM Version number information
+
+if(NOT DEFINED LLVM_VERSION_MAJOR)
+  set(LLVM_VERSION_MAJOR 19)
+endif()
+if(NOT DEFINED LLVM_VERSION_MINOR)
+  set(LLVM_VERSION_MINOR 0)
+endif()
+if(NOT DEFINED LLVM_VERSION_PATCH)
+  set(LLVM_VERSION_PATCH 0)
+endif()
+if(NOT DEFINED LLVM_VERSION_SUFFIX)
+  set(LLVM_VERSION_SUFFIX git)
+endif()"""
+        ),
+    )
+
     def properties(**kwargs):
         default_props = {
             "remote": "https://fuchsia.googlesource.com/third_party/rust",
@@ -901,6 +996,7 @@ def GenTests(api):
                             "update llvm.get LLVM revision",
                             stdout=api.raw_io.output_text("deadbeef"),
                         )
+                        + read_llvm_test_data
                     )
                     if platform != "win":
                         test += api.step_data(
@@ -922,7 +1018,8 @@ def GenTests(api):
         )
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + properties()
+        + properties(build_type="Stage0")
+        + read_llvm_test_data
     )
     yield (
         api.buildbucket_util.test("rust_intel_linux_newllvm", repo="third_party/rust")
@@ -930,6 +1027,7 @@ def GenTests(api):
         + api.platform.arch("intel")
         + properties(product="rust_newllvm")
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
+        + read_llvm_test_data
     )
     # "emulator test" failures will fail the whole build (see `run_on_target=True`)
     yield (

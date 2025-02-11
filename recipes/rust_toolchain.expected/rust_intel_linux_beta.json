@@ -934,10 +934,6 @@
     "timeout": 1200.0
   },
   {
-    "cmd": [],
-    "name": "ensure_packages"
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -961,9 +957,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure_packages.read stage0 version info",
+    "name": "read stage0 version info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stage0@compiler_date=01-01-1970@@@",
       "@@@STEP_LOG_LINE@stage0@compiler_version=beta@@@",
       "@@@STEP_LOG_END@stage0@@@"
@@ -981,7 +976,6 @@
       "--outfile",
       "stage0.toml"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -994,17 +988,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure_packages.download corresponding rust manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "download corresponding rust manifest"
   },
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::toml]/resources/parse_toml.py",
       "stage0.toml"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1017,9 +1007,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure_packages.parse commit_hash from manifest",
+    "name": "parse commit_hash from manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"pkg\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"rust\": {@@@",
@@ -1029,6 +1018,10 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure_packages"
   },
   {
     "cmd": [
@@ -4101,6 +4094,49 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-rust/src/llvm-project/cmake/Modules/LLVMVersion.cmake",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Read LLVM version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@# The LLVM Version number information@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_MAJOR)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_MAJOR 19)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_MINOR)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_MINOR 0)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_PATCH)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_PATCH 0)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@if(NOT DEFINED LLVM_VERSION_SUFFIX)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@  set(LLVM_VERSION_SUFFIX git)@@@",
+      "@@@STEP_LOG_LINE@LLVMVersion.cmake@endif()@@@",
+      "@@@STEP_LOG_END@LLVMVersion.cmake@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "listdir",
       "[START_DIR]/staging/rust/lib/rustlib"
     ],
@@ -4163,7 +4199,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/fuchsia\"@@@"
     ]
@@ -4212,7 +4248,7 @@
       "search",
       "fuchsia/third_party/rust/target/fuchsia",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4229,7 +4265,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/rust/target/fuchsia git_revision:deadbeef",
+    "name": "cipd.cipd search fuchsia/third_party/rust/target/fuchsia git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4246,27 +4282,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4327,7 +4361,7 @@
     "cmd": [],
     "name": "cipd (2)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@"
     ]
@@ -4376,7 +4410,7 @@
       "search",
       "fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4393,7 +4427,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu git_revision:deadbeef",
+    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4410,27 +4444,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4491,7 +4523,7 @@
     "cmd": [],
     "name": "cipd (3)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf\"@@@"
     ]
@@ -4540,7 +4572,7 @@
       "search",
       "fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4557,7 +4589,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf git_revision:deadbeef",
+    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4574,27 +4606,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4655,7 +4685,7 @@
     "cmd": [],
     "name": "cipd (4)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/thumbv7m-none-eabi\"@@@"
     ]
@@ -4704,7 +4734,7 @@
       "search",
       "fuchsia/third_party/rust/target/thumbv7m-none-eabi",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4721,7 +4751,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/thumbv7m-none-eabi git_revision:deadbeef",
+    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/thumbv7m-none-eabi git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4738,27 +4768,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4819,7 +4847,7 @@
     "cmd": [],
     "name": "cipd (5)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/wasm32-unknown-unknown\"@@@"
     ]
@@ -4868,7 +4896,7 @@
       "search",
       "fuchsia/third_party/rust/target/wasm32-unknown-unknown",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4885,7 +4913,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown git_revision:deadbeef",
+    "name": "cipd (5).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4902,27 +4930,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4983,7 +5009,7 @@
     "cmd": [],
     "name": "cipd (6)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\"@@@"
     ]
@@ -5032,7 +5058,7 @@
       "search",
       "fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5049,7 +5075,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu git_revision:deadbeef",
+    "name": "cipd (6).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -5066,27 +5092,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5148,7 +5172,7 @@
     "cmd": [],
     "name": "cipd (7)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/host/linux-amd64\"@@@"
     ]
@@ -5197,7 +5221,7 @@
       "search",
       "fuchsia/third_party/rust/host/linux-amd64",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5214,7 +5238,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).cipd search fuchsia/third_party/rust/host/linux-amd64 git_revision:deadbeef",
+    "name": "cipd (7).cipd search fuchsia/third_party/rust/host/linux-amd64 git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -5231,27 +5255,25 @@
       "-ref",
       "latest_beta",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revisions:deadbeef,deadbeef",
+      "-tag",
+      "llvm_revision:deadbeef",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://github.com/rust-lang/llvm-project.git",
       "-metadata",
-      "llvm_repository:https://github.com/rust-lang/llvm-project.git",
+      "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "llvm_revision:deadbeef",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
       "-metadata",
-      "ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_ref:refs/heads/upstream/beta",
-      "-metadata",
-      "rust_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "rust_revision:deadbeef",
-      "-metadata",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "version:1.75.0-beta",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
       "-json-output",
       "/path/to/tmp/json"
     ],
