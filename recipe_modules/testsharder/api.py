@@ -39,6 +39,9 @@ class Shard:
     # The virtual device spec to run `ffx emu start` with.
     virtual_device_spec = attr.ib(factory=dict)
 
+    # Whether to run `ffx emu start` with a full GPT/UEFI system disk.
+    gpt_uefi_disk = attr.ib(factory=dict)
+
     # The execution timeout to set for the task that runs this shard.
     timeout_secs = attr.ib(type=int, default=0)
 
@@ -90,6 +93,7 @@ class Shard:
             dimensions=jsond["environment"]["dimensions"],
             emu_dimensions=jsond["environment"].get("emu_dimensions", {}),
             virtual_device_spec=jsond["environment"].get("virtual_device_spec", {}),
+            gpt_uefi_disk=jsond["environment"].get("gpt_uefi_disk", {}),
             service_account=jsond["environment"].get("service_account", ""),
             deps=jsond.get("deps", ()),
             netboot=jsond["environment"].get("netboot", False),

@@ -344,7 +344,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:a940ba90dda39e997089431f90edd26cf4001007345ddd12fdac80de0c6eda75\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:2be364ade598e8fd849812a729e96662548713afb068ebd2ff9887d0f8d3ab13\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",
