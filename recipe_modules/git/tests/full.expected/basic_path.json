@@ -233,7 +233,7 @@
     ],
     "cwd": "[START_DIR]/foo",
     "name": "git rebase",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [

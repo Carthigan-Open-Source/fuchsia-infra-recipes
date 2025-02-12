@@ -850,7 +850,7 @@ class GitApi(recipe_api.RecipeApi):
         args.append(ref)
         # Rebases may take a long time for large merge commits, so use a
         # relatively high timeout.
-        kwargs.setdefault("timeout", datetime.timedelta(minutes=10))
+        kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
         try:
             self("git rebase", *args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover
