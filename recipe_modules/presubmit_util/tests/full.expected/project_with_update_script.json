@@ -403,6 +403,8 @@
       "submodule",
       "update",
       "--init",
+      "--depth",
+      "1",
       "--jobs",
       "4"
     ],

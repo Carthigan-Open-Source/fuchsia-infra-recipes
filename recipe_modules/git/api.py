@@ -415,6 +415,7 @@ class GitApi(recipe_api.RecipeApi):
         filters=False,
         fetch=True,
         checkout=False,
+        depth=None,
         **kwargs,
     ):
         """Run `git submodule update`.
@@ -448,6 +449,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--checkout")
         if not fetch:
             args.append("--no-fetch")
+        if depth:
+            args.extend(["--depth", depth])
         args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
         if filters:
             if filters is True:

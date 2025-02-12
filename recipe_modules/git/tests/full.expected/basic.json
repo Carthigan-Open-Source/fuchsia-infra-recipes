@@ -418,6 +418,8 @@
       "--init",
       "--remote",
       "--checkout",
+      "--depth",
+      "1",
       "--jobs",
       "4",
       "--filter=blob:none",

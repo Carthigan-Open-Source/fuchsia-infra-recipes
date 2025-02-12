@@ -326,6 +326,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         paths=submodule_paths,
                         filters=filters,
                         timeout=submodule_timeout,
+                        depth=depth,
                         **kwargs,
                     )
             return path, sha
