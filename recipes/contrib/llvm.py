@@ -98,6 +98,7 @@ DEFAULT_COMPONENTS = [
     "LLVMMCParser",
     "LLVMObjCARCOpts",
     "LLVMObject",
+    "LLVMObjectYAML",
     "LLVMOrcShared",
     "LLVMOrcTargetProcess",
     "LLVMPasses",
