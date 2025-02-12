@@ -514,47 +514,22 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             change_id, dupe_details = self._find_usable_change_id(opts)
 
-            if dupe_details:
-                if opts.dry_run:
-                    # If we've already done a CQ dry run with these changes,
-                    # it's likely a waste of resources to do additional dry
-                    # runs.
-                    self.m.step.empty("no new changes to dry-run")
-                    presubmit_result = None
-                    if not opts.force_submit:
-                        presubmit_result = self._cq_dry_run_result(dupe_details)
-                    return GerritChange(
-                        api=self.m,
-                        remote=opts.remote,
-                        upstream_ref=opts.upstream_ref,
-                        id=change_id,
-                        dry_run=opts.dry_run,
-                        presubmit_result=presubmit_result,
-                        last_seen_status=dupe_details["status"],
-                    )
-
-                # TODO(olivernewman): There's a bug in Gerrit where a new
-                # patchset isn't considered trivial if it includes a rebase and
-                # a commit message modification, so CQ won't reuse tryjobs from
-                # older patchsets. We can get around this by splitting up the
-                # operations into separate patchsets, which will both be
-                # considered trivial: first, commit and push the changes with
-                # the same commit message as the previous patchset. Then, amend
-                # the commit to use the new commit message, and re-push.
-                #
-                # TODO(olivernewman): Remove this logic and just do a single
-                # commit+push once http://b/171317704 is resolved.
-                current_revision = dupe_details["current_revision"]
-                old_commit_message = dupe_details["revisions"][current_revision][
-                    "commit"
-                ]["message"]
-                self.m.git.commit(
-                    message=old_commit_message,
-                    author_override=author_override,
-                    # Skip hooks because we've already added a Change-Id footer.
-                    no_verify=True,
+            if dupe_details and opts.dry_run:
+                # If we've already done a CQ dry run with these changes, it's
+                # likely a waste of resources to do additional dry runs.
+                self.m.step.empty("no new changes to dry-run")
+                presubmit_result = None
+                if not opts.force_submit:
+                    presubmit_result = self._cq_dry_run_result(dupe_details)
+                return GerritChange(
+                    api=self.m,
+                    remote=opts.remote,
+                    upstream_ref=opts.upstream_ref,
+                    id=change_id,
+                    dry_run=opts.dry_run,
+                    presubmit_result=presubmit_result,
+                    last_seen_status=dupe_details["status"],
                 )
-                self._push(opts)
 
             extra_footers = [
                 f"Roller-URL: {self.m.buildbucket.build_url()}",
@@ -597,11 +572,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             self.m.git.commit(
                 message=commit_message,
-                # If we're updating an existing CL, use this commit step to
-                # amend the old commit message.
-                # TODO(olivernewman): Stop amending once http://b/171317704 is
-                # resolved.
-                amend=bool(dupe_details),
                 author_override=author_override,
                 all_tracked=True,
                 # Skip hooks because we've already added a Change-Id footer.
@@ -668,8 +638,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 "check for identical roll",
                 f"change:{change_id}",
                 query_params=[
-                    "CURRENT_COMMIT",
-                    "CURRENT_REVISION",
                     "MESSAGES",
                     # Include account emails so we can filter for changes from
                     # the CV service account.
