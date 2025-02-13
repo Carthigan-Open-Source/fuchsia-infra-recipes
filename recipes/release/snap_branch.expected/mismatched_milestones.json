@@ -574,7 +574,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.get release versions on origin/releases/targetbranch",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -662,7 +662,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "resolve release version.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -725,7 +725,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "resolve release version.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -755,7 +755,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "resolve release version.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -776,7 +776,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "resolve release version.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

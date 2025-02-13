@@ -793,7 +793,7 @@
       }
     },
     "name": "checkout.git commit",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1123,7 +1123,7 @@
       }
     },
     "name": "checkout.git status",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1208,7 +1208,7 @@
       }
     },
     "name": "checkout.git commit (2)",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1234,7 +1234,7 @@
       }
     },
     "name": "checkout.git submodule status",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@@@@",

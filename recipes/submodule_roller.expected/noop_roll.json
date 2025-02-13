@@ -84,7 +84,7 @@
       }
     },
     "name": "checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -552,7 +552,7 @@
       }
     },
     "name": "checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -606,7 +606,7 @@
       }
     },
     "name": "checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -636,7 +636,7 @@
       }
     },
     "name": "git submodule update",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -709,7 +709,7 @@
       }
     },
     "name": "git submodule status",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)@@@",
       "@@@STEP_LOG_END@stdout@@@"

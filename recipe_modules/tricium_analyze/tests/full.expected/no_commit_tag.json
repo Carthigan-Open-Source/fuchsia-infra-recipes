@@ -4565,7 +4565,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.cpp",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4625,7 +4625,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.go",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4685,7 +4685,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.gn",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4745,7 +4745,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.md",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4805,7 +4805,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.rs",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4865,7 +4865,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.py",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4925,7 +4925,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.o",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

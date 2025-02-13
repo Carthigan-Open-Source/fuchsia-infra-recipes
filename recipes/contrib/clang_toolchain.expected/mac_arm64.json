@@ -292,7 +292,7 @@
       }
     },
     "name": "checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -760,7 +760,7 @@
       }
     },
     "name": "checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -814,7 +814,7 @@
       }
     },
     "name": "checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -847,7 +847,7 @@
       }
     },
     "name": "checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1434,7 +1434,7 @@
       }
     },
     "name": "zlib.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1946,7 +1946,7 @@
       }
     },
     "name": "zlib.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2010,7 +2010,7 @@
       }
     },
     "name": "zlib.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2048,7 +2048,7 @@
       }
     },
     "name": "zlib.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2710,7 +2710,7 @@
       }
     },
     "name": "zstd.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3219,7 +3219,7 @@
       }
     },
     "name": "zstd.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3283,7 +3283,7 @@
       }
     },
     "name": "zstd.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3321,7 +3321,7 @@
       }
     },
     "name": "zstd.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3621,7 +3621,7 @@
       }
     },
     "name": "libxml2.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4133,7 +4133,7 @@
       }
     },
     "name": "libxml2.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4197,7 +4197,7 @@
       }
     },
     "name": "libxml2.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4235,7 +4235,7 @@
       }
     },
     "name": "libxml2.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4573,7 +4573,7 @@
       }
     },
     "name": "libxml2.checkout (2).git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5085,7 +5085,7 @@
       }
     },
     "name": "libxml2.checkout (2).git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5149,7 +5149,7 @@
       }
     },
     "name": "libxml2.checkout (2).git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5187,7 +5187,7 @@
       }
     },
     "name": "libxml2.checkout (2).submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5588,7 +5588,7 @@
       }
     },
     "name": "boringssl.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6099,7 +6099,7 @@
       }
     },
     "name": "boringssl.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6163,7 +6163,7 @@
       }
     },
     "name": "boringssl.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6201,7 +6201,7 @@
       }
     },
     "name": "boringssl.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6535,7 +6535,7 @@
       }
     },
     "name": "curl.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7047,7 +7047,7 @@
       }
     },
     "name": "curl.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7111,7 +7111,7 @@
       }
     },
     "name": "curl.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7149,7 +7149,7 @@
       }
     },
     "name": "curl.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7488,7 +7488,7 @@
       }
     },
     "name": "cpp-httplib.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -8000,7 +8000,7 @@
       }
     },
     "name": "cpp-httplib.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -8064,7 +8064,7 @@
       }
     },
     "name": "cpp-httplib.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -8102,7 +8102,7 @@
       }
     },
     "name": "cpp-httplib.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

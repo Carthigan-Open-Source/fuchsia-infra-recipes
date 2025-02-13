@@ -21,7 +21,7 @@
       }
     },
     "name": "git insteadof sso://fuchsia",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [],
@@ -854,7 +854,7 @@
       }
     },
     "name": "git commit",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [

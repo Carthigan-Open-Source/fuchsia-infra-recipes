@@ -102,7 +102,7 @@
       }
     },
     "name": "checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -718,7 +718,7 @@
       }
     },
     "name": "checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -790,7 +790,7 @@
       }
     },
     "name": "checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -832,7 +832,7 @@
       }
     },
     "name": "checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -867,7 +867,7 @@
       }
     },
     "name": "checkout.submodule.submodule status",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1604,7 +1604,7 @@
       }
     },
     "name": "build llvm dependencies.zlib.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2041,7 +2041,7 @@
       }
     },
     "name": "build llvm dependencies.zlib.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2095,7 +2095,7 @@
       }
     },
     "name": "build llvm dependencies.zlib.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2128,7 +2128,7 @@
       }
     },
     "name": "build llvm dependencies.zlib.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2541,7 +2541,7 @@
       }
     },
     "name": "build llvm dependencies.zstd.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2977,7 +2977,7 @@
       }
     },
     "name": "build llvm dependencies.zstd.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3031,7 +3031,7 @@
       }
     },
     "name": "build llvm dependencies.zstd.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3064,7 +3064,7 @@
       }
     },
     "name": "build llvm dependencies.zstd.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

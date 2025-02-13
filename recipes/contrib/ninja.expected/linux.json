@@ -84,7 +84,7 @@
       }
     },
     "name": "checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -551,7 +551,7 @@
       }
     },
     "name": "checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -605,7 +605,7 @@
       }
     },
     "name": "checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -638,7 +638,7 @@
       }
     },
     "name": "checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -907,7 +907,7 @@
       }
     },
     "name": "googletest.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1344,7 +1344,7 @@
       }
     },
     "name": "googletest.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1398,7 +1398,7 @@
       }
     },
     "name": "googletest.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1431,7 +1431,7 @@
       }
     },
     "name": "googletest.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1892,7 +1892,7 @@
       }
     },
     "name": "rpmalloc.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2329,7 +2329,7 @@
       }
     },
     "name": "rpmalloc.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2383,7 +2383,7 @@
       }
     },
     "name": "rpmalloc.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2416,7 +2416,7 @@
       }
     },
     "name": "rpmalloc.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

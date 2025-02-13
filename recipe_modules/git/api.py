@@ -65,7 +65,7 @@ class GitApi(recipe_api.RecipeApi):
             cmd.extend(["-c", f"{k}={v}"])
         cmd += list(args)
         # Default timeout for generic git operations.
-        kwargs.setdefault("timeout", datetime.timedelta(minutes=10))
+        kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
         with self.m.context(env=env):
             if not trace:
                 return self.m.step(step_name, cmd, **kwargs)
@@ -850,7 +850,7 @@ class GitApi(recipe_api.RecipeApi):
         args.append(ref)
         # Rebases may take a long time for large merge commits, so use a
         # relatively high timeout.
-        kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
+        kwargs.setdefault("timeout", datetime.timedelta(minutes=10))
         try:
             self("git rebase", *args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover

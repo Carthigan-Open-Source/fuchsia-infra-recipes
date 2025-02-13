@@ -568,7 +568,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "edit manifest.resolve new revision.ls-remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1012,7 +1012,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git commit",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1100,7 +1100,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",
     "name": "fast forward main",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "name": "$result",

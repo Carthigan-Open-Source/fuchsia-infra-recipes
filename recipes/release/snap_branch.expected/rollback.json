@@ -568,7 +568,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -598,7 +598,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git checkout (2)",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -736,7 +736,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap projects.snap foo.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -766,7 +766,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap projects.snap foo.git checkout (2)",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -905,7 +905,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap projects.snap bar.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -985,7 +985,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap projects.push commit",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1000,7 +1000,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap projects.push commit (2)",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1038,7 +1038,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.squash project snaps",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1083,7 +1083,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.push release",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

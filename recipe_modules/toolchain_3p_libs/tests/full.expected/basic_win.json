@@ -246,7 +246,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
     "infra_step": true,
     "name": "ncurses.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -522,7 +522,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
     "infra_step": true,
     "name": "ncurses.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -552,7 +552,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
     "infra_step": true,
     "name": "ncurses.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -573,7 +573,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
     "infra_step": true,
     "name": "ncurses.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -827,7 +827,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
     "infra_step": true,
     "name": "libedit.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1084,7 +1084,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
     "infra_step": true,
     "name": "libedit.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1114,7 +1114,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
     "infra_step": true,
     "name": "libedit.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1135,7 +1135,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
     "infra_step": true,
     "name": "libedit.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1328,7 +1328,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
     "infra_step": true,
     "name": "libffi.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1585,7 +1585,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
     "infra_step": true,
     "name": "libffi.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1615,7 +1615,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
     "infra_step": true,
     "name": "libffi.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1636,7 +1636,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
     "infra_step": true,
     "name": "libffi.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1760,7 +1760,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
     "infra_step": true,
     "name": "libxml2.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2017,7 +2017,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
     "infra_step": true,
     "name": "libxml2.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2047,7 +2047,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
     "infra_step": true,
     "name": "libxml2.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2068,7 +2068,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
     "infra_step": true,
     "name": "libxml2.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2344,7 +2344,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "infra_step": true,
     "name": "zlib.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2601,7 +2601,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "infra_step": true,
     "name": "zlib.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2631,7 +2631,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "infra_step": true,
     "name": "zlib.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2652,7 +2652,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
     "infra_step": true,
     "name": "zlib.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2870,7 +2870,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
     "infra_step": true,
     "name": "cpython.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3127,7 +3127,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
     "infra_step": true,
     "name": "cpython.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3157,7 +3157,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
     "infra_step": true,
     "name": "cpython.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3178,7 +3178,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
     "infra_step": true,
     "name": "cpython.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3316,7 +3316,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "infra_step": true,
     "name": "zstd.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3572,7 +3572,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "infra_step": true,
     "name": "zstd.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3602,7 +3602,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "infra_step": true,
     "name": "zstd.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3623,7 +3623,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
     "infra_step": true,
     "name": "zstd.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3805,7 +3805,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
     "name": "yasm.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4062,7 +4062,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
     "name": "yasm.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4092,7 +4092,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
     "name": "yasm.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4113,7 +4113,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
     "infra_step": true,
     "name": "yasm.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4325,7 +4325,7 @@
     "cwd": "[START_DIR]\\boringssl-boringssl",
     "infra_step": true,
     "name": "boringssl.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4581,7 +4581,7 @@
     "cwd": "[START_DIR]\\boringssl-boringssl",
     "infra_step": true,
     "name": "boringssl.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4611,7 +4611,7 @@
     "cwd": "[START_DIR]\\boringssl-boringssl",
     "infra_step": true,
     "name": "boringssl.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4632,7 +4632,7 @@
     "cwd": "[START_DIR]\\boringssl-boringssl",
     "infra_step": true,
     "name": "boringssl.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4814,7 +4814,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
     "infra_step": true,
     "name": "curl.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5071,7 +5071,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
     "infra_step": true,
     "name": "curl.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5101,7 +5101,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
     "infra_step": true,
     "name": "curl.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5122,7 +5122,7 @@
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
     "infra_step": true,
     "name": "curl.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5425,7 +5425,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
     "infra_step": true,
     "name": "cpp-httplib.checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5682,7 +5682,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
     "infra_step": true,
     "name": "cpp-httplib.checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5712,7 +5712,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
     "infra_step": true,
     "name": "cpp-httplib.checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5733,7 +5733,7 @@
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
     "infra_step": true,
     "name": "cpp-httplib.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

@@ -731,7 +731,7 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "name": "git submodule update",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -754,7 +754,7 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "name": "git checkout",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -991,7 +991,7 @@
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
     "name": "git commit",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [

@@ -4427,7 +4427,7 @@
       }
     },
     "name": "publish assembly artifacts.get release versions on h3ll0",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4674,7 +4674,7 @@
       }
     },
     "name": "publish assembly artifacts.publish platform artifacts to CIPD.get release versions on h3ll0",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4920,7 +4920,7 @@
       }
     },
     "name": "publish assembly artifacts.publish board to CIPD: foo.get release versions on h3ll0",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5192,7 +5192,7 @@
       }
     },
     "name": "publish assembly artifacts.publish partitions to CIPD: foo.get release versions on h3ll0",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

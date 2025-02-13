@@ -48,7 +48,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -324,7 +324,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -354,7 +354,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -375,7 +375,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -505,7 +505,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout (2).git remote",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -762,7 +762,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout (2).git checkout",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -792,7 +792,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout (2).git clean",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -813,7 +813,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout (2).submodule.git submodule sync",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1205,7 +1205,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "git commit",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [

@@ -4385,7 +4385,7 @@
       }
     },
     "name": "filter tricium-disabled files.check git attributes for files 0-2",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@file attributes@[@@@",
@@ -4462,7 +4462,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for hello.go",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

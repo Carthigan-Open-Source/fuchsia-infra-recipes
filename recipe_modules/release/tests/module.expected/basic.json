@@ -146,7 +146,7 @@
       "foo"
     ],
     "name": "get release versions on foo",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -175,7 +175,7 @@
       "foo"
     ],
     "name": "get release versions on foo (2)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -204,7 +204,7 @@
       "foo"
     ],
     "name": "get release versions on foo (3)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -299,7 +299,7 @@
       "foo"
     ],
     "name": "get release versions on foo (4)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [

@@ -619,7 +619,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.create release commit",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -661,7 +661,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.push release",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -121,7 +121,7 @@
       }
     },
     "name": "git remote",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -313,7 +313,7 @@
       }
     },
     "name": "git clean",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -336,7 +336,7 @@
       }
     },
     "name": "git submodule sync",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -359,7 +359,7 @@
       }
     },
     "name": "git status",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -437,7 +437,7 @@
       }
     },
     "name": "git rebase",
-    "timeout": 1200.0
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -802,7 +802,7 @@
       }
     },
     "name": "git submodule update",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -833,7 +833,7 @@
       }
     },
     "name": "git submodule update (2)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -860,7 +860,7 @@
       }
     },
     "name": "git submodule update (3)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -882,7 +882,7 @@
       }
     },
     "name": "git submodule status",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -910,7 +910,7 @@
       }
     },
     "name": "git commit",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -934,7 +934,7 @@
       }
     },
     "name": "git commit (2)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -958,7 +958,7 @@
       }
     },
     "name": "git commit (3)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1003,7 +1003,7 @@
       }
     },
     "name": "git commit (4)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1027,7 +1027,7 @@
       }
     },
     "name": "git commit (5)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1050,7 +1050,7 @@
       }
     },
     "name": "git commit (6)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1076,7 +1076,7 @@
       }
     },
     "name": "git commit (7)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1314,7 +1314,7 @@
       }
     },
     "name": "git checkout",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1357,7 +1357,7 @@
       }
     },
     "name": "git status (2)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1426,7 +1426,7 @@
       }
     },
     "name": "git push",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -1454,7 +1454,7 @@
       }
     },
     "name": "git push (2)",
-    "timeout": 600.0
+    "timeout": 1200.0
   },
   {
     "cmd": [
