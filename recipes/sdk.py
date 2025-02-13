@@ -138,6 +138,7 @@ def RunSteps(api, props):
                 # swarming_parent_run_id. Set the swarming_parent_run_id param
                 # here after that bug is fixed.
                 set_swarming_parent_run_id=False,
+                can_outlive_parent=False,
                 extra_properties=extra_properties,
             )
 
