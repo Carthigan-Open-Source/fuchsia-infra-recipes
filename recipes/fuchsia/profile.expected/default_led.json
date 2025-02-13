@@ -2077,6 +2077,49 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/610_tmp_1/test_results/summary.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for Linux.read summary.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test1_outdir\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"subdir/llvm-profile/profile1.profraw\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"llvm-profile/profile2.profraw\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"other_output_file\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "process result for QEMU-(2)"
   },
@@ -2199,6 +2242,49 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/810_tmp_1/test_results/summary.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for QEMU-(2).read summary.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test1_outdir\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"subdir/llvm-profile/profile1.profraw\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"llvm-profile/profile2.profraw\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"other_output_file\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "process result for QEMU-(3)"
   },
@@ -2318,6 +2404,49 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/910_tmp_1/test_results/summary.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for QEMU-(3).read summary.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test1_outdir\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_files\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"subdir/llvm-profile/profile1.profraw\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"llvm-profile/profile2.profraw\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@        \"other_output_file\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
@@ -2491,7 +2620,13 @@
       "merge",
       "-o",
       "[CLEANUP]/profdata_tmp_1/default.profdata",
-      "--failure-mode=any"
+      "--failure-mode=any",
+      "[CLEANUP]/610_tmp_1/test_results/test1_outdir/subdir/llvm-profile/profile1.profraw",
+      "[CLEANUP]/610_tmp_1/test_results/test1_outdir/llvm-profile/profile2.profraw",
+      "[CLEANUP]/810_tmp_1/test_results/test1_outdir/subdir/llvm-profile/profile1.profraw",
+      "[CLEANUP]/810_tmp_1/test_results/test1_outdir/llvm-profile/profile2.profraw",
+      "[CLEANUP]/910_tmp_1/test_results/test1_outdir/subdir/llvm-profile/profile1.profraw",
+      "[CLEANUP]/910_tmp_1/test_results/test1_outdir/llvm-profile/profile2.profraw"
     ],
     "luci_context": {
       "realm": {

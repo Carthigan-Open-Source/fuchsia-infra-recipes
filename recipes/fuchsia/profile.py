@@ -118,6 +118,37 @@ def RunSteps(api, props):
                 )
                 profile_file_list.extend(host_profiles)
                 profile_file_list.extend(target_profiles)
+                summary = api.file.read_json(
+                    "read summary.json",
+                    results_dir.joinpath("summary.json"),
+                    test_data={
+                        "tests": [
+                            {
+                                "name": "test1",
+                                "output_dir": "test1_outdir",
+                                "output_files": [
+                                    "subdir/llvm-profile/profile1.profraw",
+                                    "llvm-profile/profile2.profraw",
+                                    "other_output_file",
+                                ],
+                            }
+                        ]
+                    },
+                )
+                # TODO(https://fxbug.dev/396241318): This is a hack to get the
+                # profiles produced by performance tests which are host tests
+                # that run their own target tests and thus botanist has no way
+                # of knowing where the profiles are. We can look for these paths
+                # among the output_files of each test. Remove once we figure out
+                # a better way to collect these profiles.
+                for test in summary.get("tests", []):
+                    for output_file in test.get("output_files"):
+                        if "llvm-profile" in output_file.split("/"):
+                            profile_file_list.append(
+                                results_dir.joinpath(
+                                    test.get("output_dir", ""), output_file
+                                )
+                            )
 
     profile_inputs_tree.create_links("create tree of profile inputs")
     api.cas_util.upload(profile_inputs_tree.root, step_name="upload profile inputs")
