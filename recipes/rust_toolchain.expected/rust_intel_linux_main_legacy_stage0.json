@@ -1038,11 +1038,80 @@
   {
     "cmd": [
       "cipd",
+      "search",
+      "fuchsia/third_party/rust/host/linux-amd64",
+      "-tag",
+      "git_revision:abad1dea",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure_packages.cipd search fuchsia/third_party/rust/host/linux-amd64 git_revision:abad1dea",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/rust/host/linux-amd64",
+      "-tag",
+      "rust_stage0_toolchain_revision:abad1dea",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure_packages.cipd search fuchsia/third_party/rust/host/linux-amd64 rust_stage0_toolchain_revision:abad1dea",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-instance_id_1---\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/rust/host/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "ensure",
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest\n@Subdir stage0\nfuchsia/third_party/rust/host/linux-amd64 git_revision:abad1dea\nfuchsia/third_party/rust/target/x86_64-unknown-linux-gnu git_revision:abad1dea\n@Subdir ubuntu20.04\nfuchsia/third_party/sysroot/focal latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux integration\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest\n@Subdir stage0\nfuchsia/third_party/rust/host/linux-amd64 rust_stage0_toolchain_revision:abad1dea\nfuchsia/third_party/rust/target/x86_64-unknown-linux-gnu rust_stage0_toolchain_revision:abad1dea\n@Subdir ubuntu20.04\nfuchsia/third_party/sysroot/focal latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -1104,11 +1173,11 @@
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"stage0\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:aba\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-rust_stage0_tool\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/host/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:aba\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-rust_stage0_tool\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
@@ -4340,9 +4409,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4502,9 +4571,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4664,9 +4733,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4826,9 +4895,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4988,9 +5057,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5150,9 +5219,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -5313,9 +5382,9 @@
       "-metadata",
       "rust_stage0_toolchain:abad1dea",
       "-metadata",
-      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_host:resolved-instance_id-of-rust_stage0_tool",
       "-metadata",
-      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-git_revision:aba",
+      "rust_stage0_toolchain_instance_target:resolved-instance_id-of-rust_stage0_tool",
       "-json-output",
       "/path/to/tmp/json"
     ],

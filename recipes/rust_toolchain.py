@@ -33,6 +33,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/time",
     "recipe_engine/url",
 ]
 
@@ -454,15 +455,8 @@ def fetch_cipd_packages(
                 host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
                     "arm64-apple-darwin", "aarch64-apple-darwin"
                 )
-                pkgs.add_package(
-                    f"fuchsia/third_party/rust/host/{host_platform}",
-                    f"git_revision:{stage0_rust_commit_hash}",
-                    "stage0",
-                )
-                pkgs.add_package(
-                    f"fuchsia/third_party/rust/target/{host_triple}",
-                    f"git_revision:{stage0_rust_commit_hash}",
-                    "stage0",
+                search_and_wait_for_stage0(
+                    api, pkgs, host_platform, host_triple, stage0_rust_commit_hash
                 )
 
             pkgs.add_package(
@@ -479,6 +473,37 @@ def fetch_cipd_packages(
             cipd_dir = api.path.start_dir / "cipd"
             ensure_results = api.cipd.ensure(cipd_dir, pkgs)
             return cipd_dir, ensure_results
+
+
+def search_and_wait_for_stage0(
+    api, pkgs, host_platform, host_triple, stage0_rust_commit_hash
+):
+    def search_and_add_stage0(pkgs, tag_name):
+        results = api.cipd.search(
+            package_name=f"fuchsia/third_party/rust/host/{host_platform}",
+            tag=f"{tag_name}:{stage0_rust_commit_hash}",
+        )
+        if results:
+            pkgs.add_package(
+                f"fuchsia/third_party/rust/host/{host_platform}",
+                f"{tag_name}:{stage0_rust_commit_hash}",
+                "stage0",
+            )
+            pkgs.add_package(
+                f"fuchsia/third_party/rust/target/{host_triple}",
+                f"{tag_name}:{stage0_rust_commit_hash}",
+                "stage0",
+            )
+            return True
+        return False
+
+    for _ in range(10):
+        if search_and_add_stage0(pkgs, "git_revision"):
+            return
+        if search_and_add_stage0(pkgs, "rust_stage0_toolchain_revision"):
+            return
+        api.time.sleep(secs=5 * 60, with_step=True)
+    raise api.step.StepFailure("No stage0 package found")
 
 
 def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend):
@@ -956,6 +981,21 @@ endif()"""
         ),
     )
 
+    def stage0_test_data(os, arch, tag_name, instances, iteration=0):
+        if iteration:
+            return api.step_data(
+                f"ensure_packages.cipd search fuchsia/third_party/rust/host/{os}-{arch} {tag_name}:abad1dea ({iteration})",
+                api.cipd.example_search(
+                    f"fuchsia/third_party/rust/host/{os}-{arch}", instances
+                ),
+            )
+        return api.step_data(
+            f"ensure_packages.cipd search fuchsia/third_party/rust/host/{os}-{arch} {tag_name}:abad1dea",
+            api.cipd.example_search(
+                f"fuchsia/third_party/rust/host/{os}-{arch}", instances
+            ),
+        )
+
     def properties(**kwargs):
         default_props = {
             "remote": "https://fuchsia.googlesource.com/third_party/rust",
@@ -1003,6 +1043,18 @@ endif()"""
                         test += api.step_data(
                             "generate runtime spec", stdout=api.json.output([])
                         )
+                        test += stage0_test_data(
+                            platform,
+                            "amd64" if arch == "intel" else "arm64",
+                            "git_revision",
+                            0,
+                        )
+                        test += stage0_test_data(
+                            platform,
+                            "amd64" if arch == "intel" else "arm64",
+                            "rust_stage0_toolchain_revision",
+                            1,
+                        )
                     cipd_platform = platform.replace("win", "windows")
                     test += api.step_data(
                         f"generate host manifest file paths for {cipd_platform}-{recipe_arch_to_cipd_arch[arch]}",
@@ -1040,3 +1092,55 @@ endif()"""
         + properties(run_on_target=True)
         + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
     )
+    yield (
+        api.buildbucket_util.test(
+            "waiting_stage0_lookup",
+            repo="third_party/rust",
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(use_upstream_stage0=False)
+        + stage0_test_data(
+            "linux", "amd64" if arch == "intel" else "arm64", "git_revision", 0
+        )
+        + stage0_test_data(
+            "linux",
+            "amd64" if arch == "intel" else "arm64",
+            "rust_stage0_toolchain_revision",
+            0,
+        )
+    )
+
+    failed_stage0_lookup_test = (
+        api.buildbucket_util.test(
+            "failed_stage0_lookup", repo="third_party/rust", status="FAILURE"
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(use_upstream_stage0=False)
+        + stage0_test_data(
+            "linux", "amd64" if arch == "intel" else "arm64", "git_revision", 0
+        )
+        + stage0_test_data(
+            "linux",
+            "amd64" if arch == "intel" else "arm64",
+            "rust_stage0_toolchain_revision",
+            0,
+        )
+    )
+    for i in range(2, 11):
+        failed_stage0_lookup_test += stage0_test_data(
+            "linux",
+            "amd64" if arch == "intel" else "arm64",
+            "git_revision",
+            0,
+            iteration=i,
+        )
+        failed_stage0_lookup_test += stage0_test_data(
+            "linux",
+            "amd64" if arch == "intel" else "arm64",
+            "rust_stage0_toolchain_revision",
+            0,
+            iteration=i,
+        )
+    yield failed_stage0_lookup_test
