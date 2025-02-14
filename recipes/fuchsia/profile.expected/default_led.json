@@ -2620,7 +2620,7 @@
       "merge",
       "-o",
       "[CLEANUP]/profdata_tmp_1/default.profdata",
-      "--failure-mode=any",
+      "--failure-mode=all",
       "[CLEANUP]/610_tmp_1/test_results/test1_outdir/subdir/llvm-profile/profile1.profraw",
       "[CLEANUP]/610_tmp_1/test_results/test1_outdir/llvm-profile/profile2.profraw",
       "[CLEANUP]/810_tmp_1/test_results/test1_outdir/subdir/llvm-profile/profile1.profraw",

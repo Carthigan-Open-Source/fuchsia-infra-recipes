@@ -1388,7 +1388,7 @@
       "merge",
       "-o",
       "[CLEANUP]/profdata_tmp_1/default.profdata",
-      "--failure-mode=any"
+      "--failure-mode=all"
     ],
     "luci_context": {
       "realm": {
