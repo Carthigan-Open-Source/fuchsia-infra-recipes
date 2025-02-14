@@ -133,7 +133,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         submodules=True,
         submodule_force=False,
         submodule_paths=None,
-        submodule_timeout=datetime.timedelta(minutes=10),
+        submodule_timeout=datetime.timedelta(minutes=20),
         remote="origin",
         cache=True,
         depth=None,
