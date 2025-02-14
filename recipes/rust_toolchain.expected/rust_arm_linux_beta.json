@@ -494,9 +494,7 @@
       "--tags",
       "--jobs",
       "4",
-      "origin",
-      "--depth",
-      "1"
+      "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
@@ -654,9 +652,7 @@
       "--jobs",
       "4",
       "origin",
-      "--recurse-submodules",
-      "--depth",
-      "1"
+      "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
@@ -879,8 +875,6 @@
       "update",
       "--init",
       "--recursive",
-      "--depth",
-      "1",
       "--jobs",
       "4",
       "foo",
@@ -921,9 +915,7 @@
       "fetch",
       "--jobs",
       "4",
-      "origin",
-      "--depth",
-      "1"
+      "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "luci_context": {
