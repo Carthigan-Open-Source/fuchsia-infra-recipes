@@ -1263,7 +1263,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             target_branch = self.m.gerrit.change_details(
                 f"get details for https://{patch_input.host}/{change_num}",
                 host=patch_input.host,
-                change_id=f"{patch_input.project}~{change_num}",
+                change_id=f"{change_num}",
                 test_data=self.m.json.test_api.output(
                     {"branch": f"{patch_input.project}-branch"}
                 ),

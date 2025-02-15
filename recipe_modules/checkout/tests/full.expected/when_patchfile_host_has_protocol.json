@@ -853,7 +853,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"foo~112233\"}",
+      "{\"change_id\": \"112233\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -880,10 +880,10 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"foo~112233\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"112233\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/foo~112233@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/112233@@@"
     ]
   },
   {
