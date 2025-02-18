@@ -53,6 +53,15 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -931,6 +940,15 @@
       "--exclude-standard"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -959,6 +977,15 @@
       "--name-only"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -986,6 +1013,15 @@
       "--update"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1009,6 +1045,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1040,6 +1085,15 @@
       "--cached"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1080,6 +1134,15 @@
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####chromium-roller############"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1275,6 +1338,15 @@
       "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1301,6 +1373,15 @@
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

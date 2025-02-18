@@ -174,17 +174,11 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             raise ValueError("checkout must not be rooted at start_dir")
 
         self.m.file.ensure_directory("makedirs", path)
-        # Setting up url.insteadOf rules for git checkout and submodules
-        # using GIT_CONFIG environment variables.
         env = {}
         if insteadof:
-            count = 0
+            config = kwargs.setdefault("config", {})
             for key, value in insteadof.items():
-                env[f"GIT_CONFIG_KEY_{count}"] = f"url.{value}.insteadOf"
-                env[f"GIT_CONFIG_VALUE_{count}"] = key
-                count += 1
-            if count > 0:
-                env["GIT_CONFIG_COUNT"] = count
+                config[f"url.{value}.insteadOf"] = key
 
         with self.m.context(cwd=path, env=env):
             if self.m.path.exists(path / ".git"):  # pragma: no cover

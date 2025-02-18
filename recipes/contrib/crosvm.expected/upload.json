@@ -30,6 +30,15 @@
       "init"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git init",
     "timeout": 300.0,
@@ -46,6 +55,15 @@
       "https://chromium.googlesource.com/crosvm/crosvm"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git remote",
     "timeout": 1200.0,
@@ -61,6 +79,15 @@
       "true"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.set core.longpaths",
     "timeout": 300.0,
@@ -76,6 +103,15 @@
       "https"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.enable packfiles",
     "timeout": 300.0,
@@ -153,6 +189,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.git init",
     "timeout": 300.0,
@@ -168,6 +213,15 @@
       "https://chromium.googlesource.com/crosvm/crosvm"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -183,6 +237,15 @@
       "true"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -198,6 +261,15 @@
       "https"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -215,6 +287,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -233,6 +314,15 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -307,6 +397,15 @@
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git fetch",
     "timeout": 1200.0,
@@ -322,6 +421,15 @@
       "dc2488b3f3276d5a945f211916beb943f6051383"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git checkout",
     "timeout": 1200.0,
@@ -336,6 +444,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "timeout": 300.0,
@@ -352,6 +469,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git clean",
     "timeout": 1200.0,
@@ -373,6 +499,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -391,6 +526,15 @@
       "4"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -501,6 +645,15 @@
       "init"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.git init",
     "timeout": 300.0,
@@ -517,6 +670,15 @@
       "https://kernel.googlesource.com/pub/scm/libs/libcap/libcap.git"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.git remote",
     "timeout": 1200.0,
@@ -532,6 +694,15 @@
       "true"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -547,6 +718,15 @@
       "https"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.enable packfiles",
     "timeout": 300.0,
@@ -605,6 +785,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.cache.git init",
     "timeout": 300.0,
@@ -620,6 +809,15 @@
       "https://kernel.googlesource.com/pub/scm/libs/libcap/libcap.git"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -635,6 +833,15 @@
       "true"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -650,6 +857,15 @@
       "https"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -667,6 +883,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -685,6 +910,15 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -759,6 +993,15 @@
       "refs/tags/cap/v1.2.70"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.git fetch",
     "timeout": 1200.0,
@@ -774,6 +1017,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.git checkout",
     "timeout": 1200.0,
@@ -788,6 +1040,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.git rev-parse",
     "timeout": 300.0,
@@ -804,6 +1065,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.git clean",
     "timeout": 1200.0,
@@ -825,6 +1095,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -842,6 +1121,15 @@
       "4"
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-libs-libcap-libcap",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libcap.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -1050,6 +1338,15 @@
       "RECIPE[fuchsia::contrib/crosvm].resources/minijail.rename-parser-module.patch"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm/third_party/minijail",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "minijail.apply patch",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -1063,6 +1360,15 @@
       "RECIPE[fuchsia::contrib/crosvm].resources/minijail.skip-bindgen.patch"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm/third_party/minijail",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "minijail.apply patch (2)",
     "timeout": 300.0,
     "~followup_annotations": [

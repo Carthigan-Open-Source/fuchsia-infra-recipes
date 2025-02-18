@@ -11,6 +11,15 @@
       "https://fuchsia.googlesource.com/integration",
       "releases/targetbranch"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "check inputs.get target branch HEAD",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -541,6 +550,15 @@
       "releases/targetbranch"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "git fetch",
     "timeout": 1200.0
@@ -558,6 +576,15 @@
       "lkgrevision"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -573,6 +600,15 @@
       "origin/releases/targetbranch"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.get release versions on origin/releases/targetbranch",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -606,6 +642,15 @@
       "https://fuchsia.googlesource.com/integration",
       "releases/0.20120514.0.1"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.get remote tag",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -644,6 +689,15 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.git init",
     "timeout": 300.0,
@@ -660,6 +714,15 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.git remote",
     "timeout": 1200.0,
@@ -675,6 +738,15 @@
       "true"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -690,6 +762,15 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.enable packfiles",
     "timeout": 300.0,
@@ -708,6 +789,15 @@
       "lkgrevision"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.git fetch",
     "timeout": 1200.0,
@@ -723,6 +813,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.git checkout",
     "timeout": 1200.0,
@@ -737,6 +836,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.git rev-parse",
     "timeout": 300.0,
@@ -753,6 +861,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.git clean",
     "timeout": 1200.0,
@@ -774,6 +891,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -791,6 +917,15 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "resolve release version.checkout.submodule.git submodule update",
     "timeout": 600.0,

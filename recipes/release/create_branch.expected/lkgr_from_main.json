@@ -11,6 +11,15 @@
       "https://fuchsia.googlesource.com/integration",
       "releases/newbranch"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "check inputs.get remote branch",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -533,6 +542,15 @@
       "lkgrevision"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -566,6 +584,15 @@
       "https://fuchsia.googlesource.com/integration",
       "releases/0.20120514.0.1"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.get remote tag",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -590,6 +617,15 @@
       "lkgrevision"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "create release branch.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -603,6 +639,15 @@
       "--all"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "create release branch.git add",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -618,6 +663,15 @@
       "--allow-empty"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "create release branch.create release commit",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -631,6 +685,15 @@
       "releases/0.20120514.0.1"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "create release branch.tag release",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -644,6 +707,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "create release branch.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -660,6 +732,15 @@
       "refs/tags/releases/0.20120514.0.1"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "create release branch.push release",
     "timeout": 1200.0,
     "~followup_annotations": [

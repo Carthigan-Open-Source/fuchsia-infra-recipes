@@ -71,6 +71,15 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git init",
     "timeout": 300.0,
@@ -87,6 +96,15 @@
       "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git remote",
     "timeout": 1200.0,
@@ -102,6 +120,15 @@
       "true"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.set core.longpaths",
     "timeout": 300.0,
@@ -117,6 +144,15 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.enable packfiles",
     "timeout": 300.0,
@@ -194,6 +230,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.git init",
     "timeout": 300.0,
@@ -209,6 +254,15 @@
       "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -224,6 +278,15 @@
       "true"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -239,6 +302,15 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -256,6 +328,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -274,6 +355,15 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -348,6 +438,15 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git fetch",
     "timeout": 1200.0,
@@ -363,6 +462,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git checkout",
     "timeout": 1200.0,
@@ -377,6 +485,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "timeout": 300.0,
@@ -393,6 +510,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.git clean",
     "timeout": 1200.0,
@@ -414,6 +540,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -431,6 +566,15 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,

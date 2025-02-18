@@ -213,9 +213,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -246,9 +252,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -278,9 +288,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -310,9 +326,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -353,11 +375,6 @@
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -388,11 +405,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -424,11 +436,6 @@
       "[CACHE]/git/foo.googlesource.com-foo"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -455,9 +462,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -487,9 +500,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -519,9 +538,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -551,9 +576,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -585,9 +616,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -620,9 +657,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -656,11 +699,6 @@
       "[START_DIR]/foo-foo/.git/objects/info"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -691,11 +729,6 @@
       "[START_DIR]/foo-foo/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -727,11 +760,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -763,9 +791,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -795,9 +829,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -826,9 +866,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -859,9 +903,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -897,9 +947,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -928,9 +984,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -965,9 +1025,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1027,9 +1093,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1060,9 +1132,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1092,9 +1168,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1124,9 +1206,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1166,11 +1254,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1202,11 +1285,6 @@
       "[CACHE]/git/foo.googlesource.com-foo"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1233,9 +1311,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1265,9 +1349,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1297,9 +1387,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1329,9 +1425,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1363,9 +1465,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1398,9 +1506,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1434,11 +1548,6 @@
       "[START_DIR]/foo-foo/.git/objects/info"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1469,11 +1578,6 @@
       "[START_DIR]/foo-foo/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1505,11 +1609,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1541,9 +1640,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1573,9 +1678,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1604,9 +1715,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1637,9 +1752,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1675,9 +1796,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1706,9 +1833,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1743,9 +1874,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -1774,6 +1911,15 @@
       "deadbeef"
     ],
     "cwd": "[START_DIR]/foo-foo",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

@@ -338,6 +338,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -374,6 +381,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -409,6 +423,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -444,6 +465,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -601,6 +629,13 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -636,6 +671,13 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -671,6 +713,13 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -706,6 +755,13 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -743,6 +799,13 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -781,6 +844,13 @@
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -934,6 +1004,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -969,6 +1046,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1003,6 +1087,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1039,6 +1130,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1080,6 +1178,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1117,6 +1222,13 @@
     ],
     "cwd": "[START_DIR]\\src\\boringssl",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1519,6 +1631,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1555,6 +1674,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1590,6 +1716,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1625,6 +1758,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1743,6 +1883,13 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1778,6 +1925,13 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1813,6 +1967,13 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1848,6 +2009,13 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1885,6 +2053,13 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -1923,6 +2098,13 @@
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -2076,6 +2258,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -2111,6 +2300,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -2145,6 +2341,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -2181,6 +2384,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -2222,6 +2432,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -2259,6 +2476,13 @@
     ],
     "cwd": "[START_DIR]\\src\\cmake",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {

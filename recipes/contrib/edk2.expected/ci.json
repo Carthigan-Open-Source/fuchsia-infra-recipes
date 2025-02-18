@@ -42,6 +42,15 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -70,6 +79,15 @@
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -97,6 +115,15 @@
       "true"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -124,6 +151,15 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -249,6 +285,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -276,6 +321,15 @@
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -303,6 +357,15 @@
       "true"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -330,6 +393,15 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -359,6 +431,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -389,6 +470,15 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -512,6 +602,15 @@
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -539,6 +638,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -565,6 +673,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -593,6 +710,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -626,6 +752,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -656,6 +791,15 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -682,6 +826,15 @@
       "RECIPE[fuchsia::contrib/edk2].resources/ld-notext.patch"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -704,6 +857,15 @@
       "RECIPE[fuchsia::contrib/edk2].resources/no-maybe-uninitialized.patch"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -726,6 +888,15 @@
       "RECIPE[fuchsia::contrib/edk2].resources/no-lto.patch"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1123,6 +1294,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1165,6 +1343,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1206,6 +1391,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1247,6 +1439,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1383,6 +1582,13 @@
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1424,6 +1630,13 @@
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1465,6 +1678,13 @@
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1506,6 +1726,13 @@
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1549,6 +1776,13 @@
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1593,6 +1827,13 @@
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1772,6 +2013,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1813,6 +2061,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1853,6 +2108,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1895,6 +2157,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1942,6 +2211,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
@@ -1986,6 +2262,13 @@
     ],
     "cwd": "[START_DIR]/kernel-pub-scm-utils-util-linux-util-linux",
     "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
       "M4": "[START_DIR]/cipd/bin/m4",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",

@@ -11,6 +11,15 @@
       "https://fuchsia.googlesource.com/bar-integration",
       "releases/targetbranch"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "check inputs.get target branch HEAD",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -441,6 +450,15 @@
       "h3ll0"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -455,6 +473,15 @@
       "https://fuchsia.googlesource.com/bar-integration",
       "releases/0.20200101.0.2"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.get remote tag",
     "timeout": 600.0,
     "~followup_annotations": [

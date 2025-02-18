@@ -11,6 +11,15 @@
       "https://fuchsia.googlesource.com/bar-integration",
       "releases/targetbranch"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "check inputs.get target branch HEAD",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -441,6 +450,15 @@
       "h3ll0"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -455,6 +473,15 @@
       "https://fuchsia.googlesource.com/bar-integration",
       "releases/0.20200101.0.2"
     ],
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "resolve release version.get remote tag",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -673,6 +700,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration/infra/recipes",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "apply 1 cherry-pick.Ia123b.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -689,6 +725,15 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration/infra/recipes",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "apply 1 cherry-pick.Ia123b.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -702,6 +747,15 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration/infra/recipes",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "apply 1 cherry-pick.Ia123b.git cherry-pick",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -717,6 +771,15 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration/infra/recipes",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "apply 1 cherry-pick.Ia123b.get commit msg",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -734,6 +797,15 @@
       "HEAD:refs/heads/releases/targetbranch"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration/infra/recipes",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "apply 1 cherry-pick.git push",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -747,6 +819,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration/infra/recipes",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "apply 1 cherry-pick.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -831,6 +912,15 @@
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "name": "update integration.git commit",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -844,6 +934,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "update integration.git rev-parse",
     "timeout": 300.0,
@@ -858,6 +957,15 @@
       "releases/0.20200101.0.2"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "update integration.tag release",
     "timeout": 300.0,
@@ -875,6 +983,15 @@
       "refs/tags/releases/0.20200101.0.2"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "update integration.push release",
     "timeout": 1200.0,

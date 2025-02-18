@@ -228,6 +228,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.git init",
     "timeout": 300.0,
@@ -244,6 +253,15 @@
       "https://llvm.googlesource.com/third_party/ncurses"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.git remote",
     "timeout": 1200.0,
@@ -259,6 +277,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -274,6 +301,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.enable packfiles",
     "timeout": 300.0,
@@ -351,6 +387,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.cache.git init",
     "timeout": 300.0,
@@ -366,6 +411,15 @@
       "https://llvm.googlesource.com/third_party/ncurses"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -381,6 +435,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -396,6 +459,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -413,6 +485,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -431,6 +512,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -505,6 +595,15 @@
       "refs/tags/v6.4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.git fetch",
     "timeout": 1200.0,
@@ -520,6 +619,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.git checkout",
     "timeout": 1200.0,
@@ -534,6 +642,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.git rev-parse",
     "timeout": 300.0,
@@ -550,6 +667,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.git clean",
     "timeout": 1200.0,
@@ -571,6 +697,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -588,6 +723,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-ncurses",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "ncurses.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -809,6 +953,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.git init",
     "timeout": 300.0,
@@ -825,6 +978,15 @@
       "https://llvm.googlesource.com/third_party/libedit"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.git remote",
     "timeout": 1200.0,
@@ -840,6 +1002,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -855,6 +1026,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.enable packfiles",
     "timeout": 300.0,
@@ -913,6 +1093,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.cache.git init",
     "timeout": 300.0,
@@ -928,6 +1117,15 @@
       "https://llvm.googlesource.com/third_party/libedit"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -943,6 +1141,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -958,6 +1165,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -975,6 +1191,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -993,6 +1218,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -1067,6 +1301,15 @@
       "refs/tags/v20221030-3.1"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.git fetch",
     "timeout": 1200.0,
@@ -1082,6 +1325,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.git checkout",
     "timeout": 1200.0,
@@ -1096,6 +1348,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.git rev-parse",
     "timeout": 300.0,
@@ -1112,6 +1373,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.git clean",
     "timeout": 1200.0,
@@ -1133,6 +1403,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -1150,6 +1429,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libedit",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libedit.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -1310,6 +1598,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.git init",
     "timeout": 300.0,
@@ -1326,6 +1623,15 @@
       "https://llvm.googlesource.com/third_party/libffi"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.git remote",
     "timeout": 1200.0,
@@ -1341,6 +1647,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -1356,6 +1671,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.enable packfiles",
     "timeout": 300.0,
@@ -1414,6 +1738,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.cache.git init",
     "timeout": 300.0,
@@ -1429,6 +1762,15 @@
       "https://llvm.googlesource.com/third_party/libffi"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -1444,6 +1786,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -1459,6 +1810,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -1476,6 +1836,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -1494,6 +1863,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -1568,6 +1946,15 @@
       "refs/tags/v3.4.4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.git fetch",
     "timeout": 1200.0,
@@ -1583,6 +1970,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.git checkout",
     "timeout": 1200.0,
@@ -1597,6 +1993,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.git rev-parse",
     "timeout": 300.0,
@@ -1613,6 +2018,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.git clean",
     "timeout": 1200.0,
@@ -1634,6 +2048,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -1651,6 +2074,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-libffi",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libffi.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -1742,6 +2174,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.git init",
     "timeout": 300.0,
@@ -1758,6 +2199,15 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.git remote",
     "timeout": 1200.0,
@@ -1773,6 +2223,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -1788,6 +2247,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.enable packfiles",
     "timeout": 300.0,
@@ -1846,6 +2314,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.cache.git init",
     "timeout": 300.0,
@@ -1861,6 +2338,15 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -1876,6 +2362,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -1891,6 +2386,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -1908,6 +2412,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -1926,6 +2439,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -2000,6 +2522,15 @@
       "refs/tags/v2.9.12"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.git fetch",
     "timeout": 1200.0,
@@ -2015,6 +2546,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.git checkout",
     "timeout": 1200.0,
@@ -2029,6 +2569,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.git rev-parse",
     "timeout": 300.0,
@@ -2045,6 +2594,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.git clean",
     "timeout": 1200.0,
@@ -2066,6 +2624,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -2083,6 +2650,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-libxml2",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "libxml2.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -2326,6 +2902,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.git init",
     "timeout": 300.0,
@@ -2342,6 +2927,15 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.git remote",
     "timeout": 1200.0,
@@ -2357,6 +2951,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -2372,6 +2975,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.enable packfiles",
     "timeout": 300.0,
@@ -2430,6 +3042,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.cache.git init",
     "timeout": 300.0,
@@ -2445,6 +3066,15 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -2460,6 +3090,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -2475,6 +3114,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -2492,6 +3140,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -2510,6 +3167,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -2584,6 +3250,15 @@
       "refs/tags/v1.3.1"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.git fetch",
     "timeout": 1200.0,
@@ -2599,6 +3274,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.git checkout",
     "timeout": 1200.0,
@@ -2613,6 +3297,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.git rev-parse",
     "timeout": 300.0,
@@ -2629,6 +3322,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.git clean",
     "timeout": 1200.0,
@@ -2650,6 +3352,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -2667,6 +3378,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zlib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zlib.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -2852,6 +3572,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.git init",
     "timeout": 300.0,
@@ -2868,6 +3597,15 @@
       "https://llvm.googlesource.com/third_party/cpython"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.git remote",
     "timeout": 1200.0,
@@ -2883,6 +3621,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -2898,6 +3645,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.enable packfiles",
     "timeout": 300.0,
@@ -2956,6 +3712,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.cache.git init",
     "timeout": 300.0,
@@ -2971,6 +3736,15 @@
       "https://llvm.googlesource.com/third_party/cpython"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -2986,6 +3760,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -3001,6 +3784,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -3018,6 +3810,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -3036,6 +3837,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -3110,6 +3920,15 @@
       "refs/tags/v3.11.4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.git fetch",
     "timeout": 1200.0,
@@ -3125,6 +3944,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.git checkout",
     "timeout": 1200.0,
@@ -3139,6 +3967,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.git rev-parse",
     "timeout": 300.0,
@@ -3155,6 +3992,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.git clean",
     "timeout": 1200.0,
@@ -3176,6 +4022,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -3193,6 +4048,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpython",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpython.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -3298,6 +4162,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.git init",
     "timeout": 300.0,
@@ -3314,6 +4187,15 @@
       "https://fuchsia.googlesource.com/third_party/zstd"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.git remote",
     "timeout": 1200.0,
@@ -3329,6 +4211,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -3344,6 +4235,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.enable packfiles",
     "timeout": 300.0,
@@ -3402,6 +4302,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.cache.git init",
     "timeout": 300.0,
@@ -3417,6 +4326,15 @@
       "https://fuchsia.googlesource.com/third_party/zstd"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -3432,6 +4350,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -3447,6 +4374,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -3464,6 +4400,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -3482,6 +4427,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -3555,6 +4509,15 @@
       "origin"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.git fetch",
     "timeout": 1200.0,
@@ -3570,6 +4533,15 @@
       "63779c798237346c2b245c546c40b72a5a5913fe"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.git checkout",
     "timeout": 1200.0,
@@ -3584,6 +4556,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.git rev-parse",
     "timeout": 300.0,
@@ -3600,6 +4581,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.git clean",
     "timeout": 1200.0,
@@ -3621,6 +4611,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -3638,6 +4637,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-zstd",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "zstd.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -3787,6 +4795,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.git init",
     "timeout": 300.0,
@@ -3803,6 +4820,15 @@
       "https://fuchsia.googlesource.com/third_party/yasm"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.git remote",
     "timeout": 1200.0,
@@ -3818,6 +4844,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -3833,6 +4868,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.enable packfiles",
     "timeout": 300.0,
@@ -3891,6 +4935,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.cache.git init",
     "timeout": 300.0,
@@ -3906,6 +4959,15 @@
       "https://fuchsia.googlesource.com/third_party/yasm"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -3921,6 +4983,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -3936,6 +5007,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -3953,6 +5033,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -3971,6 +5060,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -4045,6 +5143,15 @@
       "refs/tags/v1.3.0"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.git fetch",
     "timeout": 1200.0,
@@ -4060,6 +5167,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.git checkout",
     "timeout": 1200.0,
@@ -4074,6 +5190,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.git rev-parse",
     "timeout": 300.0,
@@ -4090,6 +5215,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.git clean",
     "timeout": 1200.0,
@@ -4111,6 +5245,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -4128,6 +5271,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-yasm",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "yasm.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -4307,6 +5459,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.git init",
     "timeout": 300.0,
@@ -4323,6 +5484,15 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.git remote",
     "timeout": 1200.0,
@@ -4338,6 +5508,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -4353,6 +5532,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.enable packfiles",
     "timeout": 300.0,
@@ -4411,6 +5599,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.cache.git init",
     "timeout": 300.0,
@@ -4426,6 +5623,15 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -4441,6 +5647,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -4456,6 +5671,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -4473,6 +5697,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -4491,6 +5724,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -4564,6 +5806,15 @@
       "origin"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.git fetch",
     "timeout": 1200.0,
@@ -4579,6 +5830,15 @@
       "01d195bd03bfff54dc99c0df0858197c71d35417"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.git checkout",
     "timeout": 1200.0,
@@ -4593,6 +5853,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.git rev-parse",
     "timeout": 300.0,
@@ -4609,6 +5878,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.git clean",
     "timeout": 1200.0,
@@ -4630,6 +5908,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -4647,6 +5934,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "boringssl.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -4796,6 +6092,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.git init",
     "timeout": 300.0,
@@ -4812,6 +6117,15 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.git remote",
     "timeout": 1200.0,
@@ -4827,6 +6141,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -4842,6 +6165,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.enable packfiles",
     "timeout": 300.0,
@@ -4900,6 +6232,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.cache.git init",
     "timeout": 300.0,
@@ -4915,6 +6256,15 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -4930,6 +6280,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -4945,6 +6304,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -4962,6 +6330,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -4980,6 +6357,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -5054,6 +6440,15 @@
       "refs/tags/curl-7_82_0"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.git fetch",
     "timeout": 1200.0,
@@ -5069,6 +6464,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.git checkout",
     "timeout": 1200.0,
@@ -5083,6 +6487,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.git rev-parse",
     "timeout": 300.0,
@@ -5099,6 +6512,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.git clean",
     "timeout": 1200.0,
@@ -5120,6 +6542,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -5137,6 +6568,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-curl",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "curl.checkout.submodule.git submodule update",
     "timeout": 600.0,
@@ -5407,6 +6847,15 @@
       "init"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.git init",
     "timeout": 300.0,
@@ -5423,6 +6872,15 @@
       "https://llvm.googlesource.com/third_party/cpp-httplib"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.git remote",
     "timeout": 1200.0,
@@ -5438,6 +6896,15 @@
       "true"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.set core.longpaths",
     "timeout": 300.0,
@@ -5453,6 +6920,15 @@
       "https"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.enable packfiles",
     "timeout": 300.0,
@@ -5511,6 +6987,15 @@
       "--bare"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.cache.git init",
     "timeout": 300.0,
@@ -5526,6 +7011,15 @@
       "https://llvm.googlesource.com/third_party/cpp-httplib"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.cache.remote set-url",
     "timeout": 300.0,
@@ -5541,6 +7035,15 @@
       "true"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.cache.set core.longpaths",
     "timeout": 300.0,
@@ -5556,6 +7059,15 @@
       "https"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.cache.enable packfiles",
     "timeout": 300.0,
@@ -5573,6 +7085,15 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.cache.replace fetch configs",
     "timeout": 300.0,
@@ -5591,6 +7112,15 @@
       "origin"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.cache.git fetch",
     "timeout": 1200.0,
@@ -5665,6 +7195,15 @@
       "refs/tags/v0.12.2"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.git fetch",
     "timeout": 1200.0,
@@ -5680,6 +7219,15 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.git checkout",
     "timeout": 1200.0,
@@ -5694,6 +7242,15 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.git rev-parse",
     "timeout": 300.0,
@@ -5710,6 +7267,15 @@
       "-x"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.git clean",
     "timeout": 1200.0,
@@ -5731,6 +7297,15 @@
       "sync"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.submodule.git submodule sync",
     "timeout": 1200.0,
@@ -5748,6 +7323,15 @@
       "4"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-cpp-httplib",
+    "env": {
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
     "infra_step": true,
     "name": "cpp-httplib.checkout.submodule.git submodule update",
     "timeout": 600.0,

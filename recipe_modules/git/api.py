@@ -28,11 +28,13 @@ class GitApi(recipe_api.RecipeApi):
         super().__init__(*args, **kwargs)
         self._trace = props.trace
 
-    def __call__(self, step_name, *args, **kwargs):
+    def __call__(self, step_name, *args, config=None, **kwargs):
         """Return a git command step.
 
         Args:
           step_name (str): Name of the step.
+          config (dict or None): Key-value mapping of git configs to set during
+            this step.
         """
         trace = kwargs.pop("trace", self._trace)
 
@@ -60,10 +62,21 @@ class GitApi(recipe_api.RecipeApi):
                 env[var] = log
                 logs.append(log)
 
-        cmd = ["git"]
-        for k, v in sorted(kwargs.pop("config", {}).items()):
-            cmd.extend(["-c", f"{k}={v}"])
-        cmd += list(args)
+        config = config or {}
+        # Disable automatic garbage collection. It makes come Git commands
+        # occasionally take a very long time, and is unnecessary in
+        # infrastructure where checkouts are generally short-lived.
+        config.setdefault("gc.auto", "0")
+        config.setdefault("gc.autoDetach", "0")
+        config.setdefault("gc.autoPackLimit", "0")
+
+        env["GIT_CONFIG_COUNT"] = len(config)
+        for i, (k, v) in enumerate(sorted(config.items())):
+            env[f"GIT_CONFIG_KEY_{i}"] = k
+            env[f"GIT_CONFIG_VALUE_{i}"] = v
+
+        cmd = ["git"] + list(args)
+
         # Default timeout for generic git operations.
         kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
         with self.m.context(env=env):

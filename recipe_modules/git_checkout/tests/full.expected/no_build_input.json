@@ -31,9 +31,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.git init",
@@ -52,9 +58,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "name": "checkout.git remote",
@@ -72,9 +82,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.set core.longpaths",
@@ -92,9 +108,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.disable packfiles",
@@ -123,11 +145,6 @@
       "[CACHE]/git"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
@@ -146,11 +163,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
@@ -170,11 +182,6 @@
       "[CACHE]/git/foo.googlesource.com-foo"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
@@ -189,9 +196,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.cache.git init",
@@ -209,9 +222,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
@@ -229,9 +248,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.cache.set core.longpaths",
@@ -249,9 +274,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.cache.disable packfiles",
@@ -271,9 +302,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.cache.replace fetch configs",
@@ -294,9 +331,15 @@
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.cache.git fetch",
@@ -318,11 +361,6 @@
       "[START_DIR]/foo-foo/.git/objects/info"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
@@ -341,11 +379,6 @@
       "[START_DIR]/foo-foo/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
@@ -365,11 +398,6 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/foo-foo",
-    "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
-    },
     "infra_step": true,
     "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
@@ -389,9 +417,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.git fetch",
@@ -409,9 +443,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.git checkout",
@@ -428,9 +468,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "name": "checkout.git rev-parse",
@@ -449,9 +493,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.git clean",
@@ -475,9 +525,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
@@ -494,9 +550,13 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
     "name": "checkout.submodule.submodule status",
@@ -519,9 +579,15 @@
     ],
     "cwd": "[START_DIR]/foo-foo",
     "env": {
-      "GIT_CONFIG_COUNT": "1",
-      "GIT_CONFIG_KEY_0": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
