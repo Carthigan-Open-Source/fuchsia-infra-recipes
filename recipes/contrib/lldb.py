@@ -209,13 +209,15 @@ def RunSteps(
                 libedit_install_dir = host_dep_libs.libedit.build(
                     host_triple, ncurses_install_dir
                 )
+                curses_libraries = ncurses_install_dir / "lib" / "libncurses.a"
                 options.extend(
                     [
                         "-DLLDB_ENABLE_CURSES=ON",
                         "-DLLDB_EDITLINE_USE_WCHAR=ON",
                         f"-DCURSES_INCLUDE_DIRS={ncurses_install_dir / 'include'};{ncurses_install_dir / 'include' / 'ncurses'}",
-                        f"-DCURSES_LIBRARIES={ncurses_install_dir / 'lib' / 'libncurses.a'}",
+                        f"-DCURSES_LIBRARIES={curses_libraries}",
                         f"-DPANEL_LIBRARIES={ncurses_install_dir / 'lib' / 'libpanel.a'}",
+                        f"-DTINFO_LIBRARIES={curses_libraries}",
                         "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
                         f"-DTerminfo_LIBRARIES={ncurses_install_dir / 'lib' / 'libncurses.a'}",
                         "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",

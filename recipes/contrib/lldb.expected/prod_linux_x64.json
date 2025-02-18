@@ -17159,6 +17159,7 @@
       "-DCURSES_INCLUDE_DIRS=[START_DIR]/install-ncurses-x86_64-linux-gnu/include;[START_DIR]/install-ncurses-x86_64-linux-gnu/include/ncurses",
       "-DCURSES_LIBRARIES=[START_DIR]/install-ncurses-x86_64-linux-gnu/lib/libncurses.a",
       "-DPANEL_LIBRARIES=[START_DIR]/install-ncurses-x86_64-linux-gnu/lib/libpanel.a",
+      "-DTINFO_LIBRARIES=[START_DIR]/install-ncurses-x86_64-linux-gnu/lib/libncurses.a",
       "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
       "-DTerminfo_LIBRARIES=[START_DIR]/install-ncurses-x86_64-linux-gnu/lib/libncurses.a",
       "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
