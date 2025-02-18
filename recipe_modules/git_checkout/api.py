@@ -24,7 +24,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         revision=None,
         ignore_build_input=False,
         step_name="checkout",
-        submodule_timeout=datetime.timedelta(minutes=10),
+        submodule_timeout=datetime.timedelta(minutes=20),
         **kwargs,
     ):
         """Clone a repository using git, respecting the Buildbucket input.
@@ -133,7 +133,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         submodules=True,
         submodule_force=False,
         submodule_paths=None,
-        submodule_timeout=datetime.timedelta(minutes=20),
+        submodule_timeout=None,
         remote="origin",
         cache=True,
         depth=None,

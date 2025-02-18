@@ -298,7 +298,7 @@
     },
     "infra_step": true,
     "name": "checkout base revision.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -2329,7 +2329,7 @@
       }
     },
     "name": "build llvm dependencies.zlib.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3409,7 +3409,7 @@
       }
     },
     "name": "build llvm dependencies.zstd.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

@@ -666,7 +666,7 @@
     },
     "infra_step": true,
     "name": "checkout rustc_demangle.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1607,7 +1607,7 @@
     },
     "infra_step": true,
     "name": "checkout breakpad.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2631,7 +2631,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3906,7 +3906,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

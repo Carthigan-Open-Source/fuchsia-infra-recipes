@@ -734,7 +734,7 @@
     },
     "infra_step": true,
     "name": "ncurses.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1440,7 +1440,7 @@
     },
     "infra_step": true,
     "name": "libedit.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2085,7 +2085,7 @@
     },
     "infra_step": true,
     "name": "libffi.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2661,7 +2661,7 @@
     },
     "infra_step": true,
     "name": "libxml2.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3389,7 +3389,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4059,7 +4059,7 @@
     },
     "infra_step": true,
     "name": "cpython.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4648,7 +4648,7 @@
     },
     "infra_step": true,
     "name": "zstd.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5282,7 +5282,7 @@
     },
     "infra_step": true,
     "name": "yasm.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5945,7 +5945,7 @@
     },
     "infra_step": true,
     "name": "boringssl.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6579,7 +6579,7 @@
     },
     "infra_step": true,
     "name": "curl.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7334,7 +7334,7 @@
     },
     "infra_step": true,
     "name": "cpp-httplib.checkout.submodule.git submodule update",
-    "timeout": 600.0,
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
