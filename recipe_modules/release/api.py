@@ -76,7 +76,7 @@ class ReleaseVersion:
         Default values can be overridden to restrict regexp matching.
         """
         # pylint: disable=anomalous-backslash-in-string
-        return cls._TEMPLATE.replace(".", "\.").format(
+        return cls._TEMPLATE.replace(".", r"\.").format(
             major=f"(?P<major>{major})",
             date=f"(?P<date>{date})",
             release=f"(?P<release>{release})",
