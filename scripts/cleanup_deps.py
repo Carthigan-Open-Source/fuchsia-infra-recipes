@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import typing
+import warnings
 
 
 def main():
@@ -241,6 +242,17 @@ class FileWithDEPS:
             f.writelines(self.new_lines)
 
 
+def _parse(path):
+    with open(path) as f:
+        try:
+            # Turn all warnings into errors. (No filtering arguments are supplied
+            # so all warnings are matched.)
+            warnings.filterwarnings("error")
+            return ast.parse(f.read(), filename=path)
+        finally:
+            warnings.resetwarnings()
+
+
 def analyze_recipe(path, repo_name):
     """Check for unused DEPS in a recipe file.
 
@@ -254,8 +266,7 @@ def analyze_recipe(path, repo_name):
         # recipe file, so skip it.
         return recipe_file
 
-    with open(path) as f:
-        tree = ast.parse(f.read())
+    tree = _parse(path)
 
     recipe_file.used_deps.update(find_usages(tree))
 
@@ -294,8 +305,7 @@ def analyze_module(module_dir, repo_name):
                 continue
             path = os.path.join(subdir, relpath)
 
-            with open(path) as f:
-                tree = ast.parse(f.read())
+            tree = _parse(path)
 
             usages = set(find_usages(tree))
             usages.difference_update({module_name, f"{repo_name}/{module_name}"})
