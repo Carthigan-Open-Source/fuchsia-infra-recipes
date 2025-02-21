@@ -225,7 +225,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         )
 
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
-        led_data = led_data.then("edit", "-ex", "-luci.non_production")
         build = Build(api=self.m, name=builder.builder, led_data=led_data)
 
         if orig_build.input.properties["recipe"] == "recipes":
