@@ -347,6 +347,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         cfg = self.m.luci_config.commit_queue(
             project=project,
             config_name=cq_config_name,
+            allow_unknown_fields=True,
         )
 
         for group in cfg.config_groups:
