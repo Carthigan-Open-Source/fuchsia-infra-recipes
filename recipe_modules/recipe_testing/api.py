@@ -39,7 +39,11 @@ class Build:
 
     def use_realms(self):
         self._led_data = self._led_data.then(
-            "edit", "-experiment", "luci.use_realms=true"
+            "edit",
+            "-experiment",
+            "luci.use_realms=true",
+            "-experiment",
+            "luci.non_production=false",
         )
 
     def set_properties(self, properties):

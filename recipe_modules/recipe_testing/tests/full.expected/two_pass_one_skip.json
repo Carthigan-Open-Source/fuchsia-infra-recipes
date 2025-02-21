@@ -1406,7 +1406,9 @@
       "led",
       "edit",
       "-experiment",
-      "luci.use_realms=true"
+      "luci.use_realms=true",
+      "-experiment",
+      "luci.non_production=false"
     ],
     "luci_context": {
       "realm": {
@@ -1926,7 +1928,9 @@
       "led",
       "edit",
       "-experiment",
-      "luci.use_realms=true"
+      "luci.use_realms=true",
+      "-experiment",
+      "luci.non_production=false"
     ],
     "luci_context": {
       "realm": {
