@@ -418,7 +418,7 @@
       "git",
       "checkout",
       "-f",
-      "dc2488b3f3276d5a945f211916beb943f6051383"
+      "304f2a68675abf803d6fb83e5ec6833310947c24"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
     "env": {

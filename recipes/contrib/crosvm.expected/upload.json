@@ -418,7 +418,7 @@
       "git",
       "checkout",
       "-f",
-      "dc2488b3f3276d5a945f211916beb943f6051383"
+      "304f2a68675abf803d6fb83e5ec6833310947c24"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
     "env": {
@@ -1570,7 +1570,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"dc2488b3f3276d5a945f211916beb943f6051383\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"304f2a68675abf803d6fb83e5ec6833310947c24\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/crosvm/linux-amd64\"@@@"
     ]
@@ -1607,12 +1607,12 @@
       "search",
       "fuchsia/third_party/crosvm/linux-amd64",
       "-tag",
-      "git_revision:dc2488b3f3276d5a945f211916beb943f6051383",
+      "git_revision:304f2a68675abf803d6fb83e5ec6833310947c24",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "cipd.cipd search fuchsia/third_party/crosvm/linux-amd64 git_revision:dc2488b3f3276d5a945f211916beb943f6051383",
+    "name": "cipd.cipd search fuchsia/third_party/crosvm/linux-amd64 git_revision:304f2a68675abf803d6fb83e5ec6833310947c24",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1629,7 +1629,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:dc2488b3f3276d5a945f211916beb943f6051383",
+      "git_revision:304f2a68675abf803d6fb83e5ec6833310947c24",
       "-metadata",
       "build_id:0",
       "-metadata",

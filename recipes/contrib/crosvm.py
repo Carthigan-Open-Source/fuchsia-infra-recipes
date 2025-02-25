@@ -32,7 +32,7 @@ RECIPE_SALT = ""
 # 'known good'.
 CROSVM_REPO = "https://chromium.googlesource.com/crosvm/crosvm"
 CROSVM_REF = "refs/heads/main"
-CROSVM_REVISION = "dc2488b3f3276d5a945f211916beb943f6051383"
+CROSVM_REVISION = "304f2a68675abf803d6fb83e5ec6833310947c24"
 
 # Comma-separated list of crosvm build features.
 #
