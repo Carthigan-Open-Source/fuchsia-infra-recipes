@@ -69,7 +69,6 @@ CODE_COVERAGE_BUCKET = "code-coverage-data"
 CODE_COVERAGE_PATH = "{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata"
 COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
-CTF_COVERAGE_BUILDER = "fuchsia-ctf-coverage"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
@@ -90,7 +89,7 @@ def RunSteps(api, props):
         with api.step.nest("get builders to launch") as pres:
             # For CTF coverage, we don't care about the changed files and always
             # want to launch the coverage builders.
-            launch_all = props.collect_absolute or is_ctf_coverage(api)
+            launch_all = props.collect_absolute or props.is_ctf_coverage
             builder_names = builders_by_filetype(
                 api, props.coverage_builders, launch_all
             )
@@ -129,7 +128,7 @@ def RunSteps(api, props):
     )
 
     instrumentation_files = [] if props.collect_absolute else checkout.changed_files()
-    if is_ctf_coverage(api):
+    if props.is_ctf_coverage:
         profile_source_list = api.file.read_json(
             "read profile source list",
             gn_results.build_dir / SDK_SOURCE_LIST,
@@ -229,7 +228,7 @@ def RunSteps(api, props):
                 build_ids_to_labels.update(build_ids_json)
 
                 # Collect FIDL mapping and PlaSA definition for CTF coverage.
-                if is_ctf_coverage(api):
+                if props.is_ctf_coverage:
                     if fidl_api_mapping_list is None:
                         fidl_api_mapping_list = download_artifact(
                             api, FIDL_API_MAPPING_LIST, build.id, errors
@@ -319,6 +318,7 @@ def RunSteps(api, props):
                 instrumentation_files=instrumentation_files,
                 build_ids_to_labels=build_ids_to_labels,
                 malformed_tests_allowlist=malformed_tests_allowlist,
+                is_ctf_coverage=props.is_ctf_coverage,
                 fidl_api_mapping_list=fidl_api_mapping_list,
                 plasa_list=plasa_list,
                 use_authenticated_url=props.use_authenticated_url,
@@ -398,10 +398,6 @@ def collect_builds(api, build_ids, eager=False):
         return [build.build_proto for build in builds.values()]
 
 
-def is_ctf_coverage(api):
-    return api.buildbucket.build.builder.builder == CTF_COVERAGE_BUILDER
-
-
 def upload_incremental(api, test_coverage, build_dir):
     change = api.buildbucket.build.input.gerrit_changes[0]
     tool_path = api.cipd_ensure(
@@ -471,6 +467,7 @@ def process_coverage(
     instrumentation_files,
     build_ids_to_labels,
     malformed_tests_allowlist,
+    is_ctf_coverage,
     fidl_api_mapping_list=None,
     plasa_list=None,
     use_authenticated_url=False,
@@ -549,7 +546,7 @@ def process_coverage(
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
-    if is_ctf_coverage(api):
+    if is_ctf_coverage:
         cmd.append("-skip-functions=false")
 
     try:
@@ -559,7 +556,7 @@ def process_coverage(
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if not is_ctf_coverage(api):
+    if not is_ctf_coverage:
         if (
             not api.buildbucket.build.input.gerrit_changes
             and gitiles_commit.host
@@ -604,11 +601,7 @@ def process_coverage(
     # service for internal builders until permissions are granted.
     if api.buildbucket_util.is_dev_or_try and not use_authenticated_url:
         upload_incremental(api, test_coverage, build_dir)
-    elif (
-        absolute_coverage_args
-        and not is_ctf_coverage(api)
-        and not use_authenticated_url
-    ):
+    elif absolute_coverage_args and not is_ctf_coverage and not use_authenticated_url:
         # TODO(fxbug.dev/90510): Remove when issue is fixed.
         # Split test_coverage to upload in smaller chunks.
         # Data looks like {"data": [{"files": []}]}. We want to split by files.
@@ -665,7 +658,7 @@ def process_coverage(
         # be available for postprocessing. Also upload the source list to see
         # which files are missing tests completely and are thus not included in
         # the coverage report.
-        if is_ctf_coverage(api):
+        if is_ctf_coverage:
             api.file.move("move test coverage to output dir", test_coverage, output_dir)
             api.file.move(
                 "move source list to output dir",
@@ -926,10 +919,9 @@ def GenTests(api):
         api.buildbucket_util.test(
             "default_ctf",
             tryjob=False,
-            builder="fuchsia-ctf-coverage",
             status="FAILURE",
         )
-        + properties()
+        + properties(is_ctf_coverage=True)
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],

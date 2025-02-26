@@ -1039,7 +1039,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "BUILDBUCKET_BUILDER": "fuchsia/ci/fuchsia-ctf-coverage",
+      "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
       "BUILDBUCKET_ID": "8945511751514863184",
       "HOME": "[CLEANUP]",
       "XDG_CACHE_HOME": "[CLEANUP]",
