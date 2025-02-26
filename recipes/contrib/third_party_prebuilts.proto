@@ -27,4 +27,7 @@ message InputProperties {
   // pairings of the form '<src>=<CIPD path>'; see recipe documentation for more
   // details.
   string cipd_pkg_name = 6;
+
+  // Whether to upload to CIPD.
+  bool dry_run = 7;
 }
