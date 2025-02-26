@@ -47,4 +47,7 @@ message InputProperties {
 
   // Whether to use the authenticated URL for viewing the HTML report in GCS.
   bool use_authenticated_url = 10;
+
+  // Whether to collect CTF coverage.
+  bool is_ctf_coverage = 11;
 }
