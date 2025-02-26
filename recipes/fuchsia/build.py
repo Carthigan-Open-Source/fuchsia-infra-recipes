@@ -560,7 +560,10 @@ def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
             pkg_root=root_dir,
             refs=[cipd_ref] if cipd_ref else None,
             metadata=[("version", str(checkout.release_version))],
-            search_tag={"git_revision": checkout.integration_revision},
+            search_tag={
+                "git_revision": checkout.integration_revision,
+                "version": str(checkout.release_version),
+            },
         )
     else:
         cas_digest = api.cas_util.upload(root_dir)
