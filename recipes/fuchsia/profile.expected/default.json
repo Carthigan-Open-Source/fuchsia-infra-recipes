@@ -2239,7 +2239,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/profile.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/instrumentation/profile/test\", \"root\": \"[CLEANUP]/profdata_tmp_1/default.profdata\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/profile.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/instrumentation/profile/test\", \"root\": \"[CLEANUP]/profdata_tmp_1\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/profile.pkg",
       "-hash-algo",

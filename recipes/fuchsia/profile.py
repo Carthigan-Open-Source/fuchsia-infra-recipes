@@ -180,7 +180,7 @@ def RunSteps(api, props):
         if props.cipd_package:
             api.cipd_util.upload_package(
                 props.cipd_package,
-                profile_path,
+                profile_dir,
                 search_tag={"git_revision": checkout.integration_revision},
             )
 
