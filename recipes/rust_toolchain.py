@@ -91,6 +91,12 @@ def RunSteps(api, props):
     with api.context(cwd=rust_dir):
         api.git.fetch(repository="origin")
 
+    # FIXME(b/399417231): We can remove this once
+    # https://github.com/rust-lang/rust/pull/137583, and our stage0 has
+    # advanced passed this patch.
+    with api.context(cwd=rust_dir):
+        api.git.apply_patchfile(api.resource("filter-rustc-perf.patch"))
+
     host_platform = api.cipd_util.platform_name
     use_breakpad = host_platform == "linux-amd64"
     # TODO: remove this once all Rust builders set the llvm_revision
