@@ -17,4 +17,8 @@ message Options {
   // Relative directory within the checkout containing generated files for all
   // projects.
   string generated_dir = 3;
+
+  // Wrapper script to generate configs instead of using `lucicfg generate
+  // <file>`. Only used in error messages.
+  string generate_script = 4;
 }

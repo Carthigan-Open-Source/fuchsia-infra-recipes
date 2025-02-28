@@ -64,11 +64,13 @@ def GenTests(api):
         api.buildbucket_util.test(
             "first_file_invalid", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
-        + properties()
+        + properties(generate_script="config/generate.sh")
         + api.step_data(
             "validate.main.star",
             retcode=1,
-            stderr=api.raw_io.output_text("error!"),
+            stderr=api.raw_io.output_text(
+                'generated files not up-to-date, run `lucicfg generate "dir/file"` to fix'
+            ),
         )
         + api.post_process(post_process.MustRun, "validate.dev.star")
         # Make sure we patch in the triggering change, since this is a tryjob.

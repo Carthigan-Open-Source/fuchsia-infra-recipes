@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
+
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -58,7 +60,13 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("validate"), self.m.defer.context() as defer:
             for relative_path in opts.starlark_paths:
-                defer(self._validate, checkout_root, lucicfg_path, relative_path)
+                defer(
+                    self._validate,
+                    checkout_root,
+                    lucicfg_path,
+                    relative_path,
+                    opts.generate_script,
+                )
 
         # The LUCI Config service tracks the "main" branch of all config repos, so
         # we should skip the race condition check if we're running on a branch other
@@ -78,7 +86,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                     checkout_root / opts.generated_dir
                 )
 
-    def _validate(self, checkout_root, lucicfg_path, rel_starlark_path):
+    def _validate(
+        self, checkout_root, lucicfg_path, rel_starlark_path, generate_script
+    ):
         # Run within the checkout root so we can pass a relative path to
         # lucicfg, so any error messages will include relative paths rather than
         # system-specific absolute paths.
@@ -97,15 +107,24 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 ok_ret=(0, 1),
                 stderr=self.m.raw_io.output_text(add_output_log=True),
             )
-            if ret.retcode:
-                ret.presentation.status = self.m.step.FAILURE
-                raise self.m.step.StepFailure(
-                    "`lucicfg validate` failed:\n\n"
-                    + self.m.buildbucket_util.summary_message(
-                        ret.stderr.strip(),
-                        truncation_message="(truncated, see stderr for full output)",
-                    )
+        if ret.retcode:
+            ret.presentation.status = self.m.step.FAILURE
+            stderr = ret.stderr.strip()
+            if generate_script:
+                # Replace instructions to run `lucicfg generate "file"` with an
+                # instruction to run a wrapper script instead, if one is
+                # configured. This is a bit fragile since it assumes the lucicfg
+                # output contains a certain string if the files need to be
+                # regenerated, but it's fine since it's not the end of the world
+                # if this breaks, it's just a UX enhancement.
+                stderr = re.sub(r'lucicfg generate ".*"', generate_script, stderr)
+            raise self.m.step.StepFailure(
+                "`lucicfg validate` failed:\n\n"
+                + self.m.buildbucket_util.summary_message(
+                    stderr,
+                    truncation_message="(truncated, see stderr for full output)",
                 )
+            )
 
     def _check_for_deployment_race_conditions(self, generated_dir):
         """
