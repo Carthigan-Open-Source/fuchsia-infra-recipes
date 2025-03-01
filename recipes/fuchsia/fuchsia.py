@@ -383,18 +383,18 @@ def run_with_local_build(api, spec, props):
             continue
         shards.append(shard)
 
+    shards_to_run = [s for s in shards if not s.should_skip]
+    if not shards_to_run:  # pragma: no cover
+        raise api.step.StepFailure("there are no shards to run")
+
     artifacts = fint_set_artifacts_pb2.SetArtifacts(
-        metadata=shards[0].build_metadata,
+        metadata=shards_to_run[0].build_metadata,
     )
     build_results = api.build.build_results(
         build_dir=local_build_dir,
         checkout=checkout,
         gn_results=api.build.gn_results(local_build_dir, artifacts),
     )
-
-    shards_to_run = [s for s in shards if not s.should_skip]
-    if not shards_to_run:  # pragma: no cover
-        raise api.step.StepFailure("there are no shards to run")
 
     with api.step.nest("construct task requests"):
         task_requests = api.testing_requests.task_requests(
