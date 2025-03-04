@@ -68,4 +68,7 @@ message InputProperties {
 
   // The relative path to the build dir within the CAS archive specified above.
   string local_build_dir = 10;
+
+  // Whether to compute CTF FIDL coverage.
+  bool run_ctf_fidl_coverage = 11;
 }
