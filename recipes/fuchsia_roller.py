@@ -99,6 +99,12 @@ def RunSteps(api, props):
             new_rev=new_rev,
             gerrit_host=origin_host,
         )
+
+        pres = api.step.empty("roll output properties").presentation
+        pres.properties[f"{props.import_in}[{props.import_from}]"] = (
+            roll.output_property()
+        )
+
         author_override = api.git_roll_util.get_author_override(roll)
         commit_message = api.roll_commit_message.format(
             roll,

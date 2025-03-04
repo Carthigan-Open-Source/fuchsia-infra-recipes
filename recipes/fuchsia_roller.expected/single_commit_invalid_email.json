@@ -973,6 +973,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "roll output properties",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@stem[fuchsia]@{\"name\": \"fuchsia\", \"new\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", \"old\": \"123abc\", \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"}@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "ls-files",
