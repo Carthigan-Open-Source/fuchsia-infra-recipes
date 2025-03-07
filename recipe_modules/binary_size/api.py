@@ -142,7 +142,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
             gitiles_remote (str): Gitiles remote for base commit.
             base_commit (str): Base commit as sha1.
             ci_builder (builder_pb2.BuilderID): CI builder to inspect.
-            tool (str): Path to ffx tool.
+            tool (str): Path to ffx-assembly subtool.
             build_dir (str): Path to build directory of this build.
 
         Output:
@@ -189,8 +189,6 @@ class BinarySizeApi(recipe_api.RecipeApi):
             "run product size diff",
             [
                 tool,
-                "--config",
-                "assembly_enabled=true",
                 "assembly",
                 "size-check",
                 "product",

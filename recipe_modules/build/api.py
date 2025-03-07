@@ -568,7 +568,7 @@ class _FuchsiaBuildResults:
                     bucket=ci_bucket,
                     builder=ci_builder or self._api.buildbucket.build.builder.builder,
                 ),
-                self.tool("ffx"),
+                self.tool("ffx-assembly"),
                 self.build_dir,
             )
 

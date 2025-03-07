@@ -258,9 +258,7 @@
   },
   {
     "cmd": [
-      "ffx",
-      "--config",
-      "assembly_enabled=true",
+      "ffx-assembly",
       "assembly",
       "size-check",
       "product",

@@ -41,7 +41,7 @@ def RunSteps(api):
             bucket="ci",
             builder="size-builder",
         ),
-        "ffx",
+        "ffx-assembly",
         api.path.start_dir,
     )
 
