@@ -36,6 +36,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         "shard test specs",
         testsharder_path="path/to/testsharder",
         build_dir=api.path.start_dir / "out",
+        checkout_dir=api.path.start_dir,
         params_file=api.path.start_dir / "params-file",
         modifiers=modifiers,
         output_file=api.path.start_dir / "leak_output_here",

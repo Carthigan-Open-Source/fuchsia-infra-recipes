@@ -453,6 +453,7 @@ def run_build_steps(
             "create test shards",
             testsharder_path=build_results.tool("testsharder"),
             build_dir=build_results.build_dir,
+            checkout_dir=checkout.root_dir,
             params_file=checkout.root_dir / spec.test.testsharder_params_path,
             modifiers=modifiers,
             use_affected_tests=use_affected_tests,

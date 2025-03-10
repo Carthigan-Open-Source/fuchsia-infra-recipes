@@ -22,6 +22,8 @@
       "path/to/testsharder",
       "-build-dir",
       "[START_DIR]/out",
+      "-checkout-dir",
+      "[START_DIR]",
       "-output-file",
       "[START_DIR]/leak_output_here",
       "-params-file",

@@ -71,6 +71,8 @@
       "testsharder",
       "-build-dir",
       "[START_DIR]/out/not-default",
+      "-checkout-dir",
+      "[START_DIR]",
       "-output-file",
       "/path/to/tmp/json",
       "-params-file",

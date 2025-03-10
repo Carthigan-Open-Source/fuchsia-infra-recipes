@@ -152,6 +152,7 @@ def RunSteps(
         "create test shards",
         testsharder_path=build_results.tool("testsharder"),
         build_dir=build_results.build_dir,
+        checkout_dir=checkout_root,
         params_file=checkout_root / "params-file",
     )
 

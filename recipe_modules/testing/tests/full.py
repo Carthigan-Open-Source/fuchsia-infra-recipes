@@ -101,6 +101,7 @@ def RunSteps(
         "load test shards",
         "testsharder",
         build_dir,
+        checkout_dir=checkout_root,
         params_file=checkout_root / "params-file",
     )
     shards_to_run = [s for s in shards if not s.should_skip]

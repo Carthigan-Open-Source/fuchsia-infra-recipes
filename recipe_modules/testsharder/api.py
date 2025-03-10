@@ -187,6 +187,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         step_name,
         testsharder_path,
         build_dir,
+        checkout_dir,
         params_file,
         modifiers=None,
         output_file=None,
@@ -204,6 +205,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           testsharder_path (Path): path to the testsharder tool.
           build_dir (Path): path to a Fuchsia build directory root, in
             which GN has been run (ninja need not have been executed).
+          checkout_dir (Path): path to a Fuchsia checkout directory root.
           params_file (Path): path to a textproto which contains parameters to
             pass to testsharder.
           modifiers (list(TestModifier)): the test modifiers specifying
@@ -231,6 +233,8 @@ class TestsharderApi(recipe_api.RecipeApi):
             testsharder_path,
             "-build-dir",
             build_dir,
+            "-checkout-dir",
+            checkout_dir,
             "-output-file",
             self.m.json.output(leak_to=output_file),
             "-params-file",
