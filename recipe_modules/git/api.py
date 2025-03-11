@@ -923,7 +923,7 @@ class GitApi(recipe_api.RecipeApi):
         step = self(
             step_name,
             *cmd,
-            stdout=self.m.raw_io.output_text(),
+            stdout=self.m.raw_io.output_text(add_output_log=True),
             step_test_data=test_data,
             ok_ret="any",
             **kwargs,

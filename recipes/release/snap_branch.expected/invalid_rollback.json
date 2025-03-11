@@ -494,7 +494,9 @@
     "name": "resolve release version.check rollback inputs.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20200101.0.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -519,7 +521,9 @@
     "name": "resolve release version.check rollback inputs.map ref to release version (2)",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20200101.1.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {

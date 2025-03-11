@@ -408,7 +408,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "git describe",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -430,7 +435,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "git describe (2)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -452,7 +462,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "git describe (3)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [

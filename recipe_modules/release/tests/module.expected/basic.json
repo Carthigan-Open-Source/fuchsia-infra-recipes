@@ -17,7 +17,11 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20191019.1.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -110,7 +114,9 @@
     "name": "parent step.map ref to release version",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20191019.1.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -305,7 +311,11 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (2)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20191019.1.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -325,7 +335,11 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (3)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20191019.1.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -345,7 +359,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (4)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -365,7 +382,11 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (5)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@releases/0.20191019.1.1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -385,7 +406,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (6)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -405,7 +431,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (7)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -445,7 +476,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (8)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -465,7 +501,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (9)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -485,7 +526,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (10)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [
@@ -505,7 +551,12 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "name": "map ref to release version (11)",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@testtag2@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [],
