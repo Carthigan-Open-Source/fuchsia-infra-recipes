@@ -2,8 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine import post_process
+
 DEPS = [
     "fuchsia/gitiles",
+    "recipe_engine/step",
 ]
 
 
@@ -11,6 +14,16 @@ def RunSteps(api):
     url = "https://fuchsia.googlesource.com/fuchsia?format=TEXT"
     for ref in ("refs/heads/A", "refs/heads/B"):
         api.gitiles.log(url, ref, limit=10)
+
+    logs = api.gitiles.log(
+        "https://fuchsia.googlesource.com/fuchsia",
+        ref,
+        limit=10,
+        step_name="test_data logs",
+        test_data=[{"id": str(i) * 40} for i in range(10)],
+    )
+
+    api.step.empty(f"len logs {len(logs)}")
 
     data = api.gitiles.fetch(
         host="host.com",
@@ -32,4 +45,5 @@ def GenTests(api):
             extra_footers={"Extra-Footer": "value"},
         )
         + api.gitiles.fetch("fetch", b"foobar")
+        + api.post_process(post_process.MustRun, "len logs 10")
     )
