@@ -24,7 +24,7 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-MIRROR_FOOTER_PREFIX = "GitOrigin-RevId: "
+MIRROR_FOOTER = "GitOrigin-RevId"
 
 
 def RunSteps(api, props):
@@ -40,13 +40,11 @@ def RunSteps(api, props):
     # line. If not, then it's not a mirrored commit, and we have nothing to do.
     with api.context(cwd=dest_checkout):
         msg = api.git.get_commit_message(commit=dest_rev)
-    mirror_footer_line = next(
-        (line for line in msg.split("\n") if line.startswith(MIRROR_FOOTER_PREFIX)),
-        None,
-    )
-    if not mirror_footer_line:
+
+    src_rev = api.git.read_commit_footer(msg, MIRROR_FOOTER)
+    if not src_rev:
         return RawResult(
-            summary_markdown="Not a mirorred commit: no work to do.",
+            summary_markdown="Not a mirrored commit: no work to do.",
             status=common_pb2.SUCCESS,
         )
 
@@ -55,7 +53,6 @@ def RunSteps(api, props):
         api.git.fetch("origin", tags=True)
 
     with api.step.nest("resolve release version"):
-        src_rev = mirror_footer_line.removeprefix(MIRROR_FOOTER_PREFIX)
         release_version = api.release.ref_to_release_version(
             src_rev,
             src_checkout,
@@ -88,7 +85,16 @@ def GenTests(api):
         )
         + api.step_data(
             "get commit msg",
-            api.raw_io.stream_output_text(f"[foo] bar\n{MIRROR_FOOTER_PREFIX}sha1"),
+            api.raw_io.stream_output_text(
+                "\n".join(
+                    [
+                        "[foo] bar",
+                        # Only the last footer should be respected.
+                        f"{MIRROR_FOOTER}: bad-sha1",
+                        f"{MIRROR_FOOTER}: sha1",
+                    ]
+                )
+            ),
         )
         + api.release.ref_to_release_version(
             "releases/0.20991231.0.1",
@@ -114,6 +120,6 @@ def GenTests(api):
         )
         + api.step_data(
             "get commit msg",
-            api.raw_io.stream_output_text(f"[foo] bar\n{MIRROR_FOOTER_PREFIX}sha1"),
+            api.raw_io.stream_output_text(f"[foo] bar\n{MIRROR_FOOTER}: sha1"),
         )
     )

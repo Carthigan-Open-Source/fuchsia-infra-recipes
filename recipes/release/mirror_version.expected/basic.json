@@ -1086,6 +1086,7 @@
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
+      "@@@STEP_LOG_LINE@commit message@GitOrigin-RevId: bad-sha1@@@",
       "@@@STEP_LOG_LINE@commit message@GitOrigin-RevId: sha1@@@",
       "@@@STEP_LOG_END@commit message@@@"
     ]
