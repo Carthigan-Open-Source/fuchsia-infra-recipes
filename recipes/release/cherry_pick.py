@@ -122,6 +122,11 @@ def RunSteps(api, props):
             repo_path=integration_root,
             candidate_version_increment=repo.candidate_version_increment,
         )
+        # If this happens, it means something went wrong with the previous
+        # cherry-pick.
+        assert (
+            release_version
+        ), f"{props.target_branch} branch HEAD is missing a version tag"
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
                 summary_markdown=(
