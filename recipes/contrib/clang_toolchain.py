@@ -871,6 +871,8 @@ def RunSteps(
                     # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
                     "-DLibXml2_ROOT=%s" % libxml2_cmake_dir_host,
                     "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+                    # PGO breaks cross builds, since the cross builds abuse the 2 stage build to cross compile.
+                    "-DFUCHSIA_ENABLE_PGO=OFF",
                 ]
             )
 
