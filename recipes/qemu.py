@@ -878,7 +878,7 @@ def build_qemu(
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
                     "--python=vpython3",
-                    "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
+                    "--target-list=aarch64-softmmu,arm-softmmu,riscv32-softmmu,riscv64-softmmu,x86_64-softmmu",
                     "--skip-meson",
                 ]
                 + configure_options,

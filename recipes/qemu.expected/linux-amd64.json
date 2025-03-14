@@ -9435,7 +9435,7 @@
       "--ninja=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "--prefix=[START_DIR]/qemu/install",
       "--python=vpython3",
-      "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
+      "--target-list=aarch64-softmmu,arm-softmmu,riscv32-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--skip-meson",
       "--build=x86_64-linux-gnu",
       "--host=x86_64-linux-gnu",
