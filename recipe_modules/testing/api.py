@@ -608,7 +608,10 @@ class Task(swarming_retry_api.TriggeredTask):
             swarming_task_id=result.id,
             swarming_bot_id=result.bot_id,
             swarming_host=attempt.host,
-            shard_name=result.name,
+            # Removes builder/bucket suffix from task name to get the shard
+            # name. This suffix is not meant to be shown on Buildbucket UI, only
+            # for providing extra information on the swarming UI.
+            shard_name=result.name.split("|")[0],
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
             task_output_dir=result.output_dir,

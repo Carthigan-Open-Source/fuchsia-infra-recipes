@@ -532,7 +532,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         request = (
             self.m.swarming.task_request()
-            .with_name(shard.name)
+            .with_name(self._task_name(shard, buildbucket_build))
             .with_tags(self._test_task_tags(buildbucket_build, build_results, shard))
         )
         if service_account:
@@ -690,6 +690,17 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # behavior).
         return {k: v for k, v in env_vars.items() if v}
 
+    def _task_name(self, shard, buildbucket_build):
+        bb = buildbucket_build.builder
+        # Appends builder bucket and name to the swarming task. This is more informative
+        # for the swarming UI, since we generally filter by device type or host.
+        # This suffix is not meant to be shown on the buildbucket UI.
+        return (
+            f"{shard.name}|{bb.bucket}/{bb.builder}"
+            if bb.builder and bb.bucket
+            else shard.name
+        )
+
     def _test_task_tags(self, buildbucket_build, build_results, shard):
         env_name = (
             f"{shard.device_type or shard.os}-{build_results.set_metadata.target_arch}"
@@ -704,7 +715,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             "buildbucket_builder": buildbucket_build.builder.builder,
             "product": build_results.set_metadata.product,
             "role": "tester",
-            "task_name": shard.name,
+            "task_name": self._task_name(shard, buildbucket_build),
             # Create unique hash for every test shard within the same build.
             "test_shard_hash": hashlib.sha256(
                 (

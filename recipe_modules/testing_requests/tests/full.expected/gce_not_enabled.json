@@ -331,7 +331,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@requests@[@@@",
       "@@@STEP_LOG_LINE@requests@  {@@@",
-      "@@@STEP_LOG_LINE@requests@    \"name\": \"NAME2\",@@@",
+      "@@@STEP_LOG_LINE@requests@    \"name\": \"NAME2|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"priority\": \"200\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"realm\": \"fuchsia:ci\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"service_account\": \"foo@bar.com\",@@@",
@@ -342,7 +342,7 @@
       "@@@STEP_LOG_LINE@requests@      \"buildbucket_builder:builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"product:products/foo.gni\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:2be364ade598e8fd849812a729e96662548713afb068ebd2ff9887d0f8d3ab13\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",

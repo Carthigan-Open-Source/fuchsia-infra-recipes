@@ -15,6 +15,10 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 DEFAULT_MAX_ATTEMPTS = 2
 
 
+def _shard_name_from_task(shard_name):
+    return shard_name.split("|")[0]
+
+
 @attr.s
 class Attempt:
     """References a specific attempt of a task."""
@@ -105,7 +109,7 @@ class TaskTracker:
 
     @property
     def name(self):
-        return self._task.name
+        return _shard_name_from_task(self._task.name)
 
     @property
     def abort_early_if_failed(self):
@@ -207,7 +211,7 @@ class TaskTracker:
         )
 
     def process_result(self, attempt, result):
-        with self._api.step.nest(result.name):
+        with self._api.step.nest(_shard_name_from_task(result.name)):
             self._in_progress_attempts.remove(attempt)
             attempt.result = result
             try:
