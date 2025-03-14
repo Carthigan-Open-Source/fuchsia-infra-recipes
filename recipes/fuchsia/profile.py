@@ -95,7 +95,9 @@ def RunSteps(api, props):
         for result in results:
             if not result.success:
                 continue
-            with api.step.nest(f"process result for {result.name}"):
+            with api.step.nest(
+                f"process result for {api.testing.shard_name_from_task(result.name)}"
+            ):
                 results_dir = api.testing.extract_test_results(
                     step_name="extract",
                     task_result=result,
@@ -103,7 +105,7 @@ def RunSteps(api, props):
                 profile_inputs_tree.register_link(
                     target=results_dir,
                     linkname=profile_inputs_tree.root.joinpath(
-                        f"{build.builder.builder}-{result.name}"
+                        f"{build.builder.builder}-{api.testing.shard_name_from_task(result.name)}"
                     ),
                 )
                 host_profiles = api.file.listdir(

@@ -2316,7 +2316,7 @@
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35,@@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": \"1\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU|builder\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"resultdb_info\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"invocation\": \"invocations/some-inv-name\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
@@ -2377,16 +2377,16 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@task stdout+stderr: Linux@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: Linux@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: QEMU@@@",
       "@@@STEP_LOG_LINE@task stdout+stderr: QEMU-(2)@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: QEMU-(2)@@@",
       "@@@STEP_LOG_LINE@task stdout+stderr: QEMU-(3)@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: QEMU-(3)@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU|builder@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: QEMU|builder@@@",
       "@@@STEP_LINK@task cas outputs: Linux@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
-      "@@@STEP_LINK@task cas outputs: QEMU@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@task cas outputs: QEMU-(2)@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
-      "@@@STEP_LINK@task cas outputs: QEMU-(3)@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@"
+      "@@@STEP_LINK@task cas outputs: QEMU-(3)@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
+      "@@@STEP_LINK@task cas outputs: QEMU|builder@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@"
     ]
   },
   {

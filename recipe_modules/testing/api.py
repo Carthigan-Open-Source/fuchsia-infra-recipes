@@ -608,10 +608,7 @@ class Task(swarming_retry_api.TriggeredTask):
             swarming_task_id=result.id,
             swarming_bot_id=result.bot_id,
             swarming_host=attempt.host,
-            # Removes builder/bucket suffix from task name to get the shard
-            # name. This suffix is not meant to be shown on Buildbucket UI, only
-            # for providing extra information on the swarming UI.
-            shard_name=result.name.split("|")[0],
+            shard_name=self._api.testing.shard_name_from_task(result.name),
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
             task_output_dir=result.output_dir,
@@ -751,6 +748,14 @@ class TestingApi(recipe_api.RecipeApi):
 
     TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
     _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
+
+    def shard_name_from_task(self, shard_name):
+        """Removes builder/bucket suffix from task name to get the shard name.
+
+        This suffix is not meant to be shown on Buildbucket UI, only
+        for providing extra information on the swarming UI.
+        """
+        return shard_name.split("|")[0]
 
     def extract_test_results(self, step_name, task_result):
         """Extracts test results from task_result.
