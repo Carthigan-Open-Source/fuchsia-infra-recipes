@@ -11,6 +11,7 @@ from PB.recipes.fuchsia.submodule_roller import InputProperties
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/git_roll_util",
@@ -82,14 +83,14 @@ def RunSteps(api, props):
         api.git.fetch("origin", refspec=new_rev)
         api.git.raw_checkout(ref="FETCH_HEAD")
 
-    host = urlparse(props.remote).netloc
+    gerrit_host = api.gerrit.host_from_remote_url(props.remote)
 
     roll = api.git_roll_util.get_roll(
         repo_url=submodule_remote,
         repo_short_name=props.submodule_path,
         old_rev=old_rev,
         new_rev=new_rev,
-        gerrit_host=host,
+        gerrit_host=gerrit_host,
     )
     author_override = api.git_roll_util.get_author_override(roll)
     commit_message = api.roll_commit_message.format(
