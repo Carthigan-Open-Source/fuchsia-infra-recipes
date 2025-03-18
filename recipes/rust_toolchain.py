@@ -6,6 +6,7 @@
 
 import datetime
 import re
+import shlex
 from collections import namedtuple
 
 from PB.recipes.fuchsia.rust_toolchain import InputProperties, BuildType
@@ -54,6 +55,41 @@ PackageInfo = namedtuple(
         "rust_stage0_toolchain_instance_host",
         "rust_stage0_toolchain_instance_target",
         "rust_stage0_toolchain_revision",
+    ],
+)
+
+PGODirs = namedtuple(
+    "PGODirs",
+    [
+        "build_dir",
+        "cipd_dir",
+        "rust_dir",
+    ],
+)
+
+PGOBuild = namedtuple(
+    "PGOBuild",
+    [
+        "config_file",
+        "host_platform",
+        "product",
+        "pretend",
+        "revision",
+        "env",
+        "targets",
+    ],
+)
+
+ProfileArgs = namedtuple(
+    "ProfileArgs",
+    [
+        "build_dir",
+        "rust_dir",
+        "stage",
+        "target",
+        "target_flags",
+        "profile_env",
+        "opt_name",
     ],
 )
 
@@ -149,6 +185,7 @@ def RunSteps(api, props):
                     stdout=api.raw_io.output_text(name="llvm-revision"),
                 ).stdout.strip()
 
+    pretend = props.local or not props.upload_to_cipd
     # build rust
     staging_dir = api.path.start_dir / "staging"
     build_dir = staging_dir / "build"
@@ -208,11 +245,32 @@ def RunSteps(api, props):
                 test_data="beta",
             ).strip()
         )
+
+        targets = [
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu",
+            "thumbv6m-none-eabi",
+            "thumbv7m-none-eabi",
+            # FIXME(https://fxbug.dev/325488864): Enable once the build for this target is working again.
+            # "wasm32-unknown-unknown",
+        ]
+        if "mac" in host_platform:
+            targets.append("aarch64-apple-darwin")
+            targets.append("x86_64-apple-darwin")
+        else:
+            # TODO(https://fxbug.dev/42079174): Enable for mac hosts.
+            targets.append("riscv32imc-unknown-none-elf")
+            targets.append("riscv64gc-unknown-linux-gnu")
+        if "win" in host_platform:
+            targets = ["x86_64-pc-windows-msvc"]
+
         api.python3(
             "generate config.toml",
             [
                 api.resource("generate_config.py"),
                 "config_toml",
+                "--targets",
+                ",".join(targets),
                 "--clang-prefix",
                 cipd_dir,
                 "--prefix",
@@ -238,6 +296,8 @@ def RunSteps(api, props):
             [
                 api.resource("generate_config.py"),
                 "environment",
+                "--targets",
+                ",".join(targets),
                 "--source",
                 rust_dir,
                 "--clang-prefix",
@@ -298,17 +358,39 @@ def RunSteps(api, props):
         ).strip()
         env_prefixes = {"PATH": [cipd_dir, cipd_dir / "bin", tool_symlink_dir]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
-            api.python3(
-                "rust install",
-                [
-                    rust_dir / "x.py",
-                    "install",
-                    "--config",
-                    config_file,
-                ]
-                # TODO: Remove this once all toolchains we build are above this version.
-                + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
-            )
+            # TODO(https://fxbug.dev/395627619): Profile on mac hosts.
+            if not props.enable_pgo or "win" in host_platform or "mac" in host_platform:
+                # Don't build fuchsia targets on windows.
+                api.python3(
+                    "rust install",
+                    [
+                        rust_dir / "x.py",
+                        "install",
+                        "--config",
+                        config_file,
+                    ]
+                    # TODO: Remove this once all toolchains we build are above this version.
+                    + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+                )
+            else:
+                pgo_optimize_rustc(
+                    api,
+                    PGODirs(
+                        build_dir,
+                        cipd_dir,
+                        rust_dir,
+                    ),
+                    PGOBuild(
+                        config_file,
+                        host_platform,
+                        props.product or "rust",
+                        pretend,
+                        revision,
+                        env,
+                        targets,
+                    ),
+                    version,
+                )
 
             run_tests(
                 api,
@@ -413,13 +495,193 @@ def RunSteps(api, props):
         llvm_version=llvm_version,
     )
     fail_if_exists = not props.ignore_existing_package
-    pretend = props.local or not props.upload_to_cipd
     upload_targets(
         api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
     )
     upload_host(
         api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
     )
+
+
+def pgo_optimize_rustc(
+    api,
+    pgo_dirs,
+    pgo_build,
+    version,
+):
+    # Change this to 1 when debugging for faster results. Should be 2.
+    stage = "2"
+    # If the host arch doesn't support profile setup, just fallback to the original
+    # `x.py install`
+    rust_pgo_dir = api.path.mkdtemp()
+    api.python3(
+        "Rust PGO instrumented build",
+        [
+            pgo_dirs.rust_dir / "x.py",
+            "build",
+            "--config",
+            pgo_build.config_file,
+            "--rust-profile-generate",
+            rust_pgo_dir,
+            "--stage",
+            stage,
+        ]
+        # TODO: Remove this once all toolchains we build are above this version.
+        + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+    )
+
+    merged_pgo_dir = api.path.mkdtemp()
+    merged_pgo_profile = (
+        merged_pgo_dir / f"rustc-pgo-{pgo_build.host_platform}.profdata"
+    )
+
+    profile_env = pgo_build.env.copy()
+    profile_env["LLVM_PROFILE_FILE"] = rust_pgo_dir / "default_%%m_%%p.profraw"
+
+    with api.step.nest("Rust PGO Corpus"):
+        flags = shlex.split(profile_env["RUSTFLAGS"])
+        # TODO(https://fxbug.dev/395627619): use up-to-date list from common source
+        # rather than inline here.
+        flags.extend(
+            [
+                "-Cdefault-linker-libraries",
+                "-Zremap-cwd-prefix=.",
+                "-Cdebuginfo=2",
+                "-Cdebug-assertions=yes",
+                "-Zallow-features=",
+                "--cap-lints=deny",
+                "-Wrust-2018-idioms",
+                "-Dderef-nullptr",
+                "-Dinvalid-value",
+                "-Dunused-must-use",
+                "-Aunknown_lints",
+                "-Anon_local_definitions",
+                "-Aelided_named_lifetimes",
+                "-Wunused_crate_dependencies",
+                "-Dunused_results",
+                "--edition=2021",
+            ]
+        )
+        for opt_name, opt in [
+            ("release", "s"),
+            ("debug", "0"),
+        ]:
+            # Non-fuchsia targets
+            for target in pgo_build.targets:
+                # TODO(https://fxbug.dev/395627619): Profile non-fuchsia targets.
+                pass
+            # Fuchsia targets
+            for target in [
+                "aarch64-unknown-fuchsia",
+                "riscv64gc-unknown-fuchsia",
+                "x86_64-unknown-fuchsia",
+            ]:
+                target_flags = flags.copy()
+                triple_lower = target.replace("-", "_").lower()
+                triple_upper = triple_lower.upper()
+
+                if f"CARGO_TARGET_{triple_upper}_RUSTFLAGS" in profile_env:
+                    target_flags.extend(
+                        shlex.split(
+                            profile_env[f"CARGO_TARGET_{triple_upper}_RUSTFLAGS"]
+                        )
+                    )
+                target_flags.extend(
+                    [
+                        f"-Clinker={pgo_dirs.cipd_dir}/bin/lld",
+                        f"-Clink-arg=-L{pgo_dirs.cipd_dir}/lib/{target}/noexcept",
+                        f"-Clink-arg=-L{pgo_dirs.cipd_dir}/lib/clang/20/lib/{target}",
+                        "-Clink-arg=--pack-dyn-relocs=relr",
+                        "-Clink-arg=-dynamic-linker=ld.so.1",
+                        "-Clink-arg=--icf=all",
+                        "-Clink-arg=-zrel",
+                        "-Cforce-frame-pointers",
+                        f"-Copt-level={opt}",
+                        "-Clink-arg=--compress-debug-sections=zstd",
+                        "-Cprefer-dynamic",
+                        "-Clink-args=-zstack-size=0x200000",
+                        "-Cpanic=abort",
+                        "-Cforce-unwind-tables=yes",
+                        "-Zpanic_abort_tests",
+                        "-Csymbol-mangling-version=v0",
+                        "-ldylib=fdio",
+                    ]
+                )
+
+                profile_rustc(
+                    api,
+                    ProfileArgs(
+                        pgo_dirs.build_dir,
+                        pgo_dirs.rust_dir,
+                        stage,
+                        target,
+                        target_flags,
+                        profile_env,
+                        opt_name,
+                    ),
+                )
+    profdata_bin = pgo_dirs.build_dir.joinpath(
+        "fuchsia-build", "host", "llvm", "bin", "llvm-profdata"
+    )
+    api.step(
+        "Merge rust prof data",
+        [
+            profdata_bin,
+            "merge",
+            "-o",
+            merged_pgo_profile,
+            rust_pgo_dir,
+        ],
+    )
+
+    if not pgo_build.pretend:
+        # Upload profiles to cipd
+        pkg_name = f"fuchsia/third_party/{pgo_build.product}/host/{pgo_build.host_platform}/profile/pgo"
+        api.cipd_util.upload_package(
+            pkg_name,
+            merged_pgo_dir,
+            search_tag={"git_revision": pgo_build.revision},
+            step_name="Upload merged profile metadata",
+        )
+
+    api.python3(
+        "Rust optimized install",
+        [
+            pgo_dirs.rust_dir / "x.py",
+            "install",
+            "--config",
+            pgo_build.config_file,
+            "--rust-profile-use",
+            merged_pgo_profile,
+        ]
+        # TODO: Remove this once all toolchains we build are above this version.
+        + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+    )
+
+
+def profile_rustc(api, profile_args):
+    rustc_bin = profile_args.build_dir.joinpath(
+        "fuchsia-build", "host", f"stage{profile_args.stage}", "bin", "rustc"
+    )
+    hello_world = profile_args.rust_dir / "tests/ui/hello_world/main.rs"
+    command = [
+        rustc_bin,
+        "-v",
+        "--crate-name",
+        "hello_world",
+        "--crate-type",
+        "bin",
+        "--target",
+        profile_args.target,
+        hello_world,
+    ]
+    command.extend(profile_args.target_flags)
+    # TODO(https://fxbug.dev/395627619): Improve corpus beyond hello world.
+    with api.context(env=profile_args.profile_env):
+        api.step(
+            f"Profiling rustc hello world for {profile_args.target} {profile_args.opt_name}",
+            command,
+        )
 
 
 def fetch_cipd_packages(
@@ -1005,11 +1267,13 @@ endif()"""
         default_props = {
             "remote": "https://fuchsia.googlesource.com/third_party/rust",
             "default_ref": "refs/heads/main",
+            "product": "rust",
             "builders": {
                 "linux-amd64": ["fuchsia/linux-x64-builder"],
                 "mac-amd64": ["fuchsia/mac-x64-builder"],
             },
             "upload_to_cipd": True,
+            "enable_pgo": True,
             "use_upstream_stage0": True,
             "test_suites": ["tests/ui"],
         }
@@ -1030,6 +1294,7 @@ endif()"""
                         + api.platform.arch(arch)
                         + properties(
                             use_upstream_stage0=False,
+                            enable_pgo=False,
                             channel="beta" if "beta" in branch else None,
                         )
                         + api.step_data(

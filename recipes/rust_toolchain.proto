@@ -61,4 +61,7 @@ message InputProperties {
 
   // The build type of the toolchain. Affects how toolchain pages is tagged.
   BuildType build_type = 15;
+
+  // Whether to optimize rustc with PGO.
+  bool enable_pgo = 16;
 }
