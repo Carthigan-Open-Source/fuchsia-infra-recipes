@@ -16,6 +16,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
+    def mock_ctf_fidl_methods_manifest(self):
+        """returns a mock ctf_fidl_method_summary.json file."""
+        return ["ctf_fidl_method_summary.json"]
+
     def create_shards(self, with_multipliers=False, nesting=None, with_skipped=False):
         """Returns mock step data for test shards.
 

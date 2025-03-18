@@ -53,6 +53,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/fxt",
+    "fuchsia/python3",
     "fuchsia/recipe_testing",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
@@ -237,6 +238,14 @@ def RunSteps(api, props):
                 results_with_cl,
                 runs_per_shard,
             )
+
+            if props.run_ctf_fidl_coverage:
+                compute_ctf_fidl_coverage(
+                    api,
+                    orchestration_inputs.fidl_coverage_tool,
+                    orchestration_inputs.ctf_fidl_method_summary[0],
+                    results_with_cl,
+                )
 
     if run_fxt_tests:
         api.fxt.orchestrate_fxt_tests(
@@ -534,6 +543,21 @@ def collect_test_orchestration_inputs(api, build_proto, without_cl):
     )
 
 
+def compute_ctf_fidl_coverage(
+    api, fidl_coverage_tool_dir, fidl_coverage_api_file, results
+):
+    command_list = [
+        fidl_coverage_tool_dir / "fidl_coverage.py",
+        "check_coverage",
+        "--api_file",
+        fidl_coverage_api_file,
+    ]
+    for test_results in results:
+        if not test_results.skipped:
+            command_list.extend(["--results_dir", test_results.results_dir])
+    api.python3("compute CTF FIDL coverage", command_list)
+
+
 def display_performance_results(
     api, perfcompare_tool_dir, results_without_cl, results_with_cl, runs_per_shard
 ):
@@ -555,9 +579,9 @@ def display_performance_results(
         api.file.ensure_directory("make directory", dest_dir)
         if results_without_cl:
             with api.step.nest('convert results for "without_cl" revision'):
-                make_perfcompare_dataset_dir(api, without_cl_dir, results_without_cl)
+                coalesce_multi_boot_dataset(api, without_cl_dir, results_without_cl)
         with api.step.nest('convert results for "with_cl" revision'):
-            make_perfcompare_dataset_dir(api, with_cl_dir, results_with_cl)
+            coalesce_multi_boot_dataset(api, with_cl_dir, results_with_cl)
         # Upload the with/without-CL dataset to CAS so that it can be
         # easily downloaded for further analysis.  The cost of this should be
         # low because CAS uses share-by-hash (it is content-addressed) and
@@ -585,7 +609,7 @@ def display_performance_results(
 
 # Convert test results into the directory layout accepted by the
 # perfcompare.py tool for a multi-boot dataset.
-def make_perfcompare_dataset_dir(api, dest_dir, all_results):
+def coalesce_multi_boot_dataset(api, dest_dir, all_results):
     by_boot_dir = dest_dir / "by_boot"
     api.file.ensure_directory("make results directory", by_boot_dir)
     for boot_idx, test_results in enumerate(all_results):
@@ -1033,6 +1057,21 @@ def GenTests(api):
         )
         + test_step_data_perfcompare(task_id_base=9900100)
         + test_step_data_perfcompare_without_cl(task_id_base=9900200)
+    )
+
+    yield (
+        api.buildbucket_util.test("ctf_fidl_method_snooping")
+        + properties(
+            run_ctf_fidl_coverage=True,
+            artifact_gcs_bucket="gcs-bucket",
+            child_build_id=str(child_build.id),
+        )
+        + api.step_data(
+            "build.download test orchestration inputs.load ctf fidl method summary",
+            api.file.read_json(["ctf_fidl_method_summary.json"]),
+        )
+        + api.buildbucket.simulated_get(child_build, step_name="build.buildbucket.get")
+        + test_step_data()
     )
 
     yield (

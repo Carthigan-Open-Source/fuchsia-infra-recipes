@@ -19,6 +19,7 @@ SKIPPED_SHARDS_JSON = "skipped_shards.json"
 
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
+CTF_FIDL_METHOD_SUMMARY_JSON = "ctf_fidl_method_summary.json"
 
 
 def tool_attrib(tool, linux_x64=False, **kwargs):
@@ -87,6 +88,8 @@ class _TestOrchestrationInputs:
     generated_sources_root = attr.ib(type=Path)
     triage_sources = attr.ib(type=list)
     triage_sources_root = attr.ib(type=Path)
+    ctf_fidl_method_summary = attr.ib(type=list)
+    ctf_fidl_method_summary_root = attr.ib(type=Path)
     # A list of SkippedShards.
     skipped_shards = attr.ib(type=list)
 
@@ -95,6 +98,7 @@ class _TestOrchestrationInputs:
     # access to linux_x64 versions of some of the tools, and we get away with it
     # because the tools aren't actually needed by the orchestrator.
     covargs = tool_attrib(tool="covargs", linux_x64=True)
+    fidl_coverage_tool = tool_attrib(tool="fidl_coverage")
     llvm_cov = tool_attrib(tool="llvm-cov")
     llvm_profdata = tool_attrib(tool="llvm-profdata")
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
@@ -143,6 +147,8 @@ class _TestOrchestrationInputs:
             generated_sources_root=build_results.checkout.root_dir,
             triage_sources=build_results.triage_sources,
             triage_sources_root=build_results.checkout.root_dir,
+            ctf_fidl_method_summary=build_results.ctf_fidl_method_summary,
+            ctf_fidl_method_summary_root=build_results.checkout.root_dir,
         )
         for attrib in attr.fields(cls):
             tool_kwargs = attrib.metadata.get("tool_kwargs")
@@ -233,6 +239,19 @@ class _TestOrchestrationInputs:
                 triage_sources=[download_dir / path for path in triage_sources_json],
                 triage_sources_root=download_dir,
             )
+            ctf_fidl_method_summary_json = (
+                api.file.read_json(
+                    "load ctf fidl method summary",
+                    download_dir / CTF_FIDL_METHOD_SUMMARY_JSON,
+                )
+                or []
+            )
+            kwargs.update(
+                ctf_fidl_method_summary=[
+                    download_dir / path for path in ctf_fidl_method_summary_json
+                ],
+                ctf_fidl_method_summary_root=download_dir,
+            )
 
         for attrib in attr.fields(cls):
             tool_kwargs = attrib.metadata.get("tool_kwargs")
@@ -277,6 +296,14 @@ class _TestOrchestrationInputs:
                 linkname=root / path,
                 target=self.triage_sources_root / path,
             )
+        for path in self.ctf_fidl_method_summary:
+            complete_path = self.ctf_fidl_method_summary_root / path
+            self._api.path.mock_add_paths(complete_path)
+            if self._api.path.exists(complete_path):
+                symlink_tree.register_link(
+                    linkname=root / path,
+                    target=complete_path,
+                )
 
         self._api.file.write_json(
             f"write {SKIPPED_SHARDS_JSON}",
@@ -301,6 +328,12 @@ class _TestOrchestrationInputs:
             f"write {TRIAGE_SOURCES_JSON}",
             data=self.triage_sources,
             dest=root / TRIAGE_SOURCES_JSON,
+            indent=2,
+        )
+        self._api.file.write_json(
+            f"write {CTF_FIDL_METHOD_SUMMARY_JSON}",
+            data=self.ctf_fidl_method_summary,
+            dest=root / CTF_FIDL_METHOD_SUMMARY_JSON,
             indent=2,
         )
 
