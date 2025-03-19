@@ -2015,6 +2015,8 @@
       "check_coverage",
       "--api_file",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/ctf_fidl_method_summary.json",
+      "--json_output",
+      "/path/to/tmp/json",
       "--results_dir",
       "[CLEANUP]/610_tmp_2/test_results"
     ],
@@ -2030,7 +2032,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute CTF FIDL coverage"
+    "name": "compute CTF FIDL coverage",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output[ctf_coverage_json] (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output[ctf_coverage_json] (exception)@Expecting value: line 1 column 1 (char 0)@@@",
+      "@@@STEP_LOG_END@json.output[ctf_coverage_json] (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython3",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\n  \"expected\": true,\n  \"status\": \"PASS\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/compute CTF FIDL coverage?log=json.output[ctf_coverage_json] (invalid)\\\" target=\\\"_blank\\\">json.output[ctf_coverage_json] (invalid)</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/compute CTF FIDL coverage?log=json.output[ctf_coverage_json] (exception)\\\" target=\\\"_blank\\\">json.output[ctf_coverage_json] (exception)</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/compute CTF FIDL coverage?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"report CTF FIDL coverage\"\n}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "compute CTF FIDL coverage - upload to resultdb"
   },
   {
     "name": "$result",
