@@ -11,6 +11,7 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -35,19 +36,25 @@ def RunSteps(api, props):
         for package in package_data:
             platforms = package.get("platforms", None)
             if not platforms:
-                api.cipd.set_ref(
-                    package_name=package["name"],
-                    version=package["version"],
-                    refs=[props.ref],
-                )
+                if not props.dry_run:
+                    api.cipd.set_ref(
+                        package_name=package["name"],
+                        version=package["version"],
+                        refs=[props.ref],
+                    )
+                else:
+                    api.step.empty(f"cipd set-ref {package['name']}")
                 continue
             for platform in platforms:
                 package_name = package["name"].replace("${platform}", platform)
-                api.cipd.set_ref(
-                    package_name=package_name,
-                    version=package["version"],
-                    refs=[props.ref],
-                )
+                if not props.dry_run:
+                    api.cipd.set_ref(
+                        package_name=package_name,
+                        version=package["version"],
+                        refs=[props.ref],
+                    )
+                else:
+                    api.step.empty(f"cipd set-ref {package_name}")
 
 
 def GenTests(api):
@@ -73,6 +80,19 @@ def GenTests(api):
 
     yield (
         api.test("default")
+        + api.properties(**properties)
+        + api.step_data("jiri package", api.jiri.package(package_test_data))
+    )
+
+    properties = {
+        "packages": ["ref-set/${platform}", "ref-unset/${platform}"],
+        "remote": "https://fuchsia.googlesource.com/integration",
+        "manifest": "flower",
+        "dry_run": True,
+    }
+
+    yield (
+        api.test("dry_run")
         + api.properties(**properties)
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )

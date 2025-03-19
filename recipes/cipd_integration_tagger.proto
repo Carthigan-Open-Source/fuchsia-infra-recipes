@@ -18,4 +18,8 @@ message InputProperties {
 
   // Ref to set on the CIPD packages.
   string ref = 4;
+
+  // Whether to execute this method in dry_run mode (upload the changes and do a
+  // CQ dry run, but don't submit).
+  bool dry_run = 5;
 }
