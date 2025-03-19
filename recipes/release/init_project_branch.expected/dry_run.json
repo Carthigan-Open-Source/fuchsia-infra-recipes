@@ -80,6 +80,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -108,6 +114,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -128,6 +140,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -163,6 +181,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -183,6 +207,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.read jiri config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -207,6 +237,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -228,6 +264,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -246,6 +288,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -268,8 +316,13 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.jiri update",
-    "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -288,6 +341,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -310,6 +369,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
     "name": "checkout.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

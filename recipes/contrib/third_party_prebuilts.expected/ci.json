@@ -104,6 +104,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -144,6 +148,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -176,6 +184,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -223,6 +235,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -255,6 +271,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -291,6 +311,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -326,6 +350,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -359,6 +387,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -389,6 +421,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -423,6 +459,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -454,6 +494,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -488,6 +532,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -520,6 +568,10 @@
     "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -556,6 +608,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },

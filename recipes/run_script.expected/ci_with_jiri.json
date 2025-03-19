@@ -65,6 +65,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -105,6 +109,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -137,6 +145,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -184,6 +196,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -216,6 +232,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -252,6 +272,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -285,6 +309,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -315,6 +343,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -349,6 +381,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -380,6 +416,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -414,6 +454,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -446,6 +490,10 @@
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -482,6 +530,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },

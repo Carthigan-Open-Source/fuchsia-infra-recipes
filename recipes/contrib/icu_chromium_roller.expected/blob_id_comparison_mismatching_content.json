@@ -79,6 +79,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -107,6 +113,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -127,6 +139,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -162,6 +180,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -182,6 +206,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.read jiri config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -206,6 +236,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -227,6 +263,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -245,6 +287,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -267,6 +315,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.jiri update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -286,6 +340,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -308,6 +368,12 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "checkout sso://foo/other-integration.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -387,6 +453,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -407,6 +479,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.read jiri config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -431,6 +509,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -451,6 +535,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -473,6 +563,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.jiri update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -492,6 +588,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -514,6 +616,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      }
+    },
     "name": "checkout sso://foo/integration.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

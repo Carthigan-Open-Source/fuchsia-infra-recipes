@@ -65,6 +65,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -105,6 +109,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -137,6 +145,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -184,6 +196,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -216,6 +232,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -252,6 +272,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -287,6 +311,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -320,6 +348,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -350,6 +382,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -384,6 +420,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -396,7 +436,6 @@
       }
     },
     "name": "checkout.jiri update",
-    "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -416,6 +455,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -450,6 +493,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -482,6 +529,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -509,8 +560,7 @@
       "/path/to/tmp/",
       "-j=8",
       "run-hooks",
-      "-attempts=3",
-      "-hook-timeout=9"
+      "-attempts=3"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -519,6 +569,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -996,7 +1050,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:21.500000Z",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -1076,7 +1130,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",

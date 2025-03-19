@@ -225,6 +225,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -265,6 +269,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -297,6 +305,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -450,6 +462,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -490,6 +506,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -522,6 +542,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -569,6 +593,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -601,6 +629,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -637,6 +669,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -670,6 +706,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -700,6 +740,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -734,6 +778,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -746,7 +794,6 @@
       }
     },
     "name": "checkout.jiri update",
-    "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -766,6 +813,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -798,6 +849,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -852,6 +907,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -918,6 +977,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -990,6 +1053,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -1022,6 +1089,10 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },
@@ -1050,7 +1121,6 @@
       "-j=8",
       "run-hooks",
       "-attempts=3",
-      "-hook-timeout=9",
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -1060,6 +1130,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
       "realm": {
         "name": "fuchsia:try"
       },

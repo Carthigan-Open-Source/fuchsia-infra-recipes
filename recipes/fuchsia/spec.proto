@@ -83,6 +83,9 @@ message Fuchsia {
     // top of HEAD which could change the line numbers and make the coverage
     // data not align.
     bool do_not_rebase_patch = 8;
+
+    // How long to wait until timing out the checkout.
+    int32 timeout_secs = 9;
   }
 
   // Describes how to build Fuchsia.

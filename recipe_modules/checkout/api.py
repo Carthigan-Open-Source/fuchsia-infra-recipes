@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import contextlib
+import datetime
 import functools
 import re
 from urllib.parse import urlparse
@@ -462,6 +463,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             allow_skipping_patch=checkout_spec.allow_skipping_patch,
             enable_submodules=checkout_spec.enable_submodules,
             rebase_patch=not checkout_spec.do_not_rebase_patch,
+            timeout=datetime.timedelta(seconds=checkout_spec.timeout_secs),
             **kwargs,
         )
 
@@ -473,7 +475,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         path=None,
         project="integration",
         is_release_version=False,
-        timeout_secs=45 * 60,
         use_incremental_cache=False,
         enable_submodules=False,
         **kwargs,
@@ -490,7 +491,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             project (str): The name that jiri should assign to the project.
             is_release_version (bool): Whether the checkout is a release
                 version.
-            timeout_secs (int): A timeout to assign to each Jiri operation.
             use_incremental_cache (bool): Whether to reuse a checkout from the
                 local checkout cache, necessary when the checkout will be used
                 for an incremental build.
@@ -505,13 +505,14 @@ class CheckoutApi(recipe_api.RecipeApi):
             if use_incremental_cache:
                 path = self.m.path.cache_dir / "incremental"
 
+        kwargs.setdefault("timeout", datetime.timedelta(minutes=45))
+
         with self._incremental_cache_ctx(use_incremental_cache):
             self.with_options(
                 manifest=manifest,
                 remote=remote,
                 path=path,
                 project=project,
-                timeout_secs=timeout_secs,
                 use_incremental_cache=use_incremental_cache,
                 enable_submodules=enable_submodules,
                 **kwargs,
@@ -564,7 +565,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         return checkout_result
 
     @_nest
-    def with_options(self, remote, path=None, **kwargs):
+    def with_options(self, remote, path=None, timeout=None, **kwargs):
         """Wrapper to avoid deeply nesting the function body.
 
         Only context manager-related logic should go in this function. All
@@ -576,7 +577,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(remote))
         self.m.file.ensure_directory("ensure checkout dir", path)
 
-        with self.m.context(infra_steps=True, cwd=path):
+        if not timeout:
+            timeout = datetime.timedelta(minutes=15)
+
+        with self.m.time.timeout(timeout), self.m.context(infra_steps=True, cwd=path):
             return self._with_options(remote=remote, path=path, **kwargs)
 
     def _with_options(
@@ -590,7 +594,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         fetch_packages=True,
         enable_submodules=False,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
-        timeout_secs=None,
         use_incremental_cache=False,
         allow_skipping_patch=False,
         submodule_update=True,
@@ -622,7 +625,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             enable_submodules (bool): Whether to enable submodules in jiri config.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
-            timeout_secs (int): A timeout to assign to each Jiri operation.
             use_incremental_cache (bool): Whether or not this checkout will be
                 used for an incremental build.
             allow_skipping_patch (bool): Whether to ignore patch failures
@@ -812,7 +814,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         self.m.jiri.update(
             run_hooks=False,
             fetch_packages=False,
-            timeout=timeout_secs,
             gc=True,
         )
 
@@ -834,7 +835,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                         gerrit_change,
                         change_details,
                         is_manifest_patch,
-                        timeout_secs,
                         enable_submodules,
                         submodule_update,
                         rebase=rebase_patch,
@@ -918,8 +918,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # correct source of truth.
                 local_manifest=bool(gerrit_change),
                 fetch_packages=True,
-                # Jiri sets the fetch-packages timeout to 5x the hook timeout.
-                hook_timeout_secs=timeout_secs / 5 if timeout_secs else None,
                 # Skip downloading any packages that were already replaced by
                 # package_overrides.json.
                 packages_to_skip=packages_to_skip,
@@ -1082,7 +1080,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change,
         change_details,
         is_manifest_patch,
-        timeout_secs,
         enable_submodules,
         submodule_update,
         rebase,
@@ -1185,7 +1182,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 local_manifest=True,
                 run_hooks=False,
                 fetch_packages=False,
-                timeout=timeout_secs,
             )
 
         # It's difficult to figure out what commit the tryjob rebased a CL on
