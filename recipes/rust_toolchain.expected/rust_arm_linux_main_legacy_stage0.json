@@ -1365,6 +1365,20 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "Rust revision",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@deadbeef@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "LLVM revision",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@deadbeef@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",

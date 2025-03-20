@@ -184,6 +184,8 @@ def RunSteps(api, props):
                     ["git", "rev-parse", "HEAD"],
                     stdout=api.raw_io.output_text(name="llvm-revision"),
                 ).stdout.strip()
+    api.step.empty("Rust revision", step_text=revision)
+    api.step.empty("LLVM revision", step_text=llvm_revision)
 
     pretend = props.local or not props.upload_to_cipd
     # build rust
@@ -1217,7 +1219,7 @@ def checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision):
             api.git("remove remote llvm", "remote", "remove", "llvm")
         api.git.remote_add("llvm", llvm_repo)
         api.git.fetch(repository="llvm", refspec=llvm_revision)
-        api.git.raw_checkout("FETCH_HEAD")
+        api.git.raw_checkout(step_name="checkout FETCH_HEAD", ref="FETCH_HEAD")
         revision = api.git.rev_parse("HEAD")
         return llvm_repo, revision
 
