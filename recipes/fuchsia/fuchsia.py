@@ -555,10 +555,11 @@ def compute_ctf_fidl_coverage(
         fidl_coverage_api_file,
         "--json_output",
         api.json.output(name="ctf_coverage_json"),
+        "--results_dir",
     ]
     for test_results in results:
         if not test_results.skipped:
-            command_list.extend(["--results_dir", test_results.results_dir])
+            command_list.append(test_results.results_dir)
     step = api.python3("compute CTF FIDL coverage", command_list)
     api.reported_step.upload("report CTF FIDL coverage", step)
 
