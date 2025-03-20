@@ -921,6 +921,11 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # Skip downloading any packages that were already replaced by
                 # package_overrides.json.
                 packages_to_skip=packages_to_skip,
+                # TODO(olivernewman): Make Jiri have a higher default instead of
+                # overriding this here. This is actually to configure the
+                # package-fetching timeout, which Jiri computes to be 5x the
+                # hook timeout.
+                hook_timeout_secs=(70 * 60) / 5,
             )
 
         # Fetch custom toolchain if requested.
