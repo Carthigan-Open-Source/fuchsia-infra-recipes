@@ -477,6 +477,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_release_version=False,
         use_incremental_cache=False,
         enable_submodules=False,
+        timeout=None,
         **kwargs,
     ):
         """Uses Jiri to check out a Fuchsia project.
@@ -505,7 +506,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             if use_incremental_cache:
                 path = self.m.path.cache_dir / "incremental"
 
-        kwargs.setdefault("timeout", datetime.timedelta(minutes=45))
+        if not timeout:
+            timeout = datetime.timedelta(minutes=45)
 
         with self._incremental_cache_ctx(use_incremental_cache):
             self.with_options(
@@ -515,6 +517,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 project=project,
                 use_incremental_cache=use_incremental_cache,
                 enable_submodules=enable_submodules,
+                timeout=timeout,
                 **kwargs,
             )
 
