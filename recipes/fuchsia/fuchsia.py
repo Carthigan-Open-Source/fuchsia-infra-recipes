@@ -548,20 +548,26 @@ def collect_test_orchestration_inputs(api, build_proto, without_cl):
 def compute_ctf_fidl_coverage(
     api, fidl_coverage_tool_dir, fidl_coverage_api_file, results
 ):
+    json_output_key = "ctf_coverage_json"
+    json_file_name = "ctf_fidl_coverage.json"
     command_list = [
         fidl_coverage_tool_dir / "fidl_coverage.py",
         "check_coverage",
         "--api_file",
         fidl_coverage_api_file,
         "--json_output",
-        api.json.output(name="ctf_coverage_json"),
+        api.json.output(name=json_output_key),
         "--results_dir",
     ]
     for test_results in results:
         if not test_results.skipped:
             command_list.append(test_results.results_dir)
     step = api.python3("compute CTF FIDL coverage", command_list)
-    api.reported_step.upload("report CTF FIDL coverage", step)
+    prepared_step = api.reported_step.prepare_step("report CTF FIDL coverage", step)
+    prepared_step.add_artifact(
+        json_file_name, api.json.dumps(step.json.outputs[json_output_key])
+    )
+    prepared_step.upload()
 
 
 def display_performance_results(
