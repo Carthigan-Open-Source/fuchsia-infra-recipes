@@ -185,9 +185,9 @@ def check_if_build_exists(api, cipd_tag, cipd_pkg_paths):
                 tag=f"bid:{cipd_tag}",
                 test_instances=None,
             )
-            if found_pkgs:
-                return True
-        return False
+            if not found_pkgs:
+                return False
+        return True
 
 
 def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
@@ -292,10 +292,6 @@ def GenTests(api):
         + properties(patch_version=1)
         + api.step_data(
             "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1@1234567",
-            api.cipd.example_search("path/to/pkg", []),
-        )
-        + api.step_data(
-            "check if CIPD packages already exist for this bid.cipd search path/to/pkg2/ bid:1@1234567",
             api.cipd.example_search("path/to/pkg", []),
         )
     )
