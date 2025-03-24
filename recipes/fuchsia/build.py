@@ -659,15 +659,19 @@ def set_gerrit_comment(api, step_name, gerrit_change, message, tag=None):
 def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
     # TODO(fxbug.dev/99452): Configure the branch->ref mapping via properties,
     # like the sdk recipe does.
-    canary_head = api.git.get_remote_branch_head(
-        api.sso.sso_to_https(remote), "refs/heads/releases/canary"
-    )
-    with api.context(cwd=integration_repo):
-        api.git.fetch("origin", refspec=canary_head)
-    canary_release_versions = api.release.get_release_versions(
-        ref=canary_head, repo_path=integration_repo
-    )
-    return "latest" if release_version in canary_release_versions else None
+    for branch, cipd_ref in {
+        "refs/heads/releases/canary": "latest",
+        "refs/heads/releases/b406038575": "b406038575",
+    }.items():
+        rev = api.git.get_remote_branch_head(api.sso.sso_to_https(remote), branch)
+        with api.context(cwd=integration_repo):
+            api.git.fetch("origin", refspec=rev)
+        branch_release_versions = api.release.get_release_versions(
+            ref=rev, repo_path=integration_repo
+        )
+        if release_version in branch_release_versions:
+            return cipd_ref
+    return None
 
 
 def GenTests(api):
