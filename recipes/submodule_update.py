@@ -1,12 +1,9 @@
 # Copyright 2021 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for rolling submodule"""
-
-from recipe_engine import post_process
+"""Recipe for update submodule pins."""
 
 from PB.recipes.fuchsia.submodule_update import InputProperties
-from PB.go.chromium.org.luci.buildbucket.proto import common
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -21,7 +18,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -54,9 +50,6 @@ def RunSteps(api, props):
         with api.context(checkout.root_dir / "integration"):
             author_name = api.git.get_author_name(commit=revision)
             author_email = api.git.get_author_email(commit=revision)
-            message = api.git.get_commit_message(
-                commit=revision, step_name="get commit message"
-            )
 
     with api.step.nest("checkout super project"):
         superproject_path, _ = api.git_checkout(
@@ -78,17 +71,25 @@ def RunSteps(api, props):
         "branch": branch,
         "commit_author_name": author_name,
         "commit_author_email": author_email,
-        "commit_message": message,
+        "commit_message": "value doesn't matter due to `no_commit=True` but required",
     }
     api.step.empty("print json inputs", log_text=api.json.dumps(inputs, indent=2))
 
-    # Calls the submodule_update tool integration update.
-    # TODO(yupingz): returns a json file with submodules needed for updates.
     api.submodule_update.integration_update(
         "integration update", inputs, no_commit=True
     )
 
-    commit_message = write_commit_message(message)
+    commit_message_lines = [
+        "[submodules] Update submodule pins",
+        "",
+        "This change synchronizes submodule revisions with Jiri manifest state."
+        "These revisions have no bearing on Fuchsia builds or local checkouts",
+        "and are only used by Code Search.",
+        "",
+        "If you wish to update a repository's revision, update the corresponding",
+        "Jiri manifest and the change will automatically be synchronized to",
+        "submodules.",
+    ]
 
     with api.context(cwd=superproject_path):
         api.git.status()
@@ -96,23 +97,11 @@ def RunSteps(api, props):
         change = api.auto_roller.attempt_roll(
             props.roll_options,
             repo_dir=superproject_path,
-            commit_message=commit_message,
-            # TODO(yupingz): for single commit, override author with original
-            # change's author.
+            commit_message="\n".join(commit_message_lines),
             author_override=None,
             raise_on_failure=False,
         )
         return api.auto_roller.raw_result(change)
-
-
-def write_commit_message(message):
-    # Drop Change-Id from original commit message.
-    commit_message = message.split("\nChange-Id:")[0]
-
-    # Differentiate integration roll from superproject roll.
-    if commit_message.startswith("[roll]"):
-        commit_message = commit_message.replace("[roll]", "[superproject]", 1)
-    return commit_message
 
 
 def GenTests(api):
@@ -129,12 +118,6 @@ def GenTests(api):
         }
         return api.properties(**props)
 
-    message_data = api.step_data(
-        "get commit message", api.raw_io.stream_output_text("[roll] roll change")
-    )
+    yield api.buildbucket_util.test("basic", repo="fuchsia") + properties()
 
-    yield (
-        api.buildbucket_util.test("basic", repo="fuchsia") + properties() + message_data
-    )
-
-    yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))
+    yield api.buildbucket_util.test("dry_run") + properties(dry_run=True)
