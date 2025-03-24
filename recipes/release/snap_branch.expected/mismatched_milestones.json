@@ -139,7 +139,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"lkgrevision\", \"enable_submodules\": false, \"manifest\": \"integration\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://fuchsia/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"lkgrevision\", \"manifest\": \"integration\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://fuchsia/integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -283,7 +283,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-submodules=false",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",

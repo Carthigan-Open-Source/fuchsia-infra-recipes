@@ -67,12 +67,10 @@ message InputProperties {
   //  Path to icu chromium submodule
   string icu_submodule_path = 7;
 
-  // TODO(349843088) Delete icu_project_name once submodules are source-of-truth.
   // The name of the ICU project in the Fuchsia manifest.
   // For example: "chromium/deps/icu@stable".
   string icu_project_name = 8;
 
-  // TODO(349843088) Delete icu_manifest once submodules are source-of-truth.
   // The path within `project` with the ICU manifest.
   // Example: "integration/fuchsia/third_party/icu".
   string icu_manifest = 9;

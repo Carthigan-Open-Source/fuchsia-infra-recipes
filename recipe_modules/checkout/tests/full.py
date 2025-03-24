@@ -16,7 +16,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
-    "fuchsia/jiri",
     "fuchsia/release",
     "recipe_engine/assertions",
     "recipe_engine/buildbucket",
@@ -61,11 +60,6 @@ PROPERTIES = {
         help="Whether to allow skipping the patch if the project doesn't exist",
         default=False,
     ),
-    "enable_submodules": Property(
-        kind=bool,
-        help="Whether to enable submodules in the checkout",
-        default=False,
-    ),
     "base_manifest_revision": Property(
         kind=str,
         help="The manifest revision to set in the input properties",
@@ -88,7 +82,6 @@ def RunSteps(
     attributes,
     use_incremental_cache,
     allow_skipping_patch,
-    enable_submodules,
     base_manifest_revision,
     do_not_rebase_patch,
 ):
@@ -104,7 +97,6 @@ def RunSteps(
         is_release_version=is_release_version,
         attributes=attributes,
         allow_skipping_patch=allow_skipping_patch,
-        enable_submodules=enable_submodules,
         do_not_rebase_patch=do_not_rebase_patch,
     )
     checkout = api.checkout.from_spec(
@@ -345,15 +337,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "fuchsia_enable_submodules",
-            tryjob=False,
-            repo="integration",
-        )
-        + api.properties(enable_submodules=True)
-    )
-
-    yield (
-        api.buildbucket_util.test(
             "local_integration_tryjob_patch_no_such_project",
             tryjob=True,
             repo="fuchsia",
@@ -426,34 +409,6 @@ def GenTests(api):
                     "project": "zircon",
                 },
             ]
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "patch_third_party_change",
-            tryjob=True,
-            repo="libc-tests",
-            status="SUCCESS",
-        )
-        + api.properties(enable_submodules=True, do_not_rebase_patch=True)
-        + api.step_data(
-            "checkout.jiri project submodule check patch",
-            api.json.output(
-                [
-                    {
-                        "name": "libc-tests",
-                        "relativePath": "third_party/libc-tests",
-                        "gitsubmoduleof": "fuchsia",
-                        "revision": "aaaaaa",
-                    },
-                    {
-                        "name": "fuchsia",
-                        "relativePath": ".",
-                        "revision": "bbbbbb",
-                    },
-                ]
-            ),
         )
     )
 
@@ -552,33 +507,3 @@ def GenTests(api):
 
     # No gerrit_changes or gitiles_commit.
     yield api.test("empty_build_input")
-
-    yield (
-        api.buildbucket_util.test(
-            "local_integration_tryjob_patch_submodule",
-            tryjob=True,
-            repo="third_party/github.com/foobar/foobar",
-            status="SUCCESS",
-        )
-        + api.step_data(
-            "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
-        )
-        + api.step_data("checkout.jiri project", api.json.output([]))
-        + api.step_data(
-            "checkout.list submodules",
-            api.raw_io.stream_output_text(
-                "\n".join(
-                    [
-                        "submodule.third_party/foobar.path=third_party/foobar",
-                        "submodule.third_party/foobar.url=https://fuchsia.googlesource.com/third_party/github.com/foobar/foobar",
-                        "submodule.third_party/foobar.name=third_party/foobar",
-                        "submodule.third_party/foobar.ignore=all",
-                        "submodule.build/secondary/third_party/foobaz.path=build/secondary/third_party/foobaz",
-                        "submodule.build/secondary/third_party/foobaz.url=https://fuchsia.googlesource.com/foobaz-gn",
-                        "submodule.build/secondary/third_party/foobaz.name=foobaz-gn",
-                        "submodule.build/secondary/third_party/foobaz.ignore=all",
-                    ]
-                )
-            ),
-        )
-    )

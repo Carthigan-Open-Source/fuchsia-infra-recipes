@@ -332,12 +332,7 @@ class _CheckoutResults:
                             project, test_data=project_test_data
                         )
                     except self._api.jiri.NoSuchProjectError:
-                        change_remote, _ = self._api.gerrit.resolve_change(change)
-                        repo_path = self._api.checkout._submodule_path(
-                            change_remote, self._root_dir
-                        )
-                        if not repo_path:
-                            return []
+                        return []
                 with self._api.context(cwd=repo_path):
                     changed_files = self._api.git.get_changed_files(
                         test_data=test_data, **kwargs
@@ -461,7 +456,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             attributes=checkout_spec.attributes,
             is_release_version=checkout_spec.is_release_version,
             allow_skipping_patch=checkout_spec.allow_skipping_patch,
-            enable_submodules=checkout_spec.enable_submodules,
             rebase_patch=not checkout_spec.do_not_rebase_patch,
             timeout=datetime.timedelta(seconds=checkout_spec.timeout_secs),
             **kwargs,
@@ -476,7 +470,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         project="integration",
         is_release_version=False,
         use_incremental_cache=False,
-        enable_submodules=False,
         timeout=None,
         **kwargs,
     ):
@@ -495,7 +488,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             use_incremental_cache (bool): Whether to reuse a checkout from the
                 local checkout cache, necessary when the checkout will be used
                 for an incremental build.
-            enable_submodules (bool): Whether to enable submodules.
             **kwargs (dict): Passed through to with_options().
 
         Returns:
@@ -516,7 +508,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 path=path,
                 project=project,
                 use_incremental_cache=use_incremental_cache,
-                enable_submodules=enable_submodules,
                 timeout=timeout,
                 **kwargs,
             )
@@ -595,11 +586,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes=(),
         build_input=None,
         fetch_packages=True,
-        enable_submodules=False,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         use_incremental_cache=False,
         allow_skipping_patch=False,
-        submodule_update=True,
         rebase_patch=True,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
@@ -625,7 +614,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 packages without running hooks. And when we want to disable
                 both, we generally care more about disabling fetching packages
                 since it normally takes the longest time.
-            enable_submodules (bool): Whether to enable submodules in jiri config.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             use_incremental_cache (bool): Whether or not this checkout will be
@@ -633,8 +621,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             allow_skipping_patch (bool): Whether to ignore patch failures
                 resulting from the affected project not existing in the
                 checkout.
-            submodule_update (bool): Whether or not to reconcile differences between
-                integration and submodules.
             rebase_patch (bool): Whether or not to rebase the patch on top of HEAD.
 
         Returns: A Path to the checkout root.
@@ -777,18 +763,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         # dashboards.
         self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
 
-        # TODO(https://fxbug.dev/319943920): Reenable on integration patches once bug is fixed.
-        has_integration_patch = False
-        for p in patches:
-            if self.is_integration_project(p["project"]):
-                has_integration_patch = True
-                break
-        enable_submodules = False if has_integration_patch else enable_submodules
         self.m.jiri.init(
             directory=path,
             dissociate=use_incremental_cache,
             attributes=attributes,
-            enable_submodules=enable_submodules,
         )
 
         self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")
@@ -838,8 +816,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                         gerrit_change,
                         change_details,
                         is_manifest_patch,
-                        enable_submodules,
-                        submodule_update,
                         rebase=rebase_patch,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
@@ -860,28 +836,11 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # which will always be head of the patch's target branch at this
                 # moment in time.
                 p["base_revision"] = patch_base_revision
-                # If patch is updating integration manifest, we need to make submodules
-                # are updated.
                 successful_patches.append(p)
 
         # We should only emit metadata for projects that we successfully
         # patched.
         patches = successful_patches
-
-        # When submodules are enabled, we should make sure integration pins for
-        # submodules are updated as source of truth for projects are now in
-        # submodules.
-        if enable_submodules and submodule_update:
-            self._submodule_update(path, base_manifest_revision)
-            self.m.git.status()
-            if self._repo_has_uncommitted_files(path, check_untracked=False):
-                self.m.git.add(only_tracked=True)
-                self.m.git.commit(
-                    message="Update submodule git links",
-                    all_tracked=True,
-                    allow_empty=True,
-                )
-                self.m.git.submodule_status()
 
         # If the cache is warm, the previous commit that was tested on the
         # same bot could have caused an untracked file to be written to the
@@ -961,7 +920,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         # used very frequently, but they're necessary to include here for
         # complete correctness.
         self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
-            "enable_submodules": enable_submodules,
             "manifest_project": project,
             "manifest_remote": remote,
             "manifest": manifest,
@@ -973,64 +931,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def is_integration_project(self, project):
         return project in ("integration", "smart-integration")
-
-    def _submodule_path(self, remote, superproject_root):
-        submodule_dict = self.m.git.list_submodules()
-        for _, info in submodule_dict.items():
-            if info.get("url") == remote:
-                submodule_path = info.get("path")
-                return superproject_root.joinpath(submodule_path)
-        return None
-
-    def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
-        """Checks whether the git repository at repo_dir has any changes.
-
-        Args:
-          repo_dir (Path): Path to the git repository.
-          check_untracked (bool): Whether to include untracked files in the check.
-
-        Returns:
-          True if there are, and False if not.
-        """
-        with self.m.context(cwd=repo_dir):
-            step_result = self.m.git.ls_files(
-                step_name="check for no-op commit",
-                modified=True,
-                deleted=True,
-                exclude_standard=True,
-                others=check_untracked,
-            )
-        step_result.presentation.logs["stdout"] = step_result.stdout.split("\n")
-        return bool(step_result.stdout.strip())
-
-    #  Update submodule projects pin based on the integration revisoins
-    def _submodule_update(self, path, revision, jiri_projects_path=None):
-        if not jiri_projects_path:
-            jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
-            self.m.jiri.project(out=jiri_projects_path)
-        snapshot_files = self.m.jiri.snapshot(
-            self.m.path.cleanup_dir / "cipd", cipd=True
-        )
-        # Submodule_update requires commit information for updating CLs.
-        # Currently, we are using tool to make sure submodules are up to date
-        # in case of lag with submodule_update builder. Putting "foo" as a place
-        # holder. Eventually this will be removed.
-        inputs = {
-            "superproject_path": path,
-            "jiri_projects_path": jiri_projects_path,
-            "snapshot_paths": snapshot_files,
-            "current_revision": revision,
-            "host": "foo",
-            "project": "foo",
-            "branch": "foo",
-            "commit_author_name": "foo",
-            "commit_author_email": "foo",
-            "commit_message": "foo",
-        }
-        # Create changes to update subdmoules based on integration
-        return self.m.submodule_update.integration_update(
-            "integration update", inputs, no_commit=True
-        )
 
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.
@@ -1088,19 +988,12 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change,
         change_details,
         is_manifest_patch,
-        enable_submodules,
-        submodule_update,
         rebase,
     ):
         target_branch = change_details["branch"]
 
         change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
-        try:
-            project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
-        except self.m.jiri.NoSuchProjectError:
-            project_dir = self.m.checkout._submodule_path(change_remote, path)
-            if not project_dir:
-                raise
+        project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
 
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
@@ -1114,19 +1007,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                     branch=f"change/{gerrit_change.change}/{gerrit_change.patchset}"
                 )
         else:
-            try:
-                self.m.jiri.patch(
-                    patch_ref,
-                    host=f"https://{gerrit_change.host}",
-                    project=patch_project,
-                    rebase=rebase,
-                    rebase_branch=target_branch,
-                )
-            except self.m.jiri.NoSuchProjectError:
-                with self.m.context(cwd=project_dir):
-                    self.m.git.fetch(change_remote, change_ref)
-                    self.m.git.raw_checkout(ref="FETCH_HEAD")
-                    self.m.git.rebase(ref=f"remotes/origin/{target_branch}")
+            self.m.jiri.patch(
+                patch_ref,
+                host=f"https://{gerrit_change.host}",
+                project=patch_project,
+                rebase=rebase,
+                rebase_branch=target_branch,
+            )
 
         with self.m.context(cwd=project_dir):
             # Resolve the revision that we patched on top of, which is the tip
@@ -1137,56 +1024,14 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "abc123"
                 ),
             )
-        if enable_submodules and submodule_update:
-            # Find projects to check which projects are enabled as submodules.
-            # If we are patching project in integration, we need to make sure jiri projects are
-            # updated based on the new manifest.
-            jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
-            local_manifest = self.is_integration_project(patch_project)
-            project_info = self.m.jiri.project(
-                name="jiri project submodule check patch",
-                local_manifest=local_manifest,
-                out=jiri_projects_path,
-            ).json.output
-
-            # TODO(https://fxbug.dev/319943920): Remove `nocover` once
-            # submodules are re-enabled on integration patches.
-            if self.is_integration_project(patch_project):  # pragma: nocover
-                self._submodule_update(
-                    path, patch_base_revision, jiri_projects_path=jiri_projects_path
-                )
-                self.m.step.empty(
-                    "print patch base revision",
-                    log_text=self.m.json.dumps(patch_base_revision, indent=2),
-                )
-                self.m.git.submodule_status()
-                self.m.git.status()
-                if self._repo_has_uncommitted_files(path, check_untracked=False):
-                    self.m.git.add(only_tracked=True)
-                    self.m.git.commit(
-                        message="Update submodule git links",
-                        all_tracked=True,
-                        allow_empty=True,
-                    )
-            else:
-                for project in project_info:
-                    if project["name"] == patch_project and project.get(
-                        "gitsubmoduleof"
-                    ):
-                        self.m.git.commit(
-                            message=f"Update submodules to {gerrit_change.host}/{patch_project}/{patch_ref}, ",
-                            all_tracked=True,
-                        )
-                        break
 
         # Handle patches.json, if present.
-        self._apply_patchfile(path, gerrit_change, enable_submodules)
+        self._apply_patchfile(path, gerrit_change)
 
         if is_manifest_patch:
             self.m.jiri.update(
                 gc=True,
                 rebase_tracked=True,
-                rebase_submodules=True,
                 local_manifest=True,
                 run_hooks=False,
                 fetch_packages=False,
@@ -1201,7 +1046,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_base_revision
 
-    def _apply_patchfile(self, path, gerrit_change, enable_submodules):
+    def _apply_patchfile(self, path, gerrit_change):
         """Parses and applies the PatchFile for the given gerrit change."""
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
@@ -1230,11 +1075,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         validation_err = patch_file.validate(gerrit_change)
         if validation_err is not None:
             raise self.PatchFileValidationError(str(validation_err))
-
-        # Find projects to check which projects are enabled as submodules.
-        project_info = self.m.jiri.project(
-            name="jiri project submodule check patchfile"
-        ).json.output
 
         for patch_input in patch_file.inputs:
             # If the patch pulls in a project that's not in the workspace already, the patch
@@ -1281,23 +1121,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 rebase=True,
                 rebase_branch=target_branch,
             )
-
-            # When submodules are enabled, fuchsia.git will reset submodules' pins in the next jiri update.
-            # So we need to commit the patch changes here.
-            if not enable_submodules:
-                continue
-
-            # TODO(https://fxbug.dev/319943920): Remove `nocover` once
-            # submodules are re-enabled on integration patches.
-            for project in project_info:  # pragma: nocover
-                if project["name"] == patch_input.project and project.get(
-                    "gitsubmoduleof"
-                ):
-                    self.m.git.commit(
-                        message=f"Update submodules to {host}/{patch_input.project}/{patch_input.ref}, ",
-                        all_tracked=True,
-                    )
-                    break
 
     def _apply_package_overrides(self, path):
         """Apply one or more package overrides if package_overrides.json is

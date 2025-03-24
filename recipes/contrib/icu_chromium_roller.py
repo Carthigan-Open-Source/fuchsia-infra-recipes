@@ -23,7 +23,6 @@ import re
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
-    "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "recipe_engine/cipd",
@@ -149,30 +148,12 @@ def RunSteps(api, props):
     # and commit that change.
     commit_dir = None
     with api.context(cwd=fuchsia_checkout_dir):
-        # TODO(349843088) Delete edit_manifest call once submodules are source-of-truth.
-        try:
-            api.jiri.edit_manifest(
-                manifest=props.icu_manifest,
-                projects=[(props.icu_project_name, chromium_icu_commit_id)],
-            )
-            # If editing a Jiri manifest, the change will be in the integration repository.
-            commit_dir = fuchsia_checkout_dir / props.fuchsia_checkout_params.project
-        except api.step.StepFailure:
-            with api.context(cwd=fuchsia_checkout_dir):
-                api.git.submodule_update(
-                    paths=props.icu_submodule_path,
-                    # We don't initialize submodules during the checkout. `git
-                    # submodule update` doesn't work on uninitialized submodules, so we
-                    # have to initialize the submodules that we're rolling.
-                    init=True,
-                    # Don't bother fetching objects.
-                    fetch=False,
-                )
-                api.git.fetch("origin", refspec=chromium_icu_commit_id)
-                api.git.raw_checkout(ref="FETCH_HEAD")
-                # If updating a submodule pin, the change will be in the checkout
-                # root repository (fuchsia.git).
-                commit_dir = fuchsia_checkout_dir
+        api.jiri.edit_manifest(
+            manifest=props.icu_manifest,
+            projects=[(props.icu_project_name, chromium_icu_commit_id)],
+        )
+        # If editing a Jiri manifest, the change will be in the integration repository.
+        commit_dir = fuchsia_checkout_dir / props.fuchsia_checkout_params.project
 
     commit_message = COMMIT_MESSAGE.format(
         element=props.icu_project_name,
@@ -376,19 +357,6 @@ def GenTests(api):
         )
         + test_setup()
         + fetch_chromium_with_commit_id("not-well-formed-ID")
-    )
-
-    yield (
-        api.test("edit_manifest_failure")
-        + test_setup()
-        + fetch_chromium_with_commit_id(another_commit_id)
-        # A commit ID that is different from above.
-        + fetch_fuchsia_with_commit_id(one_commit_id)
-        + api.step_data(
-            "jiri edit",
-            retcode=1,
-        )
-        + api.auto_roller.success()
     )
 
     one_blob_id = "a" * 64

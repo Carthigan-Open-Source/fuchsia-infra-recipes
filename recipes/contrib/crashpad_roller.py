@@ -29,8 +29,6 @@ PROPERTIES = InputProperties
 CRASHPAD_PROJECT_NAME = "third_party/crashpad"
 MINI_CHROMIUM_PROJECT_NAME = "chromium/mini_chromium"
 CRASHPAD_REMOTE = "https://fuchsia.googlesource.com/third_party/crashpad"
-CRASHPAD_SUBMODULE_PATH = "third_party/crashpad/src"
-MINI_CHROMIUM_SUBMODULE_PATH = "third_party/mini_chromium/src"
 
 COMMIT_MESSAGE = """\
 [roll] Update crashpad and mini chromium
@@ -54,27 +52,22 @@ def RunSteps(api, props):
         api.jiri.import_manifest(props.manifest, props.remote, props.project)
         api.jiri.update(run_hooks=False)
 
-    # If editing jiri manifest, change will be in integration.git.
-    if props.is_submodule:
-        commit_dir = api.path.start_dir
-    else:
-        commit_dir = api.path.start_dir / props.project
+    commit_dir = api.path.start_dir / props.project
 
     revision = props.revision
     if not revision:
         revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
 
     manifest_path = api.path.start_dir / props.project / props.import_in
-    update_crashpad_deps(api, revision, manifest_path, CRASHPAD_SUBMODULE_PATH)
+    update_crashpad_deps(api, revision, manifest_path)
 
     # Update lockfiles
-    if not props.is_submodule:
-        with api.context(cwd=commit_dir):
-            for lock_entry in props.lockfiles:
-                fields = lock_entry.split("=")
-                manifest = fields[0]
-                lock = fields[1]
-                api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
+    with api.context(cwd=commit_dir):
+        for lock_entry in props.lockfiles:
+            fields = lock_entry.split("=")
+            manifest = fields[0]
+            lock = fields[1]
+            api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
     # Land the changes
     commit_message = COMMIT_MESSAGE.format(
@@ -113,7 +106,7 @@ def extract_revision_from_deps(api, deps_path, dep_name):
     raise api.step.InfraFailure(f"failed to find {dep_id} in DEPS")
 
 
-def update_crashpad_deps(api, crashpad_revision, manifest, submodule_path):
+def update_crashpad_deps(api, crashpad_revision, manifest):
     """Update manifest for all Crashpad dependencies.
 
     Args:
@@ -131,7 +124,6 @@ def update_crashpad_deps(api, crashpad_revision, manifest, submodule_path):
             api,
             manifest=manifest,
             project_name=CRASHPAD_PROJECT_NAME,
-            submodule_path=submodule_path,
             revision=crashpad_revision,
         )
 
@@ -148,12 +140,11 @@ def update_crashpad_deps(api, crashpad_revision, manifest, submodule_path):
             api,
             manifest=manifest,
             project_name=MINI_CHROMIUM_PROJECT_NAME,
-            submodule_path=MINI_CHROMIUM_SUBMODULE_PATH,
             revision=mini_chromium_revision,
         )
 
 
-def update_manifest_project(api, manifest, project_name, submodule_path, revision):
+def update_manifest_project(api, manifest, project_name, revision):
     """Updates the revision for a project in a manifest.
 
     Args:
@@ -163,32 +154,16 @@ def update_manifest_project(api, manifest, project_name, submodule_path, revisio
         revision (str): SHA-1 hash representing the updated revision for
             project_name in the manifest.
     """
-    try:
-        changes = api.jiri.edit_manifest(
-            manifest=manifest,
-            projects=[(project_name, revision)],
-            test_data={
-                "projects": [{"old_revision": "abc123", "new_revision": "def456"}]
-            },
-            name=f"jiri edit {project_name}",
+    changes = api.jiri.edit_manifest(
+        manifest=manifest,
+        projects=[(project_name, revision)],
+        test_data={"projects": [{"old_revision": "abc123", "new_revision": "def456"}]},
+        name=f"jiri edit {project_name}",
+    )
+    if not changes["projects"]:
+        api.step.active_result.presentation.step_text = (
+            "manifest up-to-date, nothing to roll"
         )
-        if not changes["projects"]:
-            api.step.active_result.presentation.step_text = (
-                "manifest up-to-date, nothing to roll"
-            )
-
-    except api.step.StepFailure:
-        api.git.submodule_update(
-            paths=submodule_path,
-            # We don't initialize submodules during the checkout. `git
-            # submodule update` doesn't work on uninitialized submodules, so we
-            # have to initialize the submodules that we're rolling.
-            init=True,
-            # Don't bother fetching objects.
-            fetch=False,
-        )
-        api.git.fetch("origin", revision)
-        api.git.raw_checkout(ref="FETCH_HEAD")
 
 
 def GenTests(api):
@@ -250,13 +225,5 @@ def GenTests(api):
     yield (
         api.test("crashpad_and_mini_chromium")
         + properties()
-        + api.auto_roller.success()
-    )
-
-    yield (
-        api.test("submodules")
-        + properties(is_submodule=True)
-        + api.step_data("crashpad.jiri edit third_party/crashpad", retcode=1)
-        + api.step_data("mini_chromium.jiri edit chromium/mini_chromium", retcode=1)
         + api.auto_roller.success()
     )

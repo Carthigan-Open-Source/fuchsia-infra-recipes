@@ -24,8 +24,4 @@ message InputProperties {
 
   // The list of lockfiles to update in "${manifest}=${lockfile}" format.
   repeated string lockfiles = 6;
-
-  // TODO(349843088) Delete once submodules are source-of-truth.
-  // Whether the project is submodule managed.
-  bool is_submodule = 7;
 }

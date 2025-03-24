@@ -4,7 +4,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"enable_submodules\": false, \"manifest\": \"manifest.xml\", \"manifest_project\": \"manifest\", \"manifest_remote\": \"https://fuchsia.googlesource.com/foo\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"manifest\": \"manifest.xml\", \"manifest_project\": \"manifest\", \"manifest_remote\": \"https://fuchsia.googlesource.com/foo\", \"patches\": []}@@@"
     ]
   },
   {
@@ -190,7 +190,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-submodules=false",
       "[START_DIR]/checkout"
     ],
     "cwd": "[START_DIR]/checkout",

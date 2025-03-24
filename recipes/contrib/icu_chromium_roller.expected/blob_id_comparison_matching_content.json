@@ -4,7 +4,7 @@
     "name": "checkout sso://foo/other-integration",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"man\", \"manifest_project\": \"other-integration\", \"manifest_remote\": \"sso://foo/other-integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"man\", \"manifest_project\": \"other-integration\", \"manifest_remote\": \"sso://foo/other-integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -175,7 +175,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-submodules=false",
       "[START_DIR]/foo-other-integration"
     ],
     "cwd": "[START_DIR]/foo-other-integration",
@@ -386,7 +385,7 @@
     "name": "checkout sso://foo/integration",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"enable_submodules\": false, \"manifest\": \"man\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://foo/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"man\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://foo/integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -448,7 +447,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-enable-submodules=false",
       "[START_DIR]/foo-integration"
     ],
     "cwd": "[START_DIR]/foo-integration",

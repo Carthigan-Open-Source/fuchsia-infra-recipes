@@ -42,14 +42,12 @@ class JiriApi(recipe_api.RecipeApi):
         self,
         directory=None,
         dissociate=False,
-        enable_submodules=False,
         attributes=(),
         **kwargs,
     ):
         """
         Args:
           directory (str): The directory to init a .jiri_root/ in.
-          enable_submodules (bool): Whether to enable submodules.
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
 
@@ -66,10 +64,6 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if dissociate:
             cmd.append("-dissociate=true")
-        if enable_submodules:
-            cmd.append("-enable-submodules=true")
-        else:
-            cmd.append("-enable-submodules=false")
         if directory:
             cmd.append(directory)
 
@@ -226,7 +220,6 @@ class JiriApi(recipe_api.RecipeApi):
         self,
         gc=False,
         rebase_tracked=False,
-        rebase_submodules=False,
         local_manifest=False,
         run_hooks=True,
         fetch_packages=True,
@@ -252,8 +245,6 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-gc=true")
         if rebase_tracked:
             cmd.append("-rebase-tracked")
-        if rebase_submodules:
-            cmd.append("-rebase-submodules")
         if local_manifest:
             cmd.append("-local-manifest=true")
         if not run_hooks:

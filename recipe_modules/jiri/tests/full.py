@@ -27,7 +27,6 @@ def RunSteps(api, override):
     # Setup jiri root with no submodules.
     api.jiri.init(
         "dir",
-        enable_submodules=False,
         attributes=["a", "b"],
         dissociate=True,
     )
@@ -35,7 +34,6 @@ def RunSteps(api, override):
     # Setup a new jiri root with submodules enabled.
     api.jiri.init(
         "dir",
-        enable_submodules=True,
         attributes=["a", "b"],
         dissociate=True,
     )
@@ -112,9 +110,6 @@ def RunSteps(api, override):
         element_type="package",
         element_name="test/package",
     )
-
-    # Run update with submodule rebase.
-    api.jiri.update(rebase_submodules=True, run_hooks=False)
 
     # Run hooks separately.
     api.jiri.update(rebase_tracked=True, run_hooks=False, fetch_packages=False)
