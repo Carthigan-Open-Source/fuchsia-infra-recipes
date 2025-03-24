@@ -2230,7 +2230,7 @@
       "git",
       "commit",
       "-m",
-      "[submodules] Update submodule pins\n\nThis change synchronizes submodule revisions with Jiri manifest state.These revisions have no bearing on Fuchsia builds or local checkouts\nand are only used by Code Search.\n\nIf you wish to update a repository's revision, update the corresponding\nJiri manifest and the change will automatically be synchronized to\nsubmodules.\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
+      "[submodules] Update submodule pins\n\nThis change synchronizes submodule revisions with Jiri manifest state.\nThese revisions have no bearing on Fuchsia builds or local checkouts\nand are only used by Code Search.\n\nIf you wish to update a repository's revision, update the corresponding\nJiri manifest and the change will automatically be synchronized to\nsubmodules.\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
       "-a",
       "--no-verify"
     ],
