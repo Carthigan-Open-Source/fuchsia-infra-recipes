@@ -814,7 +814,7 @@
       }
     },
     "name": "checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2296,7 +2296,7 @@
       }
     },
     "name": "build uuid.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

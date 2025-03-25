@@ -1817,7 +1817,7 @@
       }
     },
     "name": "cpuinfo.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2667,7 +2667,7 @@
       }
     },
     "name": "ruy.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3518,7 +3518,7 @@
       }
     },
     "name": "absl.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4367,7 +4367,7 @@
       }
     },
     "name": "eigen.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5216,7 +5216,7 @@
       }
     },
     "name": "neon2sse.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6063,7 +6063,7 @@
       }
     },
     "name": "flatbuffers.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6911,7 +6911,7 @@
       }
     },
     "name": "tensorflow.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7773,7 +7773,7 @@
       }
     },
     "name": "protobuf.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -8621,7 +8621,7 @@
       }
     },
     "name": "llvm.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

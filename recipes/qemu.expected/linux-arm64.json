@@ -564,7 +564,7 @@
     },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1506,7 +1506,7 @@
     },
     "infra_step": true,
     "name": "meson.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2323,7 +2323,7 @@
     },
     "infra_step": true,
     "name": "sdl.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3427,7 +3427,7 @@
     },
     "infra_step": true,
     "name": "zlib.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -4280,7 +4280,7 @@
     },
     "infra_step": true,
     "name": "bzip2.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -5198,7 +5198,7 @@
     },
     "infra_step": true,
     "name": "pixman.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -6196,7 +6196,7 @@
     },
     "infra_step": true,
     "name": "libffi.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7164,7 +7164,7 @@
     },
     "infra_step": true,
     "name": "pcre2.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -8016,7 +8016,7 @@
     },
     "infra_step": true,
     "name": "glib.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -9012,7 +9012,7 @@
     },
     "infra_step": true,
     "name": "libslirp.checkout.submodule.git submodule update",
-    "timeout": 1200.0,
+    "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
