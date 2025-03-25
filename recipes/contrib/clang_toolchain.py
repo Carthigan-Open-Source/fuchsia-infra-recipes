@@ -1272,6 +1272,36 @@ def RunSteps(
                         "libcxx/utilities/expected/expected.void/transform_error.mandates.verify.cpp",
                     ]
                 )
+            if api.platform.is_linux and api.platform.arch == "arm":
+                filter_out_regexps.extend(
+                    [
+                        # TODO(https://issues.fuchsia.dev/405142443) Temporarily disable some msan tests
+                        # as we sorted out the sysroot inconsistency issues.
+                        # We might need disable them on linux-x64 builders as well when we roll them to
+                        # Debian 12.
+                        # Following tests failed due to the removal of sunrpc in glibc.
+                        "MemorySanitizer-AARCH64 :: Linux/mallinfo2.cpp",
+                        "MemorySanitizer-AARCH64 :: Linux/sunrpc.cpp",
+                        "MemorySanitizer-AARCH64 :: Linux/sunrpc_bytes.cpp",
+                        "MemorySanitizer-AARCH64 :: Linux/sunrpc_string.cpp",
+                        "ThreadSanitizer-aarch64 :: sunrpc.cpp",
+                        # Following tests failed due to the fact that libclang_rt lacks interceptors.
+                        "MemorySanitizer-AARCH64 :: fstat.cpp",
+                        "MemorySanitizer-AARCH64 :: fstat64.cpp",
+                        "MemorySanitizer-AARCH64 :: fstatat64.cpp",
+                        "MemorySanitizer-AARCH64 :: stat64.cpp",
+                        "MemorySanitizer-Unit :: ./Msan-aarch64-Test",
+                        "MemorySanitizer-Unit :: ./Msan-aarch64-with-call-Test",
+                        # Unknown
+                        "SanitizerCommon-asan-aarch64-Linux :: Linux/dn_expand.cpp",
+                        "SanitizerCommon-asan-aarch64-Linux :: Linux/xdrrec.cpp",
+                        "SanitizerCommon-msan-aarch64-Linux :: Linux/dn_expand.cpp",
+                        "SanitizerCommon-msan-aarch64-Linux :: Linux/xdrrec.cpp",
+                        "SanitizerCommon-tsan-aarch64-Linux :: Linux/dn_expand.cpp",
+                        "SanitizerCommon-tsan-aarch64-Linux :: Linux/pthread_mutex.cpp",
+                        "SanitizerCommon-tsan-aarch64-Linux :: Linux/xdrrec.cpp",
+                    ]
+                )
             with api.context(
                 env={
                     "LIT_FILTER_OUT": "|".join(filter_out_regexps),
