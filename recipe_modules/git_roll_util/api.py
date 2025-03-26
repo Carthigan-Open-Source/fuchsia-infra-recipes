@@ -39,7 +39,9 @@ Rolled-Commits: {old}..{new}"""
 # which begin with these tags.
 ESCAPE_TAGS = [
     "Bug:",
+    "Bugs:",
     "Fixed:",
+    "Fixes:",
     "Reviewed-on:",
 ]
 
