@@ -550,6 +550,10 @@ def compute_ctf_fidl_coverage(
 ):
     json_output_key = "ctf_coverage_json"
     json_file_name = "ctf_fidl_coverage.json"
+    json_condensed_output_key = "ctf_condensed_json"
+    json_condensed_file_name = "ctf_fidl_coverage_condensed.json"
+    json_summary_output_key = "ctf_summary_json"
+    json_summary_file_name = "ctf_fidl_coverage_summary.json"
     command_list = [
         fidl_coverage_tool_dir / "fidl_coverage.py",
         "check_coverage",
@@ -557,6 +561,10 @@ def compute_ctf_fidl_coverage(
         fidl_coverage_api_file,
         "--json_output",
         api.json.output(name=json_output_key),
+        "--condensed_json_output",
+        api.json.output(name=json_condensed_output_key),
+        "--summary_json_output",
+        api.json.output(name=json_summary_output_key),
         "--results_dir",
     ]
     for test_results in results:
@@ -566,6 +574,14 @@ def compute_ctf_fidl_coverage(
     prepared_step = api.reported_step.prepare_step("report CTF FIDL coverage", step)
     prepared_step.add_artifact(
         json_file_name, api.json.dumps(step.json.outputs[json_output_key])
+    )
+    prepared_step.add_artifact(
+        json_condensed_file_name,
+        api.json.dumps(step.json.outputs[json_condensed_output_key]),
+    )
+    prepared_step.add_artifact(
+        json_summary_file_name,
+        api.json.dumps(step.json.outputs[json_summary_output_key]),
     )
     prepared_step.upload()
 
