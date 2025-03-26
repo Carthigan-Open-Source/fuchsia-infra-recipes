@@ -53,6 +53,19 @@ GCC_PATCHES = [
     "0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch",
 ]
 
+GCC_HOST_SUBDIRS = [
+    "fixincludes",
+    "libcpp",
+    "libiberty",
+]
+GCC_SUBDIRS = GCC_HOST_SUBDIRS + [
+    "gmp",
+    "libbacktrace",
+    "libcody",
+    "libdecnumber",
+    "zlib",
+]
+
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
@@ -68,6 +81,15 @@ def RunSteps(api, props):
 
     binutils_dir = api.path.start_dir / "binutils-gdb"
     gcc_dir = api.path.start_dir / "gcc"
+
+    gcc_log_files = []
+    for prefix, dirs in [
+        (["build-" + host_triple.replace("-unknown-", "-pc-")], GCC_HOST_SUBDIRS),
+        ([], GCC_SUBDIRS),
+    ]:
+        for dir in dirs:
+            for file in ("config.log", "config.status"):
+                gcc_log_files.append(prefix + [dir, file])
 
     _, binutils_revision = api.git_checkout(
         repo=BINUTILS_GIT,
@@ -195,10 +217,10 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                 ["chmod", "+x", script],
             )
 
-        host_cflags = "-O3"
+        host_cflags = ["-O3"]
         if api.platform.name != "mac":
             # LTO works for binutils on Linux but fails on macOS.
-            host_cflags += " -flto"
+            host_cflags.append("-flto")
         if api.platform.name == "linux":
             # The zstd static library needs -lpthread but that doesn't get
             # plumbed properly.  For binutils, it relies on pkg-config and that
@@ -207,12 +229,13 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             # --with-zstd= path so there's no way to tell it.  The -pthread
             # driver switch implies -lpthread when linking and is otherwise
             # generally harmless.
-            host_cflags += " -pthread"
+            host_cflags.append("-pthread")
+        host_cxxflags = ["-DHAVE_SETLOCALE=1"]
         host_compiler_args = {
             "CC": f"{cc_path}",
             "CXX": f"{cxx_path}",
-            "CFLAGS": host_cflags,
-            "CXXFLAGS": host_cflags,
+            "CFLAGS": " ".join(host_cflags),
+            "CXXFLAGS": " ".join(host_cflags + host_cxxflags),
             "AR": cipd_dir.joinpath("bin", "llvm-ar"),
             "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
             "M4": f"{cipd_dir.joinpath('bin', 'm4')}",
@@ -507,10 +530,7 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                     f"gcc {target} {'/'.join(l)}",
                                     gcc_build_dir.joinpath(*l),
                                 ).splitlines()
-                                for l in [
-                                    ("gcc", "config.log"),
-                                    ("gcc", "config.status"),
-                                ]
+                                for l in gcc_log_files
                             }
                             step_result = api.step.empty("build logs")
                             for name, text in sorted(logs.items()):

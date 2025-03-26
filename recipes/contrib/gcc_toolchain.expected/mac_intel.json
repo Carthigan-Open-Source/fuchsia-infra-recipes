@@ -3761,7 +3761,7 @@
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -DHAVE_SETLOCALE=1",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--disable-silent-rules",
@@ -3975,7 +3975,7 @@
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -DHAVE_SETLOCALE=1",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--disable-silent-rules",
@@ -4063,7 +4063,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/gcc/config.log",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-x86_64-apple-darwin/fixincludes/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -4090,7 +4090,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 gcc/config.log",
+    "name": "aarch64 gcc.gcc aarch64 build-x86_64-apple-darwin/fixincludes/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -4104,7 +4104,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/gcc/config.status",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-x86_64-apple-darwin/fixincludes/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -4131,7 +4131,827 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 gcc/config.status",
+    "name": "aarch64 gcc.gcc aarch64 build-x86_64-apple-darwin/fixincludes/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-x86_64-apple-darwin/libcpp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 build-x86_64-apple-darwin/libcpp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-x86_64-apple-darwin/libcpp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 build-x86_64-apple-darwin/libcpp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-x86_64-apple-darwin/libiberty/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 build-x86_64-apple-darwin/libiberty/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-x86_64-apple-darwin/libiberty/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 build-x86_64-apple-darwin/libiberty/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/fixincludes/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 fixincludes/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/fixincludes/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 fixincludes/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libcpp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libcpp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libcpp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libcpp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libiberty/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libiberty/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libiberty/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libiberty/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/gmp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 gmp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/gmp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 gmp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libbacktrace/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libbacktrace/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libbacktrace/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libbacktrace/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libcody/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libcody/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libcody/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libcody/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libdecnumber/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libdecnumber/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/libdecnumber/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 libdecnumber/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/zlib/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 zlib/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/zlib/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "aarch64 gcc.gcc aarch64 zlib/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -4235,7 +5055,7 @@
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -DHAVE_SETLOCALE=1",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--disable-silent-rules",
@@ -4449,7 +5269,7 @@
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -DHAVE_SETLOCALE=1",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--disable-silent-rules",
@@ -4536,7 +5356,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/gcc/config.log",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-x86_64-apple-darwin/fixincludes/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -4563,7 +5383,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 gcc/config.log",
+    "name": "riscv64 gcc.gcc riscv64 build-x86_64-apple-darwin/fixincludes/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -4577,7 +5397,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/gcc/config.status",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-x86_64-apple-darwin/fixincludes/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -4604,7 +5424,827 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 gcc/config.status",
+    "name": "riscv64 gcc.gcc riscv64 build-x86_64-apple-darwin/fixincludes/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-x86_64-apple-darwin/libcpp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 build-x86_64-apple-darwin/libcpp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-x86_64-apple-darwin/libcpp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 build-x86_64-apple-darwin/libcpp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-x86_64-apple-darwin/libiberty/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 build-x86_64-apple-darwin/libiberty/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-x86_64-apple-darwin/libiberty/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 build-x86_64-apple-darwin/libiberty/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/fixincludes/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 fixincludes/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/fixincludes/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 fixincludes/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libcpp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libcpp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libcpp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libcpp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libiberty/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libiberty/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libiberty/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libiberty/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/gmp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 gmp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/gmp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 gmp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libbacktrace/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libbacktrace/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libbacktrace/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libbacktrace/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libcody/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libcody/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libcody/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libcody/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libdecnumber/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libdecnumber/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/libdecnumber/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 libdecnumber/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/zlib/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 zlib/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/zlib/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 zlib/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -4708,7 +6348,7 @@
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -DHAVE_SETLOCALE=1",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--disable-silent-rules",
@@ -4922,7 +6562,7 @@
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -DHAVE_SETLOCALE=1",
       "M4=[START_DIR]/cipd/bin/m4",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "--disable-silent-rules",
@@ -5009,7 +6649,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/gcc/config.log",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-x86_64-apple-darwin/fixincludes/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -5036,7 +6676,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 gcc/config.log",
+    "name": "x86_64 gcc.gcc x86_64 build-x86_64-apple-darwin/fixincludes/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -5050,7 +6690,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/gcc/config.status",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-x86_64-apple-darwin/fixincludes/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -5077,7 +6717,827 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 gcc/config.status",
+    "name": "x86_64 gcc.gcc x86_64 build-x86_64-apple-darwin/fixincludes/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-x86_64-apple-darwin/libcpp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 build-x86_64-apple-darwin/libcpp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-x86_64-apple-darwin/libcpp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 build-x86_64-apple-darwin/libcpp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-x86_64-apple-darwin/libiberty/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 build-x86_64-apple-darwin/libiberty/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-x86_64-apple-darwin/libiberty/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 build-x86_64-apple-darwin/libiberty/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/fixincludes/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 fixincludes/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/fixincludes/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 fixincludes/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libcpp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libcpp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libcpp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libcpp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libiberty/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libiberty/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libiberty/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libiberty/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/gmp/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 gmp/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/gmp/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 gmp/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libbacktrace/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libbacktrace/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libbacktrace/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libbacktrace/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libcody/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libcody/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libcody/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libcody/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libdecnumber/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libdecnumber/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/libdecnumber/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 libdecnumber/config.status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.status@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/zlib/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 zlib/config.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/zlib/config.status",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
+    "env": {
+      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-darwin/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x86_64 gcc.gcc x86_64 zlib/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
