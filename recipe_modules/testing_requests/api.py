@@ -376,7 +376,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "virtual_device": shard.virtual_device_spec.get("name", ""),
                         "uefi": shard.gpt_uefi_disk.get("name", "") != "",
                         "vbmeta_key": shard.gpt_uefi_disk.get("vbmeta_key_path", ""),
-                        "vbmeta_key_metadata_path": shard.gpt_uefi_disk.get(
+                        "vbmeta_metadata": shard.gpt_uefi_disk.get(
                             "vbmeta_key_metadata_path", ""
                         ),
                         "kvm": not test_spec.use_tcg,

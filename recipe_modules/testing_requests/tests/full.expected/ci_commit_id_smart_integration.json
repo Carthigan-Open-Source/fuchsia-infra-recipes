@@ -162,7 +162,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"path\": \"./qemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"qemu\",\n    \"uefi\": false,\n    \"vbmeta_key\": \"\",\n    \"vbmeta_key_metadata_path\": \"\",\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
+      "[\n  {\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"path\": \"./qemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"qemu\",\n    \"uefi\": false,\n    \"vbmeta_key\": \"\",\n    \"vbmeta_metadata\": \"\",\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
       "[START_DIR]/out/not-default/NAME.botanist.json"
     ],
     "infra_step": true,
@@ -193,7 +193,7 @@
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"type\": \"qemu\",@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"uefi\": false,@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"vbmeta_key\": \"\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"vbmeta_key_metadata_path\": \"\",@@@",
+      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"vbmeta_metadata\": \"\",@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"virtual_device\": \"\",@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@    \"zbi_tool\": \"linux_x64/zbi\"@@@",
       "@@@STEP_LOG_LINE@NAME.botanist.json@  }@@@",
