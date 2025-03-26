@@ -188,28 +188,6 @@ def RunSteps(api, props):
 
         cas_digest = api.cas_util.upload(profile_dir, [profile_path])
 
-    trigger_pgo_builders(api, props, cas_digest)
-
-
-def trigger_pgo_builders(api, props, cas_digest):
-    with api.step.nest("get pgo builders to launch") as pres:
-        builder_names = props.pgo_builders
-        if not builder_names:
-            pres.step_text = "no builders specified"
-            return
-
-    builders_to_launch = list(builder_names)
-    properties = {
-        "$fuchsia/checkout": {
-            "pgo_profile": {
-                "cas_digest": cas_digest,
-            }
-        },
-    }
-    builds = get_builds(api, builders_to_launch, properties, "launch pgo builders")
-    with api.step.nest("collect pgo builds"):
-        api.subbuild.collect(builds)
-
 
 def get_output_property(build, property_name):
     property_value = None
@@ -268,9 +246,6 @@ def GenTests(api):
             "profile_builders": [
                 "profile-builder",
                 "profile-builder2",
-            ],
-            "pgo_builders": [
-                "pgo-builder",
             ],
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
         }
@@ -374,9 +349,4 @@ def GenTests(api):
             step_name="collect builds.collect",
             builds=[profile_build, profile_build_without_tasks],
         )
-    )
-
-    yield (
-        api.buildbucket_util.test("empty_pgo_builder_list", tryjob=False)
-        + properties(pgo_builders=[])
     )

@@ -25,7 +25,4 @@ message InputProperties {
 
   // CIPD package for profile data.
   string cipd_package = 6;
-
-  // The list of PGO-optimizing builders.
-  repeated string pgo_builders = 7;
 }
