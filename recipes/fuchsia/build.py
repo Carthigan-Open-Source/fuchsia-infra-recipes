@@ -664,6 +664,8 @@ def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
         "refs/heads/releases/b406038575": "b406038575",
     }.items():
         rev = api.git.get_remote_branch_head(api.sso.sso_to_https(remote), branch)
+        if not rev:  # The branch does not exist.
+            continue  # pragma: no cover
         with api.context(cwd=integration_repo):
             api.git.fetch("origin", refspec=rev)
         branch_release_versions = api.release.get_release_versions(

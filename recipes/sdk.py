@@ -641,6 +641,8 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_root, release_v
         branch_head = api.git.get_remote_branch_head(
             api.sso.sso_to_https(remote), settings.branch
         )
+        if not branch_head:  # The branch does not exist.
+            continue  # pragma: nocover
         with api.context(cwd=integration_root):
             api.git.fetch("origin", refspec=branch_head)
         if release_version in api.release.get_release_versions(
