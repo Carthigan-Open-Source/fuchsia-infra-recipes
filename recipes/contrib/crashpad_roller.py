@@ -150,7 +150,6 @@ def update_manifest_project(api, manifest, project_name, revision):
     Args:
         manifest (Path): Path to the Jiri manifest to update.
         project_name (str): Name of the project in the Jiri manifest to update.
-        submodule_path (str): Path to submodule project.
         revision (str): SHA-1 hash representing the updated revision for
             project_name in the manifest.
     """

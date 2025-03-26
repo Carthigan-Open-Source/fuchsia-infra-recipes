@@ -64,14 +64,11 @@ message InputProperties {
   //  "integration/internal/third_party/chromium/nest_sd"
   repeated PathAndName cipd_packages_with_icu = 6;
 
-  //  Path to icu chromium submodule
-  string icu_submodule_path = 7;
-
   // The name of the ICU project in the Fuchsia manifest.
   // For example: "chromium/deps/icu@stable".
-  string icu_project_name = 8;
+  string icu_project_name = 7;
 
   // The path within `project` with the ICU manifest.
   // Example: "integration/fuchsia/third_party/icu".
-  string icu_manifest = 9;
+  string icu_manifest = 8;
 }
