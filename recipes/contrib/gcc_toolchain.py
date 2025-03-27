@@ -84,7 +84,10 @@ def RunSteps(api, props):
 
     gcc_log_files = []
     for prefix, dirs in [
-        (["build-" + host_triple.replace("-unknown-", "-pc-")], GCC_HOST_SUBDIRS),
+        (
+            ["build-" + host_triple.replace("x86_64-unknown-", "x86_64-pc-")],
+            GCC_HOST_SUBDIRS,
+        ),
         ([], GCC_SUBDIRS),
     ]:
         for dir in dirs:

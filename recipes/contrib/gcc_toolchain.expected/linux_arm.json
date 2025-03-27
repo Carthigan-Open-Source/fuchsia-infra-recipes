@@ -3837,7 +3837,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-pc-linux-gnu/fixincludes/config.log",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-unknown-linux-gnu/fixincludes/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -3864,7 +3864,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 build-aarch64-pc-linux-gnu/fixincludes/config.log",
+    "name": "aarch64 gcc.gcc aarch64 build-aarch64-unknown-linux-gnu/fixincludes/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -3878,7 +3878,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-pc-linux-gnu/fixincludes/config.status",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-unknown-linux-gnu/fixincludes/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -3905,7 +3905,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 build-aarch64-pc-linux-gnu/fixincludes/config.status",
+    "name": "aarch64 gcc.gcc aarch64 build-aarch64-unknown-linux-gnu/fixincludes/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -3919,7 +3919,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-pc-linux-gnu/libcpp/config.log",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-unknown-linux-gnu/libcpp/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -3946,7 +3946,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 build-aarch64-pc-linux-gnu/libcpp/config.log",
+    "name": "aarch64 gcc.gcc aarch64 build-aarch64-unknown-linux-gnu/libcpp/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -3960,7 +3960,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-pc-linux-gnu/libcpp/config.status",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-unknown-linux-gnu/libcpp/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -3987,7 +3987,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 build-aarch64-pc-linux-gnu/libcpp/config.status",
+    "name": "aarch64 gcc.gcc aarch64 build-aarch64-unknown-linux-gnu/libcpp/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -4001,7 +4001,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-pc-linux-gnu/libiberty/config.log",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-unknown-linux-gnu/libiberty/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -4028,7 +4028,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 build-aarch64-pc-linux-gnu/libiberty/config.log",
+    "name": "aarch64 gcc.gcc aarch64 build-aarch64-unknown-linux-gnu/libiberty/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -4042,7 +4042,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-pc-linux-gnu/libiberty/config.status",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/build-aarch64-unknown-linux-gnu/libiberty/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
@@ -4069,7 +4069,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "aarch64 gcc.gcc aarch64 build-aarch64-pc-linux-gnu/libiberty/config.status",
+    "name": "aarch64 gcc.gcc aarch64 build-aarch64-unknown-linux-gnu/libiberty/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -5254,7 +5254,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-pc-linux-gnu/fixincludes/config.log",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-unknown-linux-gnu/fixincludes/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -5281,7 +5281,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 build-aarch64-pc-linux-gnu/fixincludes/config.log",
+    "name": "riscv64 gcc.gcc riscv64 build-aarch64-unknown-linux-gnu/fixincludes/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -5295,7 +5295,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-pc-linux-gnu/fixincludes/config.status",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-unknown-linux-gnu/fixincludes/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -5322,7 +5322,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 build-aarch64-pc-linux-gnu/fixincludes/config.status",
+    "name": "riscv64 gcc.gcc riscv64 build-aarch64-unknown-linux-gnu/fixincludes/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -5336,7 +5336,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-pc-linux-gnu/libcpp/config.log",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-unknown-linux-gnu/libcpp/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -5363,7 +5363,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 build-aarch64-pc-linux-gnu/libcpp/config.log",
+    "name": "riscv64 gcc.gcc riscv64 build-aarch64-unknown-linux-gnu/libcpp/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -5377,7 +5377,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-pc-linux-gnu/libcpp/config.status",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-unknown-linux-gnu/libcpp/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -5404,7 +5404,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 build-aarch64-pc-linux-gnu/libcpp/config.status",
+    "name": "riscv64 gcc.gcc riscv64 build-aarch64-unknown-linux-gnu/libcpp/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -5418,7 +5418,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-pc-linux-gnu/libiberty/config.log",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-unknown-linux-gnu/libiberty/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -5445,7 +5445,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 build-aarch64-pc-linux-gnu/libiberty/config.log",
+    "name": "riscv64 gcc.gcc riscv64 build-aarch64-unknown-linux-gnu/libiberty/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -5459,7 +5459,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-pc-linux-gnu/libiberty/config.status",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/build-aarch64-unknown-linux-gnu/libiberty/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
@@ -5486,7 +5486,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "riscv64 gcc.gcc riscv64 build-aarch64-pc-linux-gnu/libiberty/config.status",
+    "name": "riscv64 gcc.gcc riscv64 build-aarch64-unknown-linux-gnu/libiberty/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -6671,7 +6671,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-pc-linux-gnu/fixincludes/config.log",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-unknown-linux-gnu/fixincludes/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -6698,7 +6698,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 build-aarch64-pc-linux-gnu/fixincludes/config.log",
+    "name": "x86_64 gcc.gcc x86_64 build-aarch64-unknown-linux-gnu/fixincludes/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -6712,7 +6712,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-pc-linux-gnu/fixincludes/config.status",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-unknown-linux-gnu/fixincludes/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -6739,7 +6739,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 build-aarch64-pc-linux-gnu/fixincludes/config.status",
+    "name": "x86_64 gcc.gcc x86_64 build-aarch64-unknown-linux-gnu/fixincludes/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -6753,7 +6753,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-pc-linux-gnu/libcpp/config.log",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-unknown-linux-gnu/libcpp/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -6780,7 +6780,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 build-aarch64-pc-linux-gnu/libcpp/config.log",
+    "name": "x86_64 gcc.gcc x86_64 build-aarch64-unknown-linux-gnu/libcpp/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -6794,7 +6794,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-pc-linux-gnu/libcpp/config.status",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-unknown-linux-gnu/libcpp/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -6821,7 +6821,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 build-aarch64-pc-linux-gnu/libcpp/config.status",
+    "name": "x86_64 gcc.gcc x86_64 build-aarch64-unknown-linux-gnu/libcpp/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
@@ -6835,7 +6835,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-pc-linux-gnu/libiberty/config.log",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-unknown-linux-gnu/libiberty/config.log",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -6862,7 +6862,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 build-aarch64-pc-linux-gnu/libiberty/config.log",
+    "name": "x86_64 gcc.gcc x86_64 build-aarch64-unknown-linux-gnu/libiberty/config.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.log@@@"
@@ -6876,7 +6876,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-pc-linux-gnu/libiberty/config.status",
+      "[START_DIR]/staging/gcc_x86_64_build_dir/build-aarch64-unknown-linux-gnu/libiberty/config.status",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
@@ -6903,7 +6903,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x86_64 gcc.gcc x86_64 build-aarch64-pc-linux-gnu/libiberty/config.status",
+    "name": "x86_64 gcc.gcc x86_64 build-aarch64-unknown-linux-gnu/libiberty/config.status",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.status@@@"
