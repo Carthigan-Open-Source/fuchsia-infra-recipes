@@ -5,6 +5,7 @@
 import attr
 import datetime
 import enum
+import re
 
 from recipe_engine import recipe_api
 
@@ -32,12 +33,15 @@ class TreeStatus:
     @classmethod
     def from_dict(cls, **kwargs):
         """Create a TreeStatus from a dict, ignoring any unneeded values."""
+        # Trim the fractional part of the seconds. The %f modifier at the end of the
+        # format string used by the strptime call only accepts six digits, but
+        # sometimes the createTime value has more precision. We don't actually care
+        # about sub-second precision anyway, so trim it even further than that to where
+        # it's still largely human-readable.
+        create_time = re.sub(r"(\.\d\d)\d+Z", r"\g<1>Z", kwargs["createTime"])
         return cls(
             state=State(kwargs["generalState"]),
-            date=datetime.datetime.strptime(
-                kwargs["createTime"],
-                TREE_STATUS_DATE_FORMAT,
-            ),
+            date=datetime.datetime.strptime(create_time, TREE_STATUS_DATE_FORMAT),
             message=kwargs["message"],
             # The `name` will be in the form of `trees/{tree_name}/status/{key}`.
             key=kwargs["name"].split("/")[-1].strip(),
