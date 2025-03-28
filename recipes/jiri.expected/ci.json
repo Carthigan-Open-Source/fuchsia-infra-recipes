@@ -945,13 +945,95 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure go.ensure fuchsia/third_party/clang/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure go.ensure fuchsia/third_party/clang/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::go]/resources/clang/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure go.ensure fuchsia/third_party/clang/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/clang/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure go.ensure fuchsia/third_party/clang/${platform}.install fuchsia/third_party/clang",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure go.ensure fuchsia/third_party/clang/${platform}.install fuchsia/third_party/clang.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/go",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
-      "infra/3pp/tools/go/${platform} version:2@1.22.0\n@Subdir clang\nfuchsia/third_party/clang/${platform} git_revision:6d667d4b261e81f325756fdfd5bb43b3b3d2451d",
+      "fuchsia/third_party/clang/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -970,20 +1052,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure go.ensure_installed",
+    "name": "ensure go.ensure fuchsia/third_party/clang/${platform}.install fuchsia/third_party/clang.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@1.22.0\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/go/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"clang\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:6d6\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -993,21 +1069,145 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure go.ensure infra/3pp/tools/go/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure go.ensure infra/3pp/tools/go/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::go]/resources/go/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure go.ensure infra/3pp/tools/go/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/go/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure go.ensure infra/3pp/tools/go/${platform}.install infra/3pp/tools/go",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure go.ensure infra/3pp/tools/go/${platform}.install infra/3pp/tools/go.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/go/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure go.ensure infra/3pp/tools/go/${platform}.install infra/3pp/tools/go.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/go/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "build",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -1026,21 +1226,21 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "test",
       "-v",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -1059,7 +1259,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "test",
       "-v",
       "-race",
@@ -1067,14 +1267,14 @@
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -1097,7 +1297,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
@@ -1107,16 +1307,16 @@
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "GOARCH": "amd64",
       "GOOS": "linux",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -1166,7 +1366,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1211,7 +1411,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1259,7 +1459,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1320,7 +1520,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1369,7 +1569,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1410,7 +1610,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1460,7 +1660,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1488,7 +1688,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
@@ -1498,16 +1698,16 @@
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "GOARCH": "arm64",
       "GOOS": "linux",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -1557,7 +1757,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1602,7 +1802,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1650,7 +1850,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1697,7 +1897,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1725,7 +1925,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
@@ -1735,14 +1935,14 @@
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "GOARCH": "amd64",
       "GOOS": "darwin",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -1792,7 +1992,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1837,7 +2037,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1885,7 +2085,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1932,7 +2132,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -1960,7 +2160,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
@@ -1970,14 +2170,14 @@
     ],
     "cwd": "[START_DIR]/fuchsia-jiri",
     "env": {
-      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CC": "[START_DIR]/cipd_tool/fuchsia/third_party/clang/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/clang",
       "GOARCH": "arm64",
       "GOOS": "darwin",
-      "GOROOT": "[START_DIR]/cipd/go"
+      "GOROOT": "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "luci_context": {
@@ -2027,7 +2227,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -2072,7 +2272,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -2120,7 +2320,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,
@@ -2167,7 +2367,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/go/bin"
+        "[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin"
       ]
     },
     "infra_step": true,

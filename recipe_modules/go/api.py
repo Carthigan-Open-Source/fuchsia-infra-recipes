@@ -6,13 +6,6 @@ import functools
 
 from recipe_engine import recipe_api
 
-GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
-GO_CIPD_VERSION = "version:2@1.22.0"
-
-# Clang is needed for cgo.
-CLANG_CIPD_PACKAGE = "fuchsia/third_party/clang/${platform}"
-CLANG_CIPD_VERSION = "git_revision:6d667d4b261e81f325756fdfd5bb43b3b3d2451d"
-
 
 class GoApi(recipe_api.RecipeApi):
     """GoApi provides support for Go."""
@@ -48,7 +41,8 @@ class GoApi(recipe_api.RecipeApi):
     def _run(self, step_name, args, **kwargs):
         env = {
             "GOROOT": self.go_root,
-            "CC": self.go_root.joinpath("clang", "bin", "clang"),
+            # Clang is needed for cgo.
+            "CC": self._clang,
         }
         with self.m.linux_sdk():
             if self.m.context.env.get("GOOS", self.m.platform.name) == "linux":
@@ -69,16 +63,23 @@ class GoApi(recipe_api.RecipeApi):
 
     @functools.cached_property
     def go_root(self):
-        """Ensure that Go is installed and return the path to the Go dir."""
         with self.m.step.nest("ensure go"), self.m.context(infra_steps=True):
-            # Force-install the linux sysroot so the installation step doesn't
-            # pollute the top level.
+            # Force-install the linux sysroot and clang so the installation
+            # steps don't pollute the top level.
             with self.m.linux_sdk():
                 pass
+            self._clang  # pylint: disable=pointless-statement
 
-            pkgs = self.m.cipd.EnsureFile()
-            pkgs.add_package(GO_CIPD_PACKAGE, GO_CIPD_VERSION)
-            pkgs.add_package(CLANG_CIPD_PACKAGE, CLANG_CIPD_VERSION, "clang")
-            dest = self.m.path.start_dir.joinpath("cipd", "go")
-            self.m.cipd.ensure(dest, pkgs)
-            return dest
+            return self.m.cipd_ensure(
+                self.resource("go/cipd.ensure"),
+                "infra/3pp/tools/go/${platform}",
+                executable_path="",
+            )
+
+    @functools.cached_property
+    def _clang(self):
+        return self.m.cipd_ensure(
+            self.resource("clang/cipd.ensure"),
+            "fuchsia/third_party/clang/${platform}",
+            executable_path="bin/clang",
+        )
