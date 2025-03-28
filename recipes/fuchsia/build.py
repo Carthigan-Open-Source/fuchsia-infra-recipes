@@ -311,6 +311,27 @@ def run_build_steps(
                         cas_digests,
                     )
 
+        if spec.board_input_bundle_set_cipd_prefix:
+            for (
+                bib_set_name,
+                bib_set_path,
+            ) in build_results.board_input_bundle_sets.items():
+                with api.step.nest(
+                    f"publish board input bundle sets to CIPD: {bib_set_name}"
+                ) as presentation:
+                    publish_tree(
+                        api,
+                        checkout,
+                        spec,
+                        "%s/%s"
+                        % (
+                            spec.board_input_bundle_set_cipd_prefix.rstrip("/"),
+                            bib_set_name,
+                        ),
+                        bib_set_path,
+                        cas_digests,
+                    )
+
         if spec.partitions_cipd_prefix:
             for partitions_name, partitions_path in build_results.partitions.items():
                 with api.step.nest(
@@ -747,6 +768,7 @@ def GenTests(api):
                 artifact_gcs_bucket="fuchsia-infra-artifacts",
                 platform_artifacts_cipd_path="fuchsia/assembly/platform/foo-arch",
                 board_cipd_prefix="fuchsia/assembly/boards",
+                board_input_bundle_set_cipd_prefix="fuchsia/assembly/board_input_bundles",
                 partitions_cipd_prefix="fuchsia/assembly/partitions",
             ),
             **kwargs,

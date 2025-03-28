@@ -3719,6 +3719,41 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/board_input_bundle_sets.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read board_input_bundle_sets.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@[@@@",
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@  {@@@",
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@    \"outdir\": \"obj/foo-bib-set\"@@@",
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@  }@@@",
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@]@@@",
+      "@@@STEP_LOG_END@board_input_bundle_sets.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/partitions.json",
       "/path/to/tmp/"
     ],

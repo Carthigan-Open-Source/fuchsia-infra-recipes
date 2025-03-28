@@ -48,6 +48,11 @@ message Fuchsia {
   // No upload will happen if this is empty.
   string partitions_cipd_prefix = 8;
 
+  // The CIPD package base prefix to release all board input bundle sets
+  // specified in the `board_input_bundle_sets.json` build API module. No upload
+  // will happen if this is empty.
+  string board_input_bundle_set_cipd_prefix = 9;
+
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
     // Jiri <package> attribute values indicating additional packages to fetch
