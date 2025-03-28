@@ -1,0 +1,14 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.gerrit_dependency_satisfy.tests;
+
+import "recipe_modules/fuchsia/gerrit_dependency_satisfy/options.proto";
+
+message InputProperties {
+  recipe_modules.fuchsia.gerrit_dependency_satisfy.Options gerrit_dependency_satisfy_options = 1;
+
+  bool dry_run = 2;
+}

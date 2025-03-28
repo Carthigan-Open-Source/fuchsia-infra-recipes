@@ -1,0 +1,18 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.gerrit_dependency_satisfy;
+
+message Options {
+  repeated string gerrit_hosts = 1;
+
+  // Maximum number of times to attempt submission for a single patchset of a
+  // CL. Defaults to 4.
+  int32 max_attempts = 2;
+
+  // Keep the build alive and continuously poll for this amount of time. If
+  // unset, only do one round of polling.
+  int32 repeat_duration_seconds = 3;
+}
