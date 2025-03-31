@@ -71,16 +71,31 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
                         {
                             "id": "589384a0acd4d490e7bdb1d73cbd711a3bc22009",
                             "author": {
-                                "_account_id": 36873,
-                                "name": "Jiaming Li",
-                                "email": "lijiaming@google.com",
+                                "_account_id": 36373,
+                                "name": "John Doe",
+                                "email": "johndoe@google.com",
                             },
                             "real_author": {},
                             "date": "2025-03-11 20:09:54.000000000",
                             "message": "Uploaded patch set 1.",
                             "tag": tag,
+                            "_revision_number": 1,
+                        },
+                        {
+                            "id": "589384a0acd4d490e7bdb1d73cbd711a3bc22009",
+                            "author": {
+                                "_account_id": 36373,
+                                "name": "John Doe",
+                                "email": "johndoe@google.com",
+                            },
+                            "real_author": {},
+                            "date": "2025-03-11 20:09:54.000000000",
+                            "message": "Uploaded patch set 1.",
+                            "tag": tag,
+                            "_revision_number": 2,
                         },
                     ],
+                    "current_revision_number": 2,
                     "revisions": {
                         "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
                             "_number": 6,

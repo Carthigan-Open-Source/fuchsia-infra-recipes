@@ -156,6 +156,17 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             )
             return False
 
+    def _check_latest_message_has_bad_depends_on_tag(self, details: Dict[str, Any]):
+        current_revision_number = details["current_revision_number"]
+        for message in details["messages"]:
+            # We check if any message on the current patchset has this tag
+            if (
+                message["_revision_number"] == current_revision_number
+                and message["tag"] == BAD_DEPENDS_ON_TAG
+            ):
+                return True
+        return False
+
     def _check_all_dependencies_submitted(
         self, gerrit_host: str, change: Change
     ) -> bool:
@@ -182,10 +193,8 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             # processing any remaining changes.
             return False
 
-        # If any message has the BAD_DEPENDS_ON_TAG, the deps are already checked.
-        if any(
-            message.get("tag") == BAD_DEPENDS_ON_TAG for message in details["messages"]
-        ):
+        # If latest message has the BAD_DEPENDS_ON_TAG, the deps are already checked.
+        if self._check_latest_message_has_bad_depends_on_tag(details):
             return False
 
         current_revision = details["current_revision"]
