@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -60,20 +61,10 @@ def RunSteps(api, props):
         api.tricium_analyze.checkout = checkout
 
     else:
-        checkout_dir = api.checkout.with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-            # Tricium should always be triggered on CLs that affect projects in
-            # the checkout, so we shouldn't skip patching any CLs.
-            skip_patch_projects=(),
-        )
-        project_dir = api.path.abs_to_path(
-            api.checkout.project(project_name, checkout_root=checkout_dir)["path"]
-        )
-        # If specified, download CIPD packages.
+        project_dir, _ = api.git_checkout(props.remote)
         if props.cipd_packages:
             with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-                cipd_dir = checkout_dir / "cipd"
+                cipd_dir = api.path.mkdtemp("cipd")
                 pkgs = api.cipd.EnsureFile()
                 for package in props.cipd_packages:
                     pkgs.add_package(
