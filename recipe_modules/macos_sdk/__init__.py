@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipe_modules.fuchsia.macos_sdk import macos_sdk
+from PB.recipe_modules.fuchsia.macos_sdk.properties import InputProperties
 
 DEPS = [
     "recipe_engine/cipd",
@@ -17,4 +17,4 @@ DEPS = [
     "recipe_engine/version",
 ]
 
-PROPERTIES = macos_sdk.InputProperties
+PROPERTIES = InputProperties
