@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/roller-configurator/linux-amd64
-	git_revision:bf74feeb3ca83832a5e204209db9df7c7f9f4677
-	tDuMtoCso7hBs3mfh1iwOVc01sQVclqCew6i3U-F2cIC
+	git_revision:ea65604aeedbd31f3fdcd1ef979882c07bacc2aa
+	sHA-GqtY2fRdVPrrWnRYCfB9USdTx-0hQJeDj4TWsIMC
 
 fuchsia/infra/roller-configurator/mac-amd64
-	git_revision:bf74feeb3ca83832a5e204209db9df7c7f9f4677
-	Rxwvh0Fcf48nrWnEvwEFjErTV31L3V6hCQdqYT_5TRsC
+	git_revision:ea65604aeedbd31f3fdcd1ef979882c07bacc2aa
+	u1NqOVO7sqZEquaiC1W8wJDECaKq6rBL4xkKG58fZBEC
 
 fuchsia/infra/roller-configurator/mac-arm64
-	git_revision:bf74feeb3ca83832a5e204209db9df7c7f9f4677
-	_-KSKIX-T6FuKEg3iqq5JDCZjsemwnUhSuD3NX7Efk8C
+	git_revision:ea65604aeedbd31f3fdcd1ef979882c07bacc2aa
+	tzcMMYdR-f_4yXXLndzDKn_um2iNVUFPvYdz7oPp-uMC
