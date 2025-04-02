@@ -64,4 +64,7 @@ message InputProperties {
 
   // Whether to optimize rustc with PGO.
   bool enable_pgo = 16;
+
+  // Whether to use llvm_revision instead of "integration" when fetching clang from CIPD
+  bool use_prod_clang = 17;
 }

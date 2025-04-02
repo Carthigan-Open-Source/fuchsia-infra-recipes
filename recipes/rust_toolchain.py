@@ -143,7 +143,16 @@ def RunSteps(api, props):
     if not use_upstream_stage0:
         stage0_rust_commit_hash = get_stage0_rust_commit_hash(api, rust_dir)
     cipd_dir, ensure_results = fetch_cipd_packages(
-        api, stage0_rust_commit_hash, host_platform, use_breakpad, use_upstream_stage0
+        api,
+        stage0_rust_commit_hash,
+        host_platform,
+        use_breakpad,
+        use_upstream_stage0,
+        stage1_clang_revision=(
+            f"git_revision:{props.llvm_revision}"
+            if props.llvm_revision and props.use_prod_clang
+            else None
+        ),
     )
 
     with api.step.nest("update sdk"):
@@ -687,12 +696,22 @@ def profile_rustc(api, profile_args):
 
 
 def fetch_cipd_packages(
-    api, stage0_rust_commit_hash, host_platform, use_breakpad, use_upstream_stage0
+    api,
+    stage0_rust_commit_hash,
+    host_platform,
+    use_breakpad,
+    use_upstream_stage0,
+    stage1_clang_revision=None,
 ):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            if stage1_clang_revision:
+                pkgs.add_package(
+                    "fuchsia/third_party/clang/${platform}", stage1_clang_revision
+                )
+            else:
+                pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
 
@@ -1335,7 +1354,7 @@ endif()"""
         )
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + properties(build_type="Stage0")
+        + properties(llvm_revision="a" * 40, use_prod_clang=True, build_type="Stage0")
         + read_llvm_test_data
     )
     yield (
