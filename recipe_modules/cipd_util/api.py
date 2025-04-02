@@ -266,3 +266,22 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             )
         else:
             cas_digests[cipd_package] = self.m.cas_util.upload(staging_dir)
+
+    def check_uploaded_by_service_account(self, pkg_names: List[str], pkg_version: str):
+        """Verifies that the specified CIPD package versions were uploaded by a service account,
+           raising a StepFailure exception otherwise.
+
+        Args:
+            pkg_names: The CIPD package names.
+            pkg_version: The version string of the CIPD package.
+
+        Raises:
+            self.m.step.StepFailure: If any of the packages were not uploaded by a service account.
+        """
+        with self.m.step.nest("check package uploaders"):
+            for pkg_name in pkg_names:
+                pkg_description = self.m.cipd.describe(pkg_name, pkg_version)
+                if not pkg_description.registered_by.endswith(".gserviceaccount.com"):
+                    raise self.m.step.StepFailure(
+                        f"Package {pkg_name} (version {pkg_version}) not uploaded by service account."
+                    )
