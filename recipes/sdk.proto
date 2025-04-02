@@ -29,12 +29,8 @@ message InputProperties {
   // CIPD package root to upload the SDK to.
   string cipd_root = 6;
 
-  // Whether to skip creating the GN SDK.
-  // TODO(crbug.com/1432399): Delete once we delete the GN SDK.
-  bool skip_gn_sdk = 7;
-
   // Images to accompany the SDK.
-  repeated CompanionImage companion_images = 8;
+  repeated CompanionImage companion_images = 7;
 
   message CompanionImage {
     // Name of the image when referred to in the SDK.
@@ -45,10 +41,10 @@ message InputProperties {
   }
 
   // If true, overwrite the SDK version to match the input release version.
-  bool is_release_version = 9;
+  bool is_release_version = 8;
 
   // Branch and ref settings for the SDK.
-  repeated RefSetting ref_settings = 10;
+  repeated RefSetting ref_settings = 9;
 
   message RefSetting {
     // Update refs and stamps if input release version is reachable on this
@@ -60,7 +56,7 @@ message InputProperties {
   }
 
   // Presubmit options for testing in external infrastructures.
-  recipe_modules.fuchsia.presubmit_util.Options external_testing = 11;
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 10;
 
   message FuchsiaToolOverrides {
     // The name of the tool as it appears in tool_paths.json in the fuchsia
@@ -86,23 +82,18 @@ message InputProperties {
   }
 
   // Configurations for overriding the SDK in external infrastructures.
-  SDKOverrideConfigs sdk_override_configs = 12;
-
-  // Path to a fint parameters file within the fuchsia checkout.
-  // TODO(crbug.com/1432399): Delete once we delete the GN SDK and no longer
-  // need GN to locate Python in the checkout.
-  string fint_params_path = 13;
+  SDKOverrideConfigs sdk_override_configs = 11;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 14;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 12;
 
   // Whether to relocate image archives.
   // TODO(fxbug.dev/127210): Delete after archives are no longer necessary to
   // build and distribute.
-  bool relocate_image_archives = 15;
+  bool relocate_image_archives = 13;
 
   // Whether to allow running against CLs in repos that aren't included in the
   // checkout. This is useful for builders that trigger companion image builders
   // that use different checkouts.
-  bool allow_skipping_patch = 16;
+  bool allow_skipping_patch = 14;
 }
