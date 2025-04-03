@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
+    "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/roll_commit_message",
     "recipe_engine/cipd",
@@ -51,6 +52,7 @@ def RunSteps(api, props):
     version = candidate_versions[0]
 
     for ensure_file, packages in props.packages_by_ensure_file.items():
+        api.cipd_util.check_uploaded_by_service_account(packages, version)
         api.cipd_ensure.update_packages(
             f"update {ensure_file}",
             ensure_file=checkout_dir / ensure_file,

@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
+    "fuchsia/cipd_util",
     "fuchsia/debug_symbols",
     "fuchsia/jiri",
     "fuchsia/roll_commit_message",
@@ -102,6 +103,7 @@ def RunSteps(api, props):
                 raise api.step.StepFailure(
                     f"packages in manifest {manifest} are stale; nothing to roll for over {props.max_stale_days} days"
                 )
+            api.cipd_util.check_uploaded_by_service_account(packages, version)
             changes = api.jiri.edit_manifest(
                 manifest,
                 packages=[(package, version) for package in packages],

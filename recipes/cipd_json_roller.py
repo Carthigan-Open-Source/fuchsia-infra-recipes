@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_resolver",
+    "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/file",
@@ -102,11 +103,15 @@ def roll_ensure_files(api, checkout_root, props):
                 tag_name=metadata.tag,
                 packages=expanded_packages,
             )
+
+            version = candidate_versions[0]
+            api.cipd_util.check_uploaded_by_service_account(expanded_packages, version)
+
             updated_packages += api.cipd_ensure.update_packages(
                 "update packages",
                 ensure_file=ensure_file,
                 packages=packages,
-                version=candidate_versions[0],
+                version=version,
             )
             api.cipd.ensure_file_resolve(ensure_file)
 
