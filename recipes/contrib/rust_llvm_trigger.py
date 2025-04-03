@@ -20,6 +20,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gitiles",
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -99,6 +100,27 @@ def RunSteps(api, props):
             "\n".join(llvm_candidate_commits)
         )
         candidate_commit_llvm = llvm_candidate_commits[0]
+    elif candidate_commit_llvm == "integration":
+        candidate_commit_llvm = ""
+        pkg = api.cipd.describe(
+            package_name="fuchsia/third_party/clang/linux-amd64",
+            version="integration",
+            test_data_tags=[
+                "git_revision:" + "a" * 40,
+            ],
+        )
+        if not pkg:
+            raise api.step.StepFailure(
+                "integration ref not found for clang"
+            )  # pragma: no cover
+        for tag in pkg.tags:
+            if tag.tag.startswith("git_revision:"):
+                candidate_commit_llvm = tag.tag[len("git_revision:") :]
+                break
+        if not candidate_commit_llvm:
+            raise api.step.StepFailure(
+                "integration ref not found for clang"
+            )  # pragma: no cover
 
     prod_builds = api.buildbucket.search_with_multiple_predicates(
         predicate=[
@@ -272,3 +294,19 @@ def GenTests(api):
     yield api.buildbucket_util.test(
         "already_scheduled"
     ) + default_properties + gitiles_step_data + mock_search_data_rust + mock_search_data_llvm + mock_search_data_prod
+
+    yield api.buildbucket_util.test("integration") + api.properties(
+        input_rust_builders=[
+            "rust-linux-arm64",
+            "rust-linux-x64",
+            "rust-mac-x64",
+            "rust-windows-x64",
+        ],
+        input_rust_builder_bucket="toolchain.ci",
+        llvm_revision="integration",
+        triggers=["rust-prod-trigger"],
+        bucket="prod",
+        rust_repo="https://rust.googlesource.com/rust-lang/rust",
+        start_time_delta_days=0,
+        timeout_secs=3600,
+    ) + mock_search_data_rust
