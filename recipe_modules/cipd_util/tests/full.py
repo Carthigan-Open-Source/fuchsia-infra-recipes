@@ -63,6 +63,13 @@ def RunSteps(api, fail_if_exists=False, test_is_service_account=None):
         # This call is expected to fail as per GenTests' check on status="INFRA_FAILURE"
         api.cipd_util.check_uploaded_by_service_account([pkg_name], "version_error")
 
+    elif test_is_service_account == "ignore":
+        # A human uploads to an ignored path; check_uploaded_by_service_account is expected to return successfully.
+        api.cipd_util.check_uploaded_by_service_account(
+            ["fuchsia/infra/roller-tests/package"],
+            "version_user",
+        )
+
 
 def GenTests(api):
     pkg = "fuchsia/foo/${platform}"
@@ -166,4 +173,12 @@ def GenTests(api):
         + api.properties(
             test_is_service_account="error",
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("is_service_account_ignored")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.platform.bits(64)
+        + api.properties(test_is_service_account="ignore")
     )

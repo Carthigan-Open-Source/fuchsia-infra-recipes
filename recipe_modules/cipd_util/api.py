@@ -280,6 +280,10 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         """
         with self.m.step.nest("check package uploaders"):
             for pkg_name in pkg_names:
+                if pkg_name.startswith("fuchsia/infra/roller-tests/"):
+                    self.m.step.empty(f"ignoring {pkg_name}")
+                    continue
+
                 pkg_description = self.m.cipd.describe(pkg_name, pkg_version)
                 if not pkg_description.registered_by.endswith(".gserviceaccount.com"):
                     raise self.m.step.StepFailure(
