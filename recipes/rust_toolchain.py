@@ -96,7 +96,18 @@ ProfileArgs = namedtuple(
 DEFAULT_LLVM_REPO = "https://llvm.googlesource.com/llvm-project"
 
 RUST_INSTEADOF_MAP = {
-    "https://github.com/rust-lang": "https://rust.googlesource.com/rust-lang",
+    # TODO (b/408292803) Revert them back to "https://github.com/rust-lang":"https://rust.googlesource.com/rust-lang"
+    # once the Enzyme repo is correctly mirrored in GoB.
+    "https://github.com/rust-lang/backtrace-rs.git": "https://rust.googlesource.com/rust-lang/backtrace-rs",
+    "https://github.com/rust-lang/book.git": "https://rust.googlesource.com/rust-lang/book",
+    "https://github.com/rust-lang/cargo.git": "https://rust.googlesource.com/rust-lang/cargo",
+    "https://github.com/rust-lang/gcc.git": "https://rust.googlesource.com/rust-lang/gcc",
+    "https://github.com/rust-lang/llvm-project.git": "https://rust.googlesource.com/rust-lang/llvm-project",
+    "https://github.com/rust-lang/nomicon.git": "https://rust.googlesource.com/rust-lang/nomicon",
+    "https://github.com/rust-lang/reference.git": "https://rust.googlesource.com/rust-lang/reference",
+    "https://github.com/rust-lang/rust-by-example.git": "https://rust.googlesource.com/rust-lang/rust-by-example",
+    "https://github.com/rust-lang/rustc-dev-guide.git": "https://rust.googlesource.com/rust-lang/rustc-dev-guide",
+    "https://github.com/rust-lang/stdarch.git": "https://rust.googlesource.com/rust-lang/stdarch",
     "https://github.com/rust-embedded/book.git": "https://rust.googlesource.com/rust-embedded/book",
     "https://github.com/EnzymeAD/Enzyme.git": "https://rust.googlesource.com/EnzymeAD/Enzyme",
 }
