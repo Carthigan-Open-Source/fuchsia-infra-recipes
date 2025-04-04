@@ -892,14 +892,14 @@
     },
     "name": "check scheduled tasks",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"prod\", \"builder\": \"rust-prod-trigger\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863191\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863191\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"4444444444444444444444444444444444444444\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"prod\", \"builder\": \"rust-prod-trigger\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863191\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863191\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"4444444444444444444444444444444444444444\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}, \"properties\": {\"default_ref\": \"1111111111111111111111111111111111111111\", \"llvm_revision\": \"4444444444444444444444444444444444444444\"}}, \"status\": \"SUCCESS\"}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@8945511751514863191@https://cr-buildbucket.appspot.com/build/8945511751514863191@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "candidate commit 4444444444444444444444444444444444444444 was already scheduled"
+    "name": "candidate rust commit1111111111111111111111111111111111111111 and llvm commit 4444444444444444444444444444444444444444 was already scheduled"
   },
   {
     "name": "$result"

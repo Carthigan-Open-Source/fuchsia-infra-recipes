@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 
 from google.protobuf import timestamp_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,
@@ -137,12 +138,17 @@ def RunSteps(api, props):
         ],
         step_name="check scheduled tasks",
     )
-    already_scheduled = candidate_commit_llvm in {
-        b.input.gitiles_commit.id for b in prod_builds
-    }
+    already_scheduled = False
+    for b in prod_builds:
+        if (
+            b.input.properties["default_ref"] == candidate_commit_rust
+            and b.input.properties["llvm_revision"] == candidate_commit_llvm
+        ):
+            already_scheduled = True
+            break
     if already_scheduled:
         api.step.empty(
-            f"candidate commit {candidate_commit_llvm} was already scheduled"
+            f"candidate rust commit{candidate_commit_rust} and llvm commit {candidate_commit_llvm} was already scheduled"
         )
         return
     # Schedule the build.
@@ -190,8 +196,35 @@ def RunSteps(api, props):
     )
 
 
+def gen_rust_llvm_build_message(
+    api,
+    id_offset,
+    builder,
+    llvm_revision,
+    rust_revision,
+    *,
+    bucket="toolchain.ci",
+    status="SUCCESS",
+):
+    ret = api.buildbucket.ci_build_message(
+        build_id=8945511751514863184 + id_offset,
+        project="fuchsia",
+        bucket=bucket,
+        builder=builder,
+        revision=llvm_revision,
+        status=status,
+    )
+    ret.input.properties.update(
+        {
+            "llvm_revision": llvm_revision,
+            "default_ref": rust_revision,
+        }
+    )
+    return ret
+
+
 def gen_build_message(
-    api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
+    api, id_offset, builder, revision, *, bucket="toolchain.ci", status="SUCCESS"
 ):
     return api.buildbucket.ci_build_message(
         build_id=8945511751514863184 + id_offset,
@@ -284,7 +317,9 @@ def GenTests(api):
     mock_search_data_prod = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="check scheduled tasks",
         builds=[
-            gen_build_message(api, 7, "rust-prod-trigger", "4" * 40, bucket="prod")
+            gen_rust_llvm_build_message(
+                api, 7, "rust-prod-trigger", "4" * 40, "1" * 40, bucket="prod"
+            )
         ],
     )
     yield api.buildbucket_util.test(
