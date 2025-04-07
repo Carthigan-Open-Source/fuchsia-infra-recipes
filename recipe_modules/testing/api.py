@@ -303,29 +303,44 @@ class FuchsiaTestResults:
         resultdb_base_variant,
         resultdb_tags,
     ):
-        """Upload select test results (e.g., coverage data) to a given GCS bucket."""
+        """Upload test results to cloud storage."""
         with self._api.context(infra_steps=True), self._api.step.nest(
             f"upload {self.shard_name} test results"
         ):
-            upload_dir = self.task_output_dir or self._api.path.mkdtemp(self.shard_name)
-            if self.summary:
+            if (
+                self.summary
+                and self._api.resultdb.enabled
+                and orchestration_inputs.resultdb
+            ):
+                self._upload_to_resultdb(
+                    self._api.json.input(self.summary),
+                    orchestration_inputs.resultdb,
+                    resultdb_base_variant,
+                    resultdb_tags,
+                )
+
+            if upload_to_catapult and self.results_dir:
+                self._api.catapult.upload_test_outputs(self.results_dir)
+
+            # TODO(olivernewman): investigate whether there are still
+            # dependencies on anything being uploaded to GCS here. GCS use cases
+            # should be migrated to ResultDB.
+            if self.results_dir and gcs_bucket:
+                upload_dir = self.task_output_dir or self._api.path.mkdtemp(
+                    self.shard_name
+                )
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.
-                summary_path = upload_dir / TEST_SUMMARY_JSON
-                assert not self._api.path.exists(
-                    summary_path
-                ), f"test output files should not be named {TEST_SUMMARY_JSON}"
-                self._api.file.write_json(
-                    f"write {TEST_SUMMARY_JSON}", summary_path, self.summary
-                )
-                if self._api.resultdb.enabled and orchestration_inputs.resultdb:
-                    self._upload_to_resultdb(
-                        summary_path,
-                        orchestration_inputs,
-                        resultdb_base_variant,
-                        resultdb_tags,
+                # TODO(olivernewman): Dachsiaboard is no longer used. Can we
+                # delete this?
+                if self.summary:
+                    summary_path = upload_dir / TEST_SUMMARY_JSON
+                    assert not self._api.path.exists(
+                        summary_path
+                    ), f"test output files should not be named {TEST_SUMMARY_JSON}"
+                    self._api.file.write_json(
+                        f"write {TEST_SUMMARY_JSON}", summary_path, self.summary
                     )
-            if self.results_dir and gcs_bucket:
                 snapshot_zip = self.results_dir.joinpath(
                     self._api.testing_requests.SNAPSHOT_NAME
                 )
@@ -352,13 +367,17 @@ class FuchsiaTestResults:
                         )
                 self._upload_outputs(gcs_bucket, upload_dir)
 
-            if upload_to_catapult and self.results_dir:
-                self._api.catapult.upload_test_outputs(self.results_dir)
+    def _upload_to_resultdb(self, summary_path, resultdb_path, base_variant, tags):
+        cmd = [resultdb_path, "--summary", summary_path]
+        if self.results_dir:
+            cmd += ["--output", self.results_dir]
+        for k, v in tags.items():
+            assert isinstance(k, str), f"tag key is not a string: {repr(k)}"
+            assert isinstance(v, str), f"value of tag {k!r} is not a string: {repr(v)}"
+            cmd += ["--tag", f"{k}:{v}"]
+        for artifact in self._resultdb_artifacts:
+            cmd += ["--invocation-artifact", artifact]
 
-    def _upload_to_resultdb(
-        self, summary_path, orchestration_inputs, base_variant, tags
-    ):
-        cmd = [orchestration_inputs.resultdb]
         base_variant = base_variant.copy()
         base_variant.update(
             {
@@ -366,15 +385,7 @@ class FuchsiaTestResults:
                 "builder": self._api.buildbucket.build.builder.builder,
             }
         )
-        if self.results_dir:
-            cmd.append(f"--output={self.results_dir}")
-        cmd.append(f"--summary={summary_path}")
-        for k, v in tags.items():
-            assert isinstance(k, str), f"tag key is not a string: {repr(k)}"
-            assert isinstance(v, str), f"value of tag {k!r} is not a string: {repr(v)}"
-            cmd.append(f"--tag={k}:{v}")
-        for artifact in self._resultdb_artifacts:
-            cmd.append(f"--invocation-artifact={artifact}")
+
         self._api.step(
             "resultdb",
             self._api.resultdb.wrap(
