@@ -172,14 +172,22 @@ class FuchsiaTestResults:
     def snapshot_path(self):
         """Returns the snapshot.zip path."""
         snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
+        self._api.path.mock_add_paths(snapshot_zip)
         if self._api.path.exists(snapshot_zip):
             return snapshot_zip
         return None  # pragma: no cover
 
     @property
-    def gcs_namespace_path(self):
-        """Subpath to which test output files will be uploaded in GCS."""
-        return f"{self.shard_name}/{self.swarming_task_id}"
+    def snapshot_gcs_path(self):
+        """Subpath to the snapshot in GCS."""
+        return "/".join(
+            [
+                # Namespace to avoid collision across shards and attempts.
+                self.shard_name,
+                self.swarming_task_id,
+                self._api.testing_requests.SNAPSHOT_NAME,
+            ]
+        )
 
     def _separate_tests_by_result(self):
         """Separates entries in |self._outputs| into maps based on test result.
@@ -322,50 +330,13 @@ class FuchsiaTestResults:
             if upload_to_catapult and self.results_dir:
                 self._api.catapult.upload_test_outputs(self.results_dir)
 
-            # TODO(olivernewman): investigate whether there are still
-            # dependencies on anything being uploaded to GCS here. GCS use cases
-            # should be migrated to ResultDB.
-            if self.results_dir and gcs_bucket:
-                upload_dir = self.task_output_dir or self._api.path.mkdtemp(
-                    self.shard_name
+            # Upload the snapshot for integration with fsv.
+            if self.results_dir and gcs_bucket and self.snapshot_path:
+                self._api.gsutil.upload_namespaced_file(
+                    source=self.snapshot_path,
+                    bucket=gcs_bucket,
+                    subpath=self.snapshot_gcs_path,
                 )
-                # Save the summary JSON to the test shard output dir so it gets
-                # uploaded to GCS for easy access by e.g. Dachsiaboard.
-                # TODO(olivernewman): Dachsiaboard is no longer used. Can we
-                # delete this?
-                if self.summary:
-                    summary_path = upload_dir / TEST_SUMMARY_JSON
-                    assert not self._api.path.exists(
-                        summary_path
-                    ), f"test output files should not be named {TEST_SUMMARY_JSON}"
-                    self._api.file.write_json(
-                        f"write {TEST_SUMMARY_JSON}", summary_path, self.summary
-                    )
-                snapshot_zip = self.results_dir.joinpath(
-                    self._api.testing_requests.SNAPSHOT_NAME
-                )
-                self._api.path.mock_add_paths(snapshot_zip)
-                if self._api.path.exists(snapshot_zip):
-                    self._api.file.move(
-                        "move snapshot to output dir",
-                        snapshot_zip,
-                        upload_dir / self._api.testing_requests.SNAPSHOT_NAME,
-                    )
-
-                # If an output was important enough to present (meaning it's in _outputs),
-                # we should upload it so it can be shown in Sponge, etc.
-                with self._api.step.nest("move test outputs"):
-                    for output in sorted(self._outputs):
-                        dest = upload_dir / output
-                        self._api.file.ensure_directory(
-                            "mkdir", self._api.path.dirname(dest)
-                        )
-                        self._api.file.move(
-                            "mv",
-                            self.results_dir / output,
-                            dest,
-                        )
-                self._upload_outputs(gcs_bucket, upload_dir)
 
     def _upload_to_resultdb(self, summary_path, resultdb_path, base_variant, tags):
         cmd = [resultdb_path, "--summary", summary_path]
@@ -391,18 +362,6 @@ class FuchsiaTestResults:
             self._api.resultdb.wrap(
                 cmd, base_variant=base_variant, include=True, inherit_sources=True
             ),
-        )
-
-    def _upload_outputs(self, gcs_bucket, upload_dir):
-        self._api.gsutil.upload_namespaced_directory(
-            source=upload_dir,
-            bucket=gcs_bucket,
-            # Namespace to avoid collision across shards and attempts.
-            subpath=self.gcs_namespace_path,
-            # Internal gsutil retries of transient failures can cause rsync to
-            # fail when run by a service account that doesn't have permission
-            # to delete objects.
-            rsync=False,
         )
 
     def run_triage(self, triage_tool, triage_sources, triage_sources_root):
@@ -728,7 +687,7 @@ class Task(swarming_retry_api.TriggeredTask):
                     # bucket as `api.artifacts.gcs_bucket`.
                     bucket=self._api.artifacts.gcs_bucket,
                     dest=self._api.gsutil.namespaced_gcs_path(
-                        f"{attempt.test_results.gcs_namespace_path}/{self._api.testing_requests.SNAPSHOT_NAME}",
+                        attempt.test_results.snapshot_gcs_path
                     ),
                 )
                 presentation.links["view snapshot in fsv"] = (
