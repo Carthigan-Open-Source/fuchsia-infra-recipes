@@ -142,11 +142,14 @@ class RbeApi(recipe_api.RecipeApi):
         self._started = False
         self._jobs = props.jobs
 
+        self._metrics_script_path: str = None
+
     @contextmanager
     def __call__(
         self,
         reclient_path=None,
         config_path=None,
+        metrics_script_path=None,
         absolute_path_policy=AbsolutePathPolicy.REJECT,
     ):
         """Make context wrapping reproxy start/stop.
@@ -182,6 +185,8 @@ class RbeApi(recipe_api.RecipeApi):
         # Separate invocations of RBE tools should use unique paths to avoid
         # conflicts between log/metric files.
         working_dir = self.m.path.mkdtemp(prefix="rbe")
+
+        self._metrics_script_path = metrics_script_path
 
         saved_absolute_path_policy = self._absolute_path_policy
         self._absolute_path_policy = absolute_path_policy
@@ -397,6 +402,18 @@ exec {wrapped_command} "$@\"
                     if self.m.path.exists(path):
                         # Read the log so it shows up in Milo for debugging.
                         self.m.file.read_text(f"read {output}", path)
+
+                # summarize RBE metrics to a JSON file that can then
+                # be attached to output metadata, and tracked over time.
+                # Things to watch for include excessive local fallbacks,
+                # and cache misses.
+                if self._metrics_script_path:
+                    metrics_result = self.m.step(
+                        "summarize metrics",
+                        [self._metrics_script_path, working_dir],
+                        stdout=self.m.json.output(add_json_log=True),
+                    )
+                    pres.properties["rbe_metrics"] = metrics_result.stdout
 
                 # reproxy also produces a log file of all the actions which
                 # it handles including more detailed debugging information

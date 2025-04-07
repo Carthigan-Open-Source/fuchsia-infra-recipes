@@ -48,6 +48,13 @@ def RunSteps(api):
         # build something using rbe.
         api.step("build", ["echo", "Misison Accomplished!"])
 
+    # Test RBE metrics summary
+    with api.rbe(
+        reclient_path=api.path.cleanup_dir / "rbe-2",
+        metrics_script_path="/path/to/summary.sh",
+    ):
+        api.step("build", ["echo", "Mission Complete!"])
+
 
 def GenTests(api):
     def rbe_properties(**kwargs):

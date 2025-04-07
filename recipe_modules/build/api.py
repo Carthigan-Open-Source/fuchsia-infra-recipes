@@ -41,6 +41,7 @@ DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
 NINJA_SUBBUILDS_JSON = "ninja_subbuilds.json"
 RBE_CONFIG_JSON = "rbe_config.json"
+RBE_SCRIPTS_JSON = "rbe_scripts.json"
 RBE_SETTINGS_JSON = "rbe_settings.json"
 RULES_FUCHSIA_INFO_JSON = "rules_fuchsia_info.json"
 TOOL_PATHS_JSON = "tool_paths.json"
@@ -1171,6 +1172,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if gn_results.fint_set_artifacts.enable_rbe:
             rbe_context = self.m.rbe(
                 config_path=gn_results.rbe_config_path,
+                metrics_script_path=gn_results.tool("rbe_metrics_summary_json"),
                 reclient_path=self.m.path.dirname(gn_results.tool("rewrapper")),
                 # ninja builds should not expose absolute paths in remote actions
                 absolute_path_policy=self.m.rbe.AbsolutePathPolicy.REJECT,
