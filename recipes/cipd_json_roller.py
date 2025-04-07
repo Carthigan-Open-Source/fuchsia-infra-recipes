@@ -105,15 +105,19 @@ def roll_ensure_files(api, checkout_root, props):
             )
 
             version = candidate_versions[0]
-            api.cipd_util.check_uploaded_by_service_account(expanded_packages, version)
 
-            updated_packages += api.cipd_ensure.update_packages(
+            updated_packages_for_ensure_file = api.cipd_ensure.update_packages(
                 "update packages",
                 ensure_file=ensure_file,
                 packages=packages,
                 version=version,
             )
-            api.cipd.ensure_file_resolve(ensure_file)
+            if updated_packages_for_ensure_file:
+                api.cipd_util.check_uploaded_by_service_account(
+                    expanded_packages, version
+                )
+                updated_packages += updated_packages_for_ensure_file
+                api.cipd.ensure_file_resolve(ensure_file)
 
     return updated_packages
 
