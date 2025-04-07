@@ -460,62 +460,60 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 assert attempt.test_results
                 successful_results.append(attempt.test_results)
 
-    # Upload test results
-    if spec.test.upload_results:
-        use_local_build = bool(props.local_build_artifacts_cas_digest)
-        if not use_local_build:
-            assert (
-                spec.artifact_gcs_bucket
-            ), "artifact_gcs_bucket must be set if test.upload_results is"
-        with api.step.nest("upload test results") as presentation:
-            swarming_task_ids = []
-            resultdb_base_variant = {
-                "board": orchestration_inputs.fint_set_metadata.board,
-                "build_type": orchestration_inputs.fint_set_metadata.compilation_mode,
-                "product": orchestration_inputs.fint_set_metadata.product,
-            }
-            # All test results, including non-final attempts that were retried.
-            # We care so we can analyze flakiness.
-            for result in all_results:
-                final_resultdb_base_variant = resultdb_base_variant.copy()
-                final_resultdb_base_variant["test_environment"] = result.env_name
-                tags = {"shard_name": result.shard_name}
-                # Skipped test shards will not have swarming bot ID and task ID set.
-                if not result.skipped:
-                    swarming_task_ids.append(result.swarming_task_id)
+    use_local_build = bool(props.local_build_artifacts_cas_digest)
+    if not use_local_build:
+        assert (
+            spec.artifact_gcs_bucket
+        ), "artifact_gcs_bucket must be set if test.upload_results is"
+    with api.step.nest("upload test results") as presentation:
+        swarming_task_ids = []
+        resultdb_base_variant = {
+            "board": orchestration_inputs.fint_set_metadata.board,
+            "build_type": orchestration_inputs.fint_set_metadata.compilation_mode,
+            "product": orchestration_inputs.fint_set_metadata.product,
+        }
+        # All test results, including non-final attempts that were retried.
+        # We care so we can analyze flakiness.
+        for result in all_results:
+            final_resultdb_base_variant = resultdb_base_variant.copy()
+            final_resultdb_base_variant["test_environment"] = result.env_name
+            tags = {"shard_name": result.shard_name}
+            # Skipped test shards will not have swarming bot ID and task ID set.
+            if not result.skipped:
+                swarming_task_ids.append(result.swarming_task_id)
+                tags.update(
+                    swarming_task_id=result.swarming_task_id,
+                    swarming_task_url=(
+                        f"https://{result.swarming_host}/task?id={result.swarming_task_id}"
+                    ),
+                )
+                # Tasks that failed with NO_RESOURCE will not have a bot ID.
+                if result.swarming_bot_id:
                     tags.update(
-                        swarming_task_id=result.swarming_task_id,
-                        swarming_task_url=(
-                            f"https://{result.swarming_host}/task?id={result.swarming_task_id}"
+                        swarming_bot_id=result.swarming_bot_id,
+                        swarming_bot_url=(
+                            f"https://{result.swarming_host}/bot?id={result.swarming_bot_id}"
                         ),
                     )
-                    # Tasks that failed with NO_RESOURCE will not have a bot ID.
-                    if result.swarming_bot_id:
-                        tags.update(
-                            swarming_bot_id=result.swarming_bot_id,
-                            swarming_bot_url=(
-                                f"https://{result.swarming_host}/bot?id={result.swarming_bot_id}"
-                            ),
-                        )
-                    if result.task_output_link:
-                        tags.update(
-                            cas_outputs=result.task_output_link,
-                        )
+                if result.task_output_link:
+                    tags.update(
+                        cas_outputs=result.task_output_link,
+                    )
 
-                result.upload_results(
-                    gcs_bucket=spec.artifact_gcs_bucket if not use_local_build else "",
-                    upload_to_catapult=(
-                        not tryjob
-                        and not use_local_build
-                        and spec.test.catapult_dashboard_master
-                        and spec.test.catapult_dashboard_bot
-                    ),
-                    orchestration_inputs=orchestration_inputs,
-                    resultdb_base_variant=final_resultdb_base_variant,
-                    resultdb_tags=tags,
-                )
-            # Consumed by the google3 results uploader and the coverage recipe.
-            presentation.properties["test-swarming-task-ids"] = swarming_task_ids
+            result.upload_results(
+                gcs_bucket=spec.artifact_gcs_bucket if not use_local_build else "",
+                upload_to_catapult=(
+                    not tryjob
+                    and not use_local_build
+                    and spec.test.catapult_dashboard_master
+                    and spec.test.catapult_dashboard_bot
+                ),
+                orchestration_inputs=orchestration_inputs,
+                resultdb_base_variant=final_resultdb_base_variant,
+                resultdb_tags=tags,
+            )
+        # Consumed by the google3 results uploader and the coverage recipe.
+        presentation.properties["test-swarming-task-ids"] = swarming_task_ids
 
     api.testing.raise_failures(testing_tasks)
 
@@ -690,7 +688,6 @@ def GenTests(api):
                 swarming_io_timeout_secs=5 * 60,
                 swarming_grace_period_secs=30,
                 botanist_grace_period_secs=60,
-                upload_results=bool(artifact_gcs_bucket),
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
             )

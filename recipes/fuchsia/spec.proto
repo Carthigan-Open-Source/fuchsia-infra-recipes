@@ -181,6 +181,7 @@ message Fuchsia {
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
+    // TODO(olivernewman): Delete, it's no longer used.
     bool upload_results = 9;
 
     // Whether the test task needs to require a device with serial, QEMU
