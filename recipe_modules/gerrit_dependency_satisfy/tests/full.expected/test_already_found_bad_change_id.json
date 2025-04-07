@@ -193,7 +193,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"_number\": 6,@@@",
       "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Implementing Feature X\\n\\nBug: 123456\\nDepends-on: fuchsia: 542243\\nDepends-on: 543343\\nChange-Id: I8473b95934b5732ac55d26311a706c9c2bde9939\\n\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Implementing Feature X\\n\\nBug: 123456\\nDepends-on: fuchsia: I542243\\nDepends-on: I543343\\nChange-Id: I8473b95934b5732ac55d26311a706c9c2bde9939\\n\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"subject\": \"Implementing Feature X\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      \"description\": \"Implementing Feature X\",@@@",

@@ -121,6 +121,26 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         )
         return step.retcode == 0
 
+    def _send_change_id_error_comment(self, change_id, gerrit_host, message):
+        patchset_level_comment = {
+            "message": (
+                f"{message}\n\n"
+                f"Change-Id: {change_id}\n"
+                "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n"
+                "\tI8473b95934b5732ac55d26311a706c9c2bde9939"
+                "\tfuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939"
+                "\tturquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939"
+            )
+        }
+        self.m.gerrit.set_review(
+            "send comments",
+            change_id=change_id,
+            host=gerrit_host,
+            patchset_level_comment=patchset_level_comment,
+            notify="OWNER",
+            tag=BAD_DEPENDS_ON_TAG,
+        )
+
     def _check_dependency_submitted(
         self,
         dependency: Dependency,
@@ -128,6 +148,15 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         parent_gerrit_host: str,
     ) -> bool:
         try:
+            # Fail early if the change_id is malformed
+            if not dependency.change_id.startswith("I"):
+                # The given change_id is malformed
+                message = "The provided Change-Id is malformed."
+                self._send_change_id_error_comment(
+                    parent_cl_change_id, parent_gerrit_host, message
+                )
+                return False
+
             details = self.m.gerrit.change_details(
                 f"get dependency status for {dependency.change_id} in {dependency.host}",
                 dependency.change_id,
@@ -143,16 +172,9 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         except self.m.step.StepFailure:
             # The given change_id cannot be found
             # a comment indicating this error will be added to the latest patch
-            patchset_level_comment = {
-                "message": f"The provided Change-Id cannot be found.\n\nChange-Id: {dependency.change_id}"
-            }
-            self.m.gerrit.set_review(
-                "send comments",
-                change_id=parent_cl_change_id,
-                host=parent_gerrit_host,
-                patchset_level_comment=patchset_level_comment,
-                notify="OWNER",
-                tag=BAD_DEPENDS_ON_TAG,
+            message = "The provided Change-Id cannot be found."
+            self._send_change_id_error_comment(
+                parent_cl_change_id, parent_gerrit_host, message
             )
             return False
 
@@ -162,7 +184,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             # We check if any message on the current patchset has this tag
             if (
                 message["_revision_number"] == current_revision_number
-                and message["tag"] == BAD_DEPENDS_ON_TAG
+                and message.get("tag") == BAD_DEPENDS_ON_TAG
             ):
                 return True
         return False

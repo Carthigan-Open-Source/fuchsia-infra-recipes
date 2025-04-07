@@ -193,7 +193,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"_number\": 6,@@@",
       "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Implementing Feature X\\n\\nBug: 123456\\nDepends-on: fuchsia: 542243\\nDepends-on: 543343\\nChange-Id: I8473b95934b5732ac55d26311a706c9c2bde9939\\n\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Implementing Feature X\\n\\nBug: 123456\\nDepends-on: fuchsia: I542243\\nDepends-on: I543343\\nChange-Id: I8473b95934b5732ac55d26311a706c9c2bde9939\\n\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"subject\": \"Implementing Feature X\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      \"description\": \"Implementing Feature X\",@@@",
@@ -231,25 +231,25 @@
       "-host",
       "https://test-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"543343\"}",
+      "{\"change_id\": \"I543343\"}",
       "-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.get dependency status for 543343 in test-review.googlesource.com",
+    "name": "test.get dependency status for I543343 in test-review.googlesource.com",
     "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"id\": \"543343\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"id\": \"I543343\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"MERGED\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"543343\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"I543343\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://test-review.googlesource.com/q/543343@@@"
+      "@@@STEP_LINK@gerrit link@https://test-review.googlesource.com/q/I543343@@@"
     ]
   },
   {
@@ -259,25 +259,25 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"542243\"}",
+      "{\"change_id\": \"I542243\"}",
       "-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.get dependency status for 542243 in fuchsia-review.googlesource.com",
+    "name": "test.get dependency status for I542243 in fuchsia-review.googlesource.com",
     "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"id\": \"542243\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"id\": \"I542243\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"MERGED\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"542243\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"I542243\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/542243@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I542243@@@"
     ]
   },
   {

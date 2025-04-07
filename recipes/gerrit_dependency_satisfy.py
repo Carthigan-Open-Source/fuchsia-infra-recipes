@@ -26,10 +26,10 @@ def GenTests(api):
         + api.gerrit_dependency_satisfy.changes_query_test_data("test")
         + api.gerrit_dependency_satisfy.change_detail_messages("test")
         + api.gerrit_dependency_satisfy.get_dependency_status_test_data(
-            "test", "542243", "fuchsia"
+            "test", "I542243", "fuchsia"
         )
         + api.gerrit_dependency_satisfy.get_dependency_status_test_data(
-            "test", "543343", "test"
+            "test", "I543343", "test"
         )
         + api.gerrit_dependency_satisfy.set_satisfied("test")
     )
