@@ -136,7 +136,9 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         )
         return step.retcode == 0
 
-    def _send_change_id_error_comment(self, change_id, gerrit_host, message):
+    def _send_change_id_error_comment(
+        self, change_id, gerrit_host, message, parent_change_id
+    ):
         full_error_comment = (
             f"{message}\n\n"
             f"Change-Id: {change_id}\n"
@@ -147,7 +149,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         )
         self.m.gerrit.set_review(
             "send comments",
-            change_id=change_id,
+            change_id=parent_change_id,
             host=gerrit_host,
             message=full_error_comment,
             notify="OWNER",
@@ -166,7 +168,10 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
                 # The given change_id is malformed
                 message = "The provided Change-Id is malformed."
                 self._send_change_id_error_comment(
-                    dependency.change_id, parent_gerrit_host, message
+                    dependency.change_id,
+                    parent_gerrit_host,
+                    message,
+                    parent_cl_change_id,
                 )
                 return False
 
@@ -187,7 +192,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             # a comment indicating this error will be added to the latest patch
             message = "The provided Change-Id cannot be found."
             self._send_change_id_error_comment(
-                dependency.change_id, parent_gerrit_host, message
+                dependency.change_id, parent_gerrit_host, message, parent_cl_change_id
             )
             return False
 
