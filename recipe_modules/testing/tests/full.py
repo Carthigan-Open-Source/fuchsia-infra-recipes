@@ -250,6 +250,11 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="fuchsia-0003", dimensions=dict(device_type="NUC")
                 ),
+                api.testsharder.shard(
+                    name="fuchsia-0004",
+                    dimensions=dict(device_type="NUC"),
+                    is_boot_test=True,
+                ),
             ],
         )
         + api.testing.task_retry_step_data(
@@ -275,6 +280,11 @@ def GenTests(api):
                     name="fuchsia-0003",
                     outputs=test_task_outputs,
                 ),
+                api.swarming.task_result(
+                    id="1010",
+                    name="fuchsia-0004",
+                    outputs=test_task_outputs,
+                ),
             ],
             iteration=0,
         )
@@ -294,6 +304,11 @@ def GenTests(api):
                 api.swarming.task_result(
                     id="911",
                     name="fuchsia-0003",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="1011",
+                    name="fuchsia-0004",
                     outputs=test_task_outputs,
                 ),
             ],
@@ -325,6 +340,15 @@ def GenTests(api):
         )
         + api.testing.test_step_data(
             shard_name="fuchsia-0003",
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0004",
+            failure=True,
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0004",
             iteration=1,
         )
     )

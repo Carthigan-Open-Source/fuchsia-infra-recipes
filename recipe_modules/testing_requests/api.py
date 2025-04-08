@@ -726,6 +726,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # when uploading to resultdb.
             self.TEST_ENVIRONMENT_TAG_NAME: env_name,
             "variants": build_results.set_metadata.variants,
+            "is_boot_test": "true" if shard.is_boot_test else "false",
         }
 
         formatted_tags = {}

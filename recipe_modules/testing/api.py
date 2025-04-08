@@ -612,6 +612,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 should_retry = (
                     all(t.get("is_testing_failure_mode") for t in failed_tests)
                     or len(set(t["name"] for t in failed_tests)) > 5
+                    or tags.get("is_boot_test", "false") == "true"
                 )
                 if not self._retry_task_on_test_failure and not should_retry:
                     self.max_attempts = 1
