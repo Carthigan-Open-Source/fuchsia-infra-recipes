@@ -90,12 +90,10 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             [
                 "is:open",
                 "-is:wip",
-                # This is to ignore CLs that already have the label applied.
-                "-is:submittable",
                 "hasfooter:Depends-on",
                 # If this change already has the label set, don't update it
                 # repeatedly.
-                "-Dependencies-Satisfied+1",
+                "-label:Dependencies-Satisfied+1",
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to
                 # ensure that we can pick up CLs whose CLs took a long time to
@@ -128,9 +126,9 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         full_error_comment = (
             f"{message}\n\n"
             f"Change-Id: {change_id}\n"
-            "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n"
-            "\tI8473b95934b5732ac55d26311a706c9c2bde9939"
-            "\tfuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939"
+            "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n\n"
+            "\tI8473b95934b5732ac55d26311a706c9c2bde9939\n"
+            "\tfuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939\n"
             "\tturquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939"
         )
         self.m.gerrit.set_review(
