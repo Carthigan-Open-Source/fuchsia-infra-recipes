@@ -6,6 +6,11 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.rust_llvm_trigger;
 
+enum BuildSetMode {
+  LLVM = 0;
+  RUST = 1;
+}
+
 message InputProperties {
   // List of rust toolchain builders to query.
   repeated string input_rust_builders = 1;
@@ -45,4 +50,8 @@ message InputProperties {
 
   // Rust revision.
   string rust_revision = 13;
+
+  // Determine which gitiles commit and buildset to
+  // send to triggered builder.
+  BuildSetMode build_set_mode = 14;
 }

@@ -14,7 +14,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
-from PB.recipes.fuchsia.contrib.rust_llvm_trigger import InputProperties
+from PB.recipes.fuchsia.contrib.rust_llvm_trigger import InputProperties, BuildSetMode
 
 
 DEPS = [
@@ -39,6 +39,8 @@ def RunSteps(api, props):
         props.start_time_delta_days = 1
     parsed = urlparse(props.llvm_repo)
     git_host_llvm, git_project_llvm = parsed.hostname, parsed.path.strip("/")
+    parsed = urlparse(props.rust_repo)
+    git_host_rust, git_project_rust = parsed.hostname, parsed.path.strip("/")
     candidate_commit_llvm = props.llvm_revision
     if not props.llvm_repo:
         gitiles_commit = api.buildbucket.build.input.gitiles_commit
@@ -156,10 +158,19 @@ def RunSteps(api, props):
         f"candidate commit rust:{candidate_commit_rust}, llvm:{candidate_commit_llvm}"
     )
 
+    if props.build_set_mode == BuildSetMode.LLVM:
+        trigering_host = git_host_llvm
+        triggering_project = git_project_llvm
+        triggering_revision = candidate_commit_llvm
+    else:
+        trigering_host = git_host_rust
+        triggering_project = git_project_rust
+        triggering_revision = candidate_commit_rust
+
     gitiles_commit = common_pb2.GitilesCommit(
-        host=git_host_llvm,
-        project=git_project_llvm,
-        id=candidate_commit_llvm,
+        host=trigering_host,
+        project=triggering_project,
+        id=triggering_revision,
         ref="refs/heads/main",
     )
 
@@ -180,7 +191,7 @@ def RunSteps(api, props):
                 tags=[
                     common_pb2.StringPair(
                         key="buildset",
-                        value=f"commit/gitiles/{git_host_llvm}/{git_project_llvm}/+/{candidate_commit_llvm}",
+                        value=f"commit/gitiles/{trigering_host}/{triggering_project}/+/{triggering_revision}",
                     ),
                 ],
             )
@@ -344,4 +355,5 @@ def GenTests(api):
         rust_repo="https://rust.googlesource.com/rust-lang/rust",
         start_time_delta_days=0,
         timeout_secs=3600,
+        build_set_mode=BuildSetMode.RUST,
     ) + mock_search_data_rust
