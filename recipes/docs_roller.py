@@ -42,7 +42,13 @@ def RunSteps(api, props):
     for target_arch, fint_params_path in sorted(props.fint_params_paths.items()):
         with api.step.nest(target_arch) as presentation:
             gn_results = api.build.gen(
-                checkout, fint_params_path, presentation=presentation
+                checkout,
+                fint_params_path,
+                presentation=presentation,
+                # The default release version GN arg variable uses the
+                # Buildbucket ID, which causes unnecessary thrashing if included
+                # in the docs.
+                set_default_release_version=False,
             )
             with api.context(cwd=checkout.root_dir):
                 gn_args_file = gn_args_json(

@@ -1014,6 +1014,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         collect_coverage=False,
         presentation=None,
         use_sandboxing=False,
+        set_default_release_version=True,
     ):
         """Sets up and calls `gn gen`.
 
@@ -1028,6 +1029,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             collect_coverage (bool): Whether to build for collecting coverage.
             presentation (StepPresentation): Step to attach logs to.
             use_sandboxing (bool): Whether to run the gen in a sandbox.
+            set_release_version (bool): Whether to set the `release_version`
+                fint parameter to a default if the checkout is not a release
+                version.
 
         Returns:
             A _GNResults object.
@@ -1051,6 +1055,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_dir=build_dir,
                 sdk_id=sdk_id,
                 collect_coverage=collect_coverage,
+                set_default_release_version=set_default_release_version,
             )
             fint_path = self._fint_path(checkout)
             # We call this step `gn gen` even though it runs `fint set`
@@ -1371,8 +1376,20 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             return _TestOrchestrationInputs.DIGEST_PROPERTY
 
     @functools.lru_cache(maxsize=None)
-    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
+    def _fint_context(
+        self,
+        checkout,
+        build_dir,
+        sdk_id,
+        collect_coverage,
+        set_default_release_version=True,
+    ):
         """Assembles a fint Context spec."""
+        release_version = None
+        if checkout.release_version:
+            release_version = str(checkout.release_version)
+        elif set_default_release_version:
+            release_version = str(self.m.buildbucket.build.id)
         return context_pb2.Context(
             checkout_dir=str(checkout.root_dir),
             build_dir=str(build_dir),
@@ -1385,11 +1402,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 for path in checkout.changed_files()
             ],
             cache_dir=str(self.m.path.cache_dir),
-            release_version=(
-                str(checkout.release_version)
-                if checkout.release_version
-                else str(self.m.buildbucket.build.id)
-            ),
+            release_version=release_version,
             clang_toolchain_dir=str(checkout.clang_toolchain_dir),
             gcc_toolchain_dir=str(checkout.gcc_toolchain_dir),
             rust_toolchain_dir=str(checkout.rust_toolchain_dir),
