@@ -262,7 +262,7 @@ def RunSteps(
                     "cc": cipd_dir.joinpath("bin", "clang"),
                     "cxx": cipd_dir.joinpath("bin", "clang++"),
                     "ar": cipd_dir.joinpath("bin", "llvm-ar"),
-                    "ld": "/usr/bin/ld",
+                    "ld": cipd_dir.joinpath("bin", "ld64.lld"),
                     "libtool": cipd_dir.joinpath("bin", "llvm-libtool-darwin"),
                     "lipo": cipd_dir.joinpath("bin", "llvm-lipo"),
                     "nm": cipd_dir.joinpath("bin", "llvm-nm"),
