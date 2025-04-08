@@ -127,9 +127,9 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             f"{message}\n\n"
             f"Change-Id: {change_id}\n"
             "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n\n"
-            "\tI8473b95934b5732ac55d26311a706c9c2bde9939\n"
-            "\tfuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939\n"
-            "\tturquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939"
+            "- `I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
+            "- `fuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
+            "- `turquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939`"
         )
         self.m.gerrit.set_review(
             "send comments",
@@ -152,7 +152,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
                 # The given change_id is malformed
                 message = "The provided Change-Id is malformed."
                 self._send_change_id_error_comment(
-                    parent_cl_change_id, parent_gerrit_host, message
+                    dependency.change_id, parent_gerrit_host, message
                 )
                 return False
 
@@ -173,7 +173,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             # a comment indicating this error will be added to the latest patch
             message = "The provided Change-Id cannot be found."
             self._send_change_id_error_comment(
-                parent_cl_change_id, parent_gerrit_host, message
+                dependency.change_id, parent_gerrit_host, message
             )
             return False
 
