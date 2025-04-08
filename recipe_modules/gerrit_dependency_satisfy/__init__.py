@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/gerrit",
+    "fuchsia/utils",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/random",

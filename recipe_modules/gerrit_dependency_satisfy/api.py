@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import collections
+import contextlib
 import datetime
 import itertools
 from typing import Any, Dict, List
@@ -11,6 +12,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options
 from recipe_engine import recipe_api
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(seconds=120)
@@ -36,8 +38,17 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
 
         finish_time = self.m.time.time() + opts.repeat_duration_seconds
 
-        for _ in itertools.count():
-            self._one_iteration(opts, results, dry_run)
+        for i in itertools.count():
+            if opts.repeat_duration_seconds:
+                ctx = self.m.step.nest(str(i))
+            else:
+                ctx = contextlib.nullcontext()
+            with ctx as presentation:
+                processed_changes = self._one_iteration(opts, results, dry_run)
+                if presentation and processed_changes:
+                    presentation.step_text = (
+                        f"{pluralize('change', processed_changes)} processed"
+                    )
 
             if not opts.repeat_duration_seconds or self.m.time.time() > finish_time:
                 break
@@ -62,9 +73,11 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         gerrit_hosts = list(opts.gerrit_hosts)
         self.m.random.shuffle(gerrit_hosts)
 
+        processed_changes = []
         for gerrit_host in gerrit_hosts:
             with self.m.step.nest(gerrit_host.split("-review")[0]):
                 changes = self._get_eligible_changes(gerrit_host, max_attempts)
+                processed_changes.extend(changes)
                 for change in changes:
                     if not self._check_all_dependencies_submitted(gerrit_host, change):
                         continue
@@ -77,6 +90,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
                     results[gerrit_host].append(
                         self._get_change_url(gerrit_host, change)
                     )
+        return processed_changes
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"

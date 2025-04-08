@@ -17,9 +17,14 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
 
         return self.m.properties(**{"gerrit_dependency_satisfy_options": opts})
 
-    def changes_query_test_data(self, gerrit_host=None):
+    def _get_step_prefix(self, gerrit_host, iteration) -> str:
+        if iteration is not None:
+            return f"{iteration}.{gerrit_host}"
+        return gerrit_host
+
+    def changes_query_test_data(self, gerrit_host=None, iteration=None):
         return self.step_data(
-            f"{gerrit_host}.get changes",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.get changes",
             self.m.json.output(
                 [
                     {
@@ -39,7 +44,9 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
             ),
         )
 
-    def change_detail_messages(self, gerrit_host=None, bad_depends_on_tag=False):
+    def change_detail_messages(
+        self, gerrit_host=None, bad_depends_on_tag=False, iteration=None
+    ):
         depends_on = ""
         if gerrit_host == "fuchsia":
             depends_on = "Depends-on: I542243\nDepends-on: I13567\n"
@@ -53,7 +60,7 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
         )
 
         return self.step_data(
-            f"{gerrit_host}.get details",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.get details",
             self.m.json.output(
                 {
                     "id": "myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939",
@@ -117,9 +124,11 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
             ),
         )
 
-    def change_detail_messages_with_malformed_depends_on_footer(self, gerrit_host=None):
+    def change_detail_messages_with_malformed_depends_on_footer(
+        self, gerrit_host=None, iteration=None
+    ):
         return self.step_data(
-            f"{gerrit_host}.get details",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.get details",
             self.m.json.output(
                 {
                     "id": "myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939",
@@ -188,7 +197,11 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def get_dependency_status_test_data(
-        self, gerrit_host=None, change_id=None, gerrit_host_to_search=None
+        self,
+        gerrit_host=None,
+        change_id=None,
+        gerrit_host_to_search=None,
+        iteration=None,
     ):
         if change_id == "I13567":
             submitted = "NEW"
@@ -196,28 +209,32 @@ class GerritDependencySatifyApiTestApi(recipe_test_api.RecipeTestApi):
             submitted = "MERGED"
 
         return self.step_data(
-            f"{gerrit_host}.get dependency status for {change_id} in {gerrit_host_to_search}-review.googlesource.com",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.get dependency status for {change_id} in {gerrit_host_to_search}-review.googlesource.com",
             self.m.json.output({"id": change_id, "status": submitted}),
         )
 
     def get_dependency_status_failed_test_data(
-        self, gerrit_host=None, change_id=None, gerrit_host_to_search=None
+        self,
+        gerrit_host=None,
+        change_id=None,
+        gerrit_host_to_search=None,
+        iteration=None,
     ):
         return self.step_data(
-            f"{gerrit_host}.get dependency status for {change_id} in {gerrit_host_to_search}-review.googlesource.com",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.get dependency status for {change_id} in {gerrit_host_to_search}-review.googlesource.com",
             retcode=1,
         )
 
-    def set_satisfied(self, gerrit_host=None):
+    def set_satisfied(self, gerrit_host=None, iteration=None):
         return self.step_data(
-            f"{gerrit_host}.set Dependencies-Satisfied +1",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.set Dependencies-Satisfied +1",
             self.m.json.output({}),
             retcode=0,
         )
 
-    def send_comments(self, gerrit_host=None):
+    def send_comments(self, gerrit_host=None, iteration=None):
         return self.step_data(
-            f"{gerrit_host}.send comments",
+            f"{self._get_step_prefix(gerrit_host,iteration)}.send comments",
             self.m.json.output({}),
             retcode=0,
         )

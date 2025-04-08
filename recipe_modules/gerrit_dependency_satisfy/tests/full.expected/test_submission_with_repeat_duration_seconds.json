@@ -1,20 +1,30 @@
 [
   {
     "cmd": [],
-    "name": "test"
+    "name": "0",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1 change processed@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "test.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "0.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "0.test.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "0.test.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -29,18 +39,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "test.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "0.test.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "0.test.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -56,9 +66,9 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "name": "test.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "0.test.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -75,9 +85,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "0.test.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -103,10 +113,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.get changes",
+    "name": "0.test.get changes",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 3965,@@@",
@@ -145,10 +155,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.get details",
+    "name": "0.test.get details",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 3965,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\",@@@",
@@ -236,10 +246,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.get dependency status for I543343 in test-review.googlesource.com",
+    "name": "0.test.get dependency status for I543343 in test-review.googlesource.com",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"id\": \"I543343\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"MERGED\"@@@",
@@ -264,10 +274,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.get dependency status for I542243 in fuchsia-review.googlesource.com",
+    "name": "0.test.get dependency status for I542243 in fuchsia-review.googlesource.com",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"id\": \"I542243\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"MERGED\"@@@",
@@ -292,10 +302,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.set Dependencies-Satisfied +1",
+    "name": "0.test.set Dependencies-Satisfied +1",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -315,7 +325,14 @@
   },
   {
     "cmd": [],
-    "name": "test (2)"
+    "name": "1"
+  },
+  {
+    "cmd": [],
+    "name": "1.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -329,10 +346,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test (2).get changes",
+    "name": "1.test.get changes",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -345,7 +362,14 @@
   },
   {
     "cmd": [],
-    "name": "test (3)"
+    "name": "2"
+  },
+  {
+    "cmd": [],
+    "name": "2.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -359,10 +383,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test (3).get changes",
+    "name": "2.test.get changes",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",

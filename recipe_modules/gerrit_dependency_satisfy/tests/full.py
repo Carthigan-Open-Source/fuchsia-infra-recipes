@@ -91,15 +91,15 @@ def GenTests(api):
             "test-review.googlesource.com",
             repeat_duration_seconds=3,
         )
-        + api.gerrit_dependency_satisfy.changes_query_test_data("test")
-        + api.gerrit_dependency_satisfy.change_detail_messages("test")
+        + api.gerrit_dependency_satisfy.changes_query_test_data("test", iteration=0)
+        + api.gerrit_dependency_satisfy.change_detail_messages("test", iteration=0)
         + api.gerrit_dependency_satisfy.get_dependency_status_test_data(
-            "test", "I542243", "fuchsia"
+            "test", "I542243", "fuchsia", iteration=0
         )
         + api.gerrit_dependency_satisfy.get_dependency_status_test_data(
-            "test", "I543343", "test"
+            "test", "I543343", "test", iteration=0
         )
-        + api.gerrit_dependency_satisfy.set_satisfied("test")
+        + api.gerrit_dependency_satisfy.set_satisfied("test", iteration=0)
     )
 
     yield (
