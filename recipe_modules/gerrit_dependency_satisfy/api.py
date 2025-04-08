@@ -93,6 +93,9 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
                 # This is to ignore CLs that already have the label applied.
                 "-is:submittable",
                 "hasfooter:Depends-on",
+                # If this change already has the label set, don't update it
+                # repeatedly.
+                "-Dependencies-Satisfied+1",
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to
                 # ensure that we can pick up CLs whose CLs took a long time to
@@ -122,21 +125,19 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         return step.retcode == 0
 
     def _send_change_id_error_comment(self, change_id, gerrit_host, message):
-        patchset_level_comment = {
-            "message": (
-                f"{message}\n\n"
-                f"Change-Id: {change_id}\n"
-                "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n"
-                "\tI8473b95934b5732ac55d26311a706c9c2bde9939"
-                "\tfuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939"
-                "\tturquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939"
-            )
-        }
+        full_error_comment = (
+            f"{message}\n\n"
+            f"Change-Id: {change_id}\n"
+            "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n"
+            "\tI8473b95934b5732ac55d26311a706c9c2bde9939"
+            "\tfuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939"
+            "\tturquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939"
+        )
         self.m.gerrit.set_review(
             "send comments",
             change_id=change_id,
             host=gerrit_host,
-            patchset_level_comment=patchset_level_comment,
+            message=full_error_comment,
             notify="OWNER",
             tag=BAD_DEPENDS_ON_TAG,
         )

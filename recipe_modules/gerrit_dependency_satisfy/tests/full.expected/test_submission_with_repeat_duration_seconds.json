@@ -98,7 +98,7 @@
       "-host",
       "https://test-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -age:30d\"}}",
+      "{\"params\": {\"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -127,7 +127,7 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -324,7 +324,7 @@
       "-host",
       "https://test-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -age:30d\"}}",
+      "{\"params\": {\"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -337,7 +337,7 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -354,7 +354,7 @@
       "-host",
       "https://test-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -age:30d\"}}",
+      "{\"params\": {\"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -367,7 +367,7 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip -is:submittable hasfooter:Depends-on -Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
