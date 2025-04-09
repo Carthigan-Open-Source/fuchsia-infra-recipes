@@ -516,6 +516,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             internal_integration_revision=internal_integration_revision,
             public_integration_revision=public_integration_revision,
             smart_integration_revision=smart_integration_revision,
+            is_internal=remote
+            in (
+                "sso://turquoise-internal/integration",
+                "sso://turquoise-internal/smart-integration",
+            ),
         )
 
         cas_input_root = self.m.cas_util.upload(
@@ -601,6 +606,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         internal_integration_revision,
         public_integration_revision,
         smart_integration_revision,
+        is_internal,
     ):
         # Note that this will sometimes point to the wrong commit for tryjobs,
         # which re-resolve HEAD on the fly rather than respecting the input
@@ -674,7 +680,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
 
         main_debuginfod = {"url": self.m.artifacts.debuginfod_url()}
-        if internal_integration_revision or smart_integration_revision:
+        if is_internal:
             main_debuginfod["require_authentication"] = True
         env_vars.update(
             SYMBOL_INDEX_INCLUDE=recipe_api.json.dumps(
