@@ -140,8 +140,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         self, change_id, gerrit_host, message, parent_change_id
     ):
         full_error_comment = (
-            f"{message}\n\n"
-            f"Change-Id: {change_id}\n"
+            f"`{change_id}` {message}\n"
             "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n\n"
             "- `I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
             "- `fuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
@@ -166,7 +165,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
             # Fail early if the change_id is malformed
             if not dependency.change_id.startswith("I"):
                 # The given change_id is malformed
-                message = "The provided Change-Id is malformed."
+                message = "is not a valid Depends-on format."
                 self._send_change_id_error_comment(
                     dependency.change_id,
                     parent_gerrit_host,
@@ -190,7 +189,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         except self.m.step.StepFailure:
             # The given change_id cannot be found
             # a comment indicating this error will be added to the latest patch
-            message = "The provided Change-Id cannot be found."
+            message = "cannot be found."
             self._send_change_id_error_comment(
                 dependency.change_id, parent_gerrit_host, message, parent_cl_change_id
             )
