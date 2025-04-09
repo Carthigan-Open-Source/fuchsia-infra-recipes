@@ -4,13 +4,10 @@
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
-from RECIPE_MODULES.fuchsia.shac.api import MAX_COMMENTS
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/shac",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/proto",
 ]
@@ -22,7 +19,6 @@ def RunSteps(api):
     api.shac.check(
         root=checkout_dir,
         shac_path=shac_path,
-        revision="abc123",
         runtime_vars={"foo": "bar", "baz": "quux"},
         entrypoint="other_shac.star",
     )
@@ -38,32 +34,8 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("fail", tryjob=True, status="FAILURE")
         + api.git.get_changed_files(
-            "get changed files.git diff-tree",
+            "report shac findings.get changed files.git diff-tree",
             ["src/script.py"],
-        )
-        + api.step_data(
-            "get previous robot comments",
-            api.json.output(
-                {
-                    "src/script.py": [
-                        {
-                            "message": "preexisting comment",
-                            "robot_id": "foo",
-                            "range": {
-                                "start_line": 10,
-                                "start_character": 4,
-                                "end_line": 11,
-                                "end_character": 6,
-                            },
-                        },
-                        {
-                            "message": "preexisting file-level comment",
-                            "robot_id": "foo",
-                            "range": {},
-                        },
-                    ]
-                }
-            ),
         )
         + api.step_data(
             "shac check",
@@ -77,9 +49,7 @@ def GenTests(api):
                             results=[
                                 sarif_pb2.Result(
                                     level="error",
-                                    message=sarif_pb2.Message(
-                                        text="preexisting comment"
-                                    ),
+                                    message=sarif_pb2.Message(text="comment"),
                                     locations=[
                                         sarif_pb2.Location(
                                             physical_location=sarif_pb2.PhysicalLocation(
@@ -114,7 +84,7 @@ def GenTests(api):
                                 sarif_pb2.Result(
                                     level="error",
                                     message=sarif_pb2.Message(
-                                        text="preexisting file-level comment"
+                                        text="file-level comment"
                                     ),
                                     locations=[
                                         sarif_pb2.Location(
@@ -236,50 +206,6 @@ def GenTests(api):
                                         sarif_pb2.Location(
                                             physical_location=sarif_pb2.PhysicalLocation(
                                                 artifact_location=sarif_pb2.ArtifactLocation(
-                                                    uri=f"src/foo{i}.py",
-                                                ),
-                                                region=sarif_pb2.Region(start_line=i),
-                                            )
-                                        )
-                                    ],
-                                )
-                                for i in range(20)
-                            ],
-                        ),
-                    ],
-                )
-            ),
-            retcode=1,
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test("too_many_comments", tryjob=True, status="FAILURE")
-        + api.git.get_changed_files(
-            "get changed files.git diff-tree",
-            ["src/script.py"],
-        )
-        + api.step_data(
-            "shac check",
-            api.proto.output(
-                sarif_pb2.Document(
-                    runs=[
-                        sarif_pb2.Run(
-                            tool=sarif_pb2.Tool(
-                                driver=sarif_pb2.ToolComponent(
-                                    name="check_with_lots_of_errors"
-                                )
-                            ),
-                            results=[
-                                sarif_pb2.Result(
-                                    level="error",
-                                    message=sarif_pb2.Message(
-                                        text="oops there's a problem"
-                                    ),
-                                    locations=[
-                                        sarif_pb2.Location(
-                                            physical_location=sarif_pb2.PhysicalLocation(
-                                                artifact_location=sarif_pb2.ArtifactLocation(
                                                     uri="src/script.py",
                                                 ),
                                                 region=sarif_pb2.Region(start_line=i),
@@ -287,7 +213,7 @@ def GenTests(api):
                                         )
                                     ],
                                 )
-                                for i in range(MAX_COMMENTS + 10)
+                                for i in range(20)
                             ],
                         ),
                     ],

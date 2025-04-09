@@ -3,37 +3,39 @@
 # found in the LICENSE file.
 
 import collections
+import functools
+from typing import Optional
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
+from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
-
-# The Gerrit API puts a limit on the maximum total comments and size of comments
-# that a single change can have, so it's important to not emit too many
-# comments. Too many comments will probably just be annoying anyway.
-MAX_COMMENTS = 50
+# Keep in sync with the Aye-Aye configs; see http://cl/744779279.
+#
+# Every finding category must be registered in the Aye-Aye configs in google3.
+# Rather than requiring that every new shac check have a corresponding category,
+# which would make it much more annoying to introduce new shac checks, we use a
+# hardcoded category and include the check name in the finding message.
+FINDINGS_CATEGORY = "fuchsia_shac"
 
 
 class ShacApi(recipe_api.RecipeApi):
     def check(
         self,
-        root,
-        shac_path,
-        revision,
-        entrypoint=None,
-        runtime_vars=None,
-        show_repro_cmd=True,
-        emit_comments=True,
-        test_id_prefix=None,
-    ):
+        root: config_types.Path,
+        shac_path: config_types.Path,
+        entrypoint: Optional[str] = None,
+        runtime_vars: Optional[dict[str, str]] = None,
+        show_repro_cmd: bool = True,
+        emit_comments: bool = True,
+        test_id_prefix: Optional[str] = None,
+    ) -> None:
         """Runs `shac check` and uploads results to ResultDB and Gerrit.
 
         Args:
             root (Path): Path to the root of the repository to analyze.
             shac_path (Path): Path to a shac executable to use.
-            revision (str): git revision of the repository being analyzed.
             entrypoint (str): Basename of shac files to run, if not "shac.star".
             runtime_vars (dict): Runtime variables to pass into shac.
             show_repro_cmd (bool): Whether to show `shac` local repro command in
@@ -89,152 +91,10 @@ class ShacApi(recipe_api.RecipeApi):
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
 
-        comments = []
-        # Mapping from check name to list of error messages.
-        errors_by_check = collections.defaultdict(list)
-
-        for run in step.proto.output.runs:
-            check_name = run.tool.driver.name
-            for result in run.results:
-                # Schema:
-                # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#robot-comment-input
-                comment = {
-                    "robot_id": check_name,
-                    "robot_run_id": f"{revision}/{check_name}",
-                    "message": result.message.text,
-                }
-                if result.locations:
-                    loc = result.locations[0].physical_location
-                    path = loc.artifact_location.uri or "/COMMIT_MSG"
-                    # If start_line equals 0, then the whole region is zeroes, which
-                    # indicates the entire file. Gerrit applies the comment to the
-                    # entire file if `range` is unset.
-                    if loc.region.start_line > 0:
-                        comment["range"] = self._sarif_region_to_gerrit_range(
-                            path, loc.region, root
-                        )
-                else:
-                    path = "/PATCHSET_LEVEL"
-                if result.level == "error":
-                    line = ""
-                    if rng := comment.get("range"):
-                        line = f"({rng['start_line']})"
-                    # Only include the first line of the message, other lines
-                    # will mess up formatting of the build summary.
-                    msg = result.message.text.splitlines()[0]
-                    errors_by_check[check_name].append(f"`{path}{line}`: {msg}")
-
-                # Not used by the Gerrit API, but useful for pre-processing.
-                comment["level"] = result.level
-
-                comment["path"] = path
-                comment["fix_suggestions"] = [
-                    {
-                        "description": fix.description.text,
-                        "replacements": [
-                            {
-                                "path": change.artifact_location.uri,
-                                "range": self._sarif_region_to_gerrit_range(
-                                    change.artifact_location.uri,
-                                    repl.deleted_region,
-                                    root,
-                                ),
-                                "replacement": repl.inserted_content.text,
-                            }
-                            for change in fix.artifact_changes
-                            for repl in change.replacements
-                        ],
-                    }
-                    for fix in result.fixes
-                ]
-                comments.append(comment)
-
-        with self.m.step.nest("get changed files"):
-            changed_files = self._changed_files(root)
-
-        # Only include comments for changed files or special files like
-        # "/COMMIT_MESSAGE".
-        comments = [
-            c
-            for c in comments
-            if c["path"] in changed_files or c["path"].startswith("/")
-        ]
-        if len(comments) > MAX_COMMENTS:
-            num_skipped = len(comments) - MAX_COMMENTS
-            comments.sort(
-                key=lambda comment: (
-                    # Sort special comments first, followed by errors, since
-                    # those are the most important comments to emit. Other
-                    # comments are more acceptable to skip.
-                    not comment["path"].startswith("/"),
-                    comment["level"] != "error",
-                    # Finally, sort by path so the sorting is completely
-                    # deterministic.
-                    comment["path"],
-                ),
-            )
-            comments = comments[:MAX_COMMENTS]
-            comments.append(
-                {
-                    "path": "/PATCHSET_LEVEL",
-                    "robot_id": check_name,
-                    "robot_run_id": f"{revision}/{check_name}",
-                    "message": (
-                        f"WARNING: too many comments to add, {pluralize('comment', num_skipped)} not emitted."
-                    ).strip(),
-                    "level": None,
-                }
-            )
-
-        if emit_comments and comments:
-            gerrit_change = self.m.buildbucket.build.input.gerrit_changes[0]
-
-            # List the comments that have already been added by previous
-            # shac runs to avoid emitting duplicate comments. This isn't
-            # perfect: if two runs of the same builder run in sync, they may
-            # race and both end up emitting comments. But that should be
-            # rare, and it's not the end of the world if it does happen.
-            existing = self.m.gerrit.list_robot_comments(
-                "get previous robot comments",
-                change_id=gerrit_change.change,
-                revision_id=gerrit_change.patchset,
-                max_attempts=3,
-                test_data=self.m.json.test_api.output({}),
-            ).json.output
-
-            # Only some fields are relevant for determining whether a new
-            # comment is identical to an existing comment.
-            filter_fields = ("message", "robot_id", "range")
-
-            def is_dupe(comment):
-                for other in existing.get(comment["path"], []):
-                    if all(
-                        # Coerce falsy values to None because they're
-                        # functionally the same.
-                        (comment.get(f) or None) == (other.get(f) or None)
-                        for f in filter_fields
-                    ):
-                        return True
-                return False
-
-            # Filter out comments that have already been added on the
-            # current patchset.
-            new_comments = collections.defaultdict(list)
-            for c in comments:
-                # level field is no longer needed, remove it before passing into the
-                # Gerrit API.
-                c.pop("level")
-                if not is_dupe(c):
-                    new_comments[c["path"]].append(c)
-
-            if new_comments:
-                self.m.gerrit.set_review(
-                    "send robot comments",
-                    change_id=gerrit_change.change,
-                    revision=gerrit_change.patchset,
-                    host=gerrit_change.host,
-                    robot_comments=new_comments,
-                )
+        with self.m.step.nest("report shac findings"):
+            findings, errors_by_check = self._convert_findings(step.proto.output, root)
+            if emit_comments and self.m.buildbucket.build.input.gerrit_changes:
+                self.m.findings.upload_findings(findings)
 
         if not step.retcode:
             return
@@ -253,15 +113,120 @@ class ShacApi(recipe_api.RecipeApi):
 
         raise self.m.step.StepFailure(msg)
 
-    def _sarif_region_to_gerrit_range(self, path, region, root):
+    def _convert_findings(
+        self, doc: sarif_pb2.Document, root: config_types.Path
+    ) -> tuple[list[findings_pb.Finding], dict[str, list[str]]]:
+        findings = []
+        # Mapping from check name to list of error messages.
+        errors_by_check = collections.defaultdict(list)
+
+        gerrit_change_ref = None
+        if changes := self.m.buildbucket.build.input.gerrit_changes:
+            cl = changes[0]
+            gerrit_change_ref = findings_pb.Location.GerritChangeReference(
+                host=cl.host,
+                project=cl.project,
+                change=cl.change,
+                patchset=cl.patchset,
+            )
+
+        # Pre-compute changed files for easier recipe testing and more
+        # consistent step ordering.
+        self._changed_files(root)
+
+        for run in doc.runs:
+            check_name = run.tool.driver.name
+            for result in run.results:
+                finding = findings_pb.Finding(
+                    category=FINDINGS_CATEGORY,
+                    message=f"{check_name}: {result.message.text}",
+                    severity_level={
+                        "note": findings_pb.Finding.SEVERITY_LEVEL_INFO,
+                        "warning": findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                        "error": findings_pb.Finding.SEVERITY_LEVEL_ERROR,
+                    }[result.level],
+                )
+                findings.append(finding)
+
+                finding.location.gerrit_change_ref.CopyFrom(gerrit_change_ref)
+
+                if result.locations:
+                    loc = result.locations[0].physical_location
+                    path = loc.artifact_location.uri
+                    finding.location.file_path = (
+                        path or self.m.findings.COMMIT_MESSAGE_FILE_PATH
+                    )
+                    # If start_line equals 0, then the whole region is zeroes, which
+                    # indicates the entire file. Gerrit applies the comment to the
+                    # entire file if `range` is unset.
+                    if loc.region.start_line > 0:
+                        finding.location.range.CopyFrom(
+                            self._sarif_region_to_finding_range(path, loc.region, root)
+                        )
+                else:
+                    finding.location.file_path = (
+                        self.m.findings.PATCHSET_LEVEL_FILE_PATH
+                    )
+
+                if result.level == "error":
+                    # Only include the first line of the message, other lines
+                    # will mess up formatting of the build summary.
+                    msg = result.message.text.splitlines()[0]
+                    line = f"({loc.region.start_line})" if loc.region.start_line else ""
+                    errors_by_check[check_name].append(f"`{path}{line}`: {msg}")
+
+                finding.fixes.extend(
+                    self._convert_fixes(result.fixes, root, gerrit_change_ref)
+                )
+
+        return findings, errors_by_check
+
+    def _convert_fixes(
+        self,
+        sarif_fixes: list[sarif_pb2.Fix],
+        root: config_types.Path,
+        gerrit_change_ref: findings_pb.Location.GerritChangeReference,
+    ) -> list[findings_pb.Fix]:
+        fixes = []
+        for sarif_fix in sarif_fixes:
+            fix = findings_pb.Fix(description=sarif_fix.description.text)
+            fixes.append(fix)
+            for change in sarif_fix.artifact_changes:
+                for shac_repl in change.replacements:
+                    location = findings_pb.Location(
+                        file_path=change.artifact_location.uri,
+                        range=self._sarif_region_to_finding_range(
+                            change.artifact_location.uri,
+                            shac_repl.deleted_region,
+                            root,
+                        ),
+                    )
+                    location.gerrit_change_ref.CopyFrom(gerrit_change_ref)
+                    fix.replacements.append(
+                        findings_pb.Fix.Replacement(
+                            location=location,
+                            new_content=shac_repl.inserted_content.text,
+                        )
+                    )
+        return fixes
+
+    def _sarif_region_to_finding_range(
+        self,
+        path: str,
+        region: sarif_pb2.Region,
+        root: config_types.Path,
+    ) -> findings_pb.Location.Range:
         # If start_line is zero than all other fields are assumed to be zero, which
         # indicates the entire file.
-        if region.start_line == 0:
+        #
+        # Only compute the entire file if we're going to be emitting a Gerrit
+        # finding, i.e. the path is in _changed_files.
+        if region.start_line == 0 and path in self._changed_files(root):
             # Gerrit has no shortcut for regions that apply to the entire file, we
             # must read the whole file to determine what the end line and column
             # should be.
-            lines = self.m.file.read_text(f"read {path}", root / path).split("\n")
-            region = sarif_pb2.Region(
+            lines = self._read_file_lines(root, path)
+            region = findings_pb.Location.Range(
                 start_line=1,
                 start_column=1,
                 end_line=len(lines),
@@ -279,34 +244,41 @@ class ShacApi(recipe_api.RecipeApi):
             # next line.
             end_line += 1
 
-        # SARIF uses 1-based line and column numbers, whereas Gerrit comment ranges
-        # use 1-based line numbers but 0-based column numbers. Both use an exclusive
+        # SARIF uses 1-based line and column numbers, whereas finding ranges use
+        # 1-based line numbers but 0-based column numbers. Both use an exclusive
         # end column number.
         # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-range
-        return {
-            "start_line": region.start_line,
-            "start_character": max(region.start_column - 1, 0),
-            "end_line": end_line,
-            "end_character": max(region.end_column - 1, 0),
-        }
+        return findings_pb.Location.Range(
+            start_line=region.start_line,
+            start_column=max(region.start_column - 1, 0),
+            end_line=end_line,
+            end_column=max(region.end_column - 1, 0),
+        )
 
-    def _changed_files(self, root):
+    @functools.lru_cache
+    def _changed_files(self, root: config_types.Path) -> set[config_types.Path]:
         changes = self.m.buildbucket.build.input.gerrit_changes
         if not self.m.buildbucket_util.is_tryjob or not changes:
             return set()
 
-        with self.m.context(cwd=root):
+        cl = changes[0]
+
+        with self.m.step.nest("get changed files"), self.m.context(cwd=root):
             remotes = self.m.git.get_remotes()
-        remotes = [r for r in remotes if r.name == "origin"]
-        assert remotes, "no remote with name 'origin'"
+            remotes = [r for r in remotes if r.name == "origin"]
+            assert remotes, "no remote with name 'origin'"
 
-        remote = remotes[0].url
-        gerrit_host = self.m.gerrit.host_from_remote_url(remote)
-        gerrit_project = self.m.gerrit.project_from_remote_url(remote)
-        if (changes[0].host, changes[0].project) != (gerrit_host, gerrit_project):
-            # Don't consider any files to have changed if the repo being checked
-            # is not the same repo that the pending change is in.
-            return set()
+            remote = remotes[0].url
+            gerrit_host = self.m.gerrit.host_from_remote_url(remote)
 
-        with self.m.context(cwd=root):
+            gerrit_project = self.m.gerrit.project_from_remote_url(remote)
+            if (cl.host, cl.project) != (gerrit_host, gerrit_project):
+                # Don't consider any files to have changed if the repo being checked
+                # is not the same repo that the pending change is in.
+                return set()
+
             return set(self.m.git.get_changed_files())
+
+    @functools.lru_cache(maxsize=100)
+    def _read_file_lines(self, root: config_types.Path, path: str):
+        return self.m.file.read_text(f"read {path}", root / path).split("\n")

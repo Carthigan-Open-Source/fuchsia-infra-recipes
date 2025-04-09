@@ -38,7 +38,14 @@
   },
   {
     "cmd": [],
-    "name": "get changed files"
+    "name": "report shac findings"
+  },
+  {
+    "cmd": [],
+    "name": "report shac findings.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -69,10 +76,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get changed files.get remotes",
+    "name": "report shac findings.get changed files.get remotes",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
