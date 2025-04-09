@@ -272,7 +272,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "a",
+      "a=HEAD",
       "-project",
       "b=c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-package",

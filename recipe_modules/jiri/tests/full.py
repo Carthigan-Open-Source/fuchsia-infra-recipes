@@ -77,8 +77,11 @@ def RunSteps(api, override):
     # Edit manifest.
     api.jiri.edit_manifest(
         "minimal",
-        projects=["a", ("b", "c22471f4e3f842ae18dd9adec82ed9eb78ed1127")],
-        packages=[("e", "z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC")],
+        projects={
+            "a": "HEAD",
+            "b": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+        },
+        packages={"e": "z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC"},
     )
 
     # Resolve CIPD lock file.

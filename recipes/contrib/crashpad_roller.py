@@ -155,7 +155,7 @@ def update_manifest_project(api, manifest, project_name, revision):
     """
     changes = api.jiri.edit_manifest(
         manifest=manifest,
-        projects=[(project_name, revision)],
+        projects={project_name: revision},
         test_data={"projects": [{"old_revision": "abc123", "new_revision": "def456"}]},
         name=f"jiri edit {project_name}",
     )

@@ -81,7 +81,8 @@ def RunSteps(api, props):
                 return api.auto_roller.nothing_to_roll()
 
             api.jiri.edit_manifest(
-                props.import_in, projects=[(props.import_from, new_rev)]
+                props.import_in,
+                projects={props.import_from: new_rev},
             )
 
         origin_url = origin_manifest_element.get("gerrithost")

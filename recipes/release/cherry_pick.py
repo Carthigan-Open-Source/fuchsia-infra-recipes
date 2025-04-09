@@ -227,7 +227,7 @@ def RunSteps(api, props):
             api.jiri.init()
             api.jiri.edit_manifest(
                 manifest=project_info["manifest"],
-                projects=[(project_info["name"], new_revision)],
+                projects={project_info["name"]: new_revision},
             )
             short_rev = api.release.shorten_revision(new_revision)
             urls = ", ".join((c.change_url for c in props.changes))

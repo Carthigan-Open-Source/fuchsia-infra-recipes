@@ -150,7 +150,7 @@ def RunSteps(api, props):
     with api.context(cwd=fuchsia_checkout_dir):
         api.jiri.edit_manifest(
             manifest=props.icu_manifest,
-            projects=[(props.icu_project_name, chromium_icu_commit_id)],
+            projects={props.icu_project_name: chromium_icu_commit_id},
         )
         # If editing a Jiri manifest, the change will be in the integration repository.
         commit_dir = fuchsia_checkout_dir / props.fuchsia_checkout_params.project

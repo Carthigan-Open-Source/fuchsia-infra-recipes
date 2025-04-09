@@ -134,7 +134,7 @@ def RunSteps(api, props):
                 target_manifest = project_info[0]["manifest"]
             api.jiri.edit_manifest(
                 manifest=target_manifest,
-                projects=[(props.target_project, props.revision)],
+                projects={props.target_project: props.revision},
             )
             commit_message = f"Update {props.target_project} to {props.revision}"
 
@@ -147,7 +147,7 @@ def RunSteps(api, props):
             for package in packages:
                 api.jiri.edit_manifest(
                     manifest=package["manifest"],
-                    packages=[(package["name"], props.version)],
+                    packages={package["name"]: props.version},
                 )
             for lock_entry in props.lockfiles:
                 manifest, lock = lock_entry.split("=")

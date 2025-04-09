@@ -110,7 +110,7 @@ def RunSteps(api, props):
                 status=api.step.INFRA_FAILURE,
             )
 
-        api.jiri.edit_manifest(props.import_in, projects=[(props.import_from, new_rev)])
+        api.jiri.edit_manifest(props.import_in, projects={props.import_from: new_rev})
 
     commit_message = write_commit_message(log, props.import_from, old_rev, new_rev)
 

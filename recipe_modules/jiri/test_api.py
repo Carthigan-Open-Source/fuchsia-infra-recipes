@@ -165,25 +165,21 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
           Where each entry in projects and packages is a dict representing
           an edit to a project or package, respectively.
         """
-        project_edits = []
-        for project in projects:
-            name, revision = project
-            project_edits.append(
-                {
-                    "name": name,
-                    "remote": "http://example.com",
-                    "path": "/path/to/" + name,
-                    "old_revision": "[OLD_REVISION]",
-                    "new_revision": revision,
-                }
-            )
+        project_edits = [
+            {
+                "name": name,
+                "remote": "http://example.com",
+                "path": "/path/to/" + name,
+                "old_revision": "[OLD_REVISION]",
+                "new_revision": revision,
+            }
+            for name, revision in projects.items()
+        ]
 
-        package_edits = []
-        for package in packages:
-            name, version = package
-            package_edits.append(
-                {"name": name, "old_version": "[OLD_VERSION]", "new_version": version}
-            )
+        package_edits = [
+            {"name": name, "old_version": "[OLD_VERSION]", "new_version": version}
+            for name, version in packages.items()
+        ]
 
         return {
             "projects": project_edits,

@@ -370,7 +370,7 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
             with api.context(cwd=checkout_root):
                 api.jiri.edit_manifest(
                     manifest=project["manifest"],
-                    projects=[(project["name"], new_project_revision)],
+                    projects={project["name"]: new_project_revision},
                 )
             project_paths.append(project_path)
     return project_paths

@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from typing import Optional
+
 from recipe_engine import recipe_api
 
 
@@ -366,8 +368,9 @@ class JiriApi(recipe_api.RecipeApi):
     def edit_manifest(
         self,
         manifest,
-        projects=(),
-        packages=(),
+        *,
+        projects: Optional[dict[str, str]] = None,
+        packages: Optional[dict[str, str]] = None,
         test_data=None,
         **kwargs,
     ):
@@ -376,15 +379,14 @@ class JiriApi(recipe_api.RecipeApi):
         Args:
           manifest (str): Path to the manifest to edit relative to the project root.
             e.g. "manifest/zircon"
-          projects (List): A heterogeneous list whose entries are either:
-            * A string representing the name of a project to edit.
-            * A (name, revision) tuple representing a project to edit.
-          packages (List): A heterogeneous list whose entries are a (name, version)
-            tuple representing a project to edit.
+          projects (dict): A mapping from project name to new revision.
+          packages (dict): A mapping from package name to new version.
 
         Returns:
           A step to edit the manifest.
         """
+        projects = projects or {}
+        packages = packages or {}
 
         cmd = [
             "edit",
@@ -392,31 +394,16 @@ class JiriApi(recipe_api.RecipeApi):
             self.m.json.output(),
         ]
 
-        # Test data consisting of (name, revision) tuples of projects to edit in the
-        # given manifest.
-        test_projects = []
-        for p in projects:
-            if isinstance(p, str):
-                cmd.extend(["-project", p])
-                test_projects.append((p, "HEAD"))
-            elif isinstance(p, tuple):
-                cmd.extend(["-project", f"{p[0]}={p[1]}"])
-                test_projects.append(p)
+        for proj, revision in projects.items():
+            cmd.extend(["-project", f"{proj}={revision}"])
 
-        # Test data consisting of (name, version) tuples of packages to edit in the
-        # given manifest.
-        test_packages = []
-        for p in packages:
-            cmd.extend(["-package", f"{p[0]}={p[1]}"])
-            test_packages.append(p)
+        for pkg, version in packages.items():
+            cmd.extend(["-package", f"{pkg}={version}"])
 
         cmd.extend([manifest])
 
         if test_data is None:
-            test_data = self.test_api.example_edit(
-                projects=test_projects,
-                packages=test_packages,
-            )
+            test_data = self.test_api.example_edit(projects=projects, packages=packages)
 
         return self._run(
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs

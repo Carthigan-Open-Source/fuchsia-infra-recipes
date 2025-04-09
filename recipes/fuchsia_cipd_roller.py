@@ -106,7 +106,7 @@ def RunSteps(api, props):
             api.cipd_util.check_uploaded_by_service_account(packages, version)
             changes = api.jiri.edit_manifest(
                 manifest,
-                packages=[(package, version) for package in packages],
+                packages={package: version for package in packages},
                 name=f"jiri edit {manifest}",
             )
             changed_packages.extend(changes["packages"])
