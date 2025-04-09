@@ -22,7 +22,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    checkout_dir, _ = api.git_checkout(repo=props.remote)
+    checkout_dir, revision = api.git_checkout(repo=props.remote)
     if props.bootstrap_step:
         with api.context(cwd=checkout_dir):
             api.step(
@@ -41,6 +41,7 @@ def RunSteps(api, props):
     api.shac.check(
         root=checkout_dir,
         shac_path=shac_path,
+        revision=revision,
         entrypoint=props.entrypoint,
     )
 

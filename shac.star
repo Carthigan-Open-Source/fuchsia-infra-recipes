@@ -98,7 +98,7 @@ def proto_field_numbering(ctx):
 def _install_tools(ctx):
     install_dir = ctx.scm.root + "/.tools"
     ctx.os.exec(
-        [ctx.scm.root + "/scripts/install-shac-tools.sh", install_dir],
+        ["scripts/install-shac-tools.sh", install_dir],
         allow_network = True,
     ).wait()
     return install_dir

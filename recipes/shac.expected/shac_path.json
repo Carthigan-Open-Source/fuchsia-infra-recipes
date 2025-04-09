@@ -869,7 +869,7 @@
   },
   {
     "cmd": [],
-    "name": "report shac findings"
+    "name": "get changed files"
   },
   {
     "name": "$result"

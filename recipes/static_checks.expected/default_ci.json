@@ -4076,7 +4076,7 @@
   },
   {
     "cmd": [],
-    "name": "run shac checks.report shac findings",
+    "name": "run shac checks.get changed files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

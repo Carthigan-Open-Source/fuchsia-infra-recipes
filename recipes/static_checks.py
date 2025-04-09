@@ -38,11 +38,12 @@ def RunSteps(api, props):
         use_incremental_cache=props.incremental_build,
     )
 
+    revision = checkout.integration_revision
     gerrit_project = None
     if changes := api.buildbucket.build.input.gerrit_changes:
         gerrit_project = changes[0].project
 
-    with api.autocorrelator.context(ci_base_commit=checkout.integration_revision):
+    with api.autocorrelator.context(ci_base_commit=revision):
         build_results = api.build.with_options(
             checkout=checkout,
             fint_params_path=props.fint_params_path,
@@ -66,6 +67,7 @@ def RunSteps(api, props):
                 api.shac.check(
                     root=checkout.root_dir / project_dir,
                     shac_path=build_results.tool("shac"),
+                    revision=revision,
                     runtime_vars={
                         "fuchsia_build_dir": api.path.relpath(
                             build_results.build_dir, checkout.root_dir
@@ -167,6 +169,21 @@ def check_metadata(api, checkout):
 
 
 def GenTests(api):
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+        {
+            "name": "fuchsia",
+            "remote": "https://fuchsia.googlesource.com/fuchsia",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": ".",
+        },
+    ]
+
     def props(**kwargs):
         return api.properties(
             manifest="fuchsia",
