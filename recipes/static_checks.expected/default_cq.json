@@ -4569,9 +4569,16 @@
   },
   {
     "cmd": [],
-    "name": "run shac checks.get changed files",
+    "name": "run shac checks.report shac findings",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run shac checks.report shac findings.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4604,10 +4611,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run shac checks.get changed files.get remotes",
+    "name": "run shac checks.report shac findings.get changed files.get remotes",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4646,10 +4653,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run shac checks.get changed files.git diff-tree",
+    "name": "run shac checks.report shac findings.get changed files.git diff-tree",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",
@@ -4701,9 +4708,16 @@
   },
   {
     "cmd": [],
-    "name": "run shac checks in vendor/foo.get changed files",
+    "name": "run shac checks in vendor/foo.report shac findings",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run shac checks in vendor/foo.report shac findings.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4736,10 +4750,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run shac checks in vendor/foo.get changed files.get remotes",
+    "name": "run shac checks in vendor/foo.report shac findings.get changed files.get remotes",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4778,10 +4792,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run shac checks in vendor/foo.get changed files.git diff-tree",
+    "name": "run shac checks in vendor/foo.report shac findings.get changed files.git diff-tree",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/bar/baz\",@@@",
       "@@@STEP_LOG_LINE@files@  \"foo/baz\"@@@",

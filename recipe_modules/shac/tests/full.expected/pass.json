@@ -38,7 +38,7 @@
   },
   {
     "cmd": [],
-    "name": "get changed files"
+    "name": "report shac findings"
   },
   {
     "name": "$result"
