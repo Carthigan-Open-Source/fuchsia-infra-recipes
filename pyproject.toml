@@ -21,3 +21,41 @@ exclude = '''
   )
 )
 '''
+
+[tool.ruff]
+exclude = [
+  # The root recipes.py file is vendored from the upstream recipe engine as-is
+  # and should not be modified.
+  "./recipes.py",
+]
+target-version = "py38"
+
+[tool.ruff.lint]
+select = [
+  "ARG", # Unused args.
+  "B", # Possible bugs.
+  "C4", # Cleaner set/list calls.
+  "E4", # Import-related codestyle errors.
+  "E7", # Stylistic errors like "use `x is False` instead of `x != False".
+  "F", # Unused variables/imports.
+  "UP", # Upgrade to new simpler syntaxes.
+]
+ignore = [
+  # Allow `lambda` instead of `def` for non-inline functions.
+  "E731",
+  # Allow "ambiguous" variable names like `l`.
+  "E741",
+  # Don't require that exceptions be raised `from ...`
+  "B904",
+  # Allow functools.cache usage
+  "B019",
+  # Allow useless expressions
+  "B018",
+  # Allow `assert False`
+  "B011",
+  # Allow dict() instead of {}.
+  "C408",
+  # Allow % and .format() instead of f-strings.
+  "UP031", "UP032",
+]
+dummy-variable-rgx = "^(_.*|api)$"
