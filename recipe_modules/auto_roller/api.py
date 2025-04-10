@@ -7,14 +7,16 @@ import enum
 import itertools
 import re
 import textwrap
+from typing import Any, Optional, Sequence
 
 import attr
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
+
+from RECIPE_MODULES.fuchsia.git import api as git_api
 
 from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common
-
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 UPSTREAM_REF = "main"
@@ -90,11 +92,14 @@ class _ChangeId:
         return f"{self.project}~{self.branch}~{self.id}"
 
 
+# Represents the Gerrit change_details response format.
+ChangeDetails = dict[str, Any]
+
+
 @attr.s
 class GerritChange:
     _api = attr.ib()
-    # Full ID of the change, e.g. "fuchsia~main~Iabcd..."
-    id = attr.ib(type=str)
+    id = attr.ib(type=_ChangeId)
     upstream_ref = attr.ib(type=str)
     dry_run = attr.ib(type=bool)
     remote = attr.ib(type=str)
@@ -110,7 +115,7 @@ class GerritChange:
         self.project = self._api.gerrit.project_from_remote_url(self.remote)
 
     @property
-    def url(self):
+    def url(self) -> str:
         """A link to the CL in the Gerrit UI.
 
         The URL is actually a link to a search query for the change ID, but if
@@ -121,7 +126,7 @@ class GerritChange:
         return f"https://{self.host}/q/{self.id}"
 
     @property
-    def last_seen_status(self):
+    def last_seen_status(self) -> str:
         """The status most recently returned by self.get_details().
 
         May be out of date with the Gerrit backend.
@@ -129,7 +134,7 @@ class GerritChange:
         return self._last_seen_status
 
     @property
-    def revision(self):
+    def revision(self) -> str:
         """The commit hash most recently returned by self.get_details().
 
         May be out of date with the Gerrit backend.
@@ -137,7 +142,7 @@ class GerritChange:
         return self._revision
 
     @property
-    def success(self):
+    def success(self) -> bool:
         """Whether the roll was successful.
 
         A roll is considered successful if CQ passed, or if CQ was
@@ -150,7 +155,7 @@ class GerritChange:
         )
 
     @property
-    def retrigger_link(self):
+    def retrigger_link(self) -> str:
         """Link to retrigger the roll."""
         trigger = f"{self._api.buildbucket.build.builder.project}/{self._api.buildbucket.build.builder.builder}"
 
@@ -161,7 +166,7 @@ class GerritChange:
 
         return f"https://luci-scheduler.appspot.com/jobs/{trigger}"
 
-    def raise_if_failed(self):
+    def raise_if_failed(self) -> None:
         """Raise an informative StepFailure if CQ failed."""
         if not self.success:
             raise recipe_api.StepFailure(
@@ -170,7 +175,7 @@ class GerritChange:
                 f"[Retrigger]({self.retrigger_link})"
             )
 
-    def get_details(self, step_name):
+    def get_details(self, step_name: str) -> ChangeDetails:
         """Queries the change-details endpoint for this change.
 
         Returns:
@@ -208,13 +213,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def attempt_roll(
         self,
-        opts,
-        repo_dir,
-        commit_message,
-        author_override=None,
-        raise_on_failure=True,
-        wait_for_presubmit=True,
-    ):
+        opts: Options,
+        repo_dir: config_types.Path,
+        commit_message: str,
+        author_override: Optional[git_api.Author] = None,
+        raise_on_failure: bool = True,
+        wait_for_presubmit: bool = True,
+    ) -> Optional[GerritChange]:
         """Commit and attempt to submit local edits to a git repo.
 
         The caller need not run `git add`; any modified files will be
@@ -407,7 +412,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return change
 
-    def raw_result(self, change=None, success_text=None):
+    def raw_result(
+        self, change: Optional[GerritChange] = None, success_text: Optional[str] = None
+    ) -> result.RawResult:
         """Return a RawResult object containing a Gerrit link.
 
         If the change failed, will raise a user-friendly exception with a link
@@ -441,7 +448,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             status=common.SUCCESS,
         )
 
-    def nothing_to_roll(self):
+    def nothing_to_roll(self) -> result.RawResult:
         """Returns a RawResult suitable for returning from RunSteps.
 
         Roller recipes should return this value when exiting early due to all
@@ -452,7 +459,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             status=common.SUCCESS,
         )
 
-    def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
+    def _repo_has_uncommitted_files(
+        self, repo_dir: config_types.Path, check_untracked: bool
+    ) -> bool:
         """Checks whether the git repository at repo_dir has any changes.
 
         Args:
@@ -498,8 +507,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
 
     def _create_gerrit_change(
-        self, opts, repo_dir, commit_message, author_override, labels
-    ):
+        self,
+        opts: Options,
+        repo_dir: config_types.Path,
+        commit_message: str,
+        author_override: Optional[git_api.Author],
+        labels: dict[str, int],
+    ) -> GerritChange:
         """Creates a Gerrit change containing modified files under repo_dir.
 
         Returns:
@@ -592,7 +606,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             push_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
 
-    def _find_usable_change_id(self, opts):
+    def _find_usable_change_id(self, opts: Options) -> tuple[_ChangeId, ChangeDetails]:
         """Finds a Change-Id for the CL that Gerrit will allow.
 
         The Change-Id must *NOT* be the same as the Change-Id of an existing
@@ -697,7 +711,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
             "failed to calculate a unique Change-Id for this CL"
         )  # pragma: no cover
 
-    def _calculate_change_id(self, create_unique_id, dry_run, extra_hash_inputs=()):
+    def _calculate_change_id(
+        self,
+        create_unique_id: bool,
+        dry_run: bool,
+        extra_hash_inputs: Sequence[str] = (),
+    ) -> str:
         """Compute a Gerrit change ID for the roll commit.
 
         This function assumes that it's run in the directory corresponding to
@@ -793,7 +812,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return f"I{hash_step.stdout.strip()}"
 
-    def _full_change_id(self, project, upstream_ref, change_id):
+    def _full_change_id(
+        self, project: str, upstream_ref: str, change_id: str
+    ) -> _ChangeId:
         """Returns the full (unique) change ID for a change.
 
         Each Gerrit host only enforces change ID uniqueness per (repo, upstream_ref)
@@ -801,7 +822,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         return _ChangeId(project, upstream_ref, change_id)
 
-    def _push(self, opts, labels=None):
+    def _push(
+        self, opts: Options, labels: dict[str, int] = None
+    ) -> tuple[step_data.StepData, str]:
         # The default push timeout should be relatively low because
         # roller-created commits are quite small. And especially for
         # time-sensitive rollers it's important to not wait ages for a slow `git
@@ -852,13 +875,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # think that a recently restored CL is still closed.
         return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
 
-    def _get_cq_votes(self, details):  # pylint: disable=no-self-use
+    def _get_cq_votes(self, details: ChangeDetails) -> set[int]:
         labels = details["labels"] or {}
         cq_label = labels.get("Commit-Queue", {})
         cq_votes = cq_label.get("all", [])
-        return set(x.get("value") for x in cq_votes if x.get("value"))
+        return {val for vote in cq_votes if (val := vote.get("value"))}
 
-    def _is_cq_complete(self, iteration, change, opts):
+    def _is_cq_complete(
+        self, iteration: int, change: GerritChange, opts: Options
+    ) -> Optional[PresubmitResult]:
         with self.m.context(infra_steps=True):
             details = change.get_details(f"check if done ({int(iteration)})")
 
@@ -958,7 +983,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # CQ is still running.
         return None
 
-    def _cq_dry_run_result(self, change_details):
+    def _cq_dry_run_result(
+        self, change_details: ChangeDetails
+    ) -> Optional[PresubmitResult]:
         # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
         # CQ finished trying. CQ will always remove the CQ+1 label when it's
         # finished, regardless of success or failure.
@@ -993,12 +1020,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # status yet.
         return PresubmitResult.MISSING_CQ_COMMENT  # pragma: no cover
 
-    def _secs_remaining_in_build(self):
+    def _secs_remaining_in_build(self) -> int:
         current_time = self.m.time.time()
         elapsed_time = current_time - self.m.buildbucket.build.start_time.seconds
         return self.m.buildbucket.build.execution_timeout.seconds - elapsed_time
 
-    def _wait_for_cq(self, change_id, opts):
+    def _wait_for_cq(self, change_id, opts) -> PresubmitResult:
         """Polls gerrit to see if CQ was successful.
 
         Returns a PresubmitResult representing the status of CQ.
@@ -1047,12 +1074,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _ensure_abandoned(
         self,
-        change,
-        reason="",
-        notify_option=None,
-        clear_commit_queue=True,
-        retrigger_link=False,
-    ):
+        change: GerritChange,
+        reason: Optional[str] = None,
+        notify_option: Optional[str] = None,
+        clear_commit_queue: bool = True,
+        retrigger_link: bool = False,
+    ) -> None:
         if not reason:
             reason = FAILURE_REASONS[change.presubmit_result]
 
@@ -1090,7 +1117,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if not change.success:
             step.presentation.status = self.m.step.FAILURE
 
-    def _force_submit(self, change):
+    def _force_submit(self, change: GerritChange) -> None:
         def submit_func():
             self.m.gerrit.submit("force-submit change", change.id, host=change.host)
 

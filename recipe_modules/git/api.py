@@ -8,9 +8,14 @@ import collections
 import datetime
 import hashlib
 import re
-from typing import Literal, Union
+from typing import Literal, Optional, TypedDict, Union
 
 from recipe_engine import recipe_api
+
+
+class Author(TypedDict):
+    name: str
+    email: str
 
 
 class GitApi(recipe_api.RecipeApi):
@@ -488,7 +493,7 @@ class GitApi(recipe_api.RecipeApi):
         all_tracked=False,
         all_files=False,
         no_verify=False,
-        author_override=None,
+        author_override: Optional[Author] = None,
         **kwargs,
     ):
         """Run git commit in the current working directory.

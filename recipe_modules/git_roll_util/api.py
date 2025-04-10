@@ -14,6 +14,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.roll_commit_message import (
     api as roll_commit_message_api,
 )
+from RECIPE_MODULES.fuchsia.git import api as git_api
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break
@@ -79,11 +80,6 @@ FILTER_TAGS = [
 ]
 
 
-class Account(TypedDict):
-    name: str
-    email: str
-
-
 @dataclasses.dataclass
 class Commit:
     hash: str
@@ -91,7 +87,7 @@ class Commit:
     gerrit_host: Optional[str] = None  # E.g., "fuchsia".
     project: Optional[str] = None
     number: Optional[int] = None
-    author: Optional[Account] = None
+    author: Optional[git_api.Account] = None
 
     @property
     def gerrit_url(self) -> Optional[str]:
@@ -239,7 +235,6 @@ class BackwardsRollError(recipe_api.InfraFailure):
 class GitRepoRollerApi(recipe_api.RecipeApi):
     """GitRepoRollerApi provides logic for roller recipes."""
 
-    Account = Account
     BackwardsRollError = BackwardsRollError
     Roll = Roll
 
@@ -308,7 +303,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         *rolls: roll_commit_message_api.BaseRoll,
         domain_prefix: str = None,
-    ) -> Optional[Account]:
+    ) -> Optional[git_api.Account]:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
         # email domain, so we don't truly attribute the change to the author.
