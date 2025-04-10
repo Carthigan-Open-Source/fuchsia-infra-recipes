@@ -432,6 +432,17 @@ def run_upload_steps(
                     link_name=upper_update_ref,
                     name=f"upload {update_ref} sdk_id",
                 )
+                if pbv2_path:
+                    # Upload sdk id for sdk builder with images because some
+                    # consumers only care about these versions. See
+                    # https://fxbug.dev/409359177.
+                    api.gsutil.upload(
+                        bucket=props.gcs_bucket,
+                        src=api.raw_io.input(sdk_id),
+                        dst=f"development/{upper_update_ref}_{api.platform.name.upper()}_IMAGES",
+                        link_name=upper_update_ref,
+                        name=f"upload {update_ref} sdk_id with images",
+                    )
 
             # Extract archive to a directory for CIPD processing.
             cipd_staging_dir = api.path.cleanup_dir / props.sdk_name
