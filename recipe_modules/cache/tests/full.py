@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.post_process import SummaryMarkdown
+
 DEPS = [
     "fuchsia/cache",
     "recipe_engine/context",
@@ -12,7 +14,7 @@ DEPS = [
 
 def RunSteps(api):
     with api.cache.guard(cache="example"):
-        pass
+        api.step("echo", ["echo", "hello"])
 
     # Reentrancy should be allowed.
     with api.cache.guard(cache="example"):
@@ -36,6 +38,17 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("default") + api.path.exists(
-        api.path.cache_dir.joinpath("example", ".GUARD_FILE")
+    yield (
+        api.test("default")
+        + api.path.exists(api.path.cache_dir.joinpath("example", ".GUARD_FILE"))
+    )
+
+    yield (
+        api.test("error_while_purging", status="FAILURE")
+        + api.step_data("echo", retcode=1)
+        + api.step_data("example cache corrupted; purging.delete cache dir", retcode=1)
+        # If an error happens during cache purging, the build summary markdown
+        # should still represent the original failure mode, not the purge
+        # failure.
+        + api.post_process(SummaryMarkdown, "Step('echo') (retcode: 1)")
     )

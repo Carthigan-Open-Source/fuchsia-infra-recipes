@@ -67,6 +67,13 @@
   },
   {
     "cmd": [
+      "echo",
+      "hello"
+    ],
+    "name": "echo"
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

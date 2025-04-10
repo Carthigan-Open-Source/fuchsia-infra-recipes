@@ -58,7 +58,12 @@ class CacheApi(recipe_api.RecipeApi):
             yield
         except:
             if not self.m.runtime.in_global_shutdown:
-                self._purge(cache, cache_path)
+                try:
+                    self._purge(cache, cache_path)
+                except self.m.step.StepFailure:
+                    # Don't let errors during purging override the error that
+                    # triggered the purging in the first place.
+                    pass
             raise
         else:
             self.m.file.remove(
