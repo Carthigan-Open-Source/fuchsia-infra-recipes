@@ -55,6 +55,7 @@ PackageInfo = namedtuple(
         "rust_stage0_toolchain_instance_host",
         "rust_stage0_toolchain_instance_target",
         "rust_stage0_toolchain_revision",
+        "use_prod_clang",
     ],
 )
 
@@ -515,6 +516,7 @@ def RunSteps(api, props):
         # by other tools.
         llvm_ref=llvm_ref,
         llvm_version=llvm_version,
+        use_prod_clang=props.use_prod_clang,
     )
     fail_if_exists = not props.ignore_existing_package
     upload_targets(
@@ -970,6 +972,8 @@ def upload_package(
     elif pkg_info.rust_ref.startswith(upstream_prefix):
         upstream_branch = pkg_info.rust_ref.removeprefix(upstream_prefix)
         cipd_refs = ("latest_" + upstream_branch,)
+    if pkg_info.use_prod_clang:
+        cipd_refs = ("latest_integration",)
 
     metadata = {
         "rust_stage0_toolchain": pkg_info.rust_stage0_toolchain,
