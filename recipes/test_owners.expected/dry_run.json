@@ -4,7 +4,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"fuchsia/flower\", \"manifest_project\": null, \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"fuchsia/flower\", \"manifest_project\": \"integration\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -226,6 +226,8 @@
       "/path/to/tmp/",
       "-j=8",
       "import",
+      "-name",
+      "integration",
       "-revision",
       "h3ll0",
       "fuchsia/flower",

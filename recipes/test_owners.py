@@ -64,6 +64,7 @@ def RunSteps(api, props):
     checkout_dir = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
+        project="integration",
         # No need to fetch CIPD packages, we only need to look at OWNERS
         # files and those are always checked into git.
         fetch_packages=False,
