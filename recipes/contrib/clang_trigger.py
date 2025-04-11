@@ -96,9 +96,30 @@ def RunSteps(api, props):
         ],
         step_name="check scheduled tasks",
     )
-    already_scheduled = candidate_commit in {
-        b.input.gitiles_commit.id for b in prod_builds
-    }
+    builders_to_trigger = props.triggers
+    already_scheduled = False
+    if not props.retrigger_on_failures:
+        already_scheduled = candidate_commit in {
+            b.input.gitiles_commit.id for b in prod_builds
+        }
+    else:
+        builders_status_map = {}
+        for builder in props.triggers:
+            builders_status_map[builder] = False
+
+        for b in prod_builds:
+            if (
+                b.builder.builder in builders_status_map
+                and candidate_commit == b.input.gitiles_commit.id
+                and b.status == common_pb2.Status.SUCCESS
+            ):
+                builders_status_map[b.builder.builder] = True
+        builders_to_trigger = [
+            b for b, scheduled in builders_status_map.items() if not scheduled
+        ]
+        if not builders_to_trigger:
+            already_scheduled = True
+
     if already_scheduled:
         api.step.empty(f"candidate commit {candidate_commit} was already scheduled")
         return
@@ -129,7 +150,7 @@ def RunSteps(api, props):
                     ),
                 ],
             )
-            for builder in props.triggers
+            for builder in builders_to_trigger
         ],
         step_name="schedule builds",
         collect_interval=props.interval_secs,
@@ -166,6 +187,19 @@ def GenTests(api):
         triggers=["clang-prod-trigger"],
         bucket="prod",
         timeout_secs=3600,
+    )
+    retrigger_on_failures_properties = api.properties(
+        input_builders=[
+            "clang-linux-arm64",
+            "clang-linux-x64",
+            "clang-mac-x64",
+            "clang-windows-x64",
+        ],
+        input_builder_bucket="toolchain.ci",
+        triggers=["clang-prod-trigger"],
+        bucket="prod",
+        timeout_secs=3600,
+        retrigger_on_failures=True,
     )
     exact_match_properties = api.properties(
         input_builders=[
@@ -239,7 +273,27 @@ def GenTests(api):
 
     mock_search_data_prod = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="check scheduled tasks",
-        builds=[gen_build_message(api, 7, "clang-linux-x64", "4" * 40, bucket="prod")],
+        builds=[
+            gen_build_message(
+                api, 7, "clang-prod-trigger", "4" * 40, bucket="prod", status="SUCCESS"
+            )
+        ],
+    )
+
+    mock_search_data_prod_failure = (
+        api.buildbucket.simulated_multi_predicates_search_results(
+            step_name="check scheduled tasks",
+            builds=[
+                gen_build_message(
+                    api,
+                    7,
+                    "clang-prod-trigger",
+                    "4" * 40,
+                    bucket="prod",
+                    status="FAILURE",
+                )
+            ],
+        )
     )
 
     yield api.buildbucket_util.test(
@@ -252,4 +306,8 @@ def GenTests(api):
 
     yield api.buildbucket_util.test(
         "already_scheduled"
-    ) + default_properties + gitiles_step_data + mock_search_data + mock_search_data_prod
+    ) + retrigger_on_failures_properties + gitiles_step_data + mock_search_data + mock_search_data_prod
+
+    yield api.buildbucket_util.test(
+        "already_scheduled_with_failures"
+    ) + retrigger_on_failures_properties + gitiles_step_data + mock_search_data + mock_search_data_prod_failure

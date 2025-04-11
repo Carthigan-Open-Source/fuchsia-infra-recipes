@@ -33,4 +33,7 @@ message InputProperties {
 
   // Earliest build from today.
   int32 start_time_delta_days = 9;
+
+  // Re-trigger the builders if previous run has failures.
+  bool retrigger_on_failures = 10;
 }
