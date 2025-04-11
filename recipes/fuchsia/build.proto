@@ -45,4 +45,15 @@ message InputProperties {
   // it uses for external testing. These tools must be separately configured to
   // be built in the fint_params.
   repeated string cas_tools = 8;
+
+  message RefSetting {
+    // Update refs if input release version is reachable on this branch.
+    string branch = 1;
+
+    // Update this CIPD ref.
+    string update_ref = 2;
+  }
+
+  // Branch and ref settings for the CIPD uploads.
+  repeated RefSetting ref_settings = 9;
 }

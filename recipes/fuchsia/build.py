@@ -77,6 +77,18 @@ def RunSteps(api, props):
         spec.checkout, use_incremental_cache=spec.build.incremental
     )
 
+    cipd_ref = None
+    if spec.checkout.is_release_version:
+        assert checkout.release_version, "failed to resolve release version"
+        with api.step.nest("resolve cipd ref"):
+            cipd_ref = resolve_cipd_ref_to_update(
+                api,
+                spec.checkout.remote,
+                checkout.root_dir / "integration",
+                checkout.release_version,
+                props.ref_settings,
+            )
+
     with api.step.nest("got_revision") as presentation:
         presentation.properties[api.checkout.RESULTDB_SOURCES_PROPERTY] = (
             json_format.MessageToDict(checkout.resultdb_sources)
@@ -139,6 +151,7 @@ def RunSteps(api, props):
                 upload_namespace,
                 checkout,
                 multipliers,
+                cipd_ref=cipd_ref,
                 without_cl=False,
             )
     except api.step.StepFailure as exc:
@@ -175,12 +188,20 @@ def RunSteps(api, props):
                 upload_namespace + "_without_cl",
                 checkout,
                 multipliers,
+                cipd_ref=cipd_ref,
                 without_cl=True,
             )
 
 
 def run_build_steps(
-    api, props, spec, upload_namespace, checkout, modifiers, without_cl
+    api,
+    props,
+    spec,
+    upload_namespace,
+    checkout,
+    modifiers,
+    cipd_ref,
+    without_cl,
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
@@ -284,6 +305,7 @@ def run_build_steps(
                 spec.build.assembly_artifacts_cipd_package,
                 tree.root,
                 cas_digests,
+                cipd_ref,
             )
 
         if spec.platform_artifacts_cipd_path:
@@ -295,6 +317,7 @@ def run_build_steps(
                     spec.platform_artifacts_cipd_path,
                     build_results.platform_artifacts,
                     cas_digests,
+                    cipd_ref,
                 )
 
         if spec.board_cipd_prefix:
@@ -309,6 +332,7 @@ def run_build_steps(
                         "%s/%s" % (spec.board_cipd_prefix.rstrip("/"), board_name),
                         board_path,
                         cas_digests,
+                        cipd_ref,
                     )
 
         if spec.board_input_bundle_set_cipd_prefix:
@@ -330,6 +354,7 @@ def run_build_steps(
                         ),
                         bib_set_path,
                         cas_digests,
+                        cipd_ref,
                     )
 
         if spec.partitions_cipd_prefix:
@@ -353,6 +378,7 @@ def run_build_steps(
                         % (spec.partitions_cipd_prefix.rstrip("/"), partitions_name),
                         tree.root / "pkg",
                         cas_digests,
+                        cipd_ref,
                     )
 
     if cas_digests:
@@ -565,18 +591,10 @@ def run_build_steps(
         build_results.check_size_budgets()
 
 
-def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
+def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests, cipd_ref):
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
-        integration_repo = checkout.root_dir / "integration"
-        assert checkout.release_version, "failed to resolve release version"
-        cipd_ref = resolve_cipd_ref_to_update(
-            api,
-            spec.checkout.remote,
-            integration_repo,
-            checkout.release_version,
-        )
         api.cipd_util.upload_package(
             pkg_name=pkg_name,
             pkg_root=root_dir,
@@ -677,14 +695,21 @@ def set_gerrit_comment(api, step_name, gerrit_change, message, tag=None):
         pass
 
 
-def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
-    # TODO(fxbug.dev/99452): Configure the branch->ref mapping via properties,
-    # like the sdk recipe does.
-    for branch, cipd_ref in {
-        "refs/heads/releases/canary": "latest",
-        "refs/heads/releases/b406038575": "b406038575",
-    }.items():
-        rev = api.git.get_remote_branch_head(api.sso.sso_to_https(remote), branch)
+def resolve_cipd_ref_to_update(
+    api, remote, integration_repo, release_version, ref_settings
+):
+    if not ref_settings:
+        # TODO(http://b/409850654): Delete once the properties set this.
+        ref_settings = [
+            InputProperties.RefSetting(
+                branch="refs/heads/releases/canary",
+                update_ref="latest",
+            ),
+        ]
+    for settings in ref_settings:
+        rev = api.git.get_remote_branch_head(
+            api.sso.sso_to_https(remote), settings.branch
+        )
         if not rev:  # The branch does not exist.
             continue  # pragma: no cover
         with api.context(cwd=integration_repo):
@@ -693,8 +718,8 @@ def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
             ref=rev, repo_path=integration_repo
         )
         if release_version in branch_release_versions:
-            return cipd_ref
-    return None
+            return settings.update_ref
+    return None  # pragma: no cover
 
 
 def GenTests(api):
@@ -1014,7 +1039,7 @@ def GenTests(api):
             "releases/0.20191018.0.1", nesting="checkout.resolve release version"
         )
         + api.step_data(
-            "publish assembly artifacts.get release versions on h3ll0",
+            "resolve cipd ref.get release versions on h3ll0",
             api.raw_io.stream_output_text(
                 "\n".join(
                     [
