@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/artifacts",
+    "fuchsia/build",
     "fuchsia/catapult",
     "fuchsia/gsutil",
     "fuchsia/swarming_retry",

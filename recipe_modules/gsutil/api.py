@@ -42,6 +42,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             unauthenticated_url (bool): Whether to present a URL that requires
                 no authentication in the GCP web UI.
         """
+        kwargs.setdefault("name", f"upload {subpath} to {bucket}")
         kwargs.setdefault("link_name", subpath)
         return self.upload(
             bucket=bucket,
@@ -50,7 +51,6 @@ class GSUtilApi(recipe_api.RecipeApi):
             metadata=metadata,
             no_clobber=no_clobber,
             unauthenticated_url=unauthenticated_url,
-            name=f"upload {subpath} to {bucket}",
             **kwargs,
         )
 

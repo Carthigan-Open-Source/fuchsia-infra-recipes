@@ -12,7 +12,7 @@ from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
 
-from .orchestration_inputs import _TestOrchestrationInputs
+from .orchestration_inputs import TestOrchestrationInputs
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
@@ -1364,16 +1364,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return _FuchsiaBuildResults(self.m, *args, **kwargs)
 
     def download_test_orchestration_inputs(self, digest):
-        return _TestOrchestrationInputs.download(self.m, digest)
+        return TestOrchestrationInputs.download(self.m, digest)
 
     def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
-        return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
+        return TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
 
     def test_orchestration_inputs_property_name(self, without_cl):
         if without_cl:
-            return _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
+            return TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
         else:
-            return _TestOrchestrationInputs.DIGEST_PROPERTY
+            return TestOrchestrationInputs.DIGEST_PROPERTY
 
     @functools.lru_cache(maxsize=None)
     def _fint_context(

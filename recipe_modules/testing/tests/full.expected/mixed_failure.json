@@ -3365,6 +3365,227 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:QEMU-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_dir\": \"foo_test (1)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_dir\": \"foo_test (2)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_dir\": \"foo_test (3)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_dir\": \"foo_test (4)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_dir\": \"foo_test (5)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
+      "--output",
+      "[CLEANUP]/610_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0000",
+      "--tag",
+      "swarming_task_id:610",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=610",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/gsutil version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:21.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/610_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0000/610/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0001",
     "~followup_annotations": [
@@ -4006,6 +4227,103 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:NUC-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "--output",
+      "[CLEANUP]/710_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0001",
+      "--tag",
+      "swarming_task_id:710",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=710",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0001.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/710_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0001.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0001/710/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0002",
     "~followup_annotations": [
@@ -4284,6 +4602,37 @@
     "name": "launch/collect.0.process results.fuchsia-0002.run triage.triage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/810_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0002/810/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip@@@"
     ]
   },
   {
@@ -4928,6 +5277,103 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:NUC-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "--output",
+      "[CLEANUP]/910_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0003",
+      "--tag",
+      "swarming_task_id:910",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=910",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0003.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/910_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0003.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0003/910/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0004",
     "~followup_annotations": [
@@ -5566,6 +6012,103 @@
     "name": "launch/collect.0.process results.fuchsia-0004.run triage.triage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:NUC-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "--output",
+      "[CLEANUP]/1010_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0004",
+      "--tag",
+      "swarming_task_id:1010",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=1010",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0004.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:27.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/1010_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0004.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0004/1010/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@"
     ]
   },
   {
@@ -7418,6 +7961,103 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:NUC-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "--output",
+      "[CLEANUP]/711_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0001",
+      "--tag",
+      "swarming_task_id:711",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=711",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0001.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:29.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/711_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0001.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0001/711/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.1.process results.fuchsia-0002",
     "~followup_annotations": [
@@ -7696,6 +8336,37 @@
     "name": "launch/collect.1.process results.fuchsia-0002.run triage.triage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:30.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/811_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0002.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0002/811/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip@@@"
     ]
   },
   {
@@ -8224,6 +8895,103 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:NUC-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
+      "--output",
+      "[CLEANUP]/911_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0003",
+      "--tag",
+      "swarming_task_id:911",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=911",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0003.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:32.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/911_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0003.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0003/911/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.1.process results.fuchsia-0004",
     "~followup_annotations": [
@@ -8749,6 +9517,103 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:NUC-",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
+      "--output",
+      "[CLEANUP]/1011_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0004",
+      "--tag",
+      "swarming_task_id:1011",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=1011",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0004.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:33.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/1011_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.1.process results.fuchsia-0004.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@fuchsia-0004/1011/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
@@ -8867,7 +9732,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
     ]
   },
   {
@@ -8938,7 +9803,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@"
     ]
   },
   {
@@ -9018,7 +9883,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
     ]
   },
   {
@@ -9089,7 +9954,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1010@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@"
     ]
   },
   {
@@ -9169,7 +10034,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1011@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
     ]
   },
   {
@@ -9247,7 +10112,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -9330,7 +10195,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
     ]
   },
   {
@@ -9401,7 +10266,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1010@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -9484,7 +10349,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1011@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
     ]
   },
   {
@@ -9564,7 +10429,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -9648,7 +10513,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -9704,7 +10569,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -9732,7 +10597,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -9742,513 +10607,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0000 test results"
-  },
-  {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "bucket:ci",
-      "-var",
-      "builder:builder",
-      "-var",
-      "test_environment:QEMU-",
-      "-new",
-      "-realm",
-      "fuchsia:ci",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/resultdb",
-      "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_dir\": \"foo_test (1)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_dir\": \"foo_test (2)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_dir\": \"foo_test (3)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_dir\": \"foo_test (4)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_dir\": \"foo_test (5)\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
-      "--output",
-      "[CLEANUP]/610_tmp_2/test_results",
-      "--tag",
-      "key1:var1",
-      "--tag",
-      "key2:var2",
-      "--invocation-artifact",
-      "infra_and_test_std_and_klog.txt",
-      "--invocation-artifact",
-      "syslog.txt",
-      "--invocation-artifact",
-      "serial_log.txt",
-      "--invocation-artifact",
-      "triage_output"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0000 test results.resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0000 test results.ensure infra/3pp/tools/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0000 test results.ensure infra/3pp/tools/gsutil.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0000 test results.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0000 test results.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0000 test results.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "infra/3pp/tools/gsutil version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0000 test results.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:21.500000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/610_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0000 test results.upload fuchsia-0000/610/snapshot.zip to fuchsia_infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0000/610/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0001 test results"
-  },
-  {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "bucket:ci",
-      "-var",
-      "builder:builder",
-      "-var",
-      "test_environment:NUC-",
-      "-new",
-      "-realm",
-      "fuchsia:ci",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/resultdb",
-      "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
-      "--output",
-      "[CLEANUP]/711_tmp_2/test_results",
-      "--tag",
-      "key1:var1",
-      "--tag",
-      "key2:var2",
-      "--invocation-artifact",
-      "infra_and_test_std_and_klog.txt",
-      "--invocation-artifact",
-      "syslog.txt",
-      "--invocation-artifact",
-      "serial_log.txt",
-      "--invocation-artifact",
-      "triage_output"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0001 test results.resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/711_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0001 test results.upload fuchsia-0001/711/snapshot.zip to fuchsia_infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0001/711/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0002 test results"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/811_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0002 test results.upload fuchsia-0002/811/snapshot.zip to fuchsia_infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0002/811/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0003 test results"
-  },
-  {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "bucket:ci",
-      "-var",
-      "builder:builder",
-      "-var",
-      "test_environment:NUC-",
-      "-new",
-      "-realm",
-      "fuchsia:ci",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/resultdb",
-      "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
-      "--output",
-      "[CLEANUP]/911_tmp_2/test_results",
-      "--tag",
-      "key1:var1",
-      "--tag",
-      "key2:var2",
-      "--invocation-artifact",
-      "infra_and_test_std_and_klog.txt",
-      "--invocation-artifact",
-      "syslog.txt",
-      "--invocation-artifact",
-      "serial_log.txt",
-      "--invocation-artifact",
-      "triage_output"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0003 test results.resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/911_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0003 test results.upload fuchsia-0003/911/snapshot.zip to fuchsia_infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0003/911/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload fuchsia-0004 test results"
-  },
-  {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "bucket:ci",
-      "-var",
-      "builder:builder",
-      "-var",
-      "test_environment:NUC-",
-      "-new",
-      "-realm",
-      "fuchsia:ci",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/resultdb",
-      "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\"}]}",
-      "--output",
-      "[CLEANUP]/1011_tmp_2/test_results",
-      "--tag",
-      "key1:var1",
-      "--tag",
-      "key2:var2",
-      "--invocation-artifact",
-      "infra_and_test_std_and_klog.txt",
-      "--invocation-artifact",
-      "syslog.txt",
-      "--invocation-artifact",
-      "serial_log.txt",
-      "--invocation-artifact",
-      "triage_output"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0004 test results.resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:27.500000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/1011_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload fuchsia-0004 test results.upload fuchsia-0004/1011/snapshot.zip to fuchsia_infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0004/1011/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
     ]
   },
   {

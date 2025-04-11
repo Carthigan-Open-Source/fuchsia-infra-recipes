@@ -44,7 +44,6 @@ def RunSteps(
     upload_to_catapult,
     max_attempts,
 ):
-    upload_results = bool(gcs_bucket)
     remote = "https://fuchsia.googlesource.com/integration"
     source_info = [
         {
@@ -119,6 +118,8 @@ def RunSteps(
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
         retry_task_on_test_failure=False,
+        gcs_bucket=gcs_bucket,
+        upload_to_catapult=upload_to_catapult,
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
@@ -130,15 +131,6 @@ def RunSteps(
         for task in testing_tasks
         if task.attempts[-1].test_results
     ] + skipped_shard_results
-    if upload_results:
-        for test_results in final_results:
-            test_results.upload_results(
-                gcs_bucket=gcs_bucket,
-                upload_to_catapult=upload_to_catapult,
-                orchestration_inputs=orchestration_inputs,
-                resultdb_base_variant={"test_environment": test_results.env_name},
-                resultdb_tags={"key1": "var1", "key2": "var2"},
-            )
 
     api.testing.raise_failures(testing_tasks)
     api.testing.passed_test_msg(final_results)

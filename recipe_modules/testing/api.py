@@ -8,6 +8,7 @@ import collections
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
+from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
@@ -51,7 +52,7 @@ class FuchsiaTestResults:
     _api = attr.ib(type=recipe_api.RecipeApi)
     # A list of files to upload to resultdb as invocation-level artifacts.
     # These should be relative paths to the results_dir.
-    _resultdb_artifacts = attr.ib(type=list)
+    resultdb_artifacts = attr.ib(type=list)
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
@@ -59,6 +60,9 @@ class FuchsiaTestResults:
 
     # True if this set of TestResults corresponds to a skipped test shard.
     skipped = attr.ib(type=bool, default=False)
+
+    # Set lazily by `upload()`, not a parameter to __init__.
+    snapshot_url = attr.ib(type=str, init=False, default=None)
 
     # Set lazily by `_separate_tests_by_result()`, not a parameter to __init__.
     _pass_name_to_tests = attr.ib(factory=dict, init=False)
@@ -167,27 +171,6 @@ class FuchsiaTestResults:
             if failed_test["result"] == self._TEST_RESULT_INFRA_FAIL:
                 infra_failures += 1
         return infra_failures == len(failed_tests) and infra_failures > 0
-
-    @property
-    def snapshot_path(self):
-        """Returns the snapshot.zip path."""
-        snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
-        self._api.path.mock_add_paths(snapshot_zip)
-        if self._api.path.exists(snapshot_zip):
-            return snapshot_zip
-        return None  # pragma: no cover
-
-    @property
-    def snapshot_gcs_path(self):
-        """Subpath to the snapshot in GCS."""
-        return "/".join(
-            [
-                # Namespace to avoid collision across shards and attempts.
-                self.shard_name,
-                self.swarming_task_id,
-                self._api.testing_requests.SNAPSHOT_NAME,
-            ]
-        )
 
     def _separate_tests_by_result(self):
         """Separates entries in |self._outputs| into maps based on test result.
@@ -303,65 +286,74 @@ class FuchsiaTestResults:
             )
         return self._outputs[output_path]
 
-    def upload_results(
-        self,
-        gcs_bucket,
-        upload_to_catapult,
-        orchestration_inputs,
-        resultdb_base_variant,
-        resultdb_tags,
-    ):
-        """Upload test results to cloud storage."""
-        with self._api.context(infra_steps=True), self._api.step.nest(
-            f"upload {self.shard_name} test results"
-        ):
-            if (
-                self.summary
-                and self._api.resultdb.enabled
-                and orchestration_inputs.resultdb
-            ):
-                self._upload_to_resultdb(
-                    self._api.json.input(self.summary),
-                    orchestration_inputs.resultdb,
-                    resultdb_base_variant,
-                    resultdb_tags,
+    def upload_to_resultdb(self, oi: TestOrchestrationInputs):
+        if not self.summary or not self._api.resultdb.enabled or not oi.resultdb:
+            return
+
+        variants = {
+            "bucket": self._api.buildbucket.build.builder.bucket,
+            "builder": self._api.buildbucket.build.builder.builder,
+            "board": oi.fint_set_metadata.board,
+            "build_type": oi.fint_set_metadata.compilation_mode,
+            "product": oi.fint_set_metadata.product,
+            "test_environment": self.env_name,
+        }
+        tags = {
+            "shard_name": self.shard_name,
+        }
+        # Skipped test shards will not have swarming bot ID and task ID set.
+        if not self.skipped:
+            tags["swarming_task_id"] = self.swarming_task_id
+            tags["swarming_task_url"] = (
+                f"https://{self.swarming_host}/task?id={self.swarming_task_id}"
+            )
+            # Tasks that failed with NO_RESOURCE will not have a bot ID.
+            if self.swarming_bot_id:
+                tags["swarming_bot_id"] = self.swarming_bot_id
+                tags["swarming_bot_url"] = (
+                    f"https://{self.swarming_host}/bot?id={self.swarming_bot_id}"
                 )
+            if self.task_output_link:
+                tags["cas_outputs"] = self.task_output_link
 
-            if upload_to_catapult and self.results_dir:
-                self._api.catapult.upload_test_outputs(self.results_dir)
-
-            # Upload the snapshot for integration with fsv.
-            if self.results_dir and gcs_bucket and self.snapshot_path:
-                self._api.gsutil.upload_namespaced_file(
-                    source=self.snapshot_path,
-                    bucket=gcs_bucket,
-                    subpath=self.snapshot_gcs_path,
-                )
-
-    def _upload_to_resultdb(self, summary_path, resultdb_path, base_variant, tags):
-        cmd = [resultdb_path, "--summary", summary_path]
+        cmd = [oi.resultdb, "--summary", self._api.json.input(self.summary)]
         if self.results_dir:
             cmd += ["--output", self.results_dir]
         for k, v in tags.items():
-            assert isinstance(k, str), f"tag key is not a string: {repr(k)}"
-            assert isinstance(v, str), f"value of tag {k!r} is not a string: {repr(v)}"
             cmd += ["--tag", f"{k}:{v}"]
-        for artifact in self._resultdb_artifacts:
+        for artifact in self.resultdb_artifacts:
             cmd += ["--invocation-artifact", artifact]
 
-        base_variant = base_variant.copy()
-        base_variant.update(
-            {
-                "bucket": self._api.buildbucket.build.builder.bucket,
-                "builder": self._api.buildbucket.build.builder.builder,
-            }
+        self._api.step(
+            "upload to resultdb",
+            self._api.resultdb.wrap(
+                cmd, base_variant=variants, include=True, inherit_sources=True
+            ),
+            infra_step=True,
         )
 
-        self._api.step(
-            "resultdb",
-            self._api.resultdb.wrap(
-                cmd, base_variant=base_variant, include=True, inherit_sources=True
-            ),
+    def upload_snapshot(self, gcs_bucket):
+        snapshot_path = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
+        self._api.path.mock_add_paths(snapshot_path)
+        if not self._api.path.exists(snapshot_path):  # pragma: no cover
+            return
+        snapshot_gcs_path = "/".join(
+            [
+                # Namespace to avoid collision across shards and attempts.
+                self.shard_name,
+                self.swarming_task_id,
+                self._api.testing_requests.SNAPSHOT_NAME,
+            ]
+        )
+        self._api.gsutil.upload_namespaced_file(
+            source=snapshot_path,
+            bucket=gcs_bucket,
+            subpath=snapshot_gcs_path,
+            name=f"upload {self._api.testing_requests.SNAPSHOT_NAME} to GCS",
+        )
+        self.snapshot_url = self._api.gsutil.http_url(
+            bucket=gcs_bucket,
+            dest=self._api.gsutil.namespaced_gcs_path(snapshot_gcs_path),
         )
 
     def run_triage(self, triage_tool, triage_sources, triage_sources_root):
@@ -382,7 +374,7 @@ class FuchsiaTestResults:
                 + ["--data", snapshot_dir]
             )
             output_file = "triage_output"
-            self._resultdb_artifacts.append(output_file)
+            self.resultdb_artifacts.append(output_file)
             return self._api.step(
                 "triage",
                 cmd,
@@ -410,6 +402,8 @@ class Task(swarming_retry_api.TriggeredTask):
         api,
         orchestration_inputs,
         debug_symbol_url,
+        gcs_bucket,
+        upload_to_catapult,
         retry_task_on_test_failure=False,
         abort_early_if_failed=False,
         **kwargs,
@@ -417,6 +411,8 @@ class Task(swarming_retry_api.TriggeredTask):
         super().__init__(request, api, **kwargs)
         self._orchestration_inputs = orchestration_inputs
         self._debug_symbol_url = debug_symbol_url
+        self._gcs_bucket = gcs_bucket
+        self._upload_to_catapult = upload_to_catapult
         self._retry_task_on_test_failure = retry_task_on_test_failure
         # Abort on test failures that are likely due to the change being tested
         # to decrease true rejection time.
@@ -639,6 +635,15 @@ class Task(swarming_retry_api.TriggeredTask):
         if triage_step:
             attempt.logs["triage_output"] = triage_step.stdout.splitlines()
 
+        test_results.upload_to_resultdb(self._orchestration_inputs)
+
+        if self._upload_to_catapult and test_results.results_dir:
+            self._api.catapult.upload_test_outputs(test_results.results_dir)
+
+        # Upload the snapshot for integration with fsv.
+        if test_results.results_dir and self._gcs_bucket:
+            test_results.upload_snapshot(self._gcs_bucket)
+
     def present_attempt(self, _, attempt, category=None):
         """Present an Attempt when summarizing results at the end of the run.
 
@@ -681,18 +686,9 @@ class Task(swarming_retry_api.TriggeredTask):
             if attempt.bot_ui_link:
                 presentation.links[f"bot {attempt.bot_id}"] = attempt.bot_ui_link
 
-            if attempt.test_results and attempt.test_results.snapshot_path:
-                snapshot_gcs_url = self._api.gsutil.http_url(
-                    # TODO(olivernewman): Plumb through `artifact_gcs_bucket`
-                    # instead of assuming the snapshot is uploaded to the same
-                    # bucket as `api.artifacts.gcs_bucket`.
-                    bucket=self._api.artifacts.gcs_bucket,
-                    dest=self._api.gsutil.namespaced_gcs_path(
-                        attempt.test_results.snapshot_gcs_path
-                    ),
-                )
+            if attempt.test_results and attempt.test_results.snapshot_url:
                 presentation.links["view snapshot in fsv"] = (
-                    f"http://go/fsv?from={self._api.url.quote(snapshot_gcs_url)}"
+                    f"http://go/fsv?from={self._api.url.quote(attempt.test_results.snapshot_url)}"
                 )
 
             if attempt.failure_reason:
@@ -784,12 +780,15 @@ class TestingApi(recipe_api.RecipeApi):
 
     def run_test_tasks(
         self,
-        debug_symbol_url,
-        max_attempts,
-        orchestration_inputs,
-        runs_per_shard=1,
-        retry_task_on_test_failure=False,
-        abort_early_if_failed=True,
+        *,
+        debug_symbol_url: str,
+        max_attempts: int,
+        orchestration_inputs: TestOrchestrationInputs,
+        gcs_bucket: str,
+        upload_to_catapult: bool,
+        runs_per_shard: int = 1,
+        retry_task_on_test_failure: bool = False,
+        abort_early_if_failed: bool = True,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -828,8 +827,12 @@ class TestingApi(recipe_api.RecipeApi):
                     orchestration_inputs=orchestration_inputs,
                     debug_symbol_url=debug_symbol_url,
                     retry_task_on_test_failure=retry_task_on_test_failure,
-                    abort_early_if_failed=abort_early_if_failed
-                    and task_request.name.startswith("affected:"),
+                    abort_early_if_failed=(
+                        abort_early_if_failed
+                        and task_request.name.startswith("affected:")
+                    ),
+                    upload_to_catapult=upload_to_catapult,
+                    gcs_bucket=gcs_bucket,
                 )
             )
 

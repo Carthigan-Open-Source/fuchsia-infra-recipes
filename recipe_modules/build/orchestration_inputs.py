@@ -74,7 +74,7 @@ class SkippedShard:
 
 
 @attr.s
-class _TestOrchestrationInputs:
+class TestOrchestrationInputs:
     """Data used to orchestrate testing."""
 
     _api = attr.ib()

@@ -46,6 +46,7 @@ class CatapultApi(recipe_api.RecipeApi):
             flags (seq(str)): Flags to pass to the subcommand.
             kwargs (dict): Passed through to api.step().
         """
+        kwargs.setdefault("infra_step", True)
         cmd = [self._catapult, subcommand]
         cmd.extend(flags)
         with self.m.context(infra_steps=True):
