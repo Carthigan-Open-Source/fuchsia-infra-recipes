@@ -60,7 +60,7 @@ def RunSteps(api, props):
             # Read the remote URL of the repo we're rolling from.
             origin_manifest_element = api.jiri.read_manifest_element(
                 manifest=props.import_in,
-                element_type="project",
+                element_type=props.element_type or "project",
                 element_name=props.import_from,
             )
 
@@ -80,10 +80,16 @@ def RunSteps(api, props):
                 api.step.empty("nothing to roll", step_text="manifest up-to-date")
                 return api.auto_roller.nothing_to_roll()
 
-            api.jiri.edit_manifest(
-                props.import_in,
-                projects={props.import_from: new_rev},
-            )
+            if props.element_type == "project":
+                api.jiri.edit_manifest(
+                    props.import_in,
+                    projects={props.import_from: new_rev},
+                )
+            elif props.element_type == "import":
+                api.jiri.edit_manifest(
+                    props.import_in,
+                    imports={props.import_from: new_rev},
+                )
 
         origin_url = origin_manifest_element.get("gerrithost")
         origin_host = None
@@ -142,6 +148,7 @@ def GenTests(api):
                 roller_owners=["nobody@google.com", "noreply@google.com"],
                 dry_run=dry_run,
             ),
+            element_type="project",
         )
         props.update(**kwargs)
         return api.properties(**props)
@@ -299,7 +306,7 @@ def GenTests(api):
     # by unsetting the CQ label to indicate that the CQ dry-run finished.
     yield (
         test("fuchsia_dry_run")
-        + properties(dry_run=True)
+        + properties(dry_run=True, element_type="import")
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",

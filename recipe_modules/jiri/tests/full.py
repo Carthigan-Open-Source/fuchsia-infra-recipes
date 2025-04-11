@@ -82,6 +82,9 @@ def RunSteps(api, override):
             "b": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
         },
         packages={"e": "z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC"},
+        imports={
+            "a": "abc123",
+        },
     )
 
     # Resolve CIPD lock file.
@@ -105,6 +108,13 @@ def RunSteps(api, override):
         manifest="minimal",
         element_type="package",
         element_name="test/package",
+    )
+
+    # Read an import from the manifest.
+    api.jiri.read_manifest_element(
+        manifest="minimal",
+        element_type="import",
+        element_name="test/import",
     )
 
     # Run hooks separately.

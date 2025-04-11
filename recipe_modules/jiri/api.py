@@ -371,6 +371,7 @@ class JiriApi(recipe_api.RecipeApi):
         *,
         projects: Optional[dict[str, str]] = None,
         packages: Optional[dict[str, str]] = None,
+        imports: Optional[dict[str, str]] = None,
         test_data=None,
         **kwargs,
     ):
@@ -387,6 +388,7 @@ class JiriApi(recipe_api.RecipeApi):
         """
         projects = projects or {}
         packages = packages or {}
+        imports = imports or {}
 
         cmd = [
             "edit",
@@ -400,10 +402,15 @@ class JiriApi(recipe_api.RecipeApi):
         for pkg, version in packages.items():
             cmd.extend(["-package", f"{pkg}={version}"])
 
+        for imp, revision in imports.items():
+            cmd.extend(["-import", f"{imp}={revision}"])
+
         cmd.extend([manifest])
 
         if test_data is None:
-            test_data = self.test_api.example_edit(projects=projects, packages=packages)
+            test_data = self.test_api.example_edit(
+                projects=projects, packages=packages, imports=imports
+            )
 
         return self._run(
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
@@ -649,8 +656,7 @@ class JiriApi(recipe_api.RecipeApi):
                 "remotebranch": "{{.RemoteBranch}}",
                 "revision": "{{.Revision}}",
             }
-        else:
-            assert element_type == "package"
+        elif element_type == "package":
             template_json = {
                 "name": "{{.Name}}",
                 "version": "{{.Version}}",
@@ -658,6 +664,16 @@ class JiriApi(recipe_api.RecipeApi):
                 "internal": "{{.Internal}}",
                 "attributes": "{{.Attributes}}",
                 "platforms": "{{.Platforms}}",
+            }
+        else:
+            assert element_type == "import"
+            template_json = {
+                "manifest": "{{.Manifest}}",
+                "name": "{{.Name}}",
+                "remote": "{{.Remote}}",
+                "revision": "{{.Revision}}",
+                "remotebranch": "{{.RemoteBranch}}",
+                "root": "{{.Root}}",
             }
 
         if not name:
