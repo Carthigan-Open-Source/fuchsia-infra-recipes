@@ -198,6 +198,7 @@ def gen_clang_doc(api, docs_dir, build_results):
                 "--public",
                 "--filter=(.*fuchsia.(sdk|src|zircon).*)",
                 "--format=html",
+                "--base=cpp",
                 build_results.compdb_path,
             ],
         )
