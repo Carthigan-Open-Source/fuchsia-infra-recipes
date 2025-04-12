@@ -125,7 +125,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         data = "\n".join(test_data)
         return self.m.raw_io.output_text(data)
 
-    def example_edit(self, projects, packages, imports):
+    def example_edit(self, projects, packages):
         """Creates example JSON output for the Jiri edit subcommand.
 
         The data returned by this command is similar to the data generated when
@@ -136,8 +136,6 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
              projects to update in the manifest.
           packages (List(tuple)): A list of (name, version) tuples representing
              packages to update in the manifest.
-          imports (List(tuple)): A list of (name, revision) tuples representing
-             imports to update in the manifest.
 
         Returns:
           A dict representing JSON that matches the output of the Jiri edit
@@ -162,20 +160,10 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
                 },
                 ...
               ],
-              'imports': [
-                {
-                  'name': ...
-                  'remote': ...
-                  'path: ...
-                  'old_revision': ...
-                  'new_revision': ...
-                },
-                ...
-              ],
             }
 
-          Where each entry in projects, packages, and imports is a dict representing
-          an edit to a project, package, or import, respectively.
+          Where each entry in projects and packages is a dict representing
+          an edit to a project or package, respectively.
         """
         project_edits = [
             {
@@ -193,21 +181,9 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
             for name, version in packages.items()
         ]
 
-        import_edits = [
-            {
-                "name": name,
-                "remote": "http://example.com",
-                "path": "/path/to/" + name,
-                "old_revision": "[OLD_REVISION]",
-                "new_revision": revision,
-            }
-            for name, revision in imports.items()
-        ]
-
         return {
             "projects": project_edits,
             "packages": package_edits,
-            "imports": import_edits,
         }
 
     def project(self, projects):

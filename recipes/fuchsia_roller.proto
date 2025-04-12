@@ -36,7 +36,4 @@ message InputProperties {
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
-
-  // Type of element to read from a manifest file, can be project, package, or import.
-  string element_type = 10;
 }
