@@ -11,13 +11,14 @@ class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
     # pylint: disable=too-many-positional-arguments
-    def log(self, url, treeish, limit=0, step_name=None, test_data=None, **kwargs):
+    def log(self, url, treeish, limit=100, step_name=None, test_data=None, **kwargs):
         """Returns the most recent commits for treeish object.
 
         Args:
             url (str): base URL of the remote repository.
             treeish (str): tree object identifier.
-            limit (int): number of commits to limit the fetching to.
+            limit (int): number of commits to limit the fetching to. The default
+                of 100 matches the default limit of the 'gitiles log' CLI.
             step_name (str): custom name for this step (optional).
             test_data (list of dict): result data to use in recipe testing.
             **kwargs: Passed through to self._run().

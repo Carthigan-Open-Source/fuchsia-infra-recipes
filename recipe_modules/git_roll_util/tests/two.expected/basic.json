@@ -126,6 +126,8 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
+      "-limit",
+      "100",
       "test_repo_1",
       "456..123"
     ],
@@ -485,6 +487,8 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
+      "-limit",
+      "100",
       "test_repo_2",
       "456..123"
     ],

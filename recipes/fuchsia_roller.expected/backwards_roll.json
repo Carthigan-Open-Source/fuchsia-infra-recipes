@@ -790,6 +790,8 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
+      "-limit",
+      "100",
       "https://fuchsia.googlesource.com/fuchsia",
       "newhash..oldhash"
     ],

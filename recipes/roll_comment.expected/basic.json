@@ -186,6 +186,8 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
+      "-limit",
+      "100",
       "https://foo.googlesource.com/bar-project",
       "1000005..100000a"
     ],

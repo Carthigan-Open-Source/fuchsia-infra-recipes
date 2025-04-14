@@ -1069,6 +1069,8 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
+      "-limit",
+      "100",
       "https://fuchsia.googlesource.com/foo/bar",
       "2d214e84bbfdc9338ead4790ae15145d013976fa..h3ll0"
     ],
