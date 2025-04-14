@@ -584,7 +584,7 @@
       "-element",
       "fuchsia",
       "-template",
-      "{\n  \"gerrithost\": \"{{.GerritHost}}\",\n  \"githooks\": \"{{.GitHooks}}\",\n  \"historydepth\": \"{{.HistoryDepth}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"remotebranch\": \"{{.RemoteBranch}}\",\n  \"revision\": \"{{.Revision}}\"\n}",
+      "{\n  \"manifest\": \"{{.Manifest}}\",\n  \"name\": \"{{.Name}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"remotebranch\": \"{{.RemoteBranch}}\",\n  \"revision\": \"{{.Revision}}\",\n  \"root\": \"{{.Root}}\"\n}",
       "stem"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
@@ -623,7 +623,7 @@
       "edit",
       "-json-output",
       "/path/to/tmp/json",
-      "-project",
+      "-import",
       "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
       "stem"
     ],
@@ -645,8 +645,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\",@@@",
@@ -654,7 +653,9 @@
       "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
