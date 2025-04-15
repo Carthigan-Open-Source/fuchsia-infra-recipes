@@ -219,8 +219,45 @@ def GenTests(api):
             api.json.output(
                 {
                     "branch": "original",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "d4e5f6",
                     "revisions": {
-                        "d4e5f6": {"_number": 7, "ref": "refs/changes/00/100/7"},
+                        "d4e5f6": {
+                            "_number": 7,
+                            "ref": "refs/changes/00/100/7",
+                            "commit": {
+                                "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                            },
+                        },
+                    },
+                }
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "changes_with_dependencies",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "branch": "original",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "d4e5f6",
+                    "revisions": {
+                        "d4e5f6": {
+                            "_number": 7,
+                            "ref": "refs/changes/00/100/7",
+                            "commit": {
+                                "message": "Test message\n\nDepends-on: Iea57d1483b4be8480aaa87bb48af8d03cfa45858\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                            },
+                        },
                     },
                 }
             ),
@@ -237,8 +274,17 @@ def GenTests(api):
             api.json.output(
                 {
                     "branch": "main",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "d4e5f6",
                     "revisions": {
-                        "d4e5f6": {"_number": 1, "ref": "refs/changes/00/100/1"},
+                        "d4e5f6": {
+                            "_number": 1,
+                            "ref": "refs/changes/00/100/1",
+                            "commit": {
+                                "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                            },
+                        },
                     },
                 }
             ),
@@ -248,9 +294,18 @@ def GenTests(api):
             api.json.output(
                 {
                     "branch": "main",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "a1b2c3",
                     "revisions": {
                         "d4e5f6": {"_number": 1, "ref": "refs/changes/00/100/1"},
-                        "a1b2c3": {"_number": 2, "ref": "refs/changes/00/100/2"},
+                        "a1b2c3": {
+                            "_number": 2,
+                            "ref": "refs/changes/00/100/2",
+                            "commit": {
+                                "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                            },
+                        },
                     },
                 }
             ),

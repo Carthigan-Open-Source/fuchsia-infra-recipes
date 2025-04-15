@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import collections
 import contextlib
 import datetime
 import functools
@@ -654,6 +655,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         commit = None
         gerrit_change = None
         patches = []  # Details of projects to patch (used in CQ).
+        dep_patches = []  # Details of dependencies to patch (used in CQ).
         overrides = []  # Details of projects to override (used in local CI).
         if build_input.gerrit_changes:
             assert (
@@ -705,6 +707,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                         "ref": current_revision["ref"],
                     }
                 )
+
+                dep_patches.extend(
+                    self._recursively_collect_dependencies(
+                        change_details, gerrit_change.host
+                    )
+                )
+
             # TODO(olivernewman): Also load patches.json into the "patches" list
             # (which must happen after patching in the gerrit change so we have
             # patches.json locally) so we can expose all patches in the checkout
@@ -799,44 +808,55 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
 
         successful_patches = []
-        for p in patches:
-            is_manifest_patch = project == p["project"]
-            # Failures in pulling down patches and rebasing are likely not
-            # infra-related. If we got here, we're already able to talk to Gerrit
-            # successfully, so any errors are likely merge conflicts.
-            with self.m.context(infra_steps=False):
-                try:
-                    patch_base_revision = self._apply_patch(
-                        path,
-                        p["ref"],
-                        # TODO(https://fxbug.dev/328639365): This should point
-                        # to smart-integration once jiri knows how to apply an
-                        # integration patch to a smart-integration project.
-                        p["project"],
-                        gerrit_change,
-                        change_details,
-                        is_manifest_patch,
-                        rebase=rebase_patch,
-                    )
-                except self.m.jiri.NoSuchProjectError as e:
-                    # Always allow skipping integration patches to support
-                    # running tryjobs on infra config changes even when the
-                    # tryjob's checkout doesn't include the integration repo.
-                    if allow_skipping_patch or self.is_integration_project(
-                        p["project"]
-                    ):
-                        self.m.step.empty("skipping patch", step_text=str(e))
-                        continue
-                    # Aside from the integration repo, there isn't a reason to
-                    # run tryjobs on repos that aren't included in the checkout.
-                    # So we should fail the build to notify the user that the
-                    # tryjob will not actually test their change.
-                    raise
-                # Emit the revision that we rebased the patch change on top of,
-                # which will always be head of the patch's target branch at this
-                # moment in time.
-                p["base_revision"] = patch_base_revision
-                successful_patches.append(p)
+
+        def _apply_candidate_patches(candidate_patches, is_deps=False):
+            for p in candidate_patches:
+                is_manifest_patch = project == p["project"]
+                # Failures in pulling down patches and rebasing are likely not
+                # infra-related. If we got here, we're already able to talk to Gerrit
+                # successfully, so any errors are likely merge conflicts.
+                with self.m.context(infra_steps=False):
+                    try:
+                        # TODO(b/410045240): This does not work if you apply multiple patches
+                        # on same project yet. We will fix it in next CL.
+                        patch_base_revision = self._apply_patch(
+                            path,
+                            p["ref"],
+                            # TODO(https://fxbug.dev/328639365): This should point
+                            # to smart-integration once jiri knows how to apply an
+                            # integration patch to a smart-integration project.
+                            p["project"],
+                            gerrit_change,
+                            change_details,
+                            is_manifest_patch,
+                            rebase=rebase_patch,
+                        )
+                    except self.m.jiri.NoSuchProjectError as e:
+                        # Always allow skipping integration patches to support
+                        # running tryjobs on infra config changes even when the
+                        # tryjob's checkout doesn't include the integration repo.
+                        if (
+                            allow_skipping_patch
+                            or is_deps
+                            or self.is_integration_project(p["project"])
+                        ):
+                            self.m.step.empty("skipping patch", step_text=str(e))
+                            continue
+                        # Aside from the integration repo, there isn't a reason to
+                        # run tryjobs on repos that aren't included in the checkout.
+                        # So we should fail the build to notify the user that the
+                        # tryjob will not actually test their change.
+                        raise
+                    # Emit the revision that we rebased the patch change on top of,
+                    # which will always be head of the patch's target branch at this
+                    # moment in time.
+                    p["base_revision"] = patch_base_revision
+                    successful_patches.append(p)
+
+        _apply_candidate_patches(patches)
+        # Reverse the dep_patches so we can apply the dependencies first
+        dep_patches.reverse()
+        _apply_candidate_patches(dep_patches, is_deps=True)
 
         # We should only emit metadata for projects that we successfully
         # patched.
@@ -1155,6 +1175,95 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
         return package_overrides.keys()
 
+    def _recursively_collect_dependencies(
+        self,
+        change_details,
+        gerrit_host,
+        depends_on_patches=None,
+    ):
+        """
+        Walk through the `Depends-on` dependency graph to collect all the
+        dependencies.
+
+        Args:
+            change_details (Dict): A change detail dictionary returned from
+                change detail gerrit request
+            gerrit_host (str): The gerrit host this change belongs to. This is
+                needed because this is not included in the change_detail.
+            depends_on_patches (Dict): A dict of (gerrit_host, change_id) ->
+            list(patches). This is used for memoization search.
+
+        Returns:
+            A list of patches this change depends on.
+        """
+
+        if not depends_on_patches:
+            depends_on_patches = collections.defaultdict(list)
+
+        key = (gerrit_host, change_details["change_id"])
+
+        # We have checked this change, return early
+        if depends_on_patches[key]:
+            return depends_on_patches[key]
+
+        current_rev_hash = change_details["current_revision"]
+        current_rev = change_details["revisions"][current_rev_hash]
+        commit_message = current_rev["commit"]["message"]
+        ref = current_rev["ref"]
+
+        # Add the dependency itself
+        depends_on_patches[key].append(
+            {
+                "host": f"https://{gerrit_host}",
+                "project": change_details["project"],
+                "ref": ref,
+            }
+        )
+
+        # Also add their dependencies
+        dependencies = self.m.gerrit_dependency_satisfy.read_depends_on_footers(
+            commit_message, gerrit_host
+        )
+        for dependency in dependencies:
+            try:
+                details = self.m.gerrit.change_details(
+                    f"get dependency status for {dependency.change_id} in {dependency.host}",
+                    dependency.change_id,
+                    host=dependency.host,
+                    test_data=self.m.json.test_api.output(
+                        {
+                            "branch": "main",
+                            "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                            "project": "fuchsia",
+                            "current_revision": "g7h8i9",
+                            "revisions": {
+                                "g7h8i9": {
+                                    "_number": 9,
+                                    "ref": "refs/changes/00/100/9",
+                                    "commit": {
+                                        "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                    },
+                                },
+                            },
+                        }
+                    ),
+                ).json.output
+            except self.m.step.StepFailure:  # pragma: no cover
+                # For public builders running on public CLs that have internal
+                # dependencies, this will fail. It's fine to ignore any such
+                # dependencies since the internal dependencies won't be
+                # included in the public builders' checkouts anyway, only for
+                # the internal builders that run on the public CL.
+                continue
+
+            depends_on_patches[key].extend(
+                self._recursively_collect_dependencies(
+                    details, dependency.host, depends_on_patches
+                )
+            )
+
+        return depends_on_patches[key]
+
     def _get_change_details(self, gerrit_change):
         """Fetches the details of a Gerrit change.
 
@@ -1174,14 +1283,26 @@ class CheckoutApi(recipe_api.RecipeApi):
                 name="get change details",
                 change_id=f"{gerrit_change.project}~{gerrit_change.change}",
                 host=gerrit_change.host,
-                query_params=["ALL_REVISIONS"],
+                query_params=[
+                    "ALL_REVISIONS",
+                    "CURRENT_COMMIT",
+                ],
                 test_data=self.m.json.test_api.output(
                     {
                         "branch": "main",
+                        "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                        "project": "fuchsia",
+                        "current_revision": "g7h8i9",
                         "revisions": {
                             "d4e5f6": {"_number": 3, "ref": "refs/changes/00/100/3"},
                             "a1b2c3": {"_number": 7, "ref": "refs/changes/00/100/7"},
-                            "g7h8i9": {"_number": 9, "ref": "refs/changes/00/100/9"},
+                            "g7h8i9": {
+                                "_number": 9,
+                                "ref": "refs/changes/00/100/9",
+                                "commit": {
+                                    "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                },
+                            },
                         },
                     }
                 ),

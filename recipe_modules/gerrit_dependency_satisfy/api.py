@@ -240,7 +240,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
         commit_message = details["revisions"][current_revision]["commit"]["message"]
 
         # Each Depends-on footer map to one CL this change depends on
-        dependencies = self._read_depends_on_footers(commit_message, gerrit_host)
+        dependencies = self.read_depends_on_footers(commit_message, gerrit_host)
 
         for dependency in dependencies:
             # If any of the dependency is not submitted, we return False
@@ -253,7 +253,7 @@ class GerritDependencySatifyApi(recipe_api.RecipeApi):
 
         return True
 
-    def _read_depends_on_footers(
+    def read_depends_on_footers(
         self, commit_msg: str, gerrit_host: str
     ) -> List[Dependency]:
         prefix = "Depends-on: "

@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/cache",
     "fuchsia/cas_util",
     "fuchsia/gerrit",
+    "fuchsia/gerrit_dependency_satisfy",
     "fuchsia/git",
     "fuchsia/gsutil",
     "fuchsia/jiri",
