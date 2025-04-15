@@ -44,6 +44,11 @@ def RunSteps(api):
     api.gerrit.change_query(
         "search for change",
         f"change:{change_id}+status:open",
+    )
+
+    api.gerrit.change_query(
+        "search for change with query params",
+        f"change:{change_id}+status:open",
         query_params=["ALL_REVISIONS"],
     )
 

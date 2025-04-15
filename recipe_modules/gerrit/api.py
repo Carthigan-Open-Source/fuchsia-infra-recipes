@@ -3,10 +3,12 @@
 # found in the LICENSE file.
 
 import functools
-from typing import Optional, Union
+from typing import Optional, Union, Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
+
+from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -319,7 +321,8 @@ class GerritApi(recipe_api.RecipeApi):
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
           **kwargs: Passed through to _run().
         """
-        query_params = query_params or []
+        self._validate_change_query_params(query_params)
+
         input_json = {"change_id": str(change_id)}
         if query_params:
             input_json["params"] = {"o": query_params}
@@ -364,6 +367,8 @@ class GerritApi(recipe_api.RecipeApi):
         Returns:
           A `StepData` with the search results in its `json.output`.
         """
+        self._validate_change_query_params(query_params)
+
         input_json = {"params": {"q": query_string}}
         if query_params:
             input_json["params"]["o"] = query_params
@@ -404,6 +409,10 @@ class GerritApi(recipe_api.RecipeApi):
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
           **kwargs: Passed through to _run().
         """
+        self._validate_change_query_params(
+            query_params, extra_allowed=["NON_VISIBLE_CHANGES", "TOPIC_CLOSURE"]
+        )
+
         input_json = {"change_id": str(change_id)}
         if query_params:
             input_json["params"] = {"o": query_params}
@@ -590,3 +599,25 @@ class GerritApi(recipe_api.RecipeApi):
                         step.presentation.links["gerrit link"] = (
                             f"https://{host}/q/{input_json['change_id']}"
                         )
+
+    def _validate_change_query_params(
+        self, query_params: list[str], extra_allowed: Optional[Sequence[str]] = ()
+    ) -> None:
+        """Check that the change query params are valid.
+
+        Valid params are listed here:
+        https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+
+        Args:
+            query_params: The parameters to validate.
+            extra_allowed: Additional allowed query parameters for a specific
+            endpoint.
+        """
+        if not query_params:
+            return
+        bad = [
+            q
+            for q in query_params
+            if not hasattr(gerrit_pb2.QueryOption, q) and q not in extra_allowed
+        ]
+        assert not bad, f"Invalid Gerrit query param(s): {', '.join(bad)}"
