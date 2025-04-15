@@ -1355,7 +1355,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # Recipe changes can also impact all stages of a build, but recipes
             # aren't included in the build graph.
             and not self.m.recipe_testing.enabled
+            # Hacky approach to ensure we test changes to jiri manifests, by assuming
+            # manifests only exist in fuchsia/manifests path.
+            and not self._contains_manifest_change(checkout)
         )
+
+    def _contains_manifest_change(self, checkout):
+        for path in checkout.changed_files():
+            relpath = self.m.path.relpath(path, checkout.root_dir)
+            if relpath.startswith("manifests/"):  # pragma nocover
+                return True
+        return False
 
     def gn_results(self, *args, **kwargs):
         return _GNResults(self.m, *args, **kwargs)
