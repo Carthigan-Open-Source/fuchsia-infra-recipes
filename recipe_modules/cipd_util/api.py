@@ -8,6 +8,7 @@ from typing import (
     List,
     Optional,
     Sequence,
+    Set,
     Tuple,
     Union,
 )
@@ -267,25 +268,44 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         else:
             cas_digests[cipd_package] = self.m.cas_util.upload(staging_dir)
 
-    def check_uploaded_by_service_account(self, pkg_names: List[str], pkg_version: str):
-        """Verifies that the specified CIPD package versions were uploaded by a service account,
-           raising a StepFailure exception otherwise.
+    def check_uploader(
+        self,
+        pkg_names: List[str],
+        pkg_version: str,
+        allowed_uploader: str = "",
+    ):
+        """Verifies that the specified CIPD package versions were uploaded by an
+            authorized service account.
 
         Args:
             pkg_names: The CIPD package names.
             pkg_version: The version string of the CIPD package.
+            allowed_uploader: authorized service account uploader.
 
         Raises:
-            self.m.step.StepFailure: If any of the packages were not uploaded by a service account.
+            self.m.step.StepFailure: If any of the packages: were not uploaded by an
+            authorized service account (if defined) or were not uploaded by a
+            service account
         """
-        with self.m.step.nest("check package uploaders"):
+        with self.m.step.nest("check package uploader"):
             for pkg_name in pkg_names:
                 if pkg_name.startswith("fuchsia/infra/roller-tests/"):
                     self.m.step.empty(f"ignoring {pkg_name}")
                     continue
 
                 pkg_description = self.m.cipd.describe(pkg_name, pkg_version)
-                if not pkg_description.registered_by.endswith(".gserviceaccount.com"):
+                pkg_uploader = pkg_description.registered_by.removeprefix("user:")
+
+                if allowed_uploader:
+                    is_authorized = pkg_uploader == allowed_uploader
+                    if not is_authorized:
+                        raise self.m.step.StepFailure(
+                            f"Package {pkg_name} (version {pkg_version}) uploaded by {pkg_uploader}, package needs to be uploaded by ({allowed_uploader})"
+                        )
+                    continue  # Package was uploaded by an authorized service account.
+
+                # Authorized uploader not defined; ensure package is uploaded by a service account.
+                if not pkg_uploader.endswith(".gserviceaccount.com"):
                     raise self.m.step.StepFailure(
                         f"Package {pkg_name} (version {pkg_version}) not uploaded by service account."
                     )

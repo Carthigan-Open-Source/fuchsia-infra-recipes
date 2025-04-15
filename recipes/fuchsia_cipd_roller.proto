@@ -64,4 +64,7 @@ message InputProperties {
 
   // Link to a playbook or other type of document.
   string extra_commit_message_content = 16;
+
+  // The authorized service account associated with uploading to a specific package path.
+  string allowed_package_uploader = 17;
 }

@@ -898,7 +898,7 @@
   },
   {
     "cmd": [],
-    "name": "edit manifests.check package uploaders",
+    "name": "edit manifests.check package uploader",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -927,7 +927,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploaders.cipd describe pkgA",
+    "name": "edit manifests.check package uploader.cipd describe pkgA",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -992,7 +992,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploaders.cipd describe pkgB",
+    "name": "edit manifests.check package uploader.cipd describe pkgB",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1057,7 +1057,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploaders.cipd describe pkgC",
+    "name": "edit manifests.check package uploader.cipd describe pkgC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1122,7 +1122,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploaders.cipd describe pkgX/debug/${platform}",
+    "name": "edit manifests.check package uploader.cipd describe pkgX/debug/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1187,7 +1187,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploaders.cipd describe pkgY/debug",
+    "name": "edit manifests.check package uploader.cipd describe pkgY/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -26,4 +26,7 @@ message InputProperties {
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 5;
+
+  // The service account associated with uploading to a specific package path.
+  string allowed_package_uploader = 6;
 }

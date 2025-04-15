@@ -26,6 +26,7 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"
+
     # Note that we only support Git checkouts. Jiri checkouts are not expected
     # to have CIPD ensure files.
     checkout_dir = api.path.mkdtemp("checkout")
@@ -52,7 +53,7 @@ def RunSteps(api, props):
     version = candidate_versions[0]
 
     for ensure_file, packages in props.packages_by_ensure_file.items():
-        api.cipd_util.check_uploaded_by_service_account(packages, version)
+        api.cipd_util.check_uploader(packages, version, props.allowed_package_uploader)
         api.cipd_ensure.update_packages(
             f"update {ensure_file}",
             ensure_file=checkout_dir / ensure_file,
@@ -84,6 +85,7 @@ def GenTests(api):
         roll_options=api.auto_roller.Options(
             remote="https://fuchsia.googlesource.com/integration",
         ),
+        authorized_service_account_uploader="service@fuchsia-service-accounts.iam.gserviceaccount.com",
     )
 
     def resolved_tags(tags):
@@ -97,6 +99,20 @@ def GenTests(api):
             ["linux-amd64", "linux-arm64", "mac-amd64"],
         )
         + api.cipd_ensure.update_packages(f"update {ensure_file}", packages)
+        + api.override_step_data(
+            f"check package uploader.cipd describe {packages[0]}",
+            api.cipd.example_describe(
+                packages[0],
+                user="user:service@fuchsia-service-accounts.iam.gserviceaccount.com",
+            ),
+        )
+        + api.override_step_data(
+            f"check package uploader.cipd describe {packages[1]}",
+            api.cipd.example_describe(
+                packages[1],
+                user="user:service@fuchsia-service-accounts.iam.gserviceaccount.com",
+            ),
+        )
         + api.auto_roller.success()
         + default_props
     )

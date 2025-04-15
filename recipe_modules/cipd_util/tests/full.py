@@ -25,10 +25,26 @@ PROPERTIES = {
         default=None,
         help="Which uploader check test case to run: 'true', 'false', or 'error'.",
     ),
+    "test_is_authorized_sa": Property(
+        kind=bool,
+        default=False,
+        help="Whether the package is uploaded by an authorized service account.",
+    ),
+    "test_prefix_found": Property(
+        kind=bool,
+        default=False,
+        help="Whether the package prefix is found in _PKG_ENTITY_MAP.",
+    ),
 }
 
 
-def RunSteps(api, fail_if_exists=False, test_is_service_account=None):
+def RunSteps(
+    api,
+    fail_if_exists=False,
+    test_is_service_account=None,
+    test_is_authorized_sa=False,
+    test_prefix_found=False,
+):
     if not test_is_service_account:
         assert api.cipd_util.platform_name == "linux-amd64"
         source_dir = api.path.start_dir
@@ -49,25 +65,41 @@ def RunSteps(api, fail_if_exists=False, test_is_service_account=None):
         api.cipd_util.hardlink_tree(source_dir)
 
     pkg_name = "fuchsia/test/package"
-
+    authorized_uploader = "service@fuchsia-infra.iam.gserviceaccount.com"
     if test_is_service_account == "true":
-        # A bot uploads; check_uploaded_by_service_account is expected to return successfully.
-        api.cipd_util.check_uploaded_by_service_account([pkg_name], "version_sa")
+        if test_prefix_found:
+            pkg_name = "fuchsia/third_party/starnix/linux-arm64"
+            if test_is_authorized_sa:
+                # A bot uploads and has an authorized uploader; check_uploader is
+                # expected to return successfully.
+                api.cipd_util.check_uploader(
+                    [pkg_name], "version_sa_authorized", authorized_uploader
+                )
+            else:
+                with api.assertions.assertRaises(api.step.StepFailure):
+                    # A bot uploads but it is not the authorized uploader;i
+                    # check_uploader is expected to fail.
+                    api.cipd_util.check_uploader(
+                        [pkg_name], "version_sa_not_authorized", authorized_uploader
+                    )
+        else:
+            # A bot uploads and pkg has no uploaders specified. Return successfully.
+            api.cipd_util.check_uploader(["/test/pk"], "version_sa_no_prefix")
 
     elif test_is_service_account == "false":
-        # A user uploads; check_uploaded_by_service_account is expected to raise an exception.
+        # A user uploads and pkg does not have a specified uploader; check_uploader is
+        # expected to raise an exception.
         with api.assertions.assertRaises(api.step.StepFailure):
-            api.cipd_util.check_uploaded_by_service_account([pkg_name], "version_user")
+            api.cipd_util.check_uploader([pkg_name], "version_user")
 
     elif test_is_service_account == "error":
-        # This call is expected to fail as per GenTests' check on status="INFRA_FAILURE"
-        api.cipd_util.check_uploaded_by_service_account([pkg_name], "version_error")
+        # This call is expected to fail as per GenTests' check status="INFRA_FAILURE"
+        api.cipd_util.check_uploader([pkg_name], "version_error", authorized_uploader)
 
     elif test_is_service_account == "ignore":
-        # A human uploads to an ignored path; check_uploaded_by_service_account is expected to return successfully.
-        api.cipd_util.check_uploaded_by_service_account(
-            ["fuchsia/infra/roller-tests/package"],
-            "version_user",
+        # A human uploads to an ignored path; check_uploader to return successfully.
+        api.cipd_util.check_uploader(
+            ["fuchsia/infra/roller-tests/package"], "version_user", authorized_uploader
         )
 
 
@@ -119,32 +151,64 @@ def GenTests(api):
         )
     )
 
-    # Tests for is_uploaded_by_service_account
-    pkg_name = "fuchsia/test/package"
+    # Tests for check_uploader
     yield (
-        api.buildbucket_util.test("is_service_account_true")
+        api.buildbucket_util.test("is_service_account_true_authorized")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.override_step_data(
-            f"check package uploaders.cipd describe {pkg_name}",
+            "check package uploader.cipd describe fuchsia/third_party/starnix/linux-arm64",
             api.cipd.example_describe(
-                pkg_name,
+                "fuchsia/third_party/starnix/linux-arm64",
+                user="user:service@fuchsia-infra.iam.gserviceaccount.com",
+            ),
+        )
+        + api.properties(
+            test_is_service_account="true",
+            test_prefix_found=True,
+            test_is_authorized_sa=True,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("is_service_account_true_not_authorized")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.platform.bits(64)
+        + api.override_step_data(
+            "check package uploader.cipd describe fuchsia/third_party/starnix/linux-arm64",
+            api.cipd.example_describe(
+                "fuchsia/third_party/starnix/linux-arm64",
                 user="user:service@account.gserviceaccount.com",
             ),
         )
         + api.properties(
             test_is_service_account="true",
+            test_prefix_found=True,
+            test_is_authorized_sa=False,
         )
     )
 
+    yield (
+        api.buildbucket_util.test("is_service_account_true_not_found")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.platform.bits(64)
+        + api.properties(
+            test_is_service_account="true",
+            test_prefix_found=False,
+        )
+    )
+
+    pkg_name = "fuchsia/test/package"
     yield (
         api.buildbucket_util.test("is_service_account_false")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.override_step_data(
-            f"check package uploaders.cipd describe {pkg_name}",
+            f"check package uploader.cipd describe {pkg_name}",
             api.cipd.example_describe(
                 pkg_name,
                 user="user:user@example.com",
@@ -163,7 +227,7 @@ def GenTests(api):
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.override_step_data(
-            f"check package uploaders.cipd describe {pkg_name}",
+            f"check package uploader.cipd describe {pkg_name}",
             api.cipd.example_describe(
                 pkg_name,
                 user="user:user@example.com",
