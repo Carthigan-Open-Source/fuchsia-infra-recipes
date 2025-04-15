@@ -698,14 +698,6 @@ def set_gerrit_comment(api, step_name, gerrit_change, message, tag=None):
 def resolve_cipd_ref_to_update(
     api, remote, integration_repo, release_version, ref_settings
 ):
-    if not ref_settings:
-        # TODO(http://b/409850654): Delete once the properties set this.
-        ref_settings = [
-            InputProperties.RefSetting(
-                branch="refs/heads/releases/canary",
-                update_ref="latest",
-            ),
-        ]
     for settings in ref_settings:
         rev = api.git.get_remote_branch_head(
             api.sso.sso_to_https(remote), settings.branch
@@ -1034,6 +1026,7 @@ def GenTests(api):
             sdk_id="sdk-id",
             is_release_version=True,
             cas_tools=["tool1", "tool2"],
+            ref_settings=[{"branch": "refs/heads/foo", "update_ref": "foo"}],
         )
         + api.release.ref_to_release_version(
             "releases/0.20191018.0.1", nesting="checkout.resolve release version"
