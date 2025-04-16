@@ -1357,12 +1357,16 @@ class GitApi(recipe_api.RecipeApi):
         # Parse out the commit SHA1.
         return tag_output.split()[0] if tag_output else tag_output
 
-    def read_commit_footer(self, commit_msg, footer, sep=": "):
+    def read_commit_footer(
+        self, commit_msg: str, footer: str, sep: str = (": ",)
+    ) -> str:
         """Given a commit message, parse a footer value from it.
 
         Only the last paragraph of the commit message is considered, for
         consistency with `git interpret-trailers`. Code that needs to be more
         flexible about the location of a footer should not use this function.
+
+        If there are multiple footers with the same key, returns the last one.
 
         Args:
             commit_msg (str): The commit message to parse.
@@ -1374,16 +1378,33 @@ class GitApi(recipe_api.RecipeApi):
         Returns (str): The footer value if the footer was found in the commit
         message, otherwise None.
         """
+        values = self.read_commit_footer_multi(commit_msg, footer, sep)
+        if not values:
+            return None
+        return values[-1]
+
+    def read_commit_footer_multi(
+        self, commit_msg: str, footer: str, sep: str = (": ",)
+    ) -> list[str]:
+        """Like read_commit_message_footer but respects multiple values.
+
+        Footer values are returned in the same order that they appear in the
+        commit message.
+        """
         if isinstance(sep, str):
             sep = [sep]
+
         possible_prefixes = [footer + s for s in sep]
-        for line in reversed(commit_msg.rstrip().splitlines()):
-            if not line.strip():
-                break
+
+        last_paragraph = commit_msg.rstrip().split("\n\n")[-1].lstrip()
+
+        values = []
+        for line in last_paragraph.splitlines():
             for prefix in possible_prefixes:
                 if line.startswith(prefix):
-                    return line.removeprefix(prefix).strip()
-        return None
+                    values.append(line.removeprefix(prefix).strip())
+
+        return values
 
     def get_remotes(self):
         """Get the remotes configured for a repository."""

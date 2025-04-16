@@ -244,29 +244,19 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def read_depends_on_footers(
         self, commit_msg: str, gerrit_host: str
     ) -> List[Dependency]:
-        prefix = "Depends-on: "
-
         dependencies = []
-        for line in reversed(commit_msg.rstrip().splitlines()):
-            # If we see an empty line after stripping, it means we are done
-            # scanning the footers section and should break from the loop.
-            if not line.strip():
-                break
-            if not line.startswith(prefix):
-                continue
-
-            dependency = line.removeprefix(prefix).strip()
-
+        footers = self.m.git.read_commit_footer_multi(commit_msg, "Depends-on")
+        for footer in footers:
             # Depends-on footer has two valid formats:
             #
             #   Depends-on: Idc82d1483b4be8480aaa87bb48af8d03cfa45858
             #   Depends-on: turquoise-internal:I9916ccaa4b95b6e9babdee33014fa6bd3d478f2e
             #
-            if ":" not in dependency:
+            if ":" not in footer:
                 host_id = self.m.gerrit.host_basename(gerrit_host)
-                change_id = dependency
+                change_id = footer
             else:
-                splits = dependency.split(":")
+                splits = footer.split(":")
                 host_id = splits[0]
                 change_id = splits[1].strip()
             dependencies.append(Dependency(host_id=host_id, change_id=change_id))
