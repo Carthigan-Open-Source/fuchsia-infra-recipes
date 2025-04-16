@@ -826,6 +826,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                             # to smart-integration once jiri knows how to apply an
                             # integration patch to a smart-integration project.
                             p["project"],
+                            p["host"],
                             gerrit_change,
                             change_details,
                             is_manifest_patch,
@@ -853,10 +854,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                     p["base_revision"] = patch_base_revision
                     successful_patches.append(p)
 
-        _apply_candidate_patches(patches)
-        # Reverse the dep_patches so we can apply the dependencies first
+        # Reverse the dep_patches so we can apply the dependencies first.
+        # The first patch is the original change which is already included in
+        # patches so we can exclude that from the dep_patches.
+        dep_patches = dep_patches[1:]
         dep_patches.reverse()
         _apply_candidate_patches(dep_patches, is_deps=True)
+        _apply_candidate_patches(patches)
 
         # We should only emit metadata for projects that we successfully
         # patched.
@@ -1005,6 +1009,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         path,
         patch_ref,
         patch_project,
+        patch_host,
         gerrit_change,
         change_details,
         is_manifest_patch,
@@ -1029,7 +1034,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         else:
             self.m.jiri.patch(
                 patch_ref,
-                host=f"https://{gerrit_change.host}",
+                host=patch_host,
                 project=patch_project,
                 rebase=rebase,
                 rebase_branch=target_branch,
@@ -1230,6 +1235,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                     f"get dependency status for {dependency.host_id}:{dependency.change_id}",
                     dependency.change_id,
                     host=dependency.host,
+                    query_params=[
+                        "ALL_REVISIONS",
+                        "CURRENT_COMMIT",
+                    ],
                     test_data=self.m.json.test_api.output(
                         {
                             "branch": "main",
