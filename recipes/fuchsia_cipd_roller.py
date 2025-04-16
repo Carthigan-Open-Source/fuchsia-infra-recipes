@@ -104,7 +104,7 @@ def RunSteps(api, props):
                     f"packages in manifest {manifest} are stale; nothing to roll for over {props.max_stale_days} days"
                 )
             api.cipd_util.check_uploader(
-                packages, version, props.allowed_package_uploader
+                packages, version, props.allowed_package_uploaders
             )
             changes = api.jiri.edit_manifest(
                 manifest,
@@ -320,7 +320,7 @@ def GenTests(api):
                 roller_owners=["nobody@google.com", "noreply@google.com"],
             ),
             "extra_commit_message_content": "playbook link",
-            "authorized_service_account_uploader": "",
+            "allowed_package_uploaders": [],
         }
         props.update(kwargs)
         return api.properties(**props)

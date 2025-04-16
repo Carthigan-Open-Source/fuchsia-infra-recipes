@@ -53,7 +53,7 @@ def RunSteps(api, props):
     version = candidate_versions[0]
 
     for ensure_file, packages in props.packages_by_ensure_file.items():
-        api.cipd_util.check_uploader(packages, version, props.allowed_package_uploader)
+        api.cipd_util.check_uploader(packages, version, props.allowed_package_uploaders)
         api.cipd_ensure.update_packages(
             f"update {ensure_file}",
             ensure_file=checkout_dir / ensure_file,
@@ -85,7 +85,9 @@ def GenTests(api):
         roll_options=api.auto_roller.Options(
             remote="https://fuchsia.googlesource.com/integration",
         ),
-        authorized_service_account_uploader="service@fuchsia-service-accounts.iam.gserviceaccount.com",
+        allowed_package_uploaders=[
+            "service@fuchsia-service-accounts.iam.gserviceaccount.com"
+        ],
     )
 
     def resolved_tags(tags):

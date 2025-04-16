@@ -73,14 +73,14 @@ def RunSteps(
                 # A bot uploads and has an authorized uploader; check_uploader is
                 # expected to return successfully.
                 api.cipd_util.check_uploader(
-                    [pkg_name], "version_sa_authorized", authorized_uploader
+                    [pkg_name], "version_sa_authorized", [authorized_uploader]
                 )
             else:
                 with api.assertions.assertRaises(api.step.StepFailure):
                     # A bot uploads but it is not the authorized uploader;i
                     # check_uploader is expected to fail.
                     api.cipd_util.check_uploader(
-                        [pkg_name], "version_sa_not_authorized", authorized_uploader
+                        [pkg_name], "version_sa_not_authorized", [authorized_uploader]
                     )
         else:
             # A bot uploads and pkg has no uploaders specified. Return successfully.
@@ -94,12 +94,14 @@ def RunSteps(
 
     elif test_is_service_account == "error":
         # This call is expected to fail as per GenTests' check status="INFRA_FAILURE"
-        api.cipd_util.check_uploader([pkg_name], "version_error", authorized_uploader)
+        api.cipd_util.check_uploader([pkg_name], "version_error", [authorized_uploader])
 
     elif test_is_service_account == "ignore":
         # A human uploads to an ignored path; check_uploader to return successfully.
         api.cipd_util.check_uploader(
-            ["fuchsia/infra/roller-tests/package"], "version_user", authorized_uploader
+            ["fuchsia/infra/roller-tests/package"],
+            "version_user",
+            [authorized_uploader],
         )
 
 

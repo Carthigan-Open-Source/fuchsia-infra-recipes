@@ -272,19 +272,19 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         self,
         pkg_names: List[str],
         pkg_version: str,
-        allowed_uploader: str = "",
+        allowed_uploaders: Optional[List[str]] = None,
     ):
         """Verifies that the specified CIPD package versions were uploaded by an
-            authorized service account.
+            allowlisted service account.
 
         Args:
             pkg_names: The CIPD package names.
             pkg_version: The version string of the CIPD package.
-            allowed_uploader: authorized service account uploader.
+            allowed_uploaders: Allowlisted service account uploaders.
 
         Raises:
             self.m.step.StepFailure: If any of the packages: were not uploaded by an
-            authorized service account (if defined) or were not uploaded by a
+            allowlisted service account (if defined) or were not uploaded by a
             service account
         """
         with self.m.step.nest("check package uploader"):
@@ -296,16 +296,22 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 pkg_description = self.m.cipd.describe(pkg_name, pkg_version)
                 pkg_uploader = pkg_description.registered_by.removeprefix("user:")
 
-                if allowed_uploader:
-                    is_authorized = pkg_uploader == allowed_uploader
-                    if not is_authorized:
-                        raise self.m.step.StepFailure(
-                            f"Package {pkg_name} (version {pkg_version}) uploaded by {pkg_uploader}, package needs to be uploaded by ({allowed_uploader})"
-                        )
-                    continue  # Package was uploaded by an authorized service account.
+                is_allowed = False
+                if allowed_uploaders:
+                    for allowed_uploader in allowed_uploaders:
+                        if pkg_uploader == allowed_uploader:
+                            # Package was uploaded by an allowlisted service account.
+                            is_allowed = True
+                            break
 
-                # Authorized uploader not defined; ensure package is uploaded by a service account.
-                if not pkg_uploader.endswith(".gserviceaccount.com"):
-                    raise self.m.step.StepFailure(
-                        f"Package {pkg_name} (version {pkg_version}) not uploaded by service account."
-                    )
+                    if not is_allowed:
+                        # Package was not uploaded by an allowlisted service account.
+                        raise self.m.step.StepFailure(
+                            f"Package {pkg_name} (version {pkg_version}) uploaded by {pkg_uploader}, package needs to be uploaded by ({allowed_uploaders})"
+                        )
+                else:
+                    # Allowlisted uploader not defined; ensure package is uploaded by a service account.
+                    if not pkg_uploader.endswith(".gserviceaccount.com"):
+                        raise self.m.step.StepFailure(
+                            f"Package {pkg_name} (version {pkg_version}) not uploaded by service account."
+                        )

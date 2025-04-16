@@ -116,7 +116,7 @@ def roll_ensure_files(api, checkout_root, props):
                 api.cipd_util.check_uploader(
                     expanded_packages,
                     version,
-                    props.allowed_package_uploader,
+                    props.allowed_package_uploaders,
                 )
                 updated_packages += updated_packages_for_ensure_file
                 api.cipd.ensure_file_resolve(ensure_file)
@@ -149,7 +149,7 @@ def GenTests(api):
             roll_options=api.auto_roller.Options(
                 remote="https://example.googlesource.com/foo",
             ),
-            authorized_service_account_uploader="",
+            allowed_package_uploaders=[],
         )
         + api.step_data(
             "search for ensure files.glob `subdir1/**/cipd.ensure`",
