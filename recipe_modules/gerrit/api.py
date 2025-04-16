@@ -14,15 +14,18 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
 
-    def normalize_host(self, host):
-        """Remove most elements if present, then add them back."""
-        host_basename = (
+    def host_basename(self, host):
+        """https://fuchsia-review.googlesource.com/fuchsia -> fuchsia"""
+        return (
             host.rstrip("/")
             .removeprefix("https://")
             .removesuffix(".googlesource.com")
             .removesuffix("-review")
         )
-        return f"{host_basename}-review.googlesource.com"
+
+    def normalize_host(self, host):
+        """Remove most elements if present, then add them back."""
+        return f"{self.host_basename(host)}-review.googlesource.com"
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""

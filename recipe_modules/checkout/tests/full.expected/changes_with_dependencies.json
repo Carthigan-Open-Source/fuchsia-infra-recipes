@@ -298,7 +298,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get dependency status for Iea57d1483b4be8480aaa87bb48af8d03cfa45858 in fuchsia-review.googlesource.com",
+    "name": "checkout.get dependency status for fuchsia:Iea57d1483b4be8480aaa87bb48af8d03cfa45858",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

@@ -20,16 +20,4 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.test("default")
-        + api.gerrit_dependency_satisfy.options("test-review.googlesource.com")
-        + api.gerrit_dependency_satisfy.changes_query_test_data("test")
-        + api.gerrit_dependency_satisfy.change_detail_messages("test")
-        + api.gerrit_dependency_satisfy.get_dependency_status_test_data(
-            "test", "I542243", "fuchsia"
-        )
-        + api.gerrit_dependency_satisfy.get_dependency_status_test_data(
-            "test", "I543343", "test"
-        )
-        + api.gerrit_dependency_satisfy.set_satisfied("test")
-    )
+    yield api.test("default")

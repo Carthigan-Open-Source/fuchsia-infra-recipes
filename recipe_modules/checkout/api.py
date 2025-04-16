@@ -1227,7 +1227,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         for dependency in dependencies:
             try:
                 details = self.m.gerrit.change_details(
-                    f"get dependency status for {dependency.change_id} in {dependency.host}",
+                    f"get dependency status for {dependency.host_id}:{dependency.change_id}",
                     dependency.change_id,
                     host=dependency.host,
                     test_data=self.m.json.test_api.output(
