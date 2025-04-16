@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import re
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import post_process
@@ -64,94 +65,117 @@ def RunSteps(api, props):
         api.step.empty("triggering commit is from copybara")
         return
 
-    source_repo = api.git.read_commit_footer(commit_msg, ROLLED_REPO_FOOTER)
-    if not source_repo:
+    source_repos = api.git.read_commit_footer_multi(commit_msg, ROLLED_REPO_FOOTER)
+    if not source_repos:
         api.step.empty(f'no "{ROLLED_REPO_FOOTER}" footer in commit message')
         return
 
-    commit_range = api.git.read_commit_footer(commit_msg, ROLLED_COMMITS_FOOTER)
-    assert (
-        commit_range
-    ), f'found "{ROLLED_REPO_FOOTER}" footer but no "{ROLLED_COMMITS_FOOTER}" footer'
-
-    source_log = api.gitiles.log(source_repo, commit_range, step_name="log source repo")
-
-    gerrit_host = api.gerrit.host_from_remote_url(source_repo)
-    roll_cl_url = f"http://go/roll-cl/{commit.id}"
-
-    if props.gerrit_host_allowlist and gerrit_host not in map(
-        api.gerrit.normalize_host, props.gerrit_host_allowlist
-    ):
-        api.step.empty("gerrit host not allow-listed", step_text=gerrit_host)
-        return
+    commit_ranges = api.git.read_commit_footer_multi(commit_msg, ROLLED_COMMITS_FOOTER)
+    assert len(commit_ranges) == len(
+        source_repos
+    ), f"found differing counts of {ROLLED_REPO_FOOTER!r} and {ROLLED_COMMITS_FOOTER!r} footers"
 
     # Defer results because comment failures shouldn't prevent the roller from
     # commenting on the rest of the changes.
-    with api.step.nest("comment successful roll"), api.defer.context() as defer:
-        for rolled_commit in source_log:
-            revision = rolled_commit["id"]
-            commit_msg = rolled_commit["message"]
+    with api.defer.context() as defer:
+        # Assume that if there are multiple Rolled-Repo and Rolled-Commits
+        # footers, then they are intended to line up. I.e. the first Rolled-Repo
+        # corresponds to the first Rolled-Commits footer, etc.
+        for source_repo, commit_range in zip(source_repos, commit_ranges, strict=True):
+            with api.step.nest(f"process {source_repo}"):
+                source_log = api.gitiles.log(source_repo, commit_range, step_name="log")
 
-            change_id = api.git.read_commit_footer(commit_msg, CHANGE_ID_FOOTER)
-            reviewed_on = api.git.read_commit_footer(commit_msg, REVIEWED_ON_FOOTER)
+                gerrit_host = api.gerrit.host_from_remote_url(source_repo)
+                roll_cl_url = f"http://go/roll-cl/{commit.id}"
 
-            skip_reason = None
-            if not change_id:
-                # If no Change-Id is in the message then commenting will fail, so don't
-                # bother trying to comment. We retrieve and pass the change number into
-                # gerrit.set_review() because Change-Ids are sometimes copied when
-                # cherry-picking and are less reliable than a change number at uniquely
-                # identifying a CL.
-                skip_reason = f"no {CHANGE_ID_FOOTER}"
-            elif from_copybara(api, commit_msg):
-                # Skip any commits made by Copybara that bypassed Gerrit.
-                skip_reason = "copybara bypassed gerrit"
-            elif not reviewed_on:
-                # All Fuchsia-owned repos set the Reviewed-on footer for
-                # commits that go through Gerrit. So if a commit doesn't set
-                # the footer then either it came from a non-Fuchsia-owned repo
-                # or it didn't go through Gerrit. In either case we shouldn't
-                # try to add a comment.
-                skip_reason = f"no {REVIEWED_ON_FOOTER} footer"
-            elif urlparse(reviewed_on).netloc != gerrit_host:
-                # If this is a Gerrit commit but it was reviewed on a different host,
-                # skip it. This applies to repos that are mirrors of other
-                # Gerrit-managed repos, such as Go.
-                skip_reason = "reviewed on different gerrit host"
-            else:
-                m = re.search(r"/c/(.*)/[+]/", reviewed_on)
-                if m:
-                    reviewed_on_project = m.group(1)
-                    rolled_repo_project = urlparse(source_repo).path.strip("/")
-                    if rolled_repo_project != reviewed_on_project:
-                        # This may happen if one project's git history is merged
-                        # into another's, and we shouldn't comment on all CLs in
-                        # the history of the merged project.
-                        skip_reason = "reviewed on different gerrit project"
-                else:
-                    skip_reason = (
-                        f"invalid {REVIEWED_ON_FOOTER} footer: {reviewed_on!r}"
+                if props.gerrit_host_allowlist and gerrit_host not in map(
+                    api.gerrit.normalize_host, props.gerrit_host_allowlist
+                ):
+                    api.step.empty(
+                        "gerrit host not allow-listed", step_text=gerrit_host
+                    )
+                    continue
+
+                for rolled_commit in source_log:
+                    defer(
+                        comment_on_commit,
+                        api,
+                        rolled_commit=rolled_commit,
+                        source_repo=source_repo,
+                        roll_cl_url=roll_cl_url,
+                        gerrit_host=gerrit_host,
+                        max_attempts=max_attempts,
                     )
 
-            if skip_reason:
-                step = api.step(f"skipping {revision}", None)
-                step.presentation.step_text = skip_reason
-                continue
 
-            change_number = urlparse(reviewed_on).path.split("/")[-1]
-            assert (
-                change_number.isdigit()
-            ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
+def comment_on_commit(
+    api,
+    rolled_commit: dict[str, Any],
+    source_repo: str,
+    roll_cl_url: str,
+    gerrit_host: str,
+    max_attempts: int,
+):
+    revision = rolled_commit["id"]
+    commit_msg = rolled_commit["message"]
 
-            defer(
-                api.gerrit.set_review,
-                f"comment on {revision}",
-                change_number,
-                host=gerrit_host,
-                message=f"Change has been successfully rolled: {roll_cl_url}",
-                test_data=api.json.test_api.output({}),
-                max_attempts=max_attempts,
-            )
+    change_id = api.git.read_commit_footer(commit_msg, CHANGE_ID_FOOTER)
+    reviewed_on = api.git.read_commit_footer(commit_msg, REVIEWED_ON_FOOTER)
+
+    skip_reason = None
+    if not change_id:
+        # If no Change-Id is in the message then commenting will fail, so don't
+        # bother trying to comment. We retrieve and pass the change number into
+        # gerrit.set_review() because Change-Ids are sometimes copied when
+        # cherry-picking and are less reliable than a change number at uniquely
+        # identifying a CL.
+        skip_reason = f"no {CHANGE_ID_FOOTER}"
+    elif from_copybara(api, commit_msg):
+        # Skip any commits made by Copybara that bypassed Gerrit.
+        skip_reason = "copybara bypassed gerrit"
+    elif not reviewed_on:
+        # All Fuchsia-owned repos set the Reviewed-on footer for
+        # commits that go through Gerrit. So if a commit doesn't set
+        # the footer then either it came from a non-Fuchsia-owned repo
+        # or it didn't go through Gerrit. In either case we shouldn't
+        # try to add a comment.
+        skip_reason = f"no {REVIEWED_ON_FOOTER} footer"
+    elif urlparse(reviewed_on).netloc != gerrit_host:
+        # If this is a Gerrit commit but it was reviewed on a different host,
+        # skip it. This applies to repos that are mirrors of other
+        # Gerrit-managed repos, such as Go.
+        skip_reason = "reviewed on different gerrit host"
+    else:
+        m = re.search(r"/c/(.*)/[+]/", reviewed_on)
+        if m:
+            reviewed_on_project = m.group(1)
+            rolled_repo_project = urlparse(source_repo).path.strip("/")
+            if rolled_repo_project != reviewed_on_project:
+                # This may happen if one project's git history is merged
+                # into another's, and we shouldn't comment on all CLs in
+                # the history of the merged project.
+                skip_reason = "reviewed on different gerrit project"
+        else:
+            skip_reason = f"invalid {REVIEWED_ON_FOOTER} footer: {reviewed_on!r}"
+
+    if skip_reason:
+        step = api.step(f"skipping {revision}", None)
+        step.presentation.step_text = skip_reason
+        return
+
+    change_number = urlparse(reviewed_on).path.split("/")[-1]
+    assert (
+        change_number.isdigit()
+    ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
+
+    api.gerrit.set_review(
+        f"comment on {revision}",
+        change_number,
+        host=gerrit_host,
+        message=f"Change has been successfully rolled: {roll_cl_url}",
+        test_data=api.json.test_api.output({}),
+        max_attempts=max_attempts,
+    )
 
 
 def from_copybara(api, commit_message):
@@ -185,7 +209,7 @@ def GenTests(api):
             },
         )
         + api.gitiles.log(
-            "log source repo",
+            f"process {remote}.log",
             "B",
             n=6,
             add_change_id=True,
@@ -205,7 +229,7 @@ def GenTests(api):
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
-        + api.gitiles.log("log source repo", "B", n=1, add_change_id=True)
+        + api.gitiles.log(f"process {remote}.log", "B", n=1, add_change_id=True)
     )
 
     yield (
@@ -235,7 +259,7 @@ def GenTests(api):
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
-        + api.gitiles.log("log source repo", "B", n=1, add_change_id=False)
+        + api.gitiles.log(f"process {remote}.log", "B", n=1, add_change_id=False)
     )
 
     yield (
@@ -251,7 +275,7 @@ def GenTests(api):
             },
         )
         + api.step_data(
-            "log source repo",
+            f"process {remote}.log",
             api.json.output(
                 [
                     {
@@ -306,13 +330,41 @@ def GenTests(api):
             },
         )
         + api.gitiles.log(
-            "log source repo",
+            f"process {remote}.log",
             "B",
             n=1,
             add_change_id=True,
             extra_footers={COPYBARA_FOOTERS[0]: 1234},
         )
         + api.post_process(post_process.DoesNotRunRE, r"comment on")
+    )
+
+    yield (
+        api.buildbucket_util.test("multi_repo_roll_commit")
+        + properties()
+        + api.gitiles.log(
+            "get commit message",
+            "A",
+            n=1,
+            extra_footers=[
+                (ROLLED_REPO_FOOTER, remote),
+                (ROLLED_COMMITS_FOOTER, "1000005..100000a"),
+                (ROLLED_REPO_FOOTER, "https://foo.googlesource.com/other"),
+                (ROLLED_COMMITS_FOOTER, "abcdef..123456"),
+            ],
+        )
+        + api.gitiles.log(
+            f"process {remote}.log",
+            "B",
+            n=1,
+            add_change_id=True,
+        )
+        + api.gitiles.log(
+            "process https://foo.googlesource.com/other.log",
+            "A",
+            n=1,
+            add_change_id=True,
+        )
     )
 
     yield (
@@ -336,7 +388,7 @@ def GenTests(api):
             },
         )
         + api.step_data(
-            "log source repo",
+            f"process {remote}.log",
             api.json.output(
                 [
                     {
@@ -360,10 +412,8 @@ def GenTests(api):
                 ]
             ),
         )
-        + api.step_data("comment successful roll.comment on 100000a", retcode=1)
-        + api.post_process(
-            post_process.MustRun, "comment successful roll.comment on 100000b"
-        )
+        + api.step_data(f"process {remote}.comment on 100000a", retcode=1)
+        + api.post_process(post_process.MustRun, f"process {remote}.comment on 100000b")
     )
 
     yield (
@@ -378,6 +428,8 @@ def GenTests(api):
                 ROLLED_COMMITS_FOOTER: "100000a..100000b",
             },
         )
-        + api.post_process(post_process.MustRun, "gerrit host not allow-listed")
-        + api.post_process(post_process.DoesNotRun, "comment successful roll")
+        + api.post_process(
+            post_process.MustRun, f"process {remote}.gerrit host not allow-listed"
+        )
+        + api.post_process(post_process.DoesNotRunRE, r"comment on")
     )

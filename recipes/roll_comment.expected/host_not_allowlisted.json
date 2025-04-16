@@ -181,6 +181,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "process https://foo.googlesource.com/bar-project"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "log",
@@ -204,9 +208,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log source repo",
+    "name": "process https://foo.googlesource.com/bar-project.log",
     "timeout": 300.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
@@ -214,8 +219,9 @@
   },
   {
     "cmd": [],
-    "name": "gerrit host not allow-listed",
+    "name": "process https://foo.googlesource.com/bar-project.gerrit host not allow-listed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@foo-review.googlesource.com@@@"
     ]
   },

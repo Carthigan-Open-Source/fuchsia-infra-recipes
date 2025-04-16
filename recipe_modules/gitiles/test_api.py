@@ -18,7 +18,7 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
         s,
         n=3,
         add_change_id=False,
-        extra_footers=None,
+        extra_footers=(),
         committer_email=None,
     ):
         commits = []
@@ -29,16 +29,17 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
 
             message_lines = [f"fake {s} msg {int(i)}"]
 
-            footers = {}
-            if extra_footers:
-                footers.update(extra_footers)
+            footers = []
+            if isinstance(extra_footers, dict):
+                extra_footers = extra_footers.items()
+            footers.extend(extra_footers)
             if add_change_id:
                 # Using commit from above as Change-Id, but removing whitespace
                 # and possibly future punctuation.
                 alphanumeric_only_commit = re.sub(r"\W+", "", commit)
-                footers["Change-Id"] = f"I{alphanumeric_only_commit}"
+                footers.append(("Change-Id", f"I{alphanumeric_only_commit}"))
 
-            for key, value in sorted(footers.items()):
+            for key, value in sorted(footers):
                 message_lines.append(f"{key}: {value}")
 
             commits.append(

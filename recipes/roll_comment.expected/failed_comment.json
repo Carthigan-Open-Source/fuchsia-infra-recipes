@@ -181,6 +181,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "process https://foo.googlesource.com/bar-project",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "log",
@@ -204,9 +211,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log source repo",
+    "name": "process https://foo.googlesource.com/bar-project.log",
     "timeout": 300.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000a\",@@@",
@@ -222,21 +230,14 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll",
-    "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -265,7 +266,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
@@ -274,7 +275,7 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -304,7 +305,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -335,7 +336,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -375,7 +376,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on 100000a",
+    "name": "process https://foo.googlesource.com/bar-project.comment on 100000a",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -418,7 +419,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on 100000b",
+    "name": "process https://foo.googlesource.com/bar-project.comment on 100000b",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -438,7 +439,7 @@
   },
   {
     "failure": {
-      "humanReason": "Infra Failure: Step('comment successful roll.comment on 100000a') (retcode: 1)"
+      "humanReason": "Infra Failure: Step('process https://foo.googlesource.com/bar-project.comment on 100000a') (retcode: 1)"
     },
     "name": "$result"
   }

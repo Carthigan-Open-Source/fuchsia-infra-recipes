@@ -181,6 +181,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "process https://foo.googlesource.com/bar-project"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "log",
@@ -204,9 +208,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log source repo",
+    "name": "process https://foo.googlesource.com/bar-project.log",
     "timeout": 300.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
@@ -242,11 +247,7 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll"
-  },
-  {
-    "cmd": [],
-    "name": "comment successful roll.skipping 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
+    "name": "process https://foo.googlesource.com/bar-project.skipping 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@no Reviewed-on footer@@@"

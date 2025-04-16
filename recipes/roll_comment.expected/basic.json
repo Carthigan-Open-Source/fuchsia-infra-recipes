@@ -181,6 +181,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "process https://foo.googlesource.com/bar-project"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "log",
@@ -204,9 +208,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log source repo",
+    "name": "process https://foo.googlesource.com/bar-project.log",
     "timeout": 300.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
@@ -382,18 +387,14 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll"
-  },
-  {
-    "cmd": [],
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -422,7 +423,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
@@ -431,7 +432,7 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -461,7 +462,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -492,7 +493,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "process https://foo.googlesource.com/bar-project.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -532,7 +533,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
+    "name": "process https://foo.googlesource.com/bar-project.comment on 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -574,7 +575,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on 98bd73cda7f11163b29928fa01f4126fdb9dced2",
+    "name": "process https://foo.googlesource.com/bar-project.comment on 98bd73cda7f11163b29928fa01f4126fdb9dced2",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -616,7 +617,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on 181ceb4aa58459721811061ab7f245bbf1353d18",
+    "name": "process https://foo.googlesource.com/bar-project.comment on 181ceb4aa58459721811061ab7f245bbf1353d18",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -658,7 +659,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on 0d9934e975eb29fe8202219215677ee627486cf1",
+    "name": "process https://foo.googlesource.com/bar-project.comment on 0d9934e975eb29fe8202219215677ee627486cf1",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -700,7 +701,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on cee94c86beac7ce99beed23ed92a17a8db4099a7",
+    "name": "process https://foo.googlesource.com/bar-project.comment on cee94c86beac7ce99beed23ed92a17a8db4099a7",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -742,7 +743,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "comment successful roll.comment on bcec1416eac3cceb53ceb6cbd1a7cdcf526ebe3b",
+    "name": "process https://foo.googlesource.com/bar-project.comment on bcec1416eac3cceb53ceb6cbd1a7cdcf526ebe3b",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

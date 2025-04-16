@@ -181,6 +181,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "process https://foo.googlesource.com/bar-project"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "log",
@@ -204,9 +208,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log source repo",
+    "name": "process https://foo.googlesource.com/bar-project.log",
     "timeout": 300.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000a\",@@@",
@@ -226,11 +231,7 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll"
-  },
-  {
-    "cmd": [],
-    "name": "comment successful roll.skipping 100000a",
+    "name": "process https://foo.googlesource.com/bar-project.skipping 100000a",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@invalid Reviewed-on footer: 'https://foo-review.googlesource.com/foo/+/12345'@@@"
@@ -238,7 +239,7 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll.skipping 100000b",
+    "name": "process https://foo.googlesource.com/bar-project.skipping 100000b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@reviewed on different gerrit host@@@"
@@ -246,7 +247,7 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll.skipping 100000c",
+    "name": "process https://foo.googlesource.com/bar-project.skipping 100000c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@reviewed on different gerrit project@@@"
