@@ -19,7 +19,7 @@ from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
-UPSTREAM_REF = "main"
+DEFAULT_UPSTREAM_REF = "main"
 
 # The name of the link to the Gerrit change created for a roll. This is
 # displayed in the CQ failure error message to help others understand where to
@@ -284,44 +284,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         # Make a copy of `opts` so we can modify it without affecting the
         # caller.
-        new_opts = Options()
-        new_opts.CopyFrom(opts)
-        opts = new_opts
-
-        # Apply defaults.
-        opts.upstream_ref = opts.upstream_ref or UPSTREAM_REF
-        opts.poll_interval_secs = opts.poll_interval_secs or 5 * 60
-
-        assert not (
-            opts.force_submit and opts.no_tryjobs
-        ), "`force_submit` and `no_tryjobs` are mutually exclusive"
-
-        # Shadowed builds are builds manually launched by led and may be run
-        # with unreviewed recipe changes. Since roller service accounts have
-        # elevated permissions, shadow builds of rollers often use different
-        # service accounts without those elevated permissions, so we shouldn't
-        # attempt to submit. Since these are manually launched, they can still
-        # be manually submitted with CR+2/CQ+2 shortly after launching.
-        if self.m.buildbucket_util.is_shadowed:
-            opts.dry_run = True  # pragma: no cover
-
-        labels = {}
-        if not opts.dry_run:
-            if opts.bot_commit:
-                labels["Bot-Commit"] = 1
-
-        if not opts.force_submit:
-            labels["Commit-Queue"] = 1 if opts.dry_run else 2
-
-        if opts.labels_to_set:
-            labels.update(opts.labels_to_set)
-            labels = {k: v for k, v in labels.items() if v}
-
-        if opts.dry_run:
-            if "Bot-Commit" in labels:
-                del labels["Bot-Commit"]
-            if "Code-Review" in labels:
-                del labels["Code-Review"]
+        opts = self._opts_with_defaults(opts)
 
         # Create the change both locally and remotely and push, applying the
         # specified labels (which will trigger CQ if the Commit-Queue label is
@@ -331,7 +294,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
             repo_dir=repo_dir,
             commit_message=commit_message,
             author_override=author_override,
-            labels=labels,
         )
         if not change:
             # Change would be a no-op.
@@ -382,7 +344,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self.m.gerrit.set_review(
                     "cc", change.id, ccs=opts.cc_on_failure_emails, host=change.host
                 )
-
         finally:
             # Interpret the result and finish.
             if opts.dry_run:
@@ -457,6 +418,30 @@ class AutoRollerApi(recipe_api.RecipeApi):
             status=common.SUCCESS,
         )
 
+    def _opts_with_defaults(self, original_opts: Options) -> Options:
+        # Make a copy of `opts` so we can modify it without affecting the
+        # caller.
+        opts = Options()
+        opts.CopyFrom(original_opts)
+
+        assert not (
+            opts.force_submit and opts.no_tryjobs
+        ), "`force_submit` and `no_tryjobs` are mutually exclusive"
+
+        # Apply defaults.
+        opts.upstream_ref = opts.upstream_ref or DEFAULT_UPSTREAM_REF
+        opts.poll_interval_secs = opts.poll_interval_secs or 5 * 60
+
+        # Shadowed builds are builds manually launched by led and may be run
+        # with unreviewed recipe changes. Since roller service accounts have
+        # elevated permissions, shadow builds of rollers often use different
+        # service accounts without those elevated permissions, so we shouldn't
+        # attempt to submit. Since these are manually launched, they can still
+        # be manually submitted with CR+2/CQ+2 shortly after launching.
+        if self.m.buildbucket_util.is_shadowed:
+            opts.dry_run = True  # pragma: no cover
+        return opts
+
     def _repo_has_uncommitted_files(
         self, repo_dir: config_types.Path, check_untracked: bool
     ) -> bool:
@@ -510,7 +495,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         repo_dir: config_types.Path,
         commit_message: str,
         author_override: Optional[git_api.Author],
-        labels: dict[str, int],
     ) -> GerritChange:
         """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -548,44 +532,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     last_seen_status=dupe_details["status"],
                 )
 
-            extra_footers = [
-                f"Roller-URL: {self.m.buildbucket.build_url()}",
-            ]
-            if opts.roller_owners:
-                # Purely for informational purposes; it's useful for build
-                # gardeners to have an easily identifiable point of contact for
-                # rollers when debugging a breakage caused by a roll.
-                extra_footers.append(f"Roller-Owners: {', '.join(opts.roller_owners)}")
-            if opts.add_gitwatcher_ignore:
-                extra_footers.append("GitWatcher: ignore")
-            if opts.labels_to_set.get("Commit-Queue", 1) != 0:
-                # `labels_to_set` will contain {"Commit-Queue": 0} if not using
-                # CQ.
-                #
-                # Don't cancel tryjobs after the CL is abandoned, so that all
-                # tryjob statuses can be viewed rather than just the first
-                # failure.
-                extra_footers.append("CQ-Do-Not-Cancel-Tryjobs: true")
-            extra_footers.append(
-                # Convert from a full change ID back to a partial change ID.
-                f"Change-Id: {change_id.id}",
-            )
-            if opts.no_tryjobs:
-                extra_footers.append("No-Try: true")
-            if opts.include_tryjobs:
-                extra_footers.append(
-                    "Cq-Include-Trybots: "
-                    + ";".join(
-                        [
-                            f"{bucket}:{','.join(builders)}"
-                            for bucket, builders in opts.include_tryjobs.items()
-                        ]
-                    )
-                )
             if len(commit_message.splitlines()) == 1:
                 # Make sure we have a blank line after the commit message title.
                 commit_message += "\n"
-            commit_message += "".join("\n" + footer for footer in extra_footers)
+            commit_message += "".join(
+                "\n" + footer
+                for footer in self._commit_message_footers(opts, change_id)
+            )
 
             self.m.git.commit(
                 message=commit_message,
@@ -595,7 +548,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 no_verify=True,
             )
 
-            push_step, upstream_ref = self._push(opts, labels)
+            push_step, upstream_ref = self._push(opts)
             # Update the branch in case the push got redirected.
             change_id.branch = upstream_ref
 
@@ -608,6 +561,43 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
             push_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
+
+    def _commit_message_footers(self, opts: Options, change_id: _ChangeId) -> list[str]:
+        footers = [
+            f"Roller-URL: {self.m.buildbucket.build_url()}",
+        ]
+        if opts.roller_owners:
+            # Purely for informational purposes; it's useful for build
+            # gardeners to have an easily identifiable point of contact for
+            # rollers when debugging a breakage caused by a roll.
+            footers.append(f"Roller-Owners: {', '.join(opts.roller_owners)}")
+        if opts.add_gitwatcher_ignore:
+            footers.append("GitWatcher: ignore")
+        if opts.labels_to_set.get("Commit-Queue", 1) != 0:
+            # `labels_to_set` will contain {"Commit-Queue": 0} if not using
+            # CQ.
+            #
+            # Don't cancel tryjobs after the CL is abandoned, so that all
+            # tryjob statuses can be viewed rather than just the first
+            # failure.
+            footers.append("CQ-Do-Not-Cancel-Tryjobs: true")
+        if opts.no_tryjobs:
+            footers.append("No-Try: true")
+        if opts.include_tryjobs:
+            footers.append(
+                "Cq-Include-Trybots: "
+                + ";".join(
+                    [
+                        f"{bucket}:{','.join(builders)}"
+                        for bucket, builders in opts.include_tryjobs.items()
+                    ]
+                )
+            )
+        footers.append(
+            # Convert from a full change ID back to a partial change ID.
+            f"Change-Id: {change_id.id}",
+        )
+        return footers
 
     def _find_usable_change_id(self, opts: Options) -> tuple[_ChangeId, ChangeDetails]:
         """Finds a Change-Id for the CL that Gerrit will allow.
@@ -825,9 +815,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         return _ChangeId(project, upstream_ref, change_id)
 
-    def _push(
-        self, opts: Options, labels: dict[str, int] = None
-    ) -> tuple[step_data.StepData, str]:
+    def _push(self, opts: Options) -> tuple[step_data.StepData, str]:
         # The default push timeout should be relatively low because
         # roller-created commits are quite small. And especially for
         # time-sensitive rollers it's important to not wait ages for a slow `git
@@ -840,7 +828,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         def do_push():
             step = self.m.git.upload_cl(
                 upstream_ref=opts.upstream_ref,
-                labels=labels,
+                labels=self._compute_labels(opts),
                 cl_notify_option=opts.cl_notify_option,
                 cc_emails=opts.cc_emails,
                 reviewer_emails=opts.reviewer_emails,
@@ -877,6 +865,26 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # Retry in case Gerrit backend replication delays cause the backend to
         # think that a recently restored CL is still closed.
         return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
+
+    def _compute_labels(self, opts: Options) -> dict[str, int]:
+        labels = {}
+        if not opts.dry_run:
+            if opts.bot_commit:
+                labels["Bot-Commit"] = 1
+
+        if not opts.force_submit:
+            labels["Commit-Queue"] = 1 if opts.dry_run else 2
+
+        if opts.labels_to_set:
+            labels.update(opts.labels_to_set)
+            labels = {k: v for k, v in labels.items() if v}
+
+        if opts.dry_run:
+            if "Bot-Commit" in labels:
+                del labels["Bot-Commit"]
+            if "Code-Review" in labels:
+                del labels["Code-Review"]
+        return labels
 
     def _get_cq_votes(self, details: ChangeDetails) -> set[int]:
         labels = details["labels"] or {}

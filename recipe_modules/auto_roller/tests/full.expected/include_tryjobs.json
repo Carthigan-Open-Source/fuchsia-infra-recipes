@@ -1221,7 +1221,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\nCq-Include-Trybots: luci.fuchsia.try:fuchsia-coverage",
+      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nCq-Include-Trybots: luci.fuchsia.try:fuchsia-coverage\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
       "-a",
       "--no-verify"
     ],
