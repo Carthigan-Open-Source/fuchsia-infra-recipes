@@ -1180,6 +1180,7 @@
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1217,6 +1218,7 @@
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

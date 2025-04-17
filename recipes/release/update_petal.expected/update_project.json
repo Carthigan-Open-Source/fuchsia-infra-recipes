@@ -587,6 +587,7 @@
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0"
     },
+    "infra_step": true,
     "name": "check for no-op commit: unstaged / ignored files",
     "timeout": 300.0,
     "~followup_annotations": [
@@ -612,6 +613,7 @@
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0"
     },
+    "infra_step": true,
     "name": "check for no-op commit: staged files",
     "timeout": 300.0,
     "~followup_annotations": [

@@ -292,12 +292,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         opts.upstream_ref = opts.upstream_ref or UPSTREAM_REF
         opts.poll_interval_secs = opts.poll_interval_secs or 5 * 60
 
-        # Check to see if there are actually any changes in repo_dir before
-        # continuing.
-        if not self._repo_has_uncommitted_files(repo_dir, opts.commit_untracked):
-            self.m.step.empty("no changes to roll")
-            return None
-
         assert not (
             opts.force_submit and opts.no_tryjobs
         ), "`force_submit` and `no_tryjobs` are mutually exclusive"
@@ -339,6 +333,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             author_override=author_override,
             labels=labels,
         )
+        if not change:
+            # Change would be a no-op.
+            self.m.step.empty("no changes to roll")
+            return None
 
         # TODO: If we ever have a roller that calls attempt_roll multiple times, change the
         # logic below to append to gerrit_changes instead of overwriting it.
@@ -520,6 +518,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             A GerritChange corresponding to the created CL.
         """
         with self.m.context(cwd=repo_dir, infra_steps=True):
+            # Check to see if there are actually any changes in repo_dir before
+            # continuing.
+            if not self._repo_has_uncommitted_files(repo_dir, opts.commit_untracked):
+                return None
+
             if opts.commit_untracked:
                 add_kwargs = dict(add_all=True)
             else:
