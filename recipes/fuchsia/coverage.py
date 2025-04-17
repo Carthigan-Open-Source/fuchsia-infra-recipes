@@ -21,10 +21,15 @@ coverage report based on the coverage data.
 """
 
 import functools
+from urllib.parse import urlparse
 
-from google.protobuf import json_format
+from google.protobuf import json_format, struct_pb2
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_modules.recipe_engine.led.properties import (
@@ -42,6 +47,7 @@ DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/gerrit",
     "fuchsia/gsutil",
+    "fuchsia/jiri",
     "fuchsia/python3",
     "fuchsia/recipe_testing",
     "fuchsia/subbuild",
@@ -62,6 +68,9 @@ PROPERTIES = InputProperties
 
 # The property name for the list of test task ids run by a fuchsia builder.
 TASK_IDS_PROPERTY = "test-swarming-task-ids"
+
+# The output property name for the fuchsia.git revision used by the builder.
+FUCHSIA_REVISION_PROPERTY = "fuchsia_revision"
 
 COVARGS_LOG_LEVEL = "debug"
 COVARGS_OUTPUT_JSON = "covargs-output.json"
@@ -118,6 +127,17 @@ def RunSteps(api, props):
         manifest=props.manifest,
         remote=props.remote,
         rebase_patch=not api.buildbucket_util.is_tryjob,
+    )
+
+    fuchsia_project = checkout.project("fuchsia", name="get fuchsia revision")
+    remote = urlparse(fuchsia_project["remote"])
+    fuchsia_commit = common_pb2.GitilesCommit(
+        host=remote.hostname,
+        project=remote.path.strip("/"),
+        id=fuchsia_project["revision"],
+        # Assumes that the input triggering ref corresponds to a valid fuchsia
+        # ref, which should generally be the case.
+        ref=api.buildbucket.build.input.gitiles_commit.ref,
     )
 
     # Need to run api.build.gen() to generate the tool_paths.json to access the
@@ -293,6 +313,18 @@ def RunSteps(api, props):
     if not summary_files[CLANG_TYPE] and not summary_files[RUST_TYPE]:
         raise api.step.StepFailure("no summary files could be retrieved")
 
+    with api.step.nest("emit fuchsia revision") as pres:
+        pres.properties[FUCHSIA_REVISION_PROPERTY] = fuchsia_commit.id
+
+    if commit_already_processed(api, fuchsia_commit.id):
+        # Make sure not to upload artifacts twice for the same Fuchsia commit,
+        # which could lead to conflicts and weird results in the coverage
+        # dashboard.
+        return RawResult(
+            summary_markdown=f"Already ran for Fuchsia commit {fuchsia_commit.id}",
+            status=common_pb2.SUCCESS,
+        )
+
     api.artifacts.gcs_bucket = props.artifact_gcs_bucket
     # The covargs tool must be run from the build dir since it deals with
     # relative filepaths to the build dir. The build dir is expected to be
@@ -305,6 +337,7 @@ def RunSteps(api, props):
             process_coverage(
                 api=api,
                 checkout_root=checkout.root_dir,
+                fuchsia_commit=fuchsia_commit,
                 covargs_path=orchestration_inputs.covargs,
                 summary_files=summary_files,
                 debug_symbol_url=api.artifacts.debug_symbol_url(),
@@ -341,6 +374,24 @@ def get_output_property(build, property_name):
     if property_name in build.output.properties:
         property_value = build.output.properties[property_name]
     return property_value
+
+
+def commit_already_processed(api, fuchsia_revision: str):
+    builds = api.buildbucket.search(
+        predicate=builds_service_pb2.BuildPredicate(
+            builder=api.buildbucket.build.builder,
+            # Don't restrict the status, as there may be an in-progress build
+            # with the same revision, or a build may have failed *after*
+            # uploading coverage.
+        ),
+        fields=api.buildbucket.DEFAULT_FIELDS | {"output.properties"},
+        step_name="check if commit already processed",
+    )
+    return any(
+        get_output_property(build, FUCHSIA_REVISION_PROPERTY) == fuchsia_revision
+        and build.id != api.buildbucket.build.id
+        for build in builds
+    )
 
 
 def download_artifact(api, artifact_name, bid, errors):
@@ -425,7 +476,7 @@ def upload_incremental(api, test_coverage, build_dir):
 
 
 def upload_absolute(
-    api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit, requests_log
+    api, test_coverage, absolute_coverage_args, build_dir, fuchsia_commit, requests_log
 ):
     tool_path = api.cipd_ensure(
         api.resource("absolute_uploader/coverage_cipd.ensure"),
@@ -438,7 +489,7 @@ def upload_absolute(
         "--absolute_coverage_service_env=prod",
         f"--host={absolute_coverage_args.host}",
         f"--project={absolute_coverage_args.project}",
-        f"--ref={gitiles_commit.ref}",
+        f"--ref={fuchsia_commit.ref}",
         f"--uploader_name={api.buildbucket.build.builder.builder}",
         f"--uploader_id={api.buildbucket.build.id}",
         "--format=LLVM",
@@ -449,14 +500,15 @@ def upload_absolute(
     ]
 
     api.step(
-        f"upload to absolute coverage service for {gitiles_commit.id}",
-        cmd + [f"--commit_id={gitiles_commit.id}"],
+        f"upload to absolute coverage service for {fuchsia_commit.id}",
+        cmd + [f"--commit_id={fuchsia_commit.id}"],
     )
 
 
 def process_coverage(
     api,
     checkout_root,
+    fuchsia_commit,
     covargs_path,
     summary_files,
     debug_symbol_url,
@@ -557,43 +609,36 @@ def process_coverage(
         api.cas_util.upload(temp_dir, step_name="upload temporary files")
 
     # Upload the coverage report to the Chromium coverage service.
-    gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if not is_ctf_coverage:
-        if (
-            not api.buildbucket.build.input.gerrit_changes
-            and gitiles_commit.host
-            and gitiles_commit.project
-            and gitiles_commit.id
-        ):
-            dst = CODE_COVERAGE_PATH.format(
-                type="postsubmit",
-                host=gitiles_commit.host,
-                project=gitiles_commit.project,
-                change=gitiles_commit.id,
-                bucket=api.buildbucket.build.builder.bucket,
-                builder=api.buildbucket.build.builder.builder,
-                id=api.buildbucket.build.id,
-            )
-            step_result = api.gsutil.rsync(
-                name="upload report",
-                src=report_dir,
-                bucket=CODE_COVERAGE_BUCKET,
-                dst=dst,
-                recursive=True,
-                options={
-                    "parallel_process_count": api.platform.cpu_count,
-                    "parallel_thread_count": 1,
-                },
-                multithreaded=True,
-            )
-            step_result.presentation.properties.update(
-                {
-                    "coverage_metadata_gs_paths": [dst],
-                    "mimic_builder_names": [api.buildbucket.build.builder.builder],
-                    "coverage_gs_bucket": CODE_COVERAGE_BUCKET,
-                    "coverage_is_presubmit": False,
-                }
-            )
+    if not is_ctf_coverage and not api.buildbucket.build.input.gerrit_changes:
+        dst = CODE_COVERAGE_PATH.format(
+            type="postsubmit",
+            host=fuchsia_commit.host,
+            project=fuchsia_commit.project,
+            change=fuchsia_commit.id,
+            bucket=api.buildbucket.build.builder.bucket,
+            builder=api.buildbucket.build.builder.builder,
+            id=api.buildbucket.build.id,
+        )
+        step_result = api.gsutil.rsync(
+            name="upload report",
+            src=report_dir,
+            bucket=CODE_COVERAGE_BUCKET,
+            dst=dst,
+            recursive=True,
+            options={
+                "parallel_process_count": api.platform.cpu_count,
+                "parallel_thread_count": 1,
+            },
+            multithreaded=True,
+        )
+        step_result.presentation.properties.update(
+            {
+                "coverage_metadata_gs_paths": [dst],
+                "mimic_builder_names": [api.buildbucket.build.builder.builder],
+                "coverage_gs_bucket": CODE_COVERAGE_BUCKET,
+                "coverage_is_presubmit": False,
+            }
+        )
 
     # Upload the coverage data to the absolute coverage service.
     # TODO(ihuh): Output the coverage.json to the output directory instead of
@@ -645,7 +690,7 @@ def process_coverage(
                     coverage_file,
                     absolute_coverage_args,
                     build_dir,
-                    gitiles_commit,
+                    fuchsia_commit,
                     requests_log,
                 ),
                 max_attempts=3,
@@ -932,6 +977,44 @@ def GenTests(api):
         )
         + api.step_data(f"process builds.get {FIDL_API_MAPPING_LIST}", retcode=1)
         + api.step_data(f"process builds.get {PLASA_LIST}", retcode=1)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "commit_already_processed",
+            tryjob=False,
+        )
+        + properties()
+        + collect_steps
+        + api.subbuild.child_build_steps(
+            builds=[coverage_build, coverage_build_without_tasks],
+            launch_step="launch builders",
+            collect_step="process builds.collect builds",
+        )
+        + api.step_data(
+            "get fuchsia revision",
+            api.jiri.project(
+                [
+                    {
+                        "revision": "abc123",
+                        "remote": "https://fuchsia.googlesource.com/fuchsia",
+                    }
+                ],
+            ),
+        )
+        + api.buildbucket.simulated_search_results(
+            [
+                build_pb2.Build(
+                    id=9813404,
+                    output=build_pb2.Build.Output(
+                        properties=json_format.ParseDict(
+                            {FUCHSIA_REVISION_PROPERTY: "abc123"}, struct_pb2.Struct()
+                        )
+                    ),
+                )
+            ],
+            step_name="check if commit already processed",
+        )
     )
 
     yield (
