@@ -50,10 +50,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             else:
                 ctx = contextlib.nullcontext()
             with ctx as presentation:
-                processed_changes = self._one_iteration(opts, results, dry_run)
-                if presentation and processed_changes:
+                labeled_changes = self._one_iteration(opts, results, dry_run)
+                if presentation and labeled_changes:
                     presentation.step_text = (
-                        f"{pluralize('change', processed_changes)} processed"
+                        f"{pluralize('change', labeled_changes)} approved"
                     )
 
             if not opts.repeat_duration_seconds or self.m.time.time() > finish_time:
@@ -79,12 +79,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         gerrit_hosts = list(opts.gerrit_hosts)
         self.m.random.shuffle(gerrit_hosts)
 
-        processed_changes = []
+        labeled_changes = []
         for gerrit_host in gerrit_hosts:
             with self.m.step.nest(gerrit_host.split("-review")[0]):
-                changes = self._get_eligible_changes(gerrit_host, max_attempts)
-                processed_changes.extend(changes)
-                for change in changes:
+                for change in self._get_eligible_changes(gerrit_host, max_attempts):
                     if not self._check_all_dependencies_submitted(gerrit_host, change):
                         continue
 
@@ -93,10 +91,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     else:
                         self._set_dependency_satisfied(gerrit_host, change)
 
+                    labeled_changes.append(change)
                     results[gerrit_host].append(
                         self._get_change_url(gerrit_host, change)
                     )
-        return processed_changes
+        return labeled_changes
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
