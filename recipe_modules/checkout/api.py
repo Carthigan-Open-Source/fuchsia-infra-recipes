@@ -1231,30 +1231,35 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
         for dependency in dependencies:
             try:
-                details = self.m.gerrit.change_details(
+                changes = self.m.gerrit.change_query(
                     f"get dependency status for {dependency.host_id}:{dependency.change_id}",
-                    dependency.change_id,
+                    # The same Change-Id may appear on multiple branches. Make
+                    # sure to only look at changes on the same branch as the
+                    # current CL.
+                    f"change:{dependency.change_id} branch:{change_details['branch']}",
                     host=dependency.host,
                     query_params=[
                         "ALL_REVISIONS",
                         "CURRENT_COMMIT",
                     ],
                     test_data=self.m.json.test_api.output(
-                        {
-                            "branch": "main",
-                            "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
-                            "project": "fuchsia",
-                            "current_revision": "g7h8i9",
-                            "revisions": {
-                                "g7h8i9": {
-                                    "_number": 9,
-                                    "ref": "refs/changes/00/100/9",
-                                    "commit": {
-                                        "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                        [
+                            {
+                                "branch": "main",
+                                "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                                "project": "fuchsia",
+                                "current_revision": "g7h8i9",
+                                "revisions": {
+                                    "g7h8i9": {
+                                        "_number": 9,
+                                        "ref": "refs/changes/00/100/9",
+                                        "commit": {
+                                            "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                        },
                                     },
                                 },
-                            },
-                        }
+                            }
+                        ]
                     ),
                 ).json.output
             except self.m.step.StepFailure:  # pragma: no cover
@@ -1265,9 +1270,18 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # the internal builders that run on the public CL.
                 continue
 
+            if not changes:  # pragma: no cover
+                raise self.m.step.StepFailure(
+                    "Depends-on footer's referenced CL does not exist"
+                )
+            if len(changes) != 1:  # pragma: no cover
+                raise self.m.step.StepFailure(
+                    "Depends-on footer does not resolve to a unique CL"
+                )
+
             depends_on_patches[key].extend(
                 self._recursively_collect_dependencies(
-                    details, dependency.host, depends_on_patches
+                    changes[0], dependency.host, depends_on_patches
                 )
             )
 

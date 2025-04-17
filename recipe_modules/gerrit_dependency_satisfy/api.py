@@ -83,7 +83,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         for gerrit_host in gerrit_hosts:
             with self.m.step.nest(gerrit_host.split("-review")[0]):
                 for change in self._get_eligible_changes(gerrit_host, max_attempts):
-                    if not self._check_all_dependencies_submitted(gerrit_host, change):
+                    if not self._check_all_dependencies_submitted(
+                        opts, gerrit_host, change
+                    ):
                         continue
 
                     if dry_run:
@@ -167,43 +169,60 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
     def _check_dependency_submitted(
         self,
+        opts: options.Options,
         dependency: Dependency,
         parent_cl_change_id: str,
+        branch: str,
         parent_gerrit_host: str,
     ) -> bool:
-        try:
-            # Fail early if the change_id is malformed
-            if not dependency.change_id.startswith("I"):
-                # The given change_id is malformed
-                message = "is not a valid Depends-on format."
-                self._send_change_id_error_comment(
-                    dependency.change_id,
-                    parent_gerrit_host,
-                    message,
-                    parent_cl_change_id,
-                )
-                return False
-
-            details = self.m.gerrit.change_details(
-                f"get dependency status for {dependency.host_id}:{dependency.change_id}",
+        # Fail early if the change_id is malformed
+        if not dependency.change_id.startswith("I"):
+            # The given change_id is malformed
+            message = "is not a valid Depends-on format."
+            self._send_change_id_error_comment(
                 dependency.change_id,
-                host=dependency.host,
-                # Only attempt one request; if it fails, we'll retry on
-                # a subsequent dependency check iteration.
-                max_attempts=1,
-                timeout=GERRIT_TIMEOUT,
-                test_data=self.m.json.test_api.output({"status": "MERGED"}),
-            ).json.output
+                parent_gerrit_host,
+                message,
+                parent_cl_change_id,
+            )
+            return False
 
-            return details["status"] == "MERGED"
-        except self.m.step.StepFailure:
-            # The given change_id cannot be found
-            # a comment indicating this error will be added to the latest patch
+        if dependency.host not in opts.gerrit_hosts:
+            message = f"uses an invalid Gerrit host shortname {dependency.host_id!r}."
+            self._send_change_id_error_comment(
+                dependency.change_id,
+                parent_gerrit_host,
+                message,
+                parent_cl_change_id,
+            )
+            return False
+
+        changes = self.m.gerrit.change_query(
+            f"get dependency status for {dependency.host_id}:{dependency.change_id}",
+            f"change:{dependency.change_id} branch:{branch}",
+            host=dependency.host,
+            # Only attempt one request; if it fails, we'll retry on
+            # a subsequent dependency check iteration.
+            max_attempts=1,
+            timeout=GERRIT_TIMEOUT,
+            test_data=self.m.json.test_api.output([{"status": "MERGED"}]),
+        ).json.output
+
+        if not changes:
             message = "cannot be found."
             self._send_change_id_error_comment(
                 dependency.change_id, parent_gerrit_host, message, parent_cl_change_id
             )
             return False
+
+        if len(changes) > 1:
+            message = "matches multiple CLs."
+            self._send_change_id_error_comment(
+                dependency.change_id, parent_gerrit_host, message, parent_cl_change_id
+            )
+            return False
+
+        return changes[0]["status"] == "MERGED"
 
     def _check_latest_message_has_bad_depends_on_tag(self, details: Dict[str, Any]):
         current_revision_number = details["current_revision_number"]
@@ -217,7 +236,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         return False
 
     def _check_all_dependencies_submitted(
-        self, gerrit_host: str, change: Change
+        self, opts: options.Options, gerrit_host: str, change: Change
     ) -> bool:
         # If latest message has the BAD_DEPENDS_ON_TAG, the deps are already checked.
         if self._check_latest_message_has_bad_depends_on_tag(change):
@@ -232,8 +251,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         for dependency in dependencies:
             # If any of the dependency is not submitted, we return False
             if not self._check_dependency_submitted(
+                opts,
                 dependency,
                 self.m.url.unquote(change["id"]),
+                self.m.url.unquote(change["branch"]),
                 gerrit_host,
             ):
                 return False

@@ -25,11 +25,15 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    def options(*gerrit_hosts, **kwargs):
+    def options(**kwargs):
         kwargs.setdefault("max_attempts", 1)
         return api.properties(
             gerrit_dependency_satisfy_options=gds_options.Options(
-                gerrit_hosts=gerrit_hosts, **kwargs
+                gerrit_hosts=[
+                    "fuchsia-review.googlesource.com",
+                    "other-review.googlesource.com",
+                ],
+                **kwargs,
             )
         )
 
@@ -56,6 +60,7 @@ def GenTests(api):
                 [
                     {
                         "id": "myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939",
+                        "branch": "main",
                         "project": "myProject",
                         "_number": 3965,
                         "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
@@ -89,27 +94,22 @@ def GenTests(api):
         dep_host=None,
         submitted=True,
         iteration=None,
-        fail=False,
+        num_changes=1,
     ):
         dep_host = dep_host or gerrit_host
-        args = []
-        if not fail:
-            args.append(
-                api.json.output(
-                    {
-                        "id": change_id,
-                        "status": "MERGED" if submitted else "NEW",
-                    }
-                )
-            )
+        changes = [
+            {
+                "id": change_id,
+                "status": "MERGED" if submitted else "NEW",
+            }
+        ] * num_changes
 
         return api.step_data(
             (
                 f"{get_step_prefix(gerrit_host, iteration)}."
                 f"get dependency status for {dep_host}:{change_id}"
             ),
-            *args,
-            retcode=1 if fail else 0,
+            api.json.output(changes),
         )
 
     def set_satisfied(gerrit_host, iteration=None):
@@ -124,10 +124,7 @@ def GenTests(api):
 
     yield (
         api.test("dry_run_multiple")
-        + options(
-            "fuchsia-review.googlesource.com",
-            "other-review.googlesource.com",
-        )
+        + options()
         + api.properties(dry_run=True)
         + change_query_test_data("fuchsia", depends_on=["Iabcdef"])
         + get_dependency_status_test_data(
@@ -143,7 +140,7 @@ def GenTests(api):
 
     yield (
         api.test("test_submission")
-        + options("other-review.googlesource.com")
+        + options()
         + change_query_test_data("other", depends_on=["Iabcdef", "fuchsia: I12345"])
         + get_dependency_status_test_data("other", "Iabcdef", dep_host="other")
         + get_dependency_status_test_data("other", "I12345", dep_host="fuchsia")
@@ -152,7 +149,7 @@ def GenTests(api):
 
     yield (
         api.test("test_submission_change_id_not_found")
-        + options("other-review.googlesource.com")
+        + options()
         + change_query_test_data(
             "other",
             depends_on=["Iabcdef", "fuchsia:I12345"],
@@ -160,23 +157,36 @@ def GenTests(api):
         + get_dependency_status_test_data(
             "other",
             "Iabcdef",
-            fail=True,
+            num_changes=0,
+        )
+        + send_comments("other")
+    )
+
+    yield (
+        api.test("test_submission_change_id_dupes")
+        + options()
+        + change_query_test_data(
+            "other",
+            depends_on=["Iabcdef", "fuchsia:I12345"],
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "Iabcdef",
+            # Multiple changes with the same change ID.
+            num_changes=2,
         )
         + send_comments("other")
     )
 
     yield (
         api.test("already_commented")
-        + options("other-review.googlesource.com")
+        + options()
         + change_query_test_data("other", has_comment_tag=True)
     )
 
     yield (
         api.test("repeat_duration")
-        + options(
-            "other-review.googlesource.com",
-            repeat_duration_seconds=3,
-        )
+        + options(repeat_duration_seconds=3)
         + change_query_test_data(
             "other",
             depends_on=["Iabcdef", "fuchsia:I12345"],
@@ -193,13 +203,23 @@ def GenTests(api):
 
     yield (
         api.test("malformed_depends_on_footer")
-        + options("other-review.googlesource.com")
+        + options()
         + change_query_test_data(
             "other",
             depends_on=[
                 "123",  # Integer IDs are not accepted.
                 "fuchsia:I12345",
             ],
+        )
+        + send_comments("other")
+    )
+
+    yield (
+        api.test("depends_on_footer_disallowed_host")
+        + options()
+        + change_query_test_data(
+            "other",
+            depends_on=["disallowed-host:I12345"],
         )
         + send_comments("other")
     )

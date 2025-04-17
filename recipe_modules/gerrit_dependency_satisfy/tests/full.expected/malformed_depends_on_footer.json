@@ -1,18 +1,18 @@
 [
   {
     "cmd": [],
-    "name": "other"
+    "name": "fuchsia"
   },
   {
     "cmd": [],
-    "name": "other.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "fuchsia.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "other.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "fuchsia.ensure infra/tools/luci/gerrit/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -29,7 +29,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "other.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "fuchsia.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
@@ -38,7 +38,7 @@
   },
   {
     "cmd": [],
-    "name": "other.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -56,7 +56,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "name": "other.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -75,7 +75,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "other.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -96,6 +96,41 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-query",
       "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"params\": {\"o\": [\"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "fuchsia.get changes",
+    "timeout": 120.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"CURRENT_COMMIT\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ],@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "other"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
+      "change-query",
+      "-host",
       "https://other-review.googlesource.com",
       "-input",
       "{\"params\": {\"o\": [\"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
@@ -110,6 +145,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 3965,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision\": \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision_number\": 2,@@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\",@@@",
