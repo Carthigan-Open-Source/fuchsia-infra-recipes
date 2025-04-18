@@ -66,10 +66,8 @@ def RunSteps(
         api.platform_util.platform(props.platform) if props.platform else host_platform
     )
     staging_dir = api.path.start_dir
-    pkg_dir = staging_dir.joinpath("llvm_install")
+    pkg_dir = staging_dir / "lldb_install"
     api.file.ensure_directory("create pkg dir", pkg_dir)
-    lldb_pkg_dir = staging_dir / "lldb_install"
-    api.file.ensure_directory("create lldb pkg dir", lldb_pkg_dir)
     manifest = Manifest()
 
     cipd_dir = ensure_llvm_deps_prebuilts(
@@ -240,7 +238,7 @@ def RunSteps(
                 python_major_minor = host_dep_libs.cpython.python_major_minor
 
             if should_fetch_cpython:
-                cpython_install_dir = lldb_pkg_dir / "python3"
+                cpython_install_dir = pkg_dir / "python3"
                 api.file.ensure_directory(
                     "create cpython install dir", cpython_install_dir
                 )
@@ -420,7 +418,7 @@ def RunSteps(
                 ninja_jobs=ninja_jobs,
                 build_dir=build_dir,
             )
-            env_install["DESTDIR"] = lldb_pkg_dir
+            env_install["DESTDIR"] = pkg_dir
             targets = ["install-debugger-distribution"]
             with api.context(env=env_install):
                 api.ninja(
@@ -436,7 +434,7 @@ def RunSteps(
         with api.step.nest("upload"), api.context(env=env):
             api.toolchain.generate_license(
                 llvm_dir=llvm_dir,
-                pkg_dir=lldb_pkg_dir,
+                pkg_dir=pkg_dir,
                 projects=["clang", "llvm"],
                 libxml2_src_dir=host_dep_libs.libxml2.src_dir,
                 zlib_src_dir=host_dep_libs.zlib.src_dir,
@@ -455,7 +453,7 @@ def RunSteps(
                 ),
                 is_lldb=True,
             )
-            api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
+            api.cas_util.upload(pkg_dir, output_property="lldb_isolated")
 
         with api.step.nest("test lldb"), api.context(env=env):
             xfail_tests = [

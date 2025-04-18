@@ -9,33 +9,6 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/llvm_install"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "create pkg dir"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
       "[START_DIR]/lldb_install"
     ],
     "infra_step": true,
@@ -51,7 +24,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "create lldb pkg dir"
+    "name": "create pkg dir"
   },
   {
     "cmd": [],
@@ -1337,7 +1310,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\n  \"directories\": {\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/make/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:4.3-----\"\n        },\n        \"infra/3pp/tools/swig/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/binutils-gdb\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/binutils-gdb/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:903\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/clang\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
-      "[START_DIR]/llvm_install/source_manifest.json"
+      "[START_DIR]/lldb_install/source_manifest.json"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -18254,7 +18227,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/lldb.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/lldb/linux-amd64\", \"root\": \"[START_DIR]/llvm_install\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/lldb.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/lldb/linux-amd64\", \"root\": \"[START_DIR]/lldb_install\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/lldb.pkg",
       "-hash-algo",
