@@ -94,7 +94,19 @@ class ShacApi(recipe_api.RecipeApi):
         with self.m.step.nest("report shac findings"):
             findings, errors_by_check = self._convert_findings(step.proto.output, root)
             if emit_comments and self.m.buildbucket.build.input.gerrit_changes:
-                self.m.findings.upload_findings(findings)
+                self.m.findings.upload_findings(
+                    [
+                        f
+                        for f in findings
+                        # The only point of uploading findings is to add Gerrit
+                        # comments, but no comments will be added for unchanged
+                        # files anyway, so filter them out.
+                        if (
+                            f.location.file_path.startswith("/")
+                            or f.location.file_path in self._changed_files(root)
+                        )
+                    ]
+                )
 
         if not step.retcode:
             return
