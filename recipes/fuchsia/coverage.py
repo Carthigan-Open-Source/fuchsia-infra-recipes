@@ -316,7 +316,9 @@ def RunSteps(api, props):
     with api.step.nest("emit fuchsia revision") as pres:
         pres.properties[FUCHSIA_REVISION_PROPERTY] = fuchsia_commit.id
 
-    if commit_already_processed(api, fuchsia_commit.id):
+    if not api.buildbucket.build.input.gerrit_changes and commit_already_processed(
+        api, fuchsia_commit.id
+    ):
         # Make sure not to upload artifacts twice for the same Fuchsia commit,
         # which could lead to conflicts and weird results in the coverage
         # dashboard.
@@ -386,6 +388,9 @@ def commit_already_processed(api, fuchsia_revision: str):
         ),
         fields=api.buildbucket.DEFAULT_FIELDS | {"output.properties"},
         step_name="check if commit already processed",
+        # If the commit has already been processed then the most recent build
+        # should have the commit, but query a bit further back just in case.
+        limit=10,
     )
     return any(
         get_output_property(build, FUCHSIA_REVISION_PROPERTY) == fuchsia_revision
