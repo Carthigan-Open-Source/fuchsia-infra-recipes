@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
+import functools
 from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
@@ -57,63 +58,70 @@ def RunSteps(api, props):
     element_type = props.element_type or "project"
 
     with api.context(cwd=project_path):
-        with api.step.nest("edit manifest"):
-            # Read the remote URL of the repo we're rolling from.
-            origin_manifest_element = api.jiri.read_manifest_element(
-                manifest=props.import_in,
-                element_type=element_type,
-                element_name=props.import_from,
-            )
-
-            roll_from_repo = origin_manifest_element.get("remote")
-            if not roll_from_repo:
-                raise api.step.StepFailure("manifest element missing 'remote' field")
-
-            roll_from_repo = api.sso.sso_to_https(roll_from_repo)
-
-            old_rev = origin_manifest_element["revision"]
-            new_rev = api.git_roll_util.resolve_new_revision(
-                roll_from_repo, props.default_ref
-            )
-            assert new_rev, "failed to resolve commit to roll"
-
-            if old_rev == new_rev:
-                api.step.empty("nothing to roll", step_text="manifest up-to-date")
-                return api.auto_roller.nothing_to_roll()
-
-            if element_type == "project":
-                api.jiri.edit_manifest(
-                    props.import_in,
-                    projects={props.import_from: new_rev},
-                )
-            elif element_type == "import":
-                api.jiri.edit_manifest(
-                    props.import_in,
-                    imports={props.import_from: new_rev},
-                )
-            else:
-                raise Exception("no element_type specified")  # pragma nocover
-
-        origin_url = origin_manifest_element.get("gerrithost")
-        origin_host = None
-        if origin_url:
-            origin_host = urlparse(origin_url).netloc
-            assert (
-                origin_host
-            ), f"gerrithost returned by jiri is not a valid URL: {origin_url!r}"
-
-        roll = api.git_roll_util.get_roll(
-            repo_url=roll_from_repo,
-            repo_short_name=props.import_from,
-            old_rev=old_rev,
-            new_rev=new_rev,
-            gerrit_host=origin_host,
+        # Read the remote URL of the repo we're rolling from.
+        origin_manifest_element = api.jiri.read_manifest_element(
+            manifest=props.import_in,
+            element_type=element_type,
+            element_name=props.import_from,
         )
 
-        pres = api.step.empty("roll output properties").presentation
-        pres.properties[f"{props.import_in}[{props.import_from}]"] = (
-            roll.output_property()
-        )
+    roll_from_repo = origin_manifest_element.get("remote")
+    if not roll_from_repo:
+        raise api.step.StepFailure("manifest element missing 'remote' field")
+
+    roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+
+    old_rev = origin_manifest_element["revision"]
+    new_rev = api.git_roll_util.resolve_new_revision(roll_from_repo, props.default_ref)
+    assert new_rev, "failed to resolve commit to roll"
+
+    # git_roll_util.get_roll() resolves the Gerrit host from the remote if
+    # the Gerrit host is None.
+    origin_gerrit_host = None
+    if origin_gerrit_host := origin_manifest_element.get("gerrithost"):
+        origin_gerrit_host = urlparse(origin_gerrit_host).netloc
+        assert (
+            origin_gerrit_host
+        ), f"gerrithost returned by jiri is not valid for project: {origin_manifest_element!r}"
+
+    if old_rev == new_rev:
+        api.step.empty("nothing to roll", step_text="manifest up-to-date")
+        return api.auto_roller.nothing_to_roll()
+
+    roll = api.git_roll_util.get_roll(
+        repo_url=roll_from_repo,
+        repo_short_name=props.import_from,
+        old_rev=old_rev,
+        new_rev=new_rev,
+        gerrit_host=origin_gerrit_host,
+    )
+
+    pres = api.step.empty("roll output properties").presentation
+    pres.properties[f"{props.import_in}[{props.import_from}]"] = roll.output_property()
+
+    # For force-submit rolls, create a separate CL for each commit to roll. This
+    # makes blamelists and dashboards more consistent and easier to read.
+    #
+    # We set a cap on the number of separate roll CLs to limit the risk of
+    # Gerrit upload timeouts and other failure modes that might result from
+    # trying to operate on too many CLs at a time.
+    if props.roll_options.force_submit and len(roll.commits) < 25:
+        rolls = roll.split()
+    else:
+        rolls = [roll]
+    del roll
+
+    if element_type == "project":
+        edit_manifest_kwarg = "projects"
+    elif element_type == "import":
+        edit_manifest_kwarg = "imports"
+    else:  # pragma: nocover
+        raise ValueError(f"invalid element_type {element_type!r}")
+
+    def commit_edit(roll):
+        with api.step.nest(f"roll {roll.new_revision}"), api.context(cwd=project_path):
+            kwargs = {edit_manifest_kwarg: {props.import_from: roll.new_revision}}
+            api.jiri.edit_manifest(props.import_in, **kwargs)
 
         author_override = api.git_roll_util.get_author_override(roll)
         commit_message = api.roll_commit_message.format(
@@ -121,23 +129,22 @@ def RunSteps(api, props):
             commit_divider=props.commit_divider,
             send_comment=props.send_comment,
         )
+        return commit_message, author_override
 
-        # Land the changes.
-        change = api.auto_roller.attempt_roll(
-            props.roll_options,
-            repo_dir=project_path,
-            commit_message=commit_message,
-            author_override=author_override,
-            raise_on_failure=False,
-        )
+    change = api.auto_roller.attempt_roll(
+        props.roll_options,
+        repo_dir=project_path,
+        edits=[functools.partial(commit_edit, roll) for roll in rolls],
+        raise_on_failure=False,
+    )
 
-        return api.auto_roller.raw_result(change)
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
-    def properties(dry_run=False, **kwargs):
+    def properties(dry_run=False, force_submit=False, **kwargs):
         props = dict(
             project="integration",
             manifest="minimal",
@@ -150,6 +157,7 @@ def GenTests(api):
                 remote="https://fuchsia.googlesource.com/integration",
                 roller_owners=["nobody@google.com", "noreply@google.com"],
                 dry_run=dry_run,
+                force_submit=force_submit,
             ),
             element_type="project",
         )
@@ -163,7 +171,6 @@ def GenTests(api):
     def read_manifest_element(output):
         return api.jiri.read_manifest_element(
             element_name="fuchsia",
-            nesting="edit manifest",
             test_output=output,
         )
 
@@ -193,7 +200,7 @@ def GenTests(api):
             }
         )
         # We should fall back to using gitiles to resolve the revision.
-        + api.git.get_remote_branch_head("edit manifest.git ls-remote", DEFAULT_NEW_REV)
+        + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
         + api.gitiles.log("log fuchsia", "A", add_change_id=True)
         + api.auto_roller.success()
     )
@@ -273,6 +280,18 @@ def GenTests(api):
             add_change_id=True,
         )
         + api.auto_roller.success()
+    )
+
+    yield (
+        test("multi_commit_roll")
+        + properties(force_submit=True)
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            }
+        )
+        + api.gitiles.log("log fuchsia", "A", n=3, add_change_id=True)
     )
 
     # Test a successful roll of fuchsia into integration.

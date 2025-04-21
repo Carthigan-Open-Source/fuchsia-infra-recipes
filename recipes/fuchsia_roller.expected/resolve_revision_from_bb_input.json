@@ -569,10 +569,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "edit manifest"
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -600,62 +596,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifest.read manifest for fuchsia",
+    "name": "read manifest for fuchsia",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "edit",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-project",
-      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "stem"
-    ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "edit manifest.jiri edit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
@@ -683,7 +629,6 @@
       "RECIPE_MODULE[fuchsia::gitiles]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -723,7 +668,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -755,7 +699,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -796,7 +739,6 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "123abc..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -931,7 +873,6 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -971,7 +912,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1003,7 +943,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1044,7 +983,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1084,7 +1022,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1124,7 +1061,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1158,6 +1094,59 @@
     "name": "roll output properties",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@stem[fuchsia]@{\"name\": \"fuchsia\", \"new\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", \"old\": \"123abc\", \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"}@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "roll fc4dc762688d2263b254208f444f5c0a4b91bc07"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "edit",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-project",
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "stem"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "roll fc4dc762688d2263b254208f444f5c0a4b91bc07.jiri edit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -1532,7 +1521,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {

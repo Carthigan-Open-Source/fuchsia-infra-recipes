@@ -7,7 +7,7 @@ import enum
 import itertools
 import re
 import textwrap
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence, Tuple
 
 import attr
 
@@ -94,6 +94,12 @@ class _ChangeId:
 
 # Represents the Gerrit change_details response format.
 ChangeDetails = dict[str, Any]
+
+# Type for `author_override` arguments.
+AuthorOverride = Optional[git_api.Author]
+
+# Type for `edits` arguments.
+EditFunc = Callable[[], Tuple[str, AuthorOverride]]
 
 
 @attr.s
@@ -215,8 +221,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self,
         opts: Options,
         repo_dir: config_types.Path,
-        commit_message: str,
-        author_override: Optional[git_api.Author] = None,
+        commit_message: Optional[str] = None,
+        author_override: AuthorOverride = None,
+        edits: Sequence[EditFunc] = (),
         raise_on_failure: bool = True,
         wait_for_presubmit: bool = True,
     ) -> Optional[GerritChange]:
@@ -274,6 +281,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
             author_override (dict): Dict representation of a git.Commit_User
                 containing name and email keys. If specified, override the
                 author of the commit.
+            edits (seq of EditFunc): List of functions that make changes to the
+                repository and should each generate a separate commit to roll,
+                returning the desired commit message and author override. This
+                is useful when it's desired to roll multiple commits as separate
+                roll changes instead of squashed into one roll change. Only
+                supported for force_submit rollers.
             raise_on_failure (bool): Whether to raise an exception if the
                 roll fails.
             wait_for_presubmit (bool): Whether to wait for presubmit to complete.
@@ -282,21 +295,27 @@ class AutoRollerApi(recipe_api.RecipeApi):
             A GerritChange corresponding to the roll CL created, or None if
             there were no changes to roll.
         """
-        # Make a copy of `opts` so we can modify it without affecting the
-        # caller.
         opts = self._opts_with_defaults(opts)
+
+        if edits:
+            assert not author_override, "author_override cannot be set with edits"
+            assert not commit_message, "commit_message cannot be set with edits"
+            # Things get complicated if we need to monitor CQ for a whole stack
+            # of changes, so only allow edits for force-submit rolls for now.
+            assert (
+                len(edits) == 1 or opts.force_submit
+            ), "multiple edits are only supported for force-submit rolls"
+        else:
+            assert commit_message, "commit_message is required if edits is unspecified"
+            # Default is a no-op edit, assumes that the caller has already made
+            # the desired changes.
+            edits = [lambda: (commit_message, author_override)]
 
         # Create the change both locally and remotely and push, applying the
         # specified labels (which will trigger CQ if the Commit-Queue label is
         # set).
-        change = self._create_gerrit_change(
-            opts,
-            repo_dir=repo_dir,
-            commit_message=commit_message,
-            author_override=author_override,
-        )
-        if not change:
-            # Change would be a no-op.
+        changes = self._create_gerrit_changes(opts, repo_dir=repo_dir, edits=edits)
+        if not changes:
             self.m.step.empty("no changes to roll")
             return None
 
@@ -304,7 +323,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # logic below to append to gerrit_changes instead of overwriting it.
         with self.m.step.nest("output gerrit change id") as pres:
             pres.properties["gerrit_changes"] = [
-                {"host": change.host, "change_id": str(change.id)},
+                {"host": change.host, "change_id": str(change.id)} for change in changes
             ]
 
         # If not setting Commit-Queue on upload we shouldn't try to clear it
@@ -313,17 +332,25 @@ class AutoRollerApi(recipe_api.RecipeApi):
         clear_commit_queue = opts.labels_to_set.get("Commit-Queue", True)
 
         if opts.force_submit:
-            change.presubmit_result = PresubmitResult.SKIPPED
-            if opts.dry_run:
-                self._ensure_abandoned(
-                    change,
-                    reason="would force-submit",
-                    notify_option=opts.cl_notify_option,
-                    clear_commit_queue=clear_commit_queue,
-                )
-            else:
-                self._force_submit(change)
-            return change
+            for change in changes:
+                change.presubmit_result = PresubmitResult.SKIPPED
+                if opts.dry_run:
+                    self._ensure_abandoned(
+                        change,
+                        reason="would force-submit",
+                        notify_option=opts.cl_notify_option,
+                        clear_commit_queue=clear_commit_queue,
+                    )
+            # Submitting the top change of the stack should cause the rest to be
+            # submitted as well.
+            if not opts.dry_run:
+                self._force_submit(changes[-1])
+            return changes[-1]
+
+        assert (
+            len(changes) == 1
+        ), "unexpectedly got multiple changes in non-force-submit mode"
+        change = changes.pop()
 
         # If uploading the CL for manual review or wait_for_presubmit is set to False, don't wait for CQ,
         # and don't try to submit/abandon.
@@ -432,6 +459,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
         opts.upstream_ref = opts.upstream_ref or DEFAULT_UPSTREAM_REF
         opts.poll_interval_secs = opts.poll_interval_secs or 5 * 60
 
+        # The main reason *not* to create unique change IDs is to be able to
+        # detect and restore previous identical roll CLs in order to reuse their
+        # passed tryjobs. However, force-submitted CLs don't run any tryjobs, so
+        # there's little point in trying to reuse old identical CLs, and very
+        # unlikely for old identical CLs to exist anyway since it's out of the
+        # ordinary for a force-submit roll to fail after uploading a CL but
+        # before submitting.
+        if opts.force_submit:
+            opts.create_unique_change_id = True
+
         # Shadowed builds are builds manually launched by led and may be run
         # with unreviewed recipe changes. Since roller service accounts have
         # elevated permissions, shadow builds of rollers often use different
@@ -489,78 +526,100 @@ class AutoRollerApi(recipe_api.RecipeApi):
             staged_result.stdout.strip()
         )
 
-    def _create_gerrit_change(
+    def _create_gerrit_changes(
         self,
         opts: Options,
         repo_dir: config_types.Path,
-        commit_message: str,
-        author_override: Optional[git_api.Author],
-    ) -> GerritChange:
+        edits: Sequence[EditFunc],
+    ) -> Sequence[GerritChange]:
         """Creates a Gerrit change containing modified files under repo_dir.
 
         Returns:
-            A GerritChange corresponding to the created CL.
+            GerritChanges corresponding to the created CLs.
         """
+        change_ids = []
         with self.m.context(cwd=repo_dir, infra_steps=True):
-            # Check to see if there are actually any changes in repo_dir before
-            # continuing.
-            if not self._repo_has_uncommitted_files(repo_dir, opts.commit_untracked):
-                return None
+            for do_edit in edits:
+                with self.m.context(infra_steps=False):
+                    commit_message, author_override = do_edit()
+                    assert (
+                        commit_message
+                    ), "edit function didn't return a commit message"
 
-            if opts.commit_untracked:
-                add_kwargs = dict(add_all=True)
-            else:
-                add_kwargs = dict(only_tracked=True)
-            self.m.git.add(**add_kwargs)
+                # Check to see if there are actually any changes in repo_dir before
+                # continuing.
+                if not self._repo_has_uncommitted_files(
+                    repo_dir, opts.commit_untracked
+                ):
+                    continue
 
-            change_id, dupe_details = self._find_usable_change_id(opts)
+                if opts.commit_untracked:
+                    add_kwargs = dict(add_all=True)
+                else:
+                    add_kwargs = dict(only_tracked=True)
+                self.m.git.add(**add_kwargs)
 
-            if dupe_details and opts.dry_run:
-                # If we've already done a CQ dry run with these changes, it's
-                # likely a waste of resources to do additional dry runs.
-                self.m.step.empty("no new changes to dry-run")
-                presubmit_result = None
-                if not opts.force_submit:
-                    presubmit_result = self._cq_dry_run_result(dupe_details)
-                return GerritChange(
-                    api=self.m,
-                    remote=opts.remote,
-                    upstream_ref=opts.upstream_ref,
-                    id=change_id,
-                    dry_run=opts.dry_run,
-                    presubmit_result=presubmit_result,
-                    last_seen_status=dupe_details["status"],
+                change_id, dupe_details = self._find_usable_change_id(opts)
+
+                if dupe_details and opts.dry_run:
+                    assert (
+                        len(edits) == 1
+                    ), "found dupe but have multiple edits to apply"
+                    # If we've already done a CQ dry run with these changes, it's
+                    # likely a waste of resources to do additional dry runs.
+                    self.m.step.empty("no new changes to dry-run")
+                    change = GerritChange(
+                        api=self.m,
+                        remote=opts.remote,
+                        upstream_ref=opts.upstream_ref,
+                        id=change_id,
+                        dry_run=opts.dry_run,
+                        presubmit_result=self._cq_dry_run_result(dupe_details),
+                        last_seen_status=dupe_details["status"],
+                    )
+                    return [change]
+
+                if len(commit_message.splitlines()) == 1:
+                    # Make sure we have a blank line after the commit message title.
+                    commit_message += "\n"
+                commit_message += "".join(
+                    "\n" + footer
+                    for footer in self._commit_message_footers(opts, change_id)
                 )
 
-            if len(commit_message.splitlines()) == 1:
-                # Make sure we have a blank line after the commit message title.
-                commit_message += "\n"
-            commit_message += "".join(
-                "\n" + footer
-                for footer in self._commit_message_footers(opts, change_id)
-            )
+                self.m.git.commit(
+                    message=commit_message,
+                    author_override=author_override,
+                    all_tracked=True,
+                    # Skip hooks because we've already added a Change-Id footer.
+                    no_verify=True,
+                )
+                change_ids.append(change_id)
 
-            self.m.git.commit(
-                message=commit_message,
-                author_override=author_override,
-                all_tracked=True,
-                # Skip hooks because we've already added a Change-Id footer.
-                no_verify=True,
-            )
+            # None of the edits had any effect.
+            if not change_ids:
+                return []
 
             push_step, upstream_ref = self._push(opts)
             # Update the branch in case the push got redirected.
-            change_id.branch = upstream_ref
+            for change_id in change_ids:
+                change_id.branch = upstream_ref
 
-            change = GerritChange(
-                api=self.m,
-                remote=opts.remote,
-                upstream_ref=upstream_ref,
-                id=change_id,
-                dry_run=opts.dry_run,
-            )
-            push_step.presentation.links[GERRIT_LINK_NAME] = change.url
-            return change
+            changes = [
+                GerritChange(
+                    api=self.m,
+                    remote=opts.remote,
+                    upstream_ref=upstream_ref,
+                    id=change_id,
+                    dry_run=opts.dry_run,
+                )
+                for change_id in change_ids
+            ]
+            # Only necessary to link the top change of the stack. Any other
+            # changes in the stack will be shown in the relation chain side
+            # panel in Gerrit.
+            push_step.presentation.links[GERRIT_LINK_NAME] = changes[-1].url
+            return changes
 
     def _commit_message_footers(self, opts: Options, change_id: _ChangeId) -> list[str]:
         footers = [
@@ -638,6 +697,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 change_id = self._full_change_id(
                     gerrit_project, opts.upstream_ref, partial_change_id
                 )
+                # No point in doing a search for identical rolls, we already
+                # know this change ID is unique.
+                if opts.create_unique_change_id:
+                    return change_id, None
 
             # Check to see if there's an existing identical roll CL that the roller
             # abandoned (probably because it failed in CQ).

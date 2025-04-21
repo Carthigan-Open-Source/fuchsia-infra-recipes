@@ -423,10 +423,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "edit manifest"
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -442,9 +438,8 @@
       "stem"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
-    "name": "edit manifest.read manifest for fuchsia",
+    "name": "read manifest for fuchsia",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
@@ -462,7 +457,6 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "refs/heads/main"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -472,49 +466,11 @@
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0"
     },
-    "name": "edit manifest.git ls-remote",
+    "name": "git ls-remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@fc4dc762688d2263b254208f444f5c0a4b91bc07\tarbitrary@@@",
       "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "edit",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-project",
-      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "stem"
-    ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
-    "name": "edit manifest.jiri edit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -539,7 +495,6 @@
       "RECIPE_MODULE[fuchsia::gitiles]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
     "~followup_annotations": [
@@ -567,7 +522,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
@@ -587,7 +541,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
@@ -616,7 +569,6 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "123abc..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "log fuchsia",
     "timeout": 300.0,
@@ -739,7 +691,6 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
@@ -767,7 +718,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -787,7 +737,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -816,7 +765,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "get gerrit change numbers.change details for 3e30158",
     "timeout": 600,
@@ -844,7 +792,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "get gerrit change numbers.change details for 3380b83",
     "timeout": 600,
@@ -872,7 +819,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "get gerrit change numbers.change details for 363caa9",
     "timeout": 600,
@@ -894,6 +840,47 @@
     "name": "roll output properties",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@stem[fuchsia]@{\"name\": \"fuchsia\", \"new\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", \"old\": \"123abc\", \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"}@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "roll fc4dc762688d2263b254208f444f5c0a4b91bc07"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "edit",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-project",
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "stem"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "name": "roll fc4dc762688d2263b254208f444f5c0a4b91bc07.jiri edit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
   },
   {
@@ -1160,7 +1147,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "name": "check for completion.check if done (0)",
     "timeout": 600,

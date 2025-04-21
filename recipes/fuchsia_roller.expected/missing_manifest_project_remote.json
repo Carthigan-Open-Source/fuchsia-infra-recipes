@@ -569,13 +569,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "edit manifest",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -603,9 +596,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifest.read manifest for fuchsia",
+    "name": "read manifest for fuchsia",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",

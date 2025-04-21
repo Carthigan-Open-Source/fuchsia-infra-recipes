@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import abc
 import dataclasses
 import re
 from typing import Callable, List, Optional, Sequence, TypedDict, Union
@@ -134,7 +133,6 @@ def _sanitize_lines(
     """
     sanitized_lines = []
     for line in lines:
-        lowercase_line = line.lower()
         # Rolls and relands contain the original commit message with each line
         # prefixed with "> " (likewise, a reland of a reland will contain
         # double-prefixed lines). Bugdroid disregards the prefix when finding
@@ -158,6 +156,7 @@ class Roll(roll_commit_message_api.BaseRoll):
     repo_short_name: str
     old_revision: str
     new_revision: str
+    # Commits are listed in descending order (newest first).
     commits: List[Commit] = dataclasses.field(default_factory=list)
 
     def short_name(self) -> str:
@@ -219,6 +218,26 @@ class Roll(roll_commit_message_api.BaseRoll):
             repo=self.repo_url,
         )
 
+    def split(self) -> list[Roll]:
+        """Split the roll into multiple per-commit rolls.
+
+        The rolls are ordered from oldest to newest.
+        """
+        res = []
+        prev_revision = self.old_revision
+        for commit in reversed(self.commits):
+            res.append(
+                Roll(
+                    repo_url=self.repo_url,
+                    repo_short_name=self.repo_short_name,
+                    old_revision=prev_revision,
+                    new_revision=commit.hash,
+                    commits=[commit],
+                )
+            )
+            prev_revision = commit.hash
+        return res
+
     def output_property(self) -> dict[str, str]:
         return {
             "name": self.short_name(),
@@ -237,6 +256,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
     BackwardsRollError = BackwardsRollError
     Roll = Roll
+    Commit = Commit
 
     def get_roll(
         self,
