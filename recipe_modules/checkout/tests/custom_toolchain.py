@@ -8,6 +8,9 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from google.protobuf import json_format as jsonpb
+
 
 def RunSteps(api):
     checkout = api.checkout.fuchsia_with_options(
@@ -32,6 +35,13 @@ def GenTests(api):
                 "qemu": {"cas_digest": "ghi"},
                 "rust_toolchain": {"cipd_version": "git_revision:deadbeef"},
                 "pgo_profile": {"cas_digest": "jkl"},
+                "gitiles_commit": jsonpb.MessageToDict(
+                    common_pb2.GitilesCommit(
+                        host="fuchsia.googlesource.com",
+                        project="foo",
+                        id="deadbeef",
+                    )
+                ),
             }
-        }
+        },
     )

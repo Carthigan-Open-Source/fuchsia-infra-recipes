@@ -656,7 +656,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change = None
         patches = []  # Details of projects to patch (used in CQ).
         dep_patches = []  # Details of dependencies to patch (used in CQ).
-        overrides = []  # Details of projects to override (used in local CI).
         if build_input.gerrit_changes:
             assert (
                 len(build_input.gerrit_changes) == 1
@@ -732,26 +731,22 @@ class CheckoutApi(recipe_api.RecipeApi):
             is_manifest_commit = commit_remote == remote
             if is_manifest_commit:
                 base_manifest_revision = commit.id
-            else:
-                if not base_manifest_revision:
-                    base_manifest_revision = self._resolve_branch_head(remote, "main")
-                # In order to identify a project to override, jiri keys on both
-                # the project name and the remote source repository (not to be
-                # confused with `remote`, the manifest repository). Doing this
-                # correctly would require finding the commit's remote in the
-                # transitive imports of the jiri manifest. But those transitive
-                # imports aren't available until we run "jiri update", and doing
-                # that twice is slow, so we rely on:
-                # 1. The convention that the name of the jiri project
-                #    is the same as commit.project.
-                # 2. The hope that the URL scheme of the commit remote is the
-                #    same as that of the manifest remote.
-                overrides.append(
-                    {
-                        "project": commit.project,  # See 1. above
-                        "remote": commit_remote,
-                        "new_revision": commit.id,
-                    }
+            # Fail noisily if someone triggers a build on a commit in a repo
+            # other than the root manifest repo, since the commit would be
+            # ignored, which would probably be surprising.
+            #
+            # Don't fail in two cases:
+            # 1. The build input contains Gerrit changes. recipe_wrapper
+            #    automatically resolves a Gitiles commit based on Gerrit changes,
+            #    so if there's a Gitiles commit it may not have been set by a
+            #    human.
+            # 2. We're running recipe unit tests, since it doesn't matter as much
+            #    there and it would make unit tests much more fragile.
+            elif (
+                not build_input.gerrit_changes and not self._test_data.enabled
+            ):  # pragma nocover
+                raise self.m.step.StepFailure(
+                    "Triggering commit is not the root manifest repository"
                 )
         if not base_manifest_revision:
             # If we haven't resolved the base manifest revision by this point,
@@ -787,9 +782,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             revision=base_manifest_revision,
             overwrite=use_incremental_cache,
         )
-
-        for override in overrides:
-            self.m.jiri.override(**override)
 
         # Resets the checkout to make sure that nothing remains in the cache
         # from a previous build.
