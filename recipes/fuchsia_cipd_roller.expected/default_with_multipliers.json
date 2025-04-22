@@ -861,6 +861,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "edit manifests.check package uploader.pkgA",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -884,9 +891,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploader.cipd describe pkgA",
+    "name": "edit manifests.check package uploader.pkgA.cipd describe pkgA",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -926,6 +933,20 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "edit manifests.check package uploader.pkgA.allowlist empty",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "edit manifests.check package uploader.pkgB",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -949,9 +970,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploader.cipd describe pkgB",
+    "name": "edit manifests.check package uploader.pkgB.cipd describe pkgB",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -991,6 +1012,20 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "edit manifests.check package uploader.pkgB.allowlist empty",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "edit manifests.check package uploader.pkgC",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -1014,9 +1049,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploader.cipd describe pkgC",
+    "name": "edit manifests.check package uploader.pkgC.cipd describe pkgC",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -1053,6 +1088,13 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "edit manifests.check package uploader.pkgC.allowlist empty",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

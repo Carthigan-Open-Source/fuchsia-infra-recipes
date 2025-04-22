@@ -1456,6 +1456,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure subdir1/b/cipd is latest.check package uploader.path/to/tool",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -1478,9 +1485,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure subdir1/b/cipd is latest.check package uploader.cipd describe path/to/tool",
+    "name": "ensure subdir1/b/cipd is latest.check package uploader.path/to/tool.cipd describe path/to/tool",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -1517,6 +1524,13 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure subdir1/b/cipd is latest.check package uploader.path/to/tool.allowlist empty",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

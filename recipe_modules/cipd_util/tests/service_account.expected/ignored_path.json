@@ -1,0 +1,23 @@
+[
+  {
+    "cmd": [],
+    "name": "check package uploader"
+  },
+  {
+    "cmd": [],
+    "name": "check package uploader.fuchsia/infra/roller-tests/foo",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check package uploader.fuchsia/infra/roller-tests/foo.ignoring",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

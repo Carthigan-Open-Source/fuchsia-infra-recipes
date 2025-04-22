@@ -102,14 +102,14 @@ def GenTests(api):
         )
         + api.cipd_ensure.update_packages(f"update {ensure_file}", packages)
         + api.override_step_data(
-            f"check package uploader.cipd describe {packages[0]}",
+            f"check package uploader.{packages[0]}.cipd describe {packages[0]}",
             api.cipd.example_describe(
                 packages[0],
                 user="user:service@fuchsia-service-accounts.iam.gserviceaccount.com",
             ),
         )
         + api.override_step_data(
-            f"check package uploader.cipd describe {packages[1]}",
+            f"check package uploader.{packages[1]}.cipd describe {packages[1]}",
             api.cipd.example_describe(
                 packages[1],
                 user="user:service@fuchsia-service-accounts.iam.gserviceaccount.com",

@@ -1,9 +1,13 @@
 [
   {
     "cmd": [],
-    "name": "check package uploader",
+    "name": "check package uploader"
+  },
+  {
+    "cmd": [],
+    "name": "check package uploader.fuchsia/test/package",
     "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -12,7 +16,7 @@
       "describe",
       "fuchsia/test/package",
       "-version",
-      "version_error",
+      "version_sa_authorized",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -29,9 +33,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check package uploader.cipd describe fuchsia/test/package",
+    "name": "check package uploader.fuchsia/test/package.cipd describe fuchsia/test/package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -41,40 +45,43 @@
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:user@example.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:service@account.gserviceaccount.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"modified_ts\": 1446574210,@@@",
       "@@@STEP_LOG_LINE@json.output@        \"ref\": \"latest\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:user@example.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:service@account.gserviceaccount.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"registered_ts\": 1446574210,@@@",
       "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:user@example.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:service@account.gserviceaccount.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
       "@@@STEP_LOG_LINE@json.output@        \"tag\": \"buildbot_build:some.waterfall/builder/1234\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:user@example.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:service@account.gserviceaccount.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
       "@@@STEP_LOG_LINE@json.output@        \"tag\": \"git_repository:https://chromium.googlesource.com/some/repo\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:user@example.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:service@account.gserviceaccount.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210,@@@",
       "@@@STEP_LOG_LINE@json.output@        \"tag\": \"git_revision:397a2597cdc237f3026e6143b683be4b9ab60540\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "failure": {
-      "humanReason": "Infra Failure: Step('check package uploader.cipd describe fuchsia/test/package') (retcode: 1)"
-    },
+    "cmd": [],
+    "name": "check package uploader.fuchsia/test/package.allowlist empty",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

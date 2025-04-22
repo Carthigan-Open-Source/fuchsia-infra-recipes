@@ -289,29 +289,38 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         """
         with self.m.step.nest("check package uploader"):
             for pkg_name in pkg_names:
-                if pkg_name.startswith("fuchsia/infra/roller-tests/"):
-                    self.m.step.empty(f"ignoring {pkg_name}")
-                    continue
+                with self.m.step.nest(pkg_name):
+                    if pkg_name.startswith("fuchsia/infra/roller-tests/"):
+                        self.m.step.empty("ignoring")
+                        continue
 
-                pkg_description = self.m.cipd.describe(pkg_name, pkg_version)
-                pkg_uploader = pkg_description.registered_by.removeprefix("user:")
+                    pkg_description = self.m.cipd.describe(pkg_name, pkg_version)
+                    pkg_uploader = pkg_description.registered_by.removeprefix("user:")
 
-                is_allowed = False
-                if allowed_uploaders:
-                    for allowed_uploader in allowed_uploaders:
-                        if pkg_uploader == allowed_uploader:
-                            # Package was uploaded by an allowlisted service account.
-                            is_allowed = True
-                            break
+                    is_allowed = False
+                    if allowed_uploaders:
+                        for allowed_uploader in allowed_uploaders:
+                            if pkg_uploader == allowed_uploader:
+                                self.m.step.empty(
+                                    "uploaded by allowlisted service account",
+                                )
+                                is_allowed = True
+                                break
 
-                    if not is_allowed:
-                        # Package was not uploaded by an allowlisted service account.
-                        raise self.m.step.StepFailure(
-                            f"Package {pkg_name} (version {pkg_version}) uploaded by {pkg_uploader}, package needs to be uploaded by ({allowed_uploaders})"
-                        )
-                else:
-                    # Allowlisted uploader not defined; ensure package is uploaded by a service account.
-                    if not pkg_uploader.endswith(".gserviceaccount.com"):
-                        raise self.m.step.StepFailure(
-                            f"Package {pkg_name} (version {pkg_version}) not uploaded by service account."
-                        )
+                        if not is_allowed:
+                            self.m.step.empty(
+                                "not uploaded by allowlisted service account"
+                            )
+                            raise self.m.step.StepFailure(
+                                f"Package {pkg_name} (version {pkg_version}) uploaded by "
+                                f"{pkg_uploader}, package needs to be uploaded by "
+                                f"({allowed_uploaders})"
+                            )
+                    else:
+                        self.m.step.empty("allowlist empty")
+                        if not pkg_uploader.endswith(".gserviceaccount.com"):
+                            self.m.step.empty("uploader not a service account")
+                            raise self.m.step.StepFailure(
+                                f"Package {pkg_name} (version {pkg_version}) not "
+                                "uploaded by service account."
+                            )
