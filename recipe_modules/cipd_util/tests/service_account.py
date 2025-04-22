@@ -59,6 +59,7 @@ def GenTests(api):
         + props()
         + cipd_describe(_AUTHORIZED_UPLOADER)
         + must_run(_PACKAGE, "uploaded by allowlisted service account")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -69,6 +70,7 @@ def GenTests(api):
         + props()
         + cipd_describe("service@account.gserviceaccount.com")
         + must_run(_PACKAGE, "not uploaded by allowlisted service account")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -76,6 +78,7 @@ def GenTests(api):
         + props(allowed_uploader=None)
         + cipd_describe("service@account.gserviceaccount.com")
         + must_run(_PACKAGE, "allowlist empty")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -84,6 +87,7 @@ def GenTests(api):
         + cipd_describe("user@example.com")
         + must_run(_PACKAGE, "allowlist empty")
         + must_run(_PACKAGE, "uploader not a service account")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -91,11 +95,13 @@ def GenTests(api):
         + props()
         + cipd_describe("user@example.com")
         + must_run(_PACKAGE, "not uploaded by allowlisted service account")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
         api.buildbucket_util.test("describe_failure", status="INFRA_FAILURE")
         + cipd_describe("user@example.com", retcode=1)
+        + api.post_process(post_process.DropExpectation)
     )
 
     roller_test_package = "fuchsia/infra/roller-tests/foo"
@@ -107,4 +113,5 @@ def GenTests(api):
             describe_step_name(roller_test_package),
         )
         + must_run(roller_test_package, "ignoring")
+        + api.post_process(post_process.DropExpectation)
     )
