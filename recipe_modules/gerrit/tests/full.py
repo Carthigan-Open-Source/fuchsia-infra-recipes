@@ -29,7 +29,7 @@ def RunSteps(api):
         "main",
         host=api.gerrit.host_from_remote_url(remote),
         topic="some-topic",
-        test_data=api.json.test_api.output({"id": "some id"}),
+        test_data=api.json.test_api.output({"id": "some/project~12345"}),
     ).json.output
     change_id = change["id"]
 
@@ -39,6 +39,12 @@ def RunSteps(api):
         host="fuchsia",
         query_params=["CURRENT_REVISION", "DOWNLOAD_COMMANDS"],
         max_attempts=3,
+    )
+
+    # Test with alternate Change-Id formats.
+    api.gerrit.change_details("get details", "Iabcedef", host="fuchsia")
+    api.gerrit.change_details(
+        "get details", "some/project~main~Iabcedef", host="fuchsia"
     )
 
     api.gerrit.change_query(

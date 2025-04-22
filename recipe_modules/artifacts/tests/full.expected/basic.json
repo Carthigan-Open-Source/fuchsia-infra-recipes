@@ -239,7 +239,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://chromium-review.googlesource.com/q/project~123456@@@"
+      "@@@STEP_LINK@gerrit link@https://chromium-review.googlesource.com/c/project/+/123456@@@"
     ]
   },
   {

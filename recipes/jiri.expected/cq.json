@@ -166,7 +166,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"jiri~123456\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/jiri~123456@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/jiri/+/123456@@@"
     ]
   },
   {

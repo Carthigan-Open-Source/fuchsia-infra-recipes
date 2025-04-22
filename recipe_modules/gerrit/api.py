@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import functools
+import re
 from typing import Optional, Union, Sequence
 from urllib.parse import urlparse
 
@@ -600,11 +601,17 @@ class GerritApi(recipe_api.RecipeApi):
                     ).splitlines()
 
                     # If this call operates on a single change id, link to it.
-                    if "change_id" in input_json:
+                    if change_id := input_json.get("change_id"):
+                        # Gerrit /q/ URLs don't work with the "project~num" ID
+                        # format returned by the API, so extract just the change
+                        # number.
+                        if m := re.match(r"^(?P<repo>[^~]+)~(?P<num>\d+)$", change_id):
+                            project, change_num = m.group("repo"), m.group("num")
+                            url = f"https://{host}/c/{project}/+/{change_num}"
+                        else:
+                            url = f"https://{host}/q/{change_id}"
 
-                        step.presentation.links["gerrit link"] = (
-                            f"https://{host}/q/{input_json['change_id']}"
-                        )
+                        step.presentation.links["gerrit link"] = url
 
     def _validate_change_query_params(
         self, query_params: list[str], extra_allowed: Optional[Sequence[str]] = ()

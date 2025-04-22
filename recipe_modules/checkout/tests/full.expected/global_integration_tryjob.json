@@ -239,7 +239,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~123456@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/integration/+/123456@@@"
     ]
   },
   {

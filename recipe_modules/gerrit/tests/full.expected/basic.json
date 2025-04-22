@@ -148,7 +148,7 @@
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"id\": \"some id\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"id\": \"some/project~12345\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -169,7 +169,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DOWNLOAD_COMMANDS\"]}}",
+      "{\"change_id\": \"some/project~12345\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DOWNLOAD_COMMANDS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -193,7 +193,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
@@ -202,7 +202,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -213,7 +213,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DOWNLOAD_COMMANDS\"]}}",
+      "{\"change_id\": \"some/project~12345\", \"params\": {\"o\": [\"CURRENT_REVISION\", \"DOWNLOAD_COMMANDS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -237,7 +237,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
@@ -246,7 +246,81 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"Iabcedef\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "manifest:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get details (3)",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"Iabcedef\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabcedef@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"some/project~main~Iabcedef\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "manifest:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get details (4)",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~main~Iabcedef\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some/project~main~Iabcedef@@@"
     ]
   },
   {
@@ -256,7 +330,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"change:some id+status:open\"}}",
+      "{\"params\": {\"q\": \"change:some/project~12345+status:open\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -281,7 +355,7 @@
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:some id+status:open\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:some/project~12345+status:open\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -294,7 +368,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"ALL_REVISIONS\"], \"q\": \"change:some id+status:open\"}}",
+      "{\"params\": {\"o\": [\"ALL_REVISIONS\"], \"q\": \"change:some/project~12345+status:open\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -322,7 +396,7 @@
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:some id+status:open\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:some/project~12345+status:open\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -335,7 +409,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\"}",
+      "{\"change_id\": \"some/project~12345\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -359,10 +433,10 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -372,7 +446,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"revision_id\": \"\"}",
+      "{\"change_id\": \"some/project~12345\", \"revision_id\": \"\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -396,11 +470,11 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -410,7 +484,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"comments\": {\"/PATCHSET_LEVEL\": [{\"message\": \"test comment\", \"unresolved\": true}]}, \"ignore_automatic_attention_set_rules\": true, \"labels\": {\"Code-Review\": -1}, \"message\": \"set review\", \"notify\": \"ALL\", \"reviewers\": [{\"reviewer\": \"test@example.com\"}, {\"reviewer\": \"test2@example.com\", \"state\": \"CC\"}], \"robot_comments\": {\"src/foo.py\": [{\"message\": \"I am a robot\"}]}, \"tag\": \"autogenerated:manifest:builder:bbid=8945511751514863184\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"some/project~12345\", \"input\": {\"comments\": {\"/PATCHSET_LEVEL\": [{\"message\": \"test comment\", \"unresolved\": true}]}, \"ignore_automatic_attention_set_rules\": true, \"labels\": {\"Code-Review\": -1}, \"message\": \"set review\", \"notify\": \"ALL\", \"reviewers\": [{\"reviewer\": \"test@example.com\"}, {\"reviewer\": \"test2@example.com\", \"state\": \"CC\"}], \"robot_comments\": {\"src/foo.py\": [{\"message\": \"I am a robot\"}]}, \"tag\": \"autogenerated:manifest:builder:bbid=8945511751514863184\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -434,7 +508,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"comments\": {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"/PATCHSET_LEVEL\": [@@@",
@@ -471,7 +545,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -481,7 +555,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"message\": \"Setting Work-in-Progress.\"}}",
+      "{\"change_id\": \"some/project~12345\", \"input\": {\"message\": \"Setting Work-in-Progress.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -505,13 +579,13 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Setting Work-in-Progress.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -521,7 +595,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"message\": \"Setting Ready-for-Review.\"}}",
+      "{\"change_id\": \"some/project~12345\", \"input\": {\"message\": \"Setting Ready-for-Review.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -545,13 +619,13 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Setting Ready-for-Review.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -561,7 +635,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\"}",
+      "{\"change_id\": \"some/project~12345\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -585,10 +659,10 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -598,7 +672,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"message\": \"bad CL\", \"notify\": \"ALL\"}}",
+      "{\"change_id\": \"some/project~12345\", \"input\": {\"message\": \"bad CL\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -622,14 +696,14 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"bad CL\",@@@",
       "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@"
     ]
   },
   {
@@ -639,7 +713,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"message\": \"retry\"}}",
+      "{\"change_id\": \"some/project~12345\", \"input\": {\"message\": \"retry\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -663,13 +737,13 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some/project~12345\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"retry\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/some%20id@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/some/project/+/12345@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },

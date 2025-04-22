@@ -166,7 +166,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/bloaty~123456\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/third_party/bloaty~123456@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/third_party/bloaty/+/123456@@@"
     ]
   },
   {
