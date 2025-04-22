@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "recipe_engine/assertions",
     "recipe_engine/cipd",
-    "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -83,9 +82,6 @@ def GenTests(api):
     # Tests for check_uploader
     yield (
         api.buildbucket_util.test("is_service_account_true_authorized")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
         + api.override_step_data(
             "check package uploader.cipd describe fuchsia/third_party/starnix/linux-arm64",
             api.cipd.example_describe(
@@ -102,9 +98,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("is_service_account_true_not_authorized")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
         + api.override_step_data(
             "check package uploader.cipd describe fuchsia/third_party/starnix/linux-arm64",
             api.cipd.example_describe(
@@ -121,9 +114,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("is_service_account_true_not_found")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
         + api.properties(
             test_is_service_account="true",
             test_prefix_found=False,
@@ -133,9 +123,6 @@ def GenTests(api):
     pkg_name = "fuchsia/test/package"
     yield (
         api.buildbucket_util.test("is_service_account_false")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
         + api.override_step_data(
             f"check package uploader.cipd describe {pkg_name}",
             api.cipd.example_describe(
@@ -152,9 +139,6 @@ def GenTests(api):
         api.buildbucket_util.test(
             "is_service_account_describe_failure", status="INFRA_FAILURE"
         )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
         + api.override_step_data(
             f"check package uploader.cipd describe {pkg_name}",
             api.cipd.example_describe(
@@ -170,8 +154,5 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("is_service_account_ignored")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
         + api.properties(test_is_service_account="ignore")
     )
