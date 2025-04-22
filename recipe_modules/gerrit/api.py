@@ -79,14 +79,14 @@ class GerritApi(recipe_api.RecipeApi):
         Returns the details of the change, after attempting to abandon.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          message (str): A message explaining the reason for abandoning the
-            change.
-          notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
-            specifying whom to send notifications to.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            message (str): A message explaining the reason for abandoning the
+                change.
+            notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
+                specifying whom to send notifications to.
+            **kwargs: Passed through to _run().
         """
         input_json = {"change_id": str(change_id)}
         if message:
@@ -105,14 +105,14 @@ class GerritApi(recipe_api.RecipeApi):
         Returns the details of the newly-created change.
 
         Args:
-          name (str): The name of the step.
-          project (str): The name of the project on the host to create a change
-            for.
-          subject (str): The subject of the new change.
-          branch (str): The branch onto which the change will be made.
-          topic (str): A gerrit topic that can be used to atomically land the
-            change with other changes in the same topic.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            project (str): The name of the project on the host to create a
+                change for.
+            subject (str): The subject of the new change.
+            branch (str): The branch onto which the change will be made.
+            topic (str): A gerrit topic that can be used to atomically land the
+                change with other changes in the same topic.
+            **kwargs: Passed through to _run().
         """
         input_json = {
             "input": {"project": project, "subject": subject, "branch": branch}
@@ -146,30 +146,30 @@ class GerritApi(recipe_api.RecipeApi):
         review as a JSON dict.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          labels (dict): A map of labels (with names as strings, e.g.
-            'Code-Review') to the integral values you wish to set them to.
-          message (str): A message to be added as a review comment.
-          reviewers (list): A list of strings containing reviewer IDs (e.g.
-            email addresses).
-          ccs (list): A list of strings containing reviewer IDs (e.g. email
-            addresses).
-          revision (str): A revision ID that identifies a revision for the
-            change (default is 'current').
-          notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
-            specifying whom to send notifications to.
-          tag (str): A tag to attach to the message, votes and comments.
-          patchset_level_comment (dict): A dict in this format
-            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-input
-            to add as a comment to the entire patchset.
-          robot_comments (dict): Robot comments to send. Should be a mapping
-            from file path to list of dicts of this format:
-            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#robot-comment-input
-          ignore_automatic_attention_set_rules (bool): Don't automatically add
-            anybody to the attention set.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            labels (dict): A map of labels (with names as strings, e.g.
+              'Code-Review') to the integral values you wish to set them to.
+            message (str): A message to be added as a review comment.
+            reviewers (list): A list of strings containing reviewer IDs (e.g.
+                email addresses).
+            ccs (list): A list of strings containing reviewer IDs (e.g. email
+                addresses).
+            revision (str): A revision ID that identifies a revision for the
+                change (default is 'current').
+            notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
+                specifying whom to send notifications to.
+            tag (str): A tag to attach to the message, votes and comments.
+            patchset_level_comment (dict): A dict in this format
+                https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-input
+                to add as a comment to the entire patchset.
+            robot_comments (dict): Robot comments to send. Should be a mapping
+                from file path to list of dicts of this format:
+                https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#robot-comment-input
+            ignore_automatic_attention_set_rules (bool): Don't automatically add
+                anybody to the attention set.
+            **kwargs: Passed through to _run().
         """
         input_json = {
             "change_id": str(change_id),
@@ -232,10 +232,10 @@ class GerritApi(recipe_api.RecipeApi):
         """Marks a change as work-in-progress.
 
         Args:
-          name: The name of the step.
-          change_id: A change ID that uniquely defines a change on the host.
-          message: A message to be added as a review comment.
-          **kwargs: Passed through to _run().
+            name: The name of the step.
+            change_id: A change ID that uniquely defines a change on the host.
+            message: A message to be added as a review comment.
+            **kwargs: Passed through to _run().
         """
         input_json = {
             "change_id": str(change_id),
@@ -256,10 +256,10 @@ class GerritApi(recipe_api.RecipeApi):
         """Marks a change as ready-for-review (or no longer work-in-progress).
 
         Args:
-          name: The name of the step.
-          change_id: A change ID that uniquely defines a change on the host.
-          message: A message to be added as a review comment.
-          **kwargs: Passed through to _run().
+            name: The name of the step.
+            change_id: A change ID that uniquely defines a change on the host.
+            message: A message to be added as a review comment.
+            **kwargs: Passed through to _run().
         """
         input_json = {
             "change_id": str(change_id),
@@ -276,10 +276,10 @@ class GerritApi(recipe_api.RecipeApi):
         Returns a JSON dict of details regarding the change.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            **kwargs: Passed through to _run().
         """
         return self._run(
             name=name,
@@ -316,13 +316,13 @@ class GerritApi(recipe_api.RecipeApi):
         """Returns a JSON dict of details regarding a specific change.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          query_params (list): A list of Gerrit REST query parameters (strings).
-            Documented at
-            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            query_params (list): A list of Gerrit REST query parameters
+                (strings). Documented at
+                https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+            **kwargs: Passed through to _run().
         """
         self._validate_change_query_params(query_params)
 
@@ -339,12 +339,12 @@ class GerritApi(recipe_api.RecipeApi):
         Returns the details of the change, after attempting to restore.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          message (str): An optional message explaining the reason for restoring
-            the change.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            message (str): An optional message explaining the reason for restoring
+                the change.
+            **kwargs: Passed through to _run().
         """
         input_json = {"change_id": str(change_id)}
         if message:
@@ -358,14 +358,15 @@ class GerritApi(recipe_api.RecipeApi):
         See the Gerrit documentation for supported query params:
 
         Args:
-          name (str): The name of the step.
-          query_string (str): The parameters to use for the search, e.g.
-            'status:open+-status:wip. See the Gerrit docs for supported parameters:
-            https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
-          query_params (list): A list of Gerrit REST query parameters (strings).
-            Documented at
-            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            query_string (str): The parameters to use for the search, e.g.
+                'status:open+-status:wip. See the Gerrit docs for supported
+                parameters:
+                https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
+            query_params (list): A list of Gerrit REST query parameters
+                (strings). Documented at
+                https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+            **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the search results in its `json.output`.
@@ -385,12 +386,12 @@ class GerritApi(recipe_api.RecipeApi):
         Returns a JSON dict of details regarding the change.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          revision_id (str): An ID that uniquely identifies the patchset in
-            the change.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            revision_id (str): An ID that uniquely identifies the patchset in
+                the change.
+            **kwargs: Passed through to _run().
         """
         return self._run(
             name=name,
@@ -404,13 +405,13 @@ class GerritApi(recipe_api.RecipeApi):
         current change.
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          query_params (list): A list of Gerrit REST query parameters (strings).
-            Documented at
-            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            query_params (list): A list of Gerrit REST query parameters (strings).
+                Documented at
+                https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+            **kwargs: Passed through to _run().
         """
         self._validate_change_query_params(
             query_params, extra_allowed=["NON_VISIBLE_CHANGES", "TOPIC_CLOSURE"]
@@ -433,12 +434,12 @@ class GerritApi(recipe_api.RecipeApi):
         See the Gerrit documentation for supported query params:
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          revision_id (str): An ID that uniquely identifies the patchset in the
-          change. If omitted, comments from all patchsets will be returned.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            revision_id (str): An ID that uniquely identifies the patchset in the
+            change. If omitted, comments from all patchsets will be returned.
+            **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the results in its `json.output`.
@@ -458,10 +459,10 @@ class GerritApi(recipe_api.RecipeApi):
         See the Gerrit documentation for supported query params:
 
         Args:
-          name (str): The name of the step.
-          change_id (str): A change ID that uniquely defines a change on the
-            host.
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the results in its `json.output`.
@@ -475,10 +476,10 @@ class GerritApi(recipe_api.RecipeApi):
         """Create a branch.
 
         Args:
-          name (str): The name of the step.
-          project (str): The name of the project.
-          ref (str): The name of the branch to create.
-          revision (str): The revision that the branch should point to.
+            name (str): The name of the step.
+            project (str): The name of the project.
+            ref (str): The name of the branch to create.
+            revision (str): The revision that the branch should point to.
         """
         input_json = {
             "project_id": project,
@@ -495,14 +496,15 @@ class GerritApi(recipe_api.RecipeApi):
         See the Gerrit documentation for supported query params:
 
         Args:
-          name (str): The name of the step.
-          query_string (str): The parameters to use for the search, e.g.
-            'email:nobody@example.com'. See the Gerrit docs for supported parameters:
-            https://gerrit-review.googlesource.com/Documentation/user-search-accounts.html
-          query_params (list): A list of Gerrit REST query parameters (strings).
-            Documented at
-            https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html
-          **kwargs: Passed through to _run().
+            name (str): The name of the step.
+            query_string (str): The parameters to use for the search, e.g.
+                'email:nobody@example.com'. See the Gerrit docs for supported
+                parameters:
+                https://gerrit-review.googlesource.com/Documentation/user-search-accounts.html
+            query_params (list): A list of Gerrit REST query parameters
+                (strings). Documented at
+                https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html
+            **kwargs: Passed through to _run().
 
         Returns:
           A `StepData` with the results in its `json.output`.
@@ -528,17 +530,17 @@ class GerritApi(recipe_api.RecipeApi):
         """Invoke the gerrit command-line interface.
 
         Args:
-          name (str): The name of the step.
-          subcmd (str): The subcommand to invoke.
-          input_json (json): Input to the subcommand.
-          host (str): The Gerrit host to make the query against.
-            If not set, inferred from Buildbucket input.
-          test_data (recipe_test_api.StepTestData): Test JSON output data for
-            this step.
-          max_attempts (int): The maximum number of times to attempt this
-            command.
-          infra_step (bool): Whether this should be considered an infra step.
-          **kwargs (dict): Passed through to api.step().
+            name (str): The name of the step.
+            subcmd (str): The subcommand to invoke.
+            input_json (json): Input to the subcommand.
+            host (str): The Gerrit host to make the query against.
+                If not set, inferred from Buildbucket input.
+            test_data (recipe_test_api.StepTestData): Test JSON output data for
+                this step.
+            max_attempts (int): The maximum number of times to attempt this
+                command.
+            infra_step (bool): Whether this should be considered an infra step.
+            **kwargs (dict): Passed through to api.step().
         """
         if not host:
             assert self.host
@@ -599,6 +601,7 @@ class GerritApi(recipe_api.RecipeApi):
 
                     # If this call operates on a single change id, link to it.
                     if "change_id" in input_json:
+
                         step.presentation.links["gerrit link"] = (
                             f"https://{host}/q/{input_json['change_id']}"
                         )
