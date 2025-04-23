@@ -37,14 +37,6 @@ PROPERTIES = InputProperties
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, props):
-    # TODO(olivernewman): Delete once `repos_to_roll` is specified on all
-    # rollers.
-    if not props.repos_to_roll:
-        repo = props.repos_to_roll.add()
-        repo.name = props.import_from
-        repo.manifest = props.import_in
-        repo.element_type = props.element_type or "project"
-
     with api.context(infra_steps=True):
         if props.roll_options.roller_owners:
             api.step.empty(
@@ -174,13 +166,11 @@ def RunSteps(api, props):
 def GenTests(api):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
-    def properties(dry_run=False, force_submit=False, **kwargs):
+    def properties(dry_run=False, force_submit=False, element_type="project", **kwargs):
         props = dict(
             project="integration",
             manifest="minimal",
             remote="https://fuchsia.googlesource.com/integration",
-            import_in="stem",
-            import_from="fuchsia",
             default_ref="refs/heads/main",
             send_comment=True,
             roll_options=api.auto_roller.Options(
@@ -189,7 +179,13 @@ def GenTests(api):
                 dry_run=dry_run,
                 force_submit=force_submit,
             ),
-            element_type="project",
+            repos_to_roll=[
+                {
+                    "name": "fuchsia",
+                    "manifest": "stem",
+                    "element_type": element_type,
+                }
+            ],
         )
         props.update(**kwargs)
         return api.properties(**props)

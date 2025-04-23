@@ -46,17 +46,4 @@ message InputProperties {
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
-
-  // Path to the manifest to edit relative to $project.
-  // TODO(olivernewman): Delete in favor of `repos_to_roll`.
-  string import_in = 9;
-
-  // Name of the <project> or <import> to edit in $import_in.
-  // TODO(olivernewman): Delete in favor of `repos_to_roll`.
-  string import_from = 10;
-
-  // Type of element to read from a manifest file, can be project, package, or
-  // import.
-  // TODO(olivernewman): Delete in favor of `repos_to_roll`.
-  string element_type = 11;
 }
