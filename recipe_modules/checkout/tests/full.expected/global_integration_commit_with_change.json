@@ -916,7 +916,7 @@
       "-attempts=1",
       "-gc=true",
       "-rebase-tracked",
-      "-local_manifest_project=integration",
+      "-local-manifest=true",
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
@@ -1099,7 +1099,7 @@
       "run-hooks",
       "-attempts=3",
       "-hook-timeout=14",
-      "-local_manifest_project=integration"
+      "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {

@@ -195,7 +195,6 @@
       "-attempts=1",
       "-gc=true",
       "-local-manifest=true",
-      "-local_manifest_project=test",
       "-package-to-skip=a",
       "-package-to-skip=b",
       "-override-optional=true",
@@ -456,7 +455,6 @@
       "-attempts=3",
       "-hook-timeout=1",
       "-local-manifest=true",
-      "-local_manifest_project=fuchsia",
       "-fetch-packages=false"
     ],
     "env": {
