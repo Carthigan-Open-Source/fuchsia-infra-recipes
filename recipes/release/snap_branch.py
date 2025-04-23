@@ -66,6 +66,15 @@ PROJECTS_TEST_DATA_TEMPLATE = [
         "revision": "skipme",
         "manifest": "local/path/to/integration/manifest",
     },
+    {
+        # TODO(fxbug.dev/385378627): Remove this when removing the special case
+        # for treating fuchsia as an <import>.
+        "name": "fuchsia",
+        "path": "{start_dir}/local/path/to/fuchsia",
+        "remote": "https://fuchsia.googlesource.com/fuchsia",
+        "revision": "snapme",
+        "manifest": "local/path/to/foo/manifest",
+    },
 ]
 
 
@@ -368,10 +377,24 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
             # For snapped project, sync its manifest revision to the new revision
             # created by the snap.
             with api.context(cwd=checkout_root):
-                api.jiri.edit_manifest(
-                    manifest=project["manifest"],
-                    projects={project["name"]: new_project_revision},
-                )
+                if (
+                    project["name"] == "fuchsia"
+                    and "/integration/" not in project["manifest"]
+                ):
+                    # This hack is necessary because fuchsia.git is pinned as an
+                    # <import> rather than a <project> in integration.git.
+                    # TODO(fxbug.dev/385378627): Remove this hack by
+                    # automatically detecting when a repository is pinned as an
+                    # <import>.
+                    api.jiri.edit_manifest(
+                        manifest=checkout_root / "integration" / "fuchsia" / "stem",
+                        imports={project["name"]: new_project_revision},
+                    )
+                else:
+                    api.jiri.edit_manifest(
+                        manifest=project["manifest"],
+                        projects={project["name"]: new_project_revision},
+                    )
             project_paths.append(project_path)
     return project_paths
 

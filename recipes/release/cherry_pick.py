@@ -160,10 +160,23 @@ def RunSteps(api, props):
                 ),
                 status=common_pb2.FAILURE,
             )
+
+        element_type = "project"
+        # This hack is necessary because fuchsia.git is pinned as an <import>
+        # rather than a <project> in integration.git.
+        # TODO(fxbug.dev/385378627): Remove this hack by automatically detecting
+        # when a repository is pinned as an <import>.
+        if (
+            project_info["name"] == "fuchsia"
+            and "/integration/" not in project_info["manifest"]
+        ):
+            project_info["manifest"] = str(integration_root / "fuchsia" / "stem")
+            element_type = "import"
+
         # Run integrity checks: ensure `revision` is equivalent to the current
         # revision for `change_id`, and ensure that the change is approved.
         gerrit_host = api.jiri.read_manifest_element(
-            project_info["manifest"], "project", props.target_project
+            project_info["manifest"], element_type, props.target_project
         )["gerrithost"]
         for change_info in props.changes:
             change_details = api.gerrit.change_details(
@@ -225,9 +238,16 @@ def RunSteps(api, props):
     ) as presentation:
         if props.target_project != repo.project:
             api.jiri.init()
+            if element_type == "project":
+                edit_manifest_kwarg = "projects"
+            elif element_type == "import":
+                edit_manifest_kwarg = "imports"
+            else:  # pragma: nocover
+                raise ValueError(f"invalid element_type {element_type!r}")
+            kwargs = {edit_manifest_kwarg: {project_info["name"]: new_revision}}
             api.jiri.edit_manifest(
                 manifest=project_info["manifest"],
-                projects={project_info["name"]: new_revision},
+                **kwargs,
             )
             short_rev = api.release.shorten_revision(new_revision)
             urls = ", ".join((c.change_url for c in props.changes))
@@ -426,4 +446,25 @@ def GenTests(api):
         + version_does_not_exist
         + project_info
         + merge_conflict
+    )
+
+    # TODO(fxbug.dev/385378627): Remove this when removing the special case for
+    # treating fuchsia as an <import>.
+    yield (
+        api.test("fuchsia_dot_git")
+        + properties(
+            target_project="fuchsia",
+            target_remote="https://fuchsia.googlesource.com/fuchsia",
+        )
+        + branch_version
+        + version_does_not_exist
+        + api.jiri.read_manifest_element(
+            "fuchsia",
+            test_output={
+                "manifest": "fuchsia/manifest",
+                "path": ".",
+                "gerrithost": "https://fuchsia-review.googlesource.com",
+            },
+            nesting="get project info",
+        )
     )
