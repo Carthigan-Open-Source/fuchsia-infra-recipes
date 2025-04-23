@@ -18,25 +18,45 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 3;
 
-  // Path to the manifest to edit relative to $project.
-  string import_in = 4;
-
-  // Name of the <project> or <import> to edit in $import_in.
-  string import_from = 5;
-
   // If no revision or ref is specified in the build input, resolve and roll to
   // this ref. E.g. "refs/heads/main".
-  string default_ref = 6;
+  string default_ref = 4;
+
+  // Repository corresponds to a <project> or <import> in a Jiri manifest that
+  // will be rolled.
+  message Repository {
+    // The Jiri name of the repo.
+    string name = 1;
+    // Jiri manifest element type, either "project" (the default) or "import".
+    string element_type = 2;
+    // The path to the manifest where the repo is pinned.
+    string manifest = 3;
+    // If no revision or ref is specified in the build input, resolve and roll
+    // to this ref. E.g. "refs/heads/main".
+    string default_ref = 4;
+  }
+
+  repeated Repository repos_to_roll = 5;
 
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 7;
+  string commit_divider = 6;
 
   // Whether to comment on the rolled commits once roll is complete.
-  bool send_comment = 8;
+  bool send_comment = 7;
 
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
 
-  // Type of element to read from a manifest file, can be project, package, or import.
-  string element_type = 10;
+  // Path to the manifest to edit relative to $project.
+  // TODO(olivernewman): Delete in favor of `repos_to_roll`.
+  string import_in = 9;
+
+  // Name of the <project> or <import> to edit in $import_in.
+  // TODO(olivernewman): Delete in favor of `repos_to_roll`.
+  string import_from = 10;
+
+  // Type of element to read from a manifest file, can be project, package, or
+  // import.
+  // TODO(olivernewman): Delete in favor of `repos_to_roll`.
+  string element_type = 11;
 }

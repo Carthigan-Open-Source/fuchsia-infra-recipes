@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/roll_commit_message",
     "fuchsia/sso",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -36,6 +37,14 @@ PROPERTIES = InputProperties
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, props):
+    # TODO(olivernewman): Delete once `repos_to_roll` is specified on all
+    # rollers.
+    if not props.repos_to_roll:
+        repo = props.repos_to_roll.add()
+        repo.name = props.import_from
+        repo.manifest = props.import_in
+        repo.element_type = props.element_type or "project"
+
     with api.context(infra_steps=True):
         if props.roll_options.roller_owners:
             api.step.empty(
@@ -52,52 +61,72 @@ def RunSteps(api, props):
         build_input=build_pb2.Build.Input(),
         fetch_packages=False,
     )
+
     project_path = api.path.abs_to_path(
         api.checkout.project(props.project, checkout_root=checkout_root)["path"]
     )
-    element_type = props.element_type or "project"
 
-    with api.context(cwd=project_path):
-        # Read the remote URL of the repo we're rolling from.
-        origin_manifest_element = api.jiri.read_manifest_element(
-            manifest=props.import_in,
-            element_type=element_type,
-            element_name=props.import_from,
+    triggering_commit = api.buildbucket.build.input.gitiles_commit
+    rolls = []
+    for repo in props.repos_to_roll:
+        with api.context(cwd=project_path):
+            # Read the remote URL of the repo we're rolling from.
+            origin_manifest_element = api.jiri.read_manifest_element(
+                manifest=repo.manifest,
+                element_type=repo.element_type,
+                element_name=repo.name,
+            )
+
+        roll_from_repo = origin_manifest_element.get("remote")
+        if not roll_from_repo:
+            raise api.step.StepFailure("manifest element missing 'remote' field")
+
+        roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+
+        old_rev = origin_manifest_element["revision"]
+        new_rev = api.git_roll_util.resolve_new_revision(
+            roll_from_repo, props.default_ref
+        )
+        assert new_rev, "failed to resolve commit to roll"
+
+        if old_rev == new_rev:
+            continue
+
+        # git_roll_util.get_roll() resolves the Gerrit host from the remote if
+        # the Gerrit host is None.
+        if origin_gerrit_host := origin_manifest_element.get("gerrithost"):
+            origin_gerrit_host = urlparse(origin_gerrit_host).netloc
+            assert (
+                origin_gerrit_host
+            ), f"gerrithost returned by jiri is not valid for project: {origin_manifest_element!r}"
+
+        roll = api.git_roll_util.get_roll(
+            repo_url=roll_from_repo,
+            repo_short_name=repo.name,
+            old_rev=old_rev,
+            new_rev=new_rev,
+            gerrit_host=origin_gerrit_host,
         )
 
-    roll_from_repo = origin_manifest_element.get("remote")
-    if not roll_from_repo:
-        raise api.step.StepFailure("manifest element missing 'remote' field")
+        # If this repo matches the repo in the triggering commit, only roll this
+        # repo. If there is no triggering commit, or if the triggering commit's
+        # repos is not one of the repos rolled by this roller, this roller will
+        # always try to roll all of its specified repos.
+        if triggering_commit.id:
+            remote = f"https://{triggering_commit.host}/{triggering_commit.project}"
+            if roll_from_repo == remote:
+                rolls = [(repo, roll)]
+                break
 
-    roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+        rolls.append((repo, roll))
 
-    old_rev = origin_manifest_element["revision"]
-    new_rev = api.git_roll_util.resolve_new_revision(roll_from_repo, props.default_ref)
-    assert new_rev, "failed to resolve commit to roll"
-
-    # git_roll_util.get_roll() resolves the Gerrit host from the remote if
-    # the Gerrit host is None.
-    origin_gerrit_host = None
-    if origin_gerrit_host := origin_manifest_element.get("gerrithost"):
-        origin_gerrit_host = urlparse(origin_gerrit_host).netloc
-        assert (
-            origin_gerrit_host
-        ), f"gerrithost returned by jiri is not valid for project: {origin_manifest_element!r}"
-
-    if old_rev == new_rev:
-        api.step.empty("nothing to roll", step_text="manifest up-to-date")
+    if not rolls:
+        api.step.empty("nothing to roll", step_text="manifests up-to-date")
         return api.auto_roller.nothing_to_roll()
 
-    roll = api.git_roll_util.get_roll(
-        repo_url=roll_from_repo,
-        repo_short_name=props.import_from,
-        old_rev=old_rev,
-        new_rev=new_rev,
-        gerrit_host=origin_gerrit_host,
-    )
-
     pres = api.step.empty("roll output properties").presentation
-    pres.properties[f"{props.import_in}[{props.import_from}]"] = roll.output_property()
+    for repo, roll in rolls:
+        pres.properties[f"{repo.manifest}[{repo.name}]"] = roll.output_property()
 
     # For force-submit rolls, create a separate CL for each commit to roll. This
     # makes blamelists and dashboards more consistent and easier to read.
@@ -105,23 +134,24 @@ def RunSteps(api, props):
     # We set a cap on the number of separate roll CLs to limit the risk of
     # Gerrit upload timeouts and other failure modes that might result from
     # trying to operate on too many CLs at a time.
-    if props.roll_options.force_submit and len(roll.commits) < 25:
-        rolls = roll.split()
-    else:
-        rolls = [roll]
-    del roll
+    num_commits = sum(len(roll.commits) for _, roll in rolls)
+    if props.roll_options.force_submit and num_commits < 25:
+        split_rolls = []
+        for repo, roll in rolls:
+            split_rolls.extend((repo, sr) for sr in roll.split())
+        rolls = split_rolls
 
-    if element_type == "project":
-        edit_manifest_kwarg = "projects"
-    elif element_type == "import":
-        edit_manifest_kwarg = "imports"
-    else:  # pragma: nocover
-        raise ValueError(f"invalid element_type {element_type!r}")
+    def commit_edit(repo, roll):
+        projects, imports = {}, {}
+        if repo.element_type == "project":
+            projects[repo.name] = roll.new_revision
+        elif repo.element_type == "import":
+            imports[repo.name] = roll.new_revision
+        else:  # pragma: nocover
+            raise ValueError("invalid element_type {repo.element_type!r}")
 
-    def commit_edit(roll):
         with api.step.nest(f"roll {roll.new_revision}"), api.context(cwd=project_path):
-            kwargs = {edit_manifest_kwarg: {props.import_from: roll.new_revision}}
-            api.jiri.edit_manifest(props.import_in, **kwargs)
+            api.jiri.edit_manifest(repo.manifest, projects=projects, imports=imports)
 
         author_override = api.git_roll_util.get_author_override(roll)
         commit_message = api.roll_commit_message.format(
@@ -134,7 +164,7 @@ def RunSteps(api, props):
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=project_path,
-        edits=[functools.partial(commit_edit, roll) for roll in rolls],
+        edits=[functools.partial(commit_edit, repo, roll) for repo, roll in rolls],
         raise_on_failure=False,
     )
 
@@ -168,9 +198,9 @@ def GenTests(api):
         kwargs.setdefault("revision", DEFAULT_NEW_REV)
         return api.buildbucket_util.test(name, **kwargs)
 
-    def read_manifest_element(output):
+    def read_manifest_element(output, element_name="fuchsia"):
         return api.jiri.read_manifest_element(
-            element_name="fuchsia",
+            element_name=element_name,
             test_output=output,
         )
 
@@ -354,4 +384,71 @@ def GenTests(api):
             }
         )
         + api.gitiles.log("log fuchsia", "A", n=0)
+    )
+
+    # Test for multi-repo handling where the triggering commit is in one of the
+    # repositories rolled by the roller.
+    yield (
+        test(
+            "multi_repo_triggering_commit", git_repo="https://foo.googlesource.com/bar"
+        )
+        + properties(
+            repos_to_roll=[
+                # This project should be skipped because it does not match the
+                # triggering commit remote.
+                {"name": "foo", "manifest": "some/manifest", "element_type": "project"},
+                {"name": "bar", "manifest": "some/manifest", "element_type": "project"},
+            ],
+            force_submit=True,
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://foo.googlesource.com/foo",
+                "revision": "123abc",
+            },
+            element_name="foo",
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://foo.googlesource.com/bar",
+                "revision": "a82345",
+            },
+            element_name="bar",
+        )
+        + api.gitiles.log("log foo", "A", n=1, add_change_id=True)
+        + api.gitiles.log("log bar", "B", n=1, add_change_id=True)
+    )
+
+    # Test for multi-repo handling where the triggering commit is *not* in one
+    # of the repositories rolled by the roller.
+    yield (
+        test(
+            "multi_repo_triggered_by_other_repo",
+            git_repo="https://foo.googlesource.com/other",
+        )
+        + properties(
+            repos_to_roll=[
+                # This project should be skipped because it does not match the
+                # triggering commit remote.
+                {"name": "foo", "manifest": "some/manifest", "element_type": "project"},
+                {"name": "bar", "manifest": "some/manifest", "element_type": "project"},
+            ],
+            force_submit=True,
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://foo.googlesource.com/foo",
+                "revision": "123abc",
+            },
+            element_name="foo",
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://foo.googlesource.com/bar",
+                "revision": "a82345",
+            },
+            element_name="bar",
+        )
+        + api.gitiles.log("log foo", "A", n=1, add_change_id=True)
+        + api.gitiles.log("log bar", "B", n=1, add_change_id=True)
     )
