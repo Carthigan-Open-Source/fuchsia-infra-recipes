@@ -813,8 +813,7 @@
       "-j=8",
       "run-hooks",
       "-attempts=3",
-      "-hook-timeout=14",
-      "-local-manifest=true"
+      "-hook-timeout=14"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {

@@ -66,6 +66,7 @@ def RunSteps(api, override):
             gc=True,
             snapshot="snapshot",
             local_manifest=True,
+            local_manifest_projects=["test"],
             override_optional=True,
             packages_to_skip=("a", "b"),
             timeout=10 * 60,
@@ -121,7 +122,10 @@ def RunSteps(api, override):
     api.jiri.update(rebase_tracked=True, run_hooks=False, fetch_packages=False)
     with api.context(cwd=api.path.start_dir):
         api.jiri.run_hooks(
-            local_manifest=True, fetch_packages=False, hook_timeout_secs=60
+            local_manifest=True,
+            local_manifest_projects=["fuchsia"],
+            fetch_packages=False,
+            hook_timeout_secs=60,
         )
         api.jiri.run_hooks(packages_to_skip=("a", "b"))
 
