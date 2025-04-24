@@ -677,8 +677,14 @@ class Task(swarming_retry_api.TriggeredTask):
                 else:
                     presentation.status = self._api.step.FAILURE
 
-            if attempt.result and attempt.result.duration_secs:
-                presentation.step_text = nice_duration(attempt.result.duration_secs)
+            if attempt.result and attempt.result.completed_ts:
+                # The `duration_secs` Swarming output field doesn't include the
+                # time spent downloading/uploading CAS inputs/outputs, which we
+                # sometimes care about. We can get that by comparing the
+                # completed and started times of the task.
+                presentation.step_text = nice_duration(
+                    attempt.result.completed_ts - attempt.result.started_ts
+                )
 
             presentation.links["swarming task"] = attempt.task_ui_link
             if attempt.task_outputs_link:

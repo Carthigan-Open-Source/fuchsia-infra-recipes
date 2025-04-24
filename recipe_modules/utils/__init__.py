@@ -2,7 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from typing import Union
+
 import collections
+import datetime
 import functools
 import operator
 
@@ -49,11 +52,20 @@ def product(nums):
     return functools.reduce(operator.mul, nums)
 
 
-def nice_duration(seconds):
-    """Returns a human-readable duration given a number of seconds.
+def nice_duration(duration: Union[int, datetime.timedelta]) -> str:
+    """Returns a human-readable duration.
 
     For example: 3605 seconds => '1h 5s'
+
+    Args:
+        duration: An integer number of seconds or a timedelta to stringify.
     """
+    seconds = (
+        duration.total_seconds()
+        if isinstance(duration, datetime.timedelta)
+        else duration
+    )
+
     units = [
         ("d", 24),
         ("h", 60),

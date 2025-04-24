@@ -5599,7 +5599,7 @@
     "name": "passes.affected:fuchsia-0002.attempt 0 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_TEXT@47m 17s@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
@@ -5669,7 +5669,7 @@
     "name": "passes.fuchsia-0003.attempt 0 (flake)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_TEXT@47m 17s@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
@@ -5788,7 +5788,7 @@
     "name": "flakes.fuchsia-0003.attempt 0 (flake)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_TEXT@47m 17s@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
@@ -5912,7 +5912,7 @@
     "name": "failures.affected:fuchsia-0000.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_TEXT@47m 17s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -6010,7 +6010,7 @@
     "name": "incomplete.fuchsia-0001.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_TEXT@47m 17s@@@",
       "@@@STEP_SUMMARY_TEXT@task failed@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",

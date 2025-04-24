@@ -60,7 +60,7 @@ def test_nice_duration():
         timedelta(days=5, minutes=25): "5d 25m",
     }
     for td, expected in test_cases.items():
-        actual = nice_duration(td.total_seconds())
+        actual = nice_duration(td)
         assert actual == expected, f"{actual} != {expected}"
 
 
