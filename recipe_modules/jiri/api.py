@@ -223,6 +223,7 @@ class JiriApi(recipe_api.RecipeApi):
         gc=False,
         rebase_tracked=False,
         local_manifest=False,
+        local_manifest_projects=(),
         run_hooks=True,
         fetch_packages=True,
         snapshot=None,
@@ -249,6 +250,10 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-rebase-tracked")
         if local_manifest:
             cmd.append("-local-manifest=true")
+        if local_manifest_projects:
+            cmd.extend(
+                [f"-local-manifest-project={p}" for p in local_manifest_projects]
+            )
         if not run_hooks:
             cmd.append("-run-hooks=false")
         else:
@@ -268,6 +273,7 @@ class JiriApi(recipe_api.RecipeApi):
     def run_hooks(
         self,
         local_manifest=False,
+        local_manifest_projects=(),
         fetch_packages=True,
         hook_timeout_secs=None,
         packages_to_skip=(),
@@ -283,6 +289,10 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append(f"-hook-timeout={int(hook_timeout_secs / 60)}")
         if local_manifest:
             cmd.append("-local-manifest=true")
+        if local_manifest_projects:
+            cmd.extend(
+                [f"-local-manifest-project={p}" for p in local_manifest_projects]
+            )
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
         else:

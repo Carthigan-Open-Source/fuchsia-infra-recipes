@@ -888,13 +888,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             # Handle package_overrides.json, if present.
             packages_to_skip = self._apply_package_overrides(path)
             self.m.jiri.run_hooks(
-                # We must use the local manifest from integration.git rather
-                # than the contents of .jiri_manifest in cases where we might
-                # have patched in a change to the manifest repository. The only
-                # time we *cannot* use the local manifest is when there are
-                # overrides, in which case .jiri_manifest will be the only
-                # correct source of truth.
-                local_manifest=bool(gerrit_change),
+                # Respect manifests in the project being patched, to ensure we respect
+                # manifest changes even in recursively imported projects.
+                local_manifest_projects=[p["project"] for p in patches],
                 fetch_packages=True,
                 # Skip downloading any packages that were already replaced by
                 # package_overrides.json.
@@ -1045,14 +1041,13 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Handle patches.json, if present.
         self._apply_patchfile(path, gerrit_change)
 
-        if is_manifest_patch:
-            self.m.jiri.update(
-                gc=True,
-                rebase_tracked=True,
-                local_manifest=True,
-                run_hooks=False,
-                fetch_packages=False,
-            )
+        self.m.jiri.update(
+            gc=True,
+            rebase_tracked=True,
+            local_manifest_projects=[patch_project],
+            run_hooks=False,
+            fetch_packages=False,
+        )
 
         # It's difficult to figure out what commit the tryjob rebased a CL on
         # top of. So we simply log the last few commits here. (It's not
