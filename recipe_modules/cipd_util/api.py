@@ -308,19 +308,24 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                                 break
 
                         if not is_allowed:
-                            self.m.step.empty(
-                                "not uploaded by allowlisted service account"
-                            )
-                            raise self.m.step.StepFailure(
+                            msg = (
                                 f"Package {pkg_name} (version {pkg_version}) uploaded by "
                                 f"{pkg_uploader}, package needs to be uploaded by "
                                 f"({allowed_uploaders})"
                             )
+
+                            self.m.step.empty(
+                                "not uploaded by allowlisted service account"
+                            ).presentation.step_summary_text = msg
+                            raise self.m.step.StepFailure(msg)
                     else:
                         self.m.step.empty("allowlist empty")
                         if not pkg_uploader.endswith(".gserviceaccount.com"):
-                            self.m.step.empty("uploader not a service account")
-                            raise self.m.step.StepFailure(
+                            msg = (
                                 f"Package {pkg_name} (version {pkg_version}) not "
                                 "uploaded by service account."
                             )
+                            self.m.step.empty(
+                                "uploader not a service account"
+                            ).presentation.step_summary_text = msg
+                            raise self.m.step.StepFailure(msg)
