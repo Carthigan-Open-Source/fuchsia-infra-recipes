@@ -183,6 +183,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 )
                 for builder in builders
             ],
+            include_sub_invs=False,
         )
 
     def trigger_build(
