@@ -121,8 +121,15 @@ class _FuchsiaBuildResults:
         bazel_sdk_info = self._api.file.read_json(
             f"read {BAZEL_SDK_INFO_JSON}",
             self.build_dir / BAZEL_SDK_INFO_JSON,
-            test_data=[{"location": "gen/bazel_sdk"}],
+            test_data=[
+                {"name": "some_other_sdk", "location": "gen/bazel_sdk"},
+                {"name": "final_fuchsia_sdk", "location": "gen/bazel_sdk"},
+            ],
         )
+        # TODO(https://fxbug.dev/411386025): Generalize to other SDKs.
+        bazel_sdk_info = [
+            sdk for sdk in bazel_sdk_info if sdk["name"] == "final_fuchsia_sdk"
+        ]
         if len(bazel_sdk_info) != 1:  # pragma: no cover
             raise self._api.step.StepFailure(
                 f"expected exactly 1 Bazel SDK entry, got {len(bazel_sdk_info)}"
