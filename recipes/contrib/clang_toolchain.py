@@ -1228,6 +1228,7 @@ def RunSteps(
                         },
                         bucket=bucket,
                         builders=props.lldb_builders[target_platform],
+                        step_name="Schedule LLDB build",
                     )
 
             if build_lldb:
@@ -1321,6 +1322,7 @@ def RunSteps(
                     properties={},
                     bucket=bucket,
                     builders=props.rust_builders[target_platform],
+                    step_name="Schedule Rust toolchain build",
                 )
 
         def maybe_upload(name, pkg_dir):
@@ -1358,6 +1360,7 @@ def RunSteps(
                     cas_digest,
                     builders=props.builders[target_platform],
                     fuchsia_ref="refs/heads/releases/canary",
+                    step_name="Trigger Clang canary builder",
                 )
             if props.tot_builders and target_platform in props.tot_builders:
                 api.toolchain.trigger_build(
@@ -1367,6 +1370,7 @@ def RunSteps(
                     cas_digest,
                     builders=props.tot_builders[target_platform],
                     fuchsia_ref="refs/heads/main",
+                    step_name="Trigger Clang canary ToT builder",
                 )
 
         # TODO(https://fxbug.dev/42074681): Enable LLDB tests on Windows once python binding is working.

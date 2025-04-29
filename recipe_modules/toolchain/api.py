@@ -104,6 +104,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         bucket=None,
         git_repository_info=None,
         git_revision_info=None,
+        step_name=None,
     ):
         """Schedules a build of LLVM with newly built clang
 
@@ -184,6 +185,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 for builder in builders
             ],
             include_sub_invs=False,
+            step_name=step_name,
         )
 
     def trigger_build(
@@ -199,6 +201,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         fuchsia_host="fuchsia.googlesource.com",
         fuchsia_project="integration",
         fuchsia_ref="refs/heads/releases/canary",
+        step_name=None,
     ):
         """Schedules a build of Fuchsia with the newly built toolchain.
 
@@ -273,6 +276,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 ),
                 project=project,
                 jobs=builders_by_project[project],
+                step_name=step_name,
             )
 
     def read_clang_version_from_build(self, build_dir, do_2stage):
