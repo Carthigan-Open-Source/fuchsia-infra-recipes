@@ -137,7 +137,9 @@ def RunSteps(api, props):
         ]
         if props.features:
             cargo_args += ["--features", ",".join(props.features)]
-        api.step("cargo build", cargo_args)
+
+        with api.context(env=dict(props.env)):
+            api.step("cargo build", cargo_args)
 
         api.file.ensure_directory("ensure the install directory exists", install_dir)
         api.file.move(
@@ -182,4 +184,5 @@ def GenTests(api):
         cipd_package=test_cipd,
         dry_run=False,
         features=["bogus-feature-for-testing", "second-fake-feature"],
+        env={"CFG_RELEASE": "true"},
     )

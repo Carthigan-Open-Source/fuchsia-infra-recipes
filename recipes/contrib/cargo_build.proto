@@ -21,4 +21,7 @@ message InputProperties {
 
   // List of cargo features to enable for the build.
   repeated string features = 5;
+
+  // Additional environment variables to set for the cargo invocation.
+  map<string, string> env = 6;
 }

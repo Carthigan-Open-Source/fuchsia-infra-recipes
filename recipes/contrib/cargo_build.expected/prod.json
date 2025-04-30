@@ -1034,6 +1034,7 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "ASM": "[START_DIR]/tmp/asm-wrapper",
       "CC": "[START_DIR]/tmp/cc-wrapper",
+      "CFG_RELEASE": "true",
       "CXX": "[START_DIR]/tmp/cxx-wrapper",
       "LD": "[START_DIR]/tmp/linker-wrapper",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
