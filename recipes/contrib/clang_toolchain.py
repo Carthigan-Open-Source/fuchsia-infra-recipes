@@ -1225,6 +1225,7 @@ def RunSteps(
                         gitiles_revision=revision,
                         properties={
                             "cas_digest": cas_digest,
+                            "remote": props.remote,
                         },
                         bucket=bucket,
                         builders=props.lldb_builders[target_platform],
