@@ -3155,7 +3155,7 @@
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata-rust=rust",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata=rust",
       "-llvm-profdata",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata=clang",
       "-llvm-profdata",
