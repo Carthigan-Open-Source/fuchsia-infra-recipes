@@ -142,6 +142,9 @@ message Fuchsia {
 
     // Whether to run builds in a sandbox.
     bool enable_sandboxing = 14;
+
+    // The name of the bazel sdk to use.
+    string bazel_sdk_name = 15;
   }
 
   // Describes how to test Fuchsia.

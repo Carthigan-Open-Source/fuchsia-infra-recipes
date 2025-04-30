@@ -479,11 +479,27 @@ def run_upload_steps(
             "tags": cipd_metadata,
         }
         with api.step.nest("upload bazel SDK"):
-            cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
+            # TODO(https://fxbug.dev/413105216): Require bazel_sdk_name to be
+            # set once builders have been updated to set it.
+            core_cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
+            pdk_cipd_pkg = f"{props.cipd_root}/sdk/pdk/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
+            if not props.bazel_sdk_name or props.bazel_sdk_name == "final_fuchsia_sdk":
+                cipd_pkg = core_cipd_pkg
+            elif props.bazel_sdk_name == "pdk_sdk":
+                cipd_pkg = pdk_cipd_pkg
+            else:
+                raise api.step.StepFailure(
+                    f"bazel_sdk_name `{props.bazel_sdk_name}` is not supported. Only `final_fuchsia_sdk` and `pdk_sdk` are supported."
+                )  # pragma: no cover
             if props.is_release_version:
                 api.cipd_util.upload_package(cipd_pkg, bazel_sdk_path, **cipd_kwargs)
             else:
-                package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
+                # TODO(https://fxbug.dev/413105216): Add both core and pdk
+                # paths until scripts and builder configs are updated to use the
+                # new path.
+                bazel_sdk_digest = api.cas_util.upload(bazel_sdk_path)
+                package_overrides[core_cipd_pkg] = bazel_sdk_digest
+                package_overrides[pdk_cipd_pkg] = bazel_sdk_digest
 
         # Only upload rules_fuchsia if we are uploading the bazel sdk
         with api.step.nest("upload rules_fuchsia"):
@@ -745,6 +761,7 @@ def GenTests(api):
                     },
                 ]
             },
+            bazel_sdk_name="final_fuchsia_sdk",
         )
         + sdk_subbuild(
             BAZEL_SDK_OUTPUT_KEY,
@@ -812,6 +829,24 @@ def GenTests(api):
         + properties(
             is_release_version=True,
             ref_settings=ref_settings,
+            bazel_sdk_name="final_fuchsia_sdk",
+        )
+        + sdk_subbuild(
+            BAZEL_SDK_OUTPUT_KEY,
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
+        )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
+    )
+    yield (
+        api.buildbucket_util.test(
+            "bazel_pdk_sdk_release",
+            git_ref="refs/heads/releases/foo",
+        )
+        + properties(
+            is_release_version=True,
+            ref_settings=ref_settings,
+            bazel_sdk_name="pdk_sdk",
         )
         + sdk_subbuild(
             BAZEL_SDK_OUTPUT_KEY,

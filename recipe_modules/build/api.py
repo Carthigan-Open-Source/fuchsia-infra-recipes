@@ -86,6 +86,7 @@ class _FuchsiaBuildResults:
         type=fint_build_artifacts_pb2.BuildArtifacts, default=None
     )
     product_bundle_override = attr.ib(type=str, default=None)
+    bazel_sdk_name = attr.ib(type=str, default=None)
 
     @property
     def set_metadata(self):
@@ -126,9 +127,10 @@ class _FuchsiaBuildResults:
                 {"name": "final_fuchsia_sdk", "location": "gen/bazel_sdk"},
             ],
         )
-        # TODO(https://fxbug.dev/411386025): Generalize to other SDKs.
+        if not self.bazel_sdk_name:
+            self.bazel_sdk_name = "final_fuchsia_sdk"
         bazel_sdk_info = [
-            sdk for sdk in bazel_sdk_info if sdk["name"] == "final_fuchsia_sdk"
+            sdk for sdk in bazel_sdk_info if sdk["name"] == self.bazel_sdk_name
         ]
         if len(bazel_sdk_info) != 1:  # pragma: no cover
             raise self._api.step.StepFailure(
@@ -1151,6 +1153,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         timeout_secs=90 * 60,
         use_sandboxing=False,
         product_bundle_override=None,
+        bazel_sdk_name=None,
     ):
         """Runs `fint build`.
 
@@ -1345,6 +1348,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives=artifacts_dict["built_archives"],
             fint_build_artifacts=fint_build_artifacts,
             product_bundle_override=product_bundle_override,
+            bazel_sdk_name=bazel_sdk_name,
         )
 
     def can_exit_early_if_unaffected(self, checkout):

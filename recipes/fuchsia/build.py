@@ -223,6 +223,7 @@ def run_build_steps(
         run_all_tests=not spec.test.skip_unaffected_tests,
         use_sandboxing=spec.build.enable_sandboxing,
         product_bundle_override=spec.test.product_bundle_override,
+        bazel_sdk_name=spec.build.bazel_sdk_name,
     )
 
     had_input_multipliers = bool(modifiers)

@@ -96,4 +96,7 @@ message InputProperties {
   // checkout. This is useful for builders that trigger companion image builders
   // that use different checkouts.
   bool allow_skipping_patch = 14;
+
+  // The name of the bazel sdk to use.
+  string bazel_sdk_name = 15;
 }
