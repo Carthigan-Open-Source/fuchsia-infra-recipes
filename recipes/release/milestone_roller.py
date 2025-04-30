@@ -96,10 +96,20 @@ def RunSteps(api, props):
                     current_milestone_branch,
                 ],
             )
-            api.step(
+            generate_step = api.step(
                 "generate configs",
-                [project_path / props.config_generator_path],
+                [project_path / props.config_generator_path, "--non-strict"],
+                ok_ret="any",
             )
+            # Catch generation failures so that we still upload a CL that can
+            # then be manually inspected and fixed, instead of requiring a human
+            # to manually rerun all the steps that this recipe runs to reproduce
+            # and fix a failure.
+            if generate_step.retcode != 0:
+                generate_step.presentation.status = api.step.FAILURE
+                generate_step.presentation.step_text = (
+                    "failed, uploading CL for manual fixing"
+                )
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
@@ -126,25 +136,37 @@ def GenTests(api):
     )
     yield api.test("no_branches", status="FAILURE") + default_props
 
-    yield api.test("roll") + api.release.get_branches(
-        ["releases/foo", "releases/f1", "releases/f2"],
-        nesting="resolve target milestone",
-    ) + api.release.get_major_number(
-        2, nesting="resolve target milestone"
-    ) + api.auto_roller.success() + default_props
+    yield (
+        api.test("roll")
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1", "releases/f2"],
+            nesting="resolve target milestone",
+        )
+        + api.release.get_major_number(2, nesting="resolve target milestone")
+        # Even if config generation fails we should still upload a CL (which
+        # should fail CQ) so that someone can go in and just fix the CL instead
+        # of rerunning
+        + api.step_data("generate configs", retcode=1)
+        + api.auto_roller.success()
+        + default_props
+    )
 
-    yield api.test("nothing_to_roll") + api.release.get_branches(
-        ["releases/foo", "releases/f1"],
-        nesting="resolve target milestone",
-    ) + api.release.get_major_number(
-        2, nesting="resolve target milestone"
-    ) + default_props
+    yield (
+        api.test("nothing_to_roll")
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1"],
+            nesting="resolve target milestone",
+        )
+        + api.release.get_major_number(2, nesting="resolve target milestone")
+        + default_props
+    )
 
-    yield api.test(
-        "invalid_milestone_numbers", status="INFRA_FAILURE"
-    ) + api.release.get_branches(
-        ["releases/foo", "releases/f1"],
-        nesting="resolve target milestone",
-    ) + api.release.get_major_number(
-        5, nesting="resolve target milestone"
-    ) + default_props
+    yield (
+        api.test("invalid_milestone_numbers", status="INFRA_FAILURE")
+        + api.release.get_branches(
+            ["releases/foo", "releases/f1"],
+            nesting="resolve target milestone",
+        )
+        + api.release.get_major_number(5, nesting="resolve target milestone")
+        + default_props
+    )

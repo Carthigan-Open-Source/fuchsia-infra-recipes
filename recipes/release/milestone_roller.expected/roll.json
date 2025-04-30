@@ -612,9 +612,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/integration/config/generator.sh"
+      "[START_DIR]/fuchsia/integration/config/generator.sh",
+      "--non-strict"
     ],
-    "name": "generate configs"
+    "name": "generate configs",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@failed, uploading CL for manual fixing@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [
