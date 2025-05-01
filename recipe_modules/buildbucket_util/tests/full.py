@@ -30,6 +30,7 @@ def RunSteps(api):
     _, build = builds.popitem()
     api.buildbucket_util.last_build(
         status=common_pb2.FAILURE,
+        tags=[("key1", "value1"), ("key2", "value2")],
         max_age=datetime.timedelta(days=2),
     )
 

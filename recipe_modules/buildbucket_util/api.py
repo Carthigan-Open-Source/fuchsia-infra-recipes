@@ -134,6 +134,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         fields: Optional[Sequence[str]] = None,
         status: Optional[common_pb2.Status] = None,
+        tags: Sequence[tuple[str, str]] = (),
         max_age: Optional[datetime.timedelta] = None,
         n: int = 1,
         timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
@@ -148,7 +149,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
               builder name.
           fields: BuildBucket Build proto message fields to include in the
               result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
-          status: If set, will return the last build with this status.
+          status: If set, will filter to builds matching this status.
+          tags: If set, will filter to builds with these tags.
           max_age: Max age of builds to return.
           n: Number of builds to retrieve.
           timeout: Timeout for buildbucket query.
@@ -159,6 +161,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         predicate.builder.builder = builder or self.m.buildbucket.build.builder.builder
         if status is not None:
             predicate.status = status
+
+        if tags:
+            for key, value in tags:
+                predicate.tags.append(
+                    common_pb2.StringPair(key=key, value=value),
+                )
 
         if max_age is not None:
             predicate.create_time.start_time.FromDatetime(
@@ -180,6 +188,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         fields: Optional[Sequence[str]] = None,
         status: Optional[common_pb2.Status] = None,
+        tags: Sequence[tuple[str, str]] = (),
         max_age: Optional[datetime.timedelta] = None,
         timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
     ) -> Optional[build_pb2.Build]:
@@ -194,6 +203,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
           fields: BuildBucket Build proto message fields to include in the
               result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
           status: If set, will return the last build with this status.
+          tags: If set, will filter to builds with these tags.
           max_age: Max age of builds to return.
           timeout: Timeout for buildbucket query.
         """
@@ -203,6 +213,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             builder=builder,
             fields=fields,
             status=status,
+            tags=tags,
             max_age=max_age,
             n=1,
             timeout=timeout,
