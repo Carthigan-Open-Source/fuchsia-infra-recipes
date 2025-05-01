@@ -28,9 +28,7 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
-    for lockfile_script in props.lockfile_scripts or [
-        props.lockfile_script or "integration/update-lockfiles.sh"
-    ]:
+    for lockfile_script in props.lockfile_scripts:
         lockfile_script_path = checkout_dir / lockfile_script
 
         with api.context(cwd=checkout_dir):

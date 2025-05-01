@@ -18,8 +18,4 @@ message InputProperties {
 
   // Scripts that update lockfiles.
   repeated string lockfile_scripts = 4;
-
-  // Script file that updates the lockfiles.
-  // TODO(olivernewman): Delete after migrating to lockfile_scripts.
-  string lockfile_script = 5;
 }
