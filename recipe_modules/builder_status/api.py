@@ -91,6 +91,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         n: int = 10,
         include_incomplete: bool = True,
+        tags: Sequence[tuple[str, str]] = (),
         max_age: Optional[datetime.timedelta] = None,
         timeout: Union[datetime.timedelta, int, float] = (
             buildbucket_util.DEFAULT_SEARCH_TIMEOUT
@@ -98,6 +99,26 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         assume_existence: bool = False,
         fields: Optional[Sequence[str]] = None,
     ) -> BuilderStatus:  # pylint: disable=undefined-variable
+        """Returns the most recent n builds that match the given criteria.
+
+        Args:
+          project: LUCI project. If None, defaults to current build's project.
+          bucket: BuildBucket bucket. If None, defaults to current build's
+              bucket.
+          builder: BuildBucket builder. If None, defaults to current build's
+              builder name.
+          n: Number of builds to retrieve.
+          status: If set, will include incomplete builds. (They are excluded by
+              default.)
+          tags: If set, will filter to builds with these tags.
+          max_age: Max age of builds to return.
+          timeout: Timeout for buildbucket query.
+          fields: BuildBucket Build proto message fields to include in the
+              result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
+          assume_existence: If set, won't check the LUCI config to see if the
+              requested builder already exists. (This makes the most sense when
+              requesting status of the current builder.)
+        """
         this_builder: builder_common_pb2.BuilderID = self.m.buildbucket.build.builder
         project: str = project or this_builder.project
         bucket: str = bucket or this_builder.bucket
@@ -119,6 +140,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     bucket=bucket,
                     builder=builder,
                     status=status,
+                    tags=tags,
                     n=n,
                     fields=fields,
                     max_age=max_age,
