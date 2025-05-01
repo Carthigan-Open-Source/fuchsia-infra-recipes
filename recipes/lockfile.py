@@ -25,6 +25,7 @@ def RunSteps(api, props):
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
+        fetch_packages=False,
     )
 
     project_dir = api.path.cast_to_path(
