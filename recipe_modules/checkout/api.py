@@ -1039,12 +1039,12 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
         # Handle patches.json, if present.
-        self._apply_patchfile(path, gerrit_change)
+        patchfile_projects = self._apply_patchfile(path, gerrit_change)
 
         self.m.jiri.update(
             gc=True,
             rebase_tracked=True,
-            local_manifest_projects=[patch_project],
+            local_manifest_projects=[patch_project] + patchfile_projects,
             run_hooks=False,
             fetch_packages=False,
         )
@@ -1058,8 +1058,11 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_base_revision
 
-    def _apply_patchfile(self, path, gerrit_change):
-        """Parses and applies the PatchFile for the given gerrit change."""
+    def _apply_patchfile(self, path, gerrit_change) -> list[str]:
+        """Parses and applies the PatchFile for the given gerrit change.
+
+        Returns a list of names of projects that were patched.
+        """
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
         # to patches.json.
@@ -1079,7 +1082,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # patching.
         if not contents:
             self.m.step.active_result.presentation.step_text = "no patch file found"
-            return
+            return []
 
         patch_file = patch.PatchFile.from_json(contents)
 
@@ -1087,6 +1090,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         validation_err = patch_file.validate(gerrit_change)
         if validation_err is not None:
             raise self.PatchFileValidationError(str(validation_err))
+
+        patched_projects = []
 
         for patch_input in patch_file.inputs:
             # If the patch pulls in a project that's not in the workspace already, the patch
@@ -1133,6 +1138,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 rebase=True,
                 rebase_branch=target_branch,
             )
+            patched_projects.append(patch_input.project)
+
+        return patched_projects
 
     def _apply_package_overrides(self, path):
         """Apply one or more package overrides if package_overrides.json is

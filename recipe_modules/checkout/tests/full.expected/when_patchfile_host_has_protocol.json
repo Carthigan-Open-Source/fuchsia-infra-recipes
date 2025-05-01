@@ -1035,6 +1035,7 @@
       "-gc=true",
       "-rebase-tracked",
       "-local-manifest-project=fuchsia",
+      "-local-manifest-project=foo",
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
