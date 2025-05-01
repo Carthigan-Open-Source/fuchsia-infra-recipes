@@ -269,9 +269,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
 
         if "coverage-rust" in build_results.set_metadata.variants:
-            cmd.extend(
-                ["-llvm-profdata", f'{register_tool("llvm-profdata-rust")}=rust']
-            )
+            cmd.extend(["-llvm-profdata", f'{register_tool("llvm-profdata")}=rust'])
         elif "coverage" in build_results.set_metadata.variants:
             cmd.extend(["-llvm-profdata", f'{register_tool("llvm-profdata")}=clang'])
 

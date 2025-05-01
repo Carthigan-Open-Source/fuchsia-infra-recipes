@@ -345,7 +345,7 @@ def RunSteps(api, props):
                 debug_symbol_url=api.artifacts.debug_symbol_url(),
                 llvm_profdata={
                     CLANG_TYPE: gn_results.tool("llvm-profdata"),
-                    RUST_TYPE: gn_results.tool("llvm-profdata-rust"),
+                    RUST_TYPE: gn_results.tool("llvm-profdata"),
                 },
                 llvm_cov=gn_results.tool("llvm-cov"),
                 gcs_bucket=props.artifact_gcs_bucket,
@@ -563,7 +563,7 @@ def process_coverage(
         "-output-dir",
         output_dir,
         "-llvm-profdata",
-        f"{llvm_profdata[CLANG_TYPE]}={RUST_TYPE}",
+        f"{llvm_profdata[RUST_TYPE]}={RUST_TYPE}",
         "-llvm-profdata",
         f"{llvm_profdata[CLANG_TYPE]}={CLANG_TYPE}",
         "-llvm-profdata",
