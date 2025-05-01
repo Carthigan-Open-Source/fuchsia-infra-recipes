@@ -16,6 +16,10 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 3;
 
+  // Scripts that update lockfiles.
+  repeated string lockfile_scripts = 4;
+
   // Script file that updates the lockfiles.
-  string lockfile_script = 4;
+  // TODO(olivernewman): Delete after migrating to lockfile_scripts.
+  string lockfile_script = 5;
 }

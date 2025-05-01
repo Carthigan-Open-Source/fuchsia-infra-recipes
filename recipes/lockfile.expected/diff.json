@@ -4,7 +4,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_project\": \"integration\", \"manifest_remote\": \"https://fuchsia.googlesource.com\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"fuchsia\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_project\": \"integration\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"fuchsia\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
     ]
   },
   {
@@ -17,7 +17,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
     "luci_context": {
@@ -62,7 +62,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -106,7 +106,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -142,7 +142,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -187,7 +187,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -247,10 +247,10 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com",
+      "https://fuchsia.googlesource.com/integration",
       "main"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -306,7 +306,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -350,7 +350,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -386,7 +386,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -434,9 +434,9 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "[START_DIR]/fuchsia-"
+      "[START_DIR]/fuchsia-integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -469,10 +469,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-/.jiri_root/config",
+      "[START_DIR]/fuchsia-integration/.jiri_root/config",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -510,9 +510,9 @@
       "-revision",
       "h3ll0",
       "minimal",
-      "https://fuchsia.googlesource.com"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -549,7 +549,7 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -583,7 +583,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -621,7 +621,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -656,7 +656,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -692,7 +692,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -721,7 +721,7 @@
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-integration/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -751,7 +751,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
@@ -781,7 +781,7 @@
       "rev-parse",
       "origin/main"
     ],
-    "cwd": "[START_DIR]/fuchsia-/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration/fuchsia",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -817,10 +817,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-/integration/patches.json",
+      "[START_DIR]/fuchsia-integration/integration/patches.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -857,7 +857,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -897,7 +897,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
@@ -931,7 +931,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -961,7 +961,7 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/fuchsia-/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-integration/fuchsia",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -1004,7 +1004,7 @@
       "-ff",
       "-d"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -1031,58 +1031,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "project",
-      "-json-output",
-      "/path/to/tmp/json",
-      "integration"
-    ],
-    "cwd": "[START_DIR]/fuchsia-",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "jiri project",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-/integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia-/integration/update-lockfiles.sh",
+      "[START_DIR]/fuchsia-integration/foo/update-lockfiles.sh",
       "--jiri",
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1095,7 +1048,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run update-lockfiles.sh"
+    "name": "run foo/update-lockfiles.sh"
   },
   {
     "cmd": [
@@ -1103,7 +1056,7 @@
       "diff",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/foo",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -1131,7 +1084,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Lockfiles are not properly updated. Please run update-lockfiles.sh and resubmit your change. Diff:\n\n```\ndiff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py\n            index 429e4612..83925ff3 100644\n            --- a/recipe_modules/fuchsia/api.py\n            +++ b/recipe_modules/fuchsia/api.py\n            @@ -562,15 +562,6 @@ class FuchsiaApi(recipe_api.RecipeApi):\n            -    # arm64 hardware targets have a stable version of Zedboot on their\n            -    # recovery partition, we do not want to send the build Zedboot to\n            -    # overwrite it.\n            -    if build.target == 'arm64' and device_type != 'QEMU':\n            -      for image in build.images.keys():\n            -        # Matches both 'zircon-r' and 'zircon-r.signed'\n            -        if 'zircon-r' in image:\n            -          del build.images[image]\n```"
+      "humanReason": "Lockfiles are not properly updated. Please run foo/update-lockfiles.sh and resubmit your change. Diff:\n\n```\ndiff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py\n            index 429e4612..83925ff3 100644\n            --- a/recipe_modules/fuchsia/api.py\n            +++ b/recipe_modules/fuchsia/api.py\n            @@ -562,15 +562,6 @@ class FuchsiaApi(recipe_api.RecipeApi):\n            -    # arm64 hardware targets have a stable version of Zedboot on their\n            -    # recovery partition, we do not want to send the build Zedboot to\n            -    # overwrite it.\n            -    if build.target == 'arm64' and device_type != 'QEMU':\n            -      for image in build.images.keys():\n            -        # Matches both 'zircon-r' and 'zircon-r.signed'\n            -        if 'zircon-r' in image:\n            -          del build.images[image]\n```"
     },
     "name": "$result"
   }

@@ -28,18 +28,24 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
-    project_dir = api.path.cast_to_path(
-        api.checkout.project(props.project, checkout_dir)["path"]
-    )
+    for lockfile_script in props.lockfile_scripts or [
+        props.lockfile_script or "integration/update-lockfiles.sh"
+    ]:
+        lockfile_script_path = checkout_dir / lockfile_script
 
-    lockfile_script = props.lockfile_script or "update-lockfiles.sh"
+        with api.context(cwd=checkout_dir):
+            api.step(
+                f"run {lockfile_script}",
+                [lockfile_script_path, "--jiri", api.jiri.jiri],
+            )
 
-    lockfile_script_path = project_dir / lockfile_script
-    with api.context(cwd=project_dir):
-        api.step(
-            f"run {lockfile_script}", [lockfile_script_path, "--jiri", api.jiri.jiri]
-        )
-        diff = api.git.diff().stdout.strip()
+        # Assumes that the lockfile is in the same Jiri project as the lockfile
+        # script.
+        with api.context(
+            cwd=api.path.abs_to_path(api.path.dirname(lockfile_script_path))
+        ):
+            diff = api.git.diff().stdout.strip()
+
         if diff:
             raise api.step.StepFailure(
                 f"Lockfiles are not properly updated. Please run {lockfile_script} and resubmit your change. Diff:\n\n```\n{diff}\n```"
@@ -50,8 +56,8 @@ def GenTests(api):
     default_properties = api.properties(
         project="integration",
         manifest="minimal",
-        remote="https://fuchsia.googlesource.com",
-        lockfile_script="update-lockfiles.sh",
+        remote="https://fuchsia.googlesource.com/integration",
+        lockfile_scripts=["foo/update-lockfiles.sh", "bar/update-lockfiles.sh"],
     )
 
     yield (
@@ -64,6 +70,10 @@ def GenTests(api):
         + default_properties
         + api.step_data(
             "git diff",
+            api.raw_io.stream_output_text(""),
+        )
+        + api.step_data(
+            "git diff (2)",
             api.raw_io.stream_output_text(""),
         )
     )
