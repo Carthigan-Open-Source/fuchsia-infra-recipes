@@ -801,9 +801,10 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         successful_patches = []
 
+        local_manifest_projects = []
+
         def _apply_candidate_patches(candidate_patches, is_deps=False):
             for p in candidate_patches:
-                is_manifest_patch = project == p["project"]
                 # Failures in pulling down patches and rebasing are likely not
                 # infra-related. If we got here, we're already able to talk to Gerrit
                 # successfully, so any errors are likely merge conflicts.
@@ -811,7 +812,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     try:
                         # TODO(b/410045240): This does not work if you apply multiple patches
                         # on same project yet. We will fix it in next CL.
-                        patch_base_revision = self._apply_patch(
+                        patch_base_revision, patched_projects = self._apply_patch(
                             path,
                             p["ref"],
                             # TODO(https://fxbug.dev/328639365): This should point
@@ -821,7 +822,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                             p["host"],
                             gerrit_change,
                             change_details,
-                            is_manifest_patch,
                             rebase=rebase_patch,
                         )
                     except self.m.jiri.NoSuchProjectError as e:
@@ -845,6 +845,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     # moment in time.
                     p["base_revision"] = patch_base_revision
                     successful_patches.append(p)
+                    local_manifest_projects.extend(patched_projects)
 
         # Reverse the dep_patches so we can apply the dependencies first.
         # The first patch is the original change which is already included in
@@ -890,7 +891,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.jiri.run_hooks(
                 # Respect manifests in the project being patched, to ensure we respect
                 # manifest changes even in recursively imported projects.
-                local_manifest_projects=[p["project"] for p in patches],
+                local_manifest_projects=local_manifest_projects,
                 fetch_packages=True,
                 # Skip downloading any packages that were already replaced by
                 # package_overrides.json.
@@ -1000,7 +1001,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_host,
         gerrit_change,
         change_details,
-        is_manifest_patch,
         rebase,
     ):
         target_branch = change_details["branch"]
@@ -1038,13 +1038,15 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ),
             )
 
+        patched_projects = [patch_project]
+
         # Handle patches.json, if present.
-        patchfile_projects = self._apply_patchfile(path, gerrit_change)
+        patched_projects.extend(self._apply_patchfile(path, gerrit_change))
 
         self.m.jiri.update(
             gc=True,
             rebase_tracked=True,
-            local_manifest_projects=[patch_project] + patchfile_projects,
+            local_manifest_projects=patched_projects,
             run_hooks=False,
             fetch_packages=False,
         )
@@ -1056,7 +1058,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # the parent CLs on top of main).
         with self.m.context(cwd=project_dir):
             self.m.git.log(depth=10)
-        return patch_base_revision
+        return patch_base_revision, patched_projects
 
     def _apply_patchfile(self, path, gerrit_change) -> list[str]:
         """Parses and applies the PatchFile for the given gerrit change.
