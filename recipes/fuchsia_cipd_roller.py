@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts into Fuchsia."""
 
-from google.protobuf import json_format as jsonpb
+import datetime
 
 from recipe_engine.post_process import DoesNotRunRE
 
@@ -48,6 +48,10 @@ def RunSteps(api, props):
         # repository at HEAD before updating the manifest to reduce the
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
+        # TODO(olivernewman): A long timeout is necessary because rollers into
+        # fuchsia.git do an entire fuchsia checkout, and run on small machines.
+        # Update the roller to use a smaller checkout.
+        timeout=datetime.timedelta(minutes=45),
     )
 
     manifest_project = props.manifest_project or props.project

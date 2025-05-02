@@ -89,7 +89,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
@@ -123,7 +123,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
@@ -149,7 +149,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
@@ -189,7 +189,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.jiri init",
@@ -215,7 +215,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.read jiri config",
@@ -245,7 +245,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.jiri import",
@@ -272,7 +272,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.ensure git cache dir",
@@ -296,7 +296,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.write git cache guard file",
@@ -324,7 +324,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.jiri update",
@@ -349,7 +349,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.remove git cache guard file",
@@ -377,7 +377,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337000901.5
+        "soft_deadline": 1337002701.5
       }
     },
     "name": "checkout.git clean",

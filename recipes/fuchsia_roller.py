@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
+import datetime
 import functools
 from urllib.parse import urlparse
 
@@ -52,6 +53,10 @@ def RunSteps(api, props):
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
         fetch_packages=False,
+        # TODO(olivernewman): A long timeout is necessary because rollers into
+        # fuchsia.git do an entire fuchsia checkout, and run on small machines.
+        # Update the roller to use a smaller checkout.
+        timeout=datetime.timedelta(minutes=45),
     )
 
     manifest_project = props.manifest_project or props.project
