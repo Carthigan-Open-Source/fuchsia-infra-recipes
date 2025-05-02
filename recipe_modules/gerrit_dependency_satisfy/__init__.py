@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/utils",
+    "recipe_engine/change_verifier",
     "recipe_engine/json",
     "recipe_engine/random",
     "recipe_engine/step",
