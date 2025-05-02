@@ -67,4 +67,8 @@ message InputProperties {
 
   // The allowlisted service account(s) associated with uploading to a specific package path.
   repeated string allowed_package_uploaders = 17;
+
+  // The name of the Jiri project in the checkout that contains the manifests to
+  // update. Defaults to `project`.
+  string manifest_project = 18;
 }

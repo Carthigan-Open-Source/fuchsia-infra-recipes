@@ -54,8 +54,9 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
+    manifest_project = props.manifest_project or props.project
     project_path = api.path.abs_to_path(
-        api.checkout.project(props.project, checkout_root=checkout_root)["path"]
+        api.checkout.project(manifest_project, checkout_root=checkout_root)["path"]
     )
 
     triggering_commit = api.buildbucket.build.input.gitiles_commit

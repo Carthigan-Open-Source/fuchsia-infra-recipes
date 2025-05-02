@@ -46,4 +46,8 @@ message InputProperties {
 
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
+
+  // The name of the Jiri project in the checkout that contains the manifests to
+  // update. Defaults to `project`.
+  string manifest_project = 9;
 }

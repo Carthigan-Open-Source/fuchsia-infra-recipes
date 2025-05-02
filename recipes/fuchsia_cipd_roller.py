@@ -49,8 +49,10 @@ def RunSteps(api, props):
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
     )
+
+    manifest_project = props.manifest_project or props.project
     project_path = api.path.abs_to_path(
-        api.checkout.project(props.project, checkout_root=checkout_root)["path"]
+        api.checkout.project(manifest_project, checkout_root=checkout_root)["path"]
     )
 
     packages_requiring_ref = set(props.packages_requiring_ref)
