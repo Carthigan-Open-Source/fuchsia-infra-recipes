@@ -48,6 +48,11 @@ def RunSteps(api, props):
         # repository at HEAD before updating the manifest to reduce the
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
+        # This recipe only operates on CIPD package entries in manifests, it
+        # doesn't operate on the contents of the packages themselves (except for
+        # debug symbol uploads, but that codepath handles the downloading of
+        # those packages). So no need to download packages in the checkout.
+        fetch_packages=False,
         # TODO(olivernewman): A long timeout is necessary because rollers into
         # fuchsia.git do an entire fuchsia checkout, and run on small machines.
         # Update the roller to use a smaller checkout.
