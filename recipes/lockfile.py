@@ -45,8 +45,14 @@ def RunSteps(api, props):
             diff = api.git.diff().stdout.strip()
 
         if diff:
+            limit = api.buildbucket_util.MAX_SUMMARY_SIZE - 400
+            if len(diff) > limit:
+                diff = diff[:limit]
+                diff += "... (truncated)"
             raise api.step.StepFailure(
-                f"Lockfiles are not properly updated. Please run {lockfile_script} and resubmit your change. Diff:\n\n```\n{diff}\n```"
+                f"Lockfiles are not properly updated. "
+                f"Please run {lockfile_script} and resubmit your change. "
+                f"Diff:\n\n```\n{diff}\n```"
             )
 
 
@@ -61,6 +67,11 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("diff", status="FAILURE", tryjob=True)
         + default_properties
+        + api.step_data(
+            "git diff",
+            # Generate a long diff to hit the truncation threshold.
+            api.raw_io.stream_output_text("+ abcdef\n" * 1000),
+        )
     )
 
     yield (
