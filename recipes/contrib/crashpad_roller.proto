@@ -21,7 +21,4 @@ message InputProperties {
 
   // Crashpad revision to roll to.
   string revision = 5;
-
-  // The list of lockfiles to update in "${manifest}=${lockfile}" format.
-  repeated string lockfiles = 6;
 }

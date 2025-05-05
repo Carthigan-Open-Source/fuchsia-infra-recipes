@@ -61,15 +61,6 @@ def RunSteps(api, props):
     manifest_path = api.path.start_dir / props.project / props.import_in
     update_crashpad_deps(api, revision, manifest_path)
 
-    # Update lockfiles
-    with api.context(cwd=commit_dir):
-        for lock_entry in props.lockfiles:
-            fields = lock_entry.split("=")
-            manifest = fields[0]
-            lock = fields[1]
-            api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
-
-    # Land the changes
     commit_message = COMMIT_MESSAGE.format(
         builder=api.buildbucket.builder_name,
     )
@@ -203,13 +194,6 @@ def GenTests(api):
         + api.git.get_remote_branch_head(
             "git ls-remote", "fc4dc762688d2263b254208f444f5c0a4b91bc07"
         )
-        + noop_edit("mini_chromium")
-        + api.auto_roller.success()
-    )
-
-    yield (
-        api.test("crashpad_roll_with_lockfile")
-        + properties(lockfiles=["manifest/foo=jiri.lock"])
         + noop_edit("mini_chromium")
         + api.auto_roller.success()
     )
