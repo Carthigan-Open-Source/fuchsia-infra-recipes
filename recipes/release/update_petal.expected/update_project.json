@@ -903,7 +903,7 @@
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {

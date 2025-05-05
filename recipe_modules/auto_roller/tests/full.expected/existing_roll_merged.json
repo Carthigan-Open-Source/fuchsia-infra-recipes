@@ -1446,7 +1446,7 @@
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~I1a73ad25a3152449adbe66625f983cdc7327c975\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~I1a73ad25a3152449adbe66625f983cdc7327c975\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {

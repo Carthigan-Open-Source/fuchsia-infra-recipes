@@ -2101,7 +2101,7 @@
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"superproject~refs/heads/main~I17d6f65a7da34a527311be370b42b9e18507768d\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"superproject~refs/heads/main~I17d6f65a7da34a527311be370b42b9e18507768d\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {

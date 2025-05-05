@@ -928,7 +928,7 @@
     "name": "trigger presubmits.foo_external_presubmit: run update_script.output gerrit change id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"infra/test~main~Iedd57fec672452f50f2a157d4e40964889f99847\", \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"infra/test~main~Iedd57fec672452f50f2a157d4e40964889f99847\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
