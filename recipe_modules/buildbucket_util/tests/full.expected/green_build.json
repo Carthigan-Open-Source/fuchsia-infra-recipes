@@ -188,7 +188,8 @@
       "@@@STEP_LOG_LINE@request@    }@@@",
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
-      "@@@STEP_LOG_END@request@@@"
+      "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22ci%22%2C+%22builder%22%3A+%22builder%22%7D%2C+%22status%22%3A+%22FAILURE%22%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22key1%22%2C+%22value%22%3A+%22value1%22%7D%2C+%7B%22key%22%3A+%22key2%22%2C+%22value%22%3A+%22value2%22%7D%5D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-05-12T12%3A53%3A21.500Z%22%7D%7D%2C+%22pageSize%22%3A+1%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {
@@ -265,7 +266,8 @@
       "@@@STEP_LOG_LINE@request@    }@@@",
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
-      "@@@STEP_LOG_END@request@@@"
+      "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-linux-arm64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-05-13T12%3A53%3A23Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {
@@ -324,7 +326,8 @@
       "@@@STEP_LOG_LINE@request@    }@@@",
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
-      "@@@STEP_LOG_END@request@@@"
+      "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-linux-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-05-13T12%3A53%3A24.500Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {
@@ -383,7 +386,8 @@
       "@@@STEP_LOG_LINE@request@    }@@@",
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
-      "@@@STEP_LOG_END@request@@@"
+      "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-mac-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-05-13T12%3A53%3A26Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {
@@ -442,7 +446,8 @@
       "@@@STEP_LOG_LINE@request@    }@@@",
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
-      "@@@STEP_LOG_END@request@@@"
+      "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-windows-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-05-13T12%3A53%3A27.500Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {

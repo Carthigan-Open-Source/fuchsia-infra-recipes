@@ -223,6 +223,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22global.ci%22%2C+%22builder%22%3A+%22core.x64-asan%22%7D%2C+%22status%22%3A+%22ENDED_MASK%22%7D%2C+%22pageSize%22%3A+5%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2Csteps%2CsummaryMarkdown%2CupdateTime%22%7D%7D@@@",
       "@@@STEP_LINK@68850688@https://cr-buildbucket.appspot.com/build/68850688@@@",
       "@@@STEP_LINK@66545664@https://cr-buildbucket.appspot.com/build/66545664@@@"
     ]
