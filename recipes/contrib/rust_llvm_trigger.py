@@ -55,8 +55,8 @@ def RunSteps(api, props):
         end_time=timestamp_pb2.Timestamp(seconds=now),
     )
 
-    rust_candidate_commits = props.rust_revision
-    if not rust_candidate_commits:
+    candidate_commit_rust = props.rust_revision
+    if not candidate_commit_rust:
         # Query the rust builder build results.
         rust_candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
             bucket=props.input_rust_builder_bucket,
@@ -65,15 +65,37 @@ def RunSteps(api, props):
             n=50,
         )
 
-    if not rust_candidate_commits:
-        raise api.step.StepFailure(
-            "candidate_commit cannot be found for rust"
-        )  # pragma: no cover
+        if not rust_candidate_commits:
+            raise api.step.StepFailure(
+                "candidate_commit cannot be found for rust"
+            )  # pragma: no cover
 
-    api.step.empty("candidate commits of rust").presentation.logs["stdout"] = "\n".join(
-        rust_candidate_commits
-    )
-    candidate_commit_rust = rust_candidate_commits[0]
+        api.step.empty("candidate commits of rust").presentation.logs["stdout"] = (
+            "\n".join(rust_candidate_commits)
+        )
+        candidate_commit_rust = rust_candidate_commits[0]
+    elif candidate_commit_rust == "integration":
+        pkg = api.cipd.describe(
+            package_name="fuchsia/third_party/rust/host/linux-amd64",
+            version="integration",
+            test_data_tags=[
+                "git_revision:" + "a" * 40 + "," + "a" * 40,
+            ],
+        )
+        if not pkg:
+            raise api.step.StepFailure(
+                "integration ref not found for rust"
+            )  # pragma: no cover
+        for tag in pkg.tags:
+            if tag.tag.startswith("git_revision:"):
+                candidate_commit_rust = tag.tag[
+                    len("git_revision:") : tag.tag.find(",")
+                ]
+                break
+        if not candidate_commit_rust:
+            raise api.step.StepFailure(
+                "rust revision cannot be retrieved from CIPD integration ref"
+            )  # pragma: no cover
 
     # If not triggered with explicit llvm_revision , query the llvm builder build results.
     if not candidate_commit_llvm:
@@ -341,7 +363,7 @@ def GenTests(api):
         "already_scheduled"
     ) + default_properties + gitiles_step_data + mock_search_data_rust + mock_search_data_llvm + mock_search_data_prod
 
-    yield api.buildbucket_util.test("integration") + api.properties(
+    yield api.buildbucket_util.test("integration_llvm") + api.properties(
         input_rust_builders=[
             "rust-linux-arm64",
             "rust-linux-x64",
@@ -357,3 +379,35 @@ def GenTests(api):
         timeout_secs=3600,
         build_set_mode=BuildSetMode.RUST,
     ) + mock_search_data_rust
+
+    mock_search_data_llvm_rust_integration = (
+        api.buildbucket.simulated_multi_predicates_search_results(
+            step_name="lookup build history.lookup existing builds",
+            builds=[
+                gen_build_message(api, 0, "clang-linux-x64", "1" * 40),
+                gen_build_message(api, 1, "clang-mac-x64", "2" * 40, status="FAILURE"),
+                gen_build_message(api, 2, "clang-windows-x64", "4" * 40),
+                gen_build_message(api, 3, "clang-linux-arm64", "5" * 40),
+                gen_build_message(api, 4, "clang-linux-x64", "3" * 40),
+                gen_build_message(api, 5, "clang-mac-x64", "4" * 40),
+                gen_build_message(api, 6, "clang-linux-x64", "5" * 40),
+            ],
+        )
+    )
+
+    yield api.buildbucket_util.test("integration_rust") + api.properties(
+        input_llvm_builders=[
+            "clang-linux-arm64",
+            "clang-linux-x64",
+            "clang-mac-x64",
+            "clang-windows-x64",
+        ],
+        input_llvm_builder_bucket="toolchain.ci",
+        rust_revision="integration",
+        triggers=["rust-prod-trigger"],
+        bucket="prod",
+        rust_repo="https://rust.googlesource.com/rust-lang/rust",
+        start_time_delta_days=0,
+        timeout_secs=3600,
+        build_set_mode=BuildSetMode.LLVM,
+    ) + gitiles_step_data + mock_search_data_llvm_rust_integration

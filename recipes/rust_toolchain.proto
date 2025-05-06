@@ -67,4 +67,7 @@ message InputProperties {
 
   // Whether to use llvm_revision instead of "integration" when fetching clang from CIPD
   bool use_prod_clang = 17;
+
+  // Override CIPD ref
+  string cipd_ref_override = 18;
 }

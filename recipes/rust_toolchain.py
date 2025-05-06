@@ -55,7 +55,7 @@ PackageInfo = namedtuple(
         "rust_stage0_toolchain_instance_host",
         "rust_stage0_toolchain_instance_target",
         "rust_stage0_toolchain_revision",
-        "use_prod_clang",
+        "cipd_ref_override",
     ],
 )
 
@@ -516,7 +516,7 @@ def RunSteps(api, props):
         # by other tools.
         llvm_ref=llvm_ref,
         llvm_version=llvm_version,
-        use_prod_clang=props.use_prod_clang,
+        cipd_ref_override=props.cipd_ref_override,
     )
     fail_if_exists = not props.ignore_existing_package
     upload_targets(
@@ -972,8 +972,8 @@ def upload_package(
     elif pkg_info.rust_ref.startswith(upstream_prefix):
         upstream_branch = pkg_info.rust_ref.removeprefix(upstream_prefix)
         cipd_refs = ("latest_" + upstream_branch,)
-    if pkg_info.use_prod_clang:
-        cipd_refs = ("latest_integration",)
+    if pkg_info.cipd_ref_override:
+        cipd_refs = (pkg_info.cipd_ref_override,)
 
     metadata = {
         "rust_stage0_toolchain": pkg_info.rust_stage0_toolchain,
@@ -1370,6 +1370,22 @@ endif()"""
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(llvm_revision="a" * 40, use_prod_clang=True, build_type="Stage0")
+        + read_llvm_test_data
+    )
+    yield (
+        api.buildbucket_util.test(
+            "rust_int-linux-x64",
+            repo="third_party/rust",
+            git_repo="https://llvm.googlesource.com/llvm-project",
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(
+            llvm_revision="a" * 40,
+            use_prod_clang=True,
+            cipd_ref_override="latest_integration_clang",
+            build_type="Stage0",
+        )
         + read_llvm_test_data
     )
     yield (
