@@ -37,6 +37,7 @@ ARCH_TO_TARGET = {
     "x86_64": "x64",
     "aarch64": "arm64",
     "arm64": "arm64",
+    "arm": "arm",
 }
 
 PLATFORMS = [
@@ -62,6 +63,11 @@ DEFAULT_COMPONENTS = [
     "LLVMAArch64Utils",
     "LLVMAnalysis",
     "LLVMAggressiveInstCombine",
+    "LLVMARMCodeGen",
+    "LLVMARMDesc",
+    "LLVMARMDisassembler",
+    "LLVMARMInfo",
+    "LLVMARMUtils",
     "LLVMAsmParser",
     "LLVMAsmPrinter",
     "LLVMBinaryFormat",
@@ -324,7 +330,7 @@ def RunSteps(api, props):
         llvm_extra_options = [
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
             f"-DLLVM_HOST_TRIPLE={host_platform.triple}",
-            "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86",
+            "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86;ARM",
             "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
             "-DLLVM_BUILD_LLVM_DYLIB=ON",
             "-DLLVM_ENABLE_PROJECTS=llvm",
