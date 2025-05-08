@@ -28,9 +28,13 @@ message InputProperties {
     // same time.
     int32 concurrent_failures = 2;
 
+    // Close the tree if more than this percentage of builders in the console
+    // are failing at the same time. Must be between 0 and 100.
+    float concurrent_failure_percent = 3;
+
     // Close the tree if any builder in the console has failed this many times
     // in a row.
-    int32 consecutive_failures = 3;
+    int32 consecutive_failures = 4;
   }
 
   // If the build summary matches one of these regexps, then skip it when

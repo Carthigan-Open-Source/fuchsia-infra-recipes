@@ -279,17 +279,13 @@ def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
     """
     failing_builders = {}
 
-    concurrent_failures_rules = [r for r in rules if r.concurrent_failures > 0]
-    consecutive_failures_rules = [r for r in rules if r.consecutive_failures > 0]
-
     # Search back in history by the maximum number of builds required by any
     # rule. If no rule specifies a `consecutive_failures` value, then we only
     # need to check the most recent build of each builder for each concurrent
     # failure rule.
-    if consecutive_failures_rules:
-        count_to_check = max(r.consecutive_failures for r in consecutive_failures_rules)
-    else:
-        count_to_check = 1
+    count_to_check = max(
+        (r.consecutive_failures for r in rules if r.consecutive_failures), default=1
+    )
 
     # Fetch more builds than we actually need in case some match one of
     # `summary_regexp_ignore`.
@@ -352,49 +348,66 @@ def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
             builder_name = builder.name.split("/")[-1]
             failing_builders[builder_name] = latest_build
 
-            for rule in consecutive_failures_rules:
-                if len(builds) < rule.consecutive_failures:
+            for rule in rules:
+                if (
+                    not rule.consecutive_failures
+                    or len(builds) < rule.consecutive_failures
+                ):
                     # This builder doesn't yet have enough history to determine whether
                     # it should be closed.
                     continue
 
                 builds_to_check = builds[: rule.consecutive_failures]
-                rule_matched = True
-                for build in builds_to_check:
-                    if build.status == common_pb2.SUCCESS:
-                        rule_matched = False
-                        break
-                    failed_step = find_failed_step_match(build, rule.failed_step_regexp)
-                    if not failed_step:
-                        rule_matched = False
-                        break
 
-                if rule_matched:
+                if all(has_matching_failure(build, rule) for build in builds_to_check):
                     return ReasonConsecutiveFailures(
                         builder=builder_name,
                         failed_builds=builds_to_check,
                     )
 
-    for rule in concurrent_failures_rules:
+    total_builders = sum(len(c.builders) for c in consoles)
+
+    for rule in rules:
+        if not (rule.concurrent_failures or rule.concurrent_failure_percent):
+            continue
+
+        assert (
+            0 <= rule.concurrent_failure_percent <= 100
+        ), "concurrent_failure_percent must be between 0 and 100"
+
         matched_builders = {}
         # We only consider the most recent build of each builder when checking
         # for concurrently failing builders.
         for builder, latest_build in failing_builders.items():
-            failed_step = find_failed_step_match(latest_build, rule.failed_step_regexp)
-            if failed_step:
+            if has_matching_failure(latest_build, rule):
                 matched_builders[builder] = latest_build
 
-        if len(matched_builders) >= rule.concurrent_failures:
+        if (
+            rule.concurrent_failures
+            and len(matched_builders) >= rule.concurrent_failures
+        ) or (
+            rule.concurrent_failure_percent
+            and (
+                len(matched_builders) / total_builders
+                >= rule.concurrent_failure_percent / 100
+            )
+        ):
             return ReasonConcurrentFailures(matched_builders)
 
     return None
 
 
-def find_failed_step_match(build, step_regex):
+def has_matching_failure(build, rule):
+    if build.status == common_pb2.SUCCESS:
+        return False
+    if not rule.failed_step_regexp:
+        return True
     for step in build.steps:
-        if step.status != common_pb2.SUCCESS and re.search(step_regex, step.name):
-            return step
-    return None
+        if step.status != common_pb2.SUCCESS and re.search(
+            rule.failed_step_regexp, step.name
+        ):
+            return True
+    return False
 
 
 def last_n_builds(api, console_builder, n, create_time=None):
@@ -785,6 +798,32 @@ def GenTests(api):
             "core.x64-asan": [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
         },
         rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
+        should_close_tree=False,
+    )
+
+    # If the percentage of builders failing exceeds `concurrent_failure_percent`
+    # then the tree should close.
+    yield test(
+        name="concurrent_failure_percent",
+        builder_history={
+            "bringup.arm64-asan": [failure()],
+            "core.arm64-asan": [failure()],
+            "core.x64-asan": [success()],
+        },
+        rules=[dict(concurrent_failure_percent=50)],
+        should_close_tree=True,
+    )
+
+    # If the percentage of builders failing is less than
+    # `concurrent_failure_percent` then the tree should not close.
+    yield test(
+        name="concurrent_failure_percent_no_close",
+        builder_history={
+            "bringup.arm64-asan": [failure()],
+            "core.arm64-asan": [success()],
+            "core.x64-asan": [success()],
+        },
+        rules=[dict(concurrent_failure_percent=50)],
         should_close_tree=False,
     )
 
