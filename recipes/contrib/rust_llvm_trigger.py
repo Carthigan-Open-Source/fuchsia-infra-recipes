@@ -75,11 +75,12 @@ def RunSteps(api, props):
         )
         candidate_commit_rust = rust_candidate_commits[0]
     elif candidate_commit_rust == "integration":
+        candidate_commit_rust = ""
         pkg = api.cipd.describe(
             package_name="fuchsia/third_party/rust/host/linux-amd64",
             version="integration",
             test_data_tags=[
-                "git_revision:" + "a" * 40 + "," + "a" * 40,
+                "git_revisions:" + "a" * 40 + "," + "a" * 40,
             ],
         )
         if not pkg:
@@ -87,9 +88,9 @@ def RunSteps(api, props):
                 "integration ref not found for rust"
             )  # pragma: no cover
         for tag in pkg.tags:
-            if tag.tag.startswith("git_revision:"):
+            if tag.tag.startswith("git_revisions:"):
                 candidate_commit_rust = tag.tag[
-                    len("git_revision:") : tag.tag.find(",")
+                    len("git_revisions:") : tag.tag.find(",")
                 ]
                 break
         if not candidate_commit_rust:
