@@ -6,11 +6,15 @@ from recipe_engine import recipe_test_api
 
 
 class BuilderStateTestApi(recipe_test_api.RecipeTestApi):
-    def __call__(self, state):
+    def __call__(self, state, prefix: str | None = None):
         previous_run = self.m.buildbucket.ci_build_message()
         previous_run.output.properties["state"] = self.m.json.dumps(state)
 
+        step_name = "fetch previous build state"
+        if prefix:
+            step_name = f"{prefix.rstrip('.')}.{step_name}"
+
         return self.m.buildbucket.simulated_search_results(
             [self.m.buildbucket.ci_build_message(), previous_run],
-            step_name="fetch previous build state",
+            step_name=step_name,
         )
