@@ -4587,7 +4587,7 @@
       "-root",
       "[START_DIR]",
       "-ensure-file",
-      "@Subdir kythe\ninfra/3pp/tools/kythe build_id:8715424223950102641",
+      "@Subdir kythe\nfuchsia/third_party/kythe version:1.0.3\n@Subdir kythe-libs\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -4613,8 +4613,14 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-build_id:8715424\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.0.3---\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe-libs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -4651,33 +4657,6 @@
   },
   {
     "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/runextractor"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/default",
-    "env": {
-      "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia//main",
-      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/fuchsia",
-      "KYTHE_VNAMES": "[START_DIR]/fuchsia/path/to/infra/vnames.json"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "make runextractor executable"
-  },
-  {
-    "cmd": [
       "[START_DIR]/kythe/tools/runextractor",
       "compdb",
       "-extractor",
@@ -4690,7 +4669,8 @@
       "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia//main",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
       "KYTHE_ROOT_DIRECTORY": "[START_DIR]/fuchsia",
-      "KYTHE_VNAMES": "[START_DIR]/fuchsia/path/to/infra/vnames.json"
+      "KYTHE_VNAMES": "[START_DIR]/fuchsia/path/to/infra/vnames.json",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
     },
     "luci_context": {
       "realm": {
@@ -4734,26 +4714,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@glob@@@"
     ]
-  },
-  {
-    "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/kzip"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "make kzip executable"
   },
   {
     "cmd": [

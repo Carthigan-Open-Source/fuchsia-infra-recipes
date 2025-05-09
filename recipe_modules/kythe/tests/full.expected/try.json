@@ -28,33 +28,6 @@
   },
   {
     "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/runextractor"
-    ],
-    "cwd": "[START_DIR]/build",
-    "env": {
-      "KYTHE_CORPUS": "corpus",
-      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "make runextractor executable"
-  },
-  {
-    "cmd": [
       "[START_DIR]/kythe/tools/runextractor",
       "compdb",
       "-extractor",
@@ -67,7 +40,8 @@
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
       "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json"
+      "KYTHE_VNAMES": "path/to/vnames.json",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
     },
     "luci_context": {
       "realm": {
@@ -100,7 +74,8 @@
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
       "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json"
+      "KYTHE_VNAMES": "path/to/vnames.json",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
     },
     "luci_context": {
       "realm": {
@@ -144,26 +119,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@glob@@@"
     ]
-  },
-  {
-    "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/kzip"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "make kzip executable"
   },
   {
     "cmd": [

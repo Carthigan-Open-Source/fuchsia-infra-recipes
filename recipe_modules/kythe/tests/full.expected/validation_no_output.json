@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]",
       "-ensure-file",
-      "@Subdir kythe\ninfra/3pp/tools/kythe build_id:8715424223950102641",
+      "@Subdir kythe\nfuchsia/third_party/kythe version:1.0.3\n@Subdir kythe-libs\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -24,8 +24,14 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-build_id:8715424\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.0.3---\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe-libs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -50,21 +56,6 @@
   },
   {
     "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/runextractor"
-    ],
-    "cwd": "[START_DIR]/build",
-    "env": {
-      "KYTHE_CORPUS": "corpus",
-      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json"
-    },
-    "name": "make runextractor executable"
-  },
-  {
-    "cmd": [
       "[START_DIR]/kythe/tools/runextractor",
       "compdb",
       "-extractor",
@@ -77,7 +68,8 @@
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
       "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json"
+      "KYTHE_VNAMES": "path/to/vnames.json",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
     },
     "name": "extract C++ kzips"
   },
@@ -98,7 +90,8 @@
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
       "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json"
+      "KYTHE_VNAMES": "path/to/vnames.json",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
     },
     "name": "extract Rust kzips"
   },
@@ -118,14 +111,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@glob@@@"
     ]
-  },
-  {
-    "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/kzip"
-    ],
-    "name": "make kzip executable"
   },
   {
     "cmd": [
