@@ -5,6 +5,10 @@ infra/tools/luci-auth/linux-amd64
 	git_revision:e60f8d605319fc621e5bee475ecf09536ef9d210
 	GFFpDitdOQkJ6kEvfSVMTeTnl_PuZfQ2ufx5i2tcCeEC
 
+infra/tools/luci-auth/linux-arm64
+	git_revision:e60f8d605319fc621e5bee475ecf09536ef9d210
+	6DGynvPGVwjtdb2n84bperJvzXPq8ufSvLMVOLItPoUC
+
 infra/tools/luci-auth/mac-amd64
 	git_revision:e60f8d605319fc621e5bee475ecf09536ef9d210
 	W8TuNEejAR3yJF0RJwvCB3O3VSokalfolPWbQHeTtusC
