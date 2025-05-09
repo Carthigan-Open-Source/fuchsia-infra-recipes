@@ -11,29 +11,29 @@ class KytheApi(recipe_api.RecipeApi):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.kythe_dir = None
-        self.kythe_libs_dir = None
 
     def _ensure(self):
-        if self.kythe_dir and self.kythe_libs_dir:
+        if self.kythe_dir:
             return
 
         # Fetch kythe binaries from CIPD
         start_dir = self.m.path.start_dir
         kythe_dir = start_dir / "kythe"
-        kythe_libs_dir = start_dir / "kythe-libs"
         # Can't use parens around with statement arguments.
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.3", "kythe")
                 pkgs.add_package(
-                    "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
+                    "infra/3pp/tools/kythe", "build_id:8715424223950102641", "kythe"
                 )
                 self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
-                self.kythe_libs_dir = kythe_libs_dir
 
     def _merge_kzips(self, name, kzips, output_path):
+        self.m.step(
+            "make kzip executable",
+            ["chmod", "+x", self.kythe_dir.joinpath("tools", "kzip")],
+        )
         cmd = [
             self.kythe_dir.joinpath("tools", "kzip"),
             "merge",
@@ -47,6 +47,11 @@ class KytheApi(recipe_api.RecipeApi):
         self.m.step(name, cmd)
 
     def _extract_cxx_kzips(self, compdb_path):
+
+        self.m.step(
+            "make runextractor executable",
+            ["chmod", "+x", self.kythe_dir.joinpath("tools", "runextractor")],
+        )
         self.m.step(
             "extract C++ kzips",
             [
@@ -120,7 +125,6 @@ class KytheApi(recipe_api.RecipeApi):
             "KYTHE_CORPUS": corpus,
             "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
             "KYTHE_ROOT_DIRECTORY": checkout_dir,
-            "LD_LIBRARY_PATH": self.kythe_libs_dir,
         }
         if vnames_path:
             env["KYTHE_VNAMES"] = vnames_path
