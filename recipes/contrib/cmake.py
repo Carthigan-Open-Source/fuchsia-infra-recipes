@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 """Recipe for building CMake."""
 
+import re
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.cmake import InputProperties
-
-import re
 
 DEPS = [
     "fuchsia/buildbucket_util",

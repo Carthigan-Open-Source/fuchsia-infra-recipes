@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.recipe_modules.fuchsia.recipe_testing.properties import InputProperties
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
@@ -20,7 +22,5 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
-
-from PB.recipe_modules.fuchsia.recipe_testing.properties import InputProperties
 
 PROPERTIES = InputProperties

@@ -248,9 +248,9 @@ class GitApi(recipe_api.RecipeApi):
         # (unless set otherwise in git config). If not specified by the caller
         # don't pass any --recurse-submodules argument.
         assert recurse_submodules in (True, False, None, "on-demand")
-        if recurse_submodules == True:
+        if recurse_submodules is True:
             args.append("--recurse-submodules")
-        elif recurse_submodules == False:
+        elif recurse_submodules is False:
             args.append("--no-recurse-submodules")
         elif recurse_submodules == "on-demand":
             args.append("--recurse-submodules=on-demand")  # pragma: no cover

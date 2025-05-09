@@ -2,10 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import attr
 import datetime
 import enum
 import re
+
+import attr
 
 from recipe_engine import recipe_api
 

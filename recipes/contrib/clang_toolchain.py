@@ -4,7 +4,6 @@
 """Recipe for building Clang toolchain."""
 
 import contextlib
-import re
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_toolchain import InputProperties, LTOMode
@@ -98,7 +97,7 @@ def RunSteps(
 
     use_breakpad = host_platform == "linux-amd64"
 
-    build_lldb = props.enable_lldb if props.enable_lldb != None else False
+    build_lldb = props.enable_lldb if props.enable_lldb is not None else False
     should_build_ncurses = (
         build_lldb
         and target_platform != "mac-arm64"
@@ -527,7 +526,6 @@ def RunSteps(
                 arguments,
                 libxml2_install_dir_target,
                 ninja_jobs,
-                cipd_dir,
                 manifest,
                 dir_suffix="_target",
             )
@@ -554,7 +552,6 @@ def RunSteps(
                     arguments,
                     libxml2_install_dir_host,
                     ninja_jobs,
-                    cipd_dir,
                     manifest,
                     dir_suffix="_host",
                 )
@@ -576,7 +573,6 @@ def RunSteps(
                     arguments,
                     yasm_install_dir,
                     ninja_jobs,
-                    cipd_dir,
                     manifest,
                 )
 
@@ -609,7 +605,6 @@ def RunSteps(
                 arguments,
                 boringssl_install_dir,
                 ninja_jobs,
-                cipd_dir,
                 manifest,
             )
 
@@ -634,7 +629,6 @@ def RunSteps(
                 arguments,
                 curl_install_dir,
                 ninja_jobs,
-                cipd_dir,
                 manifest,
             )
 
@@ -659,8 +653,6 @@ def RunSteps(
                 + use_zlib_options_target,
                 arguments,
                 cpp_httplib_install_dir,
-                ninja_jobs,
-                cipd_dir,
                 manifest,
             )
 
@@ -962,6 +954,8 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
+        python3_libraries = None
+        python3_rpath = None
         if build_lldb:
             if api.platform.is_mac:
                 if should_build_cpython:
@@ -1487,7 +1481,6 @@ def build_libxml2(
     arguments,
     destdir,
     ninja_jobs,
-    cipd_dir,
     manifest,
     dir_suffix,
 ):
@@ -1526,7 +1519,7 @@ def build_libxml2(
     return destdir.joinpath("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
 
 
-def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+def build_boringssl(api, options, arguments, destdir, ninja_jobs, manifest):
     base_dir = api.path.start_dir / "boringssl"
     src_dir = base_dir / "src"
     checkout_source(
@@ -1550,7 +1543,7 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
     return destdir.joinpath("lib", "cmake", "OpenSSL")
 
 
-def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+def build_curl(api, options, arguments, destdir, ninja_jobs, manifest):
     base_dir = api.path.start_dir / "curl"
     src_dir = base_dir / "src"
     checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
@@ -1571,7 +1564,7 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     return destdir.joinpath("lib", "cmake", "CURL")
 
 
-def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+def build_yasm(api, options, arguments, destdir, ninja_jobs, manifest):
     base_dir = api.path.start_dir / "yasm"
     src_dir = base_dir / "src"
     checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
@@ -1588,7 +1581,7 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     )
 
 
-def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+def build_cpp_httplib(api, options, arguments, destdir, manifest):
     # cpp-httplib requires CMAKE_INSTALL_PREFIX to be set to a valid path so
     # replace an empty prefix with the destination directory.
     install_prefix = "-DCMAKE_INSTALL_PREFIX="

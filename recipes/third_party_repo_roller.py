@@ -85,7 +85,6 @@ def RunSteps(api, props):
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
     )
-    manifest_project = checkout.project(props.project)
     import_from_project = checkout.project(props.import_from)
     project_path = checkout.project_path(props.project)
 
@@ -249,7 +248,7 @@ def GenTests(api):
         + properties()
         + ls_remote("123abc")
         + api.step_data(
-            "jiri project (2)",
+            "jiri project",
             api.jiri.project(
                 [
                     {

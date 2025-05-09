@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for automatically updating Crasphad and its sub-dependency - mini_chromium."""
 
-from collections import OrderedDict
-
 import re
 
 from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties

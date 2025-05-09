@@ -2,10 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipes.fuchsia.roller_config_deployer import InputProperties
-from PB.recipe_engine import result
-from PB.go.chromium.org.luci.buildbucket.proto import common
 from urllib.parse import urlparse
+
+from PB.recipes.fuchsia.roller_config_deployer import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",

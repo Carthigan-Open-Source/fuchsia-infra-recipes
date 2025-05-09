@@ -520,7 +520,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 cached=True,
                 name_only=True,
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "staged-foo.txt\n" "staged-bar.txt\n"
+                    "staged-foo.txt\n" + "staged-bar.txt\n"
                 ),
             )
             staged_result.presentation.logs["stdout"] = (

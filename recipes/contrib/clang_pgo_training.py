@@ -229,7 +229,7 @@ def RunSteps(api, props):
                 )
 
                 # Build Fuchsia for each target architecture...
-                build_result = api.build.with_options(
+                api.build.with_options(
                     checkout=checkout,
                     fint_params_path=fint_params_path,
                     build_dir=build_dir,

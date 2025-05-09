@@ -19,7 +19,7 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
                 args,
                 stdout=self.m.raw_io.output_text(add_output_log=True),
             )
-        except self.m.step.StepFailure as step_failure:
+        except self.m.step.StepFailure:
             raise self.m.step.StepFailure("the rollers.textproto is incorrect")
 
     def resolve(self, output_path, path_to_text_proto=None):

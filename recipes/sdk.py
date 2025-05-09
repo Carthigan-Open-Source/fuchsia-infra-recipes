@@ -31,13 +31,9 @@ Optionally orchestrate tests against external presubmit(s) to test that the new
 SDK (and possibly companion images) are compatible.
 """
 
-import datetime
-
 from google.protobuf import json_format
 from google.protobuf import struct_pb2
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.sdk import InputProperties
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 

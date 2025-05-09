@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 
 from google.protobuf import timestamp_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
-    build as build_pb2,
     builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,

@@ -10,7 +10,6 @@ from recipe_engine import recipe_api
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
-    # pylint: disable=too-many-positional-arguments
     def log(self, url, treeish, limit=100, step_name=None, test_data=None, **kwargs):
         """Returns the most recent commits for treeish object.
 

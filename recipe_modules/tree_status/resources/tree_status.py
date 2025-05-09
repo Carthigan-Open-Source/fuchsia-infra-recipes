@@ -64,14 +64,12 @@ Update tree status:
 """
 
 import argparse
-import contextlib
-import http.client
 import os
-import requests
 import time
 from typing import Dict
-import urllib.parse
 import warnings
+
+import requests
 
 JSON_PREFIX = ")]}'"
 

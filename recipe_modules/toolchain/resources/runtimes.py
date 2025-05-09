@@ -51,15 +51,15 @@ outputting the final runtimes.json spec. Refinement means adding possible
 
 from __future__ import print_function
 import argparse
-import errno
 import glob
 import json
-import jsonschema
 import os
 import re
 import shutil
 import subprocess
 import sys
+
+import jsonschema
 
 SCHEMA = {
     "$schema": "http://json-schema.org/draft-07/schema#",
@@ -93,12 +93,12 @@ SCHEMA = {
 
 
 def read_soname_and_build_id(readelf, filename):
-    p = subprocess.Popen(
+    with subprocess.Popen(
         [readelf, "-Wnd", filename], stdout=subprocess.PIPE, env={"LC_ALL": "C"}
-    )
-    stdout, _ = p.communicate()
-    if p.returncode != 0:
-        raise Exception("failed to read notes")
+    ) as p:
+        stdout, _ = p.communicate()
+        if p.returncode != 0:
+            raise Exception("failed to read notes")
     match = re.search(r"Library soname: \[([a-zA-Z0-9.+_-]+)\]", stdout.decode())
     soname = match.group(1) if match else None
     match = re.search(r"Build ID: ([a-zA-Z0-9_-]+)", stdout.decode())

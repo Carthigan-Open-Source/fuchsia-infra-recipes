@@ -395,14 +395,7 @@ def BuildUuid(api, pkg_dir, sysroot):
 #
 # The configure flag `--prefix` is set by this function (to the package
 # directory) and should not be supplied.
-def ConfigureAndMake(
-    api,
-    src_dir,
-    pkg_dir,
-    sysroot,
-    configure_flags,
-    ldflags=[],
-):
+def ConfigureAndMake(api, src_dir, pkg_dir, sysroot, configure_flags, ldflags=None):
     with api.context(cwd=pkg_dir):
         try:
             api.step(
@@ -426,7 +419,9 @@ def ConfigureAndMake(
         api.step("make install", ["make", "install"])
 
 
-def Environment(sysroot, cflags=[], ldflags=[]):
+def Environment(sysroot, cflags=None, ldflags=None):
+    cflags = cflags or []
+    ldflags = ldflags or []
     extra_flags = [f"--sysroot={sysroot}"]
     return {
         "CC": "clang",

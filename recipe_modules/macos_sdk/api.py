@@ -154,19 +154,19 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 )
                 self._sysroot = None
 
-    def _ensure_xcode(self, kind, version, dir):
+    def _ensure_xcode(self, kind, version, directory):
         """Ensures the MacOS SDK packages are installed.
 
         Args:
           kind (str): A type of SDK to install, can be mac or ios.
           version (str): The XCode version to install.
-          dir (str): The directory to install XCode into.
+          directory (str): The directory to install XCode into.
 
         Returns:
           Path to the installed XCode bundle.
         """
         assert kind in ("mac", "ios"), "invalid kind"
-        sdk_dir = dir / "XCode.app"
+        sdk_dir = directory / "XCode.app"
         self.m.step(
             f"install XCode {version}",
             [

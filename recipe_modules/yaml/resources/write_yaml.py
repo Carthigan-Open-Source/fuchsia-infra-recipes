@@ -25,7 +25,7 @@ def main():
 
     data = json.loads(args.data)
     with open(args.file, "w") as f:
-        yaml.dump(data, f)
+        yaml.dump(data, f)  # pylint: disable=no-member
 
 
 if __name__ == "__main__":

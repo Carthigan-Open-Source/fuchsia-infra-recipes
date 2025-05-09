@@ -2,9 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine import recipe_api
-
 from contextlib import contextmanager
+
+from recipe_engine import recipe_api
 
 
 class DockerApi(recipe_api.RecipeApi):

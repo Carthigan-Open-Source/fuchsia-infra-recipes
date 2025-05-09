@@ -21,6 +21,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, major, date, release, candidate):
+    del api
     version_a = ReleaseVersion(
         major=major, date=date, release=release, candidate=candidate
     )

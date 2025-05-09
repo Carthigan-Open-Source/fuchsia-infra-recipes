@@ -291,7 +291,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
             in_diff_lines = False
             for r in change_line_ranges:
-                if line_index >= r.start and line_index < r.end:
+                if r.start <= line_index < r.end:
                     in_diff_lines = True
                     break
             if not in_diff_lines:
@@ -339,7 +339,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 line_indices = line_indices_per_word.get(word, [])
                 if word_regex.search(line_without_urls):
                     for r in change_line_ranges:
-                        if line_index >= r.start and line_index < r.end:
+                        if r.start <= line_index < r.end:
                             line_indices.append(line_index)
                             break
                 line_indices_per_word[word] = line_indices
@@ -651,9 +651,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 )
                 findings = []
                 # We iterate through all produced error sets...
-                for check in errors:
+                for check_errors in errors.values():
                     # ...and for each check, iterate through all the errors it produced...
-                    for err in errors[check]:
+                    for err in check_errors:
                         # ...and extract the information from that error for a comment.
                         error_filepath = self.m.path.abspath(
                             self.build_results.build_dir.joinpath(
@@ -883,7 +883,7 @@ newlineoutput""",
                 == {}
             ):
                 finding = findings_pb.Finding(
-                    category=f"fuchsia_format_commit_tag",
+                    category="fuchsia_format_commit_tag",
                     location=findings_pb.Location(
                         file_path=self.m.findings.COMMIT_MESSAGE_FILE_PATH,
                     ),

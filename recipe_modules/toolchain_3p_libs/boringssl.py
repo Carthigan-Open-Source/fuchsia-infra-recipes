@@ -2,8 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from .common import ExternalProject
 from functools import cached_property
+
+from .common import ExternalProject
 
 REPOSITORY = "https://boringssl.googlesource.com/boringssl"
 REVISION = "01d195bd03bfff54dc99c0df0858197c71d35417"

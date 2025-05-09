@@ -159,6 +159,7 @@ def load_metadata(metadata_file):
 # Run tests with recipes/test_owners.resources/run_resource_tests.sh
 class TestLoadOwners(unittest.TestCase):
     def setUp(self):
+        # pylint: disable-next=consider-using-with
         self.tempdir = tempfile.TemporaryDirectory("find_owners_tests")
         os.chdir(self.tempdir.name)
 

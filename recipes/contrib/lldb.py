@@ -261,6 +261,8 @@ def RunSteps(
                     "tools", "lldb", "unittests", "ScriptInterpreter", "python3"
                 ),
             )
+        python3_libraries = None
+        python3_rpath = None
         if api.platform.is_mac:
             if should_build_cpython:
                 python3_rpath = "@loader_path/../python3"

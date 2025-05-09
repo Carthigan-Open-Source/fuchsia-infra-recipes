@@ -12,13 +12,13 @@ auto-rolls to update the commit ID in Fuchsia to that found in use
 in Chromium.
 """
 
+import re
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 # See here for the input parameters to this roller. They will become properties
 # in the 'prop' parameter of RunSteps(api, props) below.
 from PB.recipes.fuchsia.contrib.icu_chromium_roller import InputProperties
-
-import re
 
 DEPS = [
     "fuchsia/auto_roller",

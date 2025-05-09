@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building binutils-gdb package."""
 
-import contextlib
 import re
 
 DEPS = [
@@ -222,7 +221,7 @@ exec %s --embed "$@"
             lib_install_dir = api.path.start_dir / "libs"
             api.file.ensure_directory("create libs dir", lib_install_dir)
 
-            def build_lib(name, configure_args=[], libtool=True):
+            def build_lib(name, configure_args=(), libtool=True):
                 with api.step.nest(name):
                     src_dir = cipd_dir.joinpath("source", name)
                     build_dir = api.path.start_dir / name
@@ -240,7 +239,7 @@ exec %s --embed "$@"
                                     "--disable-shared",
                                 ]
                                 + host_compiler_args
-                                + configure_args,
+                                + list(configure_args),
                             )
                             api.step("build", ["make", f"-j{int(compile_jobs)}", "V=1"])
                             api.step(
@@ -266,7 +265,7 @@ exec %s --embed "$@"
                                         log_file, build_dir / log_file
                                     ).splitlines()
                                 )
-                            except:  # pragma: no cover
+                            except Exception:  # pragma: no cover
                                 pass
 
             build_lib("gmp")
@@ -380,7 +379,7 @@ exec %s --embed "$@"
                                 log_file,
                                 binutils_build_dir.joinpath(subdir, "config.log"),
                             ).splitlines()
-                        except:  # pragma: no cover
+                        except Exception:  # pragma: no cover
                             pass
                     step_result = api.step.empty("binutils config.log files")
                     for name, text in sorted(logs.items()):
@@ -404,7 +403,7 @@ exec %s --embed "$@"
                                 logs[l[0]] = api.file.read_text(
                                     "/".join(l), binutils_build_dir.joinpath(*l)
                                 ).splitlines()
-                            except:
+                            except Exception:
                                 pass
                         step_result = api.step.empty("binutils test failure")
                         for name, text in sorted(logs.items()):

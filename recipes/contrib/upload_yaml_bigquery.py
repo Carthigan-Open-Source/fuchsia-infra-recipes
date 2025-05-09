@@ -10,7 +10,7 @@ Table should have this schema:
   revision  STRING    Commit hash
   data      STRING    Parsed data
 """
-from recipe_engine.recipe_api import Property
+
 from PB.recipes.fuchsia.contrib.upload_yaml_bigquery import InputProperties
 
 DEPS = [

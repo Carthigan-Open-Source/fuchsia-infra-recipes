@@ -76,6 +76,7 @@ def test_pluralize():
 # whether or not its test mode is enabled.  As a side effect, this
 # enables its test mode (prune_tracebacks_for_testing()).
 def test_traceback_format_exc(api):
+    text = ""
     try:
         raise AssertionError()
     except AssertionError:

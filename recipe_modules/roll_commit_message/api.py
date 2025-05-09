@@ -51,7 +51,6 @@ class BaseRoll(abc.ABC):
     @abc.abstractmethod
     def output_property(self) -> dict[str, str]:
         """Returns a dict with metadata about this roll."""
-        pass  # pragma: no cover
 
 
 class RollCommitMessageApi(recipe_api.RecipeApi):

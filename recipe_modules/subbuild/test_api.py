@@ -6,7 +6,6 @@ from recipe_engine import recipe_test_api
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
-from PB.go.chromium.org.luci.led.job import job as job_pb2
 
 
 class SubbuildTestApi(recipe_test_api.RecipeTestApi):

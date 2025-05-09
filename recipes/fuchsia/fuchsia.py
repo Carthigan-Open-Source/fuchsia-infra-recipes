@@ -174,6 +174,7 @@ def RunSteps(api, props):
             # changed above.
             api.artifacts.namespace = orchestrator_id
 
+        orchestration_inputs_without_cl = None
         if use_local_build:
             # If using local build, run_tests is expected to be true. If not,
             # the build will fail.
@@ -619,6 +620,7 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
+    # pylint: disable-next=redefined-builtin
     def test_step_data(id="610", failure=False, skip_download_step=False):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]

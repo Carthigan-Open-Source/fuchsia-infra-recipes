@@ -4,8 +4,6 @@
 
 """Update submodules in a Git repository."""
 
-from urllib.parse import urlparse
-
 from PB.recipes.fuchsia.submodule_roller import InputProperties
 
 DEPS = [

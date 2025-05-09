@@ -12,8 +12,6 @@ from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
 
-from .orchestration_inputs import TestOrchestrationInputs
-
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
@@ -23,6 +21,8 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
     build_artifacts as fint_build_artifacts_pb2,
 )
+
+from .orchestration_inputs import TestOrchestrationInputs
 
 # `fint set` and `fint build`, respectively, will write these files to the
 # artifact directory specified by the context spec.
@@ -1301,7 +1301,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if artifact_gcs_bucket and upload_namespace:
             try:
                 self._upload_buildstats_output(
-                    gn_results,
                     artifact_gcs_bucket,
                     upload_namespace,
                     fint_build_artifacts,
@@ -1581,9 +1580,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
         return step
 
-    def _upload_buildstats_output(
-        self, gn_results, gcs_bucket, build_id, fint_build_artifacts
-    ):
+    def _upload_buildstats_output(self, gcs_bucket, build_id, fint_build_artifacts):
         """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
         output_name = "fuchsia-buildstats.json"
         if fint_build_artifacts.buildstats_json_files:

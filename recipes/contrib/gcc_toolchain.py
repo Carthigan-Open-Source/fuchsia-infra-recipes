@@ -3,8 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
-import contextlib
-import pipes
+import pipes  # pylint: disable=deprecated-module
 import re
 
 from PB.recipes.fuchsia.contrib.gcc_toolchain import InputProperties
@@ -90,9 +89,9 @@ def RunSteps(api, props):
         ),
         ([], GCC_SUBDIRS),
     ]:
-        for dir in dirs:
+        for directory in dirs:
             for file in ("config.log", "config.status"):
-                gcc_log_files.append(prefix + [dir, file])
+                gcc_log_files.append(prefix + [directory, file])
 
     _, binutils_revision = api.git_checkout(
         repo=BINUTILS_GIT,

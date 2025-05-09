@@ -65,9 +65,6 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    # Root of the cobalt repo as checked out by the manifest.
-    cobalt_src_dir = checkout.root_dir / "third_party/cobalt"
-
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.
         config_src_dir = api.path.abs_to_path(cobalt_config_project["path"])

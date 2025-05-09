@@ -2,8 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import attr
 import hashlib
+
+import attr
 
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.gce import api as gce_api

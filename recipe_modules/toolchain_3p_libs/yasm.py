@@ -2,8 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from .common import ExternalProject
 from functools import cached_property
+
+from .common import ExternalProject
 
 REPOSITORY = "https://fuchsia.googlesource.com/third_party/yasm"
 REVISION = "refs/tags/v1.3.0"

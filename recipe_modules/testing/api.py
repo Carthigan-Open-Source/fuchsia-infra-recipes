@@ -2,8 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import attr
 import collections
+
+import attr
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -660,7 +661,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # failed.
         # TODO(fxb/36647) after this bug is fixed show these steps in
         # red, but show parent steps of those in green.
-        if category == "passes" or category == "incomplete":
+        if category in ("passes", "incomplete"):
             show_failures_in_red = False
 
         attempt_status = "fail"

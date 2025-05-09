@@ -46,6 +46,7 @@ class Roll(roll_commit_message_api.BaseRoll):
         return self._body
 
     def message_footer(self, *, send_comment: bool) -> str:
+        del send_comment
         return self._footer
 
     def output_property(self) -> dict[str, str]:

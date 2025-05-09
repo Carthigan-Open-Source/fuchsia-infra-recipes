@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Callable, List, Optional, Sequence, TypedDict, Union
+from typing import Callable, List, Optional, Sequence, Union
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api

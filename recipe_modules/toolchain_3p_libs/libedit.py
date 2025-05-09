@@ -2,8 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from .common import ExternalProject
 from functools import cached_property
+
+from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/libedit"
 REVISION = "refs/tags/v20221030-3.1"

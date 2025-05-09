@@ -23,7 +23,6 @@ It collects the profile data from all the builders and merges them into a single
 A separate pgo recipe will optimize using the profiles to better optimize compiled code.
 """
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -155,8 +154,6 @@ def RunSteps(api, props):
     profile_inputs_tree.create_links("create tree of profile inputs")
     api.cas_util.upload(profile_inputs_tree.root, step_name="upload profile inputs")
 
-    cas_digest = ""
-
     # Upload the profile to cas/cipd
     with api.step.nest("merge profile data and upload to CAS and CIPD"):
         profile_dir = api.path.mkdtemp("profdata")
@@ -186,7 +183,7 @@ def RunSteps(api, props):
                 search_tag={"git_revision": checkout.integration_revision},
             )
 
-        cas_digest = api.cas_util.upload(profile_dir, [profile_path])
+        api.cas_util.upload(profile_dir, [profile_path])
 
 
 def get_output_property(build, property_name):

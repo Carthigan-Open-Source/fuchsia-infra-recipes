@@ -310,10 +310,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
                 commit-queue.cfg file.
             config_name (str): Basename of the CQ config file.
         """
-        if data_or_name in DEFAULT_COMMIT_QUEUE_CFGS:
-            data = DEFAULT_COMMIT_QUEUE_CFGS[data_or_name]
-        else:  # pragma: no cover
-            data = data_or_name
+        data = DEFAULT_COMMIT_QUEUE_CFGS.get(data_or_name, data_or_name)
         return self.m.luci_config.mock_config(project, config_name, data)
 
     def build_data(

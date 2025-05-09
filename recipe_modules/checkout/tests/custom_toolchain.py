@@ -2,14 +2,15 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from google.protobuf import json_format as jsonpb
+
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "recipe_engine/properties",
 ]
-
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from google.protobuf import json_format as jsonpb
 
 
 def RunSteps(api):

@@ -3,13 +3,13 @@
 # found in the LICENSE file.
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
+import abc
 import itertools
 from urllib.parse import urlparse
 
 import attr
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEFAULT_MAX_ATTEMPTS = 2
@@ -331,6 +331,7 @@ class Task:
         task_step_presentation.links[name] = attempt.task_ui_link
         task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
 
+    @abc.abstractmethod
     def launch(self, priority_boost_amount):
         """Launch the task (using Swarming, led, or something else).
 

@@ -4,8 +4,6 @@
 
 from recipe_engine.recipe_api import Property
 
-from PB.go.chromium.org.luci.led.job import job as job_pb2
-
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [
