@@ -146,14 +146,11 @@ def RunSteps(api, props):
 
     # If there is something to roll, update the manifest with the new commit ID,
     # and commit that change.
-    commit_dir = None
     with api.context(cwd=fuchsia_checkout_dir):
         api.jiri.edit_manifest(
             manifest=props.icu_manifest,
             projects={props.icu_project_name: chromium_icu_commit_id},
         )
-        # If editing a Jiri manifest, the change will be in the integration repository.
-        commit_dir = fuchsia_checkout_dir / props.fuchsia_checkout_params.project
 
     commit_message = COMMIT_MESSAGE.format(
         element=props.icu_project_name,
@@ -163,7 +160,7 @@ def RunSteps(api, props):
     )
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=commit_dir,
+        repo_dir=fuchsia_checkout_dir,
         commit_message=commit_message,
     )
 
