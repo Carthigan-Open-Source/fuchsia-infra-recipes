@@ -3,6 +3,10 @@
 # found in the LICENSE file.
 """Recipe for updating CIPD refs based on the contents of Fuchsia integration."""
 
+import enum
+
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
 from recipe_engine import post_process, recipe_api
 
@@ -34,29 +38,56 @@ def RunSteps(
         fetch_packages=False,
     )
 
+    statuses = {SetStatus.NEWLY_SET: 0, SetStatus.ALREADY_SET: 0}
+
     with api.context(cwd=checkout.root_dir):
         package_data = api.jiri.package(props.packages)
 
         for package in package_data:
             platforms = package.get("platforms", None)
             if not platforms:
-                set_ref(
+                result = set_ref(
                     api=api,
                     name=package["name"],
                     version=package["version"],
                     ref=props.ref,
                     dry_run=props.dry_run,
                 )
+                statuses[result] += 1
                 continue
 
             for platform in platforms:
-                set_ref(
+                result = set_ref(
                     api=api,
                     name=package["name"].replace("${platform}", platform),
                     version=package["version"],
                     ref=props.ref,
                     dry_run=props.dry_run,
                 )
+                statuses[result] += 1
+
+    newly_set = (
+        f"newly set refs on {statuses[SetStatus.NEWLY_SET]} "
+        f"package{'' if statuses[SetStatus.NEWLY_SET] == 1 else 's'}"
+    )
+
+    already_set = (
+        f"already set refs on {statuses[SetStatus.ALREADY_SET]} "
+        f"package{'' if statuses[SetStatus.ALREADY_SET] == 1 else 's'}"
+    )
+
+    api.step.empty(newly_set)
+    api.step.empty(already_set)
+
+    return result_pb2.RawResult(
+        summary_markdown=f"* {newly_set}\n* {already_set}",
+        status=common_pb2.SUCCESS,
+    )
+
+
+class SetStatus(enum.Enum):
+    ALREADY_SET = 1
+    NEWLY_SET = 2
 
 
 def set_ref(
@@ -65,13 +96,13 @@ def set_ref(
     version: str,
     ref: str,
     dry_run: bool,
-):
+) -> SetStatus:
     with api.step.nest(name) as pres:
         instance = api.cipd.describe(name, version)
         for entry in instance.refs:
             if entry.ref == ref:
                 api.step.empty("already set")
-                return
+                return SetStatus.ALREADY_SET
 
         if dry_run:
             with api.step.nest(f"cipd set-ref {name}"):
@@ -83,6 +114,7 @@ def set_ref(
                 version=version,
                 refs=[ref],
             )
+        return SetStatus.NEWLY_SET
 
 
 def GenTests(api):
@@ -128,7 +160,7 @@ def GenTests(api):
             ),
         )
 
-    def set_ref(
+    def newly_set(
         package: str,
         version: str,
         ref: str = "integration",
@@ -165,15 +197,28 @@ def GenTests(api):
         )
         return res
 
+    def summary(*, newly_set: int, already_set: int):
+        res = api.post_process(
+            post_process.MustRun,
+            f"newly set refs on {newly_set} " f"package{'' if newly_set == 1 else 's'}",
+        )
+        res += api.post_process(
+            post_process.MustRun,
+            f"already set refs on {already_set} "
+            f"package{'' if already_set == 1 else 's'}",
+        )
+        return res
+
     yield (
         api.test("default")
         + properties()
         + api.step_data("jiri package", package_test_data())
         + api.post_process(post_process.DropExpectation, "checkout")
-        + set_ref("ref-set/linux-x64", version)
-        + set_ref("ref-set/mac-x64", version)
-        + set_ref("ref-set/linux-arm64", version_1)
-        + set_ref("ref-unset/linux-x64", unset_version)
+        + newly_set("ref-set/linux-x64", version)
+        + newly_set("ref-set/mac-x64", version)
+        + newly_set("ref-set/linux-arm64", version_1)
+        + newly_set("ref-unset/linux-x64", unset_version)
+        + summary(newly_set=4, already_set=0)
     )
 
     yield (
@@ -181,10 +226,11 @@ def GenTests(api):
         + properties(dry_run=True)
         + api.step_data("jiri package", package_test_data())
         + api.post_process(post_process.DropExpectation, "checkout")
-        + set_ref("ref-set/linux-x64", version, dry_run=True)
-        + set_ref("ref-set/mac-x64", version, dry_run=True)
-        + set_ref("ref-set/linux-arm64", version_1, dry_run=True)
-        + set_ref("ref-unset/linux-x64", unset_version, dry_run=True)
+        + newly_set("ref-set/linux-x64", version, dry_run=True)
+        + newly_set("ref-set/mac-x64", version, dry_run=True)
+        + newly_set("ref-set/linux-arm64", version_1, dry_run=True)
+        + newly_set("ref-unset/linux-x64", unset_version, dry_run=True)
+        + summary(newly_set=4, already_set=0)
     )
 
     yield (
@@ -194,8 +240,9 @@ def GenTests(api):
         + api.post_process(post_process.DropExpectation, "checkout")
         + cipd_describe("ref-set/linux-x64", "integration")
         + already_set("ref-set/linux-x64")
-        + set_ref("ref-set/mac-x64", version)
+        + newly_set("ref-set/mac-x64", version)
         + cipd_describe("ref-set/linux-arm64", "integration")
         + already_set("ref-set/linux-arm64")
-        + set_ref("ref-unset/linux-x64", unset_version)
+        + newly_set("ref-unset/linux-x64", unset_version)
+        + summary(newly_set=2, already_set=2)
     )

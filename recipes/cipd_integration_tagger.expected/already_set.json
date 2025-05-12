@@ -351,6 +351,15 @@
     ]
   },
   {
-    "name": "$result"
+    "cmd": [],
+    "name": "newly set refs on 2 packages"
+  },
+  {
+    "cmd": [],
+    "name": "already set refs on 2 packages"
+  },
+  {
+    "name": "$result",
+    "summaryMarkdown": "* newly set refs on 2 packages\n* already set refs on 2 packages"
   }
 ]
