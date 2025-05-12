@@ -67,6 +67,12 @@ def set_ref(
     dry_run: bool,
 ):
     with api.step.nest(name) as pres:
+        instance = api.cipd.describe(name, version)
+        for entry in instance.refs:
+            if entry.ref == ref:
+                api.step.empty("already set")
+                return
+
         if dry_run:
             with api.step.nest(f"cipd set-ref {name}"):
                 api.step.empty(f"{version} {ref}")
@@ -112,6 +118,16 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
+    def cipd_describe(package: str, ref: str):
+        return api.step_data(
+            f"{package}.cipd describe {package}",
+            api.cipd.example_describe(
+                package,
+                version,
+                test_data_refs=(ref,),
+            ),
+        )
+
     def set_ref(
         package: str,
         version: str,
@@ -137,6 +153,18 @@ def GenTests(api):
             )
         return res
 
+    def already_set(package: str):
+        res = api.post_process(post_process.MustRun, package)
+        res += api.post_process(
+            post_process.DoesNotRun,
+            f"{package}.cipd set-ref {package}",
+        )
+        res += api.post_process(
+            post_process.MustRun,
+            f"{package}.already set",
+        )
+        return res
+
     yield (
         api.test("default")
         + properties()
@@ -157,4 +185,17 @@ def GenTests(api):
         + set_ref("ref-set/mac-x64", version, dry_run=True)
         + set_ref("ref-set/linux-arm64", version_1, dry_run=True)
         + set_ref("ref-unset/linux-x64", unset_version, dry_run=True)
+    )
+
+    yield (
+        api.test("already_set")
+        + properties()
+        + api.step_data("jiri package", package_test_data())
+        + api.post_process(post_process.DropExpectation, "checkout")
+        + cipd_describe("ref-set/linux-x64", "integration")
+        + already_set("ref-set/linux-x64")
+        + set_ref("ref-set/mac-x64", version)
+        + cipd_describe("ref-set/linux-arm64", "integration")
+        + already_set("ref-set/linux-arm64")
+        + set_ref("ref-unset/linux-x64", unset_version)
     )
