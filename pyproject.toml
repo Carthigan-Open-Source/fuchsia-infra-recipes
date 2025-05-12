@@ -22,6 +22,52 @@ exclude = '''
 )
 '''
 
+[tool.pylint."messages control"]
+disable = [
+  "broad-exception-caught",
+  "broad-exception-raised",
+  # keep-sorted start
+  "consider-using-f-string",
+  # Many false positives.
+  "duplicate-code",
+  # Annoying to warn about TODOs.
+  "fixme",
+  # pylint can't evaluate recipe imports.
+  "import-error",
+  # RunSteps can optionally return a RawResult object, but most often has no
+  # return.
+  "inconsistent-return-statements",
+  "invalid-name",
+  "line-too-long",
+  # Recipes are short-lived so it's ok to use unbounded caches.
+  "method-cache-max-size-none",
+  "missing-class-docstring",
+  "missing-function-docstring",
+  "missing-module-docstring",
+  "no-else-break",
+  "no-else-continue",
+  "no-else-raise",
+  "no-else-return",
+  # Too many false positives.
+  "possibly-used-before-assignment",
+  "protected-access",
+  "raise-missing-from",
+  "redundant-keyword-arg",
+  "too-few-public-methods",
+  "too-many-arguments",
+  "too-many-branches",
+  "too-many-instance-attributes",
+  "too-many-lines",
+  "too-many-locals",
+  "too-many-statements",
+  "too-many-public-methods",
+  "too-many-return-statements",
+  "unnecessary-lambda-assignment",
+  "unspecified-encoding",
+  "use-dict-literal",
+  "use-maxsplit-arg",
+]
+
 [tool.ruff]
 exclude = [
   # The root recipes.py file is vendored from the upstream recipe engine as-is

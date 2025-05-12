@@ -33,6 +33,55 @@ def black(ctx):
                 replacements = [res.stdout],
             )
 
+def pylint(ctx):
+    py_files = [
+        f
+        for f in ctx.scm.affected_files()
+        if f.endswith(".py") and
+           # recipes.py is vendored from the recipe engine and should be
+           # ignored.
+           f != "recipes.py"
+    ]
+    if not py_files:
+        return
+
+    res = ctx.os.exec(
+        ["scripts/pylint", "--output-format", "json2"] + py_files,
+        # pylint returns bit-encoded exit codes, so it can produce a wide
+        # variety of exit codes:
+        # https://pylint.pycqa.org/en/stable/user_guide/usage/run.html#exit-codes
+        # 32 or higher indicates a usage error.
+        ok_retcodes = range(0, 31),
+        # Needs to be able to install deps with vpython.
+        allow_network = True,
+    ).wait()
+
+    for msg in json.decode(res.stdout)["messages"]:
+        level = "warning"
+
+        # Unused imports and variables are very high-confidence errors and
+        # should be fixed.
+        if msg["symbol"].startswith("unused"):
+            level = "error"
+
+        # Pylint uses 0-based column indices but shac uses 1-based.
+        col = msg.get("column")
+        if col != None:
+            col += 1
+        end_col = msg.get("endColumn")
+        if end_col != None:
+            end_col += 1
+
+        ctx.emit.finding(
+            filepath = msg["path"],
+            message = msg["message"] + " (%s)" % msg["symbol"],
+            level = level,
+            line = msg["line"],
+            end_line = msg["endLine"],
+            col = col,
+            end_col = end_col,
+        )
+
 def proto_format(ctx):
     tools_dir = _install_tools(ctx)
 
@@ -198,7 +247,8 @@ def prohibited_properties(ctx):
 shac.register_check(shac.check(black, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(shac.check(proto_field_numbering, formatter = True))
-shac.register_check(prohibited_properties)
 
+shac.register_check(prohibited_properties)
+shac.register_check(pylint)
 shac.register_check(check_deps)
 shac.register_check(recipe_style_guide)
