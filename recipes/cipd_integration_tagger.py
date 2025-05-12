@@ -4,7 +4,7 @@
 """Recipe for updating CIPD refs based on the contents of Fuchsia integration."""
 
 from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
-from recipe_engine import recipe_api
+from recipe_engine import post_process, recipe_api
 
 DEPS = [
     "fuchsia/checkout",
@@ -67,9 +67,9 @@ def set_ref(
     dry_run: bool,
 ):
     with api.step.nest(name) as pres:
-
         if dry_run:
-            pres = api.step.empty(f"cipd set-ref {name}").presentation
+            with api.step.nest(f"cipd set-ref {name}"):
+                api.step.empty(f"{version} {ref}")
             pres.step_summary_text = "dry-run"
         else:
             api.cipd.set_ref(
@@ -80,41 +80,81 @@ def set_ref(
 
 
 def GenTests(api):
-    package_test_data = [
-        {
-            "name": "ref-set/${platform}",
-            "platforms": ["linux-x64", "mac-x64"],
-            "version": "0123456789ABCDEF",
-        },
-        {"name": "ref-set/linux-arm64", "version": "0123456789ABCDEF,1"},
-        {
-            "name": "ref-unset/${platform}",
-            "platforms": ["linux-x64"],
-            "version": "DEADBEAF",
-        },
-    ]
+    version = "0123456789ABCDEF"
+    version_1 = "0123456789ABCDEF,1"
+    unset_version = "DEADBEAF"
 
-    properties = {
-        "packages": ["ref-set/${platform}", "ref-unset/${platform}"],
-        "remote": "https://fuchsia.googlesource.com/integration",
-        "manifest": "flower",
-    }
+    def package_test_data():
+        data = [
+            {
+                "name": "ref-set/${platform}",
+                "platforms": ["linux-x64", "mac-x64"],
+                "version": version,
+            },
+            {
+                "name": "ref-set/linux-arm64",
+                "version": version_1,
+            },
+            {
+                "name": "ref-unset/${platform}",
+                "platforms": ["linux-x64"],
+                "version": unset_version,
+            },
+        ]
+        return api.jiri.package(data)
+
+    def properties(**kwargs):
+        props = {
+            "packages": ["ref-set/${platform}", "ref-unset/${platform}"],
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "manifest": "flower",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    def set_ref(
+        package: str,
+        version: str,
+        ref: str = "integration",
+        dry_run: bool = False,
+    ):
+        step_name = f"{package}.cipd set-ref {package}"
+        res = api.post_process(post_process.MustRun, step_name)
+        if dry_run:
+            res += api.post_process(
+                post_process.MustRun, f"{step_name}.{version} {ref}"
+            )
+        else:
+            res += api.post_process(
+                post_process.StepCommandContains,
+                step_name,
+                ("-version", version),
+            )
+            res += api.post_process(
+                post_process.StepCommandContains,
+                step_name,
+                ("-ref", ref),
+            )
+        return res
 
     yield (
         api.test("default")
-        + api.properties(**properties)
-        + api.step_data("jiri package", api.jiri.package(package_test_data))
+        + properties()
+        + api.step_data("jiri package", package_test_data())
+        + api.post_process(post_process.DropExpectation, "checkout")
+        + set_ref("ref-set/linux-x64", version)
+        + set_ref("ref-set/mac-x64", version)
+        + set_ref("ref-set/linux-arm64", version_1)
+        + set_ref("ref-unset/linux-x64", unset_version)
     )
-
-    properties = {
-        "packages": ["ref-set/${platform}", "ref-unset/${platform}"],
-        "remote": "https://fuchsia.googlesource.com/integration",
-        "manifest": "flower",
-        "dry_run": True,
-    }
 
     yield (
         api.test("dry_run")
-        + api.properties(**properties)
-        + api.step_data("jiri package", api.jiri.package(package_test_data))
+        + properties(dry_run=True)
+        + api.step_data("jiri package", package_test_data())
+        + api.post_process(post_process.DropExpectation, "checkout")
+        + set_ref("ref-set/linux-x64", version, dry_run=True)
+        + set_ref("ref-set/mac-x64", version, dry_run=True)
+        + set_ref("ref-set/linux-arm64", version_1, dry_run=True)
+        + set_ref("ref-unset/linux-x64", unset_version, dry_run=True)
     )
