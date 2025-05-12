@@ -89,9 +89,13 @@ def RunSteps(api, props):
         ),
     }
 
-    with api.linux_sdk(), api.macos_sdk(), api.context(
-        env=variables,
-        env_prefixes={"PATH": [cipd_dir.joinpath("bin"), pkg_dir.joinpath("bin")]},
+    with (
+        api.linux_sdk(),
+        api.macos_sdk(),
+        api.context(
+            env=variables,
+            env_prefixes={"PATH": [cipd_dir.joinpath("bin"), pkg_dir.joinpath("bin")]},
+        ),
     ):
         with api.step.nest("meson"):
             build_meson(api, pkg_dir)

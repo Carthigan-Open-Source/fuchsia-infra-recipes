@@ -362,8 +362,9 @@ class FuchsiaTestResults:
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
             return
-        with self._api.step.nest("run triage"), self._api.context(
-            cwd=triage_sources_root
+        with (
+            self._api.step.nest("run triage"),
+            self._api.context(cwd=triage_sources_root),
         ):
             snapshot_dir = self._api.path.mkdtemp("snapshot")
             self._api.archive.extract(

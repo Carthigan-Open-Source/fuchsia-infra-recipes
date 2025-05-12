@@ -88,8 +88,9 @@ def RunSteps(api, props):
     import_from_project = checkout.project(props.import_from)
     project_path = checkout.project_path(props.project)
 
-    with api.step.nest("edit manifest"), api.context(
-        cwd=project_path, infra_steps=True
+    with (
+        api.step.nest("edit manifest"),
+        api.context(cwd=project_path, infra_steps=True),
     ):
         roll_from_repo = import_from_project["remote"]
         roll_from_repo = api.sso.sso_to_https(roll_from_repo)

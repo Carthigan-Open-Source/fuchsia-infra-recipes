@@ -277,9 +277,10 @@ def RunSteps(api, props):
                         dryrun=props.dryrun,
                     )
 
-    with api.context(cwd=integration_root, infra_steps=True), api.step.nest(
-        "push integration"
-    ) as presentation:
+    with (
+        api.context(cwd=integration_root, infra_steps=True),
+        api.step.nest("push integration") as presentation,
+    ):
         # Squash integration snap and project snaps together.
         if snapped_project_paths:
             api.git.add(step_name="add project snaps", add_all=True)

@@ -56,11 +56,14 @@ def RunSteps(api, props):
     src_dir, revision = api.git_checkout(JQ_REPO_URL, recursive=True, submodules=True)
 
     install_dir = api.path.start_dir / "install"
-    with api.macos_sdk(), api.context(
-        cwd=src_dir,
-        env_prefixes={"PATH": [cipd_dir / "bin"]},
-        # TODO(fxbug.dev/58251): remove environment variable when possible.
-        env={"M4": cipd_dir.joinpath("bin", "m4")},
+    with (
+        api.macos_sdk(),
+        api.context(
+            cwd=src_dir,
+            env_prefixes={"PATH": [cipd_dir / "bin"]},
+            # TODO(fxbug.dev/58251): remove environment variable when possible.
+            env={"M4": cipd_dir.joinpath("bin", "m4")},
+        ),
     ):
         api.step(
             "autoreconf",

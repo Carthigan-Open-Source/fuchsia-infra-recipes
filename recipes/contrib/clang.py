@@ -81,9 +81,12 @@ def RunSteps(api, props):
     host_triple = host_platform.triple
     linux_sysroot = cipd_dir.joinpath("linux")
 
-    with remote_build_context, api.context(
-        env_prefixes=env_prefixes
-    ), api.windows_sdk(), api.macos_sdk(kind="ios"):
+    with (
+        remote_build_context,
+        api.context(env_prefixes=env_prefixes),
+        api.windows_sdk(),
+        api.macos_sdk(kind="ios"),
+    ):
         arguments = {
             "target_triple": target_triple,
             "host_triple": host_triple,

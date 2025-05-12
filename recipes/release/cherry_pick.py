@@ -206,9 +206,10 @@ def RunSteps(api, props):
                     status=common_pb2.FAILURE,
                 )
 
-    with api.step.nest(
-        f"apply {pluralize('cherry-pick', len(props.changes))}"
-    ), api.context(cwd=api.path.abs_to_path(project_info["path"])):
+    with (
+        api.step.nest(f"apply {pluralize('cherry-pick', len(props.changes))}"),
+        api.context(cwd=api.path.abs_to_path(project_info["path"])),
+    ):
         commit_msgs = []
         for change_info in props.changes:
             with api.step.nest(str(change_info.change_id)):
@@ -233,9 +234,10 @@ def RunSteps(api, props):
         new_revision = api.git.get_hash()
 
     # On successful cherry-pick, update project pin in integration.
-    with api.context(cwd=integration_root), api.step.nest(
-        "update integration"
-    ) as presentation:
+    with (
+        api.context(cwd=integration_root),
+        api.step.nest("update integration") as presentation,
+    ):
         if props.target_project != repo.project:
             api.jiri.init()
             if element_type == "project":

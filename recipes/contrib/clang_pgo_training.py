@@ -207,13 +207,16 @@ def RunSteps(api, props):
             build_dir = checkout.root_dir.joinpath("out", target_arch)
             # lld calls _Exit as a speedup, which prevents it from writing the PGO profiles.
             # Set the LLD_IN_TEST environment variable to avoid that behavior.
-            with api.context(
-                env={
-                    "LLVM_PROFILE_FILE": profiles_dir.joinpath("%%8m.profraw"),
-                    "LLD_IN_TEST": "1",
-                },
-                cwd=checkout.root_dir,
-            ), api.step.nest(target_arch):
+            with (
+                api.context(
+                    env={
+                        "LLVM_PROFILE_FILE": profiles_dir.joinpath("%%8m.profraw"),
+                        "LLD_IN_TEST": "1",
+                    },
+                    cwd=checkout.root_dir,
+                ),
+                api.step.nest(target_arch),
+            ):
                 fint_params = api.file.read_text(
                     "read fint params",
                     checkout.root_dir / fint_params_path,

@@ -95,10 +95,13 @@ def RunSteps(api, props):
         "GOROOT_BOOTSTRAP": api.go.go_root,
     }
 
-    with api.macos_sdk(), api.context(
-        cwd=go_dir / "src",
-        env=env,
-        env_prefixes={"PATH": [cipd_dir / "bin", tool_symlink_dir]},
+    with (
+        api.macos_sdk(),
+        api.context(
+            cwd=go_dir / "src",
+            env=env,
+            env_prefixes={"PATH": [cipd_dir / "bin", tool_symlink_dir]},
+        ),
     ):
         with api.step.nest("pre-build file removal"):
             for filename in PREBUILD_CLEAN_FILES:

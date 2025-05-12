@@ -158,8 +158,9 @@ def RunSteps(api, props):
 
     build_id_dirs = None
     if props.preroll_debug_symbol_gcs_buckets:
-        with api.step.nest("preroll fetch and upload debug symbols"), api.context(
-            cwd=project_path
+        with (
+            api.step.nest("preroll fetch and upload debug symbols"),
+            api.context(cwd=project_path),
         ):
             debug_symbol_packages = []
             # Determine which packages are debug symbol packages.

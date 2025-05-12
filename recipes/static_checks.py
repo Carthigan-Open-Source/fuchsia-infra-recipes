@@ -56,12 +56,15 @@ def RunSteps(api, props):
             step_name = "run shac checks"
             if project_dir != ".":
                 step_name += f" in {project_dir}"
-            with api.step.nest(step_name), api.context(
-                # Checks in sub-repos depend on the $FUCHSIA_DIR env var to
-                # resolve the fuchsia checkout root so it can be passed through
-                # the filesystem sandbox, which would normally prevent checks in
-                # one repository from accessing files in parent directories.
-                env={"FUCHSIA_DIR": checkout.root_dir}
+            with (
+                api.step.nest(step_name),
+                api.context(
+                    # Checks in sub-repos depend on the $FUCHSIA_DIR env var to
+                    # resolve the fuchsia checkout root so it can be passed through
+                    # the filesystem sandbox, which would normally prevent checks in
+                    # one repository from accessing files in parent directories.
+                    env={"FUCHSIA_DIR": checkout.root_dir}
+                ),
             ):
                 api.shac.check(
                     root=checkout.root_dir / project_dir,

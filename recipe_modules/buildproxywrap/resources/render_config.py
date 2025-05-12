@@ -23,9 +23,10 @@ def main():
 
     placeholders = _eval_gce_meta_placeholders()
 
-    with open(args.input, "r", encoding="utf-8") as in_file, open(
-        args.output, "w", encoding="utf-8"
-    ) as out_file:
+    with (
+        open(args.input, "r", encoding="utf-8") as in_file,
+        open(args.output, "w", encoding="utf-8") as out_file,
+    ):
         for line in in_file:
             rendered_line = string.Template(line).substitute(**placeholders)
             out_file.write(rendered_line)

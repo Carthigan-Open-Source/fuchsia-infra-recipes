@@ -86,9 +86,10 @@ def RunSteps(api, props):
                 status=api.step.FAILURE,
             )
 
-    with api.context(cwd=checkout_root), api.step.nest(
-        "create release version"
-    ) as presentation:
+    with (
+        api.context(cwd=checkout_root),
+        api.step.nest("create release version") as presentation,
+    ):
         commit_message = api.release.format_commit_message(
             f"Increment release version to {release_version}",
             footers=[f"Bug: {props.bug}"],

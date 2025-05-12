@@ -219,9 +219,12 @@ def RunSteps(
     else:
         env_prefixes = {"PATH": [cipd_dir / "bin"]}
 
-    with api.macos_sdk(
-        kind="ios"
-    ), api.windows_sdk(), remote_build_context, api.context(env_prefixes=env_prefixes):
+    with (
+        api.macos_sdk(kind="ios"),
+        api.windows_sdk(),
+        remote_build_context,
+        api.context(env_prefixes=env_prefixes),
+    ):
         if api.platform.name == "linux":
             target_sysroot = host_sysroot = cipd_dir / "linux"
         elif api.platform.name == "mac":
@@ -1068,9 +1071,10 @@ def RunSteps(
             # TODO(fxbug.dev/353770094): Re-enable the mac-arm64 host tests once
             # the issue is solved.
             if host_platform == target_platform:
-                with api.context(
-                    env=env, env_prefixes=env_prefixes
-                ), api.resultdb_util.upload_to_resultdb(build_dir):
+                with (
+                    api.context(env=env, env_prefixes=env_prefixes),
+                    api.resultdb_util.upload_to_resultdb(build_dir),
+                ):
                     api.ninja(
                         step_name,
                         ["-k0"]

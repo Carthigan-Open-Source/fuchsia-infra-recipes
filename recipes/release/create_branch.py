@@ -137,9 +137,10 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
 
-    with api.context(cwd=integration_root), api.step.nest(
-        "create release branch"
-    ) as presentation:
+    with (
+        api.context(cwd=integration_root),
+        api.step.nest("create release branch") as presentation,
+    ):
         commit_msg = f"Initialize branch {props.target_branch} to revision {revision}"
 
         # If the source revision is a release version, make a note in the commit
@@ -192,8 +193,9 @@ def RunSteps(api, props):
         )
 
     if props.projects_to_initialize:
-        with api.step.nest("initialize project branches"), api.context(
-            cwd=integration_root
+        with (
+            api.step.nest("initialize project branches"),
+            api.context(cwd=integration_root),
         ):
             initialize_project_branches(
                 api,

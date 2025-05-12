@@ -951,9 +951,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             cache_ctx = contextlib.nullcontext()
 
-        with self.m.step.nest(
-            self.BUILD_STEP_NAME
-        ) as presentation, self.m.macos_sdk(), cache_ctx:
+        with (
+            self.m.step.nest(self.BUILD_STEP_NAME) as presentation,
+            self.m.macos_sdk(),
+            cache_ctx,
+        ):
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir / fint_params_path,

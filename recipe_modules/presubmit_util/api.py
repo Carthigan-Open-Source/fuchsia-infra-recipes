@@ -66,8 +66,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 )
 
         failing_presubmits = []
-        with self.m.step.nest("collect presubmits"), self.m.time.timeout(
-            options.timeout_secs
+        with (
+            self.m.step.nest("collect presubmits"),
+            self.m.time.timeout(options.timeout_secs),
         ):
             for downstream_project, change_num, buildbucket_ids in triggered_presubmits:
                 try:

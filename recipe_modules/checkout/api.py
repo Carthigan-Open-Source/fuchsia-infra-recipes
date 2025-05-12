@@ -352,9 +352,10 @@ class _CheckoutResults:
         # gets cleared if the checkout is dirty. Otherwise dirty checkouts could
         # persist in the cache and break the clean check on subsequent builds as
         # well.
-        with self._api.checkout._incremental_cache_ctx(
-            self._cache_enabled
-        ), self._api.context(cwd=self._root_dir):
+        with (
+            self._api.checkout._incremental_cache_ctx(self._cache_enabled),
+            self._api.context(cwd=self._root_dir),
+        ):
             self._api.jiri.check_clean()
 
 

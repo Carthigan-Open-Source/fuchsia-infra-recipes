@@ -146,26 +146,29 @@ def RunSteps(api):
         # each package can depend on all packages built before.
         pkg_dirs = []
         for package in packages:
-            with api.step.nest(package.name), api.context(
-                # Every package has access to all packages built before it.
-                env={
-                    "PKG_CONFIG_PATH": "",
-                    "PKG_CONFIG_SYSROOT_DIR": cipd_dir / "sysroot",
-                    "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
-                    "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
-                    "PKG_CONFIG_LIBDIR": ":".join(
-                        flatten(
-                            [
+            with (
+                api.step.nest(package.name),
+                api.context(
+                    # Every package has access to all packages built before it.
+                    env={
+                        "PKG_CONFIG_PATH": "",
+                        "PKG_CONFIG_SYSROOT_DIR": cipd_dir / "sysroot",
+                        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
+                        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
+                        "PKG_CONFIG_LIBDIR": ":".join(
+                            flatten(
                                 [
-                                    str(d / "lib" / "pkgconfig"),
-                                    str(d / "share" / "pkgconfig"),
+                                    [
+                                        str(d / "lib" / "pkgconfig"),
+                                        str(d / "share" / "pkgconfig"),
+                                    ]
+                                    for d in pkg_dirs
                                 ]
-                                for d in pkg_dirs
-                            ]
-                        )
-                    ),
-                },
-                env_prefixes={"PATH": [d / "bin" for d in pkg_dirs]},
+                            )
+                        ),
+                    },
+                    env_prefixes={"PATH": [d / "bin" for d in pkg_dirs]},
+                ),
             ):
                 install_dir = build(
                     api,

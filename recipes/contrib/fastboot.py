@@ -64,8 +64,9 @@ def RunSteps(api):
         repository = api.git.get_remote_url("aosp")
         revision = api.git.get_hash()
 
-    with api.macos_sdk(), api.context(
-        cwd=src_dir, env={"TARGET_RELEASE": "trunk_staging"}
+    with (
+        api.macos_sdk(),
+        api.context(cwd=src_dir, env={"TARGET_RELEASE": "trunk_staging"}),
     ):
         soong_ui_script = src_dir.joinpath("build", "soong", "soong_ui.bash")
         android_host_os = {"linux": "linux", "mac": "darwin"}[api.platform.name]

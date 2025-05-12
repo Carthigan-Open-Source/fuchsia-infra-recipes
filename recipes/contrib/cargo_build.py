@@ -66,10 +66,14 @@ def RunSteps(api, props):
         "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
         "LD": tmp_dir / "linker-wrapper",
     }
-    with api.step.nest("build"), api.macos_sdk(), api.context(
-        cwd=src_dir,
-        env_prefixes={"PATH": [cipd_dir / "bin"]},
-        env=additional_env,
+    with (
+        api.step.nest("build"),
+        api.macos_sdk(),
+        api.context(
+            cwd=src_dir,
+            env_prefixes={"PATH": [cipd_dir / "bin"]},
+            env=additional_env,
+        ),
     ):
         target_platform = api.platform_util.host
         sysroot = get_sysroot(api, cipd_dir, target_platform)

@@ -162,8 +162,9 @@ def RunSteps(api, props):
                 if "link_flags" in config:
                     env["LDFLAGS"] += f" {config['link_flags']}"
 
-                with api.step.nest(f"build rpmalloc-{api.platform.name}"), api.context(
-                    env=env, cwd=rpmalloc_src_dir
+                with (
+                    api.step.nest(f"build rpmalloc-{api.platform.name}"),
+                    api.context(env=env, cwd=rpmalloc_src_dir),
                 ):
                     api.step(
                         "configure",
