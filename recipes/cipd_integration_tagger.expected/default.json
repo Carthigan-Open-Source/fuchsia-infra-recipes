@@ -504,6 +504,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ref-set/linux-x64"
+  },
+  {
     "cmd": [
       "cipd",
       "set-ref",
@@ -517,8 +521,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cipd set-ref ref-set/linux-x64",
+    "name": "ref-set/linux-x64.cipd set-ref ref-set/linux-x64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -536,6 +541,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ref-set/mac-x64"
+  },
+  {
     "cmd": [
       "cipd",
       "set-ref",
@@ -549,8 +558,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cipd set-ref ref-set/mac-x64",
+    "name": "ref-set/mac-x64.cipd set-ref ref-set/mac-x64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -568,6 +578,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ref-set/linux-arm64"
+  },
+  {
     "cmd": [
       "cipd",
       "set-ref",
@@ -581,8 +595,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cipd set-ref ref-set/linux-arm64",
+    "name": "ref-set/linux-arm64.cipd set-ref ref-set/linux-arm64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -600,6 +615,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ref-unset/linux-x64"
+  },
+  {
     "cmd": [
       "cipd",
       "set-ref",
@@ -613,8 +632,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cipd set-ref ref-unset/linux-x64",
+    "name": "ref-unset/linux-x64.cipd set-ref ref-unset/linux-x64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",

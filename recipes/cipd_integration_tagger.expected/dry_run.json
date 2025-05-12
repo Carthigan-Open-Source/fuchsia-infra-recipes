@@ -505,19 +505,51 @@
   },
   {
     "cmd": [],
-    "name": "cipd set-ref ref-set/linux-x64"
+    "name": "ref-set/linux-x64"
   },
   {
     "cmd": [],
-    "name": "cipd set-ref ref-set/mac-x64"
+    "name": "ref-set/linux-x64.cipd set-ref ref-set/linux-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@dry-run@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cipd set-ref ref-set/linux-arm64"
+    "name": "ref-set/mac-x64"
   },
   {
     "cmd": [],
-    "name": "cipd set-ref ref-unset/linux-x64"
+    "name": "ref-set/mac-x64.cipd set-ref ref-set/mac-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@dry-run@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ref-set/linux-arm64"
+  },
+  {
+    "cmd": [],
+    "name": "ref-set/linux-arm64.cipd set-ref ref-set/linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@dry-run@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ref-unset/linux-x64"
+  },
+  {
+    "cmd": [],
+    "name": "ref-unset/linux-x64.cipd set-ref ref-unset/linux-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@dry-run@@@"
+    ]
   },
   {
     "name": "$result"

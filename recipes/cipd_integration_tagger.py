@@ -4,6 +4,7 @@
 """Recipe for updating CIPD refs based on the contents of Fuchsia integration."""
 
 from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
+from recipe_engine import recipe_api
 
 DEPS = [
     "fuchsia/checkout",
@@ -17,7 +18,10 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(
+    api: recipe_api.RecipeScriptApi,
+    props: InputProperties,
+):
     props.ref = props.ref or "integration"
 
     # TODO(nmulcahey): Get the manifest structure without checkout out all of
@@ -36,25 +40,43 @@ def RunSteps(api, props):
         for package in package_data:
             platforms = package.get("platforms", None)
             if not platforms:
-                if not props.dry_run:
-                    api.cipd.set_ref(
-                        package_name=package["name"],
-                        version=package["version"],
-                        refs=[props.ref],
-                    )
-                else:
-                    api.step.empty(f"cipd set-ref {package['name']}")
+                set_ref(
+                    api=api,
+                    name=package["name"],
+                    version=package["version"],
+                    ref=props.ref,
+                    dry_run=props.dry_run,
+                )
                 continue
+
             for platform in platforms:
-                package_name = package["name"].replace("${platform}", platform)
-                if not props.dry_run:
-                    api.cipd.set_ref(
-                        package_name=package_name,
-                        version=package["version"],
-                        refs=[props.ref],
-                    )
-                else:
-                    api.step.empty(f"cipd set-ref {package_name}")
+                set_ref(
+                    api=api,
+                    name=package["name"].replace("${platform}", platform),
+                    version=package["version"],
+                    ref=props.ref,
+                    dry_run=props.dry_run,
+                )
+
+
+def set_ref(
+    api: recipe_api.RecipeScriptApi,
+    name: str,
+    version: str,
+    ref: str,
+    dry_run: bool,
+):
+    with api.step.nest(name) as pres:
+
+        if dry_run:
+            pres = api.step.empty(f"cipd set-ref {name}").presentation
+            pres.step_summary_text = "dry-run"
+        else:
+            api.cipd.set_ref(
+                package_name=name,
+                version=version,
+                refs=[ref],
+            )
 
 
 def GenTests(api):
