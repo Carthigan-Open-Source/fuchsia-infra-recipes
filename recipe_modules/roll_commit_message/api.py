@@ -119,6 +119,80 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
 
         return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
 
+    def multi_packages(
+        self,
+        changed_packages,
+        multiply="",
+        divider="",
+        extra_commit_message_content="",
+        title_packages="",
+        title_version="",
+        dry_run=False,
+    ):
+        """Generate a commit message for multiple sets of rolling CIPD packages."""
+        roller_string = self.m.buildbucket.builder_name.replace("-roller", "").replace(
+            "-dryrun", ""
+        )
+        package_line = f"{{package}} {'old:{old}'} new:{{new}}"
+        packages_with_urls = []
+
+        def pkg_cmp(item):
+            return item["name"]
+
+        for package in sorted(changed_packages, key=pkg_cmp):
+            format_kwargs = {
+                "package": package["name"],
+                "new": CIPD_URL.format(
+                    package=package["name"], version=package["new_version"]
+                ),
+            }
+            if package["new_version"]:
+                format_kwargs["old"] = CIPD_URL.format(
+                    package=package["name"], version=package["old_version"]
+                )
+            packages_with_urls.append(package_line.format(**format_kwargs))
+
+        title_fmt = "{prepend}[{type}] {type_descr} {roller} packages to {version}\n"
+        commit_message_fmt = textwrap.dedent(
+            """
+            {packages}
+
+            {extra_commit_message_content}
+            {multiply}
+            {divider}
+            """
+        )
+        if dry_run:
+            message_title = title_fmt.format(
+                prepend="DO NOT SUBMIT ",
+                type="dryrun",
+                type_descr="Dry run",
+                roller=title_packages,
+                version=title_version,
+            )
+        else:
+            message_title = title_fmt.format(
+                prepend="",
+                type="roll",
+                type_descr="Roll",
+                roller=title_packages,
+                version=title_version,
+            )
+
+        if extra_commit_message_content:
+            extra_commit_message_content = "\n" + extra_commit_message_content + "\n"
+        message_body = commit_message_fmt.format(
+            roller=roller_string,
+            packages="\n".join(packages_with_urls),
+            builder=self.m.buildbucket.builder_name,
+            build_id=self.m.buildbucket.build.id,
+            multiply=multiply,
+            divider=divider,
+            extra_commit_message_content=extra_commit_message_content,
+        )
+
+        return f"{message_title}{message_body}"
+
     def package(
         self,
         packages,

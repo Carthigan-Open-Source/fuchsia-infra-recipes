@@ -38,6 +38,39 @@ def RunSteps(api):
     pres.logs["commit message"] = message
     pres.properties["rolls"] = [roll.output_property()]
 
+    api.roll_commit_message.multi_packages(
+        changed_packages=[
+            {
+                "name": "fuchsia/third_party/clang/${platform}",
+                "old_version": "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "new_version": "git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            },
+            {
+                "name": "fuchsia/third_party/clang/linux-arm64",
+                "old_version": "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "new_version": "git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            },
+        ],
+        dry_run=False,
+    )
+
+    api.roll_commit_message.multi_packages(
+        changed_packages=[
+            {
+                "name": "fuchsia/third_party/clang/${platform}",
+                "old_version": "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "new_version": "git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            },
+            {
+                "name": "fuchsia/third_party/clang/linux-arm64",
+                "old_version": "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "new_version": "git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            },
+        ],
+        dry_run=True,
+        extra_commit_message_content="playbook link",
+    )
+
 
 def GenTests(api):
     yield api.buildbucket_util.test("basic")

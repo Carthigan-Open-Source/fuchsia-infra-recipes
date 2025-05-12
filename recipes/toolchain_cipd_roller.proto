@@ -1,0 +1,66 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.toolchain_cipd_roller;
+
+import "google/protobuf/struct.proto";
+import "infra/test_multiplier.proto";
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+enum ResolveMode {
+  // Special mode for clang/rust toolchain roller.
+  // Roll Clang and Rust packages to latest but Clang and Rust shares the same
+  // llvm revision.
+  TOOLCHAIN_LATEST = 0;
+
+  // Special mode for clang/rust roller.
+  // Roll Rust package only, use latest Rust with same LLVM revision to the
+  // current clang integration.
+  TOOLCHAIN_INTEGRATION_CLANG = 1;
+
+  // Special mode for clang/rust roller.
+  // Roll Clang and Rust package, use latest clang with integration version of Rust built with
+  // the latest Clang.
+  TOOLCHAIN_INTEGRATION_RUST = 2;
+}
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to checkout.
+  string checkout_manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Mapping from manifest path (relative to `project`) to list of packages that
+  // are pinned in that manifest and should be rolled.
+  map<string, google.protobuf.ListValue> packages_by_manifest = 4;
+
+  // The list of lockfiles to update in "${manifest}=${lockfile}" format.
+  repeated string lockfiles = 5;
+
+  // A CIPD tag prefix common to all $packages where a common version can be
+  // extracted.
+  string tag = 6;
+
+  // A common CIPD ref to resolve when rolling a set of packages.
+  string ref = 7;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
+
+  // The allowlisted service account(s) associated with uploading to a specific package path.
+  repeated string allowed_package_uploaders = 9;
+
+  // The name of the Jiri project in the checkout that contains the manifests to
+  // update. Defaults to `project`.
+  string manifest_project = 10;
+
+  // Resolve mode to use when resolving multiple packages.
+  ResolveMode resolve_mode = 11;
+}

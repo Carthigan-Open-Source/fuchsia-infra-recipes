@@ -1,0 +1,343 @@
+# Copyright 2025 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for rolling Clang and Rust toolchain CIPD prebuilts into Fuchsia."""
+
+from recipe_engine.post_process import DoesNotRunRE
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipes.fuchsia.toolchain_cipd_roller import InputProperties, ResolveMode
+
+DEPS = [
+    "fuchsia/auto_roller",
+    "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
+    "fuchsia/cipd_ensure",
+    "fuchsia/cipd_resolver",
+    "fuchsia/cipd_util",
+    "fuchsia/jiri",
+    "fuchsia/roll_commit_message",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/json",
+    "recipe_engine/path",
+    "recipe_engine/properties",
+    "recipe_engine/step",
+]
+
+PROPERTIES = InputProperties
+
+RUST_CIPD_PREFIX = "fuchsia/third_party/rust"
+CLANG_CIPD_PREFIX = "fuchsia/third_party/clang"
+
+
+def RunSteps(api, props):
+    props.tag = props.tag or "git_revision"
+    props.ref = props.ref or "latest"
+
+    if props.roll_options.roller_owners:
+        api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
+
+    checkout_root = api.checkout.with_options(
+        manifest=props.checkout_manifest,
+        remote=props.remote,
+        project=props.project,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+        # This recipe only operates on CIPD package entries in manifests, it
+        # doesn't operate on the contents of the packages themselves (except for
+        # debug symbol uploads, but that codepath handles the downloading of
+        # those packages). So no need to download packages in the checkout.
+        fetch_packages=False,
+    )
+
+    manifest_project = props.manifest_project or props.project
+    project_path = api.path.abs_to_path(
+        api.checkout.project(manifest_project, checkout_root=checkout_root)["path"]
+    )
+
+    with api.step.nest("resolve package platforms"), api.context(cwd=project_path):
+        unresolved_packages_by_manifest = props.packages_by_manifest
+        packages_by_manifest = {}
+
+        for manifest, packages in unresolved_packages_by_manifest.items():
+            manifest_resolved_packages = []
+            for package in packages:
+                resolved_packages = get_platform_specific_packages(
+                    api, manifest, package
+                )
+                manifest_resolved_packages.extend(resolved_packages)
+
+            packages_by_manifest[manifest] = manifest_resolved_packages
+
+    all_packages = sorted(
+        p for packages in packages_by_manifest.values() for p in packages
+    )
+
+    clang_packages = []
+    rust_packages = []
+    for p in all_packages:
+        if p.startswith(CLANG_CIPD_PREFIX):
+            clang_packages.append(p)
+        elif p.startswith(RUST_CIPD_PREFIX):
+            rust_packages.append(p)
+
+    # Roller will attempt to resolve the corresponding rust package first.
+    # The clang revision can be retrieved from the rust git_version tag.
+    cipd_ref_map = {
+        ResolveMode.TOOLCHAIN_LATEST: "latest",
+        ResolveMode.TOOLCHAIN_INTEGRATION_CLANG: "latest_integration_clang",
+        ResolveMode.TOOLCHAIN_INTEGRATION_RUST: "latest_integration_rust",
+    }
+    rust_ref = cipd_ref_map[props.resolve_mode]
+    candidate_rust_versions = api.cipd_resolver.resolve_common_tags(
+        ref=rust_ref,
+        tag_name=props.tag,
+        packages=rust_packages,
+        packages_requiring_ref=rust_packages,
+    )
+    if not candidate_rust_versions:
+        raise api.step.StepFailure(
+            f"Failed to resolve the rust packages from ref {rust_ref}."
+        )  # pragma: no cover
+    candidate_rust_version = candidate_rust_versions[0]
+    rust_git_version_tags = candidate_rust_version.split(",")
+    if len(rust_git_version_tags) != 2:
+        raise api.step.StepFailure(
+            f"Candidate rust package {candidate_rust_version} does not contain llvm revision"
+        )  # pragma: no cover
+    candidate_llvm_version = f"{props.tag}:{rust_git_version_tags[1].strip()}"
+    for p in clang_packages:
+        instances = api.cipd.search(package_name=p, tag=candidate_llvm_version)
+        if len(instances) != 1:
+            raise api.step.StepFailure(
+                f"Candidate clang package {p} cannot be resolved to version {candidate_llvm_version}"
+            )  # pragma: no cover
+
+    with api.step.nest("edit manifests") as presentation, api.context(cwd=project_path):
+        changed_packages = []
+        # We have to use the non-platform-specific packages here because those
+        # are the names that are in the manifests.
+        for manifest, packages in sorted(unresolved_packages_by_manifest.items()):
+            rolled_package = {}
+            for p in packages:
+                if p.startswith(CLANG_CIPD_PREFIX):
+                    version = candidate_llvm_version
+                else:
+                    version = candidate_rust_version
+                rolled_package[p] = version
+                api.cipd_util.check_uploader(
+                    [p], version, props.allowed_package_uploaders
+                )
+            if not manifest_up_to_date(api, manifest, rolled_package):
+                changes = api.jiri.edit_manifest(
+                    manifest,
+                    packages=rolled_package,
+                    name=f"jiri edit {manifest}",
+                )
+                changed_packages.extend(changes["packages"])
+
+        if not changed_packages:
+            presentation.step_text = "manifest up-to-date; nothing to roll"
+            return api.auto_roller.nothing_to_roll()
+
+        # Update the lockfiles.
+        for lock_entry in props.lockfiles:
+            fields = lock_entry.split("=")
+            manifest = fields[0]
+            lock = fields[1]
+            api.jiri.resolve(
+                local_manifest=True,
+                output=lock,
+                manifests=[manifest],
+            )
+
+    message = api.roll_commit_message.multi_packages(
+        changed_packages=changed_packages,
+        multiply="",
+        dry_run=props.roll_options.dry_run,
+        title_packages="",
+        title_version=candidate_rust_version,
+    )
+
+    # Land the changes.
+    change = api.auto_roller.attempt_roll(
+        props.roll_options,
+        repo_dir=project_path,
+        commit_message=message,
+    )
+    return api.auto_roller.raw_result(
+        change,
+        success_text=(None if props.roll_options.dry_run else f"Rolled to {version}"),
+    )
+
+
+def manifest_up_to_date(api, manifest, packages):
+    """Determines whether every package in the manifest is pinned to one of
+    the candidate versions.
+
+    Args:
+        manifest (str): The path to the jiri manifest where the packages are
+            pinned.
+        packages (map of str:str): The names of the packages and its candidate
+            versions.
+    """
+    for package, candidate_version in packages.items():
+        element = api.jiri.read_manifest_element(
+            manifest,
+            name=f"current version of {package}",
+            element_type="package",
+            element_name=package,
+            step_test_data=lambda: api.json.test_api.output_stream(
+                {"version": "git_revision:" + "e" * 40 + "," + "f" * 40}
+            ),
+        )
+        current_version = element["version"]
+        if current_version != candidate_version:
+            return False
+    return True
+
+
+def get_platform_specific_packages(api, manifest, package):
+    """Resolve the platform-specific versions of a package name.
+
+    Uses jiri to determine the platform-specific versions that are included
+    in the manifest.
+
+    For example:
+        - If the package doesn't have platform-specific versions:
+
+            "pkgA" -> ["pkgA"]
+
+        - If the manifest specifies that the package is supported on
+          mac-amd64 and linux-amd64:
+
+            "pkgA/${platform}" -> ["pkgA/mac-amd64", "pkgA/linux-amd64"]
+    """
+    # If the package name does contain any CIPD platform variables then no
+    # variable expansion is necessary.
+    if "${" not in package:
+        return [package]
+    package_def = api.jiri.read_manifest_element(manifest, "package", package)
+    platforms = [
+        p.strip() for p in package_def.get("platforms", "").split(",") if p.strip()
+    ]
+
+    # Jiri has default platforms that it uses for any platform-dependent
+    # package whose manifest element doesn't specify a `packages` field. So
+    # Jiri should always return a non-empty list of platforms as long as the
+    # package name contains a platform variable. This is just a safety check to
+    # ensure we exit early with a clear error message if that assumption is
+    # violated.
+    assert platforms, (
+        "package %s is platform-dependent but its jiri manifest doesn't specify any "
+        "platforms"
+    ) % package
+
+    return api.cipd_ensure.expand_packages_by_platforms(
+        packages=[package],
+        platforms=platforms,
+    )
+
+
+def GenTests(api):
+    default_packages = [
+        "fuchsia/third_party/clang/linux-amd64",
+        "fuchsia/third_party/rust/host/linux-amd64",
+    ]
+
+    def properties(dry_run=False, **kwargs):
+        remote = "https://fuchsia.googlesource.com/integration"
+        props = {
+            "project": "fuchsia",
+            "checkout_manifest": "minimal",
+            "remote": remote,
+            "packages_by_manifest": {"manifest/toolchain": default_packages},
+            "lockfiles": ["manifest/toolchain=manifest/jiri.lock"],
+            "roll_options": api.auto_roller.Options(
+                remote=remote,
+                dry_run=dry_run,
+                roller_owners=["nobody@google.com", "noreply@google.com"],
+            ),
+            "allowed_package_uploaders": [],
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    def get_platforms(pkg, platforms):
+        return api.jiri.read_manifest_element(
+            element_name=pkg,
+            test_output={"name": pkg, "platforms": ",".join(platforms)},
+            step_name=f"resolve package platforms.read manifest for {pkg}",
+        )
+
+    # Use this to assert that no commit is made, and thus that no roll CL is
+    # created.
+    def assert_no_roll():
+        return api.post_process(DoesNotRunRE, r".*commit.*")
+
+    def resolved_tags(tags):
+        return api.step_data("resolve common tags", api.json.output(tags))
+
+    yield (
+        api.buildbucket_util.test(
+            "default_with_multipliers", builder="toolchain-roller"
+        )
+        + properties(
+            test_multipliers=[{"name": "test1", "total_runs": 5, "os": "linux"}],
+        )
+        + resolved_tags(
+            [
+                "git_revision:" + "a" * 40 + "," + "b" * 40,
+                "git_revision:" + "c" * 40 + "," + "d" * 40,
+            ]
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        api.buildbucket_util.test("tag_resolution_failed", status="FAILURE")
+        + properties()
+        + resolved_tags([])
+        + assert_no_roll()
+    )
+
+    yield (
+        api.buildbucket_util.test("noop")
+        + properties()
+        + resolved_tags(["git_revision:" + "e" * 40 + "," + "f" * 40])
+        + api.step_data(
+            "edit manifests.current version of fuchsia/third_party/clang/linux-amd64",
+            stdout=api.json.output({"version": "git_revision:" + "f" * 40}),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "toolchain_roll_latest", builder="clang-rust-dryrun-roller"
+        )
+        + properties(
+            packages_by_manifest={
+                "manifest/toolchain": [
+                    "fuchsia/third_party/clang/${platform}",
+                    "fuchsia/third_party/rust/host/${platform}",
+                ]
+            },
+            tag="git_revision",
+            resolve_mode="TOOLCHAIN_LATEST",
+            dry_run=True,
+        )
+        + api.step_data(
+            "resolve common tags",
+            api.json.output(
+                [
+                    "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                ]
+            ),
+        )
+        + get_platforms("fuchsia/third_party/clang/${platform}", ["linux-amd64"])
+        + get_platforms("fuchsia/third_party/rust/host/${platform}", ["linux-amd64"])
+        + api.auto_roller.dry_run_success()
+    )
