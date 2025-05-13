@@ -34,7 +34,6 @@ def RunSteps(api, props):
             changes_for_host = api.gerrit_auto_submit.get_eligible_changes(
                 gerrit_host,
                 "Release-Approval",
-                max_attempts=1,
             )
             changes.extend([(gerrit_host, c) for c in changes_for_host])
 

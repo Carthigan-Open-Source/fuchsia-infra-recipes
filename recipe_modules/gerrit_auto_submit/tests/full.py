@@ -4,6 +4,11 @@
 
 import datetime
 
+from google.protobuf import json_format, message, timestamp_pb2
+
+from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
+    state as state_pb,
+)
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
 DEPS = [
@@ -13,6 +18,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/luci_config",
     "recipe_engine/properties",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -53,22 +59,37 @@ config_groups {
 
 
 def GenTests(api):
+    now = datetime.datetime.fromisoformat("2025-01-01T12:00:00+00:00")
+
+    def test(name, *args, **kwargs):
+        return api.test(name, *args, **kwargs) + api.time.seed(now.timestamp())
+
+    def builder_state(state):
+        if isinstance(state, message.Message):
+            state = json_format.MessageToDict(state, preserving_proto_field_name=True)
+        return api.builder_state(state)
+
     previous_state_retryable = {
         "fuchsia-review.googlesource.com": {
             "27cc4558b5a3d3387dd11ee2df7a117e7e581825": {
-                "last_action_time_secs": 1336913500,
+                "last_action_time_secs": (
+                    now - datetime.timedelta(days=1, minutes=1)
+                ).timestamp(),
                 "attempts": 1,
             },
             "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": 1336913700,
+                "last_action_time_secs": (
+                    now - datetime.timedelta(hours=12)
+                ).timestamp(),
                 "attempts": 1,
             },
         },
     }
+
     yield (
-        api.test("state_retryable")
+        test("state_retryable")
         + api.gerrit_auto_submit.options()
-        + api.builder_state(previous_state_retryable)
+        + builder_state(previous_state_retryable)
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.change_detail_messages(
             3, time_gap=datetime.timedelta(days=1)
@@ -78,24 +99,53 @@ def GenTests(api):
         + api.gerrit_auto_submit.cq_success()
     )
 
-    previous_state_attempts = {
-        "fuchsia-review.googlesource.com": {
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": 1336913700,
-                "attempts": 5,
-            },
-        },
-    }
     yield (
-        api.test("state_too_many_attempts")
+        test("state_unmergeable")
         + api.gerrit_auto_submit.options()
-        + api.builder_state(previous_state_attempts)
+        + builder_state(
+            {
+                "fuchsia-review.googlesource.com": {
+                    "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
+                        "last_action_time_secs": (
+                            now - datetime.timedelta(hours=12)
+                        ).timestamp(),
+                        "attempts": 1,
+                        "unmergeable": True,
+                    },
+                },
+            }
+        )
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.change_detail_messages(
+            3, time_gap=datetime.timedelta(days=1)
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+    )
+
+    previous_state_attempts = state_pb.BuilderState(
+        host_states={
+            "fuchsia-review.googlesource.com": state_pb.HostState(
+                change_states={
+                    "27cc4558b5a3d3387dd11ee2df7a117e7e581822": state_pb.ChangeState(
+                        submit_attempts=5,
+                        last_action_time=timestamp_pb2.Timestamp().FromDatetime(
+                            now - datetime.timedelta(minutes=1)
+                        ),
+                    )
+                }
+            )
+        },
+    )
+    yield (
+        test("state_too_many_attempts")
+        + api.gerrit_auto_submit.options()
+        + builder_state(previous_state_attempts)
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
     )
 
     yield (
-        api.test("state_too_many_attempts_comments")
+        test("state_too_many_attempts_comments")
         + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.change_detail_messages(
@@ -105,9 +155,9 @@ def GenTests(api):
 
     # If the tree is closed we should wait to retry changes.
     yield (
-        api.test("state_tree_closed")
+        test("state_tree_closed")
         + api.gerrit_auto_submit.options()
-        + api.builder_state(previous_state_retryable)
+        + builder_state(previous_state_retryable)
         + api.luci_config.mock_config(
             project="project",
             config_name="commit-queue.cfg",
@@ -124,13 +174,13 @@ def GenTests(api):
     )
 
     yield (
-        api.test("no_changes")
+        test("no_changes")
         + api.gerrit_auto_submit.options()
         + api.step_data("get eligible.get changes", api.json.output([]))
     )
 
     yield (
-        api.test("changes_submitted_together")
+        test("changes_submitted_together")
         + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data(
@@ -139,7 +189,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("unmergeable")
+        test("unmergeable")
         + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
@@ -147,7 +197,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("unmergeable_nontrivial_merge_conflict")
+        test("unmergeable_nontrivial_merge_conflict")
         + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
@@ -156,7 +206,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("dry_run_multiple")
+        test("dry_run_multiple")
         + api.gerrit_auto_submit.options(
             api.gerrit_auto_submit.host_config(
                 gerrit_host="fuchsia-review.googlesource.com",
@@ -167,6 +217,8 @@ def GenTests(api):
             max_attempts=4,
         )
         + api.properties(dry_run=True)
+        + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="fuchsia")
+        + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="test")
         + api.gerrit_auto_submit.changes_query_test_data(gerrit_host="fuchsia")
         + api.gerrit_auto_submit.changes_query_test_data(gerrit_host="test")
         + api.gerrit_auto_submit.changes_submitted_together_test_data(
@@ -178,7 +230,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("multiple_iterations")
+        test("multiple_iterations")
         + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
         + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)

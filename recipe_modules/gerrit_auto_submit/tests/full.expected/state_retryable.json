@@ -68,7 +68,7 @@
       "@@@STEP_LOG_LINE@json.output@            },@@@",
       "@@@STEP_LOG_LINE@json.output@            \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@              \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@                \"state\": \"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913700}, \\\"27cc4558b5a3d3387dd11ee2df7a117e7e581825\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913500}}}\"@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"state\": \"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1735689600.0}, \\\"27cc4558b5a3d3387dd11ee2df7a117e7e581825\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1735646340.0}}}\"@@@",
       "@@@STEP_LOG_LINE@json.output@              }@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
@@ -532,7 +532,7 @@
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 2, \\\"last_action_time_secs\\\": 1337000003}}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"last_action_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"submit_attempts\\\": 2}}}}}\"@@@"
     ]
   },
   {
