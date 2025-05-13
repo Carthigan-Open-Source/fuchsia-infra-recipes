@@ -747,6 +747,7 @@
       "-delete=true",
       "-force=true",
       "-rebase=true",
+      "-cherry-pick=true",
       "-rebase-branch",
       "main",
       "refs/changes/00/100/7"

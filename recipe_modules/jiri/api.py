@@ -434,6 +434,7 @@ class JiriApi(recipe_api.RecipeApi):
         delete=True,
         force=True,
         rebase=False,
+        cherry_pick=False,
         rebase_branch="",
         rebase_revision="",
     ):
@@ -467,6 +468,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-force=true"])
         if rebase:  # pragma: no cover
             cmd.extend(["-rebase=true"])
+        if cherry_pick:  # pragma: no cover
+            cmd.extend(["-cherry-pick=true"])
         if rebase_branch:  # pragma: no cover
             cmd.extend(["-rebase-branch", rebase_branch])
         if rebase_revision:  # pragma: no cover
