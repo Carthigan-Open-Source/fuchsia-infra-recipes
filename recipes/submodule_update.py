@@ -9,10 +9,9 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/git",
+    "fuchsia/cipd_ensure",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
-    "fuchsia/submodule_update",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -33,18 +32,11 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
-    revision = str(api.buildbucket.build.input.gitiles_commit.id)
     branch = str(api.buildbucket.build.input.gitiles_commit.ref)
 
     with api.context(cwd=checkout.root_dir):
         jiri_projects_path = api.path.mkstemp("jiri-projects-json")
         api.jiri.project(out=jiri_projects_path)
-        # We are checking in cipd files to the superproject, so renaming the
-        # files with basename "cipd". Snapshot (named "cipd") here is not currently used.
-        snapshot_files = api.jiri.snapshot(api.path.cleanup_dir / "cipd", cipd=True)
-        with api.context(checkout.root_dir / "integration"):
-            author_name = api.git.get_author_name(commit=revision)
-            author_email = api.git.get_author_email(commit=revision)
 
     with api.step.nest("checkout super project"):
         superproject_path, _ = api.git_checkout(
@@ -53,26 +45,32 @@ def RunSteps(api, props):
             revision=branch,
         )
 
-    # Print JSON inputs as a temporary debugging helper
-    host = api.buildbucket.build.input.gitiles_commit.host
-    project = api.buildbucket.build.input.gitiles_commit.project
-    inputs = {
+    json_input = {
         "superproject_path": superproject_path,
         "jiri_projects_path": jiri_projects_path,
-        "snapshot_paths": snapshot_files,
-        "current_revision": revision,
-        "host": host,
-        "project": project,
-        "branch": branch,
-        "commit_author_name": author_name,
-        "commit_author_email": author_email,
-        "commit_message": "value doesn't matter due to `no_commit=True` but required",
     }
-    api.step.empty("print json inputs", log_text=api.json.dumps(inputs, indent=2))
-
-    api.submodule_update.integration_update(
-        "integration update", inputs, no_commit=True
+    submodule_update = api.cipd_ensure(
+        api.resource("cipd.ensure"),
+        "fuchsia/infra/submodule_update/${platform}",
     )
+    cmd = [
+        submodule_update,
+        "integration_update",
+        "-json-input",
+        api.json.input(json_input),
+        "-json-output",
+        api.json.output(),
+    ]
+
+    step = None
+    try:
+        step = api.step("integration update", cmd)
+    except api.step.StepFailure as e:
+        step = e.result
+        raise
+    finally:
+        if step:
+            step.presentation.logs["json input"] = api.json.dumps(json_input, indent=2)
 
     commit_message_lines = [
         "[submodules] Update submodule pins",
@@ -88,7 +86,6 @@ def RunSteps(api, props):
     ]
 
     with api.context(cwd=superproject_path):
-        api.git.status()
         props.roll_options.upstream_ref = props.roll_options.upstream_ref or branch
         change = api.auto_roller.attempt_roll(
             props.roll_options,
@@ -117,3 +114,9 @@ def GenTests(api):
     yield api.buildbucket_util.test("basic", repo="fuchsia") + properties()
 
     yield api.buildbucket_util.test("dry_run") + properties(dry_run=True)
+
+    yield (
+        api.buildbucket_util.test("failure", status="FAILURE")
+        + properties()
+        + api.step_data("integration update", retcode=1)
+    )
