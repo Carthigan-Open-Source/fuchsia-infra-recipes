@@ -739,7 +739,6 @@
       "-delete=true",
       "-force=true",
       "-rebase=true",
-      "-cherry-pick=true",
       "-rebase-branch",
       "original",
       "refs/changes/00/100/7"

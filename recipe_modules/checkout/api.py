@@ -1026,9 +1026,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host=patch_host,
                 project=patch_project,
                 rebase=rebase,
-                # Enabling cherry-pick ensures that if we patch multiple changes in the same
-                # project, they get patched on top of each other.
-                cherry_pick=True,
                 rebase_branch=target_branch,
             )
 

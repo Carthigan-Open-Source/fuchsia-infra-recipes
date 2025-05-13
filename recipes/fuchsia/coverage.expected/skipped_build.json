@@ -953,7 +953,6 @@
       "fuchsia",
       "-delete=true",
       "-force=true",
-      "-cherry-pick=true",
       "-rebase-branch",
       "main",
       "refs/changes/00/100/7"
