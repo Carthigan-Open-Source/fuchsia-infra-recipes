@@ -8,7 +8,6 @@ from PB.recipes.fuchsia.tools import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/go",
@@ -31,19 +30,8 @@ GO_OS_ARCH = [
 
 
 def RunSteps(api, props):
-    if props.manifest:
-        checkout_dir = api.checkout.with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-            project=props.project,
-        )
-        project_info = api.checkout.project(props.project, checkout_root=checkout_dir)
-        revision = project_info["revision"]
-        project_dir = api.path.abs_to_path(project_info["path"])
-    else:
-        # If no jiri manifest is specified, checkout with pure git.
-        checkout_dir, revision = api.git_checkout(repo=props.remote)
-        project_dir = checkout_dir
+    checkout_dir, revision = api.git_checkout(repo=props.remote)
+    project_dir = checkout_dir
 
     staging_dir = api.path.mkdtemp("staging")
 
@@ -111,12 +99,8 @@ def RunSteps(api, props):
                         )
                         # Upload the outputs.
                         assert props.cipd_root
-                        pkg_name_parts = [props.cipd_root]
-                        if props.project:
-                            pkg_name_parts.append(props.project.split("/")[-1])
-                        pkg_name_parts.extend([name, platform])
                         api.cipd_util.upload_package(
-                            "/".join(pkg_name_parts),
+                            "/".join([props.cipd_root, name, platform]),
                             staging_dir,
                             pkg_paths=[binary_path],
                             search_tag={"git_revision": revision},
@@ -184,6 +168,7 @@ def GenTests(api):
         props = {
             "remote": "https://fuchsia.googlesource.com/tools",
             "output_name_map": {"gndoc": "renamed_gndoc"},
+            "cipd_root": "fuchsia/tools",
         }
         props.update(kwargs)
         return api.properties(**props)
@@ -193,12 +178,9 @@ def GenTests(api):
     yield api.buildbucket_util.test("try", tryjob=True) + properties()
 
     yield (
-        api.buildbucket_util.test("publish__jiri")
+        api.buildbucket_util.test("publish")
         + properties(
             extra_arch_map={"gndoc": [["windows", "amd64"]]},
             publish=True,
-            cipd_root="fuchsia",
-            manifest="tools",
-            project="foo/tools",
         )
     )
