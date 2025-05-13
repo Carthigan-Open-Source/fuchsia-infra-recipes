@@ -230,7 +230,7 @@
       "/path/to/tmp/json",
       "-project",
       "third_party/crashpad=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "[START_DIR]/integration/fuchsia/third_party/flower"
+      "[START_DIR]/fuchsia/third_party/flower"
     ],
     "name": "crashpad.jiri edit third_party/crashpad",
     "~followup_annotations": [
@@ -807,7 +807,7 @@
       "/path/to/tmp/json",
       "-project",
       "chromium/mini_chromium=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
-      "[START_DIR]/integration/fuchsia/third_party/flower"
+      "[START_DIR]/fuchsia/third_party/flower"
     ],
     "name": "mini_chromium.jiri edit chromium/mini_chromium",
     "~followup_annotations": [
@@ -829,7 +829,6 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -855,7 +854,6 @@
       "--cached",
       "--name-only"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -880,7 +878,6 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -900,7 +897,6 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -928,7 +924,6 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -965,7 +960,6 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -1004,7 +998,6 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
@@ -1032,7 +1025,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -1052,7 +1044,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -1081,7 +1072,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for identical roll",
     "timeout": 600,
@@ -1109,7 +1099,6 @@
       "-a",
       "--no-verify"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
@@ -1132,7 +1121,6 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",

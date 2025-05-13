@@ -50,13 +50,13 @@ def RunSteps(api, props):
         api.jiri.import_manifest(props.manifest, props.remote, props.project)
         api.jiri.update(run_hooks=False)
 
-    commit_dir = api.path.start_dir / props.project
+    commit_dir = api.path.start_dir
 
     revision = props.revision
     if not revision:
         revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
 
-    manifest_path = api.path.start_dir / props.project / props.import_in
+    manifest_path = commit_dir / props.import_in
     update_crashpad_deps(api, revision, manifest_path)
 
     commit_message = COMMIT_MESSAGE.format(
