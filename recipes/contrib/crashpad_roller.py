@@ -5,10 +5,12 @@
 
 import re
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
@@ -16,7 +18,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -45,19 +46,23 @@ TEST_DEPS_DATA_TEMPLATE = """\
 
 
 def RunSteps(api, props):
-    with api.context(infra_steps=True):
-        api.jiri.init()
-        api.jiri.import_manifest(props.manifest, props.remote, props.project)
-        api.jiri.update(run_hooks=False)
-
-    commit_dir = api.path.start_dir
+    checkout_dir = api.checkout.with_options(
+        remote=props.remote,
+        manifest=props.manifest,
+        project=props.project,
+        fetch_packages=False,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+    )
 
     revision = props.revision
     if not revision:
         revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
 
-    manifest_path = commit_dir / props.import_in
-    update_crashpad_deps(api, revision, manifest_path)
+    with api.context(cwd=checkout_dir):
+        update_crashpad_deps(api, revision, checkout_dir / props.import_in)
 
     commit_message = COMMIT_MESSAGE.format(
         builder=api.buildbucket.builder_name,
@@ -66,7 +71,7 @@ def RunSteps(api, props):
         api.auto_roller.Options(
             remote=props.remote,
         ),
-        repo_dir=commit_dir,
+        repo_dir=checkout_dir,
         commit_message=commit_message,
     )
     return api.auto_roller.raw_result(change)
