@@ -79,10 +79,11 @@ def RunSteps(
     api.step.empty(newly_set)
     api.step.empty(already_set)
 
-    return result_pb2.RawResult(
-        summary_markdown=f"* {newly_set}\n* {already_set}",
-        status=common_pb2.SUCCESS,
-    )
+    if statuses[SetStatus.NEWLY_SET]:
+        return result_pb2.RawResult(
+            summary_markdown=newly_set,
+            status=common_pb2.SUCCESS,
+        )
 
 
 class SetStatus(enum.Enum):
