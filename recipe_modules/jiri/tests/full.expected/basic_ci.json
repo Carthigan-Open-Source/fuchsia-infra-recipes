@@ -856,7 +856,7 @@
       "--",
       "git",
       "clean",
-      "-ff",
+      "--force",
       "-d"
     ],
     "name": "git clean",

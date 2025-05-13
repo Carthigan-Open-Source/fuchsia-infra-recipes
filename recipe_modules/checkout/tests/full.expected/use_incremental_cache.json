@@ -627,7 +627,7 @@
       "--",
       "git",
       "clean",
-      "-ff",
+      "--force",
       "-d"
     ],
     "cwd": "[CACHE]/incremental",
