@@ -62,6 +62,9 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                         "_number": 3965,
                         "owner": {"name": "John Doe"},
                         "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
+                        "labels": {
+                            "Fuchsia-Auto-Submit": {"approved": {"_account_id": 125215}}
+                        },
                     }
                 ]
             ),

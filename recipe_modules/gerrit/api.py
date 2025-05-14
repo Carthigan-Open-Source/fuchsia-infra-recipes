@@ -137,6 +137,7 @@ class GerritApi(recipe_api.RecipeApi):
         revision="current",
         notify=None,
         tag=None,
+        on_behalf_of=None,
         patchset_level_comment=None,
         robot_comments=None,
         ignore_automatic_attention_set_rules=None,
@@ -164,6 +165,9 @@ class GerritApi(recipe_api.RecipeApi):
             notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
                 specifying whom to send notifications to.
             tag (str): A tag to attach to the message, votes and comments.
+            on_behalf_of (str): A Gerrit account ID to take the action on behalf
+                of, using one of the formats here:
+                https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html#account-id
             patchset_level_comment (dict): A dict in this format
                 https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-input
                 to add as a comment to the entire patchset.
@@ -192,6 +196,8 @@ class GerritApi(recipe_api.RecipeApi):
         if notify:
             assert notify in ("NONE", "OWNER", "OWNER_REVIEWERS", "ALL")
             input_json["input"]["notify"] = notify
+        if on_behalf_of:
+            input_json["input"]["on_behalf_of"] = on_behalf_of
 
         if not tag:
             parts = [

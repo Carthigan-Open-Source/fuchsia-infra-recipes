@@ -79,7 +79,13 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         changes = self.m.gerrit.change_query(
             name="get changes",
             query_string=raw_query,
-            query_params=["CURRENT_REVISION"],
+            query_params=[
+                "CURRENT_REVISION",
+                # Include information about who set which label, so we can remove
+                # the auto-submit label on behalf of the person who set it when
+                # necessary.
+                "LABELS",
+            ],
             host=gerrit_host,
             max_attempts=3,
             timeout=GERRIT_TIMEOUT,
@@ -103,6 +109,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             with self.m.step.nest(f"get details for {change['_number']}"):
                 change_id = self.m.url.unquote(change["id"])
 
+                # TODO(olivernewman): Stop looking at messages after we've
+                # validated that auto-submit is able to remove the label after
+                # it's done retrying.
                 try:
                     details = self.m.gerrit.change_details(
                         "get messages",
@@ -190,6 +199,27 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         )
         return step.retcode == 0
 
+    def _unset_auto_submit(
+        self, gerrit_host: str, change: Change, auto_submit_label: str, attempts: int
+    ) -> bool:
+        account_id = change["labels"][auto_submit_label]["approved"]["_account_id"]
+        step = self.m.gerrit.set_review(
+            name="unset {auto_submit_label}+1",
+            change_id=self.m.url.unquote(change["id"]),
+            message=(
+                f"Presubmit failed {attempts} times in a row, removing "
+                f"{auto_submit_label}+1. You may re-apply {auto_submit_label}+1 "
+                "to retry auto-submit."
+            ),
+            labels={auto_submit_label: 0},
+            on_behalf_of=str(account_id),
+            host=gerrit_host,
+            notify="OWNER",
+            ok_ret="any",
+            timeout=GERRIT_TIMEOUT,
+        )
+        return step.retcode == 0
+
     def filter_state(self, now: datetime.datetime, host_state: state_pb.HostState):
         delete = []
         for revision, change_state in host_state.change_states.items():
@@ -207,7 +237,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         now: int,
         change_state: state_pb.ChangeState,
         tree_status: tree_status_api.TreeStatus | None,
-        max_attempts: int,
     ) -> bool:
         if tree_status and not tree_status.open:
             # Don't retry CQ if the tree is closed, to avoid pointlessly wasting
@@ -229,13 +258,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             + datetime.timedelta(hours=2 ** (change_state.submit_attempts - 1))
         )
         if now >= next_action_time:
-            if change_state.submit_attempts < max_attempts:
-                self.m.step.empty(
-                    "not too recent, not too many attempts, can submit",
-                )
-                return True
-            self.m.step.empty("too many attempts, do not submit")
-            return False
+            self.m.step.empty(
+                "not too recent, not too many attempts, can submit",
+            )
+            return True
 
         self.m.step.empty("last attempt too recent, do not submit")
         return False
@@ -350,6 +376,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         changes: Sequence[Change],
         max_attempts: int,
         tree_status_cache: TreeStatusCache,
+        auto_submit_label: str,
         dry_run: bool,
     ) -> list[Change]:
         submitted_changes = []
@@ -362,11 +389,23 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     project=project,
                     cq_config_name=cq_config_name,
                 )
-                change_state = host_state.change_states[change["current_revision"]]
+                current_rev = change["current_revision"]
+                change_state = host_state.change_states[current_rev]
                 change_state.last_seen_time.FromDatetime(now)
-                if not self.can_try_submit(
-                    now, change_state, tree_status, max_attempts
-                ):
+
+                if change_state.submit_attempts >= max_attempts:
+                    presentation.step_text = "exceeded max attempts"
+                    success = self._unset_auto_submit(
+                        gerrit_host, change, auto_submit_label, max_attempts
+                    )
+                    if success:
+                        # Remove this change from the persisted state, so that
+                        # if the CL owner re-adds the auto-submit label it will
+                        # immediately start retrying again.
+                        del host_state.change_states[current_rev]
+                    continue
+
+                if not self.can_try_submit(now, change_state, tree_status):
                     presentation.step_text = "waiting for next retry"
                     continue
 
@@ -422,6 +461,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     changes=changes,
                     max_attempts=max_attempts,
                     tree_status_cache=tree_status_cache,
+                    auto_submit_label=auto_submit_label,
                     dry_run=dry_run,
                 )
                 # Drop all state for changes that are no longer eligible
