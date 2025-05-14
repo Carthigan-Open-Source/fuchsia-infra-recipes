@@ -68,7 +68,7 @@
       "@@@STEP_LOG_LINE@json.output@            },@@@",
       "@@@STEP_LOG_LINE@json.output@            \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@              \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@                \"state\": \"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1735689600.0, \\\"unmergeable\\\": true}}}\"@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"state\": \"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"submit_attempts\\\": 1, \\\"unmergeable\\\": true}}}}}\"@@@",
       "@@@STEP_LOG_LINE@json.output@              }@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",

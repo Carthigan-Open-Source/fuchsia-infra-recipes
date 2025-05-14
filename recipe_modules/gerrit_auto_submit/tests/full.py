@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import datetime
 
-from google.protobuf import json_format, message, timestamp_pb2
+from google.protobuf import json_format, timestamp_pb2
 
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
     state as state_pb,
@@ -66,27 +66,31 @@ def GenTests(api):
     def test(name, *args, **kwargs):
         return api.test(name, *args, **kwargs) + api.time.seed(now.timestamp())
 
-    def builder_state(state):
-        if isinstance(state, message.Message):
-            state = json_format.MessageToDict(state, preserving_proto_field_name=True)
-        return api.builder_state(state)
+    def builder_state(state: state_pb.BuilderState):
+        return api.builder_state(
+            json_format.MessageToDict(state, preserving_proto_field_name=True)
+        )
 
-    previous_state_retryable = {
-        "fuchsia-review.googlesource.com": {
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581825": {
-                "last_action_time_secs": (
-                    now - datetime.timedelta(days=1, minutes=1)
-                ).timestamp(),
-                "attempts": 1,
-            },
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": (
-                    now - datetime.timedelta(hours=12)
-                ).timestamp(),
-                "attempts": 1,
-            },
-        },
-    }
+    previous_state_retryable = state_pb.BuilderState(
+        host_states={
+            "fuchsia-review.googlesource.com": state_pb.HostState(
+                change_states={
+                    "27cc4558b5a3d3387dd11ee2df7a117e7e581825": state_pb.ChangeState(
+                        last_action_time=timestamp_pb2.Timestamp().FromDatetime(
+                            now - datetime.timedelta(days=1, minutes=1)
+                        ),
+                        submit_attempts=1,
+                    ),
+                    "27cc4558b5a3d3387dd11ee2df7a117e7e581822": state_pb.ChangeState(
+                        last_action_time=timestamp_pb2.Timestamp().FromDatetime(
+                            now - datetime.timedelta(minutes=1)
+                        ),
+                        submit_attempts=1,
+                    ),
+                },
+            )
+        }
+    )
 
     yield (
         test("state_retryable")
@@ -105,17 +109,21 @@ def GenTests(api):
         test("state_unmergeable")
         + api.gerrit_auto_submit.options()
         + builder_state(
-            {
-                "fuchsia-review.googlesource.com": {
-                    "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                        "last_action_time_secs": (
-                            now - datetime.timedelta(hours=12)
-                        ).timestamp(),
-                        "attempts": 1,
-                        "unmergeable": True,
-                    },
-                },
-            }
+            state_pb.BuilderState(
+                host_states={
+                    "fuchsia-review.googlesource.com": state_pb.HostState(
+                        change_states={
+                            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": state_pb.ChangeState(
+                                last_action_time=timestamp_pb2.Timestamp().FromDatetime(
+                                    now - datetime.timedelta(minutes=1)
+                                ),
+                                submit_attempts=1,
+                                unmergeable=True,
+                            ),
+                        },
+                    )
+                }
+            )
         )
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.change_detail_messages(

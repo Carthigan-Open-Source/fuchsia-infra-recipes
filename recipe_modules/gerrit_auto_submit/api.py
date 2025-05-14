@@ -10,7 +10,7 @@ import datetime
 import itertools
 from typing import Sequence, TypedDict
 
-from google.protobuf import json_format, timestamp_pb2
+from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
@@ -458,29 +458,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             state_pb.BuilderState(),
             ignore_unknown_fields=True,
         )
-        # For backwards compatibility with builds from before we used protobuf
-        # schemas for state.
-        # TODO(olivernewman): Delete.
-        if not state.host_states:
-            state = state_pb.BuilderState(
-                host_states={
-                    host: state_pb.HostState(
-                        change_states={
-                            rev: state_pb.ChangeState(
-                                submit_attempts=change_state.get("attempts", 0),
-                                last_action_time=timestamp_pb2.Timestamp().FromDatetime(
-                                    datetime.datetime.utcfromtimestamp(
-                                        change_state.get("last_action_time_secs", 0)
-                                    )
-                                ),
-                                unmergeable=change_state.get("unmergeable", False),
-                            )
-                            for rev, change_state in change_states.items()
-                        }
-                    )
-                    for host, change_states in raw_state.items()
-                },
-            )
 
         results = collections.defaultdict(list)
 
