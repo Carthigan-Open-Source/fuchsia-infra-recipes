@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
+import functools
 import re
+
 from PB.recipes.fuchsia.tools import InputProperties
 
 DEPS = [
@@ -56,8 +58,9 @@ def RunSteps(api, props):
                     ["-v", "-race", "-cover", pkg],
                     step_name=pkg,
                     stdout=api.raw_io.output_text(name="stdout", add_output_log=True),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        f"? {pkg} [no test files]"
+                    step_test_data=functools.partial(
+                        api.raw_io.test_api.stream_output_text,
+                        f"? {pkg} [no test files]",
                     ),
                 )
 
