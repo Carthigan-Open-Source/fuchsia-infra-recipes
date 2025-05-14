@@ -97,11 +97,8 @@ class _ChangeId:
 # Represents the Gerrit change_details response format.
 ChangeDetails = dict[str, Any]
 
-# Type for `author_override` arguments.
-AuthorOverride = git_api.Author | None
-
 # Type for `edits` arguments.
-EditFunc = Callable[[], tuple[str, AuthorOverride]]
+EditFunc = Callable[[], tuple[str, git_api.Author | None]]
 
 
 @attr.s
@@ -224,7 +221,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         opts: Options,
         repo_dir: config_types.Path,
         commit_message: str | None = None,
-        author_override: AuthorOverride = None,
+        author_override: git_api.Author | None = None,
         edits: Sequence[EditFunc] = (),
         raise_on_failure: bool = True,
         wait_for_presubmit: bool = True,
