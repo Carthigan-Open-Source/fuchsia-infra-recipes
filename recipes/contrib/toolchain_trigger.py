@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for triggering toolchain buildbucket builds."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )

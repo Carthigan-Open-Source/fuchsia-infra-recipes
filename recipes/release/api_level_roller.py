@@ -4,6 +4,8 @@
 
 """Ensure supported API levels in a config repo are in sync with fuchsia.git."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.release.api_level_roller import InputProperties
 

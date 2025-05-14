@@ -16,6 +16,8 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+from __future__ import annotations
+
 from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for update submodule pins."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.submodule_update import InputProperties
 
 DEPS = [

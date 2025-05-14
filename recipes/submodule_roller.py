@@ -4,6 +4,8 @@
 
 """Update submodules in a Git repository."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.submodule_roller import InputProperties
 
 DEPS = [

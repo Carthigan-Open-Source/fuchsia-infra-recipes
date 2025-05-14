@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """API for recipe_engine testing."""
 
+from __future__ import annotations
+
 import datetime
 
 from recipe_engine import post_process

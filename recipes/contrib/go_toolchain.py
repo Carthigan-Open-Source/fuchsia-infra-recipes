@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Go toolchain."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.go_toolchain import InputProperties
 
 DEPS = [

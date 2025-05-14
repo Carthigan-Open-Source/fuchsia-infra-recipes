@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for downloading and packaging Vulkan SDK."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.vulkan_sdk import InputProperties
 
 DEPS = [

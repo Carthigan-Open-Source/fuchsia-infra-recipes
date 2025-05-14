@@ -8,6 +8,8 @@ Expected to be invoked locally as a luciexe sub-build by the parent.py
 recipe. See parent.py for details.
 """
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_wrapper_test.child import InputProperties

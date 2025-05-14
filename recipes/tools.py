@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and publishing tools."""
 
+from __future__ import annotations
+
 import re
 from PB.recipes.fuchsia.tools import InputProperties
 

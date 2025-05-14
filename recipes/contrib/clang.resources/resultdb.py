@@ -34,6 +34,8 @@ Usage:
   rdb [rdb flags] -- resultdb.py --json=JSON_FILE
 """
 
+from __future__ import annotations
+
 import json
 import argparse
 import os

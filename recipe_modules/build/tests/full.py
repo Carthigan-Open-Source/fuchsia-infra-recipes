@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia."""
 
+from __future__ import annotations
+
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 

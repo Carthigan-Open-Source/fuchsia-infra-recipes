@@ -25,6 +25,8 @@ build artifacts to external infrastructures, trigger tests, waits for them, and
 reports the results.
 """
 
+from __future__ import annotations
+
 from google.protobuf import json_format
 from google.protobuf import struct_pb2
 

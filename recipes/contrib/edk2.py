@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building EDK II UEFI firmware for QEMU"""
 
+from __future__ import annotations
+
 from collections import namedtuple
 
 DEPS = [

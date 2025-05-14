@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Code for testing recipes."""
 
+from __future__ import annotations
+
 import collections
 import datetime
 import fnmatch

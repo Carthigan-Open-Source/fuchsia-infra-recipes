@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and publishing CIPD prebuilts."""
 
+from __future__ import annotations
+
 import string
 
 from PB.recipes.fuchsia.publish_build_artifacts import InputProperties

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for checking lockfile integrity."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.lockfile import InputProperties
 
 DEPS = [

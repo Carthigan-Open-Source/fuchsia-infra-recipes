@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Helper functions for common boilerplate tasks.
 
+from __future__ import annotations
+
 Top-level functions stored in __init__.py can be imported and used directly
 (without needing a `RecipeApi` object) using `RECIPE_MODULES` imports. E.g.:
 

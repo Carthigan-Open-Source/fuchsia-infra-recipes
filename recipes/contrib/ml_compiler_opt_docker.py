@@ -4,6 +4,8 @@
 
 """Recipe for building docker images for ml-compiler-opt training"""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.ml_compiler_opt_docker import InputProperties
 
 DEPS = [

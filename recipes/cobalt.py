@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and testing Cobalt."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.cobalt import InputProperties
 
 DEPS = [

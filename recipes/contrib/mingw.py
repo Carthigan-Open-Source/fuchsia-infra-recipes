@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Clang based MinGW toolchain."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.mingw import InputProperties
 
 DEPS = [

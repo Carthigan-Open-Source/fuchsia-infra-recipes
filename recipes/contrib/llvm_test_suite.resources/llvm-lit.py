@@ -11,6 +11,8 @@
 # >
 # [VPYTHON:END]
 
+from __future__ import annotations
+
 from lit import main
 
 if __name__ == "__main__":

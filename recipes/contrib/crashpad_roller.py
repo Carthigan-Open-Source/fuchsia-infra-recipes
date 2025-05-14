@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for automatically updating Crasphad and its sub-dependency - mini_chromium."""
 
+from __future__ import annotations
+
 import re
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2

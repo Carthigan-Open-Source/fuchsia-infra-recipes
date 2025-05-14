@@ -9,6 +9,8 @@ builder) and the historical test duration data will used by testsharder to
 produce shards of approximately equal duration.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.update_test_durations import InputProperties
 
 DEPS = [

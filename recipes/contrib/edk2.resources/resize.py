@@ -5,6 +5,8 @@
 
 """Simple script for resizing a file."""
 
+from __future__ import annotations
+
 import argparse
 import sys
 

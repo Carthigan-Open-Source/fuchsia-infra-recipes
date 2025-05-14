@@ -5,6 +5,8 @@
 # Must keep this file or else recipe engine complains that StatusApi has no
 # test coverage.
 
+from __future__ import annotations
+
 import json
 from recipe_engine import post_process
 

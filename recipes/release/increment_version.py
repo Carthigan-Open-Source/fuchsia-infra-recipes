@@ -14,6 +14,8 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.release.increment_version import InputProperties
 
 DEPS = [

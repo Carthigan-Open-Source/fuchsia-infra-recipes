@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Test API for builder_status."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2

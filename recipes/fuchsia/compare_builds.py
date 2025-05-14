@@ -7,6 +7,8 @@
                        consistent outputs.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.fuchsia.compare_builds import InputProperties
 
 DEPS = [

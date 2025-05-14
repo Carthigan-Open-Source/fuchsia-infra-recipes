@@ -4,6 +4,8 @@
 
 """Downloads Android artifacts from go/ab then uploads to CIPD."""
 
+from __future__ import annotations
+
 from collections import defaultdict
 from PB.recipe_engine.result import RawResult
 from PB.go.chromium.org.luci.buildbucket.proto import common

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """API for SSO utility functions."""
 
+from __future__ import annotations
+
 import re
 from urllib.parse import urlparse
 

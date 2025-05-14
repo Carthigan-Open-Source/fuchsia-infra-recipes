@@ -5,6 +5,8 @@
 Recipe to roll the last known good fuchsia images for hardware in infrastructure.
 """
 
+from __future__ import annotations
+
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 DEPS = [

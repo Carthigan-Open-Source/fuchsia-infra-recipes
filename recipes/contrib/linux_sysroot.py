@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe to build the Linux host sysroot and upload it to CIPD."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.linux_sysroot import InputProperties
 
 DEPS = [

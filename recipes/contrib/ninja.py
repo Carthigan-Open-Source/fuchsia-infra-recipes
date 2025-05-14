@@ -3,6 +3,8 @@
 # that can be found in the LICENSE file.
 """Recipe for building Ninja."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.ninja import InputProperties
 

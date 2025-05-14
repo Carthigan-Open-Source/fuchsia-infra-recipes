@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building some Breakpad tools."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
 DEPS = [

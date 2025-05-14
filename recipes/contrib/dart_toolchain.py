@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Dart toolchain."""
 
+from __future__ import annotations
+
 from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building FFmpeg and uploading it and required source files."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.ffmpeg import InputProperties
 
 DEPS = [

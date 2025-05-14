@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can
 # found in the LICENSE file.
 
+from __future__ import annotations
+
 from recipe_engine.post_process import StepCanceled
 
 from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE

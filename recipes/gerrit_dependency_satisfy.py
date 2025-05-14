@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for voting Dependency_Satisfied +1 on CLs which has all their dependencies submitted."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.gerrit_dependency_satisfy import InputProperties
 
 DEPS = [

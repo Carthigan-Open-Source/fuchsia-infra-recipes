@@ -7,6 +7,8 @@ Recipe to autoroll CIPD packages pinned in CIPD ensure files.
 TODO(atyfto): Merge into cipd_ensure_file_roller.py.
 """
 
+from __future__ import annotations
+
 from PB.infra.roller_metadata import RollerMetadata
 from PB.recipes.fuchsia.cipd_json_roller import InputProperties
 

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for generating docs for upload to Firebase."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.firebase_docs import InputProperties
 
 DEPS = [

@@ -4,6 +4,8 @@
 
 """Recipe for building and uploading a cargo project's main binary to CIPD."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.cargo_build import InputProperties
 
 DEPS = [

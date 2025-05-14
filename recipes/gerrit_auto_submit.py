@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for triggering CQ+2 on changes which meet submitability criteria and have opted in via Auto-Submit+1."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.gerrit_auto_submit import InputProperties
 
 DEPS = [

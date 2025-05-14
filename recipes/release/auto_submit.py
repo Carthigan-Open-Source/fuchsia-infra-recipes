@@ -4,6 +4,8 @@
 """Recipe for auto-submitting eligible changes on release branches. See
 go/change-control-in-gerrit."""
 
+from __future__ import annotations
+
 from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2

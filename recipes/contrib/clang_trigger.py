@@ -4,6 +4,8 @@
 
 """Recipe for triggering clang prod builds."""
 
+from __future__ import annotations
+
 import datetime
 from urllib.parse import urlparse
 

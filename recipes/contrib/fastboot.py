@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and publishing fastboot to CIPD."""
 
+from __future__ import annotations
+
 import datetime
 
 DEPS = [

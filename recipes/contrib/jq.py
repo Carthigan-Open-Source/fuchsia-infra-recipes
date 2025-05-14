@@ -4,6 +4,8 @@
 
 """Recipe for building and uploading jq to CIPD."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
 DEPS = [

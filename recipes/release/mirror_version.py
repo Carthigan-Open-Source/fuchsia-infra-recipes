@@ -8,6 +8,8 @@ This is a workaround for tag mirroring limitations in Copybara with respect to
 our release infrastructure.
 """
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.mirror_version import InputProperties

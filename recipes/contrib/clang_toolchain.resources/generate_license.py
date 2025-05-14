@@ -8,6 +8,8 @@ Usage:
   python3 generate_license.py --include file1 --extract file2 2-5
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 

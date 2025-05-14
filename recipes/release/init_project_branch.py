@@ -11,6 +11,8 @@ integration.git, based on the revision of R that's pinned on branch B of
 integration.git.
 """
 
+from __future__ import annotations
+
 from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2

@@ -12,6 +12,8 @@ auto-rolls to update the commit ID in Fuchsia to that found in use
 in Chromium.
 """
 
+from __future__ import annotations
+
 import re
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2

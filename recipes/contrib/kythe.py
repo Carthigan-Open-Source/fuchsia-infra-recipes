@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for extracting and uploading a kzip for Fuchsia."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.kythe import InputProperties
 
 DEPS = [

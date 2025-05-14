@@ -23,6 +23,8 @@ It collects the profile data from all the builders and merges them into a single
 A separate pgo recipe will optimize using the profiles to better optimize compiled code.
 """
 
+from __future__ import annotations
+
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )

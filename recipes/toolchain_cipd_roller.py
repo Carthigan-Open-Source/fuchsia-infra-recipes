@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for rolling Clang and Rust toolchain CIPD prebuilts into Fuchsia."""
 
+from __future__ import annotations
+
 from recipe_engine.post_process import DoesNotRunRE
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2

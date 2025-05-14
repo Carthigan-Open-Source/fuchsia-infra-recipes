@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts into Fuchsia."""
 
+from __future__ import annotations
+
 import datetime
 
 from recipe_engine.post_process import DoesNotRunRE

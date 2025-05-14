@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
+from __future__ import annotations
+
 import datetime
 import functools
 from urllib.parse import urlparse

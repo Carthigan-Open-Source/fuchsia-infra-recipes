@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for updating a third party repo to the greatest released version.
 
+from __future__ import annotations
+
 Searches the `import_from` repo for tags of the form "v${SEMANTIC_VERSION}",
 where SEMANTIC_VERSION looks like ${MAJOR}.${MINOR}.${PATCH}. See
 https://semver.org/.

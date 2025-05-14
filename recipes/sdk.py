@@ -31,6 +31,8 @@ Optionally orchestrate tests against external presubmit(s) to test that the new
 SDK (and possibly companion images) are compatible.
 """
 
+from __future__ import annotations
+
 from google.protobuf import json_format
 from google.protobuf import struct_pb2
 

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for training ML inliner model for Clang."""
 
+from __future__ import annotations
+
 from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2

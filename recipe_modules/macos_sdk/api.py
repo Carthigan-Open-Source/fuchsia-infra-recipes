@@ -7,6 +7,8 @@ installation.
 Available only to Google-run bots.
 """
 
+from __future__ import annotations
+
 import contextlib
 import datetime
 

@@ -4,6 +4,8 @@
 
 """Recipe for building Rust toolchain."""
 
+from __future__ import annotations
+
 import datetime
 import re
 import shlex

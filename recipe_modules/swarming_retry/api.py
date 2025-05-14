@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
+from __future__ import annotations
+
 import abc
 import itertools
 from urllib.parse import urlparse

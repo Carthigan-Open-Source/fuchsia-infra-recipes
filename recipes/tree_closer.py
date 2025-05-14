@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for closing the tree when builders in a specified Milo console fail."""
 
+from __future__ import annotations
+
 import datetime
 import hashlib
 import re

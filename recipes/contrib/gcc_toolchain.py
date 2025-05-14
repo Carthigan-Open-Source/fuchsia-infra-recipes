@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
+from __future__ import annotations
+
 import pipes  # pylint: disable=deprecated-module
 import re
 

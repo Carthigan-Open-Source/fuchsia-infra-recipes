@@ -10,6 +10,8 @@ Usage:
   python3 find_files.py DIR_NAME GLOB_PATTERN
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 import os.path

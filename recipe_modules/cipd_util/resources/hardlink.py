@@ -7,6 +7,8 @@
 
 """Simple script for creating links for an arbitrary number of path pairs."""
 
+from __future__ import annotations
+
 import argparse
 import errno
 import json

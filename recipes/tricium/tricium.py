@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for running Tricium analyzers."""
 
+from __future__ import annotations
+
 import functools
 
 from recipe_engine.post_process import MustRun

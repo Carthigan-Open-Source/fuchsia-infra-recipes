@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Bloaty."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.bloaty import InputProperties
 
 DEPS = [

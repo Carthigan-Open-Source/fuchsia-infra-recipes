@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for linking test centric dashboard to Gerrit CLs"""
 
+from __future__ import annotations
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",

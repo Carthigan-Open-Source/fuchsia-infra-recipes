@@ -4,6 +4,8 @@
 
 """Recipe for triggering rust stage0 builders"""
 
+from __future__ import annotations
+
 import re
 
 from google.protobuf import timestamp_pb2

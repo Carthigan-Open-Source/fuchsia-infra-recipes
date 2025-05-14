@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Test API for sso."""
 
+from __future__ import annotations
+
 from recipe_engine import recipe_test_api
 
 

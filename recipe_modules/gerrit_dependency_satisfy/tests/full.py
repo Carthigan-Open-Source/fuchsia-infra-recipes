@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 
+from __future__ import annotations
+
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
     InputProperties,
 )

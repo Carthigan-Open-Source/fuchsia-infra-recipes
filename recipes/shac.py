@@ -6,6 +6,8 @@
 Runs static analysis checks defined in shac.star in an arbitrary repository.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.shac import InputProperties
 
 DEPS = [

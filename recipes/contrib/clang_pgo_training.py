@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for collecting Clang PGO training data."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties

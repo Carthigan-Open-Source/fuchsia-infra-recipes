@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Jiri."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.jiri import InputProperties
 
 DEPS = [

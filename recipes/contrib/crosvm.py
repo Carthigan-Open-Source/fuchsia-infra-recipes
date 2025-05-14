@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building crosvm."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.crosvm import InputProperties
 
 DEPS = [

@@ -20,6 +20,8 @@ It collects the test results from all the coverage builders and generates a
 coverage report based on the coverage data.
 """
 
+from __future__ import annotations
+
 import functools
 from urllib.parse import urlparse
 

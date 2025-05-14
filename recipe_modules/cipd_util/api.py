@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 # TODO: fxbug.dev/332707272 - Use dict[], list[], |, etc. instead of these.
+from __future__ import annotations
+
 from typing import (
     Dict,
     List,

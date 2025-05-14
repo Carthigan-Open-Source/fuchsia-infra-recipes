@@ -10,6 +10,8 @@ Testsharder tool:
 https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/tools/integration/testsharder/cmd/
 """
 
+from __future__ import annotations
+
 import re
 
 import attr

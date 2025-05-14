@@ -11,6 +11,8 @@ Table should have this schema:
   data      STRING    Parsed data
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.upload_yaml_bigquery import InputProperties
 
 DEPS = [

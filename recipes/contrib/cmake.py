@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building CMake."""
 
+from __future__ import annotations
+
 import re
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest

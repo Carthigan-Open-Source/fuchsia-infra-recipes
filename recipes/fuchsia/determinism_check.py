@@ -7,6 +7,8 @@
                           deterministic blobs.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
 DEPS = [

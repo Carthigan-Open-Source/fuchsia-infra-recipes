@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for triggering builders required by ci in presubmit."""
 
+from __future__ import annotations
+
 import datetime
 
 from PB.recipes.fuchsia.run_postsubmit_tryjobs import InputProperties

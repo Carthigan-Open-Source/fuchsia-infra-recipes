@@ -30,6 +30,8 @@ Interacting with each project only via such a target has severalbenefits:
   https://fuchsia.dev/fuchsia-src/contribute/governance/rfcs/0148_ci_guidelines
 """
 
+from __future__ import annotations
+
 from typing import Generator
 
 from google.protobuf import json_format as jsonpb

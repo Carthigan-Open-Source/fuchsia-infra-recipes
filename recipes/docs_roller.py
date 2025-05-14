@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for generating docs."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.docs_roller import InputProperties
 
 DEPS = [

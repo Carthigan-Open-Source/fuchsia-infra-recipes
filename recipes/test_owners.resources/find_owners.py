@@ -8,6 +8,8 @@ This script assumes that it's run in the root directory of a Fuchsia
 checkout.
 """
 
+from __future__ import annotations
+
 import functools
 import json
 import os

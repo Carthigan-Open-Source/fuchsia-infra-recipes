@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building binutils-gdb package."""
 
+from __future__ import annotations
+
 import re
 
 DEPS = [

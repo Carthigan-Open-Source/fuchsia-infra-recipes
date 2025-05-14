@@ -16,6 +16,8 @@
 #     that the above staging directory will be set as its CWD.
 #
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.third_party_prebuilts import InputProperties
 
 DEPS = [

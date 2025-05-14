@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
+from __future__ import annotations
+
 from google.protobuf import json_format
 
 from recipe_engine import post_process

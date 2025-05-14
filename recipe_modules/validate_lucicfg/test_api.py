@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.recipe_modules.fuchsia.validate_lucicfg.options import Options
 from recipe_engine import recipe_test_api

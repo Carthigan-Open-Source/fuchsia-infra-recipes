@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for updating CIPD refs based on the contents of Fuchsia integration."""
 
+from __future__ import annotations
+
 import enum
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2

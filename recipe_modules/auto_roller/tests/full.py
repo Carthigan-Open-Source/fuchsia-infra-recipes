@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling."""
 
+from __future__ import annotations
+
 from recipe_engine.post_process import MustRun
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (

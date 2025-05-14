@@ -16,6 +16,8 @@ NOTE: This file is copied over from fuchsia.git:build/rbe/relativize_args.py
 which also comes with unit-tests.
 """
 
+from __future__ import annotations
+
 import argparse
 import os
 import subprocess

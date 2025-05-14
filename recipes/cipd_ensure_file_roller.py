@@ -4,6 +4,8 @@
 
 """Update CIPD ensure files in a Git repository."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.cipd_ensure_file_roller import InputProperties
 
 DEPS = [

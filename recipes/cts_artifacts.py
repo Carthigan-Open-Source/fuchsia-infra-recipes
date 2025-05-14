@@ -6,6 +6,8 @@
 TODO(atyfto): Consider generalizing this recipe with prebuilt_host_tool.py.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.cts_artifacts import InputProperties
 
 DEPS = [

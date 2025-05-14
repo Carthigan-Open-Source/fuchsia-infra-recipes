@@ -4,6 +4,8 @@
 
 """Ensure the MILESTONE file in an integration-like repository is up-to-date."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult

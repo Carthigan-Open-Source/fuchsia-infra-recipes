@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain without any runtimes."""
 
+from __future__ import annotations
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_runtimes import InputProperties
 

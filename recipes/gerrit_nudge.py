@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for flagging changes that may impact downstream projects."""
 
+from __future__ import annotations
+
 import datetime
 
 from PB.recipes.fuchsia.gerrit_nudge import InputProperties

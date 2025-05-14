@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.recipes import InputProperties
 
 DEPS = [

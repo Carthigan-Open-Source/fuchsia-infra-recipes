@@ -5,6 +5,8 @@
 Recipe to roll base/source_images for Packer.
 """
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.salt_packer_base_image_roller import InputProperties
 
 DEPS = [

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for downloading and packaging libtensorflow."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.tensorflow import InputProperties
 
 DEPS = [

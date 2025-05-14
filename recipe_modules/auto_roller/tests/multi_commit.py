@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling a stack of commits."""
 
+from __future__ import annotations
+
 import functools
 
 from PB.recipe_modules.fuchsia.auto_roller.tests.multi_commit import (

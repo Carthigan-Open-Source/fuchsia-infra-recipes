@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for uploading build and test outputs."""
 
+from __future__ import annotations
+
 import textwrap
 
 from recipe_engine.recipe_api import Property

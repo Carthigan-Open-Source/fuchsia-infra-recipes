@@ -13,6 +13,8 @@ assign bugs for flaky tests to the tests' owners and put the bugs in the
 appropriate components.
 """
 
+from __future__ import annotations
+
 import datetime
 
 from PB.recipes.fuchsia.test_owners import InputProperties

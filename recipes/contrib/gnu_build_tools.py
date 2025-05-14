@@ -4,6 +4,8 @@
 
 """Recipe for building tools that use GNU build system."""
 
+from __future__ import annotations
+
 from collections import namedtuple
 
 DEPS = [

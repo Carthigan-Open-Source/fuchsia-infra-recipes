@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and running LLVM test-suite."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.llvm_test_suite import InputProperties
 
 DEPS = [

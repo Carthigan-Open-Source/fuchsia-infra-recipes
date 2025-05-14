@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for triggering buildbucket builds."""
 
+from __future__ import annotations
+
 from PB.recipes.fuchsia.contrib.buildbucket_trigger import InputProperties
 
 DEPS = [

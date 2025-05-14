@@ -15,6 +15,8 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+from __future__ import annotations
+
 import re
 from urllib.parse import urlparse
 

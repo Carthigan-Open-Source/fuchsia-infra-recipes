@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Full test of builder_status module."""
 
+from __future__ import annotations
+
 import datetime
 
 from recipe_engine import post_process

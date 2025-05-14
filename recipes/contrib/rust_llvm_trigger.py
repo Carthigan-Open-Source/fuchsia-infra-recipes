@@ -4,6 +4,8 @@
 
 """Recipe for triggering rust LLVM builds."""
 
+from __future__ import annotations
+
 import datetime
 from urllib.parse import urlparse
 

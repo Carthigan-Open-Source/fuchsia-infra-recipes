@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Check the status of builders."""
 
+from __future__ import annotations
+
 import dataclasses
 import datetime
 import functools

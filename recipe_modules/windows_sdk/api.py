@@ -7,6 +7,8 @@ installation.
 Available only to Google-run bots.
 """
 
+from __future__ import annotations
+
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
