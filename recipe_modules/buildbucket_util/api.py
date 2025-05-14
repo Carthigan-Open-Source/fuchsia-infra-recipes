@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 import functools
 from collections import OrderedDict
-from typing import Sequence, Union
+from typing import Sequence
 
 from recipe_engine import recipe_api
 
@@ -139,7 +139,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         tags: Sequence[tuple[str, str]] = (),
         max_age: datetime.timedelta | None = None,
         n: int = 1,
-        timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
+        timeout: datetime.timedelta | int | float = DEFAULT_SEARCH_TIMEOUT,
     ) -> list[build_pb2.Build]:
         """Returns the build protos for a builder's most recent builds.
 
@@ -192,7 +192,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         status: common_pb2.Status | None = None,
         tags: Sequence[tuple[str, str]] = (),
         max_age: datetime.timedelta | None = None,
-        timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
+        timeout: datetime.timedelta | int | float = DEFAULT_SEARCH_TIMEOUT,
     ) -> build_pb2.Build | None:
         """Returns the build proto for a builder's most recent build.
 

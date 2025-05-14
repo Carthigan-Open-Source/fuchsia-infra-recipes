@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Callable, Sequence, Union
+from typing import Callable, Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -112,7 +112,7 @@ class Commit:
 
 def _match_tag(
     line: str,
-    tag: Union[re.Pattern, str],
+    tag: re.Pattern | str,
     i: int | None = None,
 ) -> bool:
     if hasattr(tag, "match"):
@@ -123,8 +123,8 @@ def _match_tag(
 def _sanitize_lines(
     lines: Sequence[str],
     *,
-    escape_tags: Sequence[Union[str, re.Pattern]],
-    filter_tags: Sequence[Union[str, re.Pattern]],
+    escape_tags: Sequence[str | re.Pattern],
+    filter_tags: Sequence[str | re.Pattern],
 ) -> list[str]:
     """Sanitize lines of a commit message.
 
@@ -181,8 +181,8 @@ class Roll(roll_commit_message_api.BaseRoll):
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[Union[str, re.Pattern]] = None,
-        filter_tags: Sequence[Union[str, re.Pattern]] = None,
+        escape_tags: Sequence[str | re.Pattern] = None,
+        filter_tags: Sequence[str | re.Pattern] = None,
     ) -> str:
         # To disable these arguments set them to an empty sequence, not None.
         if escape_tags is None:

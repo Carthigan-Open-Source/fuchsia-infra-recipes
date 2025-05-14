@@ -10,7 +10,7 @@ import collections
 import datetime
 import hashlib
 import re
-from typing import Literal, TypedDict, Union
+from typing import Literal, TypedDict
 
 from recipe_engine import recipe_api
 
@@ -362,7 +362,7 @@ class GitApi(recipe_api.RecipeApi):
     def clean(
         self,
         step_name: str = "git clean",
-        force: Union[bool, Literal[2]] = False,
+        force: bool | Literal[2] = False,
         recursive: bool = False,
         ignore_rules: bool = False,
         **kwargs,

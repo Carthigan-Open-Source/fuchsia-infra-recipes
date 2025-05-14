@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Union, Sequence
+from typing import Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -228,7 +228,7 @@ class GerritApi(recipe_api.RecipeApi):
     def wip(
         self,
         name: str,
-        change_id: Union[str, int],
+        change_id: str | int,
         message: str | None = None,
         **kwargs,
     ):
@@ -252,7 +252,7 @@ class GerritApi(recipe_api.RecipeApi):
     def ready(
         self,
         name: str,
-        change_id: Union[str, int],
+        change_id: str | int,
         message: str | None = None,
         **kwargs,
     ):

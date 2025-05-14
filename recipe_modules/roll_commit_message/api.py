@@ -7,7 +7,7 @@ from __future__ import annotations
 import abc
 import re
 import textwrap
-from typing import Sequence, Union
+from typing import Sequence
 
 from recipe_engine import recipe_api
 
@@ -63,8 +63,8 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         *rolls: BaseRoll,
         send_comment: bool,
         commit_divider: str = "",
-        escape_tags: Sequence[Union[str, re.Pattern]] = None,
-        filter_tags: Sequence[Union[str, re.Pattern]] = None,
+        escape_tags: Sequence[str | re.Pattern] = None,
+        filter_tags: Sequence[str | re.Pattern] = None,
         roll_prefix: str = "[roll] Roll",
         header_override: str | None = None,
         footers: Sequence[str] = (),

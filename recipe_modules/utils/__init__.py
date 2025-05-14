@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from typing import Union
-
 import collections
 import datetime
 import functools
@@ -54,7 +52,7 @@ def product(nums):
     return functools.reduce(operator.mul, nums)
 
 
-def nice_duration(duration: Union[int, datetime.timedelta]) -> str:
+def nice_duration(duration: int | datetime.timedelta) -> str:
     """Returns a human-readable duration.
 
     For example: 3605 seconds => '1h 5s'

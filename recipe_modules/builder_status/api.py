@@ -8,7 +8,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import functools
-from typing import Sequence, Union
+from typing import Sequence
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -95,7 +95,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         include_incomplete: bool = True,
         tags: Sequence[tuple[str, str]] = (),
         max_age: datetime.timedelta | None = None,
-        timeout: Union[datetime.timedelta, int, float] = (
+        timeout: datetime.timedelta | int | float = (
             buildbucket_util.DEFAULT_SEARCH_TIMEOUT
         ),
         assume_existence: bool = False,
