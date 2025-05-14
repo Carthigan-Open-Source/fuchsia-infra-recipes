@@ -20,7 +20,6 @@ import json
 import os
 import re
 import sys
-import typing
 import warnings
 
 
@@ -339,7 +338,7 @@ class FindDepsVisitor(ast.NodeTransformer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._deps: typing.List[str] = []
+        self._deps: list[str] = []
 
     def accept(self, node: ast.AST):
         self._deps = []
@@ -392,7 +391,7 @@ class FindDepsVisitor(ast.NodeTransformer):
         return self.generic_visit(node)
 
 
-def find_usages(tree: ast.AST) -> typing.List[str]:
+def find_usages(tree: ast.AST) -> list[str]:
     """Given an AST of a Python file, find all recipe dep usages.
 
     Scans the AST for references like `api.foo.func()`, `self.m.foo.func()`, and

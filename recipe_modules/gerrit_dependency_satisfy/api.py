@@ -9,7 +9,7 @@ import contextlib
 import dataclasses
 import datetime
 import itertools
-from typing import Any, List
+from typing import Any
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
@@ -83,8 +83,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         )
 
     def _one_iteration(
-        self, opts: options.Options, results: dict[str, List[str]], dry_run: bool
-    ) -> List[Change]:
+        self, opts: options.Options, results: dict[str, list[str]], dry_run: bool
+    ) -> list[Change]:
         max_attempts = opts.max_attempts or DEFAULT_MAX_ATTEMPTS
 
         # Process hosts in a random order so if there's a problem with ACLs for one of
@@ -118,7 +118,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self,
         gerrit_host: str,
         max_attempts: int,
-    ) -> List[Change]:
+    ) -> list[Change]:
         raw_query = " ".join(
             [
                 "is:open",
@@ -377,7 +377,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
     def read_depends_on_footers(
         self, commit_msg: str, gerrit_host: str
-    ) -> List[Dependency]:
+    ) -> list[Dependency]:
         dependencies = []
         footers = self.m.git.read_commit_footer_multi(commit_msg, "Depends-on")
         for footer in footers:
@@ -400,7 +400,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def _summary(
         self,
         opts: options.Options,
-        results: dict[str, List[str]],
+        results: dict[str, list[str]],
     ) -> str:
         summary = []
         for host, change_results in results.items():

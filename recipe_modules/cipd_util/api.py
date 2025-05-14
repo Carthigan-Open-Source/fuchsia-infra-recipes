@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 from typing import (
-    List,
     Optional,
     Sequence,
     Tuple,
@@ -49,11 +48,11 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         pkg_name: str,
         pkg_root: config_types.Path,
         search_tag: dict[str, str],
-        pkg_paths: List[config_types.Path] | None = None,
+        pkg_paths: list[config_types.Path] | None = None,
         repository: Optional[str] = None,
         install_mode: Optional[InstallMode] = "copy",
         refs: Sequence[str] = ("latest",),
-        metadata: Optional[List[Union[Tuple[str, str], Metadata]]] = None,
+        metadata: Optional[list[Union[Tuple[str, str], Metadata]]] = None,
         add_version_file: bool = True,
         name: Optional[str] = None,
         step_name: str = "cipd",
@@ -270,9 +269,9 @@ class CIPDUtilApi(recipe_api.RecipeApi):
 
     def check_uploader(
         self,
-        pkg_names: List[str],
+        pkg_names: list[str],
         pkg_version: str,
-        allowed_uploaders: Optional[List[str]] = None,
+        allowed_uploaders: Optional[list[str]] = None,
     ):
         """Verifies that the specified CIPD package versions were uploaded by an
             allowlisted service account.

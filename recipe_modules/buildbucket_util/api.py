@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 import functools
 from collections import OrderedDict
-from typing import List, Optional, Sequence, Union
+from typing import Optional, Sequence, Union
 
 from recipe_engine import recipe_api
 
@@ -140,7 +140,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         max_age: Optional[datetime.timedelta] = None,
         n: int = 1,
         timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
-    ) -> List[build_pb2.Build]:
+    ) -> list[build_pb2.Build]:
         """Returns the build protos for a builder's most recent builds.
 
         Args:
@@ -363,7 +363,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         n: int = 10,
         timeout=DEFAULT_SEARCH_TIMEOUT,
         step_name=None,
-    ) -> List[str]:
+    ) -> list[str]:
         """Read the build results from the input builders, and find and return
         the list of common gitiles_commit ids which are BUILT and green on
         all input builders.
@@ -431,7 +431,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         n: int = 10,
         timeout=DEFAULT_SEARCH_TIMEOUT,
         step_name=None,
-    ) -> List[str]:
+    ) -> list[str]:
         """Read the build results from the input builders, and find and return
         the list of common gitiles_commit's commits which are green on
         all input builders. This function is used by clang prod builders to

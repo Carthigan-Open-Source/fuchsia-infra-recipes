@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Callable, List, Optional, Sequence, Union
+from typing import Callable, Optional, Sequence, Union
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -125,7 +125,7 @@ def _sanitize_lines(
     *,
     escape_tags: Sequence[Union[str, re.Pattern]],
     filter_tags: Sequence[Union[str, re.Pattern]],
-) -> List[str]:
+) -> list[str]:
     """Sanitize lines of a commit message.
 
     Prepend 'Original-' to lines which begin with escape_tags. Filter
@@ -157,7 +157,7 @@ class Roll(roll_commit_message_api.BaseRoll):
     old_revision: str
     new_revision: str
     # Commits are listed in descending order (newest first).
-    commits: List[Commit] = dataclasses.field(default_factory=list)
+    commits: list[Commit] = dataclasses.field(default_factory=list)
 
     def short_name(self) -> str:
         return self.repo_short_name

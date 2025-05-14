@@ -8,7 +8,7 @@ import collections
 import contextlib
 import datetime
 import itertools
-from typing import List, Optional, Sequence, TypedDict
+from typing import Optional, Sequence, TypedDict
 
 from google.protobuf import json_format, timestamp_pb2
 
@@ -56,7 +56,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self,
         gerrit_host: str,
         auto_submit_label: str,
-    ) -> List[Change]:
+    ) -> list[Change]:
         raw_query = " ".join(
             [
                 "is:submittable",
@@ -351,7 +351,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         max_attempts: int,
         tree_status_cache: TreeStatusCache,
         dry_run: bool,
-    ) -> List[Change]:
+    ) -> list[Change]:
         submitted_changes = []
         for change in changes:
             with self.m.step.nest(str(change["_number"])) as presentation:
@@ -400,9 +400,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         max_attempts: int,
         dry_run: bool,
         host_state: state_pb.HostState,
-        results: dict[str, List[str]],
+        results: dict[str, list[str]],
         tree_status_cache: TreeStatusCache,
-    ) -> List[Change]:
+    ) -> list[Change]:
         changes = None
         with self.m.step.nest("get eligible") as presentation:
             changes = self.get_eligible_changes(gerrit_host, auto_submit_label)
@@ -438,7 +438,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def summary(
         self,
         opts: options_pb.Options,
-        results: dict[str, List[str]],
+        results: dict[str, list[str]],
     ) -> str:
         summary = []
         for host, change_results in results.items():
@@ -521,8 +521,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         opts: options_pb.Options,
         state: state_pb.BuilderState,
         dry_run: bool,
-        results: dict[str, List[str]],
-    ) -> List[Change]:
+        results: dict[str, list[str]],
+    ) -> list[Change]:
         max_attempts = opts.max_attempts or DEFAULT_MAX_ATTEMPTS
 
         # Process hosts in a random order so if there's a problem with ACLs for one of
