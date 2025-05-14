@@ -9,7 +9,7 @@ import enum
 import itertools
 import re
 import textwrap
-from typing import Any, Callable, Optional, Sequence, Tuple
+from typing import Any, Callable, Sequence, Tuple
 
 import attr
 
@@ -98,7 +98,7 @@ class _ChangeId:
 ChangeDetails = dict[str, Any]
 
 # Type for `author_override` arguments.
-AuthorOverride = Optional[git_api.Author]
+AuthorOverride = git_api.Author | None
 
 # Type for `edits` arguments.
 EditFunc = Callable[[], Tuple[str, AuthorOverride]]
@@ -223,12 +223,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self,
         opts: Options,
         repo_dir: config_types.Path,
-        commit_message: Optional[str] = None,
+        commit_message: str | None = None,
         author_override: AuthorOverride = None,
         edits: Sequence[EditFunc] = (),
         raise_on_failure: bool = True,
         wait_for_presubmit: bool = True,
-    ) -> Optional[GerritChange]:
+    ) -> GerritChange | None:
         """Commit and attempt to submit local edits to a git repo.
 
         The caller need not run `git add`; any modified files will be
@@ -406,7 +406,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         return change
 
     def raw_result(
-        self, change: Optional[GerritChange] = None, success_text: Optional[str] = None
+        self, change: GerritChange | None = None, success_text: str | None = None
     ) -> result.RawResult:
         """Return a RawResult object containing a Gerrit link.
 
@@ -964,7 +964,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _is_cq_complete(
         self, iteration: int, change: GerritChange, opts: Options
-    ) -> Optional[PresubmitResult]:
+    ) -> PresubmitResult | None:
         with self.m.context(infra_steps=True):
             details = change.get_details(f"check if done ({int(iteration)})")
 
@@ -1066,7 +1066,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _cq_dry_run_result(
         self, change_details: ChangeDetails
-    ) -> Optional[PresubmitResult]:
+    ) -> PresubmitResult | None:
         # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
         # CQ finished trying. CQ will always remove the CQ+1 label when it's
         # finished, regardless of success or failure.
@@ -1156,8 +1156,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _ensure_abandoned(
         self,
         change: GerritChange,
-        reason: Optional[str] = None,
-        notify_option: Optional[str] = None,
+        reason: str | None = None,
+        notify_option: str | None = None,
         clear_commit_queue: bool = True,
         retrigger_link: bool = False,
     ) -> None:

@@ -8,7 +8,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import functools
-from typing import Optional, Sequence, Union
+from typing import Sequence, Union
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -51,7 +51,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
     def _buildbucket_config(self, project: str):
         return self.m.luci_config.buildbucket(project=project)
 
-    def buildbucket_config(self, project: Optional[str] = None):
+    def buildbucket_config(self, project: str | None = None):
         return self._buildbucket_config(
             project or self.m.buildbucket.build.builder.project
         )
@@ -88,18 +88,18 @@ class BuilderStatusApi(recipe_api.RecipeApi):
     # BuilderStatus is defined here but pylint thinks it isn't.
     def retrieve(
         self,
-        project: Optional[str] = None,
-        bucket: Optional[str] = None,
-        builder: Optional[str] = None,
+        project: str | None = None,
+        bucket: str | None = None,
+        builder: str | None = None,
         n: int = 10,
         include_incomplete: bool = True,
         tags: Sequence[tuple[str, str]] = (),
-        max_age: Optional[datetime.timedelta] = None,
+        max_age: datetime.timedelta | None = None,
         timeout: Union[datetime.timedelta, int, float] = (
             buildbucket_util.DEFAULT_SEARCH_TIMEOUT
         ),
         assume_existence: bool = False,
-        fields: Optional[Sequence[str]] = None,
+        fields: Sequence[str] | None = None,
     ) -> BuilderStatus:  # pylint: disable=undefined-variable
         """Returns the most recent n builds that match the given criteria.
 
@@ -132,7 +132,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
 
         builds: Sequence[build_pb2.Build] = ()
         if exists:
-            status: Optional[common_pb2.Status] = common_pb2.ENDED_MASK
+            status: common_pb2.Status | None = common_pb2.ENDED_MASK
             if include_incomplete:
                 status = None
 
@@ -189,7 +189,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         self,
         status: BuilderStatus,
         *,
-        n: Optional[int] = None,
+        n: int | None = None,
     ) -> bool:
         """Has any recent build passed?"""
         # Most test cases want most builders to appear passing. Make that the default
@@ -208,7 +208,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         self,
         status: BuilderStatus,
         *,
-        n: Optional[int] = None,
+        n: int | None = None,
     ) -> bool:
         """Has any recent build failed?"""
         # Most test cases want most builders to appear passing. Make that the default

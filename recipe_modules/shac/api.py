@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import collections
 import functools
-from typing import Optional
 
 from recipe_engine import config_types, recipe_api
 
@@ -27,11 +26,11 @@ class ShacApi(recipe_api.RecipeApi):
         self,
         root: config_types.Path,
         shac_path: config_types.Path,
-        entrypoint: Optional[str] = None,
-        runtime_vars: Optional[dict[str, str]] = None,
+        entrypoint: str | None = None,
+        runtime_vars: dict[str, str] | None = None,
         show_repro_cmd: bool = True,
         emit_comments: bool = True,
-        test_id_prefix: Optional[str] = None,
+        test_id_prefix: str | None = None,
     ) -> None:
         """Runs `shac check` and uploads results to ResultDB and Gerrit.
 

@@ -10,7 +10,7 @@ import collections
 import datetime
 import hashlib
 import re
-from typing import Literal, Optional, TypedDict, Union
+from typing import Literal, TypedDict, Union
 
 from recipe_engine import recipe_api
 
@@ -495,7 +495,7 @@ class GitApi(recipe_api.RecipeApi):
         all_tracked=False,
         all_files=False,
         no_verify=False,
-        author_override: Optional[Author] = None,
+        author_override: Author | None = None,
         **kwargs,
     ):
         """Run git commit in the current working directory.

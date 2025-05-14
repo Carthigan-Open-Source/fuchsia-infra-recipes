@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import datetime
-from typing import Optional
 
 from recipe_engine import recipe_test_api
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
@@ -71,8 +70,8 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
     def change_detail_messages(
         self,
         num: int,
-        gerrit_host: Optional[str] = None,
-        iteration: Optional[int] = None,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
         time_gap: datetime.timedelta = datetime.timedelta(hours=1),
     ):
         updated_date = self.DEFAULT_UPDATED_DATETIME

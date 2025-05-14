@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from recipe_engine import recipe_api
 
 
@@ -381,9 +379,9 @@ class JiriApi(recipe_api.RecipeApi):
         self,
         manifest,
         *,
-        projects: Optional[dict[str, str]] = None,
-        packages: Optional[dict[str, str]] = None,
-        imports: Optional[dict[str, str]] = None,
+        projects: dict[str, str] | None = None,
+        packages: dict[str, str] | None = None,
+        imports: dict[str, str] | None = None,
         test_data=None,
         **kwargs,
     ):

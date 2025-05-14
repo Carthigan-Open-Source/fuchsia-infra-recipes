@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Optional, Union, Sequence
+from typing import Union, Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -229,7 +229,7 @@ class GerritApi(recipe_api.RecipeApi):
         self,
         name: str,
         change_id: Union[str, int],
-        message: Optional[str] = None,
+        message: str | None = None,
         **kwargs,
     ):
         """Marks a change as work-in-progress.
@@ -253,7 +253,7 @@ class GerritApi(recipe_api.RecipeApi):
         self,
         name: str,
         change_id: Union[str, int],
-        message: Optional[str] = None,
+        message: str | None = None,
         **kwargs,
     ):
         """Marks a change as ready-for-review (or no longer work-in-progress).
@@ -616,7 +616,7 @@ class GerritApi(recipe_api.RecipeApi):
                         step.presentation.links["gerrit link"] = url
 
     def _validate_change_query_params(
-        self, query_params: list[str], extra_allowed: Optional[Sequence[str]] = ()
+        self, query_params: list[str], extra_allowed: Sequence[str] | None = ()
     ) -> None:
         """Check that the change query params are valid.
 

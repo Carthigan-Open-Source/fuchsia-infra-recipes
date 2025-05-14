@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 import functools
 from collections import OrderedDict
-from typing import Optional, Sequence, Union
+from typing import Sequence, Union
 
 from recipe_engine import recipe_api
 
@@ -131,13 +131,13 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def last_n_builds(
         self,
-        project: Optional[str] = None,
-        bucket: Optional[str] = None,
-        builder: Optional[str] = None,
-        fields: Optional[Sequence[str]] = None,
-        status: Optional[common_pb2.Status] = None,
+        project: str | None = None,
+        bucket: str | None = None,
+        builder: str | None = None,
+        fields: Sequence[str] | None = None,
+        status: common_pb2.Status | None = None,
         tags: Sequence[tuple[str, str]] = (),
-        max_age: Optional[datetime.timedelta] = None,
+        max_age: datetime.timedelta | None = None,
         n: int = 1,
         timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
     ) -> list[build_pb2.Build]:
@@ -185,15 +185,15 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def last_build(
         self,
-        project: Optional[str] = None,
-        bucket: Optional[str] = None,
-        builder: Optional[str] = None,
-        fields: Optional[Sequence[str]] = None,
-        status: Optional[common_pb2.Status] = None,
+        project: str | None = None,
+        bucket: str | None = None,
+        builder: str | None = None,
+        fields: Sequence[str] | None = None,
+        status: common_pb2.Status | None = None,
         tags: Sequence[tuple[str, str]] = (),
-        max_age: Optional[datetime.timedelta] = None,
+        max_age: datetime.timedelta | None = None,
         timeout: Union[datetime.timedelta, int, float] = DEFAULT_SEARCH_TIMEOUT,
-    ) -> Optional[build_pb2.Build]:
+    ) -> build_pb2.Build | None:
         """Returns the build proto for a builder's most recent build.
 
         Args:
@@ -356,10 +356,10 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def find_common_green_commits_exact(
         self,
-        project: Optional[str] = None,
-        bucket: Optional[str] = None,
-        builders: Optional[Sequence[str]] = None,
-        max_age: Optional[datetime.timedelta] = datetime.timedelta(days=1),
+        project: str | None = None,
+        bucket: str | None = None,
+        builders: Sequence[str] | None = None,
+        max_age: datetime.timedelta | None = datetime.timedelta(days=1),
         n: int = 10,
         timeout=DEFAULT_SEARCH_TIMEOUT,
         step_name=None,
@@ -423,11 +423,11 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def find_common_green_commits(
         self,
-        project: Optional[str] = None,
-        bucket: Optional[str] = None,
-        builders: Optional[Sequence[str]] = None,
-        commits_history: Optional[Sequence[str]] = None,
-        max_age: Optional[datetime.timedelta] = datetime.timedelta(days=1),
+        project: str | None = None,
+        bucket: str | None = None,
+        builders: Sequence[str] | None = None,
+        commits_history: Sequence[str] | None = None,
+        max_age: datetime.timedelta | None = datetime.timedelta(days=1),
         n: int = 10,
         timeout=DEFAULT_SEARCH_TIMEOUT,
         step_name=None,

@@ -7,7 +7,7 @@ from __future__ import annotations
 import abc
 import re
 import textwrap
-from typing import Optional, Sequence, Union
+from typing import Sequence, Union
 
 from recipe_engine import recipe_api
 
@@ -66,7 +66,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         escape_tags: Sequence[Union[str, re.Pattern]] = None,
         filter_tags: Sequence[Union[str, re.Pattern]] = None,
         roll_prefix: str = "[roll] Roll",
-        header_override: Optional[str] = None,
+        header_override: str | None = None,
         footers: Sequence[str] = (),
     ) -> str:
         if len(rolls) == 1:

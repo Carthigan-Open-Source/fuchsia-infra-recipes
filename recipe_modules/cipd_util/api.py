@@ -5,12 +5,7 @@
 # TODO: fxbug.dev/332707272 - Use dict[], list[], |, etc. instead of these.
 from __future__ import annotations
 
-from typing import (
-    Optional,
-    Sequence,
-    Tuple,
-    Union,
-)
+from typing import Sequence, Tuple
 
 from recipe_engine import config_types, recipe_api
 
@@ -49,16 +44,16 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         pkg_root: config_types.Path,
         search_tag: dict[str, str],
         pkg_paths: list[config_types.Path] | None = None,
-        repository: Optional[str] = None,
-        install_mode: Optional[InstallMode] = "copy",
+        repository: str | None = None,
+        install_mode: InstallMode | None = "copy",
         refs: Sequence[str] = ("latest",),
-        metadata: Optional[list[Union[Tuple[str, str], Metadata]]] = None,
+        metadata: list[Tuple[str, str] | Metadata] | None = None,
         add_version_file: bool = True,
-        name: Optional[str] = None,
+        name: str | None = None,
         step_name: str = "cipd",
-        verification_timeout: Optional[str] = None,
+        verification_timeout: str | None = None,
         fail_if_exists: bool = False,
-        tags: Optional[dict[str, str]] = None,
+        tags: dict[str, str] | None = None,
     ) -> str:
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -200,7 +195,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         cipd_package: str,
         cipd_manifest: CIPDUploadManifest,
         build_dir: config_types.Path,
-        repository: Optional[str],
+        repository: str | None,
         git_revision: str,
         upload_to_cipd: bool,
         cas_digests: dict[str, str],
@@ -271,7 +266,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         self,
         pkg_names: list[str],
         pkg_version: str,
-        allowed_uploaders: Optional[list[str]] = None,
+        allowed_uploaders: list[str] | None = None,
     ):
         """Verifies that the specified CIPD package versions were uploaded by an
             allowlisted service account.

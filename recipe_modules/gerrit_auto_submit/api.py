@@ -8,7 +8,7 @@ import collections
 import contextlib
 import datetime
 import itertools
-from typing import Optional, Sequence, TypedDict
+from typing import Sequence, TypedDict
 
 from google.protobuf import json_format, timestamp_pb2
 
@@ -206,7 +206,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self,
         now: int,
         change_state: state_pb.ChangeState,
-        tree_status: Optional[tree_status_api.TreeStatus],
+        tree_status: tree_status_api.TreeStatus | None,
         max_attempts: int,
     ) -> bool:
         if tree_status and not tree_status.open:
@@ -303,7 +303,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         cache: TreeStatusCache,
         project: str,
         cq_config_name: str,
-    ) -> Optional[tree_status_api.TreeStatus]:
+    ) -> tree_status_api.TreeStatus | None:
         group_name = self.m.change_verifier.match_config(
             gerrit_host,
             change_id,

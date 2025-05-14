@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Callable, Optional, Sequence, Union
+from typing import Callable, Sequence, Union
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -83,13 +83,13 @@ FILTER_TAGS = [
 class Commit:
     hash: str
     message: str
-    gerrit_host: Optional[str] = None  # E.g., "fuchsia".
-    project: Optional[str] = None
-    number: Optional[int] = None
-    author: Optional[git_api.Account] = None
+    gerrit_host: str | None = None  # E.g., "fuchsia".
+    project: str | None = None
+    number: int | None = None
+    author: git_api.Account | None = None
 
     @property
-    def gerrit_url(self) -> Optional[str]:
+    def gerrit_url(self) -> str | None:
         if not self.gerrit_host or not self.number:
             return None
         project_part = f"/c{self.project}/+/" if self.project else ""
@@ -113,7 +113,7 @@ class Commit:
 def _match_tag(
     line: str,
     tag: Union[re.Pattern, str],
-    i: Optional[int] = None,
+    i: int | None = None,
 ) -> bool:
     if hasattr(tag, "match"):
         return bool(tag.match(line[i:]))
@@ -264,7 +264,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         repo_short_name: str,
         old_rev: str,
         new_rev: str,
-        gerrit_host: Optional[str] = None,
+        gerrit_host: str | None = None,
     ) -> Roll:
         if not gerrit_host:
             gerrit_host = self.m.gerrit.normalize_host(urlparse(repo_url).netloc)
@@ -323,7 +323,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         *rolls: roll_commit_message_api.BaseRoll,
         domain_prefix: str = None,
-    ) -> Optional[git_api.Account]:
+    ) -> git_api.Account | None:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
         # email domain, so we don't truly attribute the change to the author.
@@ -370,7 +370,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         repo: str,
         default_ref: str,
-        remotes_equivalent: Optional[Callable[[str, str], bool]] = None,
+        remotes_equivalent: Callable[[str, str], bool | None] = None,
     ) -> str:
         """Resolve the revision to roll to.
 
