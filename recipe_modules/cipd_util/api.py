@@ -5,7 +5,7 @@
 # TODO: fxbug.dev/332707272 - Use dict[], list[], |, etc. instead of these.
 from __future__ import annotations
 
-from typing import Sequence, Tuple
+from typing import Sequence
 
 from recipe_engine import config_types, recipe_api
 
@@ -47,7 +47,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         repository: str | None = None,
         install_mode: InstallMode | None = "copy",
         refs: Sequence[str] = ("latest",),
-        metadata: list[Tuple[str, str] | Metadata] | None = None,
+        metadata: list[tuple[str, str] | Metadata] | None = None,
         add_version_file: bool = True,
         name: str | None = None,
         step_name: str = "cipd",

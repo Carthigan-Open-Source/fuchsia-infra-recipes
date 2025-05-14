@@ -9,7 +9,7 @@ import enum
 import itertools
 import re
 import textwrap
-from typing import Any, Callable, Sequence, Tuple
+from typing import Any, Callable, Sequence
 
 import attr
 
@@ -101,7 +101,7 @@ ChangeDetails = dict[str, Any]
 AuthorOverride = git_api.Author | None
 
 # Type for `edits` arguments.
-EditFunc = Callable[[], Tuple[str, AuthorOverride]]
+EditFunc = Callable[[], tuple[str, AuthorOverride]]
 
 
 @attr.s
