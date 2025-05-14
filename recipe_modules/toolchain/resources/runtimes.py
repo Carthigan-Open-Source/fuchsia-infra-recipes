@@ -24,8 +24,6 @@ outputting the final runtimes.json spec. Refinement means adding possible
 #   version: "version:0.5.5"
 # >
 # wheel <
-from __future__ import annotations
-
 #   name: "infra/python/wheels/importlib-metadata-py2_py3"
 #   version: "version:1.6.0"
 # >
@@ -51,7 +49,8 @@ from __future__ import annotations
 # >
 # [VPYTHON:END]
 
-from __future__ import print_function
+from __future__ import annotations, print_function
+
 import argparse
 import glob
 import json
