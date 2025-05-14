@@ -31,11 +31,11 @@ PROPERTIES = InputProperties
 
 RUST_CIPD_PREFIX = "fuchsia/third_party/rust"
 CLANG_CIPD_PREFIX = "fuchsia/third_party/clang"
+RUST_TAG = "git_revisions"
+CLANG_TAG = "git_revision"
 
 
 def RunSteps(api, props):
-    props.tag = props.tag or "git_revision"
-
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
 
@@ -95,7 +95,7 @@ def RunSteps(api, props):
     rust_ref = cipd_ref_map[props.resolve_mode]
     candidate_rust_versions = api.cipd_resolver.resolve_common_tags(
         ref=rust_ref,
-        tag_name=props.tag,
+        tag_name=RUST_TAG,
         packages=rust_packages,
         packages_requiring_ref=rust_packages,
     )
@@ -109,7 +109,7 @@ def RunSteps(api, props):
         raise api.step.StepFailure(
             f"Candidate rust package {candidate_rust_version} does not contain llvm revision"
         )  # pragma: no cover
-    candidate_llvm_version = f"{props.tag}:{rust_git_version_tags[1].strip()}"
+    candidate_llvm_version = f"{CLANG_TAG}:{rust_git_version_tags[1].strip()}"
     for p in clang_packages:
         instances = api.cipd.search(package_name=p, tag=candidate_llvm_version)
         if len(instances) != 1:

@@ -743,7 +743,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision",
+      "git_revisions",
       "-strict-pkg",
       "fuchsia/third_party/rust/host/linux-amd64"
     ],

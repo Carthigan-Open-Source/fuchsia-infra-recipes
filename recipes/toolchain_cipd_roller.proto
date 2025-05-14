@@ -44,20 +44,16 @@ message InputProperties {
   // The list of lockfiles to update in "${manifest}=${lockfile}" format.
   repeated string lockfiles = 5;
 
-  // A CIPD tag prefix common to all $packages where a common version can be
-  // extracted.
-  string tag = 6;
-
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 7;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 6;
 
   // The allowlisted service account(s) associated with uploading to a specific package path.
-  repeated string allowed_package_uploaders = 8;
+  repeated string allowed_package_uploaders = 7;
 
   // The name of the Jiri project in the checkout that contains the manifests to
   // update. Defaults to `project`.
-  string manifest_project = 9;
+  string manifest_project = 8;
 
   // Resolve mode to use when resolving multiple packages.
-  ResolveMode resolve_mode = 10;
+  ResolveMode resolve_mode = 9;
 }
