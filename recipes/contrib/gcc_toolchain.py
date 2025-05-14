@@ -442,7 +442,7 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 # native target is not ELF, so skip them on
                                 # macOS.
                                 + (
-                                    ["-o" "check-gold"]
+                                    ["-o", "check-gold"]
                                     if api.platform.name == "mac"
                                     else []
                                 ),
