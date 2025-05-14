@@ -48,19 +48,16 @@ message InputProperties {
   // extracted.
   string tag = 6;
 
-  // A common CIPD ref to resolve when rolling a set of packages.
-  string ref = 7;
-
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 7;
 
   // The allowlisted service account(s) associated with uploading to a specific package path.
-  repeated string allowed_package_uploaders = 9;
+  repeated string allowed_package_uploaders = 8;
 
   // The name of the Jiri project in the checkout that contains the manifests to
   // update. Defaults to `project`.
-  string manifest_project = 10;
+  string manifest_project = 9;
 
   // Resolve mode to use when resolving multiple packages.
-  ResolveMode resolve_mode = 11;
+  ResolveMode resolve_mode = 10;
 }

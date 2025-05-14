@@ -35,7 +35,6 @@ CLANG_CIPD_PREFIX = "fuchsia/third_party/clang"
 
 def RunSteps(api, props):
     props.tag = props.tag or "git_revision"
-    props.ref = props.ref or "latest"
 
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
