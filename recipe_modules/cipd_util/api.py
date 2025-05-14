@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 from typing import (
-    Dict,
     List,
     Optional,
     Sequence,
@@ -49,7 +48,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         self,
         pkg_name: str,
         pkg_root: config_types.Path,
-        search_tag: Dict[str, str],
+        search_tag: dict[str, str],
         pkg_paths: List[config_types.Path] | None = None,
         repository: Optional[str] = None,
         install_mode: Optional[InstallMode] = "copy",
@@ -60,7 +59,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         step_name: str = "cipd",
         verification_timeout: Optional[str] = None,
         fail_if_exists: bool = False,
-        tags: Optional[Dict[str, str]] = None,
+        tags: Optional[dict[str, str]] = None,
     ) -> str:
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -205,7 +204,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         repository: Optional[str],
         git_revision: str,
         upload_to_cipd: bool,
-        cas_digests: Dict[str, str],
+        cas_digests: dict[str, str],
     ) -> None:
         """Upload files from cipd_manifest to CIPD as cipd_package.
 

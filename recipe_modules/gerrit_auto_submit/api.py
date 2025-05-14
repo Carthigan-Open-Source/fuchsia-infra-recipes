@@ -8,7 +8,7 @@ import collections
 import contextlib
 import datetime
 import itertools
-from typing import Dict, List, Optional, Sequence, TypedDict
+from typing import List, Optional, Sequence, TypedDict
 
 from google.protobuf import json_format, timestamp_pb2
 
@@ -45,7 +45,7 @@ class Change(TypedDict):
     current_revision: str
 
 
-TreeStatusCache = Dict[str, tree_status_api.TreeStatus]
+TreeStatusCache = dict[str, tree_status_api.TreeStatus]
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
@@ -400,7 +400,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         max_attempts: int,
         dry_run: bool,
         host_state: state_pb.HostState,
-        results: Dict[str, List[str]],
+        results: dict[str, List[str]],
         tree_status_cache: TreeStatusCache,
     ) -> List[Change]:
         changes = None
@@ -438,7 +438,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def summary(
         self,
         opts: options_pb.Options,
-        results: Dict[str, List[str]],
+        results: dict[str, List[str]],
     ) -> str:
         summary = []
         for host, change_results in results.items():
@@ -521,7 +521,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         opts: options_pb.Options,
         state: state_pb.BuilderState,
         dry_run: bool,
-        results: Dict[str, List[str]],
+        results: dict[str, List[str]],
     ) -> List[Change]:
         max_attempts = opts.max_attempts or DEFAULT_MAX_ATTEMPTS
 

@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from typing import Dict
-
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
@@ -25,7 +23,7 @@ class BuilderStateApi(recipe_api.RecipeApi):
         super().__init__(*args, **kwargs)
         self._purge = props.purge
 
-    def fetch_previous_state(self, limit: int = 5) -> Dict:
+    def fetch_previous_state(self, limit: int = 5) -> dict:
         """Fetch the state of the previous build of the current builder.
 
         Looks at the last `limit` builds in case the immediately previous
@@ -48,7 +46,7 @@ class BuilderStateApi(recipe_api.RecipeApi):
 
         for run in previous_runs:
             try:
-                previous_state: Dict = run.output.properties["state"]
+                previous_state: dict = run.output.properties["state"]
             except ValueError:
                 continue
             if previous_state:

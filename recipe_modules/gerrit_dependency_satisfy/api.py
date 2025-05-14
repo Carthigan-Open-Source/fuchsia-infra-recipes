@@ -9,7 +9,7 @@ import contextlib
 import dataclasses
 import datetime
 import itertools
-from typing import Any, Dict, List
+from typing import Any, List
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
@@ -37,7 +37,7 @@ DEFAULT_QUERY_PARAMS = [
 
 
 # The return type of api.gerrit.change.change_details().
-Change = Dict[str, Any]
+Change = dict[str, Any]
 
 
 @dataclasses.dataclass
@@ -83,7 +83,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         )
 
     def _one_iteration(
-        self, opts: options.Options, results: Dict[str, List[str]], dry_run: bool
+        self, opts: options.Options, results: dict[str, List[str]], dry_run: bool
     ) -> List[Change]:
         max_attempts = opts.max_attempts or DEFAULT_MAX_ATTEMPTS
 
@@ -342,7 +342,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             change_detail, host = change_info
             self._set_dependency_satisfied(host, change_detail, dry_run)
 
-    def _check_latest_message_has_bad_tag(self, details: Dict[str, Any], tag: str):
+    def _check_latest_message_has_bad_tag(self, details: dict[str, Any], tag: str):
         current_revision_number = details["current_revision_number"]
         for message in details["messages"]:
             # We check if any message on the current patchset has this tag
@@ -400,7 +400,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def _summary(
         self,
         opts: options.Options,
-        results: Dict[str, List[str]],
+        results: dict[str, List[str]],
     ) -> str:
         summary = []
         for host, change_results in results.items():

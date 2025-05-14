@@ -68,7 +68,6 @@ from __future__ import annotations
 import argparse
 import os
 import time
-from typing import Dict
 import warnings
 
 import requests
@@ -150,7 +149,7 @@ class BadHTTPResponse(Exception):
         self.status = status
 
 
-def make_googleplex_request(url: str, json: Dict[str, str]) -> str:
+def make_googleplex_request(url: str, json: dict[str, str]) -> str:
     tokenResp = requests.get(
         f"http://{os.getenv('GCE_METADATA_HOST')}/computeMetadata/v1/instance/service-accounts/default/token",
         headers={"Metadata-Flavor": "Google"},
