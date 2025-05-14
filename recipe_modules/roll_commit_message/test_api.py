@@ -42,8 +42,8 @@ class Roll(roll_commit_message_api.BaseRoll):
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[str] = None,
-        filter_tags: Sequence[str] = None,
+        escape_tags: Sequence[str] | None = None,
+        filter_tags: Sequence[str] | None = None,
     ) -> str:
         return self._body
 

@@ -144,7 +144,7 @@ class RbeApi(recipe_api.RecipeApi):
         self._started = False
         self._jobs = props.jobs
 
-        self._metrics_script_path: str = None
+        self._metrics_script_path: str | None = None
 
     @contextmanager
     def __call__(

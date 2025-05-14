@@ -39,8 +39,8 @@ class BaseRoll(abc.ABC):
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[str] = None,
-        filter_tags: Sequence[str] = None,
+        escape_tags: Sequence[str] | None = None,
+        filter_tags: Sequence[str] | None = None,
     ) -> str:
         pass  # pragma: no cover
 
@@ -63,8 +63,8 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         *rolls: BaseRoll,
         send_comment: bool,
         commit_divider: str = "",
-        escape_tags: Sequence[str | re.Pattern] = None,
-        filter_tags: Sequence[str | re.Pattern] = None,
+        escape_tags: Sequence[str | re.Pattern] | None = None,
+        filter_tags: Sequence[str | re.Pattern] | None = None,
         roll_prefix: str = "[roll] Roll",
         header_override: str | None = None,
         footers: Sequence[str] = (),

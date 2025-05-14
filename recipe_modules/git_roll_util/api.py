@@ -181,8 +181,8 @@ class Roll(roll_commit_message_api.BaseRoll):
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[str | re.Pattern] = None,
-        filter_tags: Sequence[str | re.Pattern] = None,
+        escape_tags: Sequence[str | re.Pattern] | None = None,
+        filter_tags: Sequence[str | re.Pattern] | None = None,
     ) -> str:
         # To disable these arguments set them to an empty sequence, not None.
         if escape_tags is None:
@@ -322,7 +322,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
     def get_author_override(
         self,
         *rolls: roll_commit_message_api.BaseRoll,
-        domain_prefix: str = None,
+        domain_prefix: str | None = None,
     ) -> git_api.Account | None:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
