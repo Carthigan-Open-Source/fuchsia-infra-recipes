@@ -883,6 +883,18 @@ class CheckoutApi(recipe_api.RecipeApi):
             # git-ignored.
             self.m.jiri.clean()
 
+        # Do another update (with `local_manifest_projects`) after applying
+        # patches to ensure we respect any manifests that are changed by the
+        # patches.
+        if all_patched_projects:
+            self.m.jiri.update(
+                gc=True,
+                rebase_tracked=True,
+                local_manifest_projects=sorted(all_patched_projects),
+                run_hooks=False,
+                fetch_packages=False,
+            )
+
         # Run hooks and fetch CIPD packages separately from `jiri update` to get
         # timing information. We want to fetch packages only *after* any gerrit
         # changes have been patched in. If we fetched packages *before* patching
@@ -1055,14 +1067,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # Handle patches.json, if present.
         patched_projects.extend(self._apply_patchfile(path, gerrit_change))
-
-        self.m.jiri.update(
-            gc=True,
-            rebase_tracked=True,
-            local_manifest_projects=patched_projects,
-            run_hooks=False,
-            fetch_packages=False,
-        )
 
         # It's difficult to figure out what commit the tryjob rebased a CL on
         # top of. So we simply log the last few commits here. (It's not
