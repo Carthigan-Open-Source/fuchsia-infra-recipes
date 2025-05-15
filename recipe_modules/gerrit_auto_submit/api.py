@@ -238,21 +238,29 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         change_state: state_pb.ChangeState,
         tree_status: tree_status_api.TreeStatus | None,
     ) -> bool:
+        # Haven't attempted presubmit yet on this change, do an initial attempt
+        # even if the tree is closed.
+        #
+        # It's important to do an initial CQ attempt even when the tree is
+        # closed; otherwise there would be a surge of CQ runs when the tree
+        # reopens, which would risk overwhelming infrastructure resources. Doing
+        # an initial attempt produces reusable results for all tryjobs that
+        # succeed, so they will not need to be rerun when the tree reopens,
+        # limiting the magnitude of the surge that happens when the tree
+        # reopens.
+        if change_state.submit_attempts == 0:
+            self.m.step.empty("new change, can submit")
+            return True
+
         if tree_status and not tree_status.open:
             # Don't retry CQ if the tree is closed, to avoid pointlessly wasting
             # resources by repeatedly retrying broken builders.
-            #
-            # Note that it's important to do an initial CQ attempt even when the
-            # tree is closed; otherwise there would be a surge of CQ runs when
-            # the tree reopens, which would risk overwhelming infrastructure
-            # resources. Doing an initial attempt produces reusable results for
-            # all tryjobs that succeed, so they will not need to be rerun when
-            # the tree reopens, limiting the magnitude of the surge that happens
-            # when the tree reopens.
             self.m.step.empty("tree closed, do not submit")
             return False
 
-        # Check if we attempted to submit too recently.
+        # Check if we attempted to submit too recently, based on an exponential
+        # backoff. We'll wait 1 hour before retrying after the first attempt, 2
+        # hours after the second attempt, 4 after the third, etc.
         next_action_time = (
             change_state.last_action_time.ToDatetime()
             + datetime.timedelta(hours=2 ** (change_state.submit_attempts - 1))
