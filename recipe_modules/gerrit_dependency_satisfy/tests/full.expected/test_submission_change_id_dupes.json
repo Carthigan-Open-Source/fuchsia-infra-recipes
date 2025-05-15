@@ -210,7 +210,7 @@
       "-host",
       "https://other-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"change:Iabcdef branch:main\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"change:Iabcdef\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -222,6 +222,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 13532,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"Iabcdef\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision\": \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision_number\": 2,@@@",
@@ -262,6 +263,7 @@
       "@@@STEP_LOG_LINE@json.output@  },@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 13532,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"Iabcdef\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision\": \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision_number\": 2,@@@",
@@ -311,7 +313,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Iabcdef branch:main\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Iabcdef\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"

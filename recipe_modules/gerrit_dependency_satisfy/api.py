@@ -188,7 +188,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         dry_run: bool,
     ) -> bool:
         parent_cl_change_id = self.m.url.unquote(parent_change["id"])
-        branch = self.m.url.unquote(parent_change["branch"])
         # Fail early if the change_id is malformed
         if not dependency.change_id.startswith("I"):
             # The given change_id is malformed
@@ -213,7 +212,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         changes = self.m.gerrit.change_query(
             f"get dependency status for {dependency.host_id}:{dependency.change_id}",
-            f"change:{dependency.change_id} branch:{branch}",
+            f"change:{dependency.change_id}",
             host=dependency.host,
             query_params=DEFAULT_QUERY_PARAMS,
             # Only attempt one request; if it fails, we'll retry on
@@ -223,6 +222,14 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             test_data=self.m.json.test_api.output([{"status": "MERGED"}]),
         ).json.output
 
+        parent_branch = self.m.url.unquote(parent_change["branch"])
+
+        if len(changes) > 1:
+            # If the CL got cherry-picked onto multiple branches, assume the
+            # footer is referring to the one on the same branch as the parent
+            # CL.
+            changes = [c for c in changes if c["branch"] == parent_branch]
+
         if not changes:
             message = "cannot be found."
             self._send_change_id_error_comment(
@@ -230,6 +237,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             )
             return False
 
+        # Even after filtering by branch, it's possible that a change ID matches
+        # multiple CLs in different repositories.
         if len(changes) > 1:
             message = "matches multiple CLs."
             self._send_change_id_error_comment(

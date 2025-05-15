@@ -189,6 +189,7 @@ def GenTests(api):
                 "id": change_id,
                 "change_id": change_id,
                 "_number": 13532,
+                "branch": "main",
                 "status": "MERGED" if submitted else "NEW",
                 "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
                 "revisions": {

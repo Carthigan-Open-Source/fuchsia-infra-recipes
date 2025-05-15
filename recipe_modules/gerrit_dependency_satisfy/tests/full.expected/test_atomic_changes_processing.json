@@ -214,7 +214,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"change:I12345 branch:main\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"change:I12345\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -226,6 +226,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 13532,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"I12345\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision\": \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision_number\": 2,@@@",
@@ -275,7 +276,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I12345 branch:main\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I12345\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
