@@ -287,6 +287,7 @@ def generate_env(args):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         clang_target = target.replace("riscv64gc", "riscv64")
+        env["AR_%s" % triple_lower] = clang_tool(args, "llvm-ar")
         env["CC_%s" % triple_lower] = clang_tool(args, "clang")
         env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
         env["CFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
