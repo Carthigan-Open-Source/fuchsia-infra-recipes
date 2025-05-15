@@ -1803,6 +1803,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "Dry run: Skipping CIPD package upload"
+  },
+  {
     "name": "$result"
   }
 ]

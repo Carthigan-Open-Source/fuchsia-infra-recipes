@@ -9,4 +9,7 @@ package recipes.fuchsia.contrib.go_toolchain;
 message InputProperties {
   // CIPD platform for the target.
   string platform = 1;
+
+  // If set, don't publish go_toolchain to CIPD after building.
+  bool dry_run = 2;
 }

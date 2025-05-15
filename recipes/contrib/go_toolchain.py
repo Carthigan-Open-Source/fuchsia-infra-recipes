@@ -141,7 +141,8 @@ def RunSteps(api, props):
             )
             api.file.rmtree("remove bin/linux_arm64/", go_dir / "bin/linux_arm64")
 
-    if api.buildbucket_util.is_dev_or_try:
+    if props.dry_run:
+        api.step.empty("Dry run: Skipping CIPD package upload")
         return
 
     go_version = (
@@ -176,12 +177,32 @@ def GenTests(api):
         "platform": "linux-arm64",
     }
 
-    yield api.buildbucket_util.test("cq-amd64", tryjob=True) + api.properties(
-        **properties
-    ) + api.properties(**amd64)
-    yield api.buildbucket_util.test("ci-amd64", tryjob=False) + api.properties(
-        **properties
-    ) + api.properties(**amd64)
-    yield api.buildbucket_util.test("cq-arm64", tryjob=True) + api.properties(
-        **properties
-    ) + api.properties(**arm64)
+    yield (
+        api.buildbucket_util.test("cq-amd64", tryjob=True)
+        + api.properties(**properties, dry_run=True)
+        + api.properties(**amd64)
+    )
+
+    yield (
+        api.buildbucket_util.test("ci-amd64")
+        + api.properties(**properties, dry_run=True)
+        + api.properties(**amd64)
+    )
+
+    yield (
+        api.buildbucket_util.test("cq-arm64", tryjob=True)
+        + api.properties(**properties, dry_run=True)
+        + api.properties(**arm64)
+    )
+
+    yield (
+        api.buildbucket_util.test("prod-amd64")
+        + api.properties(**properties, dry_run=False)
+        + api.properties(**amd64)
+    )
+
+    yield (
+        api.buildbucket_util.test("prod-arm64")
+        + api.properties(**properties, dry_run=False)
+        + api.properties(**arm64)
+    )
