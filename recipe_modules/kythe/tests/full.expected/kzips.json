@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]",
       "-ensure-file",
-      "@Subdir kythe\nfuchsia/third_party/kythe version:1.0.3\n@Subdir kythe-libs\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
+      "@Subdir kythe\nfuchsia/third_party/kythe version:1.0.3",
       "-max-threads",
       "0",
       "-json-output",
@@ -26,12 +26,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.0.3---\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"kythe-libs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -56,22 +50,182 @@
   },
   {
     "cmd": [
+      "cp",
       "[START_DIR]/kythe/tools/runextractor",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "copy runextractor"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "make runextractor executable"
+  },
+  {
+    "cmd": [
+      "cp",
+      "[START_DIR]/kythe/extractors/cxx_extractor",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "copy cxx_extractor"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "make cxx_extractor executable"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "pull docker image ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "docker create"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/checkout"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (3)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (4)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build/compile_commands.json"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (5)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[CLEANUP]/docker-mounts_tmp_1/runextractor,destination=[CLEANUP]/docker-mounts_tmp_1/runextractor",
+      "--mount",
+      "type=bind,source=[CLEANUP]/docker-mounts_tmp_1/cxx_extractor,destination=[CLEANUP]/docker-mounts_tmp_1/cxx_extractor",
+      "--mount",
+      "type=bind,source=[START_DIR]/checkout,destination=[START_DIR]/checkout",
+      "--mount",
+      "type=bind,source=[START_DIR]/build,destination=[START_DIR]/build",
+      "--mount",
+      "type=bind,source=[START_DIR]/kythe-output,destination=[START_DIR]/kythe-output",
+      "--mount",
+      "type=bind,source=[START_DIR]/build/compile_commands.json,destination=[START_DIR]/build/compile_commands.json",
+      "--env",
+      "KYTHE_CORPUS=corpus",
+      "--env",
+      "KYTHE_OUTPUT_DIRECTORY=[START_DIR]/kythe-output",
+      "--env",
+      "KYTHE_ROOT_DIRECTORY=[START_DIR]/checkout",
+      "--env",
+      "KYTHE_VNAMES=path/to/vnames.json",
+      "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor",
       "compdb",
       "-extractor",
-      "[START_DIR]/kythe/extractors/cxx_extractor",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor",
       "-path",
       "[START_DIR]/build/compile_commands.json"
     ],
     "cwd": "[START_DIR]/build",
-    "env": {
-      "KYTHE_CORPUS": "corpus",
-      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json",
-      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
-    },
-    "name": "extract C++ kzips"
+    "name": "docker run"
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "remove  container"
   },
   {
     "cmd": [
@@ -86,13 +240,6 @@
       "unknown"
     ],
     "cwd": "[START_DIR]/build",
-    "env": {
-      "KYTHE_CORPUS": "corpus",
-      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "KYTHE_VNAMES": "path/to/vnames.json",
-      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
-    },
     "name": "extract Rust kzips"
   },
   {
