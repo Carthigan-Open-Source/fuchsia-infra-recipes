@@ -1178,8 +1178,8 @@
       "run-hooks",
       "-attempts=3",
       "-hook-timeout=14",
-      "-local-manifest-project=fuchsia",
-      "-local-manifest-project=foo"
+      "-local-manifest-project=foo",
+      "-local-manifest-project=fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
