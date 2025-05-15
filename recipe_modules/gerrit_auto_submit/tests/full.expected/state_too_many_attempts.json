@@ -445,7 +445,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "cq.3965.unset {auto_submit_label}+1",
+    "name": "cq.3965.unset Fuchsia-Auto-Submit+1",
     "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

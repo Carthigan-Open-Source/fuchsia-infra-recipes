@@ -204,7 +204,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     ) -> bool:
         account_id = change["labels"][auto_submit_label]["approved"]["_account_id"]
         step = self.m.gerrit.set_review(
-            name="unset {auto_submit_label}+1",
+            name=f"unset {auto_submit_label}+1",
             change_id=self.m.url.unquote(change["id"]),
             message=(
                 f"Presubmit failed {attempts} times in a row, removing "
