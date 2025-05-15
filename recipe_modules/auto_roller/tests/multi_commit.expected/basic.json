@@ -658,7 +658,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -703,7 +703,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -727,7 +727,7 @@
       "git",
       "commit",
       "-m",
-      "Create 0.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 0.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -862,7 +862,7 @@
     "cmd": [],
     "name": "calculate Change-Id (2)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -907,7 +907,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -931,7 +931,7 @@
       "git",
       "commit",
       "-m",
-      "Create 1.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 1.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -1066,7 +1066,7 @@
     "cmd": [],
     "name": "calculate Change-Id (3)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -1111,7 +1111,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -1135,7 +1135,7 @@
       "git",
       "commit",
       "-m",
-      "Create 2.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 2.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -1270,7 +1270,7 @@
     "cmd": [],
     "name": "calculate Change-Id (4)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -1315,7 +1315,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -1339,7 +1339,7 @@
       "git",
       "commit",
       "-m",
-      "Create 3.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 3.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -1474,7 +1474,7 @@
     "cmd": [],
     "name": "calculate Change-Id (5)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -1519,7 +1519,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -1543,7 +1543,7 @@
       "git",
       "commit",
       "-m",
-      "Create 4.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 4.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -1678,7 +1678,7 @@
     "cmd": [],
     "name": "calculate Change-Id (6)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -1723,7 +1723,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -1747,7 +1747,7 @@
       "git",
       "commit",
       "-m",
-      "Create 5.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 5.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -1882,7 +1882,7 @@
     "cmd": [],
     "name": "calculate Change-Id (7)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -1927,7 +1927,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -1951,7 +1951,7 @@
       "git",
       "commit",
       "-m",
-      "Create 6.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 6.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -2086,7 +2086,7 @@
     "cmd": [],
     "name": "calculate Change-Id (8)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -2131,7 +2131,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -2155,7 +2155,7 @@
       "git",
       "commit",
       "-m",
-      "Create 7.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 7.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -2290,7 +2290,7 @@
     "cmd": [],
     "name": "calculate Change-Id (9)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -2335,7 +2335,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -2359,7 +2359,7 @@
       "git",
       "commit",
       "-m",
-      "Create 8.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 8.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -2494,7 +2494,7 @@
     "cmd": [],
     "name": "calculate Change-Id (10)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_TEXT@If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
@@ -2539,7 +2539,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####################0"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n################0"
     ],
     "cwd": "[START_DIR]/fuchsia-foo",
     "env": {
@@ -2563,7 +2563,7 @@
       "git",
       "commit",
       "-m",
-      "Create 9.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ie5a4d5c7b23fda867f992994d587440f9f1d7f15",
+      "Create 9.txt\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If53c80426690320da798009c46223efc2394ab1c",
       "-a",
       "--no-verify"
     ],
@@ -2606,14 +2606,14 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/foo~main~If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}, {\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
@@ -2708,7 +2708,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\"}",
+      "{\"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -2720,14 +2720,14 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"foo~main~If53c80426690320da798009c46223efc2394ab1c\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/foo~main~If53c80426690320da798009c46223efc2394ab1c@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/foo~main~Ie5a4d5c7b23fda867f992994d587440f9f1d7f15)"
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/foo~main~If53c80426690320da798009c46223efc2394ab1c)"
   }
 ]

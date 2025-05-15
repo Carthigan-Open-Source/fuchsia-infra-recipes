@@ -658,7 +658,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Iedd57fec672452f50f2a157d4e40964889f99847@@@"
+      "@@@STEP_TEXT@Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad@@@"
     ]
   },
   {
@@ -703,7 +703,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n########dry-run########"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n############"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "env": {
@@ -817,7 +817,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\"}}",
+      "{\"params\": {\"o\": [\"MESSAGES\", \"DETAILED_ACCOUNTS\"], \"q\": \"change:integration~releases/targetbranch~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -834,7 +834,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"DETAILED_ACCOUNTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~releases/targetbranch~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -845,7 +845,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update fuchsia/foo/linux-amd64 to version:abc\n\n- fuchsia/foo/linux-amd64\n\nBug: 123456\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iedd57fec672452f50f2a157d4e40964889f99847",
+      "[release] Update fuchsia/foo/linux-amd64 to version:abc\n\n- fuchsia/foo/linux-amd64\n\nBug: 123456\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
       "-a",
       "--no-verify"
     ],
@@ -888,18 +888,18 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~releases/targetbranch~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~releases/targetbranch~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~releases/targetbranch~Iedd57fec672452f50f2a157d4e40964889f99847)"
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~releases/targetbranch~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad)"
   }
 ]

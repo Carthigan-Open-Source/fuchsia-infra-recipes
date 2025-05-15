@@ -694,7 +694,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
             with self.m.step.nest("calculate Change-Id") as presentation:
                 partial_change_id = self._calculate_change_id(
                     opts.create_unique_change_id,
-                    opts.dry_run,
                     extra_hash_inputs=possible_extra_hash_inputs[:i],
                 )
                 presentation.step_text = partial_change_id
@@ -774,7 +773,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _calculate_change_id(
         self,
         create_unique_id: bool,
-        dry_run: bool,
         extra_hash_inputs: Sequence[str] = (),
     ) -> str:
         """Compute a Gerrit change ID for the roll commit.
@@ -838,8 +836,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # identical CLs. Also include:
         # - The builder name, to ensure that two builders don't try to operate
         #   on the same roll CLs.
-        # - Whether we're running in dry-run mode, because commit messages
-        #   intentionally differ between dry-run and non-dry-run rolls.
         # - Whether this is a led build. If it is a led build it probably means
         #   a developer is trying to test changes to a recipe, so we don't want
         #   CLs created by the led job to collide with CLs created by a
@@ -852,7 +848,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         hash_inputs = [
             "\n".join(diff_lines),
             str(self.m.buildbucket.builder_name),
-            ("dry-run" if dry_run else ""),
             # TODO(crbug.com/1129577): Use the name of the user who launched the
             # led job instead of a boolean led/no-led so that multiple people
             # can test the same recipe with led without stepping on each other's

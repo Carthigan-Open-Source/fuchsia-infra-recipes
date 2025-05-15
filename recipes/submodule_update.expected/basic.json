@@ -1727,7 +1727,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ida80b516a425734fa7ed54c0752ab274352235c2@@@"
+      "@@@STEP_TEXT@Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
@@ -1784,7 +1784,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder################8945511751514863184"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder############8945511751514863184"
     ],
     "cwd": "[START_DIR]/fuchsia-superproject",
     "env": {
@@ -1820,7 +1820,7 @@
       "git",
       "commit",
       "-m",
-      "[submodules] Update submodule pins\n\nThis change synchronizes submodule revisions with Jiri manifest state.\nThese revisions have no bearing on Fuchsia builds or local checkouts\nand are only used by Code Search.\n\nIf you wish to update a repository's revision, update the corresponding\nJiri manifest and the change will automatically be synchronized to\nsubmodules.\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ida80b516a425734fa7ed54c0752ab274352235c2",
+      "[submodules] Update submodule pins\n\nThis change synchronizes submodule revisions with Jiri manifest state.\nThese revisions have no bearing on Fuchsia builds or local checkouts\nand are only used by Code Search.\n\nIf you wish to update a repository's revision, update the corresponding\nJiri manifest and the change will automatically be synchronized to\nsubmodules.\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic4708792bf834dabb46327ce0d32f681f6b6de60",
       "-a",
       "--no-verify"
     ],
@@ -1887,14 +1887,14 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~Ida80b516a425734fa7ed54c0752ab274352235c2@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"superproject~refs/heads/main~Ida80b516a425734fa7ed54c0752ab274352235c2\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"superproject~refs/heads/main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
@@ -2028,7 +2028,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"superproject~refs/heads/main~Ida80b516a425734fa7ed54c0752ab274352235c2\"}",
+      "{\"change_id\": \"superproject~refs/heads/main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -2053,14 +2053,14 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"superproject~refs/heads/main~Ida80b516a425734fa7ed54c0752ab274352235c2\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"superproject~refs/heads/main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~Ida80b516a425734fa7ed54c0752ab274352235c2@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~Ida80b516a425734fa7ed54c0752ab274352235c2)"
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~Ic4708792bf834dabb46327ce0d32f681f6b6de60)"
   }
 ]

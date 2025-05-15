@@ -962,7 +962,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@I17d6f65a7da34a527311be370b42b9e18507768d@@@"
+      "@@@STEP_TEXT@Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
@@ -1019,7 +1019,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder####dry-run############8945511751514863184"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder############8945511751514863184"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "env": {
@@ -1055,7 +1055,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I17d6f65a7da34a527311be370b42b9e18507768d",
+      "hello world!\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic4708792bf834dabb46327ce0d32f681f6b6de60",
       "-a",
       "--no-verify"
     ],
@@ -1124,14 +1124,14 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I17d6f65a7da34a527311be370b42b9e18507768d@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~I17d6f65a7da34a527311be370b42b9e18507768d\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\", \"dry_run\": true, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
@@ -1262,7 +1262,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I17d6f65a7da34a527311be370b42b9e18507768d\", \"input\": {\"message\": \"Would force-submit.\", \"notify\": \"ALL\"}}",
+      "{\"change_id\": \"integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\", \"input\": {\"message\": \"Would force-submit.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1287,18 +1287,18 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I17d6f65a7da34a527311be370b42b9e18507768d\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Would force-submit.\",@@@",
       "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I17d6f65a7da34a527311be370b42b9e18507768d@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I17d6f65a7da34a527311be370b42b9e18507768d)"
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60)"
   }
 ]

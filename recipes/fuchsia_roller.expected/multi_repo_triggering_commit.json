@@ -1298,7 +1298,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ida80b516a425734fa7ed54c0752ab274352235c2@@@"
+      "@@@STEP_TEXT@Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
@@ -1355,7 +1355,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder################8945511751514863184"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder############8945511751514863184"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "env": {
@@ -1391,7 +1391,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll bar fake B msg 0\n\nOriginal-Revision: 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\n\nRolled-Repo: https://foo.googlesource.com/bar\nRolled-Commits: a82345..1cdae70e35c82b\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ida80b516a425734fa7ed54c0752ab274352235c2",
+      "[roll] Roll bar fake B msg 0\n\nOriginal-Revision: 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\n\nRolled-Repo: https://foo.googlesource.com/bar\nRolled-Commits: a82345..1cdae70e35c82b\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic4708792bf834dabb46327ce0d32f681f6b6de60",
       "-a",
       "--no-verify",
       "--author",
@@ -1460,14 +1460,14 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Ida80b516a425734fa7ed54c0752ab274352235c2@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
     "cmd": [],
     "name": "output gerrit change id",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~Ida80b516a425734fa7ed54c0752ab274352235c2\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@gerrit_changes@[{\"change_id\": \"integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\", \"dry_run\": false, \"host\": \"fuchsia-review.googlesource.com\"}]@@@"
     ]
   },
   {
@@ -1477,7 +1477,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~Ida80b516a425734fa7ed54c0752ab274352235c2\"}",
+      "{\"change_id\": \"integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1501,14 +1501,14 @@
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Ida80b516a425734fa7ed54c0752ab274352235c2\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Ida80b516a425734fa7ed54c0752ab274352235c2@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~Ida80b516a425734fa7ed54c0752ab274352235c2)"
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~Ic4708792bf834dabb46327ce0d32f681f6b6de60)"
   }
 ]
