@@ -97,9 +97,6 @@ def GenTests(api):
         + api.gerrit_auto_submit.options()
         + builder_state(previous_state_retryable)
         + api.gerrit_auto_submit.changes_query_test_data()
-        + api.gerrit_auto_submit.change_detail_messages(
-            3, time_gap=datetime.timedelta(days=1)
-        )
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()
         + api.gerrit_auto_submit.cq_success()
@@ -126,9 +123,6 @@ def GenTests(api):
             )
         )
         + api.gerrit_auto_submit.changes_query_test_data()
-        + api.gerrit_auto_submit.change_detail_messages(
-            3, time_gap=datetime.timedelta(days=1)
-        )
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
     )
 
@@ -152,15 +146,6 @@ def GenTests(api):
         + builder_state(previous_state_attempts)
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
-    )
-
-    yield (
-        test("state_too_many_attempts_comments")
-        + api.gerrit_auto_submit.options()
-        + api.gerrit_auto_submit.changes_query_test_data()
-        + api.gerrit_auto_submit.change_detail_messages(
-            3, time_gap=datetime.timedelta(days=2)
-        )
     )
 
     # If the tree is closed we should wait to retry changes.
