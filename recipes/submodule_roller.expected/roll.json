@@ -746,6 +746,7 @@
       "--checkout",
       "--jobs",
       "4",
+      "--filter=blob:none",
       "foo/bar"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",

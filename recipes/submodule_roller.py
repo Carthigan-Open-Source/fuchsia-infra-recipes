@@ -45,6 +45,8 @@ def RunSteps(api, props):
             # Force the submodule to be cloned even if it has `update = none` in
             # its entry in the .gitmodules file.
             checkout=True,
+            # Skip downloading large files to speed up checkouts.
+            filters=True,
         )
 
     with api.context(cwd=checkout_dir):
