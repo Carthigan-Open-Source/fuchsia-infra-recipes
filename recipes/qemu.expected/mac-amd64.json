@@ -31,6 +31,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -58,6 +59,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -82,6 +84,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -108,6 +111,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -196,6 +200,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -222,6 +227,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -248,6 +254,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -274,6 +281,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -302,6 +310,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -331,6 +340,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -416,6 +426,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -442,6 +453,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -467,6 +479,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -492,6 +505,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -524,6 +538,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -552,6 +567,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -856,6 +872,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -891,6 +908,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -925,6 +943,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -959,6 +978,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1060,6 +1080,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1094,6 +1115,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1128,6 +1150,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1162,6 +1185,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1198,6 +1222,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1235,6 +1260,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1364,6 +1390,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1398,6 +1425,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1431,6 +1459,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1466,6 +1495,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1506,6 +1536,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1542,6 +1573,7 @@
     ],
     "cwd": "[START_DIR]/qemu-meson",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1797,6 +1829,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1832,6 +1865,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1866,6 +1900,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1900,6 +1935,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2001,6 +2037,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2035,6 +2072,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2069,6 +2107,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2103,6 +2142,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2139,6 +2179,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2176,6 +2217,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2305,6 +2347,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2339,6 +2382,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2372,6 +2416,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2407,6 +2452,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2447,6 +2493,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2483,6 +2530,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2773,6 +2821,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2808,6 +2857,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2842,6 +2892,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2876,6 +2927,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -2977,6 +3029,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3011,6 +3064,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3045,6 +3099,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3079,6 +3134,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3115,6 +3171,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3152,6 +3209,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3281,6 +3339,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3315,6 +3374,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3348,6 +3408,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3383,6 +3444,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3423,6 +3485,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3459,6 +3522,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-bzip2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3692,6 +3756,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3727,6 +3792,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3761,6 +3827,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3795,6 +3862,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3896,6 +3964,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3930,6 +3999,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3964,6 +4034,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -3998,6 +4069,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4034,6 +4106,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4071,6 +4144,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4199,6 +4273,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4233,6 +4308,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4266,6 +4342,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4301,6 +4378,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4341,6 +4419,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4377,6 +4456,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-pixman",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4690,6 +4770,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4725,6 +4806,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4759,6 +4841,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4793,6 +4876,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4894,6 +4978,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4928,6 +5013,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4962,6 +5048,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -4996,6 +5083,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5032,6 +5120,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5069,6 +5158,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5198,6 +5288,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5232,6 +5323,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5265,6 +5357,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5300,6 +5393,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5340,6 +5434,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5376,6 +5471,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5409,6 +5505,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5936,6 +6033,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -5971,6 +6069,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6005,6 +6104,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6039,6 +6139,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6140,6 +6241,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6174,6 +6276,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6208,6 +6311,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6242,6 +6346,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6278,6 +6383,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6315,6 +6421,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6444,6 +6551,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6478,6 +6586,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6511,6 +6620,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6546,6 +6656,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6586,6 +6697,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6622,6 +6734,7 @@
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6788,6 +6901,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6823,6 +6937,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6857,6 +6972,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6891,6 +7007,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -6992,6 +7109,7 @@
     ],
     "cwd": "[CACHE]/git/gitlab.gnome.org-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7026,6 +7144,7 @@
     ],
     "cwd": "[CACHE]/git/gitlab.gnome.org-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7060,6 +7179,7 @@
     ],
     "cwd": "[CACHE]/git/gitlab.gnome.org-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7094,6 +7214,7 @@
     ],
     "cwd": "[CACHE]/git/gitlab.gnome.org-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7130,6 +7251,7 @@
     ],
     "cwd": "[CACHE]/git/gitlab.gnome.org-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7167,6 +7289,7 @@
     ],
     "cwd": "[CACHE]/git/gitlab.gnome.org-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7296,6 +7419,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7330,6 +7454,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7363,6 +7488,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7398,6 +7524,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7438,6 +7565,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7474,6 +7602,7 @@
     ],
     "cwd": "[START_DIR]/gitlab-GNOME-glib",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7784,6 +7913,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7819,6 +7949,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7853,6 +7984,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7887,6 +8019,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -7988,6 +8121,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8022,6 +8156,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8056,6 +8191,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8090,6 +8226,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8126,6 +8263,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8163,6 +8301,7 @@
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8292,6 +8431,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8326,6 +8466,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8359,6 +8500,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8394,6 +8536,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8434,6 +8577,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -8470,6 +8614,7 @@
     ],
     "cwd": "[START_DIR]/qemu-libslirp",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",

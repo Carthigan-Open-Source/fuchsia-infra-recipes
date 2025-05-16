@@ -7,6 +7,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -35,6 +36,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -58,6 +60,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -77,6 +80,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -98,6 +102,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -117,6 +122,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -138,6 +144,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -159,6 +166,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -186,6 +194,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -218,6 +227,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -247,6 +257,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -269,6 +280,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -289,6 +301,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -307,6 +320,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
       "GIT_CONFIG_KEY_0": "foo",
       "GIT_CONFIG_KEY_1": "gc.auto",
@@ -329,6 +343,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -354,6 +369,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -378,6 +394,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -400,6 +417,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -427,6 +445,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -454,6 +473,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -480,6 +500,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -501,6 +522,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -525,6 +547,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -551,6 +574,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -591,6 +615,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -612,6 +637,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -632,6 +658,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -652,6 +679,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -677,6 +705,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -707,6 +736,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -735,6 +765,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -759,6 +790,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -778,6 +810,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -803,6 +836,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -824,6 +858,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -845,6 +880,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -864,6 +900,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -884,6 +921,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -905,6 +943,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -925,6 +964,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -948,6 +988,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -969,6 +1010,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -990,6 +1032,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1011,6 +1054,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1032,6 +1076,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1051,6 +1096,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1072,6 +1118,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1093,6 +1140,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1112,6 +1160,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1136,6 +1185,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1156,6 +1206,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1175,6 +1226,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1193,6 +1245,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1214,6 +1267,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1233,6 +1287,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1253,6 +1308,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1278,6 +1334,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1298,6 +1355,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1318,6 +1376,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1338,6 +1397,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1366,6 +1426,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",
@@ -1389,6 +1450,7 @@
       ".gitmodules"
     ],
     "env": {
+      "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
       "GIT_CONFIG_KEY_0": "gc.auto",
       "GIT_CONFIG_KEY_1": "gc.autoDetach",

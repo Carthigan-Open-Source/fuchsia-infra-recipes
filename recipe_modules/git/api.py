@@ -45,7 +45,10 @@ class GitApi(recipe_api.RecipeApi):
         """
         trace = kwargs.pop("trace", self._trace)
 
-        env = {}
+        env = {
+            # Disable noisy "advice" output that just clutters infra logs.
+            "GIT_ADVICE": "0",
+        }
         logs = []
 
         if trace:
