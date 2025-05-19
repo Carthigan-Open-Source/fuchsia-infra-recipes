@@ -201,6 +201,8 @@ def RunSteps(
                 host_triple,
                 cmake_extra_args=[
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    "-DCMAKE_C_FLAGS=-Wno-character-conversion",
+                    "-DCMAKE_CXX_FLAGS=-Wno-character-conversion",
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
                 yasm_install_dir=yasm_install_dir,
