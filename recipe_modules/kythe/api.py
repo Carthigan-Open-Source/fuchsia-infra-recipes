@@ -137,24 +137,19 @@ class KytheApi(recipe_api.RecipeApi):
                 ok_ret=(0, 1),
             )
 
-    def _extract_rust_kzips(self, kzip_dir, checkout_dir, vnames_path, corpus):
-        self.m.step(
-            "make rustproject_extractor executable",
-            [
-                "chmod",
-                "+x",
-                self.kythe_dir.joinpath("extractors", "rustproject_extractor"),
-            ],
-        )
+    def _extract_rust_kzips(self, build_dir, kzip_dir):
         self.m.step(
             "extract Rust kzips",
             [
-                self.kythe_dir.joinpath("extractors", "rustproject_extractor"),
-                f"-corpus={corpus}",
-                f"-output={kzip_dir}/fuchsia.rust.kzip",
-                f"-vnames_json_path={vnames_path}",
-                f"-root={checkout_dir}",
-                f"-project_json={checkout_dir}/rust-project.json",
+                self.kythe_dir.joinpath("extractors", "fuchsia_rust_extractor"),
+                "--basedir",
+                build_dir,
+                "--inputdir",
+                build_dir / "save-analysis-temp",
+                "--output",
+                kzip_dir,
+                "--revisions",
+                "unknown",
             ],
         )
 
@@ -169,11 +164,10 @@ class KytheApi(recipe_api.RecipeApi):
                 "kzip validation failed: no stdout from `kzip info`"
             )
         errors = info.get("critical_kzip_errors", [])
-        for error in errors:
-            if not "doesn't have a required_input entry" in error:
-                # TODO(fxbug.dev/418198212): resolve whether sources also need required_input
-                # entries, then remove this check
-                raise self.m.step.StepFailure(f"kzip validation failed: {error}")
+        if errors:
+            raise self.m.step.StepFailure(
+                f"kzip validation failed: {self.m.json.dumps(errors)}"
+            )
 
     def extract_and_upload(
         self,
@@ -200,7 +194,7 @@ class KytheApi(recipe_api.RecipeApi):
                     compdb_path, checkout_dir, build_dir, kzip_dir, corpus, vnames_path
                 )
             if "rust" in langs:
-                self._extract_rust_kzips(kzip_dir, checkout_dir, vnames_path, corpus)
+                self._extract_rust_kzips(build_dir, kzip_dir)
 
         # Merge kzips
         kzips = self.m.file.glob_paths("glob kzips", kzip_dir, "*.kzip")
