@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/bigquery/${platform} git_revision:44d44ad8f72ddef1148012b7cf48c980b8581097
+fuchsia/infra/bigquery/${platform} git_revision:6c1aba977be6e58e18c8b0d2bd64b3e51ae5e3f9
