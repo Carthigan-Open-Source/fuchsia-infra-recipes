@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]",
       "-ensure-file",
-      "@Subdir kythe\ninfra/3pp/tools/kythe build_id:8715424223950102641",
+      "@Subdir kythe\nfuchsia/third_party/kythe version:1.0.3",
       "-max-threads",
       "0",
       "-json-output",
@@ -24,8 +24,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-build_id:8715424\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.0.3---\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -263,14 +263,6 @@
   },
   {
     "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/kzip"
-    ],
-    "name": "make kzip executable"
-  },
-  {
-    "cmd": [
       "[START_DIR]/kythe/tools/kzip",
       "merge",
       "-encoding",
@@ -281,14 +273,6 @@
       "[START_DIR]/kythe-output/foo.kzip"
     ],
     "name": "merge next 10000 kzips (total 10000)"
-  },
-  {
-    "cmd": [
-      "chmod",
-      "+x",
-      "[START_DIR]/kythe/tools/kzip"
-    ],
-    "name": "make kzip executable (2)"
   },
   {
     "cmd": [
