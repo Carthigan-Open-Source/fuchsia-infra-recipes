@@ -60,6 +60,25 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
         """
+        enabled_experiments = []
+        for exp in test_spec.experiments:
+            exp_parts = exp.rsplit(":", 1)
+            if len(exp_parts) == 2:
+                percentage = int(exp_parts[1])
+                assert (
+                    0 <= percentage <= 100
+                ), f"invalid experiment percentage {percentage}, must be between 0 and 100"
+                exp = exp_parts[0]
+                r = self.m.random.randint(0, 99)
+                if r >= percentage:
+                    continue
+            enabled_experiments.append(exp)
+        if enabled_experiments:
+            # Dashboards can query for this property to see which builds were
+            # run with which experiments.
+            with self.m.step.nest("set enabled_experiments property") as pres:
+                pres.properties["enabled_experiments"] = enabled_experiments
+
         futures = []
         for shard in shards:
             if shard.device_type == "GCE" and not test_spec.test_on_gce:
@@ -74,6 +93,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         build_results,
                         buildbucket_build,
                         test_spec,
+                        enabled_experiments,
                         use_local_build=use_local_build,
                     )
 
@@ -83,7 +103,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         return [f.result() for f in futures]
 
     def _create_request(
-        self, shard, build_results, buildbucket_build, test_spec, use_local_build=False
+        self,
+        shard,
+        build_results,
+        buildbucket_build,
+        test_spec,
+        enabled_experiments,
+        use_local_build=False,
     ):
         """Returns a swarming.TaskRequest for the given shard.
 
@@ -95,6 +121,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             buildbucket_build (build_pb2.Build): The buildbucket build that is
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
+            enabled_experiments (seq(string)): Experments to enable on this build.
         """
         # Some artifacts are within the checkout root directory but not in the
         # build directory. Thus we need to map the task input tree root to the
@@ -300,7 +327,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
 
             cmd.extend(["-ffx", "./" + register_tool("ffx")])
-            for exp in test_spec.experiments:
+            for exp in enabled_experiments:
                 cmd.extend(["-experiment", exp])
 
             if not shard.product_bundle:  # pragma: nocover

@@ -38,6 +38,13 @@
   },
   {
     "cmd": [],
+    "name": "set enabled_experiments property",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@enabled_experiments@[\"use_ffx_strict\"]@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "shard NAME"
   },
   {
@@ -543,7 +550,7 @@
       "@@@STEP_LOG_LINE@requests@            \"-ffx\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"./linux_x64/ffx\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-experiment\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"use_ffx_test\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"use_ffx_strict\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-product-bundles\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"product_bundles.json\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-product-bundle-name\",@@@",

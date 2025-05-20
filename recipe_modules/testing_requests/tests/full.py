@@ -316,7 +316,7 @@ def GenTests(api):
     )
     yield api.buildbucket_util.test("device_ffx_test") + api.properties(
         device_type="DEVICE TYPE",
-        experiments=["use_ffx_test"],
+        experiments=["use_ffx_test:50", "use_ffx_strict:75"],
         variants=["coverage-rust"],
     )
 
