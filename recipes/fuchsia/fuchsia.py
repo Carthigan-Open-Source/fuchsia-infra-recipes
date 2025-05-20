@@ -319,6 +319,8 @@ def run_build_steps(
         api.checkout.CACHED_REVISION_PROPERTY,
         # Used for fxbug.dev/132256.
         "rpl_files",
+        # Used for querying builds that ran experiments.
+        api.testing_requests.ENABLED_EXPERIMENTS_PROPERTY,
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]

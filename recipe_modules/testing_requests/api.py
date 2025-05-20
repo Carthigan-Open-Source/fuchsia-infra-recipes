@@ -42,6 +42,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # of the shard's environment (device type/OS and architecture).
     TEST_ENVIRONMENT_TAG_NAME = "test_environment_name"
 
+    ENABLED_EXPERIMENTS_PROPERTY = "enabled_experiments"
+
     def task_requests(
         self,
         shards,
@@ -76,8 +78,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         if enabled_experiments:
             # Dashboards can query for this property to see which builds were
             # run with which experiments.
-            with self.m.step.nest("set enabled_experiments property") as pres:
-                pres.properties["enabled_experiments"] = enabled_experiments
+            with self.m.step.nest(
+                f"set {self.ENABLED_EXPERIMENTS_PROPERTY} property"
+            ) as pres:
+                pres.properties[self.ENABLED_EXPERIMENTS_PROPERTY] = enabled_experiments
 
         futures = []
         for shard in shards:
