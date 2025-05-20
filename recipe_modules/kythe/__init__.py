@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 DEPS = [
-    "fuchsia/docker",
     "fuchsia/gsutil",
     "recipe_engine/cipd",
     "recipe_engine/context",

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 from __future__ import annotations
+
 from recipe_engine import recipe_api
 
 
@@ -12,21 +13,27 @@ class KytheApi(recipe_api.RecipeApi):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.kythe_dir = None
+        self.kythe_libs_dir = None
 
     def _ensure(self):
-        if self.kythe_dir:
+        if self.kythe_dir and self.kythe_libs_dir:
             return
 
         # Fetch kythe binaries from CIPD
         start_dir = self.m.path.start_dir
         kythe_dir = start_dir / "kythe"
+        kythe_libs_dir = start_dir / "kythe-libs"
         # Can't use parens around with statement arguments.
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.3", "kythe")
+                pkgs.add_package(
+                    "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
+                )
                 self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
+                self.kythe_libs_dir = kythe_libs_dir
 
     def _merge_kzips(self, name, kzips, output_path):
         cmd = [
@@ -41,95 +48,24 @@ class KytheApi(recipe_api.RecipeApi):
             cmd.append(str(kzip))
         self.m.step(name, cmd)
 
-    def _extract_cxx_kzips(
-        self, compdb_path, checkout_dir, build_dir, kzip_dir, corpus, vnames_path
-    ):
-        # The version of Kythe we're using was built with glibc versions newer than the one we
-        # use at runtime in infra (2.31). The binaries in the kythe version require glibc versions
-        # between 2.32 and 2.39. Kythe doesn't currently distribute statically-linked binaries.
-        # So the currently distributed Kythe binaries don't run on our infra images easily.
-
-        # An older approach to this issue simply uploaded copies of newer glibc versions and
-        # LD_PRELOAD_PATH'd the Kythe binary we ran with the newer versions of glibc. That's brittle
-        # and scary for a variety of reasons (compatibility, freakish errors, etc.), so instead
-        # we spin up a docker container which has a newer version of glibc instead.
-        # We then run that docker container with bind mounts to the directories the kythe binaries
-        # need, including the output directory (`kzip_dir`)
-
-        # First, set up the tools we need to pass to the docker container
-
-        # By default, CIPD installation creates a tree of symlinks to files in a package,
-        # instead of a tree of the files themselves. This behavior is configurable, but only by the
-        # _uploader_ of the CIPD package, which in this case is Chromium. Additionally, the actual
-        # directory full of files that CIPD creates is protected by unix permissions.
-        # Soooo.... copy the runextractor and cxx_extractor files out of their symlinks,
-        # then pass them as individual file mounts to the docker container.
-        tempdir = self.m.path.mkdtemp("docker-mounts")
-
-        runextractor_path = str(self.kythe_dir.joinpath("tools", "runextractor"))
-        real_runextractor_path = tempdir / "runextractor"
+    def _extract_cxx_kzips(self, compdb_path):
         self.m.step(
-            "copy runextractor",
-            ["cp", runextractor_path, real_runextractor_path],
-        )
-        self.m.step(
-            "make runextractor executable",
-            ["chmod", "+x", real_runextractor_path],
-        )
-
-        cxx_extractor_path = str(self.kythe_dir.joinpath("extractors", "cxx_extractor"))
-        real_cxx_extractor_path = tempdir / "cxx_extractor"
-        self.m.step(
-            "copy cxx_extractor",
-            ["cp", cxx_extractor_path, real_cxx_extractor_path],
-        )
-        self.m.step(
-            "make cxx_extractor executable",
+            "extract C++ kzips",
             [
-                "chmod",
-                "+x",
-                real_cxx_extractor_path,
+                self.kythe_dir.joinpath("tools", "runextractor"),
+                "compdb",
+                "-extractor",
+                self.kythe_dir.joinpath("extractors", "cxx_extractor"),
+                "-path",
+                compdb_path,
             ],
+            # TODO(fxbug.dev/56412): Address the ~3% of ~30k compile
+            # commands in fuchsia.git that fail to extract with kythe's
+            # tool. Allow non-zero exit status in case some compilations
+            # fail, because `runextractor` produces valid output for all
+            # the commands that succeed and returns exit code 1 if any fail.
+            ok_ret=(0, 1),
         )
-
-        # Set up the docker environment
-        env = {
-            "KYTHE_CORPUS": corpus,
-            "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
-            "KYTHE_ROOT_DIRECTORY": checkout_dir,
-        }
-        if vnames_path:
-            env["KYTHE_VNAMES"] = vnames_path
-        mount_points = [
-            (real_runextractor_path, real_runextractor_path),
-            (real_cxx_extractor_path, real_cxx_extractor_path),
-            (checkout_dir, checkout_dir),
-            (build_dir, build_dir),
-            (kzip_dir, kzip_dir),
-            (compdb_path, compdb_path),
-        ]
-
-        # TODO(fxbug.dev/56412): Address the ~3% of ~30k compile
-        # commands in fuchsia.git that fail to extract with kythe's
-        # tool. Allow non-zero exit status in case some compilations
-        # fail, because `runextractor` produces valid output for all
-        # the commands that succeed and returns exit code 1 if any fail.
-        docker_image = "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
-        with self.m.docker.create(docker_image):
-            self.m.docker.run(
-                image=docker_image,
-                cmd_args=[
-                    real_runextractor_path,
-                    "compdb",
-                    "-extractor",
-                    real_cxx_extractor_path,
-                    "-path",
-                    compdb_path,
-                ],
-                dir_mapping=mount_points,
-                env=env,
-                ok_ret=(0, 1),
-            )
 
     def _extract_rust_kzips(self, build_dir, kzip_dir):
         self.m.step(
@@ -182,11 +118,17 @@ class KytheApi(recipe_api.RecipeApi):
         # Run `runextractor` on compile_commands.json
         kzip_dir = self.m.path.start_dir / "kythe-output"
         self.m.file.ensure_directory("kzip directory", kzip_dir)
-        with self.m.context(cwd=build_dir):
+        env = {
+            "KYTHE_CORPUS": corpus,
+            "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
+            "KYTHE_ROOT_DIRECTORY": checkout_dir,
+            "LD_LIBRARY_PATH": self.kythe_libs_dir,
+        }
+        if vnames_path:
+            env["KYTHE_VNAMES"] = vnames_path
+        with self.m.context(cwd=build_dir, env=env):
             if "cxx" in langs:
-                self._extract_cxx_kzips(
-                    compdb_path, checkout_dir, build_dir, kzip_dir, corpus, vnames_path
-                )
+                self._extract_cxx_kzips(compdb_path)
             if "rust" in langs:
                 self._extract_rust_kzips(build_dir, kzip_dir)
 
