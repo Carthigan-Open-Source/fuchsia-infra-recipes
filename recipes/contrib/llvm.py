@@ -85,6 +85,7 @@ DEFAULT_COMPONENTS = [
     "LLVMDebugInfoBTF",
     "LLVMDebugInfoCodeView",
     "LLVMDebugInfoDWARF",
+    "LLVMDebugInfoGSYM",
     "LLVMDebugInfoMSF",
     "LLVMDebugInfoPDB",
     "LLVMDemangle",
