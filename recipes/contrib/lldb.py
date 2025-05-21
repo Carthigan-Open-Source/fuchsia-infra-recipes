@@ -201,12 +201,11 @@ def RunSteps(
                 host_triple,
                 cmake_extra_args=[
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    # TODO(https://fxbug.dev/418827514): remove the -Wno-character-conversion
-                    # suppression once there is a new enough boringssl rolled into the build.
-                    "-DCMAKE_C_FLAGS=-Wno-character-conversion",
-                    "-DCMAKE_CXX_FLAGS=-Wno-character-conversion",
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
+                # TODO(https://fxbug.dev/418827514): remove the -Wno-character-conversion
+                # suppression once there is a new enough boringssl rolled into the build.
+                extra_c_flags=["-Wno-character-conversion"],
                 yasm_install_dir=yasm_install_dir,
             )
             options.extend(api.toolchain.openssl_deps_flags(boringssl_install_dir))

@@ -6160,9 +6160,9 @@
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
       "-DCMAKE_ASM_NASM_COMPILER=[START_DIR]/install-yasm-x86_64-pc-windows-msvc/bin/yasm.exe",
       "-DPERL_EXECUTABLE=[START_DIR]/usr/bin/perl.exe",
-      "-DCMAKE_C_FLAGS=--target=x86_64-linux-gnu",
-      "-DCMAKE_CXX_FLAGS=--target=x86_64-linux-gnu",
-      "-DCMAKE_ASM_FLAGS=--target=x86_64-linux-gnu"
+      "-DCMAKE_C_FLAGS=--target=x86_64-linux-gnu -Wno-foo",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-linux-gnu -Wno-foo",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-linux-gnu -Wno-foo"
     ],
     "name": "boringssl.configure",
     "~followup_annotations": [
@@ -6196,6 +6196,116 @@
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "name": "boringssl.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "boringssl (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\build-boringssl-x86_64-linux-gnu"
+    ],
+    "infra_step": true,
+    "name": "boringssl (2).create build dir for boringssl for x86_64-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\install-boringssl-x86_64-linux-gnu"
+    ],
+    "infra_step": true,
+    "name": "boringssl (2).create install dir for boringssl for x86_64-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\cmake\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\bin\\cmake",
+      "-S",
+      "[START_DIR]\\boringssl-boringssl",
+      "-B",
+      "[START_DIR]\\build-boringssl-x86_64-linux-gnu",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-lib.exe",
+      "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
+      "-DCMAKE_OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy.exe",
+      "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump.exe",
+      "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
+      "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
+      "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_C_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
+      "-DCMAKE_CXX_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
+      "-DCMAKE_ASM_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
+      "-DCMAKE_ASM_NASM_COMPILER=[START_DIR]/install-yasm-x86_64-pc-windows-msvc/bin/yasm.exe",
+      "-DPERL_EXECUTABLE=[START_DIR]/usr/bin/perl.exe",
+      "-DCMAKE_C_FLAGS=--target=x86_64-linux-gnu",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-linux-gnu"
+    ],
+    "name": "boringssl (2).configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
+      "-C",
+      "[START_DIR]\\build-boringssl-x86_64-linux-gnu",
+      "-j8"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "name": "boringssl (2).build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
+      "-C",
+      "[START_DIR]\\build-boringssl-x86_64-linux-gnu",
+      "install"
+    ],
+    "env": {
+      "DESTDIR": "[START_DIR]\\install-boringssl-x86_64-linux-gnu",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "name": "boringssl (2).install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

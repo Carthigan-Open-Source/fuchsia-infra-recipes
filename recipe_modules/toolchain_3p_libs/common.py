@@ -92,12 +92,22 @@ class ExternalProject:
             )
         return arguments
 
-    def _build(self, name, src_dir, target_triple, cmake_args, use_dest_dir=True):
+    def _build(
+        self,
+        name,
+        src_dir,
+        target_triple,
+        cmake_args,
+        extra_c_flags=(),
+        use_dest_dir=True,
+    ):
         platform = self._api.platform_util.platform_from_triple(target_triple)
         cmake_args = cmake_args[:]
-        c_flags = f"--target={target_triple}"
+        c_flags = [f"--target={target_triple}"]
+        c_flags.extend(extra_c_flags)
         if platform.is_mac:
-            c_flags += " -mmacosx-version-min=10.13"
+            c_flags.append("-mmacosx-version-min=10.13")
+        c_flags = " ".join(c_flags)
         cmake_args.extend(
             [
                 f"-DCMAKE_C_FLAGS={c_flags}",

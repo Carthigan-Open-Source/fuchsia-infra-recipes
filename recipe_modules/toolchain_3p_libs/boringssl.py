@@ -32,7 +32,13 @@ class BoringSSL(ExternalProject):
     def src_dir(self):
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple, cmake_extra_args=(), yasm_install_dir=None):
+    def build(
+        self,
+        target_triple,
+        cmake_extra_args=(),
+        extra_c_flags=(),
+        yasm_install_dir=None,
+    ):
         with self._api.step.nest("boringssl"):
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
@@ -46,5 +52,10 @@ class BoringSSL(ExternalProject):
                 )
 
             return super()._build(
-                "boringssl", self.src_dir, target_triple, options, use_dest_dir=True
+                "boringssl",
+                self.src_dir,
+                target_triple,
+                options,
+                extra_c_flags,
+                use_dest_dir=True,
             )

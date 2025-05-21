@@ -35,6 +35,11 @@ def RunSteps(api):
     dep_libs.cpython.python_major_minor  # pylint: disable=pointless-statement
     dep_libs.zstd.build("x86_64-linux-gnu")
     yasm_install_dir = dep_libs.yasm.build("x86_64-pc-windows-msvc")
+    dep_libs.boringssl.build(
+        "x86_64-linux-gnu",
+        extra_c_flags=["-Wno-foo"],
+        yasm_install_dir=yasm_install_dir,
+    )
     dep_libs.boringssl.build("x86_64-linux-gnu", yasm_install_dir=yasm_install_dir)
     dep_libs.curl.build(
         "x86_64-linux-gnu",
