@@ -3915,7 +3915,7 @@
       "-root",
       "[START_DIR]",
       "-ensure-file",
-      "@Subdir kythe\ninfra/3pp/tools/kythe build_id:8715424223950102641",
+      "@Subdir kythe\ninfra/3pp/tools/kythe build_id:8714246459901803153",
       "-max-threads",
       "0",
       "-json-output",
@@ -3941,7 +3941,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-build_id:8715424\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-build_id:8714246\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/kythe\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -4257,6 +4257,51 @@
       }
     },
     "name": "remove  container"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/kythe/extractors/rustproject_extractor"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make rustproject_extractor executable"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/rustproject_extractor",
+      "-corpus=fuchsia.googlesource.com/fuchsia//main",
+      "-output=[START_DIR]/kythe-output/fuchsia.rust.kzip",
+      "-vnames_json_path=[START_DIR]/fuchsia/path/to/infra/vnames.json",
+      "-root=[START_DIR]/fuchsia",
+      "-project_json=[START_DIR]/fuchsia/rust-project.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract Rust kzips"
   },
   {
     "cmd": [
