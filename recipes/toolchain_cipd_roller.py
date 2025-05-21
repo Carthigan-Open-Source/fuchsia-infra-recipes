@@ -138,7 +138,18 @@ def RunSteps(api, props):
                     packages=rolled_package,
                     name=f"jiri edit {manifest}",
                 )
-                changed_packages.extend(changes["packages"])
+                for c in changes["packages"]:
+                    resolved_pkgs = get_platform_specific_packages(
+                        api, manifest, c["name"]
+                    )
+                    for resolved_p in resolved_pkgs:
+                        changed_packages.append(
+                            {
+                                "name": resolved_p,
+                                "new_version": c["new_version"],
+                                "old_version": c["old_version"],
+                            }
+                        )
 
         if not changed_packages:
             presentation.step_text = "manifest up-to-date; nothing to roll"
@@ -159,7 +170,7 @@ def RunSteps(api, props):
         changed_packages=changed_packages,
         multiply="",
         dry_run=props.roll_options.dry_run,
-        title_packages="",
+        title_packages="toolchain",
         title_version=candidate_rust_version,
     )
 
@@ -267,11 +278,18 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def get_platforms(pkg, platforms):
+    def get_platforms_read(pkg, platforms):
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"name": pkg, "platforms": ",".join(platforms)},
             step_name=f"resolve package platforms.read manifest for {pkg}",
+        )
+
+    def get_platforms_edit(pkg, platforms):
+        return api.jiri.read_manifest_element(
+            element_name=pkg,
+            test_output={"name": pkg, "platforms": ",".join(platforms)},
+            step_name=f"edit manifests.read manifest for {pkg}",
         )
 
     # Use this to assert that no commit is made, and thus that no roll CL is
@@ -338,7 +356,13 @@ def GenTests(api):
                 ]
             ),
         )
-        + get_platforms("fuchsia/third_party/clang/${platform}", ["linux-amd64"])
-        + get_platforms("fuchsia/third_party/rust/host/${platform}", ["linux-amd64"])
+        + get_platforms_read("fuchsia/third_party/clang/${platform}", ["linux-amd64"])
+        + get_platforms_read(
+            "fuchsia/third_party/rust/host/${platform}", ["linux-amd64"]
+        )
+        + get_platforms_edit("fuchsia/third_party/clang/${platform}", ["linux-amd64"])
+        + get_platforms_edit(
+            "fuchsia/third_party/rust/host/${platform}", ["linux-amd64"]
+        )
         + api.auto_roller.dry_run_success()
     )

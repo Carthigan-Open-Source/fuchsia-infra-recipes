@@ -146,7 +146,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
                     package=package["name"], version=package["new_version"]
                 ),
             }
-            if package["new_version"]:
+            if package["old_version"]:
                 format_kwargs["old"] = CIPD_URL.format(
                     package=package["name"], version=package["old_version"]
                 )
