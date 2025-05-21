@@ -40,6 +40,13 @@ TreeStatusCache = dict[str, tree_status_api.TreeStatus]
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
+    """Implements a builder that auto-submits CLs.
+
+    Gerrit project.config permissions required by service accounts that submit
+      - labelAs-Commit-Queue
+      - labelAs-Fuchsia-Auto-Submit
+    """
+
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
 
@@ -108,11 +115,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 eligible_changes.append(change)
         return eligible_changes
 
-    def set_commit_queue(self, gerrit_host: str, change: Change) -> bool:
+    def _set_commit_queue(
+        self, gerrit_host: str, change: Change, auto_submit_label: str
+    ) -> bool:
+        account_id = change["labels"][auto_submit_label]["approved"]["_account_id"]
         step = self.m.gerrit.set_review(
             name="set CQ+2",
             change_id=self.m.url.unquote(change["id"]),
             labels={"Commit-Queue": 2},
+            # Set CQ+2 on behalf of the auto-submit labeler so that CQ quota
+            # gets counted against a human and so the auto-submit service
+            # account doesn't need any CV ACLs.
+            on_behalf_of=account_id,
             host=gerrit_host,
             notify="NONE",
             ok_ret="any",
@@ -349,7 +363,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
                 if dry_run:
                     self.m.step.empty("dry run, skipping submit")
-                elif not self.set_commit_queue(gerrit_host, change):
+                elif not self._set_commit_queue(gerrit_host, change, auto_submit_label):
                     # Failed to set CQ+2 for some reason, likely transient.
                     continue  # pragma: no cover
 
