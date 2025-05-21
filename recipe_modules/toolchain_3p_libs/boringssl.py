@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://boringssl.googlesource.com/boringssl"
-REVISION = "01d195bd03bfff54dc99c0df0858197c71d35417"
+REVISION = "33698781873bab6685da95cde0a821bcd2e17302"
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
