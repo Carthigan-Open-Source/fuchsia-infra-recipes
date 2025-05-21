@@ -218,26 +218,6 @@ class Roll(roll_commit_message_api.BaseRoll):
             repo=self.repo_url,
         )
 
-    def split(self) -> list[Roll]:
-        """Split the roll into multiple per-commit rolls.
-
-        The rolls are ordered from oldest to newest.
-        """
-        res = []
-        prev_revision = self.old_revision
-        for commit in reversed(self.commits):
-            res.append(
-                Roll(
-                    repo_url=self.repo_url,
-                    repo_short_name=self.repo_short_name,
-                    old_revision=prev_revision,
-                    new_revision=commit.hash,
-                    commits=[commit],
-                )
-            )
-            prev_revision = commit.hash
-        return res
-
     def output_property(self) -> dict[str, str]:
         return {
             "name": self.short_name(),
@@ -266,31 +246,45 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         new_rev: str,
         gerrit_host: str | None = None,
     ) -> Roll:
-        if not gerrit_host:
-            gerrit_host = self.m.gerrit.normalize_host(urlparse(repo_url).netloc)
-
-        commit_lines = []
-
         log = self.m.gitiles.log(
             repo_url,
             f"{old_rev}..{new_rev}",
             step_name=f"log {repo_short_name}",
         )
         if not log:
-            reason = (
-                f"Detected backwards roll: expected {old_rev[:7]} to precede "
-                f"{new_rev[:7]} in git history"
-            )
-            self.m.step.empty("detected backwards roll", step_text=reason)
+            self.raise_backwards_roll_error(old_rev, new_rev)
 
-            raise BackwardsRollError(reason)
+        return self.get_roll_from_log(repo_url, repo_short_name, log, gerrit_host)
+
+    def raise_backwards_roll_error(
+        self, old_rev: str, new_rev: str
+    ) -> BackwardsRollError:
+        reason = (
+            f"Detected backwards roll: expected {old_rev[:7]} to precede "
+            f"{new_rev[:7]} in git history"
+        )
+        self.m.step.empty("detected backwards roll", step_text=reason)
+        raise BackwardsRollError(reason)
+
+    def get_roll_from_log(
+        self,
+        repo_url: str,
+        repo_short_name: str,
+        log: list[dict],
+        gerrit_host: str | None = None,
+    ) -> Roll:
+        assert log, f"empty log for {repo_url}"
+        if not gerrit_host:
+            gerrit_host = self.m.gerrit.normalize_host(urlparse(repo_url).netloc)
+
+        commit_lines = []
 
         with self.m.step.nest("get gerrit change numbers"):
             roll = Roll(
                 repo_url=repo_url,
                 repo_short_name=repo_short_name,
-                old_revision=old_rev,
-                new_revision=new_rev,
+                old_revision=log[0]["parents"][0],
+                new_revision=log[-1]["id"],
             )
             for commit in log:
                 cmt = Commit(

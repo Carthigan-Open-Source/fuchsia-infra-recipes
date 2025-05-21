@@ -14,9 +14,12 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
     def hash(self, *bases):
         return hashlib.sha1(":".join(bases).encode()).hexdigest()
 
-    def log(
+    def log(self, step_name, *args, **kwargs):
+        commits = self.log_data(*args, **kwargs)
+        return self.step_data(step_name, self.m.json.output(commits))
+
+    def log_data(
         self,
-        step_name,
         s,
         n=3,
         add_change_id=False,
@@ -73,7 +76,7 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
                     ],
                 }
             )
-        return self.step_data(step_name, self.m.json.output(commits))
+        return commits
 
     def fetch(self, step_name, data):
         return self.step_data(step_name, stdout=self.m.raw_io.output(data))

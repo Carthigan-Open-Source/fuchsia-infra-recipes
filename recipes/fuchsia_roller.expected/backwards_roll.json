@@ -570,11 +570,11 @@
   },
   {
     "cmd": [],
-    "name": "ensure infra/tools/luci/gitiles/${platform}"
+    "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}"
   },
   {
     "cmd": [],
-    "name": "ensure infra/tools/luci/gitiles/${platform}.get packages",
+    "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -587,7 +587,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::gitiles]/resources/cipd.ensure",
+      "RECIPE[fuchsia::fuchsia_roller].resources/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -603,16 +603,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
+    "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gitiles/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/multi-repo-roll-resolver/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
+    "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.install fuchsia/infra/multi-repo-roll-resolver",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -627,7 +627,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+      "[START_DIR]/cipd_tool/fuchsia/infra/multi-repo-roll-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -642,7 +642,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
+    "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.install fuchsia/infra/multi-repo-roll-resolver.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -652,9 +652,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "[START_DIR]/cipd_tool/fuchsia/infra/multi-repo-roll-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "-ensure-file",
-      "infra/tools/luci/gitiles/${platform} version:pinned-version",
+      "fuchsia/infra/multi-repo-roll-resolver/${platform} version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -673,7 +673,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
+    "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.install fuchsia/infra/multi-repo-roll-resolver.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -681,7 +681,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/multi-repo-roll-resolver/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -691,16 +691,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
-      "log",
+      "[START_DIR]/cipd_tool/fuchsia/infra/multi-repo-roll-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/multi-repo-roll-resolver",
+      "-branch",
+      "main",
       "-json-output",
       "/path/to/tmp/json",
-      "-limit",
-      "100",
-      "https://fuchsia.googlesource.com/fuchsia",
-      "newhash..oldhash"
+      "https://fuchsia.googlesource.com/fuchsia,newhash,oldhash"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -713,10 +710,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "log fuchsia",
-    "timeout": 300.0,
+    "name": "resolve rolls",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"https://fuchsia.googlesource.com/fuchsia\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },

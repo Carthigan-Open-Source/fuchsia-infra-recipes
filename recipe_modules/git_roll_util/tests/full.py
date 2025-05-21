@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
     "fuchsia/roll_commit_message",
-    "recipe_engine/assertions",
     "recipe_engine/step",
 ]
 
@@ -34,34 +33,8 @@ def RunSteps(api):
     pres = api.step.empty("commit message").presentation
     pres.logs["commit message"] = message
     pres.properties["rolls"] = [roll.output_property()]
-    pres.properties["split_rolls"] = [r.output_property() for r in roll.split()]
 
     api.git_roll_util.resolve_new_revision("test_repo", "123")
-
-    multi_commit_roll = api.git_roll_util.Roll(
-        repo_url=base_remote,
-        repo_short_name="foo",
-        old_revision="0",
-        new_revision="4",
-        commits=[
-            api.git_roll_util.Commit(hash=str(i), message=f"Commit {i}")
-            # gitiles log is in reverse order by time.
-            for i in range(4, 0, -1)
-        ],
-    )
-    api.assertions.assertEqual(
-        multi_commit_roll.split(),
-        [
-            api.git_roll_util.Roll(
-                repo_url=base_remote,
-                repo_short_name="foo",
-                old_revision=str(i - 1),
-                new_revision=str(i),
-                commits=[api.git_roll_util.Commit(hash=str(i), message=f"Commit {i}")],
-            )
-            for i in range(1, 5)
-        ],
-    )
 
 
 def GenTests(api):

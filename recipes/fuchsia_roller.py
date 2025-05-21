@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+import collections
 import datetime
 import functools
-from urllib.parse import urlparse
+import itertools
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
@@ -16,14 +17,15 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_ensure",
     "fuchsia/git",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/roll_commit_message",
     "fuchsia/sso",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -66,8 +68,9 @@ def RunSteps(api, props):
         api.checkout.project(manifest_project, checkout_root=checkout_root)["path"]
     )
 
-    triggering_commit = api.buildbucket.build.input.gitiles_commit
-    rolls = []
+    repos_by_remote = {}
+
+    repo_hashes = {}
     for repo in props.repos_to_roll:
         with api.context(cwd=project_path):
             # Read the remote URL of the repo we're rolling from.
@@ -83,79 +86,100 @@ def RunSteps(api, props):
 
         roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
+        repos_by_remote[roll_from_repo] = repo
+
         old_rev = origin_manifest_element["revision"]
         new_rev = api.git_roll_util.resolve_new_revision(
             roll_from_repo, props.default_ref
         )
         assert new_rev, "failed to resolve commit to roll"
 
-        if old_rev == new_rev:
-            continue
+        repo_hashes[roll_from_repo] = (old_rev, new_rev)
 
-        # git_roll_util.get_roll() resolves the Gerrit host from the remote if
-        # the Gerrit host is None.
-        if origin_gerrit_host := origin_manifest_element.get("gerrithost"):
-            origin_gerrit_host = urlparse(origin_gerrit_host).netloc
-            assert (
-                origin_gerrit_host
-            ), f"gerrithost returned by jiri is not valid for project: {origin_manifest_element!r}"
+    roll_resolver = api.cipd_ensure(
+        api.resource("cipd.ensure"),
+        "fuchsia/infra/multi-repo-roll-resolver/${platform}",
+    )
 
-        roll = api.git_roll_util.get_roll(
-            repo_url=roll_from_repo,
-            repo_short_name=repo.name,
-            old_rev=old_rev,
-            new_rev=new_rev,
-            gerrit_host=origin_gerrit_host,
-        )
+    resolved = api.step(
+        "resolve rolls",
+        [
+            roll_resolver,
+            "-branch",
+            props.default_ref.removeprefix("refs/heads/"),
+            "-json-output",
+            api.json.output(),
+        ]
+        + [
+            f"{remote},{old_rev},{new_rev}"
+            for remote, (old_rev, new_rev) in repo_hashes.items()
+        ],
+    ).json.output
 
-        # If this repo matches the repo in the triggering commit, only roll this
-        # repo. If there is no triggering commit, or if the triggering commit's
-        # repos is not one of the repos rolled by this roller, this roller will
-        # always try to roll all of its specified repos.
-        if triggering_commit.id:
-            remote = f"https://{triggering_commit.host}/{triggering_commit.project}"
-            if roll_from_repo == remote:
-                rolls = [(repo, roll)]
-                break
+    grouped_rolls = []
+    commits_by_remote = collections.defaultdict(list)
+    for roll in resolved:
+        group = []
+        for remote, commits in roll.items():
+            if not commits:
+                continue
+            group.append(
+                api.git_roll_util.get_roll_from_log(
+                    remote, repos_by_remote[remote].name, commits
+                )
+            )
+            commits_by_remote[remote].extend(commits)
+        if group:
+            grouped_rolls.append(group)
 
-        rolls.append((repo, roll))
-
-    if not rolls:
+    if not grouped_rolls:
+        for old, new in repo_hashes.values():
+            if old != new:
+                api.git_roll_util.raise_backwards_roll_error(old_rev, new_rev)
         api.step.empty("nothing to roll", step_text="manifests up-to-date")
         return api.auto_roller.nothing_to_roll()
 
     pres = api.step.empty("roll output properties").presentation
-    for repo, roll in rolls:
-        pres.properties[f"{repo.manifest}[{repo.name}]"] = roll.output_property()
+    for remote, commits in commits_by_remote.items():
+        repo = repos_by_remote[remote]
+        pres.properties[f"{repo.manifest}[{repo.name}]"] = (
+            api.git_roll_util.get_roll_from_log(
+                remote, repo.name, commits
+            ).output_property()
+        )
 
-    # For force-submit rolls, create a separate CL for each commit to roll. This
-    # makes blamelists and dashboards more consistent and easier to read.
-    #
-    # We set a cap on the number of separate roll CLs to limit the risk of
-    # Gerrit upload timeouts and other failure modes that might result from
-    # trying to operate on too many CLs at a time.
-    num_commits = sum(len(roll.commits) for _, roll in rolls)
-    if props.roll_options.force_submit and num_commits < 25:
-        split_rolls = []
-        for repo, roll in rolls:
-            split_rolls.extend((repo, sr) for sr in roll.split())
-        rolls = split_rolls
+    # Squash all the rolls into a single commit for non-force-submit rolls,
+    # otherwise we'd need to do a CQ run for every roll.
+    if not props.roll_options.force_submit:
+        grouped_rolls = [list(itertools.chain.from_iterable(grouped_rolls))]
 
-    def commit_edit(repo, roll):
-        projects, imports = {}, {}
-        if repo.element_type == "project":
-            projects[repo.name] = roll.new_revision
-        elif repo.element_type == "import":
-            imports[repo.name] = roll.new_revision
-        else:  # pragma: nocover
-            raise ValueError("invalid element_type {repo.element_type!r}")
+    # TODO(olivernewman): Squash some commits together if there are more than
+    # ~25 to roll. This would limit the risk of Gerrit upload timeouts and other
+    # failure modes that might result from trying to operate on too many CLs at
+    # a time.
 
-        with api.step.nest(f"roll {roll.new_revision}"), api.context(cwd=project_path):
-            api.jiri.edit_manifest(repo.manifest, projects=projects, imports=imports)
+    def commit_edit(group):
+        for roll in group:
+            projects, imports = {}, {}
+            repo = repos_by_remote[roll.repo_url]
+            if repo.element_type == "project":
+                projects[repo.name] = roll.new_revision
+            elif repo.element_type == "import":
+                imports[repo.name] = roll.new_revision
+            else:  # pragma: nocover
+                raise ValueError(f"invalid element_type {repo.element_type!r}")
 
-        author_override = api.git_roll_util.get_author_override(roll)
+            with (
+                api.step.nest(f"roll {roll.new_revision}"),
+                api.context(cwd=project_path),
+            ):
+                api.jiri.edit_manifest(
+                    repo.manifest, projects=projects, imports=imports
+                )
+
+        author_override = api.git_roll_util.get_author_override(*group)
         commit_message = api.roll_commit_message.format(
-            roll,
+            *group,
             commit_divider=props.commit_divider,
             send_comment=props.send_comment,
         )
@@ -164,7 +188,7 @@ def RunSteps(api, props):
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=project_path,
-        edits=[functools.partial(commit_edit, repo, roll) for repo, roll in rolls],
+        edits=[functools.partial(commit_edit, group) for group in grouped_rolls],
         raise_on_failure=False,
     )
 
@@ -208,7 +232,10 @@ def GenTests(api):
             test_output=output,
         )
 
-    # # If available, we should always roll to the commit that triggered this build.
+    def resolve_roll_data(data):
+        return api.step_data("resolve rolls", api.json.output(data))
+
+    # If available, we should always roll to the commit that triggered this build.
     yield (
         test("resolve_revision_from_bb_input")
         + properties()
@@ -218,12 +245,20 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log fuchsia", "A", add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
         + api.auto_roller.success()
     )
 
-    # # If there is no buildbucket input, fall back to using gitiles to resolve
-    # # HEAD.
+    # If there is no buildbucket input, fall back to using gitiles to resolve
+    # HEAD.
     yield (
         api.test("resolve_revision_from_gitiles")
         + properties()
@@ -235,7 +270,15 @@ def GenTests(api):
         )
         # We should fall back to using gitiles to resolve the revision.
         + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
-        + api.gitiles.log("log fuchsia", "A", add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
         + api.auto_roller.success()
     )
 
@@ -255,7 +298,15 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log fuchsia", "A", n=2, add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", n=2, add_change_id=True
+                    )
+                }
+            ]
+        )
         + api.auto_roller.success()
     )
 
@@ -270,26 +321,31 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log(
-            "log fuchsia",
-            "A",
-            n=1,
-            add_change_id=True,
-            extra_footers={
-                "Reviewed-by": "reviewer@foo.com",
-                "Reviewed-on": "https://fuchsia-review.googlesource.com/fuchsia",
-                "Tested-by": "tester@foo.com",
-                "Signed-off-by": "signer@foo.com",
-                "CC": "watcher@foo.com",
-                "Commit-Queue": "committer@foo.com",
-                "Testability-Review": "reviewer@foo.com",
-                "API-Review": "reviewer@foo.com",
-                "Bug": "12345",
-                "Fixed": "12345",
-                # This line should be handled as if it's part of the quoted
-                # original commit message for a (double) revert/reland.
-                "> > Fixed": "456",
-            },
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A",
+                        n=1,
+                        add_change_id=True,
+                        extra_footers={
+                            "Reviewed-by": "reviewer@foo.com",
+                            "Reviewed-on": "https://fuchsia-review.googlesource.com/fuchsia",
+                            "Tested-by": "tester@foo.com",
+                            "Signed-off-by": "signer@foo.com",
+                            "CC": "watcher@foo.com",
+                            "Commit-Queue": "committer@foo.com",
+                            "Testability-Review": "reviewer@foo.com",
+                            "API-Review": "reviewer@foo.com",
+                            "Bug": "12345",
+                            "Fixed": "12345",
+                            # This line should be handled as if it's part of the quoted
+                            # original commit message for a (double) revert/reland.
+                            "> > Fixed": "456",
+                        },
+                    )
+                }
+            ]
         )
         + api.auto_roller.success()
     )
@@ -305,13 +361,18 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log(
-            "log fuchsia",
-            "A",
-            n=1,
-            # Email is invalid - contains multiple @ signs.
-            committer_email="invalid@invalid@invalid.com",
-            add_change_id=True,
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A",
+                        n=1,
+                        # Email is invalid - contains multiple @ signs.
+                        committer_email="invalid@invalid@invalid.com",
+                        add_change_id=True,
+                    )
+                }
+            ]
         )
         + api.auto_roller.success()
     )
@@ -325,7 +386,32 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log fuchsia", "A", n=3, add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A",
+                        n=1,
+                        add_change_id=True,
+                        extra_footers={
+                            "Reviewed-by": "reviewer@foo.com",
+                            "Reviewed-on": "https://fuchsia-review.googlesource.com/fuchsia",
+                            "Tested-by": "tester@foo.com",
+                            "Signed-off-by": "signer@foo.com",
+                            "CC": "watcher@foo.com",
+                            "Commit-Queue": "committer@foo.com",
+                            "Testability-Review": "reviewer@foo.com",
+                            "API-Review": "reviewer@foo.com",
+                            "Bug": "12345",
+                            "Fixed": "12345",
+                            # This line should be handled as if it's part of the quoted
+                            # original commit message for a (double) revert/reland.
+                            "> > Fixed": "456",
+                        },
+                    )
+                }
+            ]
+        )
     )
 
     # Test a successful roll of fuchsia into integration.
@@ -339,7 +425,15 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log fuchsia", "A", n=2, add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", n=2, add_change_id=True
+                    )
+                }
+            ]
+        )
         + api.auto_roller.success()
     )
 
@@ -355,6 +449,7 @@ def GenTests(api):
                 "revision": DEFAULT_NEW_REV,
             },
         )
+        + resolve_roll_data([])
     )
 
     # Test a dry-run of the auto-roller for rolling fuchsia into integration. We
@@ -369,7 +464,15 @@ def GenTests(api):
                 "revision": "123abc",
             }
         )
-        + api.gitiles.log("log fuchsia", "A", add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
         + api.auto_roller.dry_run_success()
     )
 
@@ -387,7 +490,15 @@ def GenTests(api):
                 "revision": "newhash",
             }
         )
-        + api.gitiles.log("log fuchsia", "A", n=0)
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", n=0
+                    )
+                }
+            ]
+        )
     )
 
     # Test for multi-repo handling where the triggering commit is in one of the
@@ -419,8 +530,20 @@ def GenTests(api):
             },
             element_name="bar",
         )
-        + api.gitiles.log("log foo", "A", n=1, add_change_id=True)
-        + api.gitiles.log("log bar", "B", n=1, add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://foo.googlesource.com/foo": api.gitiles.log_data(
+                        "A", n=1, add_change_id=True
+                    )
+                },
+                {
+                    "https://foo.googlesource.com/bar": api.gitiles.log_data(
+                        "B", n=1, add_change_id=True
+                    )
+                },
+            ]
+        )
     )
 
     # Test for multi-repo handling where the triggering commit is *not* in one
@@ -453,6 +576,18 @@ def GenTests(api):
             },
             element_name="bar",
         )
-        + api.gitiles.log("log foo", "A", n=1, add_change_id=True)
-        + api.gitiles.log("log bar", "B", n=1, add_change_id=True)
+        + resolve_roll_data(
+            [
+                {
+                    "https://foo.googlesource.com/foo": api.gitiles.log_data(
+                        "A", n=1, add_change_id=True
+                    )
+                },
+                {
+                    "https://foo.googlesource.com/bar": api.gitiles.log_data(
+                        "B", n=1, add_change_id=True
+                    )
+                },
+            ]
+        )
     )

@@ -724,12 +724,12 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar1, foobar2@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@foobar1 456..123 (3 commits)@@@",
+      "@@@STEP_LOG_LINE@commit message@foobar1 83a7614..363caa9 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz/ctest_repo_1/+/12345 fake A msg 0@@@",
       "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz/ctest_repo_1/+/12345 fake A msg 1@@@",
       "@@@STEP_LOG_LINE@commit message@363caa9:https://foobaz/ctest_repo_1/+/12345 fake A msg 2@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@foobar2 456..123 (3 commits)@@@",
+      "@@@STEP_LOG_LINE@commit message@foobar2 83a7614..363caa9 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz/ctest_repo_2/+/12345 fake A msg 0@@@",
       "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz/ctest_repo_2/+/12345 fake A msg 1@@@",
       "@@@STEP_LOG_LINE@commit message@363caa9:https://foobaz/ctest_repo_2/+/12345 fake A msg 2@@@",
@@ -737,9 +737,9 @@
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo_1@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 83a7614b3b6095..363caa907186de@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo_2@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 83a7614b3b6095..363caa907186de@@@",
       "@@@STEP_LOG_END@commit message@@@"
     ]
   },

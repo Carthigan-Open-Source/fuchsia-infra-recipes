@@ -485,7 +485,7 @@
     "cmd": [],
     "name": "commit message",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar 456..123 (3 commits)@@@",
+      "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar 83a7614..363caa9 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 0@@@",
       "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 1@@@",
@@ -493,10 +493,9 @@
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: http://foobaz.googlesource.com/test_repo@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 456..123@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 83a7614b3b6095..363caa907186de@@@",
       "@@@STEP_LOG_END@commit message@@@",
-      "@@@SET_BUILD_PROPERTY@rolls@[{\"name\": \"foobar\", \"new\": \"123\", \"old\": \"456\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}]@@@",
-      "@@@SET_BUILD_PROPERTY@split_rolls@[{\"name\": \"foobar\", \"new\": \"363caa907186de786cb5292cd1ab7245da954815\", \"old\": \"456\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}, {\"name\": \"foobar\", \"new\": \"3380b83c11e029b7291c83c44e7b1ce09d465fd1\", \"old\": \"363caa907186de786cb5292cd1ab7245da954815\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}, {\"name\": \"foobar\", \"new\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\", \"old\": \"3380b83c11e029b7291c83c44e7b1ce09d465fd1\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@rolls@[{\"name\": \"foobar\", \"new\": \"363caa907186de786cb5292cd1ab7245da954815\", \"old\": \"83a7614b3b60951511be50db1b9561daff4bb447\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}]@@@"
     ]
   },
   {
