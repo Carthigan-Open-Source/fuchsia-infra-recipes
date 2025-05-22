@@ -54,12 +54,14 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             ), "it's redundant to set both ignore_build_input and revision"
             revision = "main"
 
+        repo = self.m.sso.sso_to_https(repo)
+
         nest = self.m.step.nest(step_name) if step_name else contextlib.nullcontext()
         with nest as presentation, self.m.context(infra_steps=True):
             if presentation:
                 # Present the remote URL prominently to help debugging.
                 # Normalize SSO URLs to HTTPS to make them linkify.
-                presentation.step_text = self.m.sso.sso_to_https(repo)
+                presentation.step_text = repo
             if revision:
                 return self._checkout(
                     repo,
