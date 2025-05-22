@@ -148,12 +148,23 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self, gerrit_host: str, change: Change, dry_run: bool
     ):
         if dry_run:
-            return self.m.step.empty("dry run, skipping setting")
+            return self.m.step.empty("dry run, skipping setting DS+1")
 
         self.m.gerrit.set_review(
             name="set Dependencies-Satisfied +1",
             change_id=self.m.url.unquote(change["id"]),
             labels={"Dependencies-Satisfied": 1},
+            host=gerrit_host,
+            notify="NONE",
+            ok_ret="any",
+            timeout=GERRIT_TIMEOUT,
+        )
+
+    def _set_cq_plus_one(self, gerrit_host: str, change: Change):
+        self.m.gerrit.set_review(
+            name="set CQ +1",
+            change_id=self.m.url.unquote(change["id"]),
+            labels={"Commit-Queue": 1},
             host=gerrit_host,
             notify="NONE",
             ok_ret="any",
@@ -327,10 +338,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 step_name=f"fetch CV status for {host}/{change_number}",
             )
 
-            # If the last CV is not against latest patchset, or not succeeded, return early
-            # TODO(lijiaming) Eventually we will trigger CQ fo automatically when there is no recent
-            # run.
+            # If the last CV is not against latest patchset, or not succeeded,
+            # trigger a CQ run and return early
             if not cv_runs:
+                self._set_cq_plus_one(host, change_detail)
                 return
 
             latest_run = cv_runs[0]
@@ -344,6 +355,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 or run_status != run_pb.Run.SUCCEEDED
                 or run_age > datetime.timedelta(hours=23)
             ):
+                # If there is no CV running, trigger a new CQ
+                if run_status != run_pb.Run.RUNNING:
+                    self._set_cq_plus_one(host, change_detail)
                 return
 
         # Add label to each of the changes if all the requirements above are satisfied
