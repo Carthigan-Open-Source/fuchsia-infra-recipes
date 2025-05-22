@@ -8,7 +8,6 @@ from __future__ import annotations
 import collections
 import datetime
 import functools
-import itertools
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
@@ -116,28 +115,45 @@ def RunSteps(api, props):
         ],
     ).json.output
 
-    grouped_rolls = []
-    commits_by_remote = collections.defaultdict(list)
-    for roll in resolved:
-        group = []
-        for remote, commits in roll.items():
-            if not commits:
-                continue
-            group.append(
-                api.git_roll_util.get_roll_from_log(
-                    remote, repos_by_remote[remote].name, commits
-                )
-            )
-            commits_by_remote[remote].extend(commits)
-        if group:
-            grouped_rolls.append(group)
-
-    if not grouped_rolls:
+    if not resolved:
         for old, new in repo_hashes.values():
             if old != new:
                 api.git_roll_util.raise_backwards_roll_error(old_rev, new_rev)
         api.step.empty("nothing to roll", step_text="manifests up-to-date")
         return api.auto_roller.nothing_to_roll()
+
+    commits_by_remote = collections.defaultdict(list)
+    for roll in resolved:
+        for remote, commits in roll.items():
+            commits_by_remote[remote].extend(commits)
+
+    grouped_rolls = []
+    if props.roll_options.force_submit:
+        # Generate a separate roll CL for codependent group of commits to make
+        # blamelists more readable - most of the time there will only be one
+        # commit in each group.
+        for roll in resolved:
+            grouped_rolls.append(
+                [
+                    api.git_roll_util.get_roll_from_log(
+                        remote, repos_by_remote[remote].name, commits
+                    )
+                    for remote, commits in roll.items()
+                    if commits
+                ]
+            )
+    else:
+        # Squash all the commits into a single roll CL if not using
+        # force-submit, since we don't want to have to run all the CLs through
+        # presubmit separately.
+        grouped_rolls.append(
+            [
+                api.git_roll_util.get_roll_from_log(
+                    remote, repos_by_remote[remote].name, commits
+                )
+                for remote, commits in commits_by_remote.items()
+            ]
+        )
 
     pres = api.step.empty("roll output properties").presentation
     for remote, commits in commits_by_remote.items():
@@ -147,11 +163,6 @@ def RunSteps(api, props):
                 remote, repo.name, commits
             ).output_property()
         )
-
-    # Squash all the rolls into a single commit for non-force-submit rolls,
-    # otherwise we'd need to do a CQ run for every roll.
-    if not props.roll_options.force_submit:
-        grouped_rolls = [list(itertools.chain.from_iterable(grouped_rolls))]
 
     # TODO(olivernewman): Squash some commits together if there are more than
     # ~25 to roll. This would limit the risk of Gerrit upload timeouts and other
@@ -490,15 +501,7 @@ def GenTests(api):
                 "revision": "newhash",
             }
         )
-        + resolve_roll_data(
-            [
-                {
-                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
-                        "A", n=0
-                    )
-                }
-            ]
-        )
+        + resolve_roll_data([])
     )
 
     # Test for multi-repo handling where the triggering commit is in one of the
