@@ -171,7 +171,7 @@ class KytheApi(recipe_api.RecipeApi):
             )
         errors = info.get("critical_kzip_errors", [])
         if errors:
-            raise self.m.step.StepFailure(f"kzip validation failed")
+            raise self.m.step.StepFailure("kzip validation failed")
 
     def extract_and_upload(
         self,
