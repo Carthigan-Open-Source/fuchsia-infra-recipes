@@ -286,7 +286,9 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 old_revision=log[0]["parents"][0],
                 new_revision=log[-1]["id"],
             )
-            for commit in log:
+
+            found_change_number = False
+            for i, commit in enumerate(log):
                 cmt = Commit(
                     hash=commit["id"],
                     message=commit["message"],
@@ -294,7 +296,10 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 )
                 roll.commits.append(cmt)
 
-                if gerrit_host:
+                # Stop attempting to get a change number if we've seen 10 commits
+                # and none of them had change numbers. In that case, we're probably
+                # rolling a repository that doesn't use Gerrit.
+                if gerrit_host and (i < 10 or found_change_number):
                     cmt.gerrit_host = gerrit_host
                     step = self.m.gerrit.change_details(
                         f"change details for {cmt.label}",
@@ -308,6 +313,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                         # url.path contains a leading '/'.
                         cmt.project = urlparse(repo_url).path
                         cmt.number = change["_number"]
+                        found_change_number = True
 
                 commit_lines.append(cmt.oneline())
 
