@@ -13,6 +13,7 @@ from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperti
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_util",
     "recipe_engine/archive",
@@ -128,13 +129,23 @@ def RunSteps(api, props):
             test_data=["foo", "bin/bar", "baz.zip"],
         )
 
-    # Upload packages to CIPD.
-    if not props.dry_run:
-        upload_packages(api, cipd_tag, pkg_to_path)
+    upload_service = "cas" if props.dry_run else "cipd"
+    with api.step.nest(f"upload packages to {upload_service}"):
+        for pkg, path in pkg_to_path.items():
+            if props.dry_run:
+                api.cas_util.upload(path, step_name=pkg)
+            else:
+                api.cipd_util.upload_package(
+                    pkg_name=pkg,
+                    pkg_root=path,
+                    install_mode="copy",
+                    search_tag={"bid": cipd_tag},
+                    step_name=pkg,
+                )
 
     return RawResult(
         status=common.SUCCESS,
-        summary_markdown=f"successfully uploaded packages to cipd: {props.cipd_pkg_paths}.",
+        summary_markdown=f"successfully uploaded packages to {upload_service}: {props.cipd_pkg_paths}.",
     )
 
 
@@ -250,17 +261,6 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                     file_src,
                     file_dest,
                 )
-
-
-def upload_packages(api, cipd_tag, pkg_to_path):
-    with api.step.nest("upload packages to CIPD"):
-        for pkg, path in pkg_to_path.items():
-            api.cipd_util.upload_package(
-                pkg_name=pkg,
-                pkg_root=path,
-                install_mode="copy",
-                search_tag={"bid": cipd_tag},
-            )
 
 
 def GenTests(api):

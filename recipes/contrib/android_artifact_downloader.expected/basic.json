@@ -780,11 +780,11 @@
   },
   {
     "cmd": [],
-    "name": "upload packages to CIPD"
+    "name": "upload packages to cipd"
   },
   {
     "cmd": [],
-    "name": "upload packages to CIPD.cipd",
+    "name": "upload packages to cipd.path/to/pkg/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@bid@\"1@1234567\"@@@",
@@ -818,7 +818,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd.build path/to/pkg/",
+    "name": "upload packages to cipd.path/to/pkg/.build path/to/pkg/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -853,7 +853,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd.cipd search path/to/pkg/ bid:1@1234567",
+    "name": "upload packages to cipd.path/to/pkg/.cipd search path/to/pkg/ bid:1@1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -889,7 +889,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd.register path/to/pkg/",
+    "name": "upload packages to cipd.path/to/pkg/.register path/to/pkg/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -904,7 +904,7 @@
   },
   {
     "cmd": [],
-    "name": "upload packages to CIPD.cipd (2)",
+    "name": "upload packages to cipd.path/to/pkg2/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@bid@\"1@1234567\"@@@",
@@ -938,7 +938,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd (2).build path/to/pkg2/",
+    "name": "upload packages to cipd.path/to/pkg2/.build path/to/pkg2/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -973,7 +973,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd (2).cipd search path/to/pkg2/ bid:1@1234567",
+    "name": "upload packages to cipd.path/to/pkg2/.cipd search path/to/pkg2/ bid:1@1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1009,7 +1009,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to CIPD.cipd (2).register path/to/pkg2/",
+    "name": "upload packages to cipd.path/to/pkg2/.register path/to/pkg2/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
