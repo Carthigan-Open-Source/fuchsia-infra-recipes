@@ -327,6 +327,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 return
 
         # Do a presubmit dry run on the changes.
+        all_dry_runs_succeeded = True
         for change_detail, host in change_infos:
             # Make sure there are recent green CV runs for both CLs, to ensure that when auto-submit
             # sets CQ+2 on them, they both submit quickly to minimize the risk of roller blockages.
@@ -343,7 +344,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # trigger a CQ run and return early
             if not cv_runs:
                 self._set_cq_plus_one(host, change_detail)
-                return
+                all_dry_runs_succeeded = False
+                continue
 
             latest_run = cv_runs[0]
             run_patchset = latest_run.cls[0].patchset
@@ -355,16 +357,21 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 run_patchset != patchset
                 or run_status != run_pb.Run.SUCCEEDED
                 or run_age > datetime.timedelta(hours=23)
+                # Ignore on-upload runs, since they only run a small subset of
+                # builders.
+                or latest_run.mode == self.m.cv.NEW_PATCHSET_RUN
             ):
                 # If there is no CV running, trigger a new CQ
                 if run_status != run_pb.Run.RUNNING:
                     self._set_cq_plus_one(host, change_detail)
-                return
+                all_dry_runs_succeeded = False
+                continue
 
-        # Add label to each of the changes if all the requirements above are satisfied
-        for change_info in change_infos:
-            change_detail, host = change_info
-            self._set_dependency_satisfied(host, change_detail, dry_run)
+        if all_dry_runs_succeeded:
+            # Add label to each of the changes if all the requirements above are
+            # satisfied.
+            for change_detail, host in change_infos:
+                self._set_dependency_satisfied(host, change_detail, dry_run)
 
     def _check_latest_message_has_bad_tag(self, details: dict[str, Any], tag: str):
         current_revision_number = details["current_revision_number"]

@@ -408,6 +408,9 @@ def GenTests(api):
             submitted=False,
         )
         + fetch_cv_run_test_data("other", "13532", "myProject~3965", has_runs=False)
+        + fetch_cv_run_test_data(
+            "other", "3965", "myProject~3965", dep_host="other", has_runs=False
+        )
     )
 
     yield (
