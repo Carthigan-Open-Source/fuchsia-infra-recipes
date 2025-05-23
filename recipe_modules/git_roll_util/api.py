@@ -219,12 +219,12 @@ class Roll(roll_commit_message_api.BaseRoll):
         )
 
     def output_property(self) -> dict[str, str]:
-        return {
-            "name": self.short_name(),
-            "remote": self.repo_url,
-            "old": self.old_revision,
-            "new": self.new_revision,
-        }
+        return GitRepoRollerApi.output_property(
+            remote=self.repo_url,
+            repo_short_name=self.short_name(),
+            old_rev=self.old_revision,
+            new_rev=self.new_revision,
+        )
 
 
 class BackwardsRollError(recipe_api.InfraFailure):
@@ -279,7 +279,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         commit_lines = []
 
-        with self.m.step.nest("get gerrit change numbers"):
+        with self.m.step.nest(f"get gerrit change numbers for {repo_short_name}"):
             roll = Roll(
                 repo_url=repo_url,
                 repo_short_name=repo_short_name,
@@ -420,3 +420,14 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 changes += n
 
         return self.m.sso.sso_to_https(remote)
+
+    @staticmethod
+    def output_property(
+        remote: str, repo_short_name: str, old_rev: str, new_rev: str
+    ) -> dict:
+        return {
+            "remote": remote,
+            "name": repo_short_name,
+            "old": old_rev,
+            "new": new_rev,
+        }

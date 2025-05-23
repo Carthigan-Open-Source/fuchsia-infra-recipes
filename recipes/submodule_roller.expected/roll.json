@@ -1202,18 +1202,18 @@
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers"
+    "name": "get gerrit change numbers for foo/bar"
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1242,7 +1242,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
@@ -1251,7 +1251,7 @@
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1281,7 +1281,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1312,7 +1312,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1352,7 +1352,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.change details for 3e30158",
+    "name": "get gerrit change numbers for foo/bar.change details for 3e30158",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1391,7 +1391,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.change details for 3380b83",
+    "name": "get gerrit change numbers for foo/bar.change details for 3380b83",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1430,7 +1430,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.change details for 363caa9",
+    "name": "get gerrit change numbers for foo/bar.change details for 363caa9",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

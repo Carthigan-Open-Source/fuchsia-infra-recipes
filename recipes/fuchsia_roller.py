@@ -158,12 +158,15 @@ def RunSteps(api, props):
         )
 
     with api.step.nest("roll output properties") as pres:
-        for remote, commits in commits_by_remote.items():
+        for remote, (old_rev, new_rev) in repo_hashes.items():
             repo = repos_by_remote[remote]
             pres.properties[f"{repo.manifest}[{repo.name}]"] = (
-                api.git_roll_util.get_roll_from_log(
-                    remote, repo.name, commits
-                ).output_property()
+                api.git_roll_util.output_property(
+                    remote=remote,
+                    repo_short_name=repo.name,
+                    old_rev=old_rev,
+                    new_rev=new_rev,
+                )
             )
 
     # TODO(olivernewman): Squash some commits together if there are more than
@@ -272,8 +275,8 @@ def GenTests(api):
             "stem[fuchsia]",
             {
                 "name": "fuchsia",
-                "new": "363caa907186de786cb5292cd1ab7245da954815",
-                "old": "83a7614b3b60951511be50db1b9561daff4bb447",
+                "old": "123abc",
+                "new": DEFAULT_NEW_REV,
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
             },
         )

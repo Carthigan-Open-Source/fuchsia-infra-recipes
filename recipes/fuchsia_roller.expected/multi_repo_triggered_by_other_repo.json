@@ -897,18 +897,18 @@
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers"
+    "name": "get gerrit change numbers for foo"
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}",
+    "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.get packages",
+    "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -937,7 +937,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
+    "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gerrit/${platform} version:pinned-version@@@",
@@ -946,7 +946,7 @@
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
+    "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -976,7 +976,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1007,7 +1007,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1047,7 +1047,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers.change details for 3e30158",
+    "name": "get gerrit change numbers for foo.change details for 3e30158",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1064,7 +1064,7 @@
   },
   {
     "cmd": [],
-    "name": "get gerrit change numbers (2)"
+    "name": "get gerrit change numbers for bar"
   },
   {
     "cmd": [
@@ -1090,7 +1090,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers (2).change details for 1cdae70",
+    "name": "get gerrit change numbers for bar.change details for 1cdae70",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1109,100 +1109,8 @@
     "cmd": [],
     "name": "roll output properties",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@some/manifest[bar]@{\"name\": \"bar\", \"new\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\", \"old\": \"b1ee024dbfc9bcd28d50d3be3bc73998fe458b89\", \"remote\": \"https://foo.googlesource.com/bar\"}@@@",
-      "@@@SET_BUILD_PROPERTY@some/manifest[foo]@{\"name\": \"foo\", \"new\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\", \"old\": \"83a7614b3b60951511be50db1b9561daff4bb447\", \"remote\": \"https://foo.googlesource.com/foo\"}@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "roll output properties.get gerrit change numbers",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
-      "change-detail",
-      "-host",
-      "https://foo-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "roll output properties.get gerrit change numbers.change details for 3e30158",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\"@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "roll output properties.get gerrit change numbers (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
-      "change-detail",
-      "-host",
-      "https://foo-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "roll output properties.get gerrit change numbers (2).change details for 1cdae70",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\"@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/1cdae70e35c82b8964d4f6b4390c2228f4d8eef6@@@"
+      "@@@SET_BUILD_PROPERTY@some/manifest[bar]@{\"name\": \"bar\", \"new\": \"h3ll0\", \"old\": \"a82345\", \"remote\": \"https://foo.googlesource.com/bar\"}@@@",
+      "@@@SET_BUILD_PROPERTY@some/manifest[foo]@{\"name\": \"foo\", \"new\": \"h3ll0\", \"old\": \"123abc\", \"remote\": \"https://foo.googlesource.com/foo\"}@@@"
     ]
   },
   {
