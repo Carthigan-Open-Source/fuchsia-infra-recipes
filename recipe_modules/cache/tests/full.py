@@ -48,7 +48,9 @@ def GenTests(api):
     yield (
         api.test("error_while_purging", status="FAILURE")
         + api.step_data("echo", retcode=1)
-        + api.step_data("example cache corrupted; purging.delete cache dir", retcode=1)
+        + api.step_data(
+            "example cache corrupted; purging.move cache dir to cleanup", retcode=1
+        )
         # If an error happens during cache purging, the build summary markdown
         # should still represent the original failure mode, not the purge
         # failure.

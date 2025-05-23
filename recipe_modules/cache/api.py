@@ -61,7 +61,17 @@ class CacheApi(recipe_api.RecipeApi):
         except:
             if not self.m.runtime.in_global_shutdown:
                 try:
-                    self._purge(cache, cache_path)
+                    self._purge(
+                        cache,
+                        cache_path,
+                        # Don't actually delete the files, just move them to a
+                        # temporary directory and let Swarming handle the
+                        # cleanup after the builder completes. This results in
+                        # faster feedback about failures, since doing a full
+                        # deletion can be slow (on the order of minutes) for
+                        # large caches.
+                        full_delete=False,
+                    )
                 except self.m.step.StepFailure:
                     # Don't let errors during purging override the error that
                     # triggered the purging in the first place.
@@ -74,7 +84,7 @@ class CacheApi(recipe_api.RecipeApi):
         finally:
             self._enabled.remove(cache)
 
-    def _purge(self, cache, cache_path):
+    def _purge(self, cache, cache_path, full_delete=True):
         """Atomically purge the named cache.
 
         Removing the cache directory in-place is not atomic because all of its
@@ -90,4 +100,9 @@ class CacheApi(recipe_api.RecipeApi):
         with self.m.step.nest(f"{cache} cache corrupted; purging"):
             new_path = self.m.path.mkdtemp(f"{cache}_cache_cleanup")
             self.m.file.move("move cache dir to cleanup", cache_path, new_path)
-            self.m.file.rmtree("delete cache dir", new_path)
+            # Moving into a temporary directory is sufficient to clean out the
+            # cache, and the files will be deleted after the build completes.
+            # However, by default we should explicitly delete all the files to
+            # save disk space.
+            if full_delete:
+                self.m.file.rmtree("delete cache dir", new_path)

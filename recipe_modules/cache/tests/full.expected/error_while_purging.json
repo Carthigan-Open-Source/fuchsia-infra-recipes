@@ -59,22 +59,6 @@
     "infra_step": true,
     "name": "example cache corrupted; purging.move cache dir to cleanup",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[CLEANUP]/example_cache_cleanup_tmp_1"
-    ],
-    "infra_step": true,
-    "name": "example cache corrupted; purging.delete cache dir",
-    "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
