@@ -6,4 +6,5 @@ from __future__ import annotations
 
 DEPS = [
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
 ]

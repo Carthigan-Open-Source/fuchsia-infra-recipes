@@ -142,13 +142,15 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         for package in sorted(changed_packages, key=pkg_cmp):
             format_kwargs = {
                 "package": package["name"],
-                "new": CIPD_URL.format(
-                    package=package["name"], version=package["new_version"]
+                "new": self.m.cipd.make_link(
+                    package=package["name"],
+                    version=package["new_version"],
                 ),
             }
             if package["old_version"]:
-                format_kwargs["old"] = CIPD_URL.format(
-                    package=package["name"], version=package["old_version"]
+                format_kwargs["old"] = self.m.cipd.make_link(
+                    package=package["name"],
+                    version=package["old_version"],
                 )
             packages_with_urls.append(package_line.format(**format_kwargs))
 
@@ -212,12 +214,13 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         packages_with_urls = []
         for package in sorted(packages):
             format_kwargs = {
-                "new": CIPD_URL.format(package=package, version=version),
+                "new": self.m.cipd.make_link(package=package, version=version),
                 "package": package,
             }
             if old_version:
-                format_kwargs["old"] = CIPD_URL.format(
-                    package=package, version=old_version
+                format_kwargs["old"] = self.m.cipd.make_link(
+                    package=package,
+                    version=old_version,
                 )
             packages_with_urls.append(package_line.format(**format_kwargs))
 
