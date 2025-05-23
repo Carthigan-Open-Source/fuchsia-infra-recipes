@@ -9,6 +9,8 @@ import collections
 import datetime
 import functools
 
+from recipe_engine.post_process import PropertyEquals
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
@@ -155,14 +157,14 @@ def RunSteps(api, props):
             ]
         )
 
-    pres = api.step.empty("roll output properties").presentation
-    for remote, commits in commits_by_remote.items():
-        repo = repos_by_remote[remote]
-        pres.properties[f"{repo.manifest}[{repo.name}]"] = (
-            api.git_roll_util.get_roll_from_log(
-                remote, repo.name, commits
-            ).output_property()
-        )
+    with api.step.nest("roll output properties") as pres:
+        for remote, commits in commits_by_remote.items():
+            repo = repos_by_remote[remote]
+            pres.properties[f"{repo.manifest}[{repo.name}]"] = (
+                api.git_roll_util.get_roll_from_log(
+                    remote, repo.name, commits
+                ).output_property()
+            )
 
     # TODO(olivernewman): Squash some commits together if there are more than
     # ~25 to roll. This would limit the risk of Gerrit upload timeouts and other
@@ -264,6 +266,16 @@ def GenTests(api):
                     )
                 }
             ]
+        )
+        + api.post_process(
+            PropertyEquals,
+            "stem[fuchsia]",
+            {
+                "name": "fuchsia",
+                "new": "363caa907186de786cb5292cd1ab7245da954815",
+                "old": "83a7614b3b60951511be50db1b9561daff4bb447",
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+            },
         )
         + api.auto_roller.success()
     )
