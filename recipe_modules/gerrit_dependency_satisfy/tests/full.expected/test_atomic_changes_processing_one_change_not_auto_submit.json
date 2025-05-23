@@ -164,6 +164,9 @@
       "@@@STEP_LOG_LINE@json.output@        \"tag\": \"\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_account_id\": 3873@@@",
+      "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"project\": \"myProject\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
@@ -242,6 +245,9 @@
       "@@@STEP_LOG_LINE@json.output@        \"_revision_number\": 2@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_account_id\": 3873@@@",
+      "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"commit\": {@@@",
@@ -276,43 +282,6 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "other.change myProject~3965.fetch CV status for fuchsia-review.googlesource.com/13532",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "prpc",
-      "call",
-      "-format=json",
-      "luci-change-verifier.appspot.com",
-      "cv.v0.Runs.SearchRuns"
-    ],
-    "infra_step": true,
-    "name": "other.change myProject~3965.fetch CV status for fuchsia-review.googlesource.com/13532.request page 1",
-    "stdin": "{\n  \"predicate\": {\n    \"gerrit_changes\": [\n      {\n        \"change\": \"13532\",\n        \"host\": \"fuchsia-review.googlesource.com\"\n      }\n    ],\n    \"project\": \"turquoise\"\n  }\n}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"runs\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@    {@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"cls\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@        {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"patchset\": 2@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }@@@",
-      "@@@STEP_LOG_LINE@proto.output@      ],@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"id\": \"projects/prj/runs/3\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"start_time\": \"2098-10-04T02:30:17Z\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"status\": \"SUCCEEDED\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  ]@@@",
-      "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
     ]
   },
   {

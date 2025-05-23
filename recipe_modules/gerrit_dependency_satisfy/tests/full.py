@@ -117,6 +117,9 @@ def GenTests(api):
                     {
                         "id": "myProject~3965",
                         "change_id": "I8473b95934b5732ac55d26311a706c9c2bde9939",
+                        "owner": {
+                            "_account_id": 3873,
+                        },
                         "branch": "main",
                         "project": "myProject",
                         "_number": 3965,
@@ -191,6 +194,9 @@ def GenTests(api):
                 "_number": 13532,
                 "branch": "main",
                 "status": "MERGED" if submitted else "NEW",
+                "owner": {
+                    "_account_id": 3873,
+                },
                 "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
                 "revisions": {
                     "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
@@ -365,7 +371,6 @@ def GenTests(api):
             depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
         )
-        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
     )
 
     yield (

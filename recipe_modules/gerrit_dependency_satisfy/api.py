@@ -168,6 +168,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             host=gerrit_host,
             notify="NONE",
             ok_ret="any",
+            on_behalf_of=str(change["owner"]["_account_id"]),
             timeout=GERRIT_TIMEOUT,
         )
 
@@ -296,9 +297,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     ):
         change_infos = [(change, gerrit_host), (parent_change, parent_gerrit_host)]
         # Check the eligibility for each of the changes.
-        for change_info in change_infos:
-            change_detail, host = change_info
-
+        for change_detail, host in change_infos:
             # Check submission requirements are satisfied except Dependencies-Satisfied. The name of
             # the requirements needs to be kept in sync with submit-requirement entry in Gerrit
             # project.config file. e.g.:
@@ -327,6 +326,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     )
                 return
 
+        # Do a presubmit dry run on the changes.
+        for change_detail, host in change_infos:
             # Make sure there are recent green CV runs for both CLs, to ensure that when auto-submit
             # sets CQ+2 on them, they both submit quickly to minimize the risk of roller blockages.
             project = "turquoise"
