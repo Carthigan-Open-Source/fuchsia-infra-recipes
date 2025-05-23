@@ -117,6 +117,7 @@ def set_ref(
                 version=version,
                 refs=[ref],
             )
+            pres.step_summary_text = f"set-ref {ref}"
         return SetStatus.NEWLY_SET
 
 
