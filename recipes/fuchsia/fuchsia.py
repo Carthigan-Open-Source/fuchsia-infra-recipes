@@ -195,6 +195,15 @@ def RunSteps(api, props):
             presentation.properties[
                 api.build.test_orchestration_inputs_property_name(False)
             ] = orchestration_inputs_hash
+            # Copy to output properties so dashboards can find builds that have
+            # experiments enabled at a percentage even if this particular build
+            # did not enable the experiment. The experiments actually enabled on
+            # this build are set by the
+            # api.testing_requests.ENABLED_EXPERIMENTS_PROPERTY.
+            if spec.test.experiments:
+                presentation.properties["experiment_specs"] = list(
+                    spec.test.experiments
+                )
 
     if spec.build.run_tests:
         default_runs_per_shard = 5 if props.perfcompare else 1
@@ -657,6 +666,7 @@ def GenTests(api):
                 botanist_grace_period_secs=60,
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
+                experiments=["use_ffx_strict:50"],
             )
         if run_fxt_tests:
             kwargs["fxt_options"] = api.fxt.Options(
