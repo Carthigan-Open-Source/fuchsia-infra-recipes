@@ -216,7 +216,8 @@
     "cmd": [],
     "name": "0.other.change myProject~3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@https://other-review.googlesource.com/c/myProject/+/3965@@@"
     ]
   },
   {

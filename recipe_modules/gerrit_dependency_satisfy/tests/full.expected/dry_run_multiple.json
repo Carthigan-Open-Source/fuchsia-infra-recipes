@@ -166,7 +166,8 @@
     "cmd": [],
     "name": "fuchsia.change myProject~3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
     ]
   },
   {
@@ -326,7 +327,8 @@
     "cmd": [],
     "name": "other.change myProject~3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://other-review.googlesource.com/c/myProject/+/3965@@@"
     ]
   },
   {

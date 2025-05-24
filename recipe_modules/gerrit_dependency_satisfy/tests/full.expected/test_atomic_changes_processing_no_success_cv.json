@@ -207,7 +207,8 @@
     "cmd": [],
     "name": "other.change myProject~3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://other-review.googlesource.com/c/myProject/+/3965@@@"
     ]
   },
   {
@@ -286,6 +287,13 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "other.change myProject~3965.detected atomic changes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

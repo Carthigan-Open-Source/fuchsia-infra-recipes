@@ -97,7 +97,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             with self.m.step.nest(gerrit_host.split("-review")[0]):
                 for change in self._get_eligible_changes(gerrit_host, max_attempts):
                     change_id = self.m.url.unquote(change["id"])
-                    with self.m.step.nest(f"change {change_id}"):
+                    with self.m.step.nest(f"change {change_id}") as presentation:
+                        presentation.step_text = self._get_change_url(
+                            gerrit_host, change
+                        )
                         if not self._check_all_dependencies_submitted(
                             opts, gerrit_host, change, dry_run
                         ):
@@ -283,6 +286,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         dependencies = self.read_depends_on_footers(commit_message, gerrit_host)
         for dep in dependencies:
             if dep.change_id == self.m.url.unquote(parent_change["change_id"]):
+                self.m.step.empty("detected atomic changes")
                 self._process_atomic_changes(
                     change, gerrit_host, parent_change, parent_gerrit_host, dry_run
                 )
@@ -307,6 +311,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     requirement["status"] == "UNSATISFIED"
                     and requirement["name"] != "Dependencies-Satisfied"
                 ):
+                    self.m.step.empty("pending submit requirements")
                     return
 
             # If Auto-submit is not set, leave a comment to the CL and return early.
