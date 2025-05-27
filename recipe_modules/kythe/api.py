@@ -25,7 +25,7 @@ class KytheApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package(
-                    "infra/3pp/tools/kythe", "build_id:8714246459901803153", "kythe"
+                    "infra/3pp/tools/kythe", "build_id:8715424223950102641", "kythe"
                 )
                 self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
@@ -138,24 +138,19 @@ class KytheApi(recipe_api.RecipeApi):
                 cwd=build_dir,
             )
 
-    def _extract_rust_kzips(self, kzip_dir, checkout_dir, vnames_path, corpus):
-        self.m.step(
-            "make rustproject_extractor executable",
-            [
-                "chmod",
-                "+x",
-                self.kythe_dir.joinpath("extractors", "rustproject_extractor"),
-            ],
-        )
+    def _extract_rust_kzips(self, build_dir, kzip_dir):
         self.m.step(
             "extract Rust kzips",
             [
-                self.kythe_dir.joinpath("extractors", "rustproject_extractor"),
-                f"-corpus={corpus}",
-                f"-output={kzip_dir}/fuchsia.rust.kzip",
-                f"-vnames_json_path={vnames_path}",
-                f"-root={checkout_dir}",
-                f"-project_json={checkout_dir}/rust-project.json",
+                self.kythe_dir.joinpath("extractors", "fuchsia_rust_extractor"),
+                "--basedir",
+                build_dir,
+                "--inputdir",
+                build_dir / "save-analysis-temp",
+                "--output",
+                kzip_dir,
+                "--revisions",
+                "unknown",
             ],
         )
 
@@ -198,7 +193,7 @@ class KytheApi(recipe_api.RecipeApi):
                     compdb_path, checkout_dir, build_dir, kzip_dir, corpus, vnames_path
                 )
             if "rust" in langs:
-                self._extract_rust_kzips(kzip_dir, checkout_dir, vnames_path, corpus)
+                self._extract_rust_kzips(build_dir, kzip_dir)
 
         # Merge kzips
         kzips = self.m.file.glob_paths("glob kzips", kzip_dir, "*.kzip")

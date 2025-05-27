@@ -61,7 +61,8 @@ def RunSteps(api, props):
         corpus=KYTHE_CORPUS,
         gcs_bucket=props.gcs_bucket,
         gcs_filename=final_path,
-        langs=("cxx", "rust"),
+        # TODO(https://fxbug.dev/123061): Maybe re-enable "rust" here.
+        langs=("cxx"),
         vnames_path=build_results.vnames_json_path,
     )
 
