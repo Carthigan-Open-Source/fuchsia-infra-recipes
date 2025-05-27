@@ -24,17 +24,11 @@ class KytheApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package(
-                    "infra/3pp/tools/kythe", "build_id:8715424223950102641", "kythe"
-                )
+                pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.3", "kythe")
                 self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
 
     def _merge_kzips(self, name, kzips, output_path):
-        self.m.step(
-            "make kzip executable",
-            ["chmod", "+x", self.kythe_dir.joinpath("tools", "kzip")],
-        )
         cmd = [
             self.kythe_dir.joinpath("tools", "kzip"),
             "merge",
@@ -72,7 +66,7 @@ class KytheApi(recipe_api.RecipeApi):
         # then pass them as individual file mounts to the docker container.
         tempdir = self.m.path.mkdtemp("docker-mounts")
 
-        runextractor_path = self.kythe_dir / "tools" / "runextractor"
+        runextractor_path = str(self.kythe_dir.joinpath("tools", "runextractor"))
         real_runextractor_path = tempdir / "runextractor"
         self.m.step(
             "copy runextractor",
@@ -83,7 +77,7 @@ class KytheApi(recipe_api.RecipeApi):
             ["chmod", "+x", real_runextractor_path],
         )
 
-        cxx_extractor_path = self.kythe_dir / "extractors" / "cxx_extractor"
+        cxx_extractor_path = str(self.kythe_dir.joinpath("extractors", "cxx_extractor"))
         real_cxx_extractor_path = tempdir / "cxx_extractor"
         self.m.step(
             "copy cxx_extractor",
