@@ -17,16 +17,26 @@ class BoringSSL(ExternalProject):
 
     def __init__(self, instance):
         self._git_path = None
+        self._nasm_bin_path = None
         super().__init__(instance)
 
     @property
     def _git_bin_dir(self):
         if not self._git_path:
-            self._git_path = self._api.path.start_dir
+            self._git_path = self._api.path.start_dir / "git"
             pkgs = self._api.cipd.EnsureFile()
             pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
             self._api.cipd.ensure(self._git_path, pkgs)
         return self._git_path
+
+    @property
+    def _nasm_bin_dir(self):
+        if not self._nasm_bin_path:
+            self._nasm_bin_path = self._api.path.start_dir / "nasm"
+            pkgs = self._api.cipd.EnsureFile()
+            pkgs.add_package("infra/3pp/tools/nasm/${platform}", "latest")
+            self._api.cipd.ensure(self._nasm_bin_path, pkgs)
+        return self._nasm_bin_path
 
     @cached_property
     def src_dir(self):
@@ -37,16 +47,14 @@ class BoringSSL(ExternalProject):
         target_triple,
         cmake_extra_args=(),
         extra_c_flags=(),
-        yasm_install_dir=None,
     ):
         with self._api.step.nest("boringssl"):
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             if self._api.platform.is_win:
-                if yasm_install_dir:
-                    options.append(
-                        f'-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir / "bin" / "yasm.exe"}'
-                    )
+                options.append(
+                    f'-DCMAKE_ASM_NASM_COMPILER={self._nasm_bin_dir / "bin" / "nasm.exe"}'
+                )
                 options.append(
                     f'-DPERL_EXECUTABLE={self._git_bin_dir / "usr" / "bin" / "perl.exe"}'
                 )

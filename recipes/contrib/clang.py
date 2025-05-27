@@ -170,15 +170,12 @@ def RunSteps(api, props):
             libxml2_install_dir = host_dep_libs.libxml2.build(host_triple)
             options.extend(api.toolchain.libxml2_deps_flags(libxml2_install_dir))
 
-            yasm_install_dir = host_dep_libs.yasm.build(host_triple)
-
             boringssl_install_dir = host_dep_libs.boringssl.build(
                 host_triple,
                 cmake_extra_args=[
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
-                yasm_install_dir=yasm_install_dir,
             )
             options.extend(api.toolchain.openssl_deps_flags(boringssl_install_dir))
 
