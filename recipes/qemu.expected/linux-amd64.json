@@ -6530,7 +6530,7 @@
     "name": "pcre2.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://github.googlesource.com/PCRE2Project/pcre2@@@"
+      "@@@STEP_TEXT@https://github.com/PCRE2Project/pcre2@@@"
     ]
   },
   {
@@ -6602,7 +6602,7 @@
       "remote",
       "add",
       "origin",
-      "https://github.googlesource.com/PCRE2Project/pcre2"
+      "https://github.com/PCRE2Project/pcre2"
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
@@ -6749,7 +6749,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2"
+      "[CACHE]/git/github.com-PCRE2Project-pcre2"
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
     "env": {
@@ -6776,7 +6776,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2",
+    "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6809,9 +6809,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://github.googlesource.com/PCRE2Project/pcre2"
+      "https://github.com/PCRE2Project/pcre2"
     ],
-    "cwd": "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2",
+    "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6846,7 +6846,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2",
+    "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6881,7 +6881,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2",
+    "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6918,7 +6918,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2",
+    "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6956,7 +6956,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2",
+    "cwd": "[CACHE]/git/github.com-PCRE2Project-pcre2",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7023,7 +7023,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2/objects\n",
+      "[CACHE]/git/github.com-PCRE2Project-pcre2/objects\n",
       "[START_DIR]/github-PCRE2Project-pcre2/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/github-PCRE2Project-pcre2",
@@ -7043,7 +7043,7 @@
     "name": "pcre2.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/github.googlesource.com-PCRE2Project-pcre2/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/github.com-PCRE2Project-pcre2/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -10081,7 +10081,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/fuchsia-third_party-bzip2\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/bzip2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-libffi\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libffi\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-pixman\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/pixman\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-qemu\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/qemu\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-sdl\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/sdl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/github-PCRE2Project-pcre2\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://github.googlesource.com/PCRE2Project/pcre2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/gitlab-GNOME-glib\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://gitlab.gnome.org/GNOME/glib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/qemu-libslirp\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://qemu.googlesource.com/libslirp\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/fuchsia-third_party-bzip2\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/bzip2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-libffi\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libffi\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-pixman\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/pixman\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-qemu\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/qemu\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/fuchsia-third_party-sdl\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/sdl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/github-PCRE2Project-pcre2\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://github.com/PCRE2Project/pcre2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/gitlab-GNOME-glib\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://gitlab.gnome.org/GNOME/glib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/qemu-libslirp\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://qemu.googlesource.com/libslirp\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]/qemu/install/source_manifest.json"
     ],
     "infra_step": true,
@@ -10121,7 +10121,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/github-PCRE2Project-pcre2\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://github.googlesource.com/PCRE2Project/pcre2\",@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://github.com/PCRE2Project/pcre2\",@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
