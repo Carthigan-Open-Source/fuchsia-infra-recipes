@@ -171,7 +171,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             host=gerrit_host,
             notify="NONE",
             ok_ret="any",
-            on_behalf_of=str(change["owner"]["_account_id"]),
+            on_behalf_of=change["owner"]["_account_id"],
             timeout=GERRIT_TIMEOUT,
         )
 

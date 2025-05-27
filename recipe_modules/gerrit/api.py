@@ -197,7 +197,7 @@ class GerritApi(recipe_api.RecipeApi):
             assert notify in ("NONE", "OWNER", "OWNER_REVIEWERS", "ALL")
             input_json["input"]["notify"] = notify
         if on_behalf_of:
-            input_json["input"]["on_behalf_of"] = on_behalf_of
+            input_json["input"]["on_behalf_of"] = str(on_behalf_of)
 
         if not tag:
             parts = [
