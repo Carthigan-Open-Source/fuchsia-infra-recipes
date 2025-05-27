@@ -118,8 +118,8 @@ def RunSteps(api, props):
     ).json.output
 
     if not resolved:
-        for old, new in repo_hashes.values():
-            if old != new:
+        for old_rev, new_rev in repo_hashes.values():
+            if old_rev != new_rev:
                 api.git_roll_util.raise_backwards_roll_error(old_rev, new_rev)
         api.step.empty("nothing to roll", step_text="manifests up-to-date")
         return api.auto_roller.nothing_to_roll()
