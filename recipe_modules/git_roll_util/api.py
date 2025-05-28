@@ -287,6 +287,12 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                 new_revision=log[-1]["id"],
             )
 
+            old_pres = self.m.step.empty("old revision").presentation
+            old_pres.step_summary_text = roll.old_revision
+
+            new_pres = self.m.step.empty("new revision").presentation
+            new_pres.step_summary_text = roll.new_revision
+
             found_change_number = False
             for i, commit in enumerate(log):
                 cmt = Commit(

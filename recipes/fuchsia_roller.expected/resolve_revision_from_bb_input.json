@@ -811,6 +811,22 @@
   },
   {
     "cmd": [],
+    "name": "get gerrit change numbers for fuchsia.old revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@83a7614b3b60951511be50db1b9561daff4bb447@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get gerrit change numbers for fuchsia.new revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@363caa907186de786cb5292cd1ab7245da954815@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
