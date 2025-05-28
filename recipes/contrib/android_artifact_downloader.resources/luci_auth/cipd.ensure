@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/tools/luci-auth/${platform} git_revision:14c1dfd95e07b23eeaff304bd29a2eb80b06fe0b
+infra/tools/luci-auth/${platform} git_revision:14c3619c125ef90fda7c14b80dc29aedcfa421cb
