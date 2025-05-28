@@ -100,6 +100,9 @@ DEFAULT_LLVM_REPO = "https://llvm.googlesource.com/llvm-project"
 
 RUST_INSTEADOF_MAP = {
     "https://github.com/rust-lang": "https://rust.googlesource.com/rust-lang",
+    # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches
+    # that are unaffected by this issue.
+    "https://github.com/rust-lang/Enzyme.git": "https://rust.googlesource.com/rust-lang/enzyme",
     "https://github.com/rust-embedded/book.git": "https://rust.googlesource.com/rust-embedded/book",
     "https://github.com/EnzymeAD/Enzyme.git": "https://rust.googlesource.com/EnzymeAD/Enzyme",
 }
