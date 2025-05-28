@@ -86,9 +86,7 @@ def RunSteps(api, props):
             )
 
     # Download all artifacts from the build.
-    download_root = api.path.cleanup_dir / bid
-    api.file.ensure_directory("ensure download dir", download_root)
-
+    download_root = api.path.mkdtemp(bid)
     args = [
         luci_auth,
         "context",
@@ -114,20 +112,11 @@ def RunSteps(api, props):
 
     # Apply transformations to downloaded artifacts to shape them for upload
     # to CIPD.
-    pkg_to_path = {}
-    for cipd_path in props.cipd_pkg_paths:
-        pkg_root = api.path.cleanup_dir.joinpath(cipd_path.replace("/", "_"))
-        api.file.ensure_directory(f"ensure CIPD dir {pkg_root}", pkg_root)
-        pkg_to_path[cipd_path] = pkg_root
+    pkg_to_path = {
+        pkg: api.path.mkdtemp(pkg.replace("/", "-")) for pkg in props.cipd_pkg_paths
+    }
 
     apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
-
-    for pkg, path in pkg_to_path.items():
-        api.file.listdir(
-            f"list files to be uploaded for {pkg}",
-            path,
-            test_data=["foo", "bin/bar", "baz.zip"],
-        )
 
     upload_service = "cas" if props.dry_run else "cipd"
     with api.step.nest(f"upload packages to {upload_service}"):
@@ -217,11 +206,8 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
             file_src = api.path.join(download_root, artifact.target, fp)
 
             if artifact.extract:
-                ext_root = api.path.cleanup_dir / f"{artifact.target}_{fp}"
+                ext_root = api.path.mkdtemp(f"{artifact.target}_{fp}")
 
-                api.file.ensure_directory(
-                    f"ensure extraction directory {ext_root}", ext_root
-                )
                 api.archive.extract(
                     f"extract {fp}",
                     archive_file=file_src,
