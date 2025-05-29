@@ -434,20 +434,17 @@ exec {wrapped_command} "$@\"
                     ],
                 )
 
-                # Upload to CAS for debugging. These files are very large, so
-                # uploading to CAS is significantly faster than uploading to
-                # Logdog as a recipe would normally do, since it avoids reading
-                # the file into memory in recipes.
-                if rpl_paths:
-                    self.m.cas_util.upload(
-                        working_dir,
-                        upload_paths=rpl_paths,
-                        step_name="upload detailed reproxy logs to cas",
-                    )
-
-                pres.properties["rpl_files"] = [
-                    self.m.path.basename(p) for p in rpl_paths
-                ]
+                # More than 1 rpl file is likely a bug but we can punt until
+                # that breaks someone.
+                rpl_filenames = []
+                for p in rpl_paths:
+                    self.m.path.mock_add_paths(p)
+                    # Not all builds use rbe, so it might not exist.
+                    if self.m.path.exists(p):
+                        # Read the log so it shows up in Milo for debugging.
+                        self.m.file.read_text(f"read {self.m.path.basename(p)}", p)
+                        rpl_filenames.append(self.m.path.basename(p))
+                pres.properties["rpl_files"] = rpl_filenames
 
                 self._upload_metrics(working_dir=working_dir)
                 try:
