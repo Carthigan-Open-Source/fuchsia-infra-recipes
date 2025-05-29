@@ -36,20 +36,17 @@ message InputProperties {
   // The Android branch to download the artifacts from.
   string git_branch = 1;
 
-  // An array of CIPD packages to be uploaded.
-  repeated string cipd_pkg_paths = 2;
-
   // An array of specifications designating which artifacts to fetch, bundle
   // and upload to CIPD.
-  repeated AndroidBuildArtifactSpec artifact_specs = 3;
+  repeated AndroidBuildArtifactSpec artifact_specs = 2;
 
   // If dry_run is enabled, the recipe will force a build but not upload to
   // CIPD.
-  bool dry_run = 4;
+  bool dry_run = 3;
 
   // A patch version to append to the `bid` tag of uploaded CIPD packages. This
   // version should be incremented whenever making a change to the
   // `artifact_specs` that should take effect even when the published artifacts
   // haven't changed.
-  int64 patch_version = 5;
+  int64 patch_version = 4;
 }
