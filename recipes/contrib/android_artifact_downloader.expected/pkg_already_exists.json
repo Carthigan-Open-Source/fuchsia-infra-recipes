@@ -288,7 +288,7 @@
     "cmd": [
       "cipd",
       "search",
-      "path/to/pkg/",
+      "path/to/pkg",
       "-tag",
       "bid:1234567",
       "-json-output",
@@ -307,14 +307,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1234567",
+    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/pkg/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/pkg\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -325,7 +325,7 @@
     "cmd": [
       "cipd",
       "search",
-      "path/to/pkg2/",
+      "path/to/pkg2",
       "-tag",
       "bid:1234567",
       "-json-output",
@@ -344,14 +344,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg2/ bid:1234567",
+    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg2 bid:1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/pkg2/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"path/to/pkg2\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",

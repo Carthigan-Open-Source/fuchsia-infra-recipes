@@ -76,9 +76,11 @@ def RunSteps(api, props):
     if props.patch_version:
         cipd_tag = f"{props.patch_version}@{cipd_tag}"
 
+    all_cipd_packages = sorted({spec.cipd_path for spec in props.artifact_specs})
+
     if not props.dry_run:
         # Search CIPD packages to see if we've built for this bid already.
-        found_build = check_if_build_exists(api, cipd_tag, props.cipd_pkg_paths)
+        found_build = check_if_build_exists(api, cipd_tag, all_cipd_packages)
         if found_build:
             return RawResult(
                 status=common.SUCCESS,
@@ -113,7 +115,7 @@ def RunSteps(api, props):
     # Apply transformations to downloaded artifacts to shape them for upload
     # to CIPD.
     pkg_to_path = {
-        pkg: api.path.mkdtemp(pkg.replace("/", "-")) for pkg in props.cipd_pkg_paths
+        pkg: api.path.mkdtemp(pkg.replace("/", "-")) for pkg in all_cipd_packages
     }
 
     apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
@@ -134,7 +136,7 @@ def RunSteps(api, props):
 
     return RawResult(
         status=common.SUCCESS,
-        summary_markdown=f"successfully uploaded packages to {upload_service}: {props.cipd_pkg_paths}.",
+        summary_markdown=f"successfully uploaded packages to {upload_service}: {all_cipd_packages}.",
     )
 
 
@@ -253,21 +255,17 @@ def GenTests(api):
     def properties(**kwargs):
         defaults = {
             "git_branch": "android-branch",
-            "cipd_pkg_paths": [
-                "path/to/pkg/",
-                "path/to/pkg2/",
-            ],
             "artifact_specs": [
                 {
                     "target": "build-target",
-                    "cipd_path": "path/to/pkg/",
+                    "cipd_path": "path/to/pkg",
                     "file_path": "folder.zip",
                     "extract": True,
                     "extract_subdir": "secrets/",
                 },
                 {
                     "target": "build-target",
-                    "cipd_path": "path/to/pkg/",
+                    "cipd_path": "path/to/pkg2",
                     "file_path": "bin/binary",
                     "make_executable": True,
                 },
@@ -279,7 +277,7 @@ def GenTests(api):
         api.buildbucket_util.test("basic")
         + properties(patch_version=1)
         + api.step_data(
-            "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1@1234567",
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1@1234567",
             api.cipd.example_search("path/to/pkg", []),
         )
     )

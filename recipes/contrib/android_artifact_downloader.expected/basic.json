@@ -288,7 +288,7 @@
     "cmd": [
       "cipd",
       "search",
-      "path/to/pkg/",
+      "path/to/pkg",
       "-tag",
       "bid:1@1234567",
       "-json-output",
@@ -307,7 +307,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg/ bid:1@1234567",
+    "name": "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1@1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -392,7 +392,7 @@
   },
   {
     "cmd": [],
-    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg/ package",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -420,7 +420,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg/ package.list files in [CLEANUP]/build-target_folder.zip_tmp_1/secrets",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg package.list files in [CLEANUP]/build-target_folder.zip_tmp_1/secrets",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip_tmp_1/secrets/baz.zip@@@",
@@ -438,7 +438,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/build-target_folder.zip_tmp_1/secrets/baz.zip",
-      "[CLEANUP]/path-to-pkg-_tmp_1/baz.zip"
+      "[CLEANUP]/path-to-pkg_tmp_1/baz.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -453,7 +453,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg/ package.move [CLEANUP]/build-target_folder.zip_tmp_1/secrets/baz.zip to path/to/pkg/ package",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg package.move [CLEANUP]/build-target_folder.zip_tmp_1/secrets/baz.zip to path/to/pkg package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -467,7 +467,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/build-target_folder.zip_tmp_1/secrets/bin/bar",
-      "[CLEANUP]/path-to-pkg-_tmp_1/bar"
+      "[CLEANUP]/path-to-pkg_tmp_1/bar"
     ],
     "infra_step": true,
     "luci_context": {
@@ -482,7 +482,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg/ package.move [CLEANUP]/build-target_folder.zip_tmp_1/secrets/bin/bar to path/to/pkg/ package",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg package.move [CLEANUP]/build-target_folder.zip_tmp_1/secrets/bin/bar to path/to/pkg package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -496,7 +496,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/build-target_folder.zip_tmp_1/secrets/foo",
-      "[CLEANUP]/path-to-pkg-_tmp_1/foo"
+      "[CLEANUP]/path-to-pkg_tmp_1/foo"
     ],
     "infra_step": true,
     "luci_context": {
@@ -511,7 +511,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg/ package.move [CLEANUP]/build-target_folder.zip_tmp_1/secrets/foo to path/to/pkg/ package",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip_tmp_1/secrets to path/to/pkg package.move [CLEANUP]/build-target_folder.zip_tmp_1/secrets/foo to path/to/pkg package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -526,7 +526,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CLEANUP]/path-to-pkg-_tmp_1/bin"
+      "[CLEANUP]/path-to-pkg2_tmp_1/bin"
     ],
     "infra_step": true,
     "luci_context": {
@@ -541,7 +541,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.ensure destination [CLEANUP]/path-to-pkg-_tmp_1/bin/binary",
+    "name": "apply transformations to downloaded files.ensure destination [CLEANUP]/path-to-pkg2_tmp_1/bin/binary",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -585,7 +585,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/1234567_tmp_1/build-target/bin/binary",
-      "[CLEANUP]/path-to-pkg-_tmp_1/bin/binary"
+      "[CLEANUP]/path-to-pkg2_tmp_1/bin/binary"
     ],
     "infra_step": true,
     "luci_context": {
@@ -600,7 +600,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.move bin/binary to path/to/pkg/ package",
+    "name": "apply transformations to downloaded files.move bin/binary to path/to/pkg2 package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -611,12 +611,12 @@
   },
   {
     "cmd": [],
-    "name": "upload packages to cipd.path/to/pkg/",
+    "name": "upload packages to cipd.path/to/pkg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@bid@\"1@1234567\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"path/to/pkg/\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"path/to/pkg\"@@@"
     ]
   },
   {
@@ -624,9 +624,9 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/pkg.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"path/to/pkg/\", \"root\": \"[CLEANUP]/path-to-pkg-_tmp_1\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/to.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"path/to/pkg\", \"root\": \"[CLEANUP]/path-to-pkg_tmp_1\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_1/pkg.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_1/to.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -645,13 +645,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.path/to/pkg/.build path/to/pkg/",
+    "name": "upload packages to cipd.path/to/pkg.build path/to/pkg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -661,7 +661,7 @@
     "cmd": [
       "cipd",
       "search",
-      "path/to/pkg/",
+      "path/to/pkg",
       "-tag",
       "bid:1@1234567",
       "-json-output",
@@ -680,7 +680,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.path/to/pkg/.cipd search path/to/pkg/ bid:1@1234567",
+    "name": "upload packages to cipd.path/to/pkg.cipd search path/to/pkg bid:1@1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -693,7 +693,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_1/pkg.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_1/to.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -716,27 +716,27 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.path/to/pkg/.register path/to/pkg/",
+    "name": "upload packages to cipd.path/to/pkg.register path/to/pkg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@path/to/pkg/@https://chrome-infra-packages.appspot.com/p/path/to/pkg//+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@path/to/pkg@https://chrome-infra-packages.appspot.com/p/path/to/pkg/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload packages to cipd.path/to/pkg2/",
+    "name": "upload packages to cipd.path/to/pkg2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@bid@\"1@1234567\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"path/to/pkg2/\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"path/to/pkg2\"@@@"
     ]
   },
   {
@@ -744,9 +744,9 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/pkg2.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"path/to/pkg2/\", \"root\": \"[CLEANUP]/path-to-pkg2-_tmp_1\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/to.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"path/to/pkg2\", \"root\": \"[CLEANUP]/path-to-pkg2_tmp_1\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_2/pkg2.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_2/to.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -765,13 +765,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.path/to/pkg2/.build path/to/pkg2/",
+    "name": "upload packages to cipd.path/to/pkg2.build path/to/pkg2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg2/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -781,7 +781,7 @@
     "cmd": [
       "cipd",
       "search",
-      "path/to/pkg2/",
+      "path/to/pkg2",
       "-tag",
       "bid:1@1234567",
       "-json-output",
@@ -800,7 +800,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.path/to/pkg2/.cipd search path/to/pkg2/ bid:1@1234567",
+    "name": "upload packages to cipd.path/to/pkg2.cipd search path/to/pkg2 bid:1@1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -813,7 +813,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_2/pkg2.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_2/to.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -836,21 +836,21 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.path/to/pkg2/.register path/to/pkg2/",
+    "name": "upload packages to cipd.path/to/pkg2.register path/to/pkg2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg2/\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"path/to/pkg2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@path/to/pkg2/@https://chrome-infra-packages.appspot.com/p/path/to/pkg2//+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@path/to/pkg2@https://chrome-infra-packages.appspot.com/p/path/to/pkg2/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "successfully uploaded packages to cipd: ['path/to/pkg/', 'path/to/pkg2/']."
+    "summaryMarkdown": "successfully uploaded packages to cipd: ['path/to/pkg', 'path/to/pkg2']."
   }
 ]
