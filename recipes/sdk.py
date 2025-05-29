@@ -477,11 +477,9 @@ def run_upload_steps(
             "tags": cipd_metadata,
         }
         with api.step.nest("upload bazel SDK"):
-            # TODO(https://fxbug.dev/413105216): Require bazel_sdk_name to be
-            # set once builders have been updated to set it.
             core_cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
             pdk_cipd_pkg = f"{props.cipd_root}/sdk/pdk/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
-            if not props.bazel_sdk_name or props.bazel_sdk_name == "final_fuchsia_sdk":
+            if props.bazel_sdk_name == "final_fuchsia_sdk":
                 cipd_pkg = core_cipd_pkg
             elif props.bazel_sdk_name == "pdk_sdk":
                 cipd_pkg = pdk_cipd_pkg
@@ -492,12 +490,7 @@ def run_upload_steps(
             if props.is_release_version:
                 api.cipd_util.upload_package(cipd_pkg, bazel_sdk_path, **cipd_kwargs)
             else:
-                # TODO(https://fxbug.dev/413105216): Add both core and pdk
-                # paths until scripts and builder configs are updated to use the
-                # new path.
-                bazel_sdk_digest = api.cas_util.upload(bazel_sdk_path)
-                package_overrides[core_cipd_pkg] = bazel_sdk_digest
-                package_overrides[pdk_cipd_pkg] = bazel_sdk_digest
+                package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
 
         # Only upload rules_fuchsia if we are uploading the bazel sdk
         with api.step.nest("upload rules_fuchsia"):
