@@ -405,7 +405,7 @@
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"unmergeable\\\": true}}}}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\"}}}}}\"@@@"
     ]
   },
   {

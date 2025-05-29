@@ -45,7 +45,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     Gerrit project.config permissions required by service accounts that submit
       - labelAs-Commit-Queue
       - labelAs-Fuchsia-Auto-Submit
+      - rebase
     """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Cache mergeability results in memory instead of in builder state so
+        # that trivial rebases get retried on every new auto-submit build in
+        # case a previous failure was spurious, e.g. failed due to a Gerrit
+        # outage or some other reason besides a merge conflict.
+        self._mergeability_cache = {}
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
@@ -221,9 +230,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     def _attempt_conflict_resolution(
         self,
+        revision: str,
         change: Change,
         gerrit_host: str,
-        change_state: state_pb.ChangeState,
         dry_run: bool,
     ) -> bool:
         """Try to resolve trivial merge conflicts, if any.
@@ -231,11 +240,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         Returns True if the change was already mergeable or becomes mergeable
         after conflict resolution, false if it's not mergeable.
         """
-        if change_state.unmergeable:
-            return False
-        mergeable = self._attempt_conflict_resolution_impl(change, gerrit_host, dry_run)
-        change_state.unmergeable = not mergeable
-        return mergeable
+        if revision not in self._mergeability_cache:
+            self._mergeability_cache[revision] = self._attempt_conflict_resolution_impl(
+                change, gerrit_host, dry_run
+            )
+        return self._mergeability_cache[revision]
 
     def _attempt_conflict_resolution_impl(
         self, change: Change, gerrit_host: str, dry_run: bool
@@ -363,7 +372,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     continue
 
                 if not self._attempt_conflict_resolution(
-                    change, gerrit_host, change_state, dry_run
+                    current_rev, change, gerrit_host, dry_run
                 ):
                     # If automatic merge conflict resolution fails, that means
                     # there's a true merge conflict that must be resolved

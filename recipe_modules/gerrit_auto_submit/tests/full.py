@@ -102,30 +102,6 @@ def GenTests(api):
         + api.gerrit_auto_submit.cq_success()
     )
 
-    yield (
-        test("state_unmergeable")
-        + api.gerrit_auto_submit.options()
-        + builder_state(
-            state_pb.BuilderState(
-                host_states={
-                    "fuchsia-review.googlesource.com": state_pb.HostState(
-                        change_states={
-                            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": state_pb.ChangeState(
-                                last_action_time=timestamp_pb2.Timestamp().FromDatetime(
-                                    now - datetime.timedelta(minutes=1)
-                                ),
-                                submit_attempts=1,
-                                unmergeable=True,
-                            ),
-                        },
-                    )
-                }
-            )
-        )
-        + api.gerrit_auto_submit.changes_query_test_data()
-        + api.gerrit_auto_submit.changes_submitted_together_test_data()
-    )
-
     previous_state_attempts = state_pb.BuilderState(
         host_states={
             "fuchsia-review.googlesource.com": state_pb.HostState(
@@ -212,15 +188,19 @@ def GenTests(api):
             max_attempts=4,
         )
         + api.properties(dry_run=True)
-        + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="fuchsia")
-        + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="test")
         + api.gerrit_auto_submit.changes_query_test_data(gerrit_host="fuchsia")
-        + api.gerrit_auto_submit.changes_query_test_data(gerrit_host="test")
+        + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="fuchsia")
         + api.gerrit_auto_submit.changes_submitted_together_test_data(
             gerrit_host="fuchsia"
         )
+        + api.gerrit_auto_submit.changes_query_test_data(
+            gerrit_host="test", change_num=1234, revision="abcdef"
+        )
+        + api.gerrit_auto_submit.mergeable_test_data(
+            gerrit_host="test", change_num=1234
+        )
         + api.gerrit_auto_submit.changes_submitted_together_test_data(
-            gerrit_host="test"
+            gerrit_host="test", change_num=1234
         )
     )
 

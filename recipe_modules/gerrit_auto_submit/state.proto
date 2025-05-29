@@ -28,9 +28,4 @@ message ChangeState {
   google.protobuf.Timestamp last_action_time = 2;
   // The last time this revision was seen as eligible for auto-submission.
   google.protobuf.Timestamp last_seen_time = 3;
-  // Whether Gerrit considers the revision unmergeable. This is a negative bool
-  // rather than a positive bool because the recipe treats "unset" and
-  // "mergeable" as the same (re-check mergeability in either case) whereas only
-  // the "non-mergeable" case needs to be handled differently.
-  bool unmergeable = 4;
 }
