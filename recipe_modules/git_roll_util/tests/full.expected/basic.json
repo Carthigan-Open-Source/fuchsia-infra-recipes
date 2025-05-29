@@ -245,7 +245,7 @@
     "name": "get gerrit change numbers for foobar.old revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@83a7614b3b60951511be50db1b9561daff4bb447@@@"
+      "@@@STEP_SUMMARY_TEXT@255c6325c4c654e17e6b35142e3912c86f1718f2@@@"
     ]
   },
   {
@@ -253,7 +253,7 @@
     "name": "get gerrit change numbers for foobar.new revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@363caa907186de786cb5292cd1ab7245da954815@@@"
+      "@@@STEP_SUMMARY_TEXT@3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@"
     ]
   },
   {
@@ -501,7 +501,7 @@
     "cmd": [],
     "name": "commit message",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar 83a7614..363caa9 (3 commits)@@@",
+      "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar 255c632..3e30158 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 0@@@",
       "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz-review.googlesource.com/c/test_repo/+/12345 fake A msg 1@@@",
@@ -509,9 +509,9 @@
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: http://foobaz.googlesource.com/test_repo@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 83a7614b3b6095..363caa907186de@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 255c6325c4c654..3e30158f2a7cac@@@",
       "@@@STEP_LOG_END@commit message@@@",
-      "@@@SET_BUILD_PROPERTY@rolls@[{\"name\": \"foobar\", \"new\": \"363caa907186de786cb5292cd1ab7245da954815\", \"old\": \"83a7614b3b60951511be50db1b9561daff4bb447\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@rolls@[{\"name\": \"foobar\", \"new\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\", \"old\": \"255c6325c4c654e17e6b35142e3912c86f1718f2\", \"remote\": \"http://foobaz.googlesource.com/test_repo\"}]@@@"
     ]
   },
   {

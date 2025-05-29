@@ -787,7 +787,7 @@
     "name": "get gerrit change numbers for fuchsia.old revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@83a7614b3b60951511be50db1b9561daff4bb447@@@"
+      "@@@STEP_SUMMARY_TEXT@8675a52c73c701cb0b2c48f5ed4a9058c624e6cd@@@"
     ]
   },
   {
@@ -795,7 +795,7 @@
     "name": "get gerrit change numbers for fuchsia.new revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@3380b83c11e029b7291c83c44e7b1ce09d465fd1@@@"
+      "@@@STEP_SUMMARY_TEXT@3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@"
     ]
   },
   {
@@ -1009,7 +1009,7 @@
   },
   {
     "cmd": [],
-    "name": "roll 3380b83c11e029b7291c83c44e7b1ce09d465fd1"
+    "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c"
   },
   {
     "cmd": [
@@ -1023,7 +1023,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "fuchsia=3380b83c11e029b7291c83c44e7b1ce09d465fd1",
+      "fuchsia=3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
       "stem"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
@@ -1039,7 +1039,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "roll 3380b83c11e029b7291c83c44e7b1ce09d465fd1.jiri edit",
+    "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.jiri edit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1049,7 +1049,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"3380b83c11e029b7291c83c44e7b1ce09d465fd1\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
@@ -1346,7 +1346,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia 83a7614..3380b83 (2 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 83a7614b3b6095..3380b83c11e029\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[roll] Roll fuchsia 8675a52..3e30158 (2 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 8675a52c73c701..3e30158f2a7cac\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a",
       "--no-verify"
     ],

@@ -283,8 +283,8 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             roll = Roll(
                 repo_url=repo_url,
                 repo_short_name=repo_short_name,
-                old_revision=log[0]["parents"][0],
-                new_revision=log[-1]["id"],
+                old_revision=log[-1]["parents"][0],
+                new_revision=log[0]["id"],
             )
 
             old_pres = self.m.step.empty("old revision").presentation

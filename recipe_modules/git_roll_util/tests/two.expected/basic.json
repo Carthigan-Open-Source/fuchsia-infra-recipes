@@ -245,7 +245,7 @@
     "name": "get gerrit change numbers for foobar1.old revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@83a7614b3b60951511be50db1b9561daff4bb447@@@"
+      "@@@STEP_SUMMARY_TEXT@255c6325c4c654e17e6b35142e3912c86f1718f2@@@"
     ]
   },
   {
@@ -253,7 +253,7 @@
     "name": "get gerrit change numbers for foobar1.new revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@363caa907186de786cb5292cd1ab7245da954815@@@"
+      "@@@STEP_SUMMARY_TEXT@3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@"
     ]
   },
   {
@@ -622,7 +622,7 @@
     "name": "get gerrit change numbers for foobar2.old revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@83a7614b3b60951511be50db1b9561daff4bb447@@@"
+      "@@@STEP_SUMMARY_TEXT@255c6325c4c654e17e6b35142e3912c86f1718f2@@@"
     ]
   },
   {
@@ -630,7 +630,7 @@
     "name": "get gerrit change numbers for foobar2.new revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@363caa907186de786cb5292cd1ab7245da954815@@@"
+      "@@@STEP_SUMMARY_TEXT@3e30158f2a7caccb7a9f6632a60011e7a44e1e5c@@@"
     ]
   },
   {
@@ -756,12 +756,12 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar1, foobar2@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@foobar1 83a7614..363caa9 (3 commits)@@@",
+      "@@@STEP_LOG_LINE@commit message@foobar1 255c632..3e30158 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz/ctest_repo_1/+/12345 fake A msg 0@@@",
       "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz/ctest_repo_1/+/12345 fake A msg 1@@@",
       "@@@STEP_LOG_LINE@commit message@363caa9:https://foobaz/ctest_repo_1/+/12345 fake A msg 2@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
-      "@@@STEP_LOG_LINE@commit message@foobar2 83a7614..363caa9 (3 commits)@@@",
+      "@@@STEP_LOG_LINE@commit message@foobar2 255c632..3e30158 (3 commits)@@@",
       "@@@STEP_LOG_LINE@commit message@3e30158:https://foobaz/ctest_repo_2/+/12345 fake A msg 0@@@",
       "@@@STEP_LOG_LINE@commit message@3380b83:https://foobaz/ctest_repo_2/+/12345 fake A msg 1@@@",
       "@@@STEP_LOG_LINE@commit message@363caa9:https://foobaz/ctest_repo_2/+/12345 fake A msg 2@@@",
@@ -769,9 +769,9 @@
       "@@@STEP_LOG_LINE@commit message@test comment@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo_1@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 83a7614b3b6095..363caa907186de@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 255c6325c4c654..3e30158f2a7cac@@@",
       "@@@STEP_LOG_LINE@commit message@Rolled-Repo: test_repo_2@@@",
-      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 83a7614b3b6095..363caa907186de@@@",
+      "@@@STEP_LOG_LINE@commit message@Rolled-Commits: 255c6325c4c654..3e30158f2a7cac@@@",
       "@@@STEP_LOG_END@commit message@@@"
     ]
   },
