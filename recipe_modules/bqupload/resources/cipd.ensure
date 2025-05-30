@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/tools/bqupload/${platform} git_revision:84cdfc9415e1a49ad641fce3b8420c3b32c6816e
+infra/tools/bqupload/${platform} git_revision:f4807b6de033c7e826a872b588540601a27f4b75
