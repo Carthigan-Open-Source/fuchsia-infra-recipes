@@ -154,6 +154,7 @@ def RunSteps(api, props):
         host_platform,
         use_breakpad,
         use_upstream_stage0,
+        allow_stage0_fallback=props.allow_fallback_stage0_to_integration,
         stage1_clang_revision=(
             f"git_revision:{props.llvm_revision}"
             if props.llvm_revision and props.use_prod_clang
@@ -708,6 +709,7 @@ def fetch_cipd_packages(
     host_platform,
     use_breakpad,
     use_upstream_stage0,
+    allow_stage0_fallback=False,
     stage1_clang_revision=None,
 ):
     with api.step.nest("ensure_packages"):
@@ -725,7 +727,7 @@ def fetch_cipd_packages(
             if not api.platform.is_win:
                 pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
 
-            if use_upstream_stage0:  # pragma: no cover
+            def add_legacy_sysroot(pkgs):
                 # with upstream's stage0, you need to use this old sysroot version
                 # because it contains libgcc_s (https://fxbug.dev/108193)
                 legacy_sysroot_tag = (
@@ -734,17 +736,49 @@ def fetch_cipd_packages(
                 pkgs.add_package(
                     "fuchsia/third_party/sysroot/linux", legacy_sysroot_tag, "linux"
                 )
+
+            if use_upstream_stage0:  # pragma: no cover
+                add_legacy_sysroot(pkgs)
             else:
                 pkgs.add_package(
                     "fuchsia/third_party/sysroot/linux", "integration", "linux"
                 )
-
                 host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
                     "arm64-apple-darwin", "aarch64-apple-darwin"
                 )
-                search_and_wait_for_stage0(
-                    api, pkgs, host_platform, host_triple, stage0_rust_commit_hash
-                )
+                if not search_and_wait_for_stage0(
+                    api,
+                    pkgs,
+                    host_platform,
+                    host_triple,
+                    stage0_rust_commit_hash,
+                    10 if not allow_stage0_fallback else 1,
+                ):
+                    if allow_stage0_fallback:
+                        instance = api.cipd.describe(
+                            f"fuchsia/third_party/rust/host/{host_platform}",
+                            "integration",
+                            test_data_tags=[
+                                "git_revisions:" + "a" * 40 + "," + "b" * 40
+                            ],
+                        )
+                        integration_tag = "integration"
+                        for entry in instance.tags:
+                            if entry.tag.startswith("git_revisions:"):
+                                integration_tag = entry.tag
+                                break
+                        pkgs.add_package(
+                            f"fuchsia/third_party/rust/host/{host_platform}",
+                            integration_tag,
+                            "stage0",
+                        )
+                        pkgs.add_package(
+                            f"fuchsia/third_party/rust/target/{host_triple}",
+                            integration_tag,
+                            "stage0",
+                        )
+                    else:
+                        raise api.step.StepFailure("No stage0 package found")
 
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/focal", "latest", "ubuntu20.04"
@@ -763,7 +797,7 @@ def fetch_cipd_packages(
 
 
 def search_and_wait_for_stage0(
-    api, pkgs, host_platform, host_triple, stage0_rust_commit_hash
+    api, pkgs, host_platform, host_triple, stage0_rust_commit_hash, wait_iteration
 ):
     def search_and_add_stage0(pkgs, tag_name):
         results = api.cipd.search(
@@ -784,13 +818,14 @@ def search_and_wait_for_stage0(
             return True
         return False
 
-    for _ in range(10):
+    for i in range(wait_iteration):
         if search_and_add_stage0(pkgs, "git_revision"):
-            return
+            return True
         if search_and_add_stage0(pkgs, "rust_stage0_toolchain_revision"):
-            return
-        api.time.sleep(secs=5 * 60, with_step=True)
-    raise api.step.StepFailure("No stage0 package found")
+            return True
+        if i != wait_iteration - 1:
+            api.time.sleep(secs=5 * 60, with_step=True)
+    return False
 
 
 def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend):
@@ -1452,3 +1487,24 @@ endif()"""
             iteration=i,
         )
     yield failed_stage0_lookup_test
+
+    fallback_stage0_test = (
+        api.buildbucket_util.test(
+            "fallback_stage0_test", repo="third_party/rust", status="SUCCESS"
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(
+            use_upstream_stage0=False, allow_fallback_stage0_to_integration=True
+        )
+        + stage0_test_data(
+            "linux", "amd64" if arch == "intel" else "arm64", "git_revision", 0
+        )
+        + stage0_test_data(
+            "linux",
+            "amd64" if arch == "intel" else "arm64",
+            "rust_stage0_toolchain_revision",
+            0,
+        )
+    )
+    yield fallback_stage0_test

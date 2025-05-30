@@ -1851,13 +1851,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure_packages.sleep 300 (10)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
       "humanReason": "No stage0 package found"
