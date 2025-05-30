@@ -125,7 +125,9 @@ def RunSteps(api, props):
         return api.auto_roller.nothing_to_roll()
 
     commits_by_remote = collections.defaultdict(list)
-    for roll in resolved:
+    # Resolved output is in the order in which commits should be rolled, which
+    # is the opposite of the normal reverse-chronological log order.
+    for roll in reversed(resolved):
         for remote, commits in roll.items():
             commits_by_remote[remote].extend(commits)
 
@@ -326,11 +328,10 @@ def GenTests(api):
         )
         + resolve_roll_data(
             [
-                {
-                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
-                        "A", n=2, add_change_id=True
-                    )
-                }
+                {"https://fuchsia.googlesource.com/fuchsia": [commit]}
+                for commit in reversed(
+                    api.gitiles.log_data("A", n=4, add_change_id=True)
+                )
             ]
         )
         + api.auto_roller.success()
