@@ -561,6 +561,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://foo.googlesource.com/foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -637,6 +638,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"bar\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://foo.googlesource.com/bar\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"a82345\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",

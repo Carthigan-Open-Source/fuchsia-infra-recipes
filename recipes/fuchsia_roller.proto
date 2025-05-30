@@ -34,6 +34,9 @@ message InputProperties {
     // If no revision or ref is specified in the build input, resolve and roll
     // to this ref. E.g. "refs/heads/main".
     string default_ref = 4;
+    // Whether to also update the corresponding submodule with the same path and
+    // remote as the Jiri project.
+    bool update_submodule = 5;
   }
 
   repeated Repository repos_to_roll = 5;
