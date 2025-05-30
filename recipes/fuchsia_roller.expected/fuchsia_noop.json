@@ -561,7 +561,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"path\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
