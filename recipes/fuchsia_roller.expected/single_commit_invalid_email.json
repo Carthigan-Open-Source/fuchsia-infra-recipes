@@ -562,6 +562,7 @@
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://origin-host-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"path\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -991,6 +992,43 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--list",
+      "--file",
+      ".gitmodules"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.list submodules",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

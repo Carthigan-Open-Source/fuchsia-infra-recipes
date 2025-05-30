@@ -70,6 +70,7 @@ def RunSteps(api, props):
     )
 
     repos_by_remote = {}
+    paths_by_remote = {}
 
     repo_hashes = {}
     for repo in props.repos_to_roll:
@@ -84,6 +85,9 @@ def RunSteps(api, props):
         roll_from_repo = origin_manifest_element.get("remote")
         if not roll_from_repo:
             raise api.step.StepFailure("manifest element missing 'remote' field")
+
+        if repo.element_type == "project":
+            paths_by_remote[roll_from_repo] = origin_manifest_element["path"]
 
         roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
@@ -102,7 +106,11 @@ def RunSteps(api, props):
         "fuchsia/infra/multi-repo-roll-resolver/${platform}",
     )
 
-    resolved = api.step(
+    # multi-repo-roll-resolver outputs a list of "rolls", each of which contains
+    # commits that must be rolled together. Each "roll" is a dictionary, and
+    # each key-value pair is a remote URL and a list of commits (in the gitiles
+    # log format) from that remote.
+    resolved: list[dict[str, list[dict]]] = api.step(
         "resolve rolls",
         [
             roll_resolver,
@@ -129,6 +137,8 @@ def RunSteps(api, props):
         for remote, commits in roll.items():
             commits_by_remote[remote].extend(commits)
 
+    # Convert from multi-repo-roll-resolver's output format to a list of lists
+    # of `Roll` objects.
     grouped_rolls = []
     if props.roll_options.force_submit:
         # Generate a separate roll CL for codependent group of commits to make
@@ -192,6 +202,13 @@ def RunSteps(api, props):
                 api.jiri.edit_manifest(
                     repo.manifest, projects=projects, imports=imports
                 )
+                if path := paths_by_remote.get(roll.repo_url):
+                    maybe_update_submodule(
+                        api,
+                        roll.repo_url,
+                        roll.new_revision,
+                        path,
+                    )
 
         author_override = api.git_roll_util.get_author_override(*group)
         commit_message = api.roll_commit_message.format(
@@ -209,6 +226,33 @@ def RunSteps(api, props):
     )
 
     return api.auto_roller.raw_result(change)
+
+
+def maybe_update_submodule(api, remote, new_revision, path):
+    """Update the submodule corresponding to a Jiri project.
+
+    If the Jiri project does not have a corresponding submodule (with the same
+    path and remote), this function does nothing.
+
+    This is a best effort at keeping submodules in fuchsia.git (which are used
+    by Code Search) in sync with Jiri project state. Manual Jiri project rolls
+    will still need the submodule-update builder to update the corresponding
+    submodule asynchronously in a separate change.
+    """
+    matching_submodules = [
+        name
+        for name, info in api.git.list_submodules().items()
+        if info["url"] == remote and info["path"] == path
+    ]
+    if not matching_submodules:
+        return
+    assert len(matching_submodules) == 1, matching_submodules
+    api.git(
+        "update submodule revision",
+        "update-index",
+        "--cacheinfo",
+        f"160000,{new_revision},{path}",
+    )
 
 
 def GenTests(api):
@@ -259,6 +303,7 @@ def GenTests(api):
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "revision": "123abc",
+                "path": ".",
             }
         )
         + resolve_roll_data(
@@ -292,6 +337,7 @@ def GenTests(api):
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "revision": "123abc",
+                "path": "path",
             }
         )
         # We should fall back to using gitiles to resolve the revision.
@@ -322,6 +368,7 @@ def GenTests(api):
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "revision": "123abc",
+                "path": "path",
             }
         )
         + resolve_roll_data(
@@ -332,6 +379,16 @@ def GenTests(api):
                     )
                 }
             ]
+        )
+        # Cover the submodule-updating logic.
+        + api.git.list_submodules(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.list submodules",
+            "\n".join(
+                [
+                    "submodule.fuchsia.url=https://fuchsia.googlesource.com/fuchsia",
+                    "submodule.fuchsia.path=path",
+                ]
+            ),
         )
         + api.auto_roller.success()
     )
@@ -345,6 +402,7 @@ def GenTests(api):
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "gerrithost": "https://origin-host-review.googlesource.com",
                 "revision": "123abc",
+                "path": "path",
             }
         )
         + resolve_roll_data(
@@ -385,6 +443,7 @@ def GenTests(api):
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "gerrithost": "https://origin-host-review.googlesource.com",
                 "revision": "123abc",
+                "path": "path",
             }
         )
         + resolve_roll_data(
@@ -410,6 +469,7 @@ def GenTests(api):
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "revision": "123abc",
+                "path": "path",
             }
         )
         + resolve_roll_data(
@@ -449,6 +509,7 @@ def GenTests(api):
                 "remote": "sso://fuchsia/fuchsia",
                 "gerrithost": "https://fuchsia-review.googlesource.com",
                 "revision": "123abc",
+                "path": "path",
             }
         )
         + resolve_roll_data(
@@ -473,6 +534,7 @@ def GenTests(api):
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "revision": DEFAULT_NEW_REV,
+                "path": "path",
             },
         )
         + resolve_roll_data([])
@@ -514,6 +576,7 @@ def GenTests(api):
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "revision": "newhash",
+                "path": "path",
             }
         )
         + resolve_roll_data([])
@@ -538,6 +601,7 @@ def GenTests(api):
             {
                 "remote": "https://foo.googlesource.com/foo",
                 "revision": "123abc",
+                "path": "foo",
             },
             element_name="foo",
         )
@@ -545,6 +609,7 @@ def GenTests(api):
             {
                 "remote": "https://foo.googlesource.com/bar",
                 "revision": "a82345",
+                "path": "bar",
             },
             element_name="bar",
         )
@@ -584,6 +649,7 @@ def GenTests(api):
             {
                 "remote": "https://foo.googlesource.com/foo",
                 "revision": "123abc",
+                "path": "foo",
             },
             element_name="foo",
         )
@@ -591,6 +657,7 @@ def GenTests(api):
             {
                 "remote": "https://foo.googlesource.com/bar",
                 "revision": "a82345",
+                "path": "bar",
             },
             element_name="bar",
         )
