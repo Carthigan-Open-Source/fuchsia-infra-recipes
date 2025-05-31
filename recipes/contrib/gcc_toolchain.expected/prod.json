@@ -1670,6 +1670,40 @@
     "timeout": 1200.0
   },
   {
+    "cmd": [
+      "git",
+      "-C",
+      "[START_DIR]/binutils-gdb",
+      "apply",
+      "--verbose",
+      "RECIPE[fuchsia::contrib/gcc_toolchain].resources/0001-ld-Don-t-disable-shared-pie-support-for-riscv-elf.patch"
+    ],
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply 0001-ld-Don-t-disable-shared-pie-support-for-riscv-elf.patch",
+    "timeout": 1200.0
+  },
+  {
     "cmd": [],
     "name": "ensure source prerequisites"
   },

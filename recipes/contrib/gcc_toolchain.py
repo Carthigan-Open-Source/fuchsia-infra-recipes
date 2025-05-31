@@ -50,6 +50,10 @@ BINUTILS_PREREQS = {
     pkg: version for pkg, version in GCC_PREREQS.items() if pkg in ["gmp", "mpfr"]
 }
 
+BINUTILS_PATCHES = [
+    "0001-ld-Don-t-disable-shared-pie-support-for-riscv-elf.patch",
+]
+
 GCC_PATCHES = [
     "0001-libiberty-Make-safe-ctype.h-safe-in-C++.patch",
 ]
@@ -107,15 +111,19 @@ def RunSteps(api, props):
     )
     gcc_pkgversion = f"{GCC_GIT} {gcc_revision}"
 
-    for patch in [api.resource(patch) for patch in GCC_PATCHES]:
-        api.git(
-            f"apply {api.path.basename(patch)}",
-            "-C",
-            gcc_dir,
-            "apply",
-            "--verbose",
-            patch,
-        )
+    for source_dir, patchlist in [
+        (gcc_dir, GCC_PATCHES),
+        (binutils_dir, BINUTILS_PATCHES),
+    ]:
+        for patch in [api.resource(patch) for patch in patchlist]:
+            api.git(
+                f"apply {api.path.basename(patch)}",
+                "-C",
+                source_dir,
+                "apply",
+                "--verbose",
+                patch,
+            )
 
     with api.step.nest("ensure source prerequisites"):
         with api.context(infra_steps=True):
