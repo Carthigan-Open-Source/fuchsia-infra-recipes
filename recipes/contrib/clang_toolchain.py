@@ -601,7 +601,9 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
+                    # TODO(https://fxbug.dev/418827514): remove the -Wno-character-conversion
+                    # suppression once there is a new enough boringssl rolled into the build.
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple} -Wno-character-conversion"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}"]
