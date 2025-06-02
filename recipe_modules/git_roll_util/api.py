@@ -74,6 +74,7 @@ FILTER_TAGS = [
     "Signed-off-by:",
     "Testability-Review:",
     "Tested-by:",
+    "Tests-Not-Needed:",
     "Want-Code-Review:",
     "Want-Review:",
 ]
