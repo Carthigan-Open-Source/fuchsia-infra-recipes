@@ -177,9 +177,14 @@ def RunSteps(api, props):
 
         # Run integrity checks: ensure `revision` is equivalent to the current
         # revision for `change_id`, and ensure that the change is approved.
-        gerrit_host = api.jiri.read_manifest_element(
+        manifest_element = api.jiri.read_manifest_element(
             project_info["manifest"], element_type, props.target_project
-        )["gerrithost"]
+        )
+        # Fall back to computing the Gerrit host from the remote if `gerrithost`
+        # is not set, as will be the case if the element type is "import".
+        gerrit_host = manifest_element.get(
+            "gerrithost"
+        ) or api.gerrit.host_from_remote_url(manifest_element["remote"])
         for change_info in props.changes:
             change_details = api.gerrit.change_details(
                 name="get change details",
