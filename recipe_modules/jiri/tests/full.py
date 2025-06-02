@@ -152,6 +152,7 @@ def RunSteps(api, override):
 
     # Get information about the project based on local manifest
     api.jiri.project(["read-local-manifest"], local_manifest=True)
+    api.jiri.project(["read-local-manifest"], local_manifest_projects=["foo"])
 
     # Get information about a remote project.
     api.jiri.project(["remote-test-project"], list_remote=True)

@@ -75,6 +75,7 @@ class JiriApi(recipe_api.RecipeApi):
         self,
         projects=(),
         local_manifest=False,
+        local_manifest_projects=(),
         list_remote=False,
         out=None,
         test_data=None,
@@ -113,6 +114,10 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if local_manifest:
             cmd.append("-local-manifest")
+        if local_manifest_projects:
+            cmd.extend(
+                [f"-local-manifest-project={p}" for p in local_manifest_projects]
+            )
         if list_remote:
             cmd.append("-list-remote-projects")
         cmd.extend(projects)

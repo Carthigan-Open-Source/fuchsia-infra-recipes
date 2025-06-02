@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_ensure",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
@@ -34,17 +35,47 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
-    branch = str(api.buildbucket.build.input.gitiles_commit.ref)
-
-    with api.context(cwd=checkout.root_dir):
-        jiri_projects_path = api.path.mkstemp("jiri-projects-json")
-        api.jiri.project(out=jiri_projects_path)
+    branch = api.buildbucket.build.input.gitiles_commit.ref
 
     with api.step.nest("checkout super project"):
-        superproject_path, _ = api.git_checkout(
+        superproject_path, superproject_revision = api.git_checkout(
             props.superproject,
             submodules=False,
             revision=branch,
+        )
+
+    with api.context(cwd=checkout.root_dir):
+        projects = api.jiri.project(
+            test_data=[
+                {
+                    "name": "fuchsia",
+                    "remote": props.superproject,
+                    "relativePath": ".",
+                }
+            ]
+        ).json.output
+
+    superproject_info = None
+    for project in projects:
+        if project["remote"] == props.superproject:
+            superproject_info = project
+            break
+    assert superproject_info, f"no project with remote={props.superproject}"
+
+    # Check out the superproject in the Jiri checkout at the same revision as
+    # the pure-git superproject checkout, to ensure we get the correct submodule
+    # revision for any projects that are pinned in Jiri manifests in the
+    # superproject itself.
+    with api.context(cwd=checkout.root_dir / superproject_info["relativePath"]):
+        api.git.fetch(repository="origin", refspec=branch)
+        api.git.raw_checkout(ref=superproject_revision)
+
+    jiri_projects_path = api.path.mkstemp("jiri-projects-json")
+    with api.context(cwd=checkout.root_dir):
+        api.jiri.project(
+            out=jiri_projects_path,
+            local_manifest_projects=[superproject_info["name"]],
+            name="jiri project with local manifests",
         )
 
     json_input = {
