@@ -11053,8 +11053,8 @@
     "name": "corpus.arm64.build.teardown remote execution",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@",
-      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
+      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@"
     ]
   },
   {
@@ -11531,15 +11531,25 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "corpus.arm64.build.teardown remote execution.upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_1\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -11572,10 +11582,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
+    "name": "corpus.arm64.build.teardown remote execution.upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -13491,8 +13502,8 @@
     "name": "corpus.x64.build.teardown remote execution",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@",
-      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
+      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@"
     ]
   },
   {
@@ -13969,15 +13980,25 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "corpus.x64.build.teardown remote execution.upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/rbe_tmp_2/reproxy_2021-10-16_22_52_23.rrpl",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_2\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -14010,10 +14031,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
+    "name": "corpus.x64.build.teardown remote execution.upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -18719,8 +18741,8 @@
     "name": "evaluate.fuchsia.arm64.build.teardown remote execution",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@",
-      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
+      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@"
     ]
   },
   {
@@ -19197,15 +19219,25 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "evaluate.fuchsia.arm64.build.teardown remote execution.upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/rbe_tmp_3/reproxy_2021-10-16_22_52_23.rrpl",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_3\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -19238,10 +19270,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.fuchsia.arm64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
+    "name": "evaluate.fuchsia.arm64.build.teardown remote execution.upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -20848,8 +20881,8 @@
     "name": "evaluate.fuchsia.x64.build.teardown remote execution",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@",
-      "@@@SET_BUILD_PROPERTY@rpl_files@[\"reproxy_2021-10-16_22_52_23.rrpl\"]@@@"
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
+      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@"
     ]
   },
   {
@@ -21326,15 +21359,25 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "evaluate.fuchsia.x64.build.teardown remote execution.upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/rbe_tmp_4/reproxy_2021-10-16_22_52_23.rrpl",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_4\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -21367,10 +21410,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.fuchsia.x64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
+    "name": "evaluate.fuchsia.x64.build.teardown remote execution.upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {

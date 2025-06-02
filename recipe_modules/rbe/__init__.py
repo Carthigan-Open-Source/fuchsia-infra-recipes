@@ -8,9 +8,11 @@ from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
 DEPS = [
     "fuchsia/bqupload",
+    "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
+    "recipe_engine/cas",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",

@@ -434,17 +434,25 @@ exec {wrapped_command} "$@\"
                     ],
                 )
 
-                # More than 1 rpl file is likely a bug but we can punt until
-                # that breaks someone.
-                rpl_filenames = []
-                for p in rpl_paths:
-                    self.m.path.mock_add_paths(p)
-                    # Not all builds use rbe, so it might not exist.
-                    if self.m.path.exists(p):
-                        # Read the log so it shows up in Milo for debugging.
-                        self.m.file.read_text(f"read {self.m.path.basename(p)}", p)
-                        rpl_filenames.append(self.m.path.basename(p))
-                pres.properties["rpl_files"] = rpl_filenames
+                # Upload to CAS for debugging. These files are very large, so
+                # uploading to CAS is significantly faster than uploading to
+                # Logdog as a recipe would normally do, since it avoids reading
+                # the file into memory in recipes.
+                if rpl_paths:
+                    digest = self.m.cas_util.upload(
+                        working_dir,
+                        upload_paths=rpl_paths,
+                        step_name="upload detailed reproxy logs to cas",
+                        # This output property is consumed by scripts in
+                        # fuchsia.git that download reproxy logs.
+                        output_property="reproxy_logs_cas_digest",
+                    )
+                    pres.properties["cas_reproxy_log"] = {
+                        "instance": self.m.cas.instance,
+                        "digest": digest,
+                        # Generally there will only be one rpl file.
+                        "file": self.m.path.basename(rpl_paths[0]),
+                    }
 
                 self._upload_metrics(working_dir=working_dir)
                 try:
