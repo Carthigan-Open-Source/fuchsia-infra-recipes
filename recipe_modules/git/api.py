@@ -10,9 +10,10 @@ import collections
 import datetime
 import hashlib
 import re
-from typing import Literal, TypedDict
+from collections.abc import Mapping
+from typing import Literal, Sequence, TypedDict
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, step_data
 
 
 class Author(TypedDict):
@@ -35,13 +36,19 @@ class GitApi(recipe_api.RecipeApi):
         super().__init__(*args, **kwargs)
         self._trace = props.trace
 
-    def __call__(self, step_name, *args, config=None, **kwargs):
+    def __call__(
+        self,
+        step_name: str,
+        *args: str,
+        config: Mapping[str, str] | None = None,
+        **kwargs,
+    ) -> step_data.StepData:
         """Return a git command step.
 
         Args:
-          step_name (str): Name of the step.
-          config (dict or None): Key-value mapping of git configs to set during
-            this step.
+          step_name: Name of the step.
+          *args: Git command line arguments.
+          config: Key-value mapping of git configs to set during this step.
         """
         trace = kwargs.pop("trace", self._trace)
 
@@ -756,25 +763,28 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
+    Notify = (
+        Literal["NONE"] | Literal["OWNER"] | Literal["OWNER_REVIEWERS"] | Literal["ALL"]
+    )
+
     def upload_cl(
         self,
-        upstream_ref="main",
-        labels=None,
-        cl_notify_option=None,
-        cc_emails=None,
-        reviewer_emails=None,
+        upstream_ref: str = "main",
+        labels: Mapping[str, int] | None = None,
+        cl_notify_option: Notify | None = None,
+        cc_emails: Sequence[str] | None = None,
+        reviewer_emails: Sequence[str] | None = None,
         **kwargs,
-    ):
+    ) -> step_data.StepData:
         """Upload a CL to Gerrit via `git push`.
 
         Args:
-            upstream_ref (str): Upstream ref to upload CL to.
-            labels (dict): Mapping of Gerrit labels and scores to apply.
-            cl_notify_option (str): One of "NONE", "OWNER", "OWNER_REVIEWERS",
-              or "ALL" specifying whom to send CL notifications to.
-            cc_emails (seq(str)): Emails to CC on the CL.
-            reviewer_emails (seq(str)): Emails to set as reviewers on the CL.
-            kwargs (dict): Passed through to `self.push()`.
+            upstream_ref: Upstream ref to upload CL to.
+            labels: Mapping of Gerrit labels and scores to apply.
+            cl_notify_option: Whom to send CL notifications to.
+            cc_emails: Emails to CC on the CL.
+            reviewer_emails: Emails to set as reviewers on the CL.
+            kwargs: Passed through to `self.push()`.
         """
         labels = labels or {}
         # Apply labels at push time rather than using `api.gerrit.set_review()`
@@ -800,24 +810,24 @@ class GitApi(recipe_api.RecipeApi):
 
     def push(
         self,
-        refs,
-        step_name="git push",
-        remote="origin",
-        atomic=False,
-        options=(),
-        dryrun=False,
+        refs: str | Sequence[str],
+        step_name: str = "git push",
+        remote: str = "origin",
+        atomic: bool = False,
+        options: Sequence[str] = (),
+        dryrun: bool = False,
         **kwargs,
-    ):
+    ) -> step_data.StepData:
         """Run a git push for a ref or sequence of refs.
 
         Args:
-          refs (str or seq(str)): Ref or sequence of refs to push to remote.
-          remote (str): Remote repository to push to.
-          atomic (bool): Request atomic transaction on remote side.
+          refs: Ref or sequence of refs to push to remote.
+          step_name: Name of the step.
+          remote: Remote repository to push to.
+          atomic: Request atomic transaction on remote side.
             NOTE: This option is ignored by Gerrit.
-          options (seq(str)): Server-specific options passed to the --push-option
-            flag.
-          dryrun (bool): Push in dryrun mode.
+          options: Server-specific options passed to the --push-option flag.
+          dryrun: Push in dryrun mode.
         """
         args = ["push"]
         if atomic:
