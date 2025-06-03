@@ -124,7 +124,7 @@ def RunSteps(api, props):
         props.remote,
         fallback_ref=props.default_ref,
         recursive=True,
-        submodule_timeout=datetime.timedelta(minutes=20),
+        submodule_timeout=datetime.timedelta(minutes=30),
         insteadof=RUST_INSTEADOF_MAP,
         excluded_submodules=RUST_EXCLUDED_SUBMODULES,
     )
