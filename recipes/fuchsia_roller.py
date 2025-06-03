@@ -130,9 +130,6 @@ def RunSteps(api, props):
     ).json.output
 
     if not resolved:
-        for old_rev, new_rev in repo_hashes.values():
-            if old_rev != new_rev:
-                api.git_roll_util.raise_backwards_roll_error(old_rev, new_rev)
         api.step.empty("nothing to roll", step_text="manifests up-to-date")
         return api.auto_roller.nothing_to_roll()
 
@@ -596,24 +593,6 @@ def GenTests(api):
             ]
         )
         + api.auto_roller.dry_run_success()
-    )
-
-    # If the currently pinned revision and HEAD are not equal, but the gitiles
-    # log between them is empty, that probably means that the currently pinned
-    # revision is actually *ahead* of HEAD, according to `gitiles log`. This
-    # sometimes happens, possibly due to GoB synchronization issues, and we
-    # should fail instead of rolling backwards.
-    yield (
-        test("backwards_roll", revision="oldhash", status="INFRA_FAILURE")
-        + properties()
-        + read_manifest_element(
-            {
-                "remote": "https://fuchsia.googlesource.com/fuchsia",
-                "revision": "newhash",
-                "path": "path",
-            }
-        )
-        + resolve_roll_data([])
     )
 
     # Test for multi-repo handling where the triggering commit is in one of the
