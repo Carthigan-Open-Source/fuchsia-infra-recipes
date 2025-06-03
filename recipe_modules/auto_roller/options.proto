@@ -98,4 +98,7 @@ message Options {
   //
   // It defaults to a relatively low number if unset.
   int32 push_timeout_secs = 22;
+
+  // Add hashtags to the roll change.
+  repeated string hashtags = 23;
 }
