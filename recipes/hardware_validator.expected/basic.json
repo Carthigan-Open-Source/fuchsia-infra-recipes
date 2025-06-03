@@ -1,0 +1,11 @@
+[
+  {
+    "cmd": [
+      "ls"
+    ],
+    "name": "infra hardware validator"
+  },
+  {
+    "name": "$result"
+  }
+]
