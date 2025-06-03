@@ -589,9 +589,9 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"manifest\": \"fuchsia/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \".\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \".\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"

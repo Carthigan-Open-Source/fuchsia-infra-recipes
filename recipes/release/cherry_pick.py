@@ -175,21 +175,22 @@ def RunSteps(api, props):
             project_info["manifest"] = str(integration_root / "fuchsia" / "stem")
             element_type = "import"
 
-        # Run integrity checks: ensure `revision` is equivalent to the current
-        # revision for `change_id`, and ensure that the change is approved.
         manifest_element = api.jiri.read_manifest_element(
             project_info["manifest"], element_type, props.target_project
         )
         # Fall back to computing the Gerrit host from the remote if `gerrithost`
         # is not set, as will be the case if the element type is "import".
-        gerrit_host = manifest_element.get(
-            "gerrithost"
-        ) or api.gerrit.host_from_remote_url(manifest_element["remote"])
+        if gerrit_host := manifest_element.get("gerrithost"):
+            gerrit_host = api.gerrit.normalize_host(gerrit_host)
+        else:
+            gerrit_host = api.gerrit.host_from_remote_url(manifest_element["remote"])
+        # Run integrity checks: ensure `revision` is equivalent to the current
+        # revision for `change_id`.
         for change_info in props.changes:
             change_details = api.gerrit.change_details(
                 name="get change details",
                 change_id=change_info.change_id,
-                host=urlparse(gerrit_host).netloc,
+                host=gerrit_host,
                 query_params=["CURRENT_REVISION"],
                 test_data=api.json.test_api.output(
                     {
@@ -198,9 +199,7 @@ def RunSteps(api, props):
                 ),
             ).json.output
             change_revision = change_details["current_revision"]
-            change_info.change_url = (
-                f"{gerrit_host}/c/{props.target_project}/+/{change_info.change_id}"
-            )
+            change_info.change_url = f"https://{gerrit_host}/c/{props.target_project}/+/{change_info.change_id}"
             if change_info.revision != change_revision:
                 return RawResult(
                     summary_markdown=(
@@ -472,7 +471,7 @@ def GenTests(api):
             test_output={
                 "manifest": "fuchsia/manifest",
                 "path": ".",
-                "gerrithost": "https://fuchsia-review.googlesource.com",
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
             },
             nesting="get project info",
         )
