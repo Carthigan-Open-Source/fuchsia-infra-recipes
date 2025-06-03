@@ -1141,23 +1141,24 @@ def RunSteps(
                     ninja_jobs=ninja_jobs,
                     build_dir=build_dir,
                 )
-            except api.step.StepFailure:
+            except api.step.StepFailure as e:
                 upload_crash_reproducer(
                     api,
                     crash_report_dir,
                     props.artifact_gcs_bucket,
                     str(api.buildbucket.build.id),
                 )
-
-            # Extract build traces.
-            upload_build_traces(
-                api,
-                use_ninjatrace,
-                cipd_dir,
-                build_dir,
-                props.artifact_gcs_bucket,
-                str(api.buildbucket.build.id),
-            )
+                raise e
+            finally:
+                # Extract build traces.
+                upload_build_traces(
+                    api,
+                    use_ninjatrace,
+                    cipd_dir,
+                    build_dir,
+                    props.artifact_gcs_bucket,
+                    str(api.buildbucket.build.id),
+                )
 
             with api.context(env={"DESTDIR": pkg_dir}):
                 api.ninja(
@@ -2312,7 +2313,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("clang_reproducer")
+        api.test("clang_reproducer", status="FAILURE")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
