@@ -774,6 +774,7 @@ class GitApi(recipe_api.RecipeApi):
         cl_notify_option: Notify | None = None,
         cc_emails: Sequence[str] | None = None,
         reviewer_emails: Sequence[str] | None = None,
+        hashtags: Sequence[str] | None = None,
         **kwargs,
     ) -> step_data.StepData:
         """Upload a CL to Gerrit via `git push`.
@@ -784,6 +785,7 @@ class GitApi(recipe_api.RecipeApi):
             cl_notify_option: Whom to send CL notifications to.
             cc_emails: Emails to CC on the CL.
             reviewer_emails: Emails to set as reviewers on the CL.
+            hashtags: Add hashtags to the uploaded CL.
             kwargs: Passed through to `self.push()`.
         """
         labels = labels or {}
@@ -803,6 +805,8 @@ class GitApi(recipe_api.RecipeApi):
             gerrit_options.extend(f"cc={c}" for c in cc_emails)
         if reviewer_emails:
             gerrit_options.extend(f"r={r}" for r in reviewer_emails)
+        if hashtags:
+            gerrit_options.extend(f"hashtag={h}" for h in hashtags)
         push_ref = f"HEAD:refs/for/{upstream_ref}"
         if gerrit_options:
             push_ref += "%" + ",".join(gerrit_options)

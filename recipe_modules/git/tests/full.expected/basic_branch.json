@@ -1305,7 +1305,7 @@
       "git",
       "push",
       "origin",
-      "HEAD:refs/for/main%l=Label+1,notify=NONE,cc=foo@google.com,r=bar@google.com"
+      "HEAD:refs/for/main%l=Label+1,notify=NONE,cc=foo@google.com,r=bar@google.com,hashtag=hashtag"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
