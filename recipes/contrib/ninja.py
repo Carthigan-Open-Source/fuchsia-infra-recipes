@@ -109,6 +109,9 @@ def RunSteps(api, props):
             arguments = get_build_config(api, cipd_dir, target_platform)
             options = get_cmake_options(target_platform, host_platform)
 
+            # Avoid a warning when compiling GoogleTest.
+            options.append("-DCMAKE_CXX_FLAGS=-Wno-character-conversion")
+
             # Ensure everything is installed directly under the installation
             # directory, and not DESTDIR/usr/local on Unix and
             # c;/Program Files/${PROJECT_NAME} on Windows.

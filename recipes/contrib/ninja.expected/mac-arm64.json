@@ -2248,6 +2248,7 @@
       "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
       "-DCMAKE_SYSTEM_NAME=Darwin",
+      "-DCMAKE_CXX_FLAGS=-Wno-character-conversion",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/googletest_install"
     ],
     "luci_context": {
