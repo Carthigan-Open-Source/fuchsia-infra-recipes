@@ -201,49 +201,44 @@ def GenTests(api):
     yield (
         test("dry_run_no_comment", status="INFRA_FAILURE")
         + properties(dry_run=True)
-        + api.step_data(
-            "check for completion.check if done (0)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "status": "NEW",
-                    "labels": {"Commit-Queue": {}},
-                    "messages": [
-                        {
-                            "message": "CQ is trying the patch",
-                            "real_author": {
-                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
-                            },
+        + api.auto_roller.check_done_step_data(
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "status": "NEW",
+                "labels": {"Commit-Queue": {}},
+                "messages": [
+                    {
+                        "message": "CQ is trying the patch",
+                        "real_author": {
+                            "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                         },
-                    ],
-                }
-            ),
+                    },
+                ],
+            },
         )
-        + api.step_data(
-            "check for completion.check if done (1)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "status": "NEW",
-                    "labels": {"Commit-Queue": {}},
-                    "messages": [
-                        {
-                            "message": "This CL has passed the run",
-                            "real_author": {
-                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
-                            },
+        + api.auto_roller.check_done_step_data(
+            iteration=1,
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "status": "NEW",
+                "labels": {"Commit-Queue": {}},
+                "messages": [
+                    {
+                        "message": "This CL has passed the run",
+                        "real_author": {
+                            "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                         },
-                        {
-                            "message": "CQ is trying the patch",
-                            "real_author": {
-                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
-                            },
+                    },
+                    {
+                        "message": "CQ is trying the patch",
+                        "real_author": {
+                            "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                         },
-                    ],
-                }
-            ),
+                    },
+                ],
+            },
         )
     )
 
@@ -253,24 +248,21 @@ def GenTests(api):
     yield (
         test("dry_run_slow_comment")
         + properties(dry_run=True)
-        + api.step_data(
-            "check for completion.check if done (0)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "status": "NEW",
-                    "labels": {"Commit-Queue": {}},
-                    "messages": [
-                        {
-                            "message": "CQ is trying the patch",
-                            "real_author": {
-                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
-                            },
+        + api.auto_roller.check_done_step_data(
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "status": "NEW",
+                "labels": {"Commit-Queue": {}},
+                "messages": [
+                    {
+                        "message": "CQ is trying the patch",
+                        "real_author": {
+                            "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                         },
-                    ],
-                }
-            ),
+                    },
+                ],
+            },
         )
         + api.auto_roller.dry_run_success(iteration=1)
     )
@@ -530,25 +522,20 @@ def GenTests(api):
             labels_to_set={"Commit-Queue": 0},
             wait_for_merge=True,
         )
-        + api.step_data(
-            "check for completion.check if done (0)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "status": "NEW",
-                }
-            ),
+        + api.auto_roller.check_done_step_data(
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "status": "NEW",
+            },
         )
-        + api.step_data(
-            "check for completion.check if done (1)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "status": "MERGED",
-                }
-            ),
+        + api.auto_roller.check_done_step_data(
+            iteration=1,
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "status": "MERGED",
+            },
         )
         + api.auto_roller.success(iteration=1)
     )
@@ -559,27 +546,22 @@ def GenTests(api):
             labels_to_wait_on=["Verified"],
             wait_for_merge=True,
         )
-        + api.step_data(
-            "check for completion.check if done (0)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "labels": {"Verified": {"approved": {}}},
-                    "status": "NEW",
-                }
-            ),
+        + api.auto_roller.check_done_step_data(
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "labels": {"Verified": {"approved": {}}},
+                "status": "NEW",
+            },
         )
-        + api.step_data(
-            "check for completion.check if done (1)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "labels": {"Verified": {"approved": {}}},
-                    "status": "MERGED",
-                }
-            ),
+        + api.auto_roller.check_done_step_data(
+            iteration=1,
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "labels": {"Verified": {"approved": {}}},
+                "status": "MERGED",
+            },
         )
         + api.auto_roller.success(iteration=1)
     )
@@ -593,20 +575,17 @@ def GenTests(api):
             labels_to_wait_on=["Verified"],
             wait_for_merge=True,
         )
-        + api.step_data(
-            "check for completion.check if done (0)",
-            api.json.output(
-                {
-                    "_number": 456,
-                    "current_revision": "abc",
-                    "labels": {
-                        "Verified": {
-                            "rejected": {},
-                        }
-                    },
-                    "status": "NEW",
-                }
-            ),
+        + api.auto_roller.check_done_step_data(
+            output={
+                "_number": 456,
+                "current_revision": "abc",
+                "labels": {
+                    "Verified": {
+                        "rejected": {},
+                    }
+                },
+                "status": "NEW",
+            },
         )
         + api.auto_roller.failure()
     )

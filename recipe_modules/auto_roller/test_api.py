@@ -36,7 +36,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
     def Options(self, **kwargs):
         return jsonpb.ParseDict(kwargs, Options())
 
-    def _check_done_step_data(
+    def check_done_step_data(
         self,
         output,
         name="check for completion.check if done ({})",
@@ -52,7 +52,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "status": "MERGED",
             "labels": kwargs.pop("labels", _CQ_FULL_RUN),
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
 
     def failure(self, *args, **kwargs):
         """Returns mock data indicating a CQ failure."""
@@ -61,7 +61,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "labels": kwargs.pop("labels", _CQ_NO_VOTE),
             "submittable": True,
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
 
     def dry_run_incomplete(self, *args, **kwargs):
         """Returns mock data indicating a dry run is in progress."""
@@ -78,7 +78,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             ],
             "submittable": False,
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
 
     def dry_run_failure(self, *args, **kwargs):
         """Returns mock data indicating a dry run is complete."""
@@ -109,7 +109,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             ],
             "submittable": False,
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
 
     def dry_run_success(self, *args, **kwargs):
         """Returns mock data indicating a dry run is complete."""
@@ -132,7 +132,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             ],
             "submittable": False,
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
 
     def timeout(self, *args, **kwargs):
         """Returns mock data indicating a roller timeout."""
@@ -141,7 +141,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "labels": kwargs.pop("labels", _CQ_FULL_RUN),
             "submittable": True,
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
 
     def abandoned(self, *args, **kwargs):
         """Returns mock data indicating a successful roll."""
@@ -149,4 +149,4 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "status": "ABANDONED",
             "labels": kwargs.pop("labels", _CQ_FULL_RUN),
         }
-        return self._check_done_step_data(output, *args, **kwargs)
+        return self.check_done_step_data(output, *args, **kwargs)
