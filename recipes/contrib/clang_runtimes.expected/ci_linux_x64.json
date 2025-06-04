@@ -1880,6 +1880,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-linux-gnu",
@@ -2097,6 +2135,44 @@
       }
     },
     "name": "build runtimes.runtimes-aarch64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -2484,6 +2560,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-armv7-unknown-linux-gnueabihf/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-armv7-unknown-linux-gnueabihf.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-armv7-unknown-linux-gnueabihf",
@@ -2701,6 +2815,44 @@
       }
     },
     "name": "build runtimes.runtimes-armv7-unknown-linux-gnueabihf.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-armv7-unknown-linux-gnueabihf/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-armv7-unknown-linux-gnueabihf.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -3088,6 +3240,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-linux-gnu",
@@ -3305,6 +3495,44 @@
       }
     },
     "name": "build runtimes.runtimes-i386-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-i386-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-i386-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -3692,6 +3920,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-linux-gnu",
@@ -3909,6 +4175,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -4296,6 +4600,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-x86_64-unknown-linux-gnu",
@@ -4513,6 +4855,44 @@
       }
     },
     "name": "build runtimes.runtimes-x86_64-unknown-linux-gnu.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-unknown-linux-gnu/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-unknown-linux-gnu.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -4901,6 +5281,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-i386-unknown-fuchsia.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-i386-unknown-fuchsia",
@@ -5092,6 +5510,44 @@
       }
     },
     "name": "build runtimes.builtins-x86_64-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-x86_64-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-x86_64-fuchsia.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -5315,6 +5771,44 @@
       }
     },
     "name": "build runtimes.runtimes-x86_64-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-x86_64-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-x86_64-fuchsia.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -5703,6 +6197,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv64-unknown-fuchsia.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-riscv64-unknown-fuchsia",
@@ -5919,6 +6451,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv64-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -6146,6 +6716,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+compat.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+compat/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+compat.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -6381,6 +6989,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+asan/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+asan.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+asan",
@@ -6601,6 +7247,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+noexcept.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+noexcept/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+noexcept.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -6838,6 +7522,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+asan+noexcept/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+asan+noexcept.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+asan+noexcept",
@@ -7059,6 +7781,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+hwasan.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+hwasan/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+hwasan.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -7289,6 +8049,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+hwasan+noexcept.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv64-unknown-fuchsia+hwasan+noexcept/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv64-unknown-fuchsia+hwasan+noexcept.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -7677,6 +8475,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-aarch64-unknown-fuchsia.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-aarch64-unknown-fuchsia",
@@ -7893,6 +8729,44 @@
       }
     },
     "name": "build runtimes.runtimes-aarch64-unknown-fuchsia.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -8120,6 +8994,44 @@
       }
     },
     "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+compat.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+compat/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+compat.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -8355,6 +9267,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+asan/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+asan.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+asan",
@@ -8575,6 +9525,44 @@
       }
     },
     "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+noexcept.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+noexcept/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+noexcept.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -8812,6 +9800,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+asan+noexcept/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+asan+noexcept.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+asan+noexcept",
@@ -9033,6 +10059,44 @@
       }
     },
     "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+hwasan.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+hwasan/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+hwasan.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -9263,6 +10327,44 @@
       }
     },
     "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+hwasan+noexcept.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-aarch64-unknown-fuchsia+hwasan+noexcept/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-aarch64-unknown-fuchsia+hwasan+noexcept.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -9652,6 +10754,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-armv6m-unknown-eabi/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-armv6m-unknown-eabi.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-armv6m-unknown-eabi",
@@ -9868,6 +11008,44 @@
       }
     },
     "name": "build runtimes.runtimes-armv6m-unknown-eabi.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-armv6m-unknown-eabi/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-armv6m-unknown-eabi.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
@@ -10257,6 +11435,44 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/builtins-riscv32-unknown-elf/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.builtins-riscv32-unknown-elf.read CMakeConfigureLog.yaml (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/llvm_build/runtimes/builtins-riscv32-unknown-elf",
@@ -10473,6 +11689,44 @@
       }
     },
     "name": "build runtimes.runtimes-riscv32-unknown-elf.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/runtimes/runtimes-riscv32-unknown-elf/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build runtimes.runtimes-riscv32-unknown-elf.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"

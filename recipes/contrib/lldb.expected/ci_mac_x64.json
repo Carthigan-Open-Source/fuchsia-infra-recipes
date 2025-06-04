@@ -2618,6 +2618,42 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/build-zlib-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/cipd/clang/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
       "[START_DIR]/build-zlib-x86_64-apple-darwin",
@@ -3747,6 +3783,42 @@
     "name": "build llvm dependencies.zstd.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/cipd/clang/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zstd.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -4888,6 +4960,42 @@
     "name": "build llvm dependencies.libxml2.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/build-libxml2-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/cipd/clang/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.libxml2.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -6311,6 +6419,42 @@
     "name": "build llvm dependencies.boringssl.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/build-boringssl-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/cipd/clang/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.boringssl.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -11528,6 +11672,46 @@
       }
     },
     "name": "build and install lldb.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm_build/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "CLANG": "[START_DIR]/cipd/clang/bin/clang",
+      "CLANG_MODULE_CACHE_PATH": ""
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/cipd/clang/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build and install lldb.read CMakeConfigureLog.yaml (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"

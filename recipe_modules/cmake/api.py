@@ -94,10 +94,21 @@ class CMakeApi(recipe_api.RecipeApi):
         for entry in cache_entries:
             args.extend(["-D", entry])
         args.extend(extra_args)
-        return self.m.step(
-            step_name,
-            base_cmd + [self._normalize(arg) for arg in args],
-        )
+
+        try:
+            res = self.m.step(
+                step_name,
+                base_cmd + [self._normalize(arg) for arg in args],
+            )
+        finally:
+            try:
+                self.m.file.read_text(
+                    "read CMakeConfigureLog.yaml",
+                    build_dir.joinpath("CMakeFiles", "CMakeConfigureLog.yaml"),
+                )
+            except Exception:  # pragma: no cover
+                pass
+        return res
 
     @property
     def path(self):

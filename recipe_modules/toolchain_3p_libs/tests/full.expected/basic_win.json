@@ -2902,6 +2902,24 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-libxml2-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "libxml2.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
       "-C",
       "[START_DIR]\\build-libxml2-x86_64-linux-gnu",
@@ -3546,6 +3564,24 @@
     "name": "zlib.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-zlib-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "zlib.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -4842,6 +4878,24 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-zstd-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "zstd.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
       "-C",
       "[START_DIR]\\build-zstd-x86_64-linux-gnu",
@@ -5488,6 +5542,24 @@
     "name": "yasm.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-yasm-x86_64-pc-windows-msvc\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "yasm.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -6201,6 +6273,24 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-boringssl-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "boringssl.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
       "-C",
       "[START_DIR]\\build-boringssl-x86_64-linux-gnu",
@@ -6307,6 +6397,24 @@
     "name": "boringssl (2).configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-boringssl-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "boringssl (2).read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -6965,6 +7073,24 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-curl-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "curl.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]\\cipd_tool\\fuchsia\\third_party\\ninja\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\ninja",
       "-C",
       "[START_DIR]\\build-curl-x86_64-linux-gnu",
@@ -7078,6 +7204,24 @@
     "name": "curl (2).configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-curl-x86_64-apple-darwin\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "curl (2).read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {
@@ -7693,6 +7837,24 @@
     "name": "cpp-httplib.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\build-cpp-httplib-x86_64-linux-gnu\\CMakeFiles\\CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "cpp-httplib.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {

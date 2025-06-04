@@ -658,6 +658,23 @@
     "name": "configure"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/build_tmp_1/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure fuchsia/third_party/ninja/${platform}"
   },

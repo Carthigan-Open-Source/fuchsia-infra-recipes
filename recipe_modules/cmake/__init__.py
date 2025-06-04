@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/ninja",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/step",
