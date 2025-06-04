@@ -42,9 +42,10 @@ TreeStatusCache = dict[str, tree_status_api.TreeStatus]
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
     """Implements a builder that auto-submits CLs.
 
-    Gerrit project.config permissions required by service accounts that submit
+    Gerrit project.config permissions required by service accounts that use this
+    module's `__call__` method:
       - labelAs-Commit-Queue
-      - labelAs-Fuchsia-Auto-Submit
+      - labelAs-Fuchsia-Auto-Submit (or whatever auto-submit label you use)
       - rebase
     """
 
@@ -127,31 +128,21 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def _set_commit_queue(
         self, gerrit_host: str, change: Change, auto_submit_label: str
     ) -> bool:
-        def set_cq(on_behalf_of: str | None):
-            step = self.m.gerrit.set_review(
-                name="set CQ+2",
-                change_id=self.m.url.unquote(change["id"]),
-                labels={"Commit-Queue": 2},
-                # Set CQ+2 on behalf of the auto-submit labeler so that CQ quota
-                # gets counted against a human and so the auto-submit service
-                # account doesn't need any CV ACLs.
-                on_behalf_of=on_behalf_of,
-                host=gerrit_host,
-                notify="NONE",
-                ok_ret="any",
-                timeout=GERRIT_TIMEOUT,
-            )
-            return step.retcode == 0
-
-        if not set_cq(
-            on_behalf_of=change["labels"][auto_submit_label]["approved"]["_account_id"]
-        ):
-            # Fall back to setting CQ+2 not on-behalf-of in case the first
-            # attempt fails because the service account doesn't have
-            # on-behalf-of voting permissions for the Commit-Queue label.
-            # TODO(b/323966649): Delete after confirming on-behalf-of is working.
-            return set_cq(on_behalf_of=None)  # pragma: no cover
-        return True
+        account_id = change["labels"][auto_submit_label]["approved"]["_account_id"]
+        step = self.m.gerrit.set_review(
+            name="set CQ+2",
+            change_id=self.m.url.unquote(change["id"]),
+            labels={"Commit-Queue": 2},
+            # Set CQ+2 on behalf of the auto-submit labeler so that CQ quota
+            # gets counted against a human and so the auto-submit service
+            # account doesn't need any CV ACLs.
+            on_behalf_of=account_id,
+            host=gerrit_host,
+            notify="NONE",
+            ok_ret="any",
+            timeout=GERRIT_TIMEOUT,
+        )
+        return step.retcode == 0
 
     def _unset_auto_submit(
         self, gerrit_host: str, change: Change, auto_submit_label: str, attempts: int
