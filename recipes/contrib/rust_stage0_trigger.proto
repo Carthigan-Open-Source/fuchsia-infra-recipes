@@ -8,6 +8,31 @@ package recipes.fuchsia.contrib.rust_stage0_trigger;
 
 import "google/protobuf/struct.proto";
 
+enum TriggeringMode {
+  // The default behavior. Trigger the stage0 builders
+  // using the stage0 git hash read from the src/stage0 file.
+  // The trigger will not be fired if the same revision have
+  // already been scheduled and succeeded before. Useful
+  // for ci builders.
+  REGULAR_MODE_STOP_IF_ALREADY_SCHEDULED = 0;
+
+  // Trigger the stage0 builders using the stage0 git hash read
+  // from the src/stage0 file. The trigger will not be fired if
+  // the revision already exist in CIPD. Useful for prod builder.
+  REGULAR_MODE_STOP_IF_ALREADY_IN_CIPD = 1;
+
+  // Read src/stage0 file recursively and trigger the stage0 builders
+  // on a revision whose stage0 toolchain can be found in CIPD.
+  // If such revision cannot be found at certain recursive depth, the
+  // builder will fail.
+  BOOTSTRAP_MODE_FROM_STAGE0_FILE = 2;
+
+  // Read bootstrap_chain argument and trigger the the stage0 builders
+  // from the bottom to the top, skip the revisions that already exist
+  // in CIPD.
+  BOOTSTRAP_MODE_CHAIN = 3;
+}
+
 message InputProperties {
   // Git repository URL.
   string remote = 1;
@@ -23,4 +48,10 @@ message InputProperties {
 
   // Time to wait for the builds to end.
   int32 timeout_secs = 5;
+
+  // Setup the stage0 triggering mode.
+  TriggeringMode triggering_mode = 6;
+
+  // re-bootstrap-chain
+  repeated string bootstrap_chain = 7;
 }
