@@ -289,7 +289,9 @@ class FuchsiaTestResults:
             )
         return self._outputs[output_path]
 
-    def upload_to_resultdb(self, oi: TestOrchestrationInputs):
+    def upload_to_resultdb(
+        self, oi: TestOrchestrationInputs, step_name="upload to resultdb"
+    ):
         if not self.summary or not self._api.resultdb.enabled or not oi.resultdb:
             return
 
@@ -328,7 +330,7 @@ class FuchsiaTestResults:
             cmd += ["--invocation-artifact", artifact]
 
         self._api.step(
-            "upload to resultdb",
+            step_name,
             self._api.resultdb.wrap(
                 cmd, base_variant=variants, include=True, inherit_sources=True
             ),

@@ -792,6 +792,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload skipped test results"
+  },
+  {
     "cmd": [
       "rdb",
       "stream",
@@ -832,7 +836,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload to resultdb"
+    "name": "upload skipped test results.unaffected:NUC",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

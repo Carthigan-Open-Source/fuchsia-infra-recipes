@@ -456,8 +456,12 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     skipped_results = api.testing.test_results_from_skipped_shards(
         orchestration_inputs.skipped_shards
     )
-    for result in skipped_results:
-        result.upload_to_resultdb(orchestration_inputs)
+    if skipped_results:
+        with api.step.nest("upload skipped test results"):
+            for result in skipped_results:
+                result.upload_to_resultdb(
+                    orchestration_inputs, step_name=result.shard_name
+                )
 
     use_local_build = bool(props.local_build_artifacts_cas_digest)
 
