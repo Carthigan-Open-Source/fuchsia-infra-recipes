@@ -482,21 +482,18 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     )
 
     successful_results = skipped_results.copy()
-    unskipped_results = []
+    task_ids = []
 
     for task in testing_tasks:
         for attempt in task.attempts:
-            if attempt.test_results:
-                unskipped_results.append(attempt.test_results)
+            task_ids.append(attempt.task_id)
             if attempt.success:
-                assert attempt.test_results
+                assert attempt.test_results, f"no results for task {attempt.task_id}"
                 successful_results.append(attempt.test_results)
 
     with api.step.nest("report swarming task ids") as presentation:
         # Consumed by the coverage recipe.
-        presentation.properties["test-swarming-task-ids"] = [
-            result.swarming_task_id for result in unskipped_results
-        ]
+        presentation.properties["test-swarming-task-ids"] = task_ids
 
     api.testing.raise_failures(testing_tasks)
 
