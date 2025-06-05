@@ -119,7 +119,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 # output contains a certain string if the files need to be
                 # regenerated, but it's fine since it's not the end of the world
                 # if this breaks, it's just a UX enhancement.
-                stderr = re.sub(r'lucicfg generate ".*"', generate_script, stderr)
+                stderr = re.sub(
+                    r"`lucicfg generate .*`", f"`{generate_script}`", stderr
+                )
             raise self.m.step.StepFailure(
                 "`lucicfg validate` failed:\n\n"
                 + self.m.buildbucket_util.summary_message(
