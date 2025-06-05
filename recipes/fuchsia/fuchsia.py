@@ -453,6 +453,12 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     ):
         raise api.step.StepFailure("No tests run. Did the build produce any tests?")
 
+    skipped_results = api.testing.test_results_from_skipped_shards(
+        orchestration_inputs.skipped_shards
+    )
+    for result in skipped_results:
+        result.upload_to_resultdb(orchestration_inputs)
+
     use_local_build = bool(props.local_build_artifacts_cas_digest)
 
     testing_tasks = api.testing.run_test_tasks(
@@ -471,15 +477,13 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         ),
     )
 
-    successful_results = api.testing.test_results_from_skipped_shards(
-        orchestration_inputs.skipped_shards
-    )
-    all_results = successful_results.copy()
+    successful_results = skipped_results.copy()
+    unskipped_results = []
 
     for task in testing_tasks:
         for attempt in task.attempts:
             if attempt.test_results:
-                all_results.append(attempt.test_results)
+                unskipped_results.append(attempt.test_results)
             if attempt.success:
                 assert attempt.test_results
                 successful_results.append(attempt.test_results)
@@ -487,7 +491,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     with api.step.nest("report swarming task ids") as presentation:
         # Consumed by the coverage recipe.
         presentation.properties["test-swarming-task-ids"] = [
-            result.swarming_task_id for result in all_results if not result.skipped
+            result.swarming_task_id for result in unskipped_results
         ]
 
     api.testing.raise_failures(testing_tasks)
@@ -771,6 +775,7 @@ def GenTests(api):
         api.buildbucket_util.test("successful_build_and_test")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_skipped_shards(nesting="build")
         + test_step_data()
     )
 

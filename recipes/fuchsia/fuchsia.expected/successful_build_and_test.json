@@ -551,7 +551,25 @@
     "name": "build.download test orchestration inputs.load skipped shards",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@skipped_shards.json@\"\"@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@[@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@  {@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@    \"env_name\": \"NUC-x64\",@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@    \"from_fuchsia\": true,@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@    \"name\": \"unaffected:NUC\",@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@    \"summary\": {@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@      \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@        {@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@          \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@          \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@        },@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@        {@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@          \"name\": \"test2\",@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@          \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@        }@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@      ]@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@    }@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@  }@@@",
+      "@@@STEP_LOG_LINE@skipped_shards.json@]@@@",
       "@@@STEP_LOG_END@skipped_shards.json@@@"
     ]
   },
@@ -772,6 +790,49 @@
       "@@@STEP_LOG_LINE@ctf_fidl_method_summary.json@\"\"@@@",
       "@@@STEP_LOG_END@ctf_fidl_method_summary.json@@@"
     ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:board.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:debug",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:product.gni",
+      "-var",
+      "test_environment:NUC-x64",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
+      "--summary",
+      "{\"tests\": [{\"name\": \"test1\", \"result\": \"SKIP\"}, {\"name\": \"test2\", \"result\": \"SKIP\"}]}",
+      "--tag",
+      "shard_name:unaffected:NUC"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload to resultdb"
   },
   {
     "cmd": [],
@@ -1818,7 +1879,7 @@
       "/path/to/tmp/json",
       "copytree",
       "[CLEANUP]/610_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1895,6 +1956,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "2 tests passed."
+    "summaryMarkdown": "2 tests passed, 2 tests skipped."
   }
 ]
