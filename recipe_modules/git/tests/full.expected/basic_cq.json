@@ -1936,7 +1936,11 @@
       }
     },
     "name": "git log",
-    "timeout": 300.0
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@aabbccdd@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "cmd": [

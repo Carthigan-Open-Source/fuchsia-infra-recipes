@@ -873,7 +873,9 @@
     "name": "checkout.git log",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@aabbccdd@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {

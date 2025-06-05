@@ -824,7 +824,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             timeout=self.LOCAL_OPERATION_TIMEOUT,
-            stdout=self.m.raw_io.output_text(),
+            stdout=self.m.raw_io.output_text(add_output_log=True),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
             **kwargs,
         )
