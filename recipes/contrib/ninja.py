@@ -290,8 +290,8 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         if use_zlib:
             options.extend(
                 [
-                    f"-DCMAKE_ZLIB_INCLUDE_DIR={zlib_src_dir}",
-                    f"-DCMAKE_ZLIB_LIBRARY={zlib_static_lib}",
+                    f"-DZLIB_INCLUDE_DIR={zlib_src_dir}",
+                    f"-DZLIB_LIBRARY={zlib_static_lib}",
                 ]
             )
 
