@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/make",
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/windows_sdk",
@@ -45,6 +46,9 @@ RPMALLOC_GIT_URL = (
     "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
 )
 RPMALLOC_REVISION = "refs/tags/1.4.4"
+
+ZLIB_GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/madler/zlib"
+ZLIB_REVISION = "refs/tags/v1.3.1"
 
 # Used to convert os and arch strings to rpmalloc format
 RPMALLOC_MAP = {
@@ -122,6 +126,38 @@ def RunSteps(api, props):
                 build_type="Release",
                 extra_args=[option.format(**arguments) for option in options],
             )
+
+    use_zlib = api.platform.is_linux or api.platform.is_mac
+    if use_zlib:
+        with api.step.nest("zlib"):
+            zlib_src_dir, _ = api.git_checkout(ZLIB_GIT_URL, fallback_ref=ZLIB_REVISION)
+            with api.macos_sdk(), api.windows_sdk():
+                config = get_build_config(api, cipd_dir, target_platform)
+                triple = f"--target={target_platform.triple}"
+                env = {
+                    "CC": config["cc"],
+                    "CXX": config["cxx"],
+                    "AR": f"{cipd_dir.joinpath('bin', 'llvm-ar')}",
+                    "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
+                }
+                env["LDFLAGS"] = triple
+                if "link_flags" in config:
+                    env["LDFLAGS"] += f" {config['link_flags']}"
+
+                with (
+                    api.step.nest(f"build zlib-static-{api.platform.name}"),
+                    api.context(env=env, cwd=zlib_src_dir),
+                ):
+                    api.step(
+                        "configure",
+                        [
+                            "./configure",
+                            "--static",
+                            "--64",
+                        ],
+                    )
+                    api.make(zlib_src_dir)
+                    zlib_static_lib = api.path.join("libz.a")
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
     if use_rpmalloc:
@@ -250,6 +286,14 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         # stdout. Using --verbose is preferred to --output-on-failure
         # to verify the list of unit tests that were really run.
         options.append("-DCMAKE_CTEST_ARGUMENTS=--verbose")
+
+        if use_zlib:
+            options.extend(
+                [
+                    f"-DCMAKE_ZLIB_INCLUDE_DIR={zlib_src_dir}",
+                    f"-DMAKE_ZLIB_LIBRARY={zlib_static_lib}",
+                ]
+            )
 
         # Ensure local GoogleTest sources are used. otherwise the CMakeList.txt
         # file will download an archive from the network.
