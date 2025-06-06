@@ -1243,15 +1243,16 @@ class CheckoutApi(recipe_api.RecipeApi):
         dependencies = self.m.gerrit_dependency_satisfy.read_depends_on_footers(
             commit_message, gerrit_host
         )
-        for dependency in dependencies:
+        for host, change_id in dependencies:
             try:
+                host_id = self.m.gerrit.host_basename(host)
                 changes = self.m.gerrit.change_query(
-                    f"get dependency status for {dependency.host_id}:{dependency.change_id}",
+                    f"get dependency status for {host_id}:{change_id}",
                     # The same Change-Id may appear on multiple branches. Make
                     # sure to only look at changes on the same branch as the
                     # current CL.
-                    f"change:{dependency.change_id} branch:{change_details['branch']}",
-                    host=dependency.host,
+                    f"change:{change_id} branch:{change_details['branch']}",
+                    host=host,
                     query_params=[
                         "ALL_REVISIONS",
                         "CURRENT_COMMIT",
@@ -1295,7 +1296,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             depends_on_patches[key].extend(
                 self._recursively_collect_dependencies(
-                    changes[0], dependency.host, depends_on_patches
+                    changes[0], host, depends_on_patches
                 )
             )
 
