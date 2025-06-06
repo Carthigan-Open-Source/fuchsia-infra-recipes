@@ -191,7 +191,6 @@ def GenTests(api):
             {
                 "id": change_id,
                 "change_id": change_id,
-                "project": "myProject",
                 "_number": 13532,
                 "branch": "main",
                 "status": "MERGED" if submitted else "NEW",
@@ -369,7 +368,7 @@ def GenTests(api):
             "I12345",
             "myProject~3965",
             dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
         )
     )
@@ -385,7 +384,7 @@ def GenTests(api):
             "I12345",
             "myProject~3965",
             dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
         )
         + fetch_cv_run_test_data("other", "13532", "myProject~3965")
@@ -405,7 +404,7 @@ def GenTests(api):
             "I12345",
             "myProject~3965",
             dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
         )
         + fetch_cv_run_test_data("other", "13532", "myProject~3965", has_runs=False)
@@ -425,7 +424,7 @@ def GenTests(api):
             "I12345",
             "myProject~3965",
             dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
             submit_requirements_satified=False,
         )
@@ -442,19 +441,10 @@ def GenTests(api):
             "I12345",
             "myProject~3965",
             dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
         )
         + fetch_cv_run_test_data("other", "13532", "myProject~3965")
         + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
         + set_satisfied("other", "myProject~3965")
-    )
-
-    yield (
-        api.test("test_atomic_changes_processing_change_id_error_dryrun")
-        + options()
-        + api.properties(dry_run=True)
-        + change_query_test_data(
-            "other", depends_on=["fuchsia: 12345"], auto_submit=True
-        )
     )

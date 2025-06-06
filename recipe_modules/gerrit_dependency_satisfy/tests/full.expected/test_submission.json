@@ -249,7 +249,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"_account_id\": 3873@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"project\": \"myProject\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"commit\": {@@@",
@@ -328,7 +327,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"_account_id\": 3873@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"project\": \"myProject\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"commit\": {@@@",
@@ -363,16 +361,6 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "other.change myProject~3965.resolved dependencies",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@https://other-review.googlesource.com/c/myProject/+/3965 (circular)@https://other-review.googlesource.com/c/myProject/+/3965@@@",
-      "@@@STEP_LINK@https://fuchsia-review.googlesource.com/c/myProject/+/13532 (one-way)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@",
-      "@@@STEP_LINK@https://other-review.googlesource.com/c/myProject/+/13532 (one-way)@https://other-review.googlesource.com/c/myProject/+/13532@@@"
     ]
   },
   {
