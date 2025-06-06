@@ -157,7 +157,7 @@ def RunSteps(api, props):
                         ],
                     )
                     api.make(zlib_src_dir)
-                    zlib_static_lib = api.path.join("libz.a")
+                    zlib_static_lib = api.path.join(zlib_src_dir, "libz.a")
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
     if use_rpmalloc:
@@ -291,7 +291,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
             options.extend(
                 [
                     f"-DCMAKE_ZLIB_INCLUDE_DIR={zlib_src_dir}",
-                    f"-DMAKE_ZLIB_LIBRARY={zlib_static_lib}",
+                    f"-DCMAKE_ZLIB_LIBRARY={zlib_static_lib}",
                 ]
             )
 

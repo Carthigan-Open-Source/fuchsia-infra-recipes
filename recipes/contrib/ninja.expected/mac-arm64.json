@@ -4728,7 +4728,7 @@
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_CTEST_ARGUMENTS=--verbose",
       "-DCMAKE_ZLIB_INCLUDE_DIR=[START_DIR]/fuchsia-third_party-github.com-madler-zlib",
-      "-DMAKE_ZLIB_LIBRARY=libz.a",
+      "-DCMAKE_ZLIB_LIBRARY=[START_DIR]/fuchsia-third_party-github.com-madler-zlib/libz.a",
       "-DGTEST_ROOT=[START_DIR]/googletest_install"
     ],
     "luci_context": {
