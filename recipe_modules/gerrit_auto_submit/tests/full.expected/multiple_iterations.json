@@ -546,20 +546,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci-cv/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/luci-cv",
-      "match-config",
-      "",
-      "https://fuchsia-review.googlesource.com/3965"
-    ],
-    "name": "1.cq.3965.match-config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@chromium-src@@@",
-      "@@@STEP_LINK@gerrit@https://fuchsia-review.googlesource.com/3965@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "1.cq.3965.last attempt too recent, do not submit",
     "~followup_annotations": [

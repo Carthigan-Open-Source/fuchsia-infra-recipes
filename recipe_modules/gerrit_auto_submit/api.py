@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import contextlib
 import datetime
+import functools
 import itertools
 from typing import Sequence, TypedDict
 
@@ -275,14 +276,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         )
         return rebase_step.retcode == 0
 
-    def _tree_status(
-        self,
-        gerrit_host: str,
-        change_id: int,
-        cache: TreeStatusCache,
-        project: str,
-        cq_config_name: str,
-    ) -> tree_status_api.TreeStatus | None:
+    @functools.cache
+    def _tree_name_for_change(
+        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
+    ) -> str | None:
         group_name = self.m.change_verifier.match_config(
             gerrit_host,
             change_id,
@@ -311,6 +308,19 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 tree_name = group.verifiers.tree_status.tree_name
                 break
 
+        return tree_name
+
+    def _tree_status(
+        self,
+        gerrit_host: str,
+        change_id: int,
+        cache: TreeStatusCache,
+        project: str,
+        cq_config_name: str,
+    ) -> tree_status_api.TreeStatus | None:
+        tree_name = self._tree_name_for_change(
+            gerrit_host, change_id, project, cq_config_name
+        )
         if not tree_name:
             return None
 
