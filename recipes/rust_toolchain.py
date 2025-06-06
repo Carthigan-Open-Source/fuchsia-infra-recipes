@@ -100,9 +100,6 @@ DEFAULT_LLVM_REPO = "https://llvm.googlesource.com/llvm-project"
 
 RUST_INSTEADOF_MAP = {
     "https://github.com/rust-lang": "https://rust.googlesource.com/rust-lang",
-    # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches
-    # that are unaffected by this issue.
-    "https://github.com/rust-lang/Enzyme.git": "https://rust.googlesource.com/rust-lang/enzyme",
     "https://github.com/rust-embedded/book.git": "https://rust.googlesource.com/rust-embedded/book",
     "https://github.com/EnzymeAD/Enzyme.git": "https://rust.googlesource.com/EnzymeAD/Enzyme",
 }
@@ -117,6 +114,12 @@ RUST_EXCLUDED_SUBMODULES = [
 
 
 def RunSteps(api, props):
+    if props.build_type == BuildType.Stage0:
+        # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches
+        # that are unaffected by this issue.
+        RUST_INSTEADOF_MAP["https://github.com/rust-lang/Enzyme.git"] = (
+            "https://rust.googlesource.com/rust-lang/enzyme"
+        )
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
     use_upstream_stage0 = props.use_upstream_stage0 or api.platform.is_win
 
