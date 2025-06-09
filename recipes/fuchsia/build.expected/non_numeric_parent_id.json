@@ -5039,6 +5039,9 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"pool\": \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cipd_packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"emu_package\",@@@",
@@ -5168,44 +5171,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci-auth/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "construct task requests.shard Vim2.read nsjail package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "construct task requests.shard Vim2.read nsjail package.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
@@ -5378,7 +5343,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"Vim2|ci/builder\",\n    \"priority\": \"200\",\n    \"realm\": \"fuchsia:ci\",\n    \"service_account\": \"service_account\",\n    \"tags\": [\n      \"board:boards/x64.gni\",\n      \"build_type:debug\",\n      \"buildbucket_bucket:ci\",\n      \"buildbucket_builder:builder\",\n      \"is_boot_test:false\",\n      \"product:products/core.gni\",\n      \"role:tester\",\n      \"task_name:Vim2|ci/builder\",\n      \"test_environment_name:Khadas Vim2 Max-x64\",\n      \"test_shard_hash:a98139b8bcd77d6714ded58801d43a5202d8c240cf563ea7a5b24e0f95c2eb99\",\n      \"variants:asan\"\n    ],\n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\",\n        \"properties\": {\n          \"cas_input_root\": {\n            \"cas_instance\": \"projects/example-cas-server/instances/default_instance\",\n            \"digest\": {\n              \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n              \"size_bytes\": \"0\"\n            }\n          },\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"edk2_package\",\n                \"path\": \"out/not-default/edk2\",\n                \"version\": \"edk2_version\"\n              },\n              {\n                \"package_name\": \"emu_package\",\n                \"path\": \"out/not-default/emu/bin\",\n                \"version\": \"emu_version\"\n              }\n            ]\n          },\n          \"command\": [\n            \"./luci-auth\",\n            \"context\",\n            \"-scopes\",\n            \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\",\n            \"--\",\n            \"./linux_x64/botanist\",\n            \"-level\",\n            \"debug\",\n            \"run\",\n            \"-images\",\n            \"gs://fuchsia-infra-artifacts/builds/not-a-number/images/images.json\",\n            \"-timeout\",\n            \"1800s\",\n            \"-ffx\",\n            \"./linux_x64/ffx\",\n            \"-product-bundles\",\n            \"product_bundles.json\",\n            \"-product-bundle-name\",\n            \"core.x64\",\n            \"-serial-log-dir\",\n            \"../../serial_logs\",\n            \"-expects-ssh\",\n            \"-syslog-dir\",\n            \"../../syslogs\",\n            \"-config\",\n            \"/etc/botanist/config.json\",\n            \"-out-dir\",\n            \"out\",\n            \"-snapshot-output\",\n            \"snapshot.zip\",\n            \"Vim2_tests.json\"\n          ],\n          \"containment\": {\n            \"containment_type\": \"NONE\"\n          },\n          \"dimensions\": [\n            {\n              \"key\": \"device_type\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"kvm\",\n              \"value\": \"1\"\n            },\n            {\n              \"key\": \"pool\",\n              \"value\": \"fuchsia.tests\"\n            },\n            {\n              \"key\": \"serial\",\n              \"value\": \"1\"\n            }\n          ],\n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"BOOTSERVER_PATH\",\n              \"value\": \"./linux_x64/bootserver_new\"\n            },\n            {\n              \"key\": \"BUILDBUCKET_ID\",\n              \"value\": \"8945511751514863184\"\n            },\n            {\n              \"key\": \"BUILDER_NAME\",\n              \"value\": \"builder\"\n            },\n            {\n              \"key\": \"BUILD_CREATE_TIME\",\n              \"value\": \"1527292217\"\n            },\n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\",\n              \"value\": \"${ISOLATED_OUTDIR}\"\n            },\n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\",\n              \"value\": \"gs://fuchsia-infra-artifacts/builds/not-a-number/images/images.json\"\n            },\n            {\n              \"key\": \"INPUT_COMMIT_HOST\",\n              \"value\": \"fuchsia.googlesource.com\"\n            },\n            {\n              \"key\": \"LLVM_SYMBOLIZER_OPTS\",\n              \"value\": \"--debuginfod --debug-file-directory [CACHE]/symbol\"\n            },\n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"SWARMING_BOT_FILE\",\n              \"value\": \"${SWARMING_BOT_FILE}\"\n            },\n            {\n              \"key\": \"SYMBOL_INDEX_INCLUDE\",\n              \"value\": \"{\\\"debuginfod\\\": [{\\\"url\\\": \\\"https://storage.googleapis.com/fuchsia-infra-artifacts/\\\"}]}\"\n            },\n            {\n              \"key\": \"TSAN_OPTIONS\",\n              \"value\": \"external_symbolizer_path=linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            }\n          ],\n          \"env_prefixes\": [\n            {\n              \"key\": \"PATH\",\n              \"value\": [\n                \"out/not-default/linux_x64\"\n              ]\n            }\n          ],\n          \"execution_timeout_secs\": \"1860\",\n          \"grace_period_secs\": \"30\",\n          \"idempotent\": false,\n          \"io_timeout_secs\": \"300\",\n          \"outputs\": [\n            \"serial_logs\",\n            \"syslogs\"\n          ],\n          \"relative_cwd\": \"out/not-default\"\n        },\n        \"wait_for_capacity\": false\n      }\n    ]\n  }\n]",
+      "[\n  {\n    \"name\": \"Vim2|ci/builder\",\n    \"priority\": \"200\",\n    \"realm\": \"fuchsia:ci\",\n    \"service_account\": \"service_account\",\n    \"tags\": [\n      \"board:boards/x64.gni\",\n      \"build_type:debug\",\n      \"buildbucket_bucket:ci\",\n      \"buildbucket_builder:builder\",\n      \"is_boot_test:false\",\n      \"product:products/core.gni\",\n      \"role:tester\",\n      \"task_name:Vim2|ci/builder\",\n      \"test_environment_name:Khadas Vim2 Max-x64\",\n      \"test_shard_hash:ba7a038d08a01f44fbe470b19fed763e58aea43691252ba486691cf1dab951bd\",\n      \"variants:asan\"\n    ],\n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\",\n        \"properties\": {\n          \"cas_input_root\": {\n            \"cas_instance\": \"projects/example-cas-server/instances/default_instance\",\n            \"digest\": {\n              \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n              \"size_bytes\": \"0\"\n            }\n          },\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\",\n                \"path\": \"out/not-default\",\n                \"version\": \"version:pinned-version\"\n              },\n              {\n                \"package_name\": \"edk2_package\",\n                \"path\": \"out/not-default/edk2\",\n                \"version\": \"edk2_version\"\n              },\n              {\n                \"package_name\": \"emu_package\",\n                \"path\": \"out/not-default/emu/bin\",\n                \"version\": \"emu_version\"\n              }\n            ]\n          },\n          \"command\": [\n            \"./luci-auth\",\n            \"context\",\n            \"-scopes\",\n            \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\",\n            \"--\",\n            \"./linux_x64/botanist\",\n            \"-level\",\n            \"debug\",\n            \"run\",\n            \"-images\",\n            \"gs://fuchsia-infra-artifacts/builds/not-a-number/images/images.json\",\n            \"-timeout\",\n            \"1800s\",\n            \"-ffx\",\n            \"./linux_x64/ffx\",\n            \"-product-bundles\",\n            \"product_bundles.json\",\n            \"-product-bundle-name\",\n            \"core.x64\",\n            \"-serial-log-dir\",\n            \"../../serial_logs\",\n            \"-expects-ssh\",\n            \"-syslog-dir\",\n            \"../../syslogs\",\n            \"-config\",\n            \"/etc/botanist/config.json\",\n            \"-out-dir\",\n            \"out\",\n            \"-snapshot-output\",\n            \"snapshot.zip\",\n            \"Vim2_tests.json\"\n          ],\n          \"containment\": {\n            \"containment_type\": \"NONE\"\n          },\n          \"dimensions\": [\n            {\n              \"key\": \"pool\",\n              \"value\": \"fuchsia.tests\"\n            }\n          ],\n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"BOOTSERVER_PATH\",\n              \"value\": \"./linux_x64/bootserver_new\"\n            },\n            {\n              \"key\": \"BUILDBUCKET_ID\",\n              \"value\": \"8945511751514863184\"\n            },\n            {\n              \"key\": \"BUILDER_NAME\",\n              \"value\": \"builder\"\n            },\n            {\n              \"key\": \"BUILD_CREATE_TIME\",\n              \"value\": \"1527292217\"\n            },\n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\",\n              \"value\": \"Khadas Vim2 Max\"\n            },\n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\",\n              \"value\": \"${ISOLATED_OUTDIR}\"\n            },\n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\",\n              \"value\": \"gs://fuchsia-infra-artifacts/builds/not-a-number/images/images.json\"\n            },\n            {\n              \"key\": \"INPUT_COMMIT_HOST\",\n              \"value\": \"fuchsia.googlesource.com\"\n            },\n            {\n              \"key\": \"LLVM_SYMBOLIZER_OPTS\",\n              \"value\": \"--debuginfod --debug-file-directory [CACHE]/symbol\"\n            },\n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"SWARMING_BOT_FILE\",\n              \"value\": \"${SWARMING_BOT_FILE}\"\n            },\n            {\n              \"key\": \"SYMBOL_INDEX_INCLUDE\",\n              \"value\": \"{\\\"debuginfod\\\": [{\\\"url\\\": \\\"https://storage.googleapis.com/fuchsia-infra-artifacts/\\\"}]}\"\n            },\n            {\n              \"key\": \"TSAN_OPTIONS\",\n              \"value\": \"external_symbolizer_path=linux_x64/llvm-symbolizer\"\n            },\n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\",\n              \"value\": \"linux_x64/llvm-symbolizer\"\n            }\n          ],\n          \"env_prefixes\": [\n            {\n              \"key\": \"PATH\",\n              \"value\": [\n                \"out/not-default/linux_x64\"\n              ]\n            }\n          ],\n          \"execution_timeout_secs\": \"1860\",\n          \"grace_period_secs\": \"30\",\n          \"idempotent\": false,\n          \"io_timeout_secs\": \"300\",\n          \"outputs\": [\n            \"serial_logs\",\n            \"syslogs\"\n          ],\n          \"relative_cwd\": \"out/not-default\"\n        },\n        \"wait_for_capacity\": false\n      }\n    ]\n  }\n]",
       "[CLEANUP]/test_orchestration_inputs_tmp_1/task_requests.json"
     ],
     "infra_step": true,
@@ -5413,7 +5378,7 @@
       "@@@STEP_LOG_LINE@task_requests.json@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@      \"task_name:Vim2|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@      \"test_environment_name:Khadas Vim2 Max-x64\",@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@      \"test_shard_hash:a98139b8bcd77d6714ded58801d43a5202d8c240cf563ea7a5b24e0f95c2eb99\",@@@",
+      "@@@STEP_LOG_LINE@task_requests.json@      \"test_shard_hash:ba7a038d08a01f44fbe470b19fed763e58aea43691252ba486691cf1dab951bd\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@      \"variants:asan\"@@@",
       "@@@STEP_LOG_LINE@task_requests.json@    ],@@@",
       "@@@STEP_LOG_LINE@task_requests.json@    \"task_slices\": [@@@",
@@ -5431,11 +5396,6 @@
       "@@@STEP_LOG_LINE@task_requests.json@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              {@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@                \"path\": \"out/not-default\",@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@                \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              },@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              },@@@",
@@ -5489,20 +5449,8 @@
       "@@@STEP_LOG_LINE@task_requests.json@          },@@@",
       "@@@STEP_LOG_LINE@task_requests.json@          \"dimensions\": [@@@",
       "@@@STEP_LOG_LINE@task_requests.json@            {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              \"key\": \"device_type\",@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              \"value\": \"Khadas Vim2 Max\"@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@            },@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@            {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              \"key\": \"kvm\",@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              \"value\": \"1\"@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@            },@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@            {@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              \"key\": \"pool\",@@@",
       "@@@STEP_LOG_LINE@task_requests.json@              \"value\": \"fuchsia.tests\"@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@            },@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@            {@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              \"key\": \"serial\",@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@              \"value\": \"1\"@@@",
       "@@@STEP_LOG_LINE@task_requests.json@            }@@@",
       "@@@STEP_LOG_LINE@task_requests.json@          ],@@@",
       "@@@STEP_LOG_LINE@task_requests.json@          \"env\": [@@@",

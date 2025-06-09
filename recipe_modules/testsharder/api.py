@@ -34,10 +34,6 @@ class Shard:
         type=dict, converter=lambda d: {k: str(v) for k, v in d.items()}
     )
 
-    # A dictionary of dimensions to configure the emulator with if
-    # targeting an emulator.
-    emu_dimensions = attr.ib(factory=dict)
-
     # The virtual device spec to run `ffx emu start` with.
     virtual_device_spec = attr.ib(factory=dict)
 
@@ -81,6 +77,9 @@ class Shard:
     # The CIPD packages to install on the Swarming task that runs this shard.
     cipd_packages = attr.ib(factory=tuple, converter=tuple)
 
+    # The swarming bot dimensions to use for this shard.
+    bot_dimensions = attr.ib(factory=dict)
+
     # The fint set artifacts metadata attached to the shard when running with
     # local build artifacts.
     build_metadata = attr.ib(factory=dict)
@@ -93,7 +92,6 @@ class Shard:
             name=jsond["name"],
             tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
-            emu_dimensions=jsond["environment"].get("emu_dimensions", {}),
             virtual_device_spec=jsond["environment"].get("virtual_device_spec", {}),
             gpt_uefi_disk=jsond["environment"].get("gpt_uefi_disk", {}),
             service_account=jsond["environment"].get("service_account", ""),
@@ -107,6 +105,7 @@ class Shard:
             is_boot_test=jsond.get("is_boot_test", False),
             summary=jsond.get("summary", {}),
             cipd_packages=jsond.get("cipd_packages", ()),
+            bot_dimensions=jsond.get("bot_dimensions", {}),
             build_metadata=jsond.get("build_metadata", {}),
         )
 

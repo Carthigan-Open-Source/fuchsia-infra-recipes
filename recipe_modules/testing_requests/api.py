@@ -184,6 +184,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         test_bot_cpu = self._bot_cpu_type(shard, build_results, test_spec)
 
         is_linux = not shard.os or shard.os.lower() == "linux"
+        ensure_file = self.m.cipd.EnsureFile()
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
         # bots, but we don't have an nsjail build on ARM set up yet.
         # We also may want to eventually support doing this on device shards,
@@ -205,13 +206,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     self.m.path.relpath(root_dir, start=build_results.build_dir),
                 ]
             )
+            ensure_file.add_package(
+                *self.m.nsjail.tool_metadata,
+                subdir=relative_cwd,
+            )
         flags.append(self.m.path.relpath(test_manifest, start=build_results.build_dir))
 
         cmd = []
-        ensure_file = self.m.cipd.EnsureFile()
 
         outputs = []
-        dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
         # Shards that don't expect SSH require serial, but boot tests which
         # only need to read from serial do not require access to write to
@@ -258,40 +261,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     "--",
                 ]
             )
-
-        if is_emu_type:
-            dimensions.update(os="Debian")
-            if test_spec.use_tcg:
-                dimensions.update(cpu="x64")
-            else:
-                dimensions.update(kvm="1", cpu=build_results.set_metadata.target_arch)
-        elif is_gce_type:
-            # Have any GCE shards target the GCE executors, which are e2-2
-            # machines running Linux.
-            dimensions.update(os="Linux", cores="2", gce="1")
-        else:
-            # No device -> no serial.
-            if test_spec.targets_serial and shard.device_type:
-                dimensions["serial"] = "1"
-            dimensions.update(shard.dimensions)
-
-        # Ensure we use GCE VMs whenever possible.
-        is_linux = not shard.os or shard.os.lower() == "linux"
-        if is_linux and not is_gce_type and test_bot_cpu == "x64":
-            if test_spec.enable_sandboxing:
-                ensure_file.add_package(
-                    *self.m.nsjail.tool_metadata,
-                    subdir=relative_cwd,
-                )
-            if not test_spec.use_tcg:
-                dimensions["kvm"] = "1"
-        if (
-            (is_emu_type or not shard.device_type)
-            and test_bot_cpu == "x64"
-            and is_linux
-        ):
-            dimensions["gce"] = "1"
-            dimensions["cores"] = "8"
 
         cmd.extend(
             [
@@ -579,7 +548,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             .with_command(cmd)
             .with_cas_input_root(cas_input_root)
             .with_relative_cwd(relative_cwd)
-            .with_dimensions(**dimensions)
+            .with_dimensions(**shard.bot_dimensions)
             .with_expiration_secs(test_spec.swarming_expiration_timeout_secs)
             .with_io_timeout_secs(test_spec.swarming_io_timeout_secs)
             .with_grace_period_secs(test_spec.swarming_grace_period_secs)

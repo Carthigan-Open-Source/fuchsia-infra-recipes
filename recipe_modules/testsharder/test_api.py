@@ -65,4 +65,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
                     "subdir": "edk2",
                 },
             ],
+            "bot_dimensions": {"pool": "fuchsia.tests"},
         }

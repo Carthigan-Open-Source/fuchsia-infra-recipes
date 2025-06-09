@@ -124,44 +124,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "shard NAME.read nsjail package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.read nsjail package.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -232,6 +194,44 @@
       "@@@STEP_LOG_LINE@NAME2_tests.json@  }@@@",
       "@@@STEP_LOG_LINE@NAME2_tests.json@]@@@",
       "@@@STEP_LOG_END@NAME2_tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard NAME2.read nsjail package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shard NAME2.read nsjail package.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
@@ -493,7 +493,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:DEVICE TYPE-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:086b8131b20e592a00c75bc0bd118b4168db27617f004433ed8bdef2f013db59\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:6b8d4997cc23e3a99bff444f6bca617e9c5cd5f99d3bdcf08b2faccdd6e6b119\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:coverage-rust\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
@@ -511,11 +511,6 @@
       "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@requests@              },@@@",
-      "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
@@ -581,20 +576,8 @@
       "@@@STEP_LOG_LINE@requests@          },@@@",
       "@@@STEP_LOG_LINE@requests@          \"dimensions\": [@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"device_type\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"DEVICE TYPE\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"kvm\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"pool\",@@@",
       "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.tests\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"serial\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
       "@@@STEP_LOG_LINE@requests@            }@@@",
       "@@@STEP_LOG_LINE@requests@          ],@@@",
       "@@@STEP_LOG_LINE@requests@          \"env\": [@@@",
@@ -705,7 +688,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:2be364ade598e8fd849812a729e96662548713afb068ebd2ff9887d0f8d3ab13\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:34e9d45dff0b58d8a04caff4c6e4ca23b270891b07af4452b8b491f24dbfd369\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:coverage-rust\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
@@ -722,12 +705,12 @@
       "@@@STEP_LOG_LINE@requests@          \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\",@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",
@@ -760,22 +743,6 @@
       "@@@STEP_LOG_LINE@requests@            \"containment_type\": \"NONE\"@@@",
       "@@@STEP_LOG_LINE@requests@          },@@@",
       "@@@STEP_LOG_LINE@requests@          \"dimensions\": [@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"cores\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"8\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"gce\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"kvm\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
-      "@@@STEP_LOG_LINE@requests@            {@@@",
-      "@@@STEP_LOG_LINE@requests@              \"key\": \"os\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"Linux\"@@@",
-      "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"pool\",@@@",
       "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.tests\"@@@",

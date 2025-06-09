@@ -202,6 +202,7 @@ def RunSteps(
                     "subdir": "edk2",
                 },
             ],
+            bot_dimensions={"pool": pool},
         ),
         api.testsharder.Shard(
             "NAME2",
@@ -220,6 +221,7 @@ def RunSteps(
             service_account="foo@bar.com",
             timeout_secs=task_timeout_secs or 1800,
             pkg_repo="path/to/pkg/repo",
+            bot_dimensions={"pool": pool},
         ),
     )
     task_requests = api.testing_requests.task_requests(
