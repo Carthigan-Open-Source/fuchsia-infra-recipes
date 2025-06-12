@@ -59,7 +59,7 @@ def GenTests(api):
             add_change_id=True,
             extra_footers={
                 "Reviewed-by": "reviewer@foo.com",
-                "Reviewed-on": "https://fuchsia-review.googlesource.com/fuchsia",
+                "Reviewed-on": "https://fuchsia-review.googlesource.com/c/fuchsia/+/1234",
                 "Tested-by": "tester@foo.com",
                 "Signed-off-by": "signer@foo.com",
                 "CC": "watcher@foo.com",
