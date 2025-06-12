@@ -12,6 +12,7 @@ with various build inputs to exercise the important edge cases.
 """
 
 import difflib
+import re
 from urllib.parse import urlparse
 
 from recipe_engine import config_types
@@ -20,6 +21,7 @@ from recipe_engine.engine_types import StepPresentation
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine import result as result_pb2
 
 DEPS = [
     "fuchsia/checkout",
@@ -30,9 +32,9 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-MANIFEST_REMOTE = "https://fuchsia.googlesource.com/infra/roller-tests/integration"
-MANIFEST = "manifests/flower"
-MANIFEST_PROJECT = "infra/roller-tests/integration"
+MANIFEST_REMOTE = "https://fuchsia.googlesource.com/infra/checkout-tests/integration"
+MANIFEST = "manifest"
+MANIFEST_PROJECT = "infra/checkout-tests/integration"
 
 CHECKOUT_KWARGS = {
     "remote": MANIFEST_REMOTE,
@@ -49,11 +51,23 @@ def RunSteps(api):
     # Add test functions here.
     tests = [
         test_specific_commit,
+        test_unsubmitted_change,
+        test_unsubmitted_change_in_unrolled_repo,
+        test_stacked_change,
+        test_depends_on_change_in_other_repo,
     ]
 
     with api.defer.context() as defer:
         for test_func in tests:
             defer(run_test, test_func)
+
+    return result_pb2.RawResult(
+        summary_markdown="All test cases passed!",
+        status=common_pb2.SUCCESS,
+    )
+
+
+############################    BEGIN TEST CASES    ############################
 
 
 def test_specific_commit(api, pres):
@@ -61,7 +75,7 @@ def test_specific_commit(api, pres):
     root = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gitiles_commit=gitiles_commit(
-                MANIFEST_REMOTE, "0c604e1ebd6deb1adc5f5d217bde6502888960fb"
+                MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
             )
         ),
         **CHECKOUT_KWARGS,
@@ -69,12 +83,133 @@ def test_specific_commit(api, pres):
     check_log_change_ids(
         api,
         pres,
-        root / MANIFEST_PROJECT,
+        root / "integration",
         [
-            "I83d9bb373163cff0025d18d2cadbe9cd8308dcc9",
-            "Icabab94c38a49ae4b148297a726c9ac424af79b6",
+            "Ic699cd32566656d40b87d74b6fd41ed621341d8c",
         ],
     )
+
+
+def test_unsubmitted_change(api, pres):
+    """Test checkouts in a build triggered by an unsubmitted Gerrit CL."""
+    root = api.checkout.with_options(
+        build_input=build_pb2.Build.Input(
+            gerrit_changes=parse_gerrit_change(
+                "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299604/1"
+            ),
+            gitiles_commit=gitiles_commit(
+                MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
+            ),
+        ),
+        **CHECKOUT_KWARGS,
+    )
+    check_log_change_ids(
+        api,
+        pres,
+        root / "project1",
+        [
+            # ID of the unsubmitted change.
+            "I4a64fbdadbaadb38a2c4b51e6cf10cd22b0c90e2",
+            # ID of the currently pinned change.
+            "If3edbc5f7bf65cf26d8677c32e63aecb483a75dc",
+        ],
+    )
+
+
+def test_unsubmitted_change_in_unrolled_repo(api, pres):
+    """Test checkouts in a build triggered by an unsubmitted Gerrit CL.
+
+    The CL is in a repository whose pinned version in the integration repo is
+    one commit behind the tip of the `main` branch.
+    """
+    root = api.checkout.with_options(
+        build_input=build_pb2.Build.Input(
+            gerrit_changes=parse_gerrit_change(
+                "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project2/+/1299848/1"
+            ),
+            gitiles_commit=gitiles_commit(
+                MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
+            ),
+        ),
+        **CHECKOUT_KWARGS,
+    )
+    check_log_change_ids(
+        api,
+        pres,
+        root / "project2",
+        [
+            # ID of the unsubmitted change.
+            "Ic8237107e2df0eb83e7f0a1097d5db5cd3b7b080",
+            # ID of the submitted but unrolled change.
+            "I6a153cea55c6a965518abe440eec87e39f65a00b",
+            # ID of the currently pinned change.
+            "I20cfee5b3ec428173db74ff22d402b0408bd3955",
+        ],
+    )
+
+
+def test_stacked_change(api, pres):
+    """Test checkouts in a build triggered by an unsubmitted Gerrit CL with an
+    unsubmitted parent CL.
+    """
+    root = api.checkout.with_options(
+        build_input=build_pb2.Build.Input(
+            gerrit_changes=parse_gerrit_change(
+                # This change is at the top of a 2-CL stack. Both CLs should be
+                # patched into the checkout.
+                "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299847/2"
+            ),
+        ),
+        **CHECKOUT_KWARGS,
+    )
+    check_log_change_ids(
+        api,
+        pres,
+        root / "project1",
+        [
+            # ID of the triggering change.
+            "I4ed2d80ff48881700202a496f2388771b53c9c8f",
+            # ID of the previous CL in the stack.
+            "I2180d00f57ef60108258882274814e0d90f4d265",
+        ],
+    )
+
+
+def test_depends_on_change_in_other_repo(api, pres):
+    """Test checkouts in a build triggered by an unsubmitted Gerrit CL with a
+    "Depends-on" footer.
+    """
+    root = api.checkout.with_options(
+        build_input=build_pb2.Build.Input(
+            gerrit_changes=parse_gerrit_change(
+                # This change has a "Depends-on" footer in its commit message
+                # that references a change in project2.
+                "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299849/1"
+            ),
+        ),
+        **CHECKOUT_KWARGS,
+    )
+    check_log_change_ids(
+        api,
+        pres,
+        root / "project1",
+        [
+            # ID of the triggering change.
+            "I6d2d85c64e33a1d09ae94efa43e530c4a48d0faf",
+        ],
+    )
+    check_log_change_ids(
+        api,
+        pres,
+        root / "project2",
+        [
+            # ID of the triggering change's dependency.
+            "Ic8237107e2df0eb83e7f0a1097d5db5cd3b7b080",
+        ],
+    )
+
+
+#############################    END TEST CASES    #############################
 
 
 def gitiles_commit(remote: str, revision: str) -> common_pb2.GitilesCommit:
@@ -84,6 +219,26 @@ def gitiles_commit(remote: str, revision: str) -> common_pb2.GitilesCommit:
         project=url.path.lstrip("/"),
         host=url.hostname,
     )
+
+
+def parse_gerrit_change(url: str) -> list[common_pb2.GerritChange]:
+    url = urlparse(url)
+    # Prevent copy-pastes of *.git.corp.google.com URLs.
+    assert url.hostname.endswith(
+        ".googlesource.com"
+    ), f"malformed hostname {url.hostname!r}"
+    match = re.match(
+        r"^/c/(?P<project>[\w\-_/]+)/\+/(?P<change>\d+)/(?P<patchset>\d+)$", url.path
+    )
+    assert match, "invalid change URL"
+    return [
+        common_pb2.GerritChange(
+            host=url.hostname,
+            project=match.group("project"),
+            change=int(match.group("change")),
+            patchset=int(match.group("patchset")),
+        )
+    ]
 
 
 def check_log_change_ids(
