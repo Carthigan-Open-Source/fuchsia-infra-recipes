@@ -280,7 +280,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/3\"@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"g7h8i9\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"_number\": 9,@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 7,@@@",
       "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"message\": \"Test message\\n\\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\\n\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",

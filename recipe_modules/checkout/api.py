@@ -1335,7 +1335,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                             "d4e5f6": {"_number": 3, "ref": "refs/changes/00/100/3"},
                             "a1b2c3": {"_number": 7, "ref": "refs/changes/00/100/7"},
                             "g7h8i9": {
-                                "_number": 9,
+                                "_number": gerrit_change.patchset,
                                 "ref": "refs/changes/00/100/9",
                                 "commit": {
                                     "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
