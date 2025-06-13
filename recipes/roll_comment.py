@@ -67,6 +67,18 @@ def RunSteps(api, props):
         api.step.empty("triggering commit is from copybara")
         return
 
+    reviewed_on = api.git.read_commit_footer(commit_msg, REVIEWED_ON_FOOTER)
+    roll_cl_url = None
+    if reviewed_on:
+        # Strip the repository name out of the CL URL, leaving only the hostname
+        # and CL number, to avoid leaking internal repository names.
+        url = urlparse(reviewed_on)
+        cl_num = url.path.split("/")[-1]
+        assert (
+            cl_num.isdigit()
+        ), f"Reviewed-on footer doesn't end with an integer: {reviewed_on}"
+        roll_cl_url = f"https://{url.hostname}/{cl_num}"
+
     source_repos = api.git.read_commit_footer_multi(commit_msg, ROLLED_REPO_FOOTER)
     if not source_repos:
         api.step.empty(f'no "{ROLLED_REPO_FOOTER}" footer in commit message')
@@ -88,7 +100,6 @@ def RunSteps(api, props):
                 source_log = api.gitiles.log(source_repo, commit_range, step_name="log")
 
                 gerrit_host = api.gerrit.host_from_remote_url(source_repo)
-                roll_cl_url = f"http://go/roll-cl/{commit.id}"
 
                 if props.gerrit_host_allowlist and gerrit_host not in map(
                     api.gerrit.normalize_host, props.gerrit_host_allowlist
@@ -170,11 +181,14 @@ def comment_on_commit(
         change_number.isdigit()
     ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
 
+    message = "Change has been successfully rolled"
+    if roll_cl_url:
+        message += f": {roll_cl_url}"
     api.gerrit.set_review(
         f"comment on {revision}",
         change_number,
         host=gerrit_host,
-        message=f"Change has been successfully rolled: {roll_cl_url}",
+        message=message,
         test_data=api.json.test_api.output({}),
         max_attempts=max_attempts,
     )
@@ -206,6 +220,7 @@ def GenTests(api):
             "A",
             n=1,
             extra_footers={
+                REVIEWED_ON_FOOTER: "https://foo-review.googlesource.com/c/foo-project/+/123456",
                 ROLLED_REPO_FOOTER: remote,
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
