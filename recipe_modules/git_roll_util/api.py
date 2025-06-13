@@ -347,33 +347,34 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             project = project.replace("turquoise", "fuchsia")
             domain_prefix = f"{project}.infra.roller"
 
-        authors = []
-        for roll in rolls:
-            for commit in getattr(roll, "commits", ()):
-                if commit.author:
-                    authors.append(commit.author)
+        unique_authors = {
+            # Extract just the name and email fields because "author" fields may
+            # also include timestamps, which we don't care about for checking
+            # author equality.
+            (commit.author["name"], commit.author["email"])
+            for roll in rolls
+            for commit in getattr(roll, "commits", ())
+            if commit.author
+        }
 
-        if not authors:
-            return None  # pragma: no cover
+        if len(unique_authors) != 1:
+            return None
 
-        for author in authors:
-            if author != authors[0]:
-                return None
-
-        author = authors[0]
+        name, email = unique_authors.pop()
 
         try:
-            username, domain = author["email"].split("@")
+            username, domain = email.split("@")
         except ValueError:
             # Don't override the author if the committer email is invalid.
             # The commit email is user-configured and not guaranteed to be
             # well-formed.
             return None
-        else:
-            if domain_prefix:
-                domain_prefix = f"{domain_prefix.rstrip('.')}."
-            author["email"] = f"{username}@{domain_prefix or ''}{domain}"
-            return author
+        if domain_prefix:
+            domain_prefix = f"{domain_prefix.rstrip('.')}."
+        return {
+            "name": name,
+            "email": f"{username}@{domain_prefix or ''}{domain}",
+        }
 
     def resolve_new_revision(
         self,
