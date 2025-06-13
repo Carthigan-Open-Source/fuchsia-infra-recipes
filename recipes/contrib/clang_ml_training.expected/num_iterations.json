@@ -1688,6 +1688,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cpuinfo.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -1717,10 +1724,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cpuinfo.checkout.submodule.git submodule sync",
+    "name": "cpuinfo.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1756,10 +1763,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cpuinfo.checkout.submodule.git submodule update",
+    "name": "cpuinfo.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2554,6 +2561,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ruy.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -2583,10 +2597,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ruy.checkout.submodule.git submodule sync",
+    "name": "ruy.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2622,10 +2636,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ruy.checkout.submodule.git submodule update",
+    "name": "ruy.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3421,6 +3435,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "absl.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -3450,10 +3471,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "absl.checkout.submodule.git submodule sync",
+    "name": "absl.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3489,10 +3510,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "absl.checkout.submodule.git submodule update",
+    "name": "absl.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4286,6 +4307,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "eigen.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -4315,10 +4343,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "eigen.checkout.submodule.git submodule sync",
+    "name": "eigen.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4354,10 +4382,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "eigen.checkout.submodule.git submodule update",
+    "name": "eigen.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5151,6 +5179,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "neon2sse.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -5180,10 +5215,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "neon2sse.checkout.submodule.git submodule sync",
+    "name": "neon2sse.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5219,10 +5254,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "neon2sse.checkout.submodule.git submodule update",
+    "name": "neon2sse.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6014,6 +6049,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "flatbuffers.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -6043,10 +6085,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "flatbuffers.checkout.submodule.git submodule sync",
+    "name": "flatbuffers.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6082,10 +6124,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "flatbuffers.checkout.submodule.git submodule update",
+    "name": "flatbuffers.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6878,6 +6920,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "tensorflow.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -6907,10 +6956,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "tensorflow.checkout.submodule.git submodule sync",
+    "name": "tensorflow.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6946,10 +6995,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "tensorflow.checkout.submodule.git submodule update",
+    "name": "tensorflow.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7756,6 +7805,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "protobuf.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -7785,10 +7841,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.submodule.git submodule sync",
+    "name": "protobuf.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7824,10 +7880,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.submodule.git submodule update",
+    "name": "protobuf.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -8620,6 +8676,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "llvm.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -8649,10 +8712,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.checkout.submodule.git submodule sync",
+    "name": "llvm.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -8688,10 +8751,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.checkout.submodule.git submodule update",
+    "name": "llvm.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

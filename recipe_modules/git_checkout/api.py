@@ -8,7 +8,9 @@ import datetime
 from urllib.parse import urlparse
 
 import contextlib
+import json
 import re
+from collections import namedtuple
 
 from recipe_engine import recipe_api
 
@@ -146,6 +148,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         tags=True,
         insteadof=None,
         excluded_submodules=None,
+        use_submodule_cache=False,
         **kwargs,
     ):
         """Clone a repo and return the checked out directory and revision.
@@ -171,6 +174,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             insteadof ({str:str}) or None: map of url for setting up git insteadof
                 rules. This also applies to submodules {old: new}.
             excluded_submodules [str] or None: list of submodules not to checkout.
+            use_submodule_cache (bool): Whether to use experimental submodule caching.
         """
         if path is None:
             path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(url))
@@ -202,61 +206,16 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
             if cache:
                 with self.m.step.nest("cache"), self.m.cache.guard("git"):
-                    o = urlparse(url)
-                    dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
-                    cache_path = self.m.path.cache_dir.joinpath("git", dirname)
-
-                    self.m.file.ensure_directory("makedirs", cache_path)
-
-                    with self.m.context(cwd=cache_path):
-                        objects_path = cache_path / "objects"
-                        if self.m.path.exists(objects_path):  # pragma: no cover
-                            self.m.git.config_remove_section(
-                                f"remote.{remote}", **kwargs
-                            )
-                        else:
-                            self.m.git.init(bare=True, **kwargs)
-                        # Configure the remote from which refs and objects will
-                        # be downloaded. If the cache is warm the remote may
-                        # already exist so we can't use `git remote add`.
-                        self.m.git.config(
-                            f"remote.{remote}.url" or "origin",
-                            url,
-                            step_name="remote set-url",
-                            **kwargs,
-                        )
-
-                        # Enable the use of long paths to avoid path limit issues on Windows.
-                        self.m.git.config(
-                            "core.longpaths",
-                            "true",
-                            step_name="set core.longpaths",
-                            **kwargs,
-                        )
-
-                        if use_packfiles:
-                            self._enable_packfiles(**kwargs)
-                        else:
-                            self._disable_packfiles(**kwargs)
-
-                        # Make sure to fetch all refs into the cache, not just
-                        # the current HEAD.
-                        self.m.git.config_replace_all(
-                            "remote.origin.fetch",
-                            "+refs/heads/*:refs/heads/*",
-                            value_regex=r"\+refs/heads/\*:.*",
-                            step_name="replace fetch configs",
-                            **kwargs,
-                        )
-                        # Download objects and refs to the cache.
-                        self.m.git.fetch(
-                            repository=remote or "origin",
-                            prune=True,
-                            tags=tags,
-                            depth=depth,
-                            filters=filters,
-                            **kwargs,
-                        )
+                    cache_path = self._create_update_git_cache(
+                        url,
+                        remote=remote,
+                        use_packfiles=use_packfiles,
+                        tags=tags,
+                        depth=depth,
+                        filters=filters,
+                        **kwargs,
+                    )
+                    objects_path = cache_path / "objects"
 
                     # Configure the cache directory as an alternative objects
                     # directory for the checkout. Objects will be fetched from
@@ -301,33 +260,247 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             self.m.git.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
             if submodules:
                 with self.m.step.nest("submodule"):
-                    self.m.git.submodule_sync(**kwargs)
-                    if excluded_submodules:
-                        if not submodule_paths:
-                            submodule_status = self.m.git(
-                                "submodule status",
-                                "submodule",
-                                "status",
-                                stdout=self.m.raw_io.output_text(),
-                                step_test_data=lambda: self.test_api.m.raw_io.stream_output_text(
-                                    "-0000000000000000000000000000000000000000 foo\n"
-                                    "-1111111111111111111111111111111111111111 bar\n"
-                                ),
-                            ).stdout.splitlines()
-                            submodule_paths = [x.split()[1] for x in submodule_status]
-                        for sub in excluded_submodules:
-                            if sub in submodule_paths:
-                                submodule_paths.remove(sub)
-                    self.m.git.submodule_update(
-                        recursive=recursive,
-                        force=submodule_force,
-                        paths=submodule_paths,
-                        filters=filters,
-                        timeout=submodule_timeout,
-                        depth=depth,
-                        **kwargs,
-                    )
+                    if use_submodule_cache:
+                        self._perform_cached_submodule_checkout_with_reference_flag(
+                            path=path,
+                            excluded_submodules=excluded_submodules,
+                            insteadof=insteadof,
+                            remote=remote,
+                            use_packfiles=use_packfiles,
+                            tags=tags,
+                            depth=depth,
+                            filters=filters,
+                            **kwargs,
+                        )
+                    else:
+                        self._perform_regular_submodule_checkout(
+                            excluded_submodules=excluded_submodules,
+                            recursive=recursive,
+                            submodule_force=submodule_force,
+                            filters=filters,
+                            submodule_timeout=submodule_timeout,
+                            depth=depth,
+                            submodule_paths=submodule_paths,
+                            **kwargs,
+                        )
             return path, sha
+
+    def _create_update_git_cache(
+        self,
+        url,
+        remote="origin",
+        use_packfiles=True,
+        tags=True,
+        depth=None,
+        filters=None,
+        **kwargs,
+    ):
+        o = urlparse(url)
+        dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
+        cache_path = self.m.path.cache_dir.joinpath("git", dirname)
+
+        self.m.file.ensure_directory("makedirs", cache_path)
+
+        with self.m.context(cwd=cache_path):
+            objects_path = cache_path / "objects"
+            if self.m.path.exists(objects_path):  # pragma: no cover
+                self.m.git.config_remove_section(f"remote.{remote}", **kwargs)
+            else:
+                self.m.git.init(bare=True, **kwargs)
+            # Configure the remote from which refs and objects will
+            # be downloaded. If the cache is warm the remote may
+            # already exist so we can't use `git remote add`.
+            self.m.git.config(
+                f"remote.{remote}.url" or "origin",
+                url,
+                step_name="remote set-url",
+                **kwargs,
+            )
+
+            # Enable the use of long paths to avoid path limit issues on Windows.
+            self.m.git.config(
+                "core.longpaths",
+                "true",
+                step_name="set core.longpaths",
+                **kwargs,
+            )
+
+            if use_packfiles:
+                self._enable_packfiles(**kwargs)
+            else:
+                self._disable_packfiles(**kwargs)
+
+            # Make sure to fetch all refs into the cache, not just
+            # the current HEAD.
+            self.m.git.config_replace_all(
+                "remote.origin.fetch",
+                "+refs/heads/*:refs/heads/*",
+                value_regex=r"\+refs/heads/\*:.*",
+                step_name="replace fetch configs",
+                **kwargs,
+            )
+            # Download objects and refs to the cache.
+            self.m.git.fetch(
+                repository=remote or "origin",
+                prune=True,
+                tags=tags,
+                depth=depth,
+                filters=filters,
+                **kwargs,
+            )
+            return cache_path
+
+    def _perform_cached_submodule_checkout_with_reference_flag(
+        self,
+        path,
+        excluded_submodules,
+        insteadof,
+        remote,
+        use_packfiles,
+        tags,
+        depth,
+        filters,
+        **kwargs,
+    ):
+        submodules_entries = self._read_submodule_list(path)
+        if not submodules_entries:
+            return
+        self.m.git(
+            "submodule init",
+            "submodule",
+            "init",
+        )
+        for entry in submodules_entries:
+            if excluded_submodules and entry.path in excluded_submodules:
+                continue  # pragma: no cover
+            module_url = self._rewrite_url_with_insteadof(entry.url, insteadof)
+            with self.m.step.nest(f"create or update cache for {entry.path}"):
+                cache_path = self._create_update_git_cache(
+                    url=module_url,
+                    remote=remote,
+                    use_packfiles=use_packfiles,
+                    tags=tags,
+                    depth=depth,
+                    filters=filters,
+                    **kwargs,
+                )
+            self.m.git(
+                f"submodule update {entry.name}",
+                "submodule",
+                "update",
+                "--reference",
+                cache_path,
+                entry.name,
+            )
+
+    def _perform_regular_submodule_checkout(
+        self,
+        excluded_submodules,
+        recursive,
+        submodule_force,
+        filters,
+        submodule_timeout,
+        depth,
+        submodule_paths,
+        **kwargs,
+    ):
+        with self.m.step.nest("submodule"):
+            self.m.git.submodule_sync(**kwargs)
+            if excluded_submodules:
+                if not submodule_paths:
+                    submodule_status = self.m.git(
+                        "submodule status",
+                        "submodule",
+                        "status",
+                        stdout=self.m.raw_io.output_text(),
+                        step_test_data=lambda: self.test_api.m.raw_io.stream_output_text(
+                            "-0000000000000000000000000000000000000000 foo\n"
+                            "-1111111111111111111111111111111111111111 bar\n"
+                        ),
+                    ).stdout.splitlines()
+                    submodule_paths = [x.split()[1] for x in submodule_status]
+                for sub in excluded_submodules:
+                    if sub in submodule_paths:
+                        submodule_paths.remove(sub)
+            self.m.git.submodule_update(
+                recursive=recursive,
+                force=submodule_force,
+                paths=submodule_paths,
+                filters=filters,
+                timeout=submodule_timeout,
+                depth=depth,
+                **kwargs,
+            )
+
+    def _rewrite_url_with_insteadof(self, url, insteadof):
+        for base, instead in insteadof.items():
+            if url.startswith(base):
+                return url.replace(base, instead)
+        return url
+
+    def _read_submodule_revision(self, path):
+        ls_tree_output = (
+            self.m.git(
+                f"read revision for submodule {path}",
+                "ls-tree",
+                "HEAD",
+                str(path),
+                stdout=self.m.raw_io.output_text(),
+                step_test_data=lambda: self.test_api.m.raw_io.stream_output_text(
+                    "160000 commit a35f4f773118ccfbd8d05102eb12a34097b1ee55  src/doc/nomicon\n",
+                ),
+            )
+            .stdout.strip()
+            .split()
+        )
+        if (
+            len(ls_tree_output) != 4 or ls_tree_output[0] != "160000"
+        ):  # pragma: no cover
+            raise self.m.step.StepFailure(
+                f"failed to retrieve revision for submodule {path}"
+            )
+        return ls_tree_output[2]
+
+    def _read_submodule_list(self, path):
+        """Read .gitmodules file and look up the revision of each submodule. Return
+        list of namedtuple in format (submodule_relative_path, repo_url, revision).
+
+        Args:
+            path (Path): Directory the git was cloned into.
+        """
+        Submodule = namedtuple(
+            "Submodule",
+            [
+                "name",
+                "url",
+                "path",
+                "revision",
+            ],
+        )
+        submodules_info = []
+        gitmodules_path = path / ".gitmodules"
+        if not self.m.path.exists(gitmodules_path):
+            return []
+        with self.m.context(cwd=path):
+            submodules_list = self.m.git.list_submodules()
+        self.m.step.empty("All submodules").presentation.logs["list"] = json.dumps(
+            submodules_list, indent=4
+        )
+        for submodule_name, submodule_entry in submodules_list.items():
+            sub_path = submodule_entry.get("path")
+            url = submodule_entry.get("url")
+            if sub_path and url:
+                # Only add submodule if path and url are present.
+                revision = self._read_submodule_revision(submodule_name)
+                submodules_info.append(
+                    Submodule(
+                        name=submodule_name,
+                        url=url,
+                        path=sub_path,
+                        revision=revision,
+                    )
+                )
+        return submodules_info
 
     def _enable_packfiles(self, **kwargs):
         """Enable downloading precomputed packfiles from a CDN.

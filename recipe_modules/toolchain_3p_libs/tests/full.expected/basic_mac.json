@@ -705,6 +705,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ncurses.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -722,10 +729,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "ncurses.checkout.submodule.git submodule sync",
+    "name": "ncurses.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -749,10 +756,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "ncurses.checkout.submodule.git submodule update",
+    "name": "ncurses.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1427,6 +1434,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "libedit.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -1444,10 +1458,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "libedit.checkout.submodule.git submodule sync",
+    "name": "libedit.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1471,10 +1485,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "libedit.checkout.submodule.git submodule update",
+    "name": "libedit.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2088,6 +2102,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "libffi.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -2105,10 +2126,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "libffi.checkout.submodule.git submodule sync",
+    "name": "libffi.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2132,10 +2153,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "libffi.checkout.submodule.git submodule update",
+    "name": "libffi.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2680,6 +2701,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "libxml2.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -2697,10 +2725,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "libxml2.checkout.submodule.git submodule sync",
+    "name": "libxml2.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2724,10 +2752,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "libxml2.checkout.submodule.git submodule update",
+    "name": "libxml2.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3437,6 +3465,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "zlib.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -3454,10 +3489,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "zlib.checkout.submodule.git submodule sync",
+    "name": "zlib.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3481,10 +3516,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "zlib.checkout.submodule.git submodule update",
+    "name": "zlib.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4135,6 +4170,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cpython.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -4152,10 +4194,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "cpython.checkout.submodule.git submodule sync",
+    "name": "cpython.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4179,10 +4221,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "cpython.checkout.submodule.git submodule update",
+    "name": "cpython.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4763,6 +4805,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "zstd.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -4780,10 +4829,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "zstd.checkout.submodule.git submodule sync",
+    "name": "zstd.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4807,10 +4856,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "zstd.checkout.submodule.git submodule update",
+    "name": "zstd.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5426,6 +5475,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "yasm.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -5443,10 +5499,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "yasm.checkout.submodule.git submodule sync",
+    "name": "yasm.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5470,10 +5526,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "yasm.checkout.submodule.git submodule update",
+    "name": "yasm.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6088,6 +6144,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "boringssl.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -6105,10 +6168,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "boringssl.checkout.submodule.git submodule sync",
+    "name": "boringssl.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6132,10 +6195,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "boringssl.checkout.submodule.git submodule update",
+    "name": "boringssl.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6870,6 +6933,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "curl.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -6887,10 +6957,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "curl.checkout.submodule.git submodule sync",
+    "name": "curl.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -6914,10 +6984,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "curl.checkout.submodule.git submodule update",
+    "name": "curl.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7667,6 +7737,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cpp-httplib.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -7684,10 +7761,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "cpp-httplib.checkout.submodule.git submodule sync",
+    "name": "cpp-httplib.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7711,10 +7788,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "cpp-httplib.checkout.submodule.git submodule update",
+    "name": "cpp-httplib.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

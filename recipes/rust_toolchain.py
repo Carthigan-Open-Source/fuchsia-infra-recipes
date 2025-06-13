@@ -130,6 +130,7 @@ def RunSteps(api, props):
         submodule_timeout=datetime.timedelta(minutes=30),
         insteadof=RUST_INSTEADOF_MAP,
         excluded_submodules=RUST_EXCLUDED_SUBMODULES,
+        use_submodule_cache=True,
     )
     # Fetch all refs because the "rust install" step assumes that the master
     # branch is checked out (see https://fxbug.dev/132937).

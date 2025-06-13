@@ -524,6 +524,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -541,10 +548,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.git submodule sync",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -570,10 +577,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.git submodule update",
+    "name": "trigger presubmits.foo_external_presubmit: run update_script.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {

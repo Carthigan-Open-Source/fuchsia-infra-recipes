@@ -848,6 +848,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -877,10 +884,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.submodule.git submodule sync",
+    "name": "checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -916,10 +923,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.submodule.git submodule update",
+    "name": "checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2266,6 +2273,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -2301,10 +2315,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.zlib.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2346,10 +2360,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zlib.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.zlib.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -3575,6 +3589,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.zstd.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -3610,10 +3631,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zstd.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.zstd.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -3655,10 +3676,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.zstd.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.zstd.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -4745,6 +4766,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.libxml2.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -4780,10 +4808,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libxml2.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.libxml2.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -4825,10 +4853,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libxml2.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.libxml2.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -6211,6 +6239,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.boringssl.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -6246,10 +6281,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.boringssl.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.boringssl.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -6291,10 +6326,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.boringssl.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.boringssl.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -7454,6 +7489,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.ncurses.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -7489,10 +7531,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.ncurses.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.ncurses.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -7534,10 +7576,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.ncurses.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.ncurses.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -8719,6 +8761,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.libedit.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -8754,10 +8803,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libedit.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.libedit.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -8799,10 +8848,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libedit.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.libedit.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -9905,6 +9954,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.libffi.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -9940,10 +9996,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libffi.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.libffi.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -9985,10 +10041,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.libffi.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.libffi.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -11022,6 +11078,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build llvm dependencies.cpython.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -11057,10 +11120,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.cpython.checkout.submodule.git submodule sync",
+    "name": "build llvm dependencies.cpython.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -11102,10 +11165,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build llvm dependencies.cpython.checkout.submodule.git submodule update",
+    "name": "build llvm dependencies.cpython.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {

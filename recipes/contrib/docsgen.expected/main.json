@@ -4732,6 +4732,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout reference-docs.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -4761,10 +4768,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.checkout.submodule.git submodule sync",
+    "name": "checkout reference-docs.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4800,10 +4807,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.checkout.submodule.git submodule update",
+    "name": "checkout reference-docs.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

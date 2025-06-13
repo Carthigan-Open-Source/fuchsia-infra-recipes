@@ -933,6 +933,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "resolve release version.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -950,10 +957,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "resolve release version.checkout.submodule.git submodule sync",
+    "name": "resolve release version.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -977,10 +984,10 @@
       "GIT_CONFIG_VALUE_2": "0"
     },
     "infra_step": true,
-    "name": "resolve release version.checkout.submodule.git submodule update",
+    "name": "resolve release version.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
