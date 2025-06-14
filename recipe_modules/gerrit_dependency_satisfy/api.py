@@ -216,6 +216,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         dry_run: bool,
     ) -> bool:
         self.m.step.empty("detect atomic changes")
+
+        missing_auto_submit = False
+
         # Check the eligibility for each of the changes.
         for change in atomic_set:
             # Check submission requirements are satisfied except Dependencies-Satisfied. The name of
@@ -236,6 +239,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # If latest message has the NO_AUTO_SUBMIT_TAG, the deps are already checked. We don't
             # repeatedly send comments.
             if "approved" not in details["labels"].get("Fuchsia-Auto-Submit", {}):
+                # Keep track of a variable instead of exiting early when
+                # encountering a change without auto-submit set to ensure we
+                # comment on all CLs that are missing auto-submit.
+                missing_auto_submit = True
                 if not self._check_latest_message_has_bad_tag(
                     details, NO_AUTO_SUBMIT_TAG
                 ):
@@ -247,7 +254,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                         notify="OWNER",
                         tag=NO_AUTO_SUBMIT_TAG,
                     )
-                return False
+
+        if missing_auto_submit:
+            return False
 
         # Do a presubmit dry run on the changes.
         all_dry_runs_succeeded = True
@@ -255,10 +264,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # Make sure there are recent green CV runs for both CLs, to ensure that when auto-submit
             # sets CQ+2 on them, they both submit quickly to minimize the risk of roller blockages.
             project = "turquoise"
-            deatils = change.details
+            details = change.details
             gerrit_host = change.host
-            change_number = deatils["_number"]
-            patchset = deatils["current_revision_number"]
+            change_number = details["_number"]
+            patchset = details["current_revision_number"]
             cv_runs = self.m.change_verifier.search_runs(
                 project,
                 (gerrit_host, change_number),
