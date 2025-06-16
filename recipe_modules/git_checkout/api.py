@@ -433,7 +433,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             )
 
     def _rewrite_url_with_insteadof(self, url, insteadof):
-        for base, instead in insteadof.items():
+        for base, instead in reversed(insteadof.items()):
             if url.startswith(base):
                 return url.replace(base, instead)
         return url
