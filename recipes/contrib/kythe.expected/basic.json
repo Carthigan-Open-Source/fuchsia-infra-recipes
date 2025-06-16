@@ -4435,6 +4435,51 @@
   },
   {
     "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/kythe/extractors/rustproject_extractor"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make rustproject_extractor executable"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/rustproject_extractor",
+      "-corpus=fuchsia.googlesource.com/fuchsia//main",
+      "-output=[START_DIR]/kythe-output/fuchsia.rust.kzip",
+      "-vnames_json_path=[START_DIR]/fuchsia/path/to/infra/vnames.json",
+      "-root=[START_DIR]/fuchsia",
+      "-project_json=[START_DIR]/fuchsia/rust-project.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "extract Rust kzips"
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

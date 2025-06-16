@@ -231,15 +231,21 @@
   },
   {
     "cmd": [
-      "[START_DIR]/kythe/extractors/fuchsia_rust_extractor",
-      "--basedir",
-      "[START_DIR]/build",
-      "--inputdir",
-      "[START_DIR]/build/save-analysis-temp",
-      "--output",
-      "[START_DIR]/kythe-output",
-      "--revisions",
-      "unknown"
+      "chmod",
+      "+x",
+      "[START_DIR]/kythe/extractors/rustproject_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "make rustproject_extractor executable"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/rustproject_extractor",
+      "-corpus=corpus",
+      "-output=[START_DIR]/kythe-output/fuchsia.rust.kzip",
+      "-vnames_json_path=path/to/vnames.json",
+      "-root=[START_DIR]/checkout",
+      "-project_json=[START_DIR]/checkout/rust-project.json"
     ],
     "cwd": "[START_DIR]/build",
     "name": "extract Rust kzips"
