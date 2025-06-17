@@ -17,7 +17,6 @@ from urllib.parse import urlparse
 
 from recipe_engine import config_types
 from recipe_engine import post_process
-from recipe_engine.engine_types import StepPresentation
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -28,6 +27,7 @@ DEPS = [
     "fuchsia/git",
     "recipe_engine/context",
     "recipe_engine/defer",
+    "recipe_engine/path",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -45,8 +45,16 @@ CHECKOUT_KWARGS = {
 
 def RunSteps(api):
     def run_test(test_func):
-        with api.step.nest(f"run {test_func.__name__}") as pres:
-            test_func(api, pres)
+        test_case_name = test_func.__name__
+        with api.step.nest(f"run {test_case_name}") as pres:
+            try:
+                test_func(api)
+            except api.step.StepFailure as exc:
+                exc.reason = f"Test case {test_case_name} failed: " + exc.reason
+                pres.step_text = "fail"
+                raise
+            else:
+                pres.step_text = "pass"
 
     # Add test functions here.
     tests = [
@@ -55,6 +63,7 @@ def RunSteps(api):
         test_unsubmitted_change_in_unrolled_repo,
         test_stacked_change,
         test_depends_on_change_in_other_repo,
+        test_reuse_checkout,
     ]
 
     with api.defer.context() as defer:
@@ -70,7 +79,7 @@ def RunSteps(api):
 ############################    BEGIN TEST CASES    ############################
 
 
-def test_specific_commit(api, pres):
+def test_specific_commit(api):
     """Test triggering the checkout on a specific commit."""
     root = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
@@ -78,11 +87,11 @@ def test_specific_commit(api, pres):
                 MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
             )
         ),
+        path=api.path.mkdtemp(),
         **CHECKOUT_KWARGS,
     )
     check_log_change_ids(
         api,
-        pres,
         root / "integration",
         [
             "Ic699cd32566656d40b87d74b6fd41ed621341d8c",
@@ -90,7 +99,7 @@ def test_specific_commit(api, pres):
     )
 
 
-def test_unsubmitted_change(api, pres):
+def test_unsubmitted_change(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL."""
     root = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
@@ -101,11 +110,11 @@ def test_unsubmitted_change(api, pres):
                 MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
             ),
         ),
+        path=api.path.mkdtemp(),
         **CHECKOUT_KWARGS,
     )
     check_log_change_ids(
         api,
-        pres,
         root / "project1",
         [
             # ID of the unsubmitted change.
@@ -116,7 +125,7 @@ def test_unsubmitted_change(api, pres):
     )
 
 
-def test_unsubmitted_change_in_unrolled_repo(api, pres):
+def test_unsubmitted_change_in_unrolled_repo(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL.
 
     The CL is in a repository whose pinned version in the integration repo is
@@ -131,11 +140,11 @@ def test_unsubmitted_change_in_unrolled_repo(api, pres):
                 MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
             ),
         ),
+        path=api.path.mkdtemp(),
         **CHECKOUT_KWARGS,
     )
     check_log_change_ids(
         api,
-        pres,
         root / "project2",
         [
             # ID of the unsubmitted change.
@@ -148,7 +157,7 @@ def test_unsubmitted_change_in_unrolled_repo(api, pres):
     )
 
 
-def test_stacked_change(api, pres):
+def test_stacked_change(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with an
     unsubmitted parent CL.
     """
@@ -160,11 +169,11 @@ def test_stacked_change(api, pres):
                 "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299847/2"
             ),
         ),
+        path=api.path.mkdtemp(),
         **CHECKOUT_KWARGS,
     )
     check_log_change_ids(
         api,
-        pres,
         root / "project1",
         [
             # ID of the triggering change.
@@ -175,7 +184,7 @@ def test_stacked_change(api, pres):
     )
 
 
-def test_depends_on_change_in_other_repo(api, pres):
+def test_depends_on_change_in_other_repo(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with a
     "Depends-on" footer.
     """
@@ -187,11 +196,11 @@ def test_depends_on_change_in_other_repo(api, pres):
                 "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299849/1"
             ),
         ),
+        path=api.path.mkdtemp(),
         **CHECKOUT_KWARGS,
     )
     check_log_change_ids(
         api,
-        pres,
         root / "project1",
         [
             # ID of the triggering change.
@@ -200,11 +209,64 @@ def test_depends_on_change_in_other_repo(api, pres):
     )
     check_log_change_ids(
         api,
-        pres,
         root / "project2",
         [
             # ID of the triggering change's dependency.
             "Ic8237107e2df0eb83e7f0a1097d5db5cd3b7b080",
+        ],
+    )
+
+
+def test_reuse_checkout(api):
+    """Test doing a second checkout operation in the same directory.
+
+    Setting `use_incremental_cache=True` should ensure that any patches from the
+    previous checkout are cleaned up.
+    """
+    commit = gitiles_commit(MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9")
+    root = api.path.mkdtemp()
+    api.checkout.with_options(
+        build_input=build_pb2.Build.Input(
+            gerrit_changes=parse_gerrit_change(
+                "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299604/1"
+            ),
+            gitiles_commit=commit,
+        ),
+        path=root,
+        use_incremental_cache=True,
+        **CHECKOUT_KWARGS,
+    )
+    check_log_change_ids(
+        api,
+        root / "project1",
+        [
+            # ID of the unsubmitted change.
+            "I4a64fbdadbaadb38a2c4b51e6cf10cd22b0c90e2",
+            # ID of the currently pinned change.
+            "If3edbc5f7bf65cf26d8677c32e63aecb483a75dc",
+        ],
+    )
+
+    api.checkout.with_options(
+        build_input=build_pb2.Build.Input(
+            gerrit_changes=parse_gerrit_change(
+                "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project2/+/1299848/1"
+            ),
+            gitiles_commit=commit,
+        ),
+        path=root,
+        use_incremental_cache=True,
+        **CHECKOUT_KWARGS,
+    )
+    # After the second checkout using a Gerrit change in a different project,
+    # the project containing the Gerrit change that was used for the first
+    # checkout should be reset.
+    check_log_change_ids(
+        api,
+        root / "project1",
+        [
+            # ID of the currently pinned change.
+            "If3edbc5f7bf65cf26d8677c32e63aecb483a75dc",
         ],
     )
 
@@ -243,7 +305,6 @@ def parse_gerrit_change(url: str) -> list[common_pb2.GerritChange]:
 
 def check_log_change_ids(
     api,
-    pres: StepPresentation,
     directory: config_types.Path,
     want_change_ids: list[str],
 ):
@@ -256,7 +317,7 @@ def check_log_change_ids(
     with api.context(cwd=directory):
         log_step = api.git.log(
             fmt="%(trailers:key=Change-Id,valueonly=true)",
-            depth=len(want_change_ids),
+            depth=max(10, len(want_change_ids)),
             test_data="\n\n".join(want_change_ids),
             infra_step=True,
         )
@@ -265,14 +326,13 @@ def check_log_change_ids(
     # strip out.
     got_change_ids = [line for line in log_step.stdout.splitlines() if line]
 
-    diff = list(difflib.unified_diff(want_change_ids, got_change_ids))
+    diff = list(
+        difflib.unified_diff(want_change_ids, got_change_ids[: len(want_change_ids)])
+    )
     if diff:
         log_step.presentation.status = api.step.FAILURE
-        pres.step_text = "fail"
-        pres.logs["diff (-want +got)"] = diff
+        log_step.presentation.logs["diff (-want +got)"] = diff
         raise api.step.StepFailure("test case failed")
-    else:
-        pres.step_text = "pass"
 
 
 def GenTests(api):
