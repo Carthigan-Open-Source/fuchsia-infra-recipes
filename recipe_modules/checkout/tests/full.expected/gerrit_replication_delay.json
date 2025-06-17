@@ -208,6 +208,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@missing details for patchset 2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"_number\": 100,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_id\": \"Idc82d1483b4be8480aaa87bb48af8d03cfa45858\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"d4e5f6\",@@@",
@@ -267,6 +268,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"_number\": 100,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_id\": \"Idc82d1483b4be8480aaa87bb48af8d03cfa45858\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"a1b2c3\",@@@",
@@ -830,7 +832,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_LINK@fuchsia:100@https://fuchsia-review.googlesource.com/100@@@"
     ]
   },
   {

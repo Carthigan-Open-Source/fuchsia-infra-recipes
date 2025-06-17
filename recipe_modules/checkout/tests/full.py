@@ -220,6 +220,7 @@ def GenTests(api):
             "checkout.get change details",
             api.json.output(
                 {
+                    "_number": 100,
                     "branch": "original",
                     "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                     "project": "fuchsia",
@@ -248,6 +249,7 @@ def GenTests(api):
             "checkout.get change details",
             api.json.output(
                 {
+                    "_number": 100,
                     "branch": "original",
                     "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                     "project": "fuchsia",
@@ -275,6 +277,7 @@ def GenTests(api):
             "checkout.get change details",
             api.json.output(
                 {
+                    "_number": 100,
                     "branch": "main",
                     "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                     "project": "fuchsia",
@@ -295,6 +298,7 @@ def GenTests(api):
             "checkout.get change details (2)",
             api.json.output(
                 {
+                    "_number": 100,
                     "branch": "main",
                     "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                     "project": "fuchsia",

@@ -1027,10 +1027,18 @@ class CheckoutApi(recipe_api.RecipeApi):
         change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
         project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
 
+        # "refs/changes/45/12345/1" -> "12345"
+        change_num = patch_ref.split("/")[3]
+
+        cl_link_name = f"{self.m.gerrit.host_basename(patch_host)}:{change_num}"
+        cl_url = f"{patch_host}/{change_num}"
+
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
                 self.m.git.fetch(change_remote, change_ref)
-                self.m.git.cherry_pick("FETCH_HEAD")
+                self.m.git.cherry_pick("FETCH_HEAD").presentation.links[
+                    cl_link_name
+                ] = cl_url
                 # The repo would normally be in a detached head state after the
                 # cherry-pick, which would cause a subsequent `jiri update` (if
                 # `is_manifest_patch`) to throw away the cherry-pick. To prevent
@@ -1051,7 +1059,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 rebase=rebase,
                 rebase_revision=rebase_revision,
                 rebase_branch=rebase_branch,
-            )
+            ).presentation.links[cl_link_name] = cl_url
 
         with self.m.context(cwd=project_dir):
             # Resolve the revision that we patched on top of, which is the tip
@@ -1260,6 +1268,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     test_data=self.m.json.test_api.output(
                         [
                             {
+                                "_number": 100,
                                 "branch": "main",
                                 "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                                 "project": "fuchsia",
@@ -1327,6 +1336,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ],
                 test_data=self.m.json.test_api.output(
                     {
+                        "_number": 100,
                         "branch": "main",
                         "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                         "project": "fuchsia",
