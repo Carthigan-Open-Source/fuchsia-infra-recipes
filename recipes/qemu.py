@@ -650,15 +650,11 @@ def build_pcre2(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
 
 
 def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
-    # TODO(phosek): We should be using our mirror.
-    GLIB_GIT = "https://gitlab.gnome.org/GNOME/glib"
+    GLIB_GIT = "https://fuchsia.googlesource.com/third_party/github.com/GNOME/glib"
     src_dir, revision = api.git_checkout(
         GLIB_GIT,
         revision="refs/tags/2.77.0",
         submodules=True,
-        insteadof={
-            # "https://gnome.googlesource.com/": "https://gitlab.gnome.org/GNOME/",
-        },
     )
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GLIB_GIT
