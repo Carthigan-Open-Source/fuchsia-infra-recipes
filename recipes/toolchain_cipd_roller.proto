@@ -7,7 +7,6 @@ syntax = "proto3";
 package recipes.fuchsia.toolchain_cipd_roller;
 
 import "google/protobuf/struct.proto";
-import "infra/test_multiplier.proto";
 import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 enum ResolveMode {

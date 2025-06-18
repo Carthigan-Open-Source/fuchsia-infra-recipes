@@ -6,8 +6,6 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.rust_stage0_trigger;
 
-import "google/protobuf/struct.proto";
-
 enum TriggeringMode {
   // The default behavior. Trigger the stage0 builders
   // using the stage0 git hash read from the src/stage0 file.
