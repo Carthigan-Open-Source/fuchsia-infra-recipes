@@ -74,7 +74,17 @@ def RunSteps(api, props):
         repo = None
         for candidate_repo in props.integration_repo_options:
             regex = re.compile(f"^{candidate_repo.target_branch_regex}$")
-            if regex.match(props.target_branch):
+            if regex.match(props.target_branch) or (
+                # There may be cases where the branch name doesn't correctly
+                # identify the repo, e.g. when cherry-picking to a branch like
+                # teamfood or canary that exists in multiple integration
+                # repositories. In this case we use the remote if it matches the
+                # repository that the cherry-pick change is in. This isn't
+                # perfect since it doesn't handle non-integration repos like
+                # smart.git.
+                api.sso.sso_to_https(props.target_remote)
+                == api.sso.sso_to_https(candidate_repo.remote)
+            ):
                 repo = candidate_repo
                 break
 
