@@ -88,7 +88,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/turquoise_internal/infra/mos-artifact/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/mos-artifact",
       "add-version",
-      "--preprod",
+      "--prod",
       "--repo",
       "foo-repo",
       "--after",
@@ -101,7 +101,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/turquoise_internal/infra/mos-artifact/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/mos-artifact",
       "add-version",
-      "--preprod",
+      "--prod",
       "--repo",
       "foo-repo-no-previous-version",
       "version:0.20200101.1.2"
@@ -125,7 +125,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/turquoise_internal/infra/mos-artifact/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/mos-artifact",
       "add-artifact",
-      "--preprod",
+      "--prod",
       "--repo",
       "foo-repo",
       "--version",
