@@ -140,7 +140,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             score = finding["score"]
             if score >= score_threshold:
                 ci_build_link = self.m.buildbucket.build_url(
-                    build_id=finding["build_id"]
+                    build_id=int(finding["build_id"])
                 )
                 step.presentation.links[finding["build_id"]] = ci_build_link
                 self.findings.append(
@@ -225,7 +225,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 if finding["score"] >= score_threshold:
                     findings_meeting_threshold.append(finding)
                     try_build_link = self.m.buildbucket.build_url(
-                        build_id=finding["build_id"]
+                        build_id=int(finding["build_id"])
                     )
                     step.presentation.links[finding["build_id"]] = try_build_link
             build_frequency = len(findings_meeting_threshold) / float(len(findings))
