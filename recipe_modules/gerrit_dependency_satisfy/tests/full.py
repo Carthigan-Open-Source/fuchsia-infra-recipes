@@ -33,7 +33,6 @@ def RunSteps(api, props):
 
 def GenTests(api):
     def options(**kwargs):
-        kwargs.setdefault("max_attempts", 1)
         return api.properties(
             gerrit_dependency_satisfy_options=gds_options.Options(
                 gerrit_hosts=[
@@ -160,7 +159,7 @@ def GenTests(api):
         iteration=None,
         auto_submit=True,
         depends_on=(),
-        submit_requirements_satified=True,
+        submit_requirements_satisfied=True,
         num_changes=1,
     ):
         dep_host = dep_host or gerrit_host
@@ -218,7 +217,7 @@ def GenTests(api):
                     {
                         "status": (
                             "SATISFIED"
-                            if submit_requirements_satified
+                            if submit_requirements_satisfied
                             else "UNSATISFIED"
                         ),
                         "name": "API-Review",
@@ -427,7 +426,7 @@ def GenTests(api):
             dep_host="fuchsia",
             depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
-            submit_requirements_satified=False,
+            submit_requirements_satisfied=False,
         )
     )
 
