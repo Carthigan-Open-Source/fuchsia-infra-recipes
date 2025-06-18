@@ -316,18 +316,23 @@ class _FuchsiaBuildResults:
         containing the platform artifacts (such as AIBs).
 
         Returns:
-            The absolute path to the platform assembly artifacts.
+            tuple[string, string]:
+                0: The name of the platform assembly artifacts.
+                1: The absolute path to the platform assembly artifacts.
         """
         platform_artifacts = self._api.file.read_json(
             f"read {PLATFORM_ARTIFACTS_JSON}",
             self.build_dir / PLATFORM_ARTIFACTS_JSON,
-            test_data=[{"path": "obj/foo/platform_artifacts"}],
+            test_data=[{"name": "foo-arch", "path": "obj/foo/platform_artifacts"}],
         )
         if len(platform_artifacts) != 1:  # pragma: no cover
             raise self._api.step.StepFailure(
                 f"Expected exactly 1 platform artifacts directory, got {len(platform_artifacts)}"
             )
-        return self.build_dir / platform_artifacts[0]["path"]
+        return (
+            platform_artifacts[0]["name"],
+            self.build_dir / platform_artifacts[0]["path"],
+        )
 
     @functools.cached_property
     def boards(self):
