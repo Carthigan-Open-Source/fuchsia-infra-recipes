@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import collections
+from collections.abc import Mapping
 import datetime
 import enum
 import itertools
@@ -13,12 +15,16 @@ from typing import Any, Callable, Sequence
 
 import attr
 
-from recipe_engine import config_types, recipe_api, step_data
+from recipe_engine import config_types, engine_types, recipe_api, step_data
 
 from RECIPE_MODULES.fuchsia.git import api as git_api
 
 from PB.recipe_engine import result
-from PB.go.chromium.org.luci.buildbucket.proto import common
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb,
+    builds_service as builds_service_pb,
+    common as common_pb,
+)
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 DEFAULT_UPSTREAM_REF = "main"
@@ -111,6 +117,8 @@ class GerritChange:
     # project and host are computed from remote.
     project = attr.ib(type=str, init=False)
     host = attr.ib(type=str, init=False)
+    number = attr.ib(type=int, default=None)
+    patchset = attr.ib(type=int, default=None)
     presubmit_result = attr.ib(type=PresubmitResult, default=None)
     _last_seen_status = attr.ib(type=str, default="")
     _revision = attr.ib(type=str, default="", init=False)
@@ -180,7 +188,7 @@ class GerritChange:
                 f"[Retrigger]({self.retrigger_link})"
             )
 
-    def get_details(self, step_name: str) -> ChangeDetails:
+    def get_details(self, step_name: str, **kwargs) -> ChangeDetails:
         """Queries the change-details endpoint for this change.
 
         Returns:
@@ -201,10 +209,22 @@ class GerritChange:
                 "SUBMITTABLE",
             ],
             max_attempts=3,
+            **kwargs,
         )
         details = step.json.output
         self._last_seen_status = details["status"]
         self._revision = details["current_revision"]
+
+        # Update the number and patchset—they're unset until here. They should be fixed,
+        # but it's harmless to update them each time. Hide them behind conditionals to
+        # make testing easier.
+        if "_number" in details:
+            self.number = details["_number"]
+        if "revisions" in details and "current_revision" in details:
+            current_revision = details["revisions"][details["current_revision"]]
+            if "_number" in current_revision:
+                self.patchset = current_revision["_number"]
+
         return details
 
 
@@ -370,6 +390,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
         ):
             change.presubmit_result = self._wait_for_cq(change, opts)
 
+        if not change.success:
+            with self.m.step.nest("builds") as pres:
+                self._summarize_builds(
+                    change=change,
+                    show_failures_as_step_failures=True,
+                    pres=pres,
+                )
+
         try:
             if not change.success and opts.cc_on_failure_emails:
                 self.m.gerrit.set_review(
@@ -435,7 +463,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return result.RawResult(
             summary_markdown=f"{success_text}. [{GERRIT_LINK_NAME}]({change.url})",
-            status=common.SUCCESS,
+            status=common_pb.SUCCESS,
         )
 
     def nothing_to_roll(self) -> result.RawResult:
@@ -446,7 +474,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         return result.RawResult(
             summary_markdown="Nothing to roll.",
-            status=common.SUCCESS,
+            status=common_pb.SUCCESS,
         )
 
     def _opts_with_defaults(self, original_opts: Options) -> Options:
@@ -955,11 +983,121 @@ class AutoRollerApi(recipe_api.RecipeApi):
         cq_votes = cq_label.get("all", [])
         return {val for vote in cq_votes if (val := vote.get("value"))}
 
+    def _summarize_builds(
+        self,
+        change: GerritChange,
+        show_failures_as_step_failures: bool,
+        pres: engine_types.StepPresentation,
+    ) -> None:
+        predicate = builds_service_pb.BuildPredicate()
+        predicate.gerrit_changes.append(
+            common_pb.GerritChange(
+                host=change.host,
+                project=change.project,
+                change=change.number,
+                patchset=change.patchset,
+            ),
+        )
+        predicate.tags.append(
+            common_pb.StringPair(key="user_agent", value="cq"),
+        )
+        predicate.tags.append(
+            common_pb.StringPair(key="cq_experimental", value="false"),
+        )
+
+        search_result = self.m.buildbucket.search(predicate=predicate)
+
+        DictOfBuildLists = Mapping[str, list[build_pb.Build]]
+        passed_by_name: DictOfBuildLists = collections.defaultdict(list)
+        failed_by_name: DictOfBuildLists = collections.defaultdict(list)
+        running_by_name: DictOfBuildLists = collections.defaultdict(list)
+        names: set[str] = set()
+
+        now = self.m.time.utcnow()
+        for build in search_result:
+            start_time = build.start_time.ToDatetime()
+            if now - start_time > datetime.timedelta(hours=24):
+                continue
+
+            name = "/".join(
+                (build.builder.project, build.builder.bucket, build.builder.builder),
+            )
+            names.add(name)
+
+            if build.status == common_pb.SUCCESS:
+                passed_by_name[name].append(build)
+            elif build.status in (
+                common_pb.FAILURE,
+                common_pb.INFRA_FAILURE,
+                common_pb.CANCELED,
+            ):
+                failed_by_name[name].append(build)
+            else:
+                running_by_name[name].append(build)
+
+        sorted_names = sorted(names)
+
+        passed: dict[str, build_pb.Build] = {}
+        failed: dict[str, build_pb.Build] = {}
+        running: dict[str, build_pb.Build] = {}
+
+        for name in sorted_names:
+            # If there are any passes for a builder ignore all failures/running builds.
+            if name in passed_by_name:
+                passed[name] = passed_by_name[name][0]
+
+            # If there are any running builds ignore all failures.
+            elif name in running_by_name:
+                running[name] = running_by_name[name][0]
+
+            elif name in failed_by_name:
+                failed[name] = failed_by_name[name][0]
+
+        def create_part(name: str, builds: Sequence[common_pb.Build]) -> list[str]:
+            if not builds:
+                return []
+            plural = "" if len(builds) == 1 else "s"
+            return [f"{len(builds)} {name} build{plural}"]
+
+        pres.step_summary_text = ", ".join(
+            [
+                *create_part("failed", failed),
+                *create_part("running", running),
+                *create_part("passed", passed),
+            ],
+        )
+
+        failure_step_status = self.m.step.SUCCESS
+        if show_failures_as_step_failures:
+            failure_step_status = self.m.step.FAILURE
+
+        for name, build in failed.items():
+            failure_pres = self.m.step.empty(
+                name,
+                status=failure_step_status,
+                raise_on_failure=False,
+            ).presentation
+            failure_pres.links["build"] = self.m.buildbucket.build_url(build)
+            failure_pres.step_summary_text = "failed"
+
+        for i, (name, build) in enumerate(running.items()):
+            if i + len(failed) > 10:
+                self.m.step.empty(  # pragma: no cover
+                    "{len(running) - i} additional incomplete builds",
+                )
+                break  # pragma: no cover
+            running_pres = self.m.step.empty(name).presentation
+            running_pres.links["build"] = self.m.buildbucket.build_url(build)
+            running_pres.step_summary_text = "incomplete"
+
     def _is_cq_complete(
-        self, iteration: int, change: GerritChange, opts: Options
+        self,
+        change: GerritChange,
+        opts: Options,
+        iteration_pres: engine_types.StepPresentation,
     ) -> PresubmitResult | None:
         with self.m.context(infra_steps=True):
-            details = change.get_details(f"check if done ({int(iteration)})")
+            details = change.get_details("status")
 
         # If the CQ label is un-set, then that means either:
         # * CQ failed (production mode), or
@@ -994,7 +1132,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Wait on all extra non-CQ labels before checking CQ.
         for label in opts.labels_to_wait_on:
-            with self.m.step.nest(f"check {label} label ({int(iteration)})") as pres:
+            with self.m.step.nest(f"check {label} label") as pres:
                 if label not in details["labels"]:
                     pres.step_summary_text = "no such label"
                     return PresubmitResult.FAILURE
@@ -1034,6 +1172,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # we got here that non-CQ presubmit system has passed.)
         if "Commit-Queue" not in details["labels"] or set_cq == 0:
             return PresubmitResult.SUCCESS
+
+        self._summarize_builds(
+            change=change,
+            show_failures_as_step_failures=False,
+            pres=iteration_pres,
+        )
 
         # If the properties say to set Commit-Queue to 1 regardless of whether
         # this is a dry run then we're likely mixing CQ with other presubmits,
@@ -1122,27 +1266,31 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # we are waiting for the CQ result comment to be posted.
             wait_for_comment = True
             for i in itertools.count():
-                # Check the status of the CL.
-                status = self._is_cq_complete(i, change_id, opts)
-                if status == PresubmitResult.MISSING_CQ_COMMENT:
-                    # Unset the flag so that we no longer tolerate a missing CQ
-                    # result comment.
-                    if wait_for_comment:
-                        wait_for_comment = False
-                    else:
-                        raise self.m.step.InfraFailure(
-                            "CQ removed the CQ+1 vote but didn't post a message with the dry run result"
-                        )
-                elif status:
-                    return status
+                with self.m.step.nest(f"check if done ({i})") as pres:
+                    # Check the status of the CL.
+                    status = self._is_cq_complete(change_id, opts, pres)
+                    if status == PresubmitResult.MISSING_CQ_COMMENT:
+                        # Unset the flag so that we no longer tolerate a missing CQ
+                        # result comment.
+                        if wait_for_comment:
+                            wait_for_comment = False
+                        else:
+                            raise self.m.step.InfraFailure(
+                                "CQ removed the CQ+1 vote but didn't post a message with the dry run result"
+                            )
+                    elif status:
+                        return status
 
-                # If none of the terminal conditions above were reached (that is, there were
-                # no label changes from what we initially set, and the change has not
-                # merged or abandoned), then we should wait for |poll_interval_secs| before
-                # trying again. Don't sleep after the final check.
-                if self._secs_remaining_in_build() < opts.poll_interval_secs * 3 // 2:
-                    break
-                self.m.time.sleep(opts.poll_interval_secs)
+                    # If none of the terminal conditions above were reached (that is, there were
+                    # no label changes from what we initially set, and the change has not
+                    # merged or abandoned), then we should wait for |poll_interval_secs| before
+                    # trying again. Don't sleep after the final check.
+                    if (
+                        self._secs_remaining_in_build()
+                        < opts.poll_interval_secs * 3 // 2
+                    ):
+                        break
+                    self.m.time.sleep(opts.poll_interval_secs)
 
         return PresubmitResult.TIMEOUT
 

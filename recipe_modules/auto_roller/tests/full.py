@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from recipe_engine.post_process import MustRun
+from recipe_engine import post_process
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_SERVICE_ACCOUNT_DOMAIN,
@@ -160,6 +160,8 @@ def GenTests(api):
         + api.step_data("no changes to roll")
     )
 
+    too_old_start = -48 * 60 * 60
+
     yield (
         test(
             "cq_failure",
@@ -170,6 +172,27 @@ def GenTests(api):
         )
         + properties()
         + api.auto_roller.failure()
+        + api.auto_roller.builds(
+            api.auto_roller.scheduled_build(builder="scheduled"),
+            api.auto_roller.running_build(builder="running"),
+            api.auto_roller.failure_build(builder="failure"),
+            api.auto_roller.passed_build(builder="failure", start_time=too_old_start),
+            api.auto_roller.infra_failure_build(builder="infra_failure"),
+            api.auto_roller.passed_build(builder="passed"),
+        )
+        + api.auto_roller.builds(
+            api.auto_roller.scheduled_build(builder="scheduled"),
+            api.auto_roller.running_build(builder="running"),
+            api.auto_roller.failure_build(builder="failure"),
+            api.auto_roller.passed_build(builder="failure", start_time=too_old_start),
+            api.auto_roller.infra_failure_build(builder="infra_failure"),
+            api.auto_roller.passed_build(builder="passed"),
+            name="builds.buildbucket.search",
+        )
+        + api.post_process(post_process.StepFailure, "builds.project/try/failure")
+        + api.post_process(post_process.StepFailure, "builds.project/try/infra_failure")
+        + api.post_process(post_process.StepSuccess, "builds.project/try/running")
+        + api.post_process(post_process.StepSuccess, "builds.project/try/scheduled")
     )
 
     yield (
@@ -330,7 +353,7 @@ def GenTests(api):
     # is made. Here, we substitute in mock data that indicates CQ is still
     # running, but since we only try once, we will time out.
     yield (
-        test("timeout", status="FAILURE", execution_timeout=16)
+        test("timeout", status="FAILURE", execution_timeout=18)
         + properties()
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.timeout(iteration=1)
@@ -397,7 +420,7 @@ def GenTests(api):
         )
         # We should also check to make the recalculated Change-Id doesn't
         # collide with another change.
-        + api.post_process(MustRun, "check for identical roll (2)")
+        + api.post_process(post_process.MustRun, "check for identical roll (2)")
         + api.auto_roller.success()
     )
 

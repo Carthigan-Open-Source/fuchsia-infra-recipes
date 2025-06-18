@@ -4,10 +4,16 @@
 
 from __future__ import annotations
 
+import datetime
+
 from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb,
+    common as common_pb,
+)
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
@@ -39,10 +45,14 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
     def check_done_step_data(
         self,
         output,
-        name="check for completion.check if done ({})",
+        name="check for completion.check if done ({}).status",
         iteration=0,
     ):
         output.setdefault("current_revision", "abc123")
+        output.setdefault("_number", 123456)
+        output.setdefault("revisions", {})
+        output["revisions"].setdefault(output["current_revision"], {})
+        output["revisions"][output["current_revision"]].setdefault("_number", 3)
         name = name.format(iteration)
         return self.step_data(name, self.m.json.output(output))
 
@@ -150,3 +160,40 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "labels": kwargs.pop("labels", _CQ_FULL_RUN),
         }
         return self.check_done_step_data(output, *args, **kwargs)
+
+    def _build(self, **kwargs) -> build_pb.Build:
+        kwargs.setdefault(
+            "tags",
+            [
+                common_pb.StringPair(key="user_agent", value="cq"),
+                common_pb.StringPair(key="cq_experimental", value="false"),
+            ],
+        )
+        kwargs.setdefault("start_time", datetime.datetime(1970, 1, 1, 0, 0, 2))
+        return self.m.buildbucket.try_build_message(**kwargs)
+
+    def scheduled_build(self, **kwargs) -> build_pb.Build:
+        return self._build(status="SCHEDULED", **kwargs)
+
+    def running_build(self, **kwargs) -> build_pb.Build:
+        return self._build(status="STARTED", **kwargs)
+
+    def failure_build(self, **kwargs) -> build_pb.Build:
+        return self._build(status="FAILURE", **kwargs)
+
+    def infra_failure_build(self, **kwargs) -> build_pb.Build:
+        return self._build(status="INFRA_FAILURE", **kwargs)
+
+    def passed_build(self, **kwargs) -> build_pb.Build:
+        return self._build(status="SUCCESS", **kwargs)
+
+    def builds(
+        self,
+        *builds: build_pb.Build,
+        name: str = "check for completion.check if done ({}).buildbucket.search",
+        iteration: int = 0,
+    ) -> recipe_test_api.TestData:
+        return self.m.buildbucket.simulated_search_results(
+            list(builds),
+            step_name=name.format(iteration),
+        )
