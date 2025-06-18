@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.resultdb.proto.v1 import (
     invocation as invocation_pb2,
 )
@@ -309,7 +310,7 @@ class _CheckoutResults:
         if not bb_input.gerrit_changes:
             return []
 
-        change_details, _ = self._api.checkout._get_change_details(
+        change_details = self._api.checkout._get_change_details(
             bb_input.gerrit_changes[0]
         )
         kwargs.setdefault("base", f"origin/{change_details['branch']}")
@@ -658,14 +659,13 @@ class CheckoutApi(recipe_api.RecipeApi):
         commit = None
         gerrit_change = None
         patches = []  # Details of projects to patch (used in CQ).
-        dep_patches = []  # Details of dependencies to patch (used in CQ).
         if build_input.gerrit_changes:
             assert (
                 len(build_input.gerrit_changes) == 1
             ), "build input contains more than one gerrit_change"
             gerrit_change = build_input.gerrit_changes[0]
 
-            change_details, current_revision = self._get_change_details(gerrit_change)
+            change_details = self._get_change_details(gerrit_change)
             # Re-resolve HEAD rather than using the base commit resolved by
             # recipe_wrapper, even for integration patches, because we want to
             # wait as late as possible to choose a base commit for the checkout.
@@ -702,17 +702,11 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
 
             if gerrit_change.project not in skip_patch_projects:
-                patches.append(
-                    {
-                        "host": f"https://{gerrit_change.host}",
-                        "project": gerrit_change.project,
-                        "ref": current_revision["ref"],
-                    }
-                )
-
-                dep_patches.extend(
+                patches.extend(
                     self._recursively_collect_dependencies(
-                        change_details, gerrit_change.host
+                        change_details,
+                        gerrit_change.host,
+                        patchset=gerrit_change.patchset,
                     )
                 )
 
@@ -802,63 +796,56 @@ class CheckoutApi(recipe_api.RecipeApi):
             gc=True,
         )
 
-        successful_patches = []
-
         # This is used to track which project already have patches applied.
         all_patched_projects = set()
 
-        def _apply_candidate_patches(candidate_patches, is_deps=False):
-            for p in candidate_patches:
-                # Failures in pulling down patches and rebasing are likely not
-                # infra-related. If we got here, we're already able to talk to Gerrit
-                # successfully, so any errors are likely merge conflicts.
-                with self.m.context(infra_steps=False):
-                    try:
-                        patch_base_revision, patched_projects = self._apply_patch(
-                            path,
-                            p["ref"],
-                            # TODO(https://fxbug.dev/328639365): This should point
-                            # to smart-integration once jiri knows how to apply an
-                            # integration patch to a smart-integration project.
-                            p["project"],
-                            p["host"],
-                            gerrit_change,
-                            change_details,
-                            rebase=rebase_patch,
-                            project_already_patched=(
-                                p["project"] in all_patched_projects
-                            ),
-                        )
-                    except self.m.jiri.NoSuchProjectError as e:
-                        # Always allow skipping integration patches to support
-                        # running tryjobs on infra config changes even when the
-                        # tryjob's checkout doesn't include the integration repo.
-                        if (
-                            allow_skipping_patch
-                            or is_deps
-                            or self.is_integration_project(p["project"])
-                        ):
-                            self.m.step.empty("skipping patch", step_text=str(e))
-                            continue
-                        # Aside from the integration repo, there isn't a reason to
-                        # run tryjobs on repos that aren't included in the checkout.
-                        # So we should fail the build to notify the user that the
-                        # tryjob will not actually test their change.
-                        raise
-                    # Emit the revision that we rebased the patch change on top of,
-                    # which will always be head of the patch's target branch at this
-                    # moment in time.
-                    p["base_revision"] = patch_base_revision
-                    successful_patches.append(p)
-                    all_patched_projects.update(patched_projects)
+        successful_patches = []
 
-        # Reverse the dep_patches so we can apply the dependencies first.
-        # The first patch is the original change which is already included in
-        # patches so we can exclude that from the dep_patches.
-        dep_patches = dep_patches[1:]
-        dep_patches.reverse()
-        _apply_candidate_patches(dep_patches, is_deps=True)
-        _apply_candidate_patches(patches)
+        # Reverse the patches so we apply the dependencies first.
+        for p in reversed(patches):
+            is_triggering_project = p["project"] == gerrit_change.project and (
+                self.m.gerrit.normalize_host(p["host"])
+                == self.m.gerrit.normalize_host(gerrit_change.host)
+            )
+
+            # Failures in pulling down patches and rebasing are likely not
+            # infra-related. If we got here, we're already able to talk to Gerrit
+            # successfully, so any errors are likely merge conflicts.
+            with self.m.context(infra_steps=False):
+                try:
+                    patch_base_revision, patched_projects = self._apply_patch(
+                        path,
+                        p["ref"],
+                        p["project"],
+                        p["host"],
+                        gerrit_change,
+                        change_details,
+                        rebase=rebase_patch,
+                        project_already_patched=(p["project"] in all_patched_projects),
+                    )
+                except self.m.jiri.NoSuchProjectError as e:
+                    if (
+                        allow_skipping_patch
+                        or not is_triggering_project
+                        # Always allow skipping integration patches to
+                        # support running tryjobs on infra config changes
+                        # even when the tryjob's checkout doesn't include
+                        # the integration repo.
+                        or self.is_integration_project(p["project"])
+                    ):
+                        self.m.step.empty("skipping patch", step_text=str(e))
+                        continue
+                    # Aside from the integration repo, there isn't a reason to
+                    # run tryjobs on repos that aren't included in the checkout.
+                    # So we should fail the build to notify the user that the
+                    # tryjob will not actually test their change.
+                    raise
+                # Emit the revision that we rebased the patch change on top of,
+                # which will always be head of the patch's target branch at this
+                # moment in time.
+                p["base_revision"] = patch_base_revision
+                successful_patches.append(p)
+                all_patched_projects.update(patched_projects)
 
         # We should only emit metadata for projects that we successfully
         # patched.
@@ -1206,6 +1193,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self,
         change_details,
         gerrit_host,
+        patchset=None,
         depends_on_patches=None,
     ):
         """
@@ -1217,8 +1205,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 change detail gerrit request
             gerrit_host (str): The gerrit host this change belongs to. This is
                 needed because this is not included in the change_detail.
+            patchset (int): The patchset number of the change whose commit
+                message should be parsed for Depends-on footers. Defaults to the
+                latest patchset if unset, so the latest patchset is used for all
+                dependencies but the triggering patchset is used for the CL that
+                triggered the build.
             depends_on_patches (Dict): A dict of (gerrit_host, change_id) ->
-            list(patches). This is used for memoization search.
+                list(patches). This is used for memoization search.
 
         Returns:
             A list of patches this change depends on.
@@ -1230,11 +1223,20 @@ class CheckoutApi(recipe_api.RecipeApi):
         key = (gerrit_host, change_details["change_id"])
 
         # We have checked this change, return early
-        if depends_on_patches[key]:
+        if key in depends_on_patches:  # pragma: no cover
             return depends_on_patches[key]
 
-        current_rev_hash = change_details["current_revision"]
-        current_rev = change_details["revisions"][current_rev_hash]
+        # Use the current patchset if unspecified.
+        if patchset is None:
+            patchset = change_details["current_revision_number"]
+
+        current_rev = None
+        for rev_info in change_details["revisions"].values():
+            if rev_info["_number"] == patchset:
+                current_rev = rev_info
+                break
+        assert current_rev, f"patchset {patchset} missing from revisions"
+
         commit_message = current_rev["commit"]["message"]
         ref = current_rev["ref"]
 
@@ -1270,15 +1272,15 @@ class CheckoutApi(recipe_api.RecipeApi):
                             {
                                 "_number": 100,
                                 "branch": "main",
-                                "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                                "change_id": change_id,
                                 "project": "fuchsia",
-                                "current_revision": "g7h8i9",
+                                "current_revision_number": 9,
                                 "revisions": {
                                     "g7h8i9": {
                                         "_number": 9,
                                         "ref": "refs/changes/00/100/9",
                                         "commit": {
-                                            "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                            "message": f"Test message\n\nChange-Id: {change_id}"
                                         },
                                     },
                                 },
@@ -1303,15 +1305,21 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "Depends-on footer does not resolve to a unique CL"
                 )
 
-            depends_on_patches[key].extend(
-                self._recursively_collect_dependencies(
-                    changes[0], host, depends_on_patches
-                )
+            deps = self._recursively_collect_dependencies(
+                changes[0],
+                host,
+                # `patchset` is intentionally left unset because there's no
+                # mechanism to specify a particular patchset in `Depends-on`
+                # footers, so we always use the latest patchset of any
+                # dependencies.
+                patchset=None,
+                depends_on_patches=depends_on_patches,
             )
+            depends_on_patches[key].extend(deps)
 
         return depends_on_patches[key]
 
-    def _get_change_details(self, gerrit_change):
+    def _get_change_details(self, gerrit_change: common_pb2.GerritChange) -> dict:
         """Fetches the details of a Gerrit change.
 
         Successful fetch results are cached.
@@ -1321,8 +1329,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         immediately appear in responses from all Gerrit backends.
 
         Returns:
-            A dict representing the change details, and a dict representing the
-            details of the current revision.
+            A dict representing the change details.
         """
 
         def impl():
@@ -1332,7 +1339,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host=gerrit_change.host,
                 query_params=[
                     "ALL_REVISIONS",
-                    "CURRENT_COMMIT",
+                    "ALL_COMMITS",
                 ],
                 test_data=self.m.json.test_api.output(
                     {
@@ -1340,13 +1347,21 @@ class CheckoutApi(recipe_api.RecipeApi):
                         "branch": "main",
                         "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
                         "project": "fuchsia",
-                        "current_revision": "g7h8i9",
+                        # Fake the existence of one patchset newer than the
+                        # triggering patchset to make sure we still use the
+                        # triggering patchset.
+                        "current_revision_number": gerrit_change.patchset + 1,
                         "revisions": {
-                            "d4e5f6": {"_number": 3, "ref": "refs/changes/00/100/3"},
-                            "a1b2c3": {"_number": 7, "ref": "refs/changes/00/100/7"},
-                            "g7h8i9": {
+                            "abc123": {
                                 "_number": gerrit_change.patchset,
-                                "ref": "refs/changes/00/100/9",
+                                "ref": f"refs/changes/00/100/{gerrit_change.patchset}",
+                                "commit": {
+                                    "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                },
+                            },
+                            "def456": {
+                                "_number": gerrit_change.patchset + 1,
+                                "ref": f"refs/changes/00/100/{gerrit_change.patchset + 1}",
                                 "commit": {
                                     "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
                                 },
@@ -1365,11 +1380,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 step.presentation.step_text = (
                     f"missing details for patchset {gerrit_change.patchset}"
                 )
+                # Cause `impl()` to fail so we retry until Gerrit returns the
+                # desired patchset.
                 raise self.m.step.InfraFailure(
                     f"Failed to fetch details for patchset {gerrit_change.patchset}. "
                     f"This may be due to Gerrit replication lag."
                 )
-            return step.json.output, current_patchsets[0]
+            return step.json.output
 
         cache_key = (gerrit_change.host, gerrit_change.project, gerrit_change.change)
         if cache_key not in self._change_details_cache:

@@ -104,6 +104,11 @@ def test_unsubmitted_change(api):
     root = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gerrit_changes=parse_gerrit_change(
+                # We use specifically patchset 1 of this change. Patchset 1 does
+                # not have a parent CL but the latest patchset does. The
+                # checkout logic should use the triggering patchset (i.e.
+                # patchset #1) and so the checkout should not include the parent
+                # CL.
                 "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project1/+/1299604/1"
             ),
             gitiles_commit=gitiles_commit(
