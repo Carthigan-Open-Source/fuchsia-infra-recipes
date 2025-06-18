@@ -1077,7 +1077,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 status=failure_step_status,
                 raise_on_failure=False,
             ).presentation
-            failure_pres.links["build"] = self.m.buildbucket.build_url(build)
+            failure_pres.links["build"] = self.m.buildbucket.build_url(
+                build_id=build.id
+            )
             failure_pres.step_summary_text = "failed"
 
         for i, (name, build) in enumerate(running.items()):
@@ -1087,7 +1089,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 )
                 break  # pragma: no cover
             running_pres = self.m.step.empty(name).presentation
-            running_pres.links["build"] = self.m.buildbucket.build_url(build)
+            running_pres.links["build"] = self.m.buildbucket.build_url(
+                build_id=build.id
+            )
             running_pres.step_summary_text = "incomplete"
 
     def _is_cq_complete(

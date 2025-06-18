@@ -1719,7 +1719,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@failed@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"failure\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20FAILURE\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@"
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
@@ -1728,7 +1728,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@failed@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"infra_failure\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20INFRA_FAILURE\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@"
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
@@ -1737,7 +1737,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@incomplete@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"running\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20STARTED\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@"
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
@@ -1746,7 +1746,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@incomplete@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"scheduled\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20SCHEDULED\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@"
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
@@ -2074,7 +2074,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@failed@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"failure\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20FAILURE\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@",
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2084,7 +2084,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@failed@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"infra_failure\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20INFRA_FAILURE\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@",
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2094,7 +2094,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@incomplete@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"running\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20STARTED\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@"
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
@@ -2103,7 +2103,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@incomplete@@@",
-      "@@@STEP_LINK@build@https://id:%208945511751514863184\nbuilder%20{\n%20%20project:%20\"project\"\n%20%20bucket:%20\"try\"\n%20%20builder:%20\"scheduled\"\n}\ncreated_by:%20\"project:project\"\ncreate_time%20{\n%20%20seconds:%201527292217\n}\nstart_time%20{\n%20%20seconds:%202\n}\nstatus:%20SCHEDULED\ninput%20{\n%20%20gerrit_changes%20{\n%20%20%20%20host:%20\"chromium-review.googlesource.com\"\n%20%20%20%20project:%20\"project\"\n%20%20%20%20change:%20123456\n%20%20%20%20patchset:%207\n%20%20}\n}\ninfra%20{\n%20%20swarming%20{\n%20%20%20%20priority:%2030\n%20%20}\n%20%20resultdb%20{\n%20%20%20%20invocation:%20\"invocations/build:8945511751514863184\"\n%20%20}\n}\ntags%20{\n%20%20key:%20\"user_agent\"\n%20%20value:%20\"cq\"\n}\ntags%20{\n%20%20key:%20\"cq_experimental\"\n%20%20value:%20\"false\"\n}\n/build/8945511751514863184@@@"
+      "@@@STEP_LINK@build@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
     ]
   },
   {
