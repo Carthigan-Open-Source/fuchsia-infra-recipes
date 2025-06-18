@@ -18,11 +18,21 @@ class ReleaseTestApi(recipe_test_api.RecipeTestApi):
             step_name, self.m.raw_io.stream_output_text(test_data), retcode=retcode
         )
 
-    def get_branches(self, branches, remotes=False, nesting=None):
+    def get_branches(self, branches, remotes=False, nesting=None, rep=None):
         step_name = "get branches"
         if nesting:
             step_name = f"{nesting}.{step_name}"
+        if rep:
+            step_name += f" ({int(rep)})"
         return self.m.git.branch(step_name, branches, remotes=remotes)
+
+    def get_previous_release_version(self, release_str, nesting=None, rep=None):
+        return self.get_branches(
+            branches=[f"releases/{release_str}"],
+            remotes=True,
+            nesting=nesting,
+            rep=rep,
+        )
 
     def get_major_number(self, number, nesting=None):
         step_name = "get major number"
