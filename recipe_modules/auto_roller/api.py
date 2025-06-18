@@ -1340,8 +1340,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
             step.presentation.step_text = reason
 
         step.presentation.links[GERRIT_LINK_NAME] = change.url
-        if not change.success:
-            step.presentation.status = self.m.step.FAILURE
 
     def _force_submit(self, change: GerritChange) -> None:
         def submit_func():
