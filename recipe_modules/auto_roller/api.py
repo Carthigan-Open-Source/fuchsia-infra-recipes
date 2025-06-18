@@ -1085,7 +1085,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         for i, (name, build) in enumerate(running.items()):
             if i + len(failed) > 10:
                 self.m.step.empty(  # pragma: no cover
-                    "{len(running) - i} additional incomplete builds",
+                    f"{len(running) - i} additional incomplete builds",
                 )
                 break  # pragma: no cover
             running_pres = self.m.step.empty(name).presentation
