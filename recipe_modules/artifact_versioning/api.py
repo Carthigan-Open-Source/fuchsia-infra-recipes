@@ -15,7 +15,13 @@ SCOPES = [
 class ArtifactVersioningAPI(recipe_api.RecipeApi):
     """APIs for registering versioned assembly artifacts with an update server."""
 
-    def register_version(self, project, previous_version, version, dryrun):
+    def register_version(
+        self,
+        project,
+        previous_version,
+        version,
+        dryrun,  # pylint: disable=unused-argument
+    ):
         """Registers a new release version with the update server.
 
         Args:
@@ -30,7 +36,10 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         args = [
             self._artifact_versioning_tool,
             "add-version",
-            "--preprod" if dryrun else "--prod",
+            "--preprod",
+            # TODO(https://fxbug.dev/422540705): Enable `--prod` once we've made
+            # sure the recipes interact with the update server correctly.
+            # "--preprod" if dryrun else "--prod",
             "--repo",
             project,
         ]
@@ -49,7 +58,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         version,
         artifact_name,
         artifact_path,
-        dryrun,
+        dryrun,  # pylint: disable=unused-argument
     ):
         """Registers a new versioned artifact with the update server.
 
@@ -67,7 +76,10 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         args = [
             self._artifact_versioning_tool,
             "add-artifact",
-            "--preprod" if dryrun else "--prod",
+            "--preprod",
+            # TODO(https://fxbug.dev/422540705): Enable `--prod` once we've made
+            # sure the recipes interact with the update server correctly.
+            # "--preprod" if dryrun else "--prod",
             "--repo",
             project,
             "--version",
