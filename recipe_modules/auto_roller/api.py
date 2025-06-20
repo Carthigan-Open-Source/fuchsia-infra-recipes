@@ -1005,7 +1005,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             common_pb.StringPair(key="cq_experimental", value="false"),
         )
 
-        search_result = self.m.buildbucket.search(predicate=predicate)
+        fields = list(self.m.buildbucket.DEFAULT_FIELDS)
+        fields.append("summary_markdown")
+        search_result = self.m.buildbucket.search(predicate=predicate, fields=fields)
 
         DictOfBuildLists = Mapping[str, list[build_pb.Build]]
         passed_by_name: DictOfBuildLists = collections.defaultdict(list)
@@ -1081,6 +1083,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 build_id=build.id
             )
             failure_pres.step_summary_text = "failed"
+            if build.summary_markdown:
+                failure_pres.step_summary_text = build.summary_markdown
 
         for i, (name, build) in enumerate(running.items()):
             if i + len(failed) > 10:

@@ -1437,7 +1437,7 @@
       }
     },
     "name": "check for completion.check if done (0).buildbucket.search",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"predicate\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"3\", \"project\": \"integration\"}], \"tags\": [{\"key\": \"user_agent\", \"value\": \"cq\"}, {\"key\": \"cq_experimental\", \"value\": \"false\"}]}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\"}, \"predicate\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"3\", \"project\": \"integration\"}], \"tags\": [{\"key\": \"user_agent\", \"value\": \"cq\"}, {\"key\": \"cq_experimental\", \"value\": \"false\"}]}}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1453,7 +1453,7 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"searchBuilds\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"gerritChanges\": [@@@",
@@ -1480,7 +1480,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22gerritChanges%22%3A+%5B%7B%22host%22%3A+%22fuchsia-review.googlesource.com%22%2C+%22project%22%3A+%22integration%22%2C+%22change%22%3A+%22123456%22%2C+%22patchset%22%3A+%223%22%7D%5D%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22user_agent%22%2C+%22value%22%3A+%22cq%22%7D%2C+%7B%22key%22%3A+%22cq_experimental%22%2C+%22value%22%3A+%22false%22%7D%5D%7D%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22gerritChanges%22%3A+%5B%7B%22host%22%3A+%22fuchsia-review.googlesource.com%22%2C+%22project%22%3A+%22integration%22%2C+%22change%22%3A+%22123456%22%2C+%22patchset%22%3A+%223%22%7D%5D%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22user_agent%22%2C+%22value%22%3A+%22cq%22%7D%2C+%7B%22key%22%3A+%22cq_experimental%22%2C+%22value%22%3A+%22false%22%7D%5D%7D%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CsummaryMarkdown%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {
@@ -1584,7 +1584,7 @@
       }
     },
     "name": "check for completion.check if done (1).buildbucket.search",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"predicate\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"3\", \"project\": \"integration\"}], \"tags\": [{\"key\": \"user_agent\", \"value\": \"cq\"}, {\"key\": \"cq_experimental\", \"value\": \"false\"}]}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\"}, \"predicate\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"3\", \"project\": \"integration\"}], \"tags\": [{\"key\": \"user_agent\", \"value\": \"cq\"}, {\"key\": \"cq_experimental\", \"value\": \"false\"}]}}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1600,7 +1600,7 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"searchBuilds\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"gerritChanges\": [@@@",
@@ -1627,7 +1627,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22gerritChanges%22%3A+%5B%7B%22host%22%3A+%22fuchsia-review.googlesource.com%22%2C+%22project%22%3A+%22integration%22%2C+%22change%22%3A+%22123456%22%2C+%22patchset%22%3A+%223%22%7D%5D%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22user_agent%22%2C+%22value%22%3A+%22cq%22%7D%2C+%7B%22key%22%3A+%22cq_experimental%22%2C+%22value%22%3A+%22false%22%7D%5D%7D%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@"
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22gerritChanges%22%3A+%5B%7B%22host%22%3A+%22fuchsia-review.googlesource.com%22%2C+%22project%22%3A+%22integration%22%2C+%22change%22%3A+%22123456%22%2C+%22patchset%22%3A+%223%22%7D%5D%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22user_agent%22%2C+%22value%22%3A+%22cq%22%7D%2C+%7B%22key%22%3A+%22cq_experimental%22%2C+%22value%22%3A+%22false%22%7D%5D%7D%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CsummaryMarkdown%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {

@@ -179,9 +179,11 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         return self._build(status="STARTED", **kwargs)
 
     def failure_build(self, **kwargs) -> build_pb.Build:
+        kwargs.setdefault("summary_markdown", "failed test unit_test_1")
         return self._build(status="FAILURE", **kwargs)
 
     def infra_failure_build(self, **kwargs) -> build_pb.Build:
+        kwargs.setdefault("summary_markdown", "some kind of exception")
         return self._build(status="INFRA_FAILURE", **kwargs)
 
     def passed_build(self, **kwargs) -> build_pb.Build:
