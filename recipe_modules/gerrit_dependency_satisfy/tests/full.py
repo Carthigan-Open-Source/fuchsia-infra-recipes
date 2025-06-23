@@ -436,6 +436,16 @@ def GenTests(api):
         + change_query_test_data(
             "other", depends_on=["fuchsia: I12345"], auto_submit=True
         )
+        + options(
+            atomic_commit_repo_groups=[
+                gds_options.Options.AtomicCommitRepoGroup(
+                    remotes=[
+                        "https://fuchsia-review.googlesource.com/myProject",
+                        "https://other-review.googlesource.com/myProject",
+                    ]
+                )
+            ]
+        )
         + get_dependency_status_test_data(
             "other",
             "I12345",
@@ -455,5 +465,30 @@ def GenTests(api):
         + api.properties(dry_run=True)
         + change_query_test_data(
             "other", depends_on=["fuchsia: 12345"], auto_submit=True
+        )
+    )
+
+    yield (
+        api.test("test_atomic_changes_not_supported_remote")
+        + options(
+            atomic_commit_repo_groups=[
+                gds_options.Options.AtomicCommitRepoGroup(
+                    remotes=[
+                        "https://other-review.googlesource.com/fuchsia",
+                        "https://other-review.googlesource.com/vendor/google",
+                    ]
+                )
+            ]
+        )
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
         )
     )

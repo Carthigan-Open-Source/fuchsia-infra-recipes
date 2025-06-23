@@ -11,4 +11,13 @@ message Options {
   // Keep the build alive and continuously poll for this amount of time. If
   // unset, only do one round of polling.
   int32 repeat_duration_seconds = 2;
+
+  // A group of repositories in which circular dependencies are allowed
+  // and atomic commits are possible.
+  message AtomicCommitRepoGroup {
+    repeated string remotes = 1;
+  }
+
+  // All groups of repositories for which circular dependencies are allowed.
+  repeated AtomicCommitRepoGroup atomic_commit_repo_groups = 3;
 }
