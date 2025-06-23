@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import collections
 import contextlib
 import datetime
 import functools
@@ -1218,7 +1217,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         """
 
         if not depends_on_patches:
-            depends_on_patches = collections.defaultdict(list)
+            depends_on_patches = {}
 
         key = (gerrit_host, change_details["change_id"])
 
@@ -1240,14 +1239,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         commit_message = current_rev["commit"]["message"]
         ref = current_rev["ref"]
 
-        # Add the dependency itself
-        depends_on_patches[key].append(
-            {
-                "host": f"https://{gerrit_host}",
-                "project": change_details["project"],
-                "ref": ref,
-            }
-        )
+        # This effectively marks this CL as "seen" to avoid looping infinitely
+        # when encountering circular dependencies.
+        depends_on_patches[key] = []
 
         # Also add their dependencies
         dependencies = self.m.gerrit_dependency_satisfy.read_depends_on_footers(
@@ -1316,6 +1310,16 @@ class CheckoutApi(recipe_api.RecipeApi):
                 depends_on_patches=depends_on_patches,
             )
             depends_on_patches[key].extend(deps)
+
+        # Add the change itself.
+        depends_on_patches[key].insert(
+            0,
+            {
+                "host": f"https://{gerrit_host}",
+                "project": change_details["project"],
+                "ref": ref,
+            },
+        )
 
         return depends_on_patches[key]
 
