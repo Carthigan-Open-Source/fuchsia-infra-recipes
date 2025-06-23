@@ -46,21 +46,19 @@ CONTENTS_JSON_TEST_DATA = [
 
 
 def RunSteps(api, props):
-    checkout_root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
     )
-    revision = api.checkout.project(props.project, checkout_root=checkout_root)[
-        "revision"
-    ]
+    revision = checkout.project(props.project)["revision"]
 
     staging_dir = api.path.mkdtemp("3p_prebuilts.staging")
 
     with api.step.nest("gather contents"):
         contents = api.file.read_json(
             f"read {api.path.basename(props.content_manifest)}",
-            checkout_root / props.content_manifest,
+            checkout.root_dir / props.content_manifest,
             test_data=CONTENTS_JSON_TEST_DATA,
         )
         for entry in contents:
@@ -69,12 +67,14 @@ def RunSteps(api, props):
             with api.step.nest(rel_dest if rel_dest else "."):
                 api.file.ensure_directory(f"ensure {rel_dest}", dest)
                 for rel_src in entry["files"]:
-                    src = checkout_root / rel_src
+                    src = checkout.root_dir / rel_src
                     api.file.copy(f"copy {rel_src}", src, dest)
 
     output_dir = api.path.mkdtemp("3p_prebuilts.output")
     with api.context(cwd=staging_dir):
-        api.step("pack contents", [checkout_root / props.packing_script, output_dir])
+        api.step(
+            "pack contents", [checkout.root_dir / props.packing_script, output_dir]
+        )
 
     with api.step.nest(props.cipd_pkg_name):
         # TODO(b/395945714): Migrate to new upload_to_cipd prop once builder configs are updated

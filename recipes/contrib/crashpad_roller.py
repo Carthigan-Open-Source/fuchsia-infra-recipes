@@ -48,7 +48,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         remote=props.remote,
         manifest=props.manifest,
         project=props.project,
@@ -63,8 +63,8 @@ def RunSteps(api, props):
     if not revision:
         revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
 
-    with api.context(cwd=checkout_dir):
-        update_crashpad_deps(api, revision, checkout_dir / props.import_in)
+    with api.context(cwd=checkout.root_dir):
+        update_crashpad_deps(api, revision, checkout.root_dir / props.import_in)
 
     commit_message = COMMIT_MESSAGE.format(
         builder=api.buildbucket.builder_name,
@@ -73,7 +73,7 @@ def RunSteps(api, props):
         api.auto_roller.Options(
             remote=props.remote,
         ),
-        repo_dir=checkout_dir,
+        repo_dir=checkout.root_dir,
         commit_message=commit_message,
     )
     return api.auto_roller.raw_result(change)

@@ -380,7 +380,7 @@ def run_with_local_build(api, spec, props):
     checkout_root = api.path.mkdtemp("local_checkout")
     api.cas_util.download(props.local_build_artifacts_cas_digest, checkout_root)
 
-    checkout = api.checkout.CheckoutResults(
+    checkout = api.checkout.FuchsiaCheckoutResults(
         root_dir=checkout_root,
         project=spec.checkout.project,
         snapshot_file="",

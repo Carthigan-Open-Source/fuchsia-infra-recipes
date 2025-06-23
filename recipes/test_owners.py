@@ -63,7 +63,7 @@ WHERE
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
         project="integration",
@@ -84,7 +84,7 @@ def RunSteps(api, props):
         api.file.read_text("log test_manifest.json", test_manifest_path)
 
     owners_path = workdir / "test_owners.json"
-    with api.context(cwd=checkout_dir):
+    with api.context(cwd=checkout.root_dir):
         api.step(
             "find owners",
             [api.resource("find_owners.py"), test_manifest_path, owners_path],

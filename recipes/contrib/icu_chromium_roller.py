@@ -54,16 +54,16 @@ just revert this change.
 
 
 def RunSteps(api, props):
-    web_engine_checkout_dir = jiri_checkout(api, props.web_engine_checkout_params)
-    fuchsia_checkout_dir = jiri_checkout(api, props.fuchsia_checkout_params)
+    web_engine_checkout = jiri_checkout(api, props.web_engine_checkout_params)
+    fuchsia_checkout = jiri_checkout(api, props.fuchsia_checkout_params)
 
     # The version tag you get is of the form 'version:100.1222.33.4'. So
     # we need to parse the Chromium tag out.
-    with api.context(cwd=web_engine_checkout_dir):
+    with api.context(cwd=web_engine_checkout.root_dir):
         chromium_ref = api.jiri.read_manifest_element(
             # TODO(fxbug.dev/354032855): Delete `removeprefix()` call after
             # removing "integration/" prefix from the properties.
-            manifest=web_engine_checkout_dir / props.web_engine_manifest_path,
+            manifest=web_engine_checkout.root_dir / props.web_engine_manifest_path,
             element_type="package",
             element_name=props.web_engine_element_name,
         )["version"]
@@ -80,9 +80,9 @@ def RunSteps(api, props):
         with api.step.nest("parse commit ID"):
             chromium_icu_commit_id = extract_revision_from_deps(api, deps_contents)
 
-    with api.context(cwd=fuchsia_checkout_dir):
+    with api.context(cwd=fuchsia_checkout.root_dir):
         fuchsia_icu_commit_id = api.jiri.read_manifest_element(
-            manifest=fuchsia_checkout_dir / props.icu_manifest,
+            manifest=fuchsia_checkout.root_dir / props.icu_manifest,
             element_type="project",
             element_name=props.icu_project_name,
         )["revision"]
@@ -148,7 +148,7 @@ def RunSteps(api, props):
 
     # If there is something to roll, update the manifest with the new commit ID,
     # and commit that change.
-    with api.context(cwd=fuchsia_checkout_dir):
+    with api.context(cwd=fuchsia_checkout.root_dir):
         api.jiri.edit_manifest(
             manifest=props.icu_manifest,
             projects={props.icu_project_name: chromium_icu_commit_id},
@@ -162,7 +162,7 @@ def RunSteps(api, props):
     )
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=fuchsia_checkout_dir,
+        repo_dir=fuchsia_checkout.root_dir,
         commit_message=commit_message,
     )
 

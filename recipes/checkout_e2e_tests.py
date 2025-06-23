@@ -81,7 +81,7 @@ def RunSteps(api):
 
 def test_specific_commit(api):
     """Test triggering the checkout on a specific commit."""
-    root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gitiles_commit=gitiles_commit(
                 MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9"
@@ -92,7 +92,7 @@ def test_specific_commit(api):
     )
     check_log_change_ids(
         api,
-        root / "integration",
+        checkout.root_dir / "integration",
         [
             "Ic699cd32566656d40b87d74b6fd41ed621341d8c",
         ],
@@ -101,7 +101,7 @@ def test_specific_commit(api):
 
 def test_unsubmitted_change(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL."""
-    root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gerrit_changes=parse_gerrit_change(
                 # We use specifically patchset 1 of this change. Patchset 1 does
@@ -120,7 +120,7 @@ def test_unsubmitted_change(api):
     )
     check_log_change_ids(
         api,
-        root / "project1",
+        checkout.root_dir / "project1",
         [
             # ID of the unsubmitted change.
             "I4a64fbdadbaadb38a2c4b51e6cf10cd22b0c90e2",
@@ -136,7 +136,7 @@ def test_unsubmitted_change_in_unrolled_repo(api):
     The CL is in a repository whose pinned version in the integration repo is
     one commit behind the tip of the `main` branch.
     """
-    root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gerrit_changes=parse_gerrit_change(
                 "https://fuchsia-review.googlesource.com/c/infra/checkout-tests/project2/+/1299848/1"
@@ -150,7 +150,7 @@ def test_unsubmitted_change_in_unrolled_repo(api):
     )
     check_log_change_ids(
         api,
-        root / "project2",
+        checkout.root_dir / "project2",
         [
             # ID of the unsubmitted change.
             "Ic8237107e2df0eb83e7f0a1097d5db5cd3b7b080",
@@ -166,7 +166,7 @@ def test_stacked_change(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with an
     unsubmitted parent CL.
     """
-    root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gerrit_changes=parse_gerrit_change(
                 # This change is at the top of a 2-CL stack. Both CLs should be
@@ -179,7 +179,7 @@ def test_stacked_change(api):
     )
     check_log_change_ids(
         api,
-        root / "project1",
+        checkout.root_dir / "project1",
         [
             # ID of the triggering change.
             "I4ed2d80ff48881700202a496f2388771b53c9c8f",
@@ -193,7 +193,7 @@ def test_depends_on_change_in_other_repo(api):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with a
     "Depends-on" footer.
     """
-    root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gerrit_changes=parse_gerrit_change(
                 # This change has a "Depends-on" footer in its commit message
@@ -206,7 +206,7 @@ def test_depends_on_change_in_other_repo(api):
     )
     check_log_change_ids(
         api,
-        root / "project1",
+        checkout.root_dir / "project1",
         [
             # ID of the triggering change.
             "I6d2d85c64e33a1d09ae94efa43e530c4a48d0faf",
@@ -214,7 +214,7 @@ def test_depends_on_change_in_other_repo(api):
     )
     check_log_change_ids(
         api,
-        root / "project2",
+        checkout.root_dir / "project2",
         [
             # ID of the triggering change's dependency.
             "Ic8237107e2df0eb83e7f0a1097d5db5cd3b7b080",
@@ -229,7 +229,7 @@ def test_reuse_checkout(api):
     previous checkout are cleaned up.
     """
     commit = gitiles_commit(MANIFEST_REMOTE, "814cdd8a5162ed19467eaf34d0d13efd05f0a0a9")
-    root = api.path.mkdtemp()
+    checkout_dir = api.path.mkdtemp()
     api.checkout.with_options(
         build_input=build_pb2.Build.Input(
             gerrit_changes=parse_gerrit_change(
@@ -237,13 +237,13 @@ def test_reuse_checkout(api):
             ),
             gitiles_commit=commit,
         ),
-        path=root,
+        path=checkout_dir,
         use_incremental_cache=True,
         **CHECKOUT_KWARGS,
     )
     check_log_change_ids(
         api,
-        root / "project1",
+        checkout_dir / "project1",
         [
             # ID of the unsubmitted change.
             "I4a64fbdadbaadb38a2c4b51e6cf10cd22b0c90e2",
@@ -259,7 +259,7 @@ def test_reuse_checkout(api):
             ),
             gitiles_commit=commit,
         ),
-        path=root,
+        path=checkout_dir,
         use_incremental_cache=True,
         **CHECKOUT_KWARGS,
     )
@@ -268,7 +268,7 @@ def test_reuse_checkout(api):
     # checkout should be reset.
     check_log_change_ids(
         api,
-        root / "project1",
+        checkout_dir / "project1",
         [
             # ID of the currently pinned change.
             "If3edbc5f7bf65cf26d8677c32e63aecb483a75dc",

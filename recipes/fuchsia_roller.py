@@ -27,7 +27,6 @@ DEPS = [
     "fuchsia/sso",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -49,7 +48,7 @@ def RunSteps(api, props):
                 "owners", step_text=", ".join(props.roll_options.roller_owners)
             )
 
-    checkout_root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
@@ -64,10 +63,7 @@ def RunSteps(api, props):
         timeout=datetime.timedelta(minutes=45),
     )
 
-    manifest_project = props.manifest_project or props.project
-    project_path = api.path.abs_to_path(
-        api.checkout.project(manifest_project, checkout_root=checkout_root)["path"]
-    )
+    project_path = checkout.project_path(props.manifest_project or props.project)
 
     repos_by_remote = {}
     paths_by_remote = {}

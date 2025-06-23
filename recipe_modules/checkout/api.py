@@ -9,7 +9,7 @@ import datetime
 import functools
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.resultdb.proto.v1 import (
@@ -38,47 +38,170 @@ SKIP_PATCH_PROJECTS = ("infra/recipes",)
 
 
 class _CheckoutResults:
-    """Represents a Fuchsia source checkout."""
+    """Represents the results of a Jiri workspace checkout.
+
+    This class is not specific to Fuchsia checkouts; any data that's specific to
+    checking out Fuchsia should go in `_FuchsiaCheckoutResults`.
+    """
 
     def __init__(
         self,
-        api,
-        recipe_unit_testing_enabled,
-        root_dir,
-        project,
-        snapshot_file,
-        release_branch,
-        release_version,
-        source_info,
-        remote,
-        clang_toolchain_dir="",
-        gcc_toolchain_dir="",
-        qemu_dir="",
-        rust_toolchain_dir="",
-        pgo_profile_path="",
-        cache_enabled=False,
+        api: recipe_api.RecipeApi,
+        recipe_unit_testing_enabled: bool,
+        root_dir: config_types.Path,
+        project: str,
+        remote: str,
+        cache_enabled: bool = False,
     ):
         self._api = api
         self._recipe_unit_testing_enabled = recipe_unit_testing_enabled
         self._root_dir = root_dir
         self._project = project
-        self._snapshot_file = snapshot_file
-        self._release_branch = release_branch
-        self._release_version = release_version
-        self.source_info = source_info
         self._remote = remote
-        self._clang_toolchain_dir = clang_toolchain_dir
-        self._gcc_toolchain_dir = gcc_toolchain_dir
-        self._qemu_dir = qemu_dir
-        self._rust_toolchain_dir = rust_toolchain_dir
-        self._pgo_profile_path = pgo_profile_path
-        self._changed_files_cache = None
         self._cache_enabled = cache_enabled
+        self._changed_files_cache = None
 
     @property
     def root_dir(self):
         """The path to the root directory of the jiri checkout."""
         return self._root_dir
+
+    @property
+    def remote(self):
+        return self._remote
+
+    def project(self, project_name, **kwargs):
+        return self._api.checkout.project(
+            project_name, checkout_root=self.root_dir, **kwargs
+        )
+
+    def project_path(self, project_name, **kwargs):
+        metadata = self.project(project_name, **kwargs)
+        return self._api.path.abs_to_path(metadata["path"])
+
+    def list_files(self, **kwargs):
+        """Returns a list of paths across the checkout.
+
+        Args:
+            **kwargs (dict): Passed through to `api.git.ls_files()`.
+
+        Returns:
+            List of Paths.
+        """
+        all_paths = []
+        with self._api.step.nest("list files"):
+            projects = self._api.jiri.project(
+                test_data=[
+                    {
+                        "name": "project",
+                        "path": self._api.path.abspath(self._root_dir),
+                    }
+                ],
+            ).json.output
+            for project in projects:
+                project_path = self._api.path.abs_to_path(project["path"])
+                with self._api.context(cwd=project_path):
+                    result = self._api.git.ls_files(step_name=project["name"], **kwargs)
+                    files = result.stdout.strip("\n").split("\n")
+                    all_paths += [project_path / f for f in files]
+        return all_paths
+
+    def changed_files(self, test_data=("foo.cc", "bar.cc"), **kwargs):
+        """Returns a list of absolute paths that were changed.
+
+        Checks the git repo specified in buildbucket_input.gerrit_changes[0].
+
+        Args:
+            test_data (seq(str)): Mock list of changed files.
+            **kwargs (dict): Passed through to `api.git.get_changed_files()`.
+
+        Returns:
+            Empty list if input gerrit_changes is empty or if the build is
+            triggered by a change to a repo that's not included in the
+            checkout. List of Paths otherwise.
+        """
+        bb_input = self._api.buildbucket.build.input
+        if not bb_input.gerrit_changes:
+            return []
+
+        change_details = self._api.checkout._get_change_details(
+            bb_input.gerrit_changes[0]
+        )
+        kwargs.setdefault("base", f"origin/{change_details['branch']}")
+
+        cache_key = tuple(kwargs.items())
+        if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
+            with self._api.step.nest("get changed files"):
+                change = bb_input.gerrit_changes[0]
+                project = change.project
+                with self._api.context(cwd=self._root_dir):
+                    project_test_data = [
+                        {
+                            "name": project,
+                            "path": (
+                                self._api.path.abspath(self._root_dir)
+                                if project == "project"
+                                else self._api.path.abspath(self._root_dir / project)
+                            ),
+                        }
+                    ]
+                    try:
+                        repo_path = self.project_path(
+                            project, test_data=project_test_data
+                        )
+                    except self._api.jiri.NoSuchProjectError:
+                        return []
+                with self._api.context(cwd=repo_path):
+                    changed_files = self._api.git.get_changed_files(
+                        test_data=test_data, **kwargs
+                    )
+                changed_files = [
+                    self._api.path.join(repo_path, changed) for changed in changed_files
+                ]
+                # We only expect this function to be called with one key per build, so
+                # keeping a cache of one element should be sufficient, while still
+                # being correct in case it is called with different keys.
+                self._changed_files_cache = (cache_key, changed_files)
+        return self._changed_files_cache[1]
+
+    def check_clean(self):
+        # Wrap the check-clean step in an incremental cache guard so the cache
+        # gets cleared if the checkout is dirty. Otherwise dirty checkouts could
+        # persist in the cache and break the clean check on subsequent builds as
+        # well.
+        with (
+            self._api.checkout._incremental_cache_ctx(self._cache_enabled),
+            self._api.context(cwd=self._root_dir),
+        ):
+            self._api.jiri.check_clean()
+
+
+class _FuchsiaCheckoutResults(_CheckoutResults):
+    """Represents a Fuchsia source checkout."""
+
+    def __init__(
+        self,
+        snapshot_file,
+        release_branch,
+        release_version,
+        source_info,
+        clang_toolchain_dir="",
+        gcc_toolchain_dir="",
+        qemu_dir="",
+        rust_toolchain_dir="",
+        pgo_profile_path="",
+        **kwargs,
+    ):
+        super().__init__(**kwargs)
+        self._snapshot_file = snapshot_file
+        self._release_branch = release_branch
+        self._release_version = release_version
+        self.source_info = source_info
+        self._clang_toolchain_dir = clang_toolchain_dir
+        self._gcc_toolchain_dir = gcc_toolchain_dir
+        self._qemu_dir = qemu_dir
+        self._rust_toolchain_dir = rust_toolchain_dir
+        self._pgo_profile_path = pgo_profile_path
 
     @property
     def snapshot_file(self):
@@ -97,10 +220,6 @@ class _CheckoutResults:
         Returns a release.ReleaseVersion object.
         """
         return self._release_version
-
-    @property
-    def remote(self):
-        return self._remote
 
     @property
     def clang_toolchain_dir(self):
@@ -129,15 +248,6 @@ class _CheckoutResults:
     @pgo_profile_path.setter
     def pgo_profile_path(self, value):
         self._pgo_profile_path = value
-
-    def project(self, project_name, **kwargs):
-        return self._api.checkout.project(
-            project_name, checkout_root=self.root_dir, **kwargs
-        )
-
-    def project_path(self, project_name, **kwargs):
-        metadata = self.project(project_name, **kwargs)
-        return self._api.path.abs_to_path(metadata["path"])
 
     @property
     def integration_revision(self):
@@ -261,102 +371,6 @@ class _CheckoutResults:
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
-    def list_files(self, **kwargs):
-        """Returns a list of paths across the checkout.
-
-        Args:
-            **kwargs (dict): Passed through to `api.git.ls_files()`.
-
-        Returns:
-            List of Paths.
-        """
-        all_paths = []
-        with self._api.step.nest("list files"):
-            projects = self._api.jiri.project(
-                test_data=[
-                    {
-                        "name": "project",
-                        "path": self._api.path.abspath(self._root_dir),
-                    }
-                ],
-            ).json.output
-            for project in projects:
-                project_path = self._api.path.abs_to_path(project["path"])
-                with self._api.context(cwd=project_path):
-                    result = self._api.git.ls_files(step_name=project["name"], **kwargs)
-                    files = result.stdout.strip("\n").split("\n")
-                    all_paths += [project_path / f for f in files]
-        return all_paths
-
-    def changed_files(self, test_data=("foo.cc", "bar.cc"), **kwargs):
-        """Returns a list of absolute paths that were changed.
-
-        Checks the git repo specified in buildbucket_input.gerrit_changes[0].
-
-        Args:
-            test_data (seq(str)): Mock list of changed files.
-            **kwargs (dict): Passed through to `api.git.get_changed_files()`.
-
-        Returns:
-            Empty list if input gerrit_changes is empty or if the build is
-            triggered by a change to a repo that's not included in the
-            checkout. List of Paths otherwise.
-        """
-        bb_input = self._api.buildbucket.build.input
-        if not bb_input.gerrit_changes:
-            return []
-
-        change_details = self._api.checkout._get_change_details(
-            bb_input.gerrit_changes[0]
-        )
-        kwargs.setdefault("base", f"origin/{change_details['branch']}")
-
-        cache_key = tuple(kwargs.items())
-        if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
-            with self._api.step.nest("get changed files"):
-                change = bb_input.gerrit_changes[0]
-                project = change.project
-                with self._api.context(cwd=self._root_dir):
-                    project_test_data = [
-                        {
-                            "name": project,
-                            "path": (
-                                self._api.path.abspath(self._root_dir)
-                                if project == "project"
-                                else self._api.path.abspath(self._root_dir / project)
-                            ),
-                        }
-                    ]
-                    try:
-                        repo_path = self.project_path(
-                            project, test_data=project_test_data
-                        )
-                    except self._api.jiri.NoSuchProjectError:
-                        return []
-                with self._api.context(cwd=repo_path):
-                    changed_files = self._api.git.get_changed_files(
-                        test_data=test_data, **kwargs
-                    )
-                changed_files = [
-                    self._api.path.join(repo_path, changed) for changed in changed_files
-                ]
-                # We only expect this function to be called with one key per build, so
-                # keeping a cache of one element should be sufficient, while still
-                # being correct in case it is called with different keys.
-                self._changed_files_cache = (cache_key, changed_files)
-        return self._changed_files_cache[1]
-
-    def check_clean(self):
-        # Wrap the check-clean step in an incremental cache guard so the cache
-        # gets cleared if the checkout is dirty. Otherwise dirty checkouts could
-        # persist in the cache and break the clean check on subsequent builds as
-        # well.
-        with (
-            self._api.checkout._incremental_cache_ctx(self._cache_enabled),
-            self._api.context(cwd=self._root_dir),
-        ):
-            self._api.jiri.check_clean()
-
 
 def _nest(func):
     """Nest function call within "checkout" step.
@@ -429,12 +443,16 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         self._change_details_cache = {}
 
-    def CheckoutResults(self, *args, **kwargs):
-        """Return a CheckoutResults object.
+    def FuchsiaCheckoutResults(self, **kwargs):
+        """Return a _FuchsiaCheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
         """
-        return _CheckoutResults(self.m, self._test_data.enabled, *args, **kwargs)
+        return _FuchsiaCheckoutResults(
+            api=self.m,
+            recipe_unit_testing_enabled=self._test_data.enabled,
+            **kwargs,
+        )
 
     @_nest
     def from_spec(self, checkout_spec, **kwargs):
@@ -471,7 +489,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Uses Jiri to check out a Fuchsia project.
 
-        The root of the checkout is returned via _CheckoutResults.root_dir.
+        The root of the checkout is returned via _FuchsiaCheckoutResults.root_dir.
 
         Args:
             manifest (str): A path to the manifest in the remote (e.g.
@@ -487,7 +505,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             **kwargs (dict): Passed through to with_options().
 
         Returns:
-            A _CheckoutResults containing details of the checkout.
+            A _FuchsiaCheckoutResults containing details of the checkout.
         """
         if path is None:
             path = self.m.path.start_dir / "fuchsia"
@@ -498,7 +516,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             timeout = datetime.timedelta(minutes=45)
 
         with self._incremental_cache_ctx(use_incremental_cache):
-            self.with_options(
+            base_checkout = self.with_options(
                 manifest=manifest,
                 remote=remote,
                 path=path,
@@ -508,7 +526,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 **kwargs,
             )
 
-        with self.m.context(infra_steps=True, cwd=path):
+        with self.m.context(infra_steps=True, cwd=base_checkout.root_dir):
             source_info = self.m.jiri.project(name="source-info").json.output
 
             snapshot_file = self.m.path.cleanup_dir / "jiri_snapshot.xml"
@@ -521,11 +539,11 @@ class CheckoutApi(recipe_api.RecipeApi):
             # branches.
             release_version = release_branch = None
             if is_release_version:
-                release_version = self._get_release_version(path)
-                release_branch = self._get_release_branch(path)
+                release_version = self._get_release_version(base_checkout.root_dir)
+                release_branch = self._get_release_branch(base_checkout.root_dir)
 
-        checkout_result = self.CheckoutResults(
-            root_dir=path,
+        checkout = self.FuchsiaCheckoutResults(
+            root_dir=base_checkout.root_dir,
             project=project,
             snapshot_file=snapshot_file,
             release_branch=release_branch,
@@ -544,15 +562,15 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.resultdb.update_invocation(
                 step_name="set resultdb sources",
                 source_spec=invocation_pb2.SourceSpec(
-                    sources=checkout_result.resultdb_sources
+                    sources=checkout.resultdb_sources
                 ),
                 is_source_spec_final=True,
             )
 
         # Verify the checkout starts in a clean state.
-        checkout_result.check_clean()
+        checkout.check_clean()
 
-        return checkout_result
+        return checkout
 
     @_nest
     def with_options(self, remote, path=None, timeout=None, **kwargs):
@@ -619,7 +637,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 checkout.
             rebase_patch (bool): Whether or not to rebase the patch on top of HEAD.
 
-        Returns: A Path to the checkout root.
+        Returns: A CheckoutResults object.
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
@@ -925,7 +943,14 @@ class CheckoutApi(recipe_api.RecipeApi):
             "patches": patches,
         }
 
-        return path
+        return _CheckoutResults(
+            self.m,
+            self._test_data.enabled,
+            root_dir=path,
+            project=project,
+            remote=remote,
+            cache_enabled=use_incremental_cache,
+        )
 
     def is_integration_project(self, project):
         return project in ("integration", "smart-integration")

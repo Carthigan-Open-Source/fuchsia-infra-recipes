@@ -25,7 +25,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -42,7 +41,7 @@ def RunSteps(api, props):
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
 
-    checkout_root = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         manifest=props.checkout_manifest,
         remote=props.remote,
         project=props.project,
@@ -61,10 +60,7 @@ def RunSteps(api, props):
         timeout=datetime.timedelta(minutes=45),
     )
 
-    manifest_project = props.manifest_project or props.project
-    project_path = api.path.abs_to_path(
-        api.checkout.project(manifest_project, checkout_root=checkout_root)["path"]
-    )
+    project_path = checkout.project_path(props.manifest_project or props.project)
 
     packages_requiring_ref = set(props.packages_requiring_ref)
 

@@ -23,7 +23,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
@@ -31,9 +31,9 @@ def RunSteps(api, props):
     )
 
     for lockfile_script in props.lockfile_scripts:
-        lockfile_script_path = checkout_dir / lockfile_script
+        lockfile_script_path = checkout.root_dir / lockfile_script
 
-        with api.context(cwd=checkout_dir):
+        with api.context(cwd=checkout.root_dir):
             api.step(
                 f"run {lockfile_script}",
                 [lockfile_script_path, "--jiri", api.jiri.jiri],
