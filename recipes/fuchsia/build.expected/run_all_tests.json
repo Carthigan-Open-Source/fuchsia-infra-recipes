@@ -907,43 +907,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/integration/patches.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
-      },
-      "realm": {
-        "name": "integration:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.read patches.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@no patch file found@@@",
-      "@@@STEP_LOG_LINE@patches.json@\"\"@@@",
-      "@@@STEP_LOG_END@patches.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
       "log",
       "-n",

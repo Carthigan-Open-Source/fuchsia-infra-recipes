@@ -415,95 +415,12 @@ def GenTests(api):
         + api.properties(base_manifest_revision="base_revision")
     )
 
-    # By default, `api.file.read_text()` will return an empty string rather than
-    # failing when run in recipe unit-testing mode. So make sure that we cover
-    # the production code path, in which `read_text()` will raise an exception
-    # rather than returning an empty string.
-    yield (
-        api.buildbucket_util.test("missing_patchfile", tryjob=True)
-        + api.step_data("checkout.read patches.json", api.file.errno("ENOENT"))
-    )
-
     yield (
         api.buildbucket_util.test("with_package_overrides", tryjob=True)
         + api.step_data(
             "checkout.read package overrides",
             api.file.read_json({"path/to/package": "abcdef"}),
         )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "fail_to_patch_over_gerrit_change",
-            tryjob=True,
-            repo="fuchsia",
-            status="FAILURE",
-        )
-        + api.checkout.patchfile(
-            [
-                {
-                    "ref": "refs/changes/33/112233/1",
-                    "host": "fuchsia-review.googlesource.com",
-                    "project": "fuchsia",
-                }
-            ]
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "fail_to_patch_same_project_many_times",
-            tryjob=True,
-            repo="fuchsia",
-            status="FAILURE",
-        )
-        + api.checkout.patchfile(
-            [
-                {
-                    "ref": "refs/changes/33/112233/1",
-                    "host": "fuchsia-review.googlesource.com",
-                    "project": "zircon",
-                },
-                {
-                    "ref": "refs/changes/66/445566/2",
-                    "host": "fuchsia-review.googlesource.com",
-                    "project": "zircon",
-                },
-            ]
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "when_patchfile_host_has_protocol", tryjob=True, repo="fuchsia"
-        )
-        + api.checkout.patchfile(
-            [
-                {
-                    "ref": "refs/changes/33/112233/1",
-                    "host": "https://fuchsia-review.googlesource.com",
-                    "project": "foo",
-                }
-            ]
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "should_ignore_patches_for_non_dependant_projects",
-            tryjob=True,
-            repo="fuchsia",
-        )
-        + api.checkout.patchfile(
-            [
-                {
-                    "ref": "refs/changes/33/112233/1",
-                    "host": "https://fuchsia-review.googlesource.com",
-                    "project": "foo",
-                }
-            ]
-        )
-        + api.step_data("checkout.jiri project foo", api.json.output([]))
     )
 
     # We want to be able to run tryjobs on integration CLs to test property

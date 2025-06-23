@@ -177,7 +177,8 @@ def RunSteps(api, props):
             # the CQ is testing a stack of multiple CLs from Gerrit, the other
             # CLs are left applied.
             # TODO(mseaborn): This does not handle cases where the CL changed
-            # Jiri manifest files or contained a patches.json file.
+            # Jiri manifest files or had a Depends-on footer that caused
+            # multiple projects to be patched.
             with api.context(cwd=repo_path):
                 api.git.raw_checkout(
                     step_name='git checkout of "without CL" revision',

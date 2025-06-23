@@ -7,7 +7,6 @@ from __future__ import annotations
 import contextlib
 import datetime
 import functools
-import re
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -17,8 +16,6 @@ from PB.go.chromium.org.luci.resultdb.proto.v1 import (
     invocation as invocation_pb2,
 )
 from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
-
-from . import patch
 
 # Set as an output property and consumed by other recipes code and the results
 # uploader code in google3.
@@ -407,11 +404,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     CACHED_REVISION_PROPERTY = CACHED_REVISION_PROPERTY
 
-    # An invalid patch file represents a user error not an infra
-    # failure. A user should correct their change.
-    class PatchFileValidationError(recipe_api.StepFailure):
-        pass
-
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._presentation = None
@@ -644,8 +636,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
 
         # The revision of the manifest repository to import. We'll do any
-        # patches and overrides on top of the checkout determined by this
-        # version of the manifest repository.
+        # patches on top of the checkout determined by this version of the
+        # manifest repository.
         base_manifest_revision = None
         # If the base_manifest_revision is manually provided in the properties
         # when using led to run the build, use that revision instead of trying
@@ -708,11 +700,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                         patchset=gerrit_change.patchset,
                     )
                 )
-
-            # TODO(olivernewman): Also load patches.json into the "patches" list
-            # (which must happen after patching in the gerrit change so we have
-            # patches.json locally) so we can expose all patches in the checkout
-            # info output property.
 
         # Only use the Gitiles commit to resolve the base manifest revision if
         # it wasn't already resolved in the previous section.
@@ -812,8 +799,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # successfully, so any errors are likely merge conflicts.
             with self.m.context(infra_steps=False):
                 try:
-                    patch_base_revision, patched_projects = self._apply_patch(
-                        path,
+                    patch_base_revision = self._apply_patch(
                         p["ref"],
                         p["project"],
                         p["host"],
@@ -844,7 +830,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # moment in time.
                 p["base_revision"] = patch_base_revision
                 successful_patches.append(p)
-                all_patched_projects.update(patched_projects)
+                all_patched_projects.add(p["project"])
 
         # We should only emit metadata for projects that we successfully
         # patched.
@@ -931,11 +917,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # This information is consumed by `fx sync-to` to reproduce infra
         # checkouts locally.
-        # TODO(olivernewman): Also expose overrides, and patches specified by
-        # patches.json. Neither overrides (used only in local CI) nor
-        # patches.json (used only in occasional manual experimental builds) is
-        # used very frequently, but they're necessary to include here for
-        # complete correctness.
         self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
             "manifest_project": project,
             "manifest_remote": remote,
@@ -999,7 +980,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def _apply_patch(
         self,
-        path,
         patch_ref,
         patch_project,
         patch_host,
@@ -1057,11 +1037,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ),
             )
 
-        patched_projects = [patch_project]
-
-        # Handle patches.json, if present.
-        patched_projects.extend(self._apply_patchfile(path, gerrit_change))
-
         # It's difficult to figure out what commit the tryjob rebased a CL on
         # top of. So we simply log the last few commits here. (It's not
         # sufficient to log just the parent commit, because checking out a CL
@@ -1069,91 +1044,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # the parent CLs on top of main).
         with self.m.context(cwd=project_dir):
             self.m.git.log(depth=10)
-        return patch_base_revision, patched_projects
-
-    def _apply_patchfile(self, path, gerrit_change) -> list[str]:
-        """Parses and applies the PatchFile for the given gerrit change.
-
-        Returns a list of names of projects that were patched.
-        """
-        # TODO: This is a fragile assumption that relies on integration.git
-        # being checked out at //integration. Find a better way to derive path
-        # to patches.json.
-        patchfile_path = path / "integration" / "patches.json"
-        try:
-            # Note that in recipe unit testing mode, `read_json` returns None
-            # string if the file has not been mocked, rather than raising an
-            # exception.
-            contents = self.m.file.read_json("read patches.json", patchfile_path)
-        except self.m.file.Error as e:
-            if e.errno_name != "ENOENT":  # pragma: no cover
-                raise
-            self.m.step.active_result.presentation.status = self.m.step.SUCCESS
-            contents = None
-
-        # The change doesn't include a patch file, so no need to do any
-        # patching.
-        if not contents:
-            self.m.step.active_result.presentation.step_text = "no patch file found"
-            return []
-
-        patch_file = patch.PatchFile.from_json(contents)
-
-        # Ensure patchfile is valid.
-        validation_err = patch_file.validate(gerrit_change)
-        if validation_err is not None:
-            raise self.PatchFileValidationError(str(validation_err))
-
-        patched_projects = []
-
-        for patch_input in patch_file.inputs:
-            # If the patch pulls in a project that's not in the workspace already, the patch
-            # would not affect this build / test run.  Skip this patch.
-            try:
-                self.project(
-                    patch_input.project, name=f"jiri project {patch_input.project}"
-                )
-            except self.m.jiri.NoSuchProjectError:
-                warning = f"warning: skipping patch for {patch_input.project} which is not in the checkout"
-                self.m.step.empty(warning)
-                continue
-
-            # Strip protocol if present.
-            host = patch_input.host
-            host_url = urlparse(host)
-            if host_url.scheme:
-                host = host_url.hostname
-
-            # We need to know the branch that the change is targeting in order
-            # to correctly patch it on top of the destination branch. The branch
-            # is not included in the patchfile so must be obtained via the
-            # Gerrit API.
-            match = re.match(
-                r"refs/changes/\d+/(?P<change_num>\d+)/\d+",
-                patch_input.ref,
-            )
-            assert match, f"invalid change ref {patch_input.ref}"
-            change_num = match.group("change_num")
-            target_branch = self.m.gerrit.change_details(
-                f"get details for https://{patch_input.host}/{change_num}",
-                host=patch_input.host,
-                change_id=f"{change_num}",
-                test_data=self.m.json.test_api.output(
-                    {"branch": f"{patch_input.project}-branch"}
-                ),
-            ).json.output["branch"]
-
-            # Patch in the change
-            self.m.jiri.patch(
-                ref=patch_input.ref,
-                host=f"https://{host}",
-                project=patch_input.project,
-                rebase=True,
-                rebase_branch=target_branch,
-            )
-            patched_projects.append(patch_input.project)
-
-        return patched_projects
+        return patch_base_revision
 
     def _apply_package_overrides(self, path):
         """Apply one or more package overrides if package_overrides.json is
