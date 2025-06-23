@@ -251,6 +251,7 @@ def run_build_steps(
         build_results.upload(gcs_bucket=spec.gcs_bucket, namespace=upload_namespace)
 
     if spec.build.run_tests and not without_cl:
+        build_results.report_zbi_size()
         affected_tests = build_results.affected_tests
         no_work = build_results.no_work and spec.test.skip_unaffected_tests
         # The orchestrator recipe checks this property to determine whether to

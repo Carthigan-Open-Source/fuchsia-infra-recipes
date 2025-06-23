@@ -50,6 +50,7 @@ TOOL_PATHS_JSON = "tool_paths.json"
 PACKAGE_ARCHIVES_JSON = "package_archives.json"
 PARTITIONS_JSON = "partitions.json"
 PLATFORM_ARTIFACTS_JSON = "platform_artifacts.json"
+PRODUCT_BUNDLES_JSON = "product_bundles.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 CTF_FIDL_METHOD_SUMMARY_JSON = "ctf_fidl_method_summary.json"
 VNAMES_CONFIG_JSON = "vnames_config.json"
@@ -100,9 +101,8 @@ class _FuchsiaBuildResults:
             return self.product_bundle_override
         product = self.set_metadata.product.split("/")[-1].split(".")[0]
         board = self.set_metadata.board.split("/")[-1].split(".")[0]
-        if product and board:
-            return product + "." + board
-        return None
+        assert product and board, "failed to get product and/or board from set metadata"
+        return product + "." + board
 
     @property
     def affected_tests(self):
@@ -224,6 +224,53 @@ class _FuchsiaBuildResults:
             self.build_dir / size_report_paths[0],
             test_data={"component": 1},
         )
+
+    @functools.cached_property
+    def zbi_size(self):
+        product_bundles = self._api.file.read_json(
+            f"read {PRODUCT_BUNDLES_JSON}",
+            self.build_dir / PRODUCT_BUNDLES_JSON,
+            test_data=[
+                {
+                    "name": f"{self.product_bundle_name}",
+                    "path": "path/to/product_bundle",
+                }
+            ],
+        )
+        pb_path = [
+            pb["path"]
+            for pb in product_bundles
+            if pb["name"] == self.product_bundle_name
+        ]
+        if not pb_path:  # pragma nocover
+            return 0
+        pb_path = self.build_dir / pb_path[0]
+        zbi_path = self._api.step(
+            "get zbi image path",
+            [
+                self.tool("ffx-product"),
+                "--machine",
+                "json",
+                "product",
+                "get-image-path",
+                pb_path,
+                "--slot",
+                "a",
+                "--image-type",
+                "zbi",
+            ],
+            stdout=self._api.json.output(),
+            step_test_data=lambda: self._api.json.test_api.output_stream(
+                {"ok": {"path": "path/to/zbi"}},
+            ),
+        ).stdout
+        # If the main product bundle was not actually built,
+        # the above command returns an error.
+        if "ok" not in zbi_path:  # pragma nocover
+            return 0
+        return self._api.file.filesizes(
+            "check zbi file size", [zbi_path["ok"]["path"]]
+        )[0]
 
     @functools.cached_property
     def ctf_artifacts_file_path(self):
@@ -483,6 +530,13 @@ class _FuchsiaBuildResults:
         """Reports binary_sizes output property for consumption by Gerrit."""
         with self._api.step.nest("report binary sizes") as presentation:
             presentation.properties["binary_sizes"] = self.binary_sizes
+
+    def report_zbi_size(self):
+        with self._api.step.nest("report zbi size") as presentation:
+            if self.zbi_size > 0:
+                presentation.properties[self._api.build.ZBI_SIZE_PROPERTY] = (
+                    f"{self.zbi_size} bytes"
+                )
 
     def check_size_budgets(self):
         """Checks whether binary size report has 1+ budgets exceeded."""
@@ -913,6 +967,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
+    ZBI_SIZE_PROPERTY = "zbi_size"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

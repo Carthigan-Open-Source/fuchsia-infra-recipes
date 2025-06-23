@@ -88,9 +88,16 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def fint_set_artifacts(self, **kwargs):
+        final_kwargs = {
+            "metadata": {
+                "product": "//products/core.gni",
+                "board": "//boards/x64.gni",
+            },
+        }
+        final_kwargs.update(kwargs)
         return self.step_data(
             "build.read fint set artifacts",
-            self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**kwargs)),
+            self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**final_kwargs)),
         )
 
     def load_skipped_shards(self, nesting=None):
