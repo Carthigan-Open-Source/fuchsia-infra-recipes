@@ -3094,7 +3094,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@platform_artifacts.json@[@@@",
       "@@@STEP_LOG_LINE@platform_artifacts.json@  {@@@",
-      "@@@STEP_LOG_LINE@platform_artifacts.json@    \"name\": \"foo-arch\",@@@",
       "@@@STEP_LOG_LINE@platform_artifacts.json@    \"path\": \"obj/foo/platform_artifacts\"@@@",
       "@@@STEP_LOG_LINE@platform_artifacts.json@  }@@@",
       "@@@STEP_LOG_LINE@platform_artifacts.json@]@@@",

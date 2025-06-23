@@ -319,7 +319,7 @@ def run_build_steps(
                     checkout,
                     spec,
                     spec.platform_artifacts_cipd_path,
-                    build_results.platform_artifacts[1],
+                    build_results.platform_artifacts,
                     cas_digests,
                     cipd_ref,
                 )
