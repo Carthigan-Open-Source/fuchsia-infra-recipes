@@ -147,7 +147,6 @@ def RunSteps(
             "basecommit",
             size_diff_ci_bucket,
         )
-    build_results.report_zbi_size()
 
     build_results.upload(gcs_bucket=gcs_bucket)
 
