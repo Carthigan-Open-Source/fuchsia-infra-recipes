@@ -632,8 +632,9 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
 
 
 def build_pcre2(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
-    # TODO(phosek): We should be using our mirror.
-    PCRE2_GIT = "https://github.com/PCRE2Project/pcre2"
+    PCRE2_GIT = (
+        "https://fuchsia.googlesource.com/third_party/github.com/PCRE2Project/pcre2"
+    )
     src_dir, revision = api.git_checkout(PCRE2_GIT, revision="refs/tags/pcre2-10.42")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = PCRE2_GIT
