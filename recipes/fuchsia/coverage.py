@@ -644,6 +644,11 @@ def process_coverage(
                 "mimic_builder_names": [api.buildbucket.build.builder.builder],
                 "coverage_gs_bucket": CODE_COVERAGE_BUCKET,
                 "coverage_is_presubmit": False,
+                "coverage_override_gitiles_commit": True,
+                "gitiles_commit_host": fuchsia_commit.host,
+                "gitiles_commit_project": fuchsia_commit.project,
+                "gitiles_commit_ref": fuchsia_commit.ref,
+                "gitiles_commit_id": fuchsia_commit.id,
             }
         )
 
