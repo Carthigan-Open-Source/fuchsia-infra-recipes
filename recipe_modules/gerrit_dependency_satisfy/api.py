@@ -148,7 +148,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             test_data=self.m.json.test_api.output([]),
         ).json.output
 
-    def _set_dependency_satisfied(self, change: Change, dry_run: bool):
+    def _set_dependency_satisfied(self, change: Change, dry_run: bool) -> None:
         if dry_run:
             return self.m.step.empty("dry run, skipping setting DS+1")
 
@@ -162,7 +162,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             timeout=GERRIT_TIMEOUT,
         )
 
-    def _set_cq_plus_one(self, change: Change):
+    def _set_cq_plus_one(self, change: Change, dry_run: bool) -> None:
+        if dry_run:  # pragma: no cover
+            return self.m.step.empty("dry run, skipping setting CQ+1")
+
         self.m.gerrit.set_review(
             name="set CQ +1",
             change_id=self.m.url.unquote(change.details["id"]),
@@ -179,7 +182,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         change_id: str,
         gerrit_host: str,
         message: str,
-        parent_change_id: str,
+        parent_change: ChangeDetails,
         dry_run: bool,
     ) -> str:
         full_error_comment = (
@@ -189,22 +192,18 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             "- `fuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
             "- `turquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939`"
         )
-        if dry_run:
-            step = self.m.step.empty("dry run, sending comments")
-            step.presentation.logs["comment"] = full_error_comment
-        else:
-            self.m.gerrit.set_review(
-                "send comments",
-                change_id=parent_change_id,
-                host=gerrit_host,
-                message=full_error_comment,
-                notify="OWNER",
-                tag=BAD_DEPENDS_ON_TAG,
-            )
+        self._ensure_patchset_comment(
+            "send comments",
+            change=parent_change,
+            host=gerrit_host,
+            message=full_error_comment,
+            tag=BAD_DEPENDS_ON_TAG,
+            dry_run=dry_run,
+        )
         return full_error_comment
 
     def _check_all_changes_in_same_group(
-        self, opts: options.Options, atomic_set: list[Change]
+        self, opts: options.Options, atomic_set: list[Change], dry_run: bool
     ) -> bool:
         if not opts.atomic_commit_repo_groups:
             return True
@@ -225,17 +224,14 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
             # Changes in the atomic_set belongs to more than two groups, fail.
             if remote not in lookup_table or len(label_set) >= 2:
-                if not self._check_latest_message_has_bad_tag(
-                    details, NON_SUPPORTED_PROJECT_TAG
-                ):
-                    self.m.gerrit.set_review(
-                        "send not supported remote comments",
-                        change_id=self.m.url.unquote(details["id"]),
-                        host=gerrit_host,
-                        message=f'Remote "{remote}" is not supported for atomic commit.',
-                        notify="OWNER",
-                        tag=NON_SUPPORTED_PROJECT_TAG,
-                    )
+                self._ensure_patchset_comment(
+                    "send not supported remote comments",
+                    change=details,
+                    host=gerrit_host,
+                    message=f'Remote "{remote}" is not supported for atomic commit.',
+                    tag=NON_SUPPORTED_PROJECT_TAG,
+                    dry_run=dry_run,
+                )
                 return False
         return True
 
@@ -250,7 +246,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         missing_auto_submit = False
 
         # Check if the change is in the allowed projects
-        if not self._check_all_changes_in_same_group(opts, atomic_set):
+        if not self._check_all_changes_in_same_group(opts, atomic_set, dry_run):
             return False
 
         for change in atomic_set:
@@ -276,17 +272,14 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 # encountering a change without auto-submit set to ensure we
                 # comment on all CLs that are missing auto-submit.
                 missing_auto_submit = True
-                if not self._check_latest_message_has_bad_tag(
-                    details, NO_AUTO_SUBMIT_TAG
-                ):
-                    self.m.gerrit.set_review(
-                        "send auto-submit comments",
-                        change_id=self.m.url.unquote(details["id"]),
-                        host=gerrit_host,
-                        message="Circular dependency detected, please enable Auto-Submit for atomic submission",
-                        notify="OWNER",
-                        tag=NO_AUTO_SUBMIT_TAG,
-                    )
+                self._ensure_patchset_comment(
+                    "send auto-submit comments",
+                    change=details,
+                    host=gerrit_host,
+                    message="Circular dependency detected, please enable Auto-Submit for atomic submission",
+                    tag=NO_AUTO_SUBMIT_TAG,
+                    dry_run=dry_run,
+                )
 
         if missing_auto_submit:
             return False
@@ -310,7 +303,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # If the last CV is not against latest patchset, or not succeeded,
             # trigger a CQ run and return early
             if not cv_runs:
-                self._set_cq_plus_one(change)
+                self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
 
@@ -330,7 +323,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             ):
                 # If there is no CV running, trigger a new CQ
                 if run_status != run_pb.Run.RUNNING:
-                    self._set_cq_plus_one(change)
+                    self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
 
@@ -343,9 +336,37 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             self._set_dependency_satisfied(change, dry_run)
         return True
 
-    def _check_latest_message_has_bad_tag(self, details: dict[str, Any], tag: str):
-        current_revision_number = details["current_revision_number"]
-        for message in details["messages"]:
+    def _ensure_patchset_comment(
+        self,
+        step_name: str,
+        change: ChangeDetails,
+        host: str,
+        message: str,
+        tag: str,
+        dry_run: bool,
+    ) -> None:
+        """Ensures that the latest patchset has the given comment.
+
+        Skips adding a comment if a comment with the given tag already exists on
+        the latest patchset.
+        """
+        if dry_run:
+            step = self.m.step.empty("dry run, sending comments")
+            step.presentation.logs["comment"] = message
+        elif not self._latest_patchset_has_message_tag(change, tag):
+            self.m.gerrit.set_review(
+                step_name,
+                change_id=self.m.url.unquote(change["id"]),
+                host=host,
+                message=message,
+                notify="OWNER",
+                tag=tag,
+            )
+
+    def _latest_patchset_has_message_tag(self, change: ChangeDetails, tag: str) -> bool:
+        """Checks if a message with the given tag exists for the latest patchset."""
+        current_revision_number = change["current_revision_number"]
+        for message in change["messages"]:
             # We check if any message on the current patchset has this tag
             if (
                 message["_revision_number"] == current_revision_number
@@ -362,7 +383,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         dry_run: bool,
     ) -> bool:
         # If latest message has the BAD_DEPENDS_ON_TAG, the deps are already checked.
-        if self._check_latest_message_has_bad_tag(change, BAD_DEPENDS_ON_TAG):
+        if self._latest_patchset_has_message_tag(change, BAD_DEPENDS_ON_TAG):
             return False
 
         try:
@@ -476,7 +497,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     ) -> set[Change]:
         change = change_info.details
         gerrit_host = change_info.host
-        change_id = self.m.url.unquote(change["id"])
         current_revision = change["current_revision"]
         commit_message = change["revisions"][current_revision]["commit"]["message"]
 
@@ -499,14 +519,14 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 # The given change_id is malformed
                 message = "is not a valid Depends-on format."
                 full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change_id, dry_run
+                    dep_change_id, gerrit_host, message, change, dry_run
                 )
                 raise BadDependOnException(full_error_comment)
 
             if dep_host not in opts.gerrit_hosts:
                 message = f"uses an invalid Gerrit host shortname {host_id!r}. Supported gerrit_hosts: {opts.gerrit_hosts}"
                 full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change_id, dry_run
+                    dep_change_id, gerrit_host, message, change, dry_run
                 )
                 raise BadDependOnException(full_error_comment)
 
@@ -531,7 +551,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             if not changes:
                 message = "cannot be found."
                 full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change_id, dry_run
+                    dep_change_id, gerrit_host, message, change, dry_run
                 )
                 raise BadDependOnException(full_error_comment)
 
@@ -540,7 +560,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             if len(changes) > 1:
                 message = "matches multiple CLs."
                 full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change_id, dry_run
+                    dep_change_id, gerrit_host, message, change, dry_run
                 )
                 raise BadDependOnException(full_error_comment)
             dep_infos.add(Change(dep_host, changes[0]))
