@@ -440,8 +440,8 @@ def GenTests(api):
             atomic_commit_repo_groups=[
                 gds_options.Options.AtomicCommitRepoGroup(
                     remotes=[
-                        "https://fuchsia-review.googlesource.com/myProject",
-                        "https://other-review.googlesource.com/myProject",
+                        "https://fuchsia.googlesource.com/myProject",
+                        "https://other.googlesource.com/myProject",
                     ]
                 )
             ]
@@ -474,8 +474,8 @@ def GenTests(api):
             atomic_commit_repo_groups=[
                 gds_options.Options.AtomicCommitRepoGroup(
                     remotes=[
-                        "https://other-review.googlesource.com/fuchsia",
-                        "https://other-review.googlesource.com/vendor/google",
+                        "https://other.googlesource.com/fuchsia",
+                        "https://other.googlesource.com/vendor/google",
                     ]
                 )
             ]

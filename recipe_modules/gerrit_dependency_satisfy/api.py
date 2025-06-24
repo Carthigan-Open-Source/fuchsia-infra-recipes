@@ -215,20 +215,16 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         label_set = set()
         for change in atomic_set:
-            details = change.details
-            gerrit_host = change.host
-
-            cv_project = details["project"]
-            remote = f"https://{change.host}/{cv_project}"
+            remote = f"https://{change.host.replace('-review', '')}/{change.details['project']}"
             label_set.add(lookup_table.get(remote))
 
             # Changes in the atomic_set belongs to more than two groups, fail.
             if remote not in lookup_table or len(label_set) >= 2:
                 self._ensure_patchset_comment(
                     "send not supported remote comments",
-                    change=details,
-                    host=gerrit_host,
-                    message=f'Remote "{remote}" is not supported for atomic commit.',
+                    change=change.details,
+                    host=change.host,
+                    message="Atomic commit is not supported for this combination of repositories.",
                     tag=NON_SUPPORTED_PROJECT_TAG,
                     dry_run=dry_run,
                 )
