@@ -362,6 +362,14 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         name, email = unique_authors.pop()
 
+        # If the original author was a service account (e.g., we are rolling a roll)
+        # just use the current roller service account as the author instead of the
+        # original. There's little benefit to attributing the roll to the original
+        # service account author, and it's clearer what's happening in the
+        # downstream project if we just use the current task service account.
+        if email.endswith(".gserviceaccount.com"):
+            return None
+
         try:
             username, domain = email.split("@")
         except ValueError:

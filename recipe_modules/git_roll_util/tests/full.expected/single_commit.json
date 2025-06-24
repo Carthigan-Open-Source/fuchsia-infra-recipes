@@ -365,6 +365,14 @@
   },
   {
     "cmd": [],
+    "name": "author override",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@email@\"fake_A@fuchsia.infra.roller.fake_0.email.com\"@@@",
+      "@@@SET_BUILD_PROPERTY@name@\"Fake A\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "commit message",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[roll] Roll foobar fake A msg 0@@@",

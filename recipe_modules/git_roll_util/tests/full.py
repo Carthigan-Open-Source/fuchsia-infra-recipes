@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from recipe_engine import post_process
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_roll_util",
@@ -24,7 +26,12 @@ def RunSteps(api):
         new_rev="123",
     )
 
-    api.git_roll_util.get_author_override(roll)
+    author = api.git_roll_util.get_author_override(roll)
+    if author:
+        pres = api.step.empty("author override").presentation
+        pres.properties["name"] = author["name"]
+        pres.properties["email"] = author["email"]
+
     message = api.roll_commit_message.format(
         roll,
         commit_divider="test comment",
@@ -74,6 +81,13 @@ def GenTests(api):
                 "> > Fixed": "456",
             },
         )
+        + api.post_process(post_process.MustRun, "author override")
+        + api.post_process(post_process.PropertyEquals, "name", "Fake A")
+        + api.post_process(
+            post_process.PropertyEquals,
+            "email",
+            "fake_A@fuchsia.infra.roller.fake_0.email.com",
+        )
     )
 
     # If the currently pinned revision and HEAD are not equal, but the gitiles
@@ -97,4 +111,20 @@ def GenTests(api):
             committer_email="invalid@invalid@invalid.com",
             add_change_id=True,
         )
+        + api.post_process(post_process.DoesNotRun, "author override")
+    )
+
+    # The roller should use the default SA instead of a mangled form of the
+    # service account email.
+    yield (
+        test("single_commit_service_account")
+        + api.gitiles.log(
+            "log foobar",
+            "A",
+            n=1,
+            committer_email="robot@fuchsia-infra.gserviceaccount.com",
+            add_change_id=True,
+        )
+        + api.post_process(post_process.DoesNotRun, "author override")
+        + api.post_process(post_process.DropExpectation)
     )
