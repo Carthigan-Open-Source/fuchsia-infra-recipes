@@ -340,9 +340,11 @@ class _FuchsiaBuildResults:
         boards = self._api.file.read_json(
             f"read {BOARDS_JSON}",
             self.build_dir / BOARDS_JSON,
-            test_data=[{"name": "foo", "outdir": "obj/foo-board"}],
+            test_data=[{"cipd_name": "foo", "outdir": "obj/foo-board"}],
         )
-        return {board["name"]: self.build_dir / board["outdir"] for board in boards}
+        return {
+            board["cipd_name"]: self.build_dir / board["outdir"] for board in boards
+        }
 
     @functools.cached_property
     def board_input_bundle_sets(self):
@@ -356,10 +358,11 @@ class _FuchsiaBuildResults:
         bib_sets = self._api.file.read_json(
             f"read {BOARD_INPUT_BUNDLE_SETS_JSON}",
             self.build_dir / BOARD_INPUT_BUNDLE_SETS_JSON,
-            test_data=[{"name": "foo", "outdir": "obj/foo-bib-set"}],
+            test_data=[{"cipd_name": "foo", "outdir": "obj/foo-bib-set"}],
         )
         return {
-            bib_set["name"]: self.build_dir / bib_set["outdir"] for bib_set in bib_sets
+            bib_set["cipd_name"]: self.build_dir / bib_set["outdir"]
+            for bib_set in bib_sets
         }
 
     @functools.cached_property

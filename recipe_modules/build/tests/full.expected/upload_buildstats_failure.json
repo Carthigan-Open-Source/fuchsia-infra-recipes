@@ -3704,7 +3704,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@boards.json@[@@@",
       "@@@STEP_LOG_LINE@boards.json@  {@@@",
-      "@@@STEP_LOG_LINE@boards.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@boards.json@    \"cipd_name\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@boards.json@    \"outdir\": \"obj/foo-board\"@@@",
       "@@@STEP_LOG_LINE@boards.json@  }@@@",
       "@@@STEP_LOG_LINE@boards.json@]@@@",
@@ -3739,7 +3739,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@board_input_bundle_sets.json@[@@@",
       "@@@STEP_LOG_LINE@board_input_bundle_sets.json@  {@@@",
-      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@board_input_bundle_sets.json@    \"cipd_name\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@board_input_bundle_sets.json@    \"outdir\": \"obj/foo-bib-set\"@@@",
       "@@@STEP_LOG_LINE@board_input_bundle_sets.json@  }@@@",
       "@@@STEP_LOG_LINE@board_input_bundle_sets.json@]@@@",
