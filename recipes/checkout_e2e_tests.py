@@ -154,8 +154,6 @@ def test_unsubmitted_change_in_unrolled_repo(api):
         [
             # ID of the unsubmitted change.
             "Ic8237107e2df0eb83e7f0a1097d5db5cd3b7b080",
-            # ID of the submitted but unrolled change.
-            "I6a153cea55c6a965518abe440eec87e39f65a00b",
             # ID of the currently pinned change.
             "I20cfee5b3ec428173db74ff22d402b0408bd3955",
         ],

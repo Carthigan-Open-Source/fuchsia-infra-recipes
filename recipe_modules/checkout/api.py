@@ -51,6 +51,7 @@ class _CheckoutResults:
         root_dir: config_types.Path,
         project: str,
         remote: str,
+        project_base_revisions: dict[str, str] = None,
         cache_enabled: bool = False,
     ):
         self._api = api
@@ -58,6 +59,7 @@ class _CheckoutResults:
         self._root_dir = root_dir
         self._project = project
         self._remote = remote
+        self._project_base_revisions = project_base_revisions
         self._cache_enabled = cache_enabled
         self._changed_files_cache = None
 
@@ -106,58 +108,52 @@ class _CheckoutResults:
                     all_paths += [project_path / f for f in files]
         return all_paths
 
-    def changed_files(self, test_data=("foo.cc", "bar.cc"), **kwargs):
+    def changed_files(self, test_data=("foo.cc", "bar.cc"), base=None):
         """Returns a list of absolute paths that were changed.
 
         Checks the git repo specified in buildbucket_input.gerrit_changes[0].
 
         Args:
             test_data (seq(str)): Mock list of changed files.
-            **kwargs (dict): Passed through to `api.git.get_changed_files()`.
+            base (str): Optional base revision to compare against. Defaults to
+                the value of JIRI_HEAD before the patches were applied.
 
         Returns:
             Empty list if input gerrit_changes is empty or if the build is
-            triggered by a change to a repo that's not included in the
-            checkout. List of Paths otherwise.
+            triggered by a change to a repo that's not included in the checkout.
+            List of Paths otherwise.
         """
-        bb_input = self._api.buildbucket.build.input
-        if not bb_input.gerrit_changes:
+        if not self._project_base_revisions:
             return []
 
-        change_details = self._api.checkout._get_change_details(
-            bb_input.gerrit_changes[0]
-        )
-        kwargs.setdefault("base", f"origin/{change_details['branch']}")
-
-        cache_key = tuple(kwargs.items())
+        cache_key = (base,)
         if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
+            changed_files = []
+
             with self._api.step.nest("get changed files"):
-                change = bb_input.gerrit_changes[0]
-                project = change.project
-                with self._api.context(cwd=self._root_dir):
-                    project_test_data = [
-                        {
-                            "name": project,
-                            "path": (
-                                self._api.path.abspath(self._root_dir)
-                                if project == "project"
-                                else self._api.path.abspath(self._root_dir / project)
-                            ),
-                        }
-                    ]
-                    try:
-                        repo_path = self.project_path(
-                            project, test_data=project_test_data
-                        )
-                    except self._api.jiri.NoSuchProjectError:
-                        return []
-                with self._api.context(cwd=repo_path):
-                    changed_files = self._api.git.get_changed_files(
-                        test_data=test_data, **kwargs
+                for project, base_revision in self._project_base_revisions.items():
+                    repo_path = self.project_path(
+                        project,
+                        test_data=[
+                            {
+                                "name": project,
+                                "path": (
+                                    self._api.path.abspath(self._root_dir)
+                                    if project == "project"
+                                    else self._api.path.abspath(
+                                        self._root_dir / project
+                                    )
+                                ),
+                            }
+                        ],
                     )
-                changed_files = [
-                    self._api.path.join(repo_path, changed) for changed in changed_files
-                ]
+                    with self._api.context(cwd=repo_path):
+                        changed_files.extend(
+                            self._api.path.join(repo_path, f)
+                            for f in self._api.git.get_changed_files(
+                                test_data=test_data, base=base or base_revision
+                            )
+                        )
                 # We only expect this function to be called with one key per build, so
                 # keeping a cache of one element should be sufficient, while still
                 # being correct in case it is called with different keys.
@@ -402,7 +398,8 @@ def _nest(func):
             except:
                 pres.properties[CHECKOUT_FAILED_PROPERTY] = True
                 raise
-        self._presentation = None
+            finally:
+                self._presentation = None
         return ret
 
     return wrapper
@@ -555,6 +552,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             qemu_dir=self._qemu_dir,
             rust_toolchain_dir=self._rust_toolchain_dir,
             pgo_profile_path=self._pgo_profile_path,
+            project_base_revisions=base_checkout._project_base_revisions,
             cache_enabled=use_incremental_cache,
         )
 
@@ -804,6 +802,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         all_patched_projects = set()
 
         successful_patches = []
+        project_base_revisions = {}
 
         # Reverse the patches so we apply the dependencies first.
         for p in reversed(patches):
@@ -822,9 +821,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         p["project"],
                         p["host"],
                         gerrit_change,
-                        change_details,
                         rebase=rebase_patch,
-                        project_already_patched=(p["project"] in all_patched_projects),
                     )
                 except self.m.jiri.NoSuchProjectError as e:
                     if (
@@ -843,6 +840,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     # So we should fail the build to notify the user that the
                     # tryjob will not actually test their change.
                     raise
+                project_base_revisions.setdefault(p["project"], patch_base_revision)
                 # Emit the revision that we rebased the patch change on top of,
                 # which will always be head of the patch's target branch at this
                 # moment in time.
@@ -879,7 +877,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         if all_patched_projects:
             self.m.jiri.update(
                 gc=True,
-                rebase_tracked=True,
                 local_manifest_projects=sorted(all_patched_projects),
                 run_hooks=False,
                 fetch_packages=False,
@@ -949,6 +946,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             root_dir=path,
             project=project,
             remote=remote,
+            project_base_revisions=project_base_revisions,
             cache_enabled=use_incremental_cache,
         )
 
@@ -1009,12 +1007,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_project,
         patch_host,
         gerrit_change,
-        change_details,
         rebase,
-        project_already_patched,
     ):
-        target_branch = change_details["branch"]
-
         change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
         project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
 
@@ -1023,6 +1017,15 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         cl_link_name = f"{self.m.gerrit.host_basename(patch_host)}:{change_num}"
         cl_url = f"{patch_host}/{change_num}"
+
+        with self.m.context(cwd=project_dir):
+            # Resolve the revision that we patched on top of.
+            patch_base_revision = self.m.git.rev_parse(
+                "HEAD",
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                    "abc123"
+                ),
+            )
 
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
@@ -1038,29 +1041,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                     branch=f"change/{gerrit_change.change}/{gerrit_change.patchset}"
                 )
         else:
-            # If we have not patched this project before, use --rebase-branch;
-            # otherwise, use -rebase-revision="HEAD"
-            rebase_branch, rebase_revision = (
-                ("", "HEAD") if project_already_patched else (target_branch, "")
-            )
             self.m.jiri.patch(
                 patch_ref,
                 host=patch_host,
                 project=patch_project,
                 rebase=rebase,
-                rebase_revision=rebase_revision,
-                rebase_branch=rebase_branch,
+                rebase_revision=patch_base_revision if rebase else None,
             ).presentation.links[cl_link_name] = cl_url
-
-        with self.m.context(cwd=project_dir):
-            # Resolve the revision that we patched on top of, which is the tip
-            # of the target branch at this moment in time.
-            patch_base_revision = self.m.git.rev_parse(
-                f"origin/{target_branch}",
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "abc123"
-                ),
-            )
 
         # It's difficult to figure out what commit the tryjob rebased a CL on
         # top of. So we simply log the last few commits here. (It's not

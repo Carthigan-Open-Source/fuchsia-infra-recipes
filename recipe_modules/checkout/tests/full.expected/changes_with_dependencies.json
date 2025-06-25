@@ -787,54 +787,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "patch",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-project",
-      "fuchsia",
-      "-delete=true",
-      "-force=true",
-      "-rebase=true",
-      "-rebase-branch",
-      "original",
-      "refs/changes/00/100/9"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
-      },
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri patch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
-      "@@@STEP_LINK@fuchsia:100@https://fuchsia-review.googlesource.com/100@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
       "rev-parse",
-      "origin/original"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",
     "env": {
@@ -863,6 +818,51 @@
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "patch",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-project",
+      "fuchsia",
+      "-delete=true",
+      "-force=true",
+      "-rebase=true",
+      "-rebase-revision",
+      "abc123",
+      "refs/changes/00/100/9"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.jiri patch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_LINK@fuchsia:100@https://fuchsia-review.googlesource.com/100@@@"
     ]
   },
   {
@@ -957,54 +957,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "patch",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-project",
-      "fuchsia",
-      "-delete=true",
-      "-force=true",
-      "-rebase=true",
-      "-rebase-revision",
-      "HEAD",
-      "refs/changes/00/100/7"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
-      },
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri patch (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
-      "@@@STEP_LINK@fuchsia:100@https://fuchsia-review.googlesource.com/100@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
       "rev-parse",
-      "origin/original"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",
     "env": {
@@ -1033,6 +988,51 @@
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "patch",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-project",
+      "fuchsia",
+      "-delete=true",
+      "-force=true",
+      "-rebase=true",
+      "-rebase-revision",
+      "abc123",
+      "refs/changes/00/100/7"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.jiri patch (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_LINK@fuchsia:100@https://fuchsia-review.googlesource.com/100@@@"
     ]
   },
   {
@@ -1119,7 +1119,6 @@
       "-autoupdate=false",
       "-attempts=1",
       "-gc=true",
-      "-rebase-tracked",
       "-local-manifest-project=fuchsia",
       "-run-hooks=false",
       "-fetch-packages=false"
@@ -1608,7 +1607,7 @@
       "project",
       "-json-output",
       "/path/to/tmp/json",
-      "integration"
+      "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1630,8 +1629,8 @@
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1649,9 +1648,10 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
+      "abc123",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1995,6 +1995,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout (3)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@checkout_failed@true@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -2019,7 +2027,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure checkout dir"
+    "name": "checkout (3).ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

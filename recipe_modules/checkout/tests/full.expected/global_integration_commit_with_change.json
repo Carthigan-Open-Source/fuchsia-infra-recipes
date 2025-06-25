@@ -695,6 +695,41 @@
   {
     "cmd": [
       "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "fetch",
       "--jobs",
       "4",
@@ -805,41 +840,6 @@
   {
     "cmd": [
       "git",
-      "rev-parse",
-      "origin/main"
-    ],
-    "cwd": "[START_DIR]/fuchsia/fuchsia",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git rev-parse",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
       "log",
       "-n",
       "10"
@@ -921,7 +921,6 @@
       "-autoupdate=false",
       "-attempts=1",
       "-gc=true",
-      "-rebase-tracked",
       "-local-manifest-project=fuchsia",
       "-run-hooks=false",
       "-fetch-packages=false"
@@ -1412,7 +1411,7 @@
       "project",
       "-json-output",
       "/path/to/tmp/json",
-      "integration"
+      "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1434,8 +1433,8 @@
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1453,9 +1452,10 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
+      "abc123",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1799,6 +1799,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout (3)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@checkout_failed@true@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -1823,7 +1831,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure checkout dir"
+    "name": "checkout (3).ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

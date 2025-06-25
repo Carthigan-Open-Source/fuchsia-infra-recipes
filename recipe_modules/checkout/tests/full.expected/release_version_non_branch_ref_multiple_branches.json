@@ -1247,6 +1247,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout (3)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@checkout_failed@true@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -1271,7 +1279,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure checkout dir"
+    "name": "checkout (3).ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

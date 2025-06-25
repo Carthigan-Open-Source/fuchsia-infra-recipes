@@ -98,7 +98,7 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
-      "origin/main",
+      "abc123",
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",

@@ -442,10 +442,6 @@ def GenTests(api):
             tryjob=True,
             repo="infra/recipes",
         )
-        + api.step_data(
-            "get changed files.jiri project",
-            api.json.output([]),
-        )
     )
 
     yield (

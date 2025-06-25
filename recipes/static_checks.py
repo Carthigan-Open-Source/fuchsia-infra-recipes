@@ -209,7 +209,7 @@ def GenTests(api):
         # the cache.  This is confusing as this step should be able to have its
         # own step that isn't referring to a different step.
         + api.git.get_changed_files(
-            "check metadata validity.get changed files.git diff-tree",
+            "build.get changed files.git diff-tree",
             ["bar/METADATA.textproto"],
         )
         + api.step_data(
