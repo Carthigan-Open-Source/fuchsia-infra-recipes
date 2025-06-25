@@ -66,6 +66,28 @@ FAILURE_SUMMARY_LOG = "failure summary"
 BUILD_FAILED_PROPERTY = "build_failed"
 
 
+def _get_upload_filename(upload_name, source_path):
+    """Compute the filename of an uploaded file.
+
+    Used to handle compressed source paths that can be optionally
+    gzip-compressed, in which case their basename ends with ".gz".
+
+    Args:
+        upload_name [string]: Upload file name, without any compression suffix
+            (e.g. fuchsia_ninja_trace.json).
+
+        source_path [string]: Source path relative to the build directory.
+
+    Returns:
+        If |source_path| ends with ".gz", denoting a gzip-compressed file,
+        return |{upload_name}.gz| to ensure the uploaded file has the same
+        suffix. Otherwise, return |upload_name| unmodified.
+    """
+    if source_path.endswith(".gz"):
+        upload_name += ".gz"  # pragma: no cover
+    return upload_name
+
+
 class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
         super().__init__(
@@ -1589,14 +1611,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _upload_buildstats_output(self, gcs_bucket, build_id, fint_build_artifacts):
         """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
-        output_name = "fuchsia-buildstats.json"
         if fint_build_artifacts.buildstats_json_files:
             # TODO(b/349155983): support multiple buildstats files or merge them
-            output_path = fint_build_artifacts.buildstats_json_files[0]
+            source_path = fint_build_artifacts.buildstats_json_files[0]
+            upload_name = _get_upload_filename("fuchsia-buildstats.json", source_path)
             self.m.gsutil.upload_namespaced_file(
-                source=output_path,
+                source=source_path,
                 bucket=gcs_bucket,
-                subpath=output_name,
+                subpath=upload_name,
                 namespace=build_id,
             )
 
@@ -1606,18 +1628,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """Uploads GN and ninja tracing results for this build to GCS."""
         paths_to_upload = []
         if gn_results.gn_trace_path:
-            paths_to_upload += [
-                ("fuchsia_gn_trace.json", gn_results.gn_trace_path),
-            ]
+            source_path = gn_results.gn_trace_path
+            upload_name = _get_upload_filename("fuchsia_gn_trace.json", source_path)
+            paths_to_upload += [(upload_name, source_path)]
 
         if fint_build_artifacts.ninjatrace_json_files:
             # TODO(b/349155983): support multiple ninja traces
-            paths_to_upload += [
-                (
-                    "fuchsia_ninja_trace.json",
-                    fint_build_artifacts.ninjatrace_json_files[0],
-                )
-            ]
+            source_path = fint_build_artifacts.ninjatrace_json_files[0]
+            upload_name = _get_upload_filename("fuchsia_ninja_trace.json", source_path)
+            paths_to_upload += [(upload_name, source_path)]
 
         with self.m.step.nest("upload traces") as presentation:
             for filename, path in paths_to_upload:
