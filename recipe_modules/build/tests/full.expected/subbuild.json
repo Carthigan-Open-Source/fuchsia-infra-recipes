@@ -19,7 +19,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/infra/specs/fint-params.textproto",
+      "[START_DIR]/fuchsia/infra/specs/fint-params.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -44,10 +44,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/integration/bootstrap.sh",
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -73,9 +74,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -104,8 +106,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/out/not-default"
+      "[START_DIR]/fuchsia/out/not-default"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -149,6 +152,7 @@
       "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -188,6 +192,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -219,6 +224,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -273,6 +279,7 @@
       "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/cipd.ensure",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -312,6 +319,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -343,6 +351,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -416,6 +425,7 @@
       "wc",
       "which"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -439,6 +449,7 @@
       "-a",
       "git"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -574,12 +585,12 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_1",
-      "--bindmount",
-      "[START_DIR]",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount",
-      "[START_DIR]/out/not-default",
+      "[START_DIR]/fuchsia",
+      "--bindmount",
+      "[START_DIR]/fuchsia/out/not-default",
       "--symlink",
       "/bin/bash:/bin/sh",
       "--symlink",
@@ -611,10 +622,11 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/infra/specs/fint-params.textproto",
+      "[START_DIR]/fuchsia/infra/specs/fint-params.textproto",
       "-context",
       "[CLEANUP]/tmp_tmp_1"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -632,8 +644,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
@@ -653,6 +665,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -695,6 +708,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\n  \"expected\": true,\n  \"status\": \"PASS\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"gn_gen\"\n}"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -721,9 +735,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -759,7 +774,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/ninja_subbuilds.json",
+      "[START_DIR]/fuchsia/out/not-default/ninja_subbuilds.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -789,7 +804,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rbe_settings.json",
+      "[START_DIR]/fuchsia/out/not-default/rbe_settings.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -819,7 +834,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tests.json",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -857,7 +872,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rbe_config.json",
+      "[START_DIR]/fuchsia/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -895,7 +910,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/rbe/config.cfg",
+      "[START_DIR]/fuchsia/path/to/rbe/config.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -911,7 +926,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.read proxy cfg [START_DIR]/path/to/rbe/config.cfg",
+    "name": "build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/config.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@config.cfg@@@"
@@ -925,7 +940,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/rbe/experimental.cfg",
+      "[START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -941,7 +956,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.read proxy cfg [START_DIR]/path/to/rbe/experimental.cfg",
+    "name": "build.read proxy cfg [START_DIR]/fuchsia/path/to/rbe/experimental.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@experimental.cfg@@@"
@@ -956,7 +971,7 @@
       "/path/to/tmp/json",
       "copy",
       "",
-      "[START_DIR]/out/not-default/joint_reproxy.cfg"
+      "[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1016,9 +1031,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
-      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
-      "--cfg=[START_DIR]/out/not-default/joint_reproxy.cfg"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/fuchsia/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -1064,7 +1079,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "env": {
@@ -1701,7 +1716,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/out/not-default"
+      "[START_DIR]/fuchsia/out/not-default"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -1873,14 +1888,14 @@
       "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_3",
-      "--bindmount",
-      "[START_DIR]",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
       "--bindmount",
-      "[START_DIR]/out/not-default",
+      "[START_DIR]/fuchsia",
+      "--bindmount",
+      "[START_DIR]/fuchsia/out/not-default",
       "--symlink",
       "/bin/bash:/bin/sh",
       "--symlink",
@@ -1948,7 +1963,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/infra/specs/fint-params.textproto",
+      "[START_DIR]/fuchsia/infra/specs/fint-params.textproto",
       "-context",
       "[CLEANUP]/tmp_tmp_3"
     ],
@@ -1988,8 +2003,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
@@ -2009,11 +2024,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
       "--fast_log_collection",
       "--async_reproxy_termination",
-      "--cfg=[START_DIR]/out/not-default/joint_reproxy.cfg"
+      "--cfg=[START_DIR]/fuchsia/out/not-default/joint_reproxy.cfg"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -2389,7 +2404,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/rbe_metrics_summary_json",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/rbe_metrics_summary_json",
       "[CLEANUP]/rbe_tmp_1"
     ],
     "env": {
@@ -2932,7 +2947,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/bqupload/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_raw",
-      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder-subbuild\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"fake_rbe_instance\", \"stats\": \"{\\\"environment\\\": {\\\"bar\\\": \\\"42\\\", \\\"foo\\\": \\\"false\\\"}}\"}"
+      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder-subbuild\", \"created_at\": \"2012-05-14T12:53:23Z\", \"instance\": \"fake_rbe_instance\", \"stats\": \"{\\\"environment\\\": {\\\"bar\\\": \\\"42\\\", \\\"foo\\\": \\\"false\\\"}}\"}"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",
@@ -2982,7 +2997,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/logdump",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_1",
       "--output_dir",
@@ -3318,7 +3333,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3357,7 +3372,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3389,7 +3404,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3418,130 +3433,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.ensure fuchsia/tools/jiri/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure fuchsia/tools/jiri/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "fuchsia/tools/jiri/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
@@ -3551,6 +3442,7 @@
       "-j=8",
       "check-clean"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -3578,7 +3470,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/platform_artifacts.json",
+      "[START_DIR]/fuchsia/out/not-default/platform_artifacts.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3612,7 +3504,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/boards.json",
+      "[START_DIR]/fuchsia/out/not-default/boards.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3647,7 +3539,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/board_input_bundle_sets.json",
+      "[START_DIR]/fuchsia/out/not-default/board_input_bundle_sets.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3682,7 +3574,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/partitions.json",
+      "[START_DIR]/fuchsia/out/not-default/partitions.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3717,7 +3609,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/generated_sources.json",
+      "[START_DIR]/fuchsia/out/not-default/generated_sources.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3749,7 +3641,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/sdk_archives.json",
+      "[START_DIR]/fuchsia/out/not-default/sdk_archives.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3783,7 +3675,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/bazel_sdk_info.json",
+      "[START_DIR]/fuchsia/out/not-default/bazel_sdk_info.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3822,7 +3714,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/ctf_artifacts_path.json",
+      "[START_DIR]/fuchsia/out/not-default/ctf_artifacts_path.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3854,7 +3746,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/ctf_release/ctf_artifacts.json",
+      "[START_DIR]/fuchsia/out/not-default/ctf_release/ctf_artifacts.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3886,7 +3778,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rules_fuchsia_info.json",
+      "[START_DIR]/fuchsia/out/not-default/rules_fuchsia_info.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3920,7 +3812,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/vnames_config.json",
+      "[START_DIR]/fuchsia/out/not-default/vnames_config.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3954,7 +3846,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/package_archives.json",
+      "[START_DIR]/fuchsia/out/not-default/package_archives.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3986,7 +3878,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/foo/bar/baz.json",
+      "[START_DIR]/fuchsia/out/not-default/foo/bar/baz.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4021,7 +3913,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/exported_files.json",
+      "[START_DIR]/fuchsia/out/not-default/exported_files.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4056,7 +3948,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/cipd_assembly_artifacts.json",
+      "[START_DIR]/fuchsia/out/not-default/cipd_assembly_artifacts.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4090,7 +3982,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/obj/assembly_inputs.json",
+      "[START_DIR]/fuchsia/out/not-default/obj/assembly_inputs.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4136,7 +4028,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/detailed_size_checker_data.json",
+      "[START_DIR]/fuchsia/out/not-default/detailed_size_checker_data.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4172,7 +4064,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/size_budgets.json",
+      "[START_DIR]/fuchsia/out/not-default/size_budgets.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4203,7 +4095,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/gerrit_size_report.json",
+      "[START_DIR]/fuchsia/out/not-default/gerrit_size_report.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4236,7 +4128,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/size_report.json",
+      "[START_DIR]/fuchsia/out/not-default/size_report.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4435,12 +4327,12 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:27.500000Z",
+      "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/out/not-default/build-archive.tgz",
+      "[START_DIR]/fuchsia/out/not-default/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -4470,7 +4362,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/params-file",
+      "[START_DIR]/fuchsia/params-file",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4494,15 +4386,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/testsharder",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/testsharder",
       "-build-dir",
-      "[START_DIR]/out/not-default",
+      "[START_DIR]/fuchsia/out/not-default",
       "-checkout-dir",
-      "[START_DIR]",
+      "[START_DIR]/fuchsia",
       "-output-file",
       "/path/to/tmp/json",
       "-params-file",
-      "[START_DIR]/params-file"
+      "[START_DIR]/fuchsia/params-file"
     ],
     "luci_context": {
       "realm": {

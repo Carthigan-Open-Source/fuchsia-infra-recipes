@@ -5,8 +5,8 @@
 
 from __future__ import annotations
 
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
+from recipe_engine.post_process import DropExpectation
 
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
@@ -16,12 +16,12 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/recipe_testing",
+    "fuchsia/release",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/swarming",
@@ -33,13 +33,10 @@ PROPERTIES = {
         help="GCS bucket for uploading checkout, build, and test results",
         default="###fuchsia-build###",
     ),
-    "release_branch": Property(
-        kind=List(str),
-        help="The release branch corresponding to the checkout.",
-        default=None,
-    ),
-    "release_version": Property(
-        kind=str, help="The release version of the checkout.", default=None
+    "is_release_version": Property(
+        kind=bool,
+        help="Whether the triggering commit is a release version.",
+        default=False,
     ),
     "extract_artifacts": Property(
         kind=bool, help="Whether to extract the test input artifacts", default=False
@@ -64,8 +61,7 @@ PROPERTIES = {
 def RunSteps(
     api,
     gcs_bucket,
-    release_branch,
-    release_version,
+    is_release_version,
     extract_artifacts,
     sdk_id,
     incremental,
@@ -73,24 +69,11 @@ def RunSteps(
     product_bundle_override,
 ):
     remote = "https://fuchsia.googlesource.com/integration"
-    source_info = [
-        {
-            "name": "integration",
-            "remote": remote,
-            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-            "relativePath": "integration",
-        },
-    ]
 
-    checkout_root = api.path.start_dir
-    checkout = api.checkout.FuchsiaCheckoutResults(
-        root_dir=checkout_root,
-        project="integration",
-        snapshot_file=checkout_root / "snapshot",
-        release_branch=release_branch,
-        release_version=release_version,
-        source_info=source_info,
+    checkout = api.checkout.fuchsia_with_options(
+        manifest="flower",
         remote=remote,
+        is_release_version=is_release_version,
     )
 
     build_results = api.build.with_options(
@@ -155,8 +138,8 @@ def RunSteps(
         "create test shards",
         testsharder_path=build_results.tool("testsharder"),
         build_dir=build_results.build_dir,
-        checkout_dir=checkout_root,
-        params_file=checkout_root / "params-file",
+        checkout_dir=checkout.root_dir,
+        params_file=checkout.root_dir / "params-file",
     )
 
     if extract_artifacts:
@@ -190,10 +173,18 @@ def RunSteps(
 
 
 def GenTests(api):
-    yield api.buildbucket_util.test("default") + api.build.create_shards()
+    def test(name, **kwargs):
+        return (
+            api.buildbucket_util.test(name, **kwargs)
+            # Checkout steps aren't particularly relevant to tests for the build
+            # module and just clutter up expectation files.
+            + api.post_process(DropExpectation, "checkout")
+        )
+
+    yield test("default") + api.build.create_shards()
 
     yield (
-        api.buildbucket_util.test("default_cq", tryjob=True)
+        test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
         + api.properties(
             size_diff_ci_bucket="ci", product_bundle_override="other_product.board"
@@ -236,9 +227,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test(
-            "size_creep_label_not_approved", tryjob=True, status="FAILURE"
-        )
+        test("size_creep_label_not_approved", tryjob=True, status="FAILURE")
         + api.properties(size_diff_ci_bucket="ci")
         + api.step_data(
             "check size creep.diff ci",
@@ -268,12 +257,12 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("skip_if_unaffected", tryjob=True)
+        test("skip_if_unaffected", tryjob=True)
         + api.build.fint_set_artifacts(skip_build=True)
     )
 
     yield (
-        api.buildbucket_util.test(
+        test(
             "no_skip_for_integration_change",
             tryjob=True,
             repo="integration",
@@ -283,7 +272,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_skip_if_recipe_testing_enabled", tryjob=True)
+        test("no_skip_if_recipe_testing_enabled", tryjob=True)
         + api.properties(**{"$fuchsia/recipe_testing": {"enabled": True}})
         + api.build.fint_set_artifacts(skip_build=True)
         + api.build.create_shards()
@@ -292,47 +281,47 @@ def GenTests(api):
     yield (
         # A subbuild should use the duration file corresponding to its parent
         # builder.
-        api.buildbucket_util.test(
-            "subbuild", repo="fuchsia", builder="builder-subbuild"
-        )
+        test("subbuild", repo="fuchsia", builder="builder-subbuild")
         + api.build.create_shards()
     )
 
     yield (
-        api.buildbucket_util.test("generate_skipped_shards")
+        test("generate_skipped_shards")
         + api.properties(extract_artifacts=True)
         + api.build.create_shards(with_skipped=True)
         + api.build.load_skipped_shards()
     )
 
     yield (
-        api.buildbucket_util.test("mac__release_version")
+        test("mac__release_version")
         + api.platform.name("mac")
-        + api.properties(release_version="0.19700101.0.77")
+        + api.properties(is_release_version=True)
         + api.build.create_shards()
+        + api.release.ref_to_release_version(
+            "releases/0.19700101.0.77",
+            nesting="checkout.resolve release version",
+        )
     )
 
     yield (
-        api.buildbucket_util.test("fint_set_failure", status="FAILURE")
+        test("fint_set_failure", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="gen failed")
     )
 
     yield (
-        api.buildbucket_util.test("fint_set_unrecognized_failure", status="FAILURE")
+        test("fint_set_unrecognized_failure", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="")
     )
 
     yield (
-        api.buildbucket_util.test(
-            "fint_set_unexpected_failure_summary", status="FAILURE"
-        )
+        test("fint_set_unexpected_failure_summary", status="FAILURE")
         + api.build.fint_set_artifacts(failure_summary="something failed")
     )
 
     yield (
-        api.buildbucket_util.test("fint_build_failure", status="FAILURE")
+        test("fint_build_failure", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(
             failure_summary="build failed",
@@ -346,25 +335,23 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("fint_build_timeout", status="FAILURE")
+        test("fint_build_timeout", status="FAILURE")
         + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
     )
 
     yield (
-        api.buildbucket_util.test("fint_build_unrecognized_failure", status="FAILURE")
+        test("fint_build_unrecognized_failure", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
     )
 
     yield (
-        api.buildbucket_util.test(
-            "fint_build_unexpected_failure_summary", status="FAILURE"
-        )
+        test("fint_build_unexpected_failure_summary", status="FAILURE")
         + api.build.fint_build_artifacts(failure_summary="something failed")
     )
 
     yield (
-        api.buildbucket_util.test("extract_artifacts")
+        test("extract_artifacts")
         + api.properties(extract_artifacts=True)
         + api.testing_requests.task_requests_step_data(
             [api.swarming.example_task_request_jsonish()],
@@ -378,19 +365,19 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_fint_set_artifacts", status="FAILURE")
+        test("no_fint_set_artifacts", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.step_data("build.read fint set artifacts", api.file.errno("ENOENT"))
     )
 
     yield (
-        api.buildbucket_util.test("no_fint_build_artifacts", status="FAILURE")
+        test("no_fint_build_artifacts", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.step_data("build.read fint build artifacts", api.file.errno("ENOENT"))
     )
 
     yield (
-        api.buildbucket_util.test("upload_buildstats_failure")
+        test("upload_buildstats_failure")
         + api.step_data(
             "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
         )
@@ -404,14 +391,14 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("incremental_build", status="FAILURE")
+        test("incremental_build", status="FAILURE")
         + api.properties(incremental=True)
         # The incremental cache should be cleared if the build fails.
         + api.step_data("build.ninja", retcode=1)
     )
 
     yield (
-        api.buildbucket_util.test("duplicate_tool", status="FAILURE")
+        test("duplicate_tool", status="FAILURE")
         + api.step_data(
             "build.read tool_paths manifest",
             api.file.read_json(
