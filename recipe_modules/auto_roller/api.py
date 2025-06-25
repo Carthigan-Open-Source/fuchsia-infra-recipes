@@ -1079,7 +1079,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 status=failure_step_status,
                 raise_on_failure=False,
             ).presentation
-            failure_pres.links["build"] = self.m.buildbucket.build_url(
+            failure_pres.links[str(build.id)] = self.m.buildbucket.build_url(
                 build_id=build.id
             )
             failure_pres.step_summary_text = "failed"
