@@ -17,26 +17,36 @@ def RunSteps(api):
         "pool": "fuchsia.dev.tests",
         "fastboot_enabled": "0",
     }
+
     bots = api.swarming.list_bots("swarming bots", dimensions)
     idle_bots = [
         bot for bot in bots if "task_id" not in bot._bot_json and not bot.is_dead
     ]
-    busy_bots = [bot._bot_json["task_id"] for bot in bots if "task_id" in bot._bot_json]
+    busy_bots = [bot for bot in bots if "task_id" in bot._bot_json]
 
     # This value represents the percentage of available bots.
     available_capacity = len(idle_bots) / len(bots)
 
     if available_capacity > MIN_CAPACITY:
-        # TODO(Michael Adeniyi) replace the empty step with trigger function to launch a no-op task
-        api.step.empty(
-            "available cappacity of bots",
-            log_text=[
-                f" number of bots running tasks: {str(len(busy_bots))}",
-                f"total number of bots: {str(len(bots))}",
-                f"available capacity: {str(available_capacity)}",
-            ],
-            log_name="available_capacity",
+        request = (
+            api.swarming.task_request()
+            .with_name("trigerring no-op task")
+            .with_service_account(
+                "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
+            )
         )
+
+        request = request.with_slice(
+            0,
+            request[0]
+            .with_command(["echo", "Helloworld"])
+            .with_dimensions(**dimensions)
+            .with_expiration_secs(3600)
+            .with_io_timeout_secs(600),
+        )
+
+        api.swarming.trigger("hello world", requests=[request])
+
     api.step.empty(
         "bots currently running tasks",
         log_text=busy_bots,
