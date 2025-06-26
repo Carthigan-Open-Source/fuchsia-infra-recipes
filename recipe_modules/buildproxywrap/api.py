@@ -35,9 +35,7 @@ class BuildProxyWrapInstance:
             A mapping of environment variables and their values.
         """
         return {
-            entry["socket_path_env_var"]: self._api.path.join(
-                self._socket_dir, entry["socket_file_name"]
-            )
+            entry["socket_path_env_var"]: self._socket_dir / entry["socket_file_name"]
             for entry in self._bpw_cfg
         }
 

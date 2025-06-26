@@ -149,7 +149,7 @@ class _CheckoutResults:
                     )
                     with self._api.context(cwd=repo_path):
                         changed_files.extend(
-                            self._api.path.join(repo_path, f)
+                            repo_path / f
                             for f in self._api.git.get_changed_files(
                                 test_data=test_data, base=base or base_revision
                             )

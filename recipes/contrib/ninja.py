@@ -157,7 +157,7 @@ def RunSteps(api, props):
                         ],
                     )
                     api.make(zlib_src_dir)
-                    zlib_static_lib = api.path.join(zlib_src_dir, "libz.a")
+                    zlib_static_lib = zlib_src_dir / "libz.a"
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
     if use_rpmalloc:
@@ -169,9 +169,7 @@ def RunSteps(api, props):
             # Patch configure.py to replace -Werror with -Wno-error because
             # it is causing too many compilation issues when building rpmalloc
             # with this recipe.
-            build_ninja_clang_path = api.path.join(
-                rpmalloc_src_dir, "build", "ninja", "clang.py"
-            )
+            build_ninja_clang_path = rpmalloc_src_dir / "build" / "ninja" / "clang.py"
             build_ninja_clang_py = api.file.read_text(
                 f"read {build_ninja_clang_path}",
                 build_ninja_clang_path,
@@ -255,9 +253,7 @@ def RunSteps(api, props):
         api.file.ensure_directory("create rpmalloc_link source dir", cmake_src_dir)
         cmakelists_txt_file = cmake_src_dir / "CMakeLists.txt"
         cmake_ninja_src_dir = api.path.relpath(src_dir, cmake_src_dir)
-        cmake_rpmalloc_lib = api.path.abspath(
-            api.path.join(rpmalloc_src_dir, rpmalloc_static_lib)
-        )
+        cmake_rpmalloc_lib = api.path.abspath(rpmalloc_src_dir / rpmalloc_static_lib)
         api.file.write_text(
             "generate rpmalloc_link CMakeLists.txt",
             cmakelists_txt_file,

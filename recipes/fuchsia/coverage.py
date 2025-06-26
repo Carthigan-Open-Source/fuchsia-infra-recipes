@@ -655,7 +655,7 @@ def process_coverage(
     # Upload the coverage data to the absolute coverage service.
     # TODO(ihuh): Output the coverage.json to the output directory instead of
     # the temp directory used for debugging purposes.
-    test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
+    test_coverage = temp_dir / COVERAGE_DATA_JSON
     # TODO(fxbug.dev/70826): Don't upload to incremental/absolute coverage
     # service for internal builders until permissions are granted.
     if api.buildbucket_util.is_dev_or_try and not use_authenticated_url:
@@ -684,7 +684,7 @@ def process_coverage(
             for j, chunk in enumerate(split_data):
                 new_data["data"] = []
                 new_data["data"].append({"files": chunk})
-                tmp = api.path.join(temp_dir, f"{int(i)}_{int(j)}_{COVERAGE_DATA_JSON}")
+                tmp = temp_dir / f"{int(i)}_{int(j)}_{COVERAGE_DATA_JSON}"
                 api.file.write_json(
                     f"write {api.path.basename(tmp)}",
                     tmp,
@@ -694,7 +694,7 @@ def process_coverage(
                 split_files.append(tmp)
 
         for i, coverage_file in enumerate(split_files):
-            requests_log = api.path.join(requests_logs_dir, f"{int(i)}_requests_log")
+            requests_log = requests_logs_dir / f"{int(i)}_requests_log"
             api.utils.retry(
                 functools.partial(
                     upload_absolute,

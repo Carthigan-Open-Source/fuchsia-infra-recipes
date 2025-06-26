@@ -41,7 +41,7 @@ def RunSteps(api, props):
     with api.step.nest("build 2"):
         saved_build_dir_2 = run_build(api, checkout, props)
 
-    compare_script = api.path.join(checkout.root_dir, _COMPARE_SCRIPT)
+    compare_script = checkout.root_dir / _COMPARE_SCRIPT
     api.step(
         "compare built artifacts",
         [compare_script, saved_build_dir_1, saved_build_dir_2],

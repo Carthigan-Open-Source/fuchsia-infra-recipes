@@ -7,7 +7,7 @@ from __future__ import annotations
 import collections
 from functools import cached_property
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 NSJAIL_PKG = "infra/3pp/tools/nsjail/${platform}"
 
@@ -93,7 +93,8 @@ class NsjailCmdBuilder:
             cmd.extend(["--symlink", f"{k}:{v}"])
 
         for k, v in sorted(self._env.items()):
-            v = v.replace("$tmpdir", "/tmp")
+            assert isinstance(v, (str, config_types.Path)), repr(v)
+            v = str(v).replace("$tmpdir", "/tmp")
             cmd.extend(["--env", f"{k}={v}"])
 
         cmd.append("--")

@@ -205,7 +205,7 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
         for artifact in artifacts:
             # Populate the placeholder {bid} with the actual bid.
             fp = artifact.file_path.replace("{bid}", str(bid))
-            file_src = api.path.join(download_root, artifact.target, fp)
+            file_src = download_root / artifact.target / fp
 
             if artifact.extract:
                 ext_root = api.path.mkdtemp(f"{artifact.target}_{fp}")
@@ -233,12 +233,10 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                         api.file.move(
                             f"move {f} to {artifact.cipd_path} package",
                             f,
-                            api.path.join(
-                                pkg_to_path[artifact.cipd_path], api.path.basename(f)
-                            ),
+                            pkg_to_path[artifact.cipd_path] / api.path.basename(f),
                         )
             else:
-                file_dest = api.path.join(pkg_to_path[artifact.cipd_path], fp)
+                file_dest = pkg_to_path[artifact.cipd_path] / fp
                 api.file.ensure_directory(
                     f"ensure destination {file_dest}", api.path.dirname(file_dest)
                 )

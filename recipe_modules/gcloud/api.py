@@ -46,9 +46,9 @@ class GCloudApi(recipe_api.RecipeApi):
         """
         if self.gcloud_patched or not self._gcloud_executable:
             return
-        gcloud_path = self.m.path.join(
-            self.m.path.dirname(self.m.path.dirname(self._gcloud_executable)),
-            "bin/gcloud",
+        gcloud_path = (
+            self.m.path.dirname(self.m.path.dirname(self._gcloud_executable))
+            / "bin/gcloud"
         )
         self.m.file.remove("remove gcloud wrapper", gcloud_path)
         self.m.file.copy(
