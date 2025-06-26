@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 from collections.abc import Mapping
+import dataclasses
 import datetime
 import enum
 import itertools
@@ -107,6 +108,74 @@ ChangeDetails = dict[str, Any]
 EditFunc = Callable[[], tuple[str, git_api.Author | None]]
 
 
+@dataclasses.dataclass
+class TryjobStatus:
+    api: recipe_api.RecipeApi
+    passed: dict[str, build_pb.Build] = dataclasses.field(default_factory=dict)
+    failed: dict[str, build_pb.Build] = dataclasses.field(default_factory=dict)
+    running: dict[str, build_pb.Build] = dataclasses.field(default_factory=dict)
+
+    def _summary(self) -> str:
+        def _create_part(
+            name: str,
+            builds: Sequence[common_pb.Build],
+        ) -> list[str]:
+            if not builds:
+                return []
+            plural = "" if len(builds) == 1 else "s"
+            return [f"{len(builds)} {name} build{plural}"]
+
+        return ", ".join(
+            [
+                *_create_part("failed", self.failed),
+                *_create_part("running", self.running),
+                *_create_part("passed", self.passed),
+            ],
+        )
+
+    def present(
+        self,
+        show_failures_as_step_failures: bool,
+        pres: engine_types.StepPresentation,
+    ) -> None:
+        pres.step_summary_text = self._summary()
+
+        def present_build(
+            name: str,
+            build: build_pb.Build,
+            *,
+            summary: str,
+            status: str = self.api.step.SUCCESS,
+        ) -> None:
+            build_pres = self.api.step.empty(
+                name,
+                status=status,
+                raise_on_failure=False,
+            ).presentation
+            build_pres.links[str(build.id)] = self.api.buildbucket.build_url(
+                build_id=build.id
+            )
+            build_pres.step_summary_text = summary
+            if build.summary_markdown:
+                build_pres.step_summary_text = build.summary_markdown
+
+        failure_step_status = self.api.step.SUCCESS
+        if show_failures_as_step_failures:
+            failure_step_status = self.api.step.FAILURE
+
+        for name, build in self.failed.items():
+            present_build(name, build, summary="failed", status=failure_step_status)
+
+        for i, (name, build) in enumerate(self.running.items()):
+            if i + len(self.failed) > 10:
+                self.api.step.empty(  # pragma: no cover
+                    f"{len(self.running) - i} additional incomplete builds",
+                )
+                break  # pragma: no cover
+
+            present_build(name, build, summary="incomplete")
+
+
 @attr.s
 class GerritChange:
     _api = attr.ib()
@@ -122,6 +191,7 @@ class GerritChange:
     presubmit_result = attr.ib(type=PresubmitResult, default=None)
     _last_seen_status = attr.ib(type=str, default="")
     _revision = attr.ib(type=str, default="", init=False)
+    tryjob_status = attr.ib(type=TryjobStatus, default=None)
 
     def __attrs_post_init__(self):
         self.host = self._api.gerrit.host_from_remote_url(self.remote)
@@ -181,12 +251,16 @@ class GerritChange:
 
     def raise_if_failed(self) -> None:
         """Raise an informative StepFailure if CQ failed."""
-        if not self.success:
-            raise recipe_api.StepFailure(
-                f"Failed to roll changes: {FAILURE_REASONS[self.presubmit_result]}.\n\n"
-                f"[{GERRIT_LINK_NAME}]({self.url})\n\n"
-                f"[Retrigger]({self.retrigger_link})"
-            )
+        if self.success:
+            return
+
+        summary = [
+            f"Failed to roll changes: {FAILURE_REASONS[self.presubmit_result]}.",
+            f"\n[{GERRIT_LINK_NAME}]({self.url})",
+            f"\n[Retrigger]({self.retrigger_link})",
+        ]
+
+        raise recipe_api.StepFailure("\n".join(summary))
 
     def get_details(self, step_name: str, **kwargs) -> ChangeDetails:
         """Queries the change-details endpoint for this change.
@@ -392,8 +466,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         if not change.success:
             with self.m.step.nest("builds") as pres:
-                self._summarize_builds(
-                    change=change,
+                change.tryjob_status = self._summarize_builds(change=change)
+                change.tryjob_status.present(
                     show_failures_as_step_failures=True,
                     pres=pres,
                 )
@@ -983,12 +1057,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         cq_votes = cq_label.get("all", [])
         return {val for vote in cq_votes if (val := vote.get("value"))}
 
-    def _summarize_builds(
-        self,
-        change: GerritChange,
-        show_failures_as_step_failures: bool,
-        pres: engine_types.StepPresentation,
-    ) -> None:
+    def _summarize_builds(self, change: GerritChange) -> TryjobStatus:
         predicate = builds_service_pb.BuildPredicate()
         predicate.gerrit_changes.append(
             common_pb.GerritChange(
@@ -1039,64 +1108,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         sorted_names = sorted(names)
 
-        passed: dict[str, build_pb.Build] = {}
-        failed: dict[str, build_pb.Build] = {}
-        running: dict[str, build_pb.Build] = {}
+        tryjob_status = TryjobStatus(api=self.m)
 
         for name in sorted_names:
             # If there are any passes for a builder ignore all failures/running builds.
             if name in passed_by_name:
-                passed[name] = passed_by_name[name][0]
+                tryjob_status.passed[name] = passed_by_name[name][0]
 
             # If there are any running builds ignore all failures.
             elif name in running_by_name:
-                running[name] = running_by_name[name][0]
+                tryjob_status.running[name] = running_by_name[name][0]
 
             elif name in failed_by_name:
-                failed[name] = failed_by_name[name][0]
+                tryjob_status.failed[name] = failed_by_name[name][0]
 
-        def create_part(name: str, builds: Sequence[common_pb.Build]) -> list[str]:
-            if not builds:
-                return []
-            plural = "" if len(builds) == 1 else "s"
-            return [f"{len(builds)} {name} build{plural}"]
-
-        pres.step_summary_text = ", ".join(
-            [
-                *create_part("failed", failed),
-                *create_part("running", running),
-                *create_part("passed", passed),
-            ],
-        )
-
-        failure_step_status = self.m.step.SUCCESS
-        if show_failures_as_step_failures:
-            failure_step_status = self.m.step.FAILURE
-
-        for name, build in failed.items():
-            failure_pres = self.m.step.empty(
-                name,
-                status=failure_step_status,
-                raise_on_failure=False,
-            ).presentation
-            failure_pres.links[str(build.id)] = self.m.buildbucket.build_url(
-                build_id=build.id
-            )
-            failure_pres.step_summary_text = "failed"
-            if build.summary_markdown:
-                failure_pres.step_summary_text = build.summary_markdown
-
-        for i, (name, build) in enumerate(running.items()):
-            if i + len(failed) > 10:
-                self.m.step.empty(  # pragma: no cover
-                    f"{len(running) - i} additional incomplete builds",
-                )
-                break  # pragma: no cover
-            running_pres = self.m.step.empty(name).presentation
-            running_pres.links["build"] = self.m.buildbucket.build_url(
-                build_id=build.id
-            )
-            running_pres.step_summary_text = "incomplete"
+        return tryjob_status
 
     def _is_cq_complete(
         self,
@@ -1181,8 +1207,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if "Commit-Queue" not in details["labels"] or set_cq == 0:
             return PresubmitResult.SUCCESS
 
-        self._summarize_builds(
-            change=change,
+        tryjob_status = self._summarize_builds(change=change)
+        tryjob_status.present(
             show_failures_as_step_failures=False,
             pres=iteration_pres,
         )
