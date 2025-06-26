@@ -195,15 +195,6 @@ def RunSteps(api, props):
             presentation.properties[
                 api.build.test_orchestration_inputs_property_name(False)
             ] = orchestration_inputs_hash
-            # Copy to output properties so dashboards can find builds that have
-            # experiments enabled at a percentage even if this particular build
-            # did not enable the experiment. The experiments actually enabled on
-            # this build are set by the
-            # api.testing_requests.ENABLED_EXPERIMENTS_PROPERTY.
-            if spec.test.experiments:
-                presentation.properties["experiment_specs"] = list(
-                    spec.test.experiments
-                )
 
     if spec.build.run_tests:
         default_runs_per_shard = 5 if props.perfcompare else 1
@@ -329,6 +320,7 @@ def run_build_steps(
         # Used for fxbug.dev/132256.
         "rpl_files",
         # Used for querying builds that ran experiments.
+        api.testing_requests.EXPERIMENT_SPECS_PROPERTY,
         api.testing_requests.ENABLED_EXPERIMENTS_PROPERTY,
     ):
         if prop in output_props:
@@ -715,6 +707,8 @@ def GenTests(api):
                     "position": 2134,
                 }
             },
+            "experiment_specs": ["use_ffx_strict:50"],
+            "enabled_experiments": ["use_ffx_strict"],
         },
         status="SUCCESS",
     )

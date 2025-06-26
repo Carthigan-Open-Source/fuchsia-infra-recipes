@@ -17,7 +17,6 @@ DEPS = [
     "recipe_engine/futures",
     "recipe_engine/json",
     "recipe_engine/path",
-    "recipe_engine/random",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]

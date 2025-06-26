@@ -47,7 +47,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "name": shard.name,
             "tests": shard.tests,
             "environment": env,
-            "deps": shard.deps,
+            "deps": shard.deps + ("linux_x64/botanist",),
             "timeout_secs": shard.timeout_secs,
             "summary": shard.summary,
             "expects_ssh": not shard.netboot,
@@ -66,4 +66,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
                 },
             ],
             "bot_dimensions": {"pool": "fuchsia.tests"},
+            "base_command": ["./linux_x64/botanist", "-level", "debug", "run"],
+            "relative_cwd": "out/not-default",
+            "tests_json": shard.name + "_tests.json",
         }

@@ -80,6 +80,22 @@ class Shard:
     # The swarming bot dimensions to use for this shard.
     bot_dimensions = attr.ib(factory=dict)
 
+    # The experiments from the testsharder_params.
+    experiment_specs = attr.ib(factory=tuple, converter=tuple)
+
+    # The actual experiments enabled for this shard. The same set
+    # of experiments should be enabled for every shard in a single build.
+    enabled_experiments = attr.ib(factory=tuple, converter=tuple)
+
+    # The base swarming command.
+    base_command = attr.ib(factory=tuple, converter=tuple)
+
+    # The relative cwd to use for the swarming task.
+    relative_cwd = attr.ib(type=str, default="")
+
+    # The test manifest containing all the tests to run.
+    tests_json = attr.ib(type=str, default="")
+
     # The fint set artifacts metadata attached to the shard when running with
     # local build artifacts.
     build_metadata = attr.ib(factory=dict)
@@ -106,6 +122,11 @@ class Shard:
             summary=jsond.get("summary", {}),
             cipd_packages=jsond.get("cipd_packages", ()),
             bot_dimensions=jsond.get("bot_dimensions", {}),
+            experiment_specs=jsond.get("experiment_specs", ()),
+            enabled_experiments=jsond.get("enabled_experiments", ()),
+            base_command=jsond.get("base_command", ()),
+            relative_cwd=jsond.get("relative_cwd", ""),
+            tests_json=jsond.get("tests_json", ""),
             build_metadata=jsond.get("build_metadata", {}),
         )
 

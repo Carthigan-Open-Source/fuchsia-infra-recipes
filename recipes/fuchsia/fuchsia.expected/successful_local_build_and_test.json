@@ -241,6 +241,12 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@shards.json@[@@@",
       "@@@STEP_LOG_LINE@shards.json@  {@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"base_command\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"./linux_x64/botanist\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"-level\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"debug\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"run\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@    ],@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"bot_dimensions\": {@@@",
       "@@@STEP_LOG_LINE@shards.json@      \"pool\": \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@shards.json@    },@@@",
@@ -256,7 +262,9 @@
       "@@@STEP_LOG_LINE@shards.json@        \"version\": \"edk2_version\"@@@",
       "@@@STEP_LOG_LINE@shards.json@      }@@@",
       "@@@STEP_LOG_LINE@shards.json@    ],@@@",
-      "@@@STEP_LOG_LINE@shards.json@    \"deps\": [],@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"deps\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"linux_x64/botanist\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@    ],@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"environment\": {@@@",
       "@@@STEP_LOG_LINE@shards.json@      \"dimensions\": {@@@",
       "@@@STEP_LOG_LINE@shards.json@        \"device_type\": \"QEMU\"@@@",
@@ -266,6 +274,7 @@
       "@@@STEP_LOG_LINE@shards.json@    \"is_boot_test\": false,@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"name\": \"QEMU\",@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"product_bundle\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"relative_cwd\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"summary\": {},@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@shards.json@      {@@@",
@@ -275,6 +284,7 @@
       "@@@STEP_LOG_LINE@shards.json@        \"name\": \"goodbye\"@@@",
       "@@@STEP_LOG_LINE@shards.json@      }@@@",
       "@@@STEP_LOG_LINE@shards.json@    ],@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"tests_json\": \"QEMU_tests.json\",@@@",
       "@@@STEP_LOG_LINE@shards.json@    \"timeout_secs\": 1800@@@",
       "@@@STEP_LOG_LINE@shards.json@  }@@@",
       "@@@STEP_LOG_LINE@shards.json@]@@@",
@@ -341,44 +351,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"hello\"\n  },\n  {\n    \"name\": \"goodbye\"\n  }\n]",
-      "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU_tests.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.construct task requests.shard QEMU.write test manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@[@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@    \"name\": \"hello\"@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@  },@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@    \"name\": \"goodbye\"@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@QEMU_tests.json@]@@@",
-      "@@@STEP_LOG_END@QEMU_tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[\n  {\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"logfile\": \"../../serial_logs/serial_log.txt\",\n    \"path\": \"./qemu/bin\",\n    \"serial\": false,\n    \"target\": \"\",\n    \"type\": \"qemu\",\n    \"uefi\": false,\n    \"vbmeta_key\": \"\",\n    \"vbmeta_metadata\": \"\",\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
       "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU.botanist.json"
     ],
@@ -429,7 +401,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/QEMU.botanist.json\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/QEMU_tests.json\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/bootserver_new\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/botanist\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/ffx\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/fvm\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/ssh\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/zbi\"]]"
+      "[[\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/QEMU.botanist.json\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/bootserver_new\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/botanist\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/fvm\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/ssh\"], [\"[CLEANUP]/local_checkout_tmp_1\", \"out/not-default/linux_x64/zbi\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -449,34 +421,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/local_checkout_tmp_1/out/not-default/QEMU_tests.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.construct task requests.shard QEMU.remove QEMU_tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -687,7 +631,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"QEMU|ci/builder\", \"priority\": \"200\", \"realm\": \"fuchsia:ci\", \"service_account\": \"\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"is_boot_test:false\", \"role:tester\", \"task_name:QEMU|ci/builder\", \"test_environment_name:QEMU-\", \"test_shard_hash:20b91759b99533fa4228e05d05e90a9b8430f41142cd4c21d1d748a8ce0193e4\"], \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"edk2_package\", \"path\": \"out/not-default/edk2\", \"version\": \"edk2_version\"}, {\"package_name\": \"emu_package\", \"path\": \"out/not-default/emu/bin\", \"version\": \"emu_version\"}]}, \"command\": [\"./linux_x64/botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\", \"-timeout\", \"1800s\", \"-ffx\", \"./linux_x64/ffx\", \"-product-bundles\", \"product_bundles.json\", \"-product-bundle-name\", \"core.x64\", \"-expects-ssh\", \"-syslog-dir\", \"../../syslogs\", \"-config\", \"./QEMU.botanist.json\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"QEMU_tests.json\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"BOOTSERVER_PATH\", \"value\": \"./linux_x64/bootserver_new\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"SYMBOL_INDEX_INCLUDE\", \"value\": \"{\\\"debuginfod\\\": [{\\\"url\\\": \\\"https://storage.googleapis.com/gcs-bucket/\\\"}]}\"}], \"env_prefixes\": [{\"key\": \"PATH\", \"value\": [\"out/not-default/linux_x64\"]}], \"execution_timeout_secs\": \"1860\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"300\", \"outputs\": [\"serial_logs\", \"syslogs\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"QEMU|ci/builder\", \"priority\": \"200\", \"realm\": \"fuchsia:ci\", \"service_account\": \"\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"is_boot_test:false\", \"role:tester\", \"task_name:QEMU|ci/builder\", \"test_environment_name:QEMU-\", \"test_shard_hash:86b04d6f6eb21c73074df0a68bef3f906a3350f55b9dc7f564733de2c8280a82\"], \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"edk2_package\", \"path\": \"out/not-default/edk2\", \"version\": \"edk2_version\"}, {\"package_name\": \"emu_package\", \"path\": \"out/not-default/emu/bin\", \"version\": \"emu_version\"}]}, \"command\": [\"./linux_x64/botanist\", \"-level\", \"debug\", \"run\", \"-syslog-dir\", \"../../syslogs\", \"-config\", \"./QEMU.botanist.json\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"QEMU_tests.json\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"BOOTSERVER_PATH\", \"value\": \"./linux_x64/bootserver_new\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"SYMBOL_INDEX_INCLUDE\", \"value\": \"{\\\"debuginfod\\\": [{\\\"url\\\": \\\"https://storage.googleapis.com/gcs-bucket/\\\"}]}\"}], \"env_prefixes\": [{\"key\": \"PATH\", \"value\": [\"out/not-default/linux_x64\"]}], \"execution_timeout_secs\": \"1860\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"300\", \"outputs\": [\"serial_logs\", \"syslogs\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -737,7 +681,7 @@
       "@@@STEP_LOG_LINE@json.input@        \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"task_name:QEMU|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"test_environment_name:QEMU-\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"test_shard_hash:20b91759b99533fa4228e05d05e90a9b8430f41142cd4c21d1d748a8ce0193e4\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"test_shard_hash:86b04d6f6eb21c73074df0a68bef3f906a3350f55b9dc7f564733de2c8280a82\"@@@",
       "@@@STEP_LOG_LINE@json.input@      ],@@@",
       "@@@STEP_LOG_LINE@json.input@      \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@json.input@        {@@@",
@@ -769,17 +713,6 @@
       "@@@STEP_LOG_LINE@json.input@              \"-level\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"debug\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"run\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"-images\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"-timeout\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"1800s\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"-ffx\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"./linux_x64/ffx\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"-product-bundles\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"product_bundles.json\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"-product-bundle-name\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"core.x64\",@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"-expects-ssh\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"-syslog-dir\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"../../syslogs\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"-config\",@@@",
@@ -826,7 +759,7 @@
       "@@@STEP_LOG_LINE@json.input@              },@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"IMAGE_MANIFEST_PATH\",@@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"gs://gcs-bucket/builds/8945511751514863184/images/images.json\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"images.json\"@@@",
       "@@@STEP_LOG_LINE@json.input@              },@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"INPUT_COMMIT_HOST\",@@@",

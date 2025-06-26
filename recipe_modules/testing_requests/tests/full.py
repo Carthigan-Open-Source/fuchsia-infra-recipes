@@ -162,7 +162,6 @@ def RunSteps(
             cloud_project="gcem-cloud-project",
             machine_shape="n2-standard-4",
         ),
-        experiments=experiments,
         test_on_gce=test_on_gce,
         use_cas=use_cas,
         enable_sandboxing=True,
@@ -203,6 +202,11 @@ def RunSteps(
                 },
             ],
             bot_dimensions={"pool": pool},
+            experiment_specs=experiments,
+            enabled_experiments=experiments,
+            relative_cwd="out/not-default",
+            tests_json="NAME_tests.json",
+            base_command=["./linux_x64/botanist", "run"],
         ),
         api.testsharder.Shard(
             "NAME2",
@@ -222,6 +226,11 @@ def RunSteps(
             timeout_secs=task_timeout_secs or 1800,
             pkg_repo="path/to/pkg/repo",
             bot_dimensions={"pool": pool},
+            experiment_specs=experiments,
+            enabled_experiments=experiments,
+            relative_cwd="out/not-default",
+            tests_json="NAME2_tests.json",
+            base_command=["./linux_x64/botanist", "run"],
         ),
     )
     task_requests = api.testing_requests.task_requests(

@@ -42,6 +42,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # of the shard's environment (device type/OS and architecture).
     TEST_ENVIRONMENT_TAG_NAME = "test_environment_name"
 
+    EXPERIMENT_SPECS_PROPERTY = "experiment_specs"
     ENABLED_EXPERIMENTS_PROPERTY = "enabled_experiments"
 
     def task_requests(
@@ -62,26 +63,26 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
         """
-        enabled_experiments = []
-        for exp in test_spec.experiments:
-            exp_parts = exp.rsplit(":", 1)
-            if len(exp_parts) == 2:
-                percentage = int(exp_parts[1])
-                assert (
-                    0 <= percentage <= 100
-                ), f"invalid experiment percentage {percentage}, must be between 0 and 100"
-                exp = exp_parts[0]
-                r = self.m.random.randint(0, 99)
-                if r >= percentage:
-                    continue
-            enabled_experiments.append(exp)
-        if enabled_experiments:
-            # Dashboards can query for this property to see which builds were
-            # run with which experiments.
-            with self.m.step.nest(
-                f"set {self.ENABLED_EXPERIMENTS_PROPERTY} property"
-            ) as pres:
-                pres.properties[self.ENABLED_EXPERIMENTS_PROPERTY] = enabled_experiments
+        for shard in shards:
+            if shard.enabled_experiments:
+                # Dashboards can query for this property to see which builds were
+                # run with which experiments.
+                with self.m.step.nest(
+                    f"set {self.ENABLED_EXPERIMENTS_PROPERTY} property"
+                ) as pres:
+                    pres.properties[self.ENABLED_EXPERIMENTS_PROPERTY] = (
+                        shard.enabled_experiments
+                    )
+            if shard.experiment_specs:
+                with self.m.step.nest(
+                    f"set {self.EXPERIMENT_SPECS_PROPERTY} property"
+                ) as pres:
+                    pres.properties[self.EXPERIMENT_SPECS_PROPERTY] = (
+                        shard.experiment_specs
+                    )
+            # All shards should have the same enabled experiments so only look
+            # at the first one.
+            break
 
         futures = []
         for shard in shards:
@@ -97,7 +98,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         build_results,
                         buildbucket_build,
                         test_spec,
-                        enabled_experiments,
                         use_local_build=use_local_build,
                     )
 
@@ -112,7 +112,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         build_results,
         buildbucket_build,
         test_spec,
-        enabled_experiments,
         use_local_build=False,
     ):
         """Returns a swarming.TaskRequest for the given shard.
@@ -125,7 +124,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             buildbucket_build (build_pb2.Build): The buildbucket build that is
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
-            enabled_experiments (seq(string)): Experments to enable on this build.
         """
         # Some artifacts are within the checkout root directory but not in the
         # build directory. Thus we need to map the task input tree root to the
@@ -133,7 +131,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # manifest are relative to the build directory, we use the relative
         # build directory as the relative cwd of the swarming task.
         root_dir = build_results.checkout.root_dir
-        relative_cwd = self.m.path.relpath(build_results.build_dir, root_dir)
+        relative_cwd = shard.relative_cwd
 
         upload_paths = []
         cleanup_upload_paths = []
@@ -148,14 +146,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             upload_paths.append(path)
             return self.m.path.relpath(path, start=relative_to)
 
-        test_manifest = build_results.build_dir.joinpath(shard.name + "_tests.json")
-        self.m.file.write_json(
-            "write test manifest",
-            test_manifest,
-            shard.tests,
-            indent=2,
-        )
-        cleanup_upload_paths.append(test_manifest)
+        test_manifest = shard.tests_json
 
         flags = [
             "-out-dir",
@@ -169,16 +160,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             "-snapshot-output",
             self.SNAPSHOT_NAME,
         ]
-
-        image_manifest = f"{self.m.artifacts.image_url()}/{IMAGES_JSON}"
-        # If we're using CAS for delivery, then the testsharder will have
-        # provisioned the images as part of the CAS inputs, so the image
-        # manifest will be present in the working directory.
-        if test_spec.use_cas or test_spec.use_cas_for_images:
-            image_manifest = IMAGES_JSON
-
-        if not shard.expects_ssh:
-            flags.append("-use-serial")
 
         is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = self._bot_cpu_type(shard, build_results, test_spec)
@@ -210,7 +191,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 *self.m.nsjail.tool_metadata,
                 subdir=relative_cwd,
             )
-        flags.append(self.m.path.relpath(test_manifest, start=build_results.build_dir))
+        flags.append(test_manifest)
 
         cmd = []
 
@@ -261,20 +242,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     "--",
                 ]
             )
-
-        cmd.extend(
-            [
-                "./" + register_tool("botanist"),
-                "-level",
-                BOTANIST_LOG_LEVEL,
-                "run",
-            ]
-        )
-
-        if "coverage-rust" in build_results.set_metadata.variants:
-            cmd.extend(["-llvm-profdata", f'{register_tool("llvm-profdata")}=rust'])
-        elif "coverage" in build_results.set_metadata.variants:
-            cmd.extend(["-llvm-profdata", f'{register_tool("llvm-profdata")}=clang'])
+        cmd.extend(shard.base_command)
 
         if shard.targets_fuchsia:
             # EMU and non-EMU tasks all use the same serial log name and directory
@@ -290,54 +258,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
             serial_log_dir = self.m.path.relpath(self.SERIAL_LOG_DIR, relative_cwd)
 
-            cmd.extend(
-                [
-                    "-images",
-                    image_manifest,
-                    "-timeout",
-                    f"{int(shard.timeout_secs)}s",
-                ]
-            )
-
-            cmd.extend(["-ffx", "./" + register_tool("ffx")])
-            for exp in enabled_experiments:
-                cmd.extend(["-experiment", exp])
-
-            if not shard.product_bundle:  # pragma: nocover
-                raise self.m.step.StepFailure("missing product bundle name")
-
-            cmd.extend(
-                [
-                    "-product-bundles",
-                    PRODUCT_BUNDLES_JSON,
-                    "-product-bundle-name",
-                    shard.product_bundle,
-                ]
-            )
-            if shard.is_boot_test:
-                cmd.append("-boot-test")
-            if shard.bootup_timeout_secs:
-                cmd.extend(["-bootup-timeout", f"{shard.bootup_timeout_secs}s"])
-
-            if shard.pkg_repo:
-                outputs.append(BLOB_DOWNLOAD_MANIFEST)
-                blob_manifest_relpath = self.m.path.relpath(
-                    BLOB_DOWNLOAD_MANIFEST,
-                    relative_cwd,
-                )
-                cmd.extend(
-                    [
-                        "-repo",
-                        self.m.artifacts.package_repo_url(),
-                        "-blobs",
-                        self.m.artifacts.package_blob_url(),
-                        "-local-repo",
-                        shard.pkg_repo,
-                        "-download-manifest",
-                        blob_manifest_relpath,
-                    ]
-                )
-
             # In the emulator case where we don't need to read/write to serial,
             # serial output is redirected to a file through the qemu config.
             if not is_emu_type or need_serial:
@@ -349,25 +269,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # relative to the relative_cwd.
                 cmd.extend(
                     [
-                        "-expects-ssh",
                         "-syslog-dir",
                         self.m.path.relpath(self.SYSLOG_DIR, relative_cwd),
                     ]
                 )
                 outputs.append(self.SYSLOG_DIR)
 
-            if shard.netboot:
-                cmd.append("-netboot")
-
-            for arg in test_spec.zircon_args:
-                cmd.extend(["-zircon-args", arg])
-
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:
-                if test_spec.use_tcg:
-                    # Used by botanist to scale the test timeout since tests can
-                    # run much slower on QEMU bots running with TCG.
-                    cmd.extend(["-test-timeout-scale-factor", "2"])
                 emu_config = [
                     {
                         "type": shard.device_type.lower(),
@@ -423,9 +332,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 )
                 cleanup_upload_paths.append(build_results.build_dir / config_basename)
             cmd.extend(["-config", config])
-
-        else:
-            cmd.append("-skip-setup")
 
         cmd.extend(flags)
 
@@ -502,7 +408,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             catapult_dashboard_bot=test_spec.catapult_dashboard_bot,
             release_branch=build_results.checkout.release_branch,
             release_version=build_results.checkout.release_version,
-            image_manifest=image_manifest,
+            image_manifest=IMAGES_JSON,
             llvm_symbolizer_path=(
                 # Relevant for automatic symbolization of things running on
                 # host. Only the x64 variation is available in the checkout and
