@@ -322,6 +322,8 @@ def run_build_steps(
         # Used for querying builds that ran experiments.
         api.testing_requests.EXPERIMENT_SPECS_PROPERTY,
         api.testing_requests.ENABLED_EXPERIMENTS_PROPERTY,
+        # Used for seeing zbi size changes between commits.
+        api.build.ZBI_SIZE_PROPERTY,
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]

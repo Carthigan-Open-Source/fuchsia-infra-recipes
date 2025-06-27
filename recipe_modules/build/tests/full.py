@@ -130,6 +130,7 @@ def RunSteps(
             "basecommit",
             size_diff_ci_bucket,
         )
+    build_results.report_zbi_size()
 
     build_results.upload(gcs_bucket=gcs_bucket)
 
@@ -267,7 +268,7 @@ def GenTests(api):
             tryjob=True,
             repo="integration",
         )
-        + api.build.fint_set_artifacts(skip_build=True)
+        + api.build.fint_set_artifacts(skip_build=True, metadata=None)
         + api.build.create_shards()
     )
 

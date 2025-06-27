@@ -5164,6 +5164,115 @@
   },
   {
     "cmd": [],
+    "name": "report zbi size",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@zbi_size@\"111 bytes\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/product_bundles.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report zbi size.read product_bundles.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ffx-product",
+      "--machine",
+      "json",
+      "product",
+      "get-image-path",
+      "[START_DIR]/fuchsia/out/not-default/path/to/product_bundle",
+      "--slot",
+      "a",
+      "--image-type",
+      "zbi"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report zbi size.get zbi image path",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"ok\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "filesizes",
+      "path/to/zbi"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report zbi size.check zbi file size",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@filesizes@path/to/zbi: \t111@@@",
+      "@@@STEP_LOG_END@filesizes@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "record affected_tests_no_work",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
