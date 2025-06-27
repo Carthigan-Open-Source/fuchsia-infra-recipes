@@ -272,6 +272,15 @@ def run_build_steps(
                 spec.test.max_attempts or api.swarming_retry.DEFAULT_MAX_ATTEMPTS
             )
         affected_tests_max_attempts = max_attempts_per_test
+        if (
+            use_affected_tests
+            and affected_tests
+            and not spec.test.retry_task_on_test_failure
+        ):
+            # Set max_attempts for unaffected tests from the spec.
+            max_attempts_per_test = (
+                spec.test.max_attempts_per_test or max_attempts_per_test
+            )
         if use_affected_tests or not spec.test.retry_task_on_test_failure:
             # Add a default modifier to set max attempts for any other tests.
             modifiers.append(

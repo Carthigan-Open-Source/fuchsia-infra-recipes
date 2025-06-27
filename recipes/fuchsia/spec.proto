@@ -171,11 +171,13 @@ message Fuchsia {
     // timeout itself.
     int32 botanist_grace_period_secs = 6;
 
-    // Maximum number of attempts to make for each individual shard.
-    // 1 means that shards will not be retried if they fail.
+    // Maximum number of attempts to make for each individual test.
+    // 1 means that tests will not be retried if they fail.
     //
     // If this protobuf field is 0 (the default for this field), the recipe
     // will use a non-zero default for the maximum number of attempts.
+    // If retry_task_on_test_failure is true, this will be the number of retries
+    // per task. Otherwise, it will be the number of test retries within a task.
     int32 max_attempts = 7;
 
     // A default service account to attach to test tasks; used for shards that
@@ -200,8 +202,9 @@ message Fuchsia {
     // Kernel command-line arguments to pass on boot.
     repeated string zircon_args = 12;
 
-    // Maximum number of attempts for running each individual test within a
-    // Swarming task (shard). A value of 0 is treated as 1.
+    // Maximum number of attempts for running unaffected tests within a
+    // Swarming task (shard). A value of 0 is treated as 1. If there are no
+    // affected tests, this value is ignored.
     //
     // Setting this to 0 or 1 disables retries within tasks, but retries of
     // whole tasks may still be enabled via retry_task_on_test_failure.
