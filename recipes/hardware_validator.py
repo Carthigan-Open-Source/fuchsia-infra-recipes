@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "recipe_engine/step",
+    "recipe_engine/cipd",
     "recipe_engine/swarming",
 ]
 
@@ -22,7 +22,6 @@ def RunSteps(api):
     idle_bots = [
         bot for bot in bots if "task_id" not in bot._bot_json and not bot.is_dead
     ]
-    busy_bots = [bot for bot in bots if "task_id" in bot._bot_json]
 
     # This value represents the percentage of available bots.
     available_capacity = len(idle_bots) / len(bots)
@@ -30,28 +29,28 @@ def RunSteps(api):
     if available_capacity > MIN_CAPACITY:
         request = (
             api.swarming.task_request()
-            .with_name("trigerring no-op task")
+            .with_name("hardware validator")
             .with_service_account(
                 "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
             )
         )
-
+        ensure_file = api.cipd.EnsureFile()
+        ensure_file.add_package(
+            "fuchsia_internal/infra/foundation/go/hardware_validator",
+            "latest",
+        )
         request = request.with_slice(
             0,
             request[0]
-            .with_command(["echo", "Helloworld"])
+            .with_command(["./linux-amd64/hardware_validator"])
             .with_dimensions(**dimensions)
+            .with_cipd_ensure_file(ensure_file)
             .with_expiration_secs(3600)
             .with_io_timeout_secs(600),
         )
 
-        api.swarming.trigger("hello world", requests=[request])
-
-    api.step.empty(
-        "bots currently running tasks",
-        log_text=busy_bots,
-        log_name="busy_bots",
-    )
+        requests = api.swarming.trigger("hardware validator", requests=[request])
+        api.swarming.collect("check task", requests)
 
 
 def GenTests(api):
