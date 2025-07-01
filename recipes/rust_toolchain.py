@@ -471,7 +471,7 @@ def RunSteps(api, props):
     if not props.local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
-        for host_platform, builders in props.builders.items():
+        for builders in props.builders.values():
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
@@ -590,7 +590,7 @@ def pgo_optimize_rustc(
             ("debug", "0"),
         ]:
             # Non-fuchsia targets
-            for target in pgo_build.targets:
+            for _ in pgo_build.targets:
                 # TODO(https://fxbug.dev/395627619): Profile non-fuchsia targets.
                 pass
             # Fuchsia targets
@@ -896,7 +896,7 @@ def upload_targets(
         triples = [ent[len(prefix) :] for ent in entries if ent.startswith(prefix)]
         # Bundle Fuchsia triples into one package; separate everything else.
         target_triple_groups.append(",".join(t for t in triples if "fuchsia" in t))
-        target_triple_groups.extend(t for t in triples if not "fuchsia" in t)
+        target_triple_groups.extend(t for t in triples if "fuchsia" not in t)
     else:
         target_triple_groups.extend(
             {

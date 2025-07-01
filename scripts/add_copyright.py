@@ -28,7 +28,7 @@ def main():
 
 
 def ensure_copyright(path):
-    with open(path, "r") as f:
+    with open(path) as f:
         orig_lines = f.readlines()
 
     add_copyright = False

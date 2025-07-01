@@ -11,7 +11,8 @@ import datetime
 import hashlib
 import re
 from collections.abc import Mapping
-from typing import Callable, Literal, Sequence, TypedDict
+from typing import Literal, TypedDict
+from collections.abc import Callable, Sequence
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 from recipe_engine import config_types, recipe_api, recipe_test_api, step_data

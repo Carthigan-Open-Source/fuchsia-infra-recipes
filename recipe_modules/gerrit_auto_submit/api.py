@@ -9,7 +9,8 @@ import contextlib
 import datetime
 import functools
 import itertools
-from typing import Sequence, TypedDict
+from typing import TypedDict
+from collections.abc import Sequence
 
 from google.protobuf import json_format
 

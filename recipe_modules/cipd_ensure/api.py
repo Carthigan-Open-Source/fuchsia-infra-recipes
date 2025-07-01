@@ -27,7 +27,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
     def initialize(self):
         self._lock = self.m.futures.make_bounded_semaphore()
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def get_roller_metadata(self, manifest_path):
         """
         Read a roller metadata file and return its contents.
@@ -163,7 +163,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
                 else:
                     expanded_packages.add(package)
 
-        return sorted(list(expanded_packages))
+        return sorted(expanded_packages)
 
     def update_packages(
         self,

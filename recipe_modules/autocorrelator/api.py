@@ -233,9 +233,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 self.findings.append(
                     "Similar failures found in try: %0.2f avg similarity in %s\n\n%s"
                     % (
-                        sum(
-                            (finding["score"] for finding in findings_meeting_threshold)
-                        )
+                        sum(finding["score"] for finding in findings_meeting_threshold)
                         / len(findings_meeting_threshold),
                         pluralize("build", len(findings_meeting_threshold)),
                         "\n".join(

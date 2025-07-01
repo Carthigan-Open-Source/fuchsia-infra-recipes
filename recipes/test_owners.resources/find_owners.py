@@ -82,7 +82,7 @@ def unique_dicts(tests):
     of the Fuchsia test database system might cause dupes, in which case we
     don't want them to clutter up the output file.
     """
-    s = set(tuple(t.items()) for t in tests)
+    s = {tuple(t.items()) for t in tests}
     return list(map(dict, s))
 
 
@@ -112,7 +112,7 @@ def find_test_owners(checkout_dir, gn_label):
     return owners, component_id
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def load_owners(owners_file):
     """Given an OWNERS file, return a list of owner emails.
 

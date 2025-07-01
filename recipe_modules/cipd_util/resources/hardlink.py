@@ -25,7 +25,7 @@ def main(args):
         required=True,
     )
     args = parser.parse_args()
-    with open(args.link_json, "r") as f:
+    with open(args.link_json) as f:
         links = json.load(f)
 
     made_dirs = set()

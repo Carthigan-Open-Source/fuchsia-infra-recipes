@@ -1348,8 +1348,8 @@ def RunSteps(
         if (
             cas_digest
             and not props.use_rbe
-            and not target_platform
-            in [
+            and target_platform
+            not in [
                 "linux-arm64",
                 "windows-amd64",
             ]

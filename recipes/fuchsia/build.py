@@ -729,6 +729,10 @@ def resolve_cipd_ref_to_update(
 
 
 def GenTests(api):
+    # We rely on the buildbucket test API using this same
+    # ID for ci_build_message and the builds returned by get().
+    default_parent_id = str(api.buildbucket.ci_build_message().id)
+
     def properties(
         sdk_subbuild=False,
         run_tests=True,
@@ -743,9 +747,7 @@ def GenTests(api):
         size_creep_label=None,
         test_on_gce=False,
         build_timeout_secs=0,
-        # We rely on the buildbucket test API using this same
-        # ID for ci_build_message and the builds returned by get().
-        parent_id=str(api.buildbucket.ci_build_message().id),
+        parent_id=default_parent_id,
         is_release_version=False,
         do_not_rebase_patch=False,
         product_bundle_override=None,

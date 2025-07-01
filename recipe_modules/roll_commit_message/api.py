@@ -7,7 +7,7 @@ from __future__ import annotations
 import abc
 import re
 import textwrap
-from typing import Sequence
+from collections.abc import Sequence
 
 from recipe_engine import recipe_api
 

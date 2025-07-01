@@ -540,7 +540,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def _go_vet_package(self, package_dir):
         with self.m.context(cwd=package_dir):
             step = self.m.step(
@@ -793,7 +793,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return 0, 0
 
     # Only read a file once even if it has multiple analysis errors.
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def _read_file(self, path):
         return self.m.file.read_text(
             f"read {path}",
@@ -903,7 +903,7 @@ newlineoutput""",
                 self.m.findings.populate_source_from_current_build(finding.location)
                 self.m.findings.upload_findings([finding])
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def _gerrit_change(self):
         change = self.m.buildbucket.build.input.gerrit_changes[0]
         details = self.m.gerrit.change_details(

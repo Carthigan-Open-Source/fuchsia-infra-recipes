@@ -191,7 +191,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             # in recipes CQ.
             return {r for r in affected_recipes if not r.startswith("contrib/")}
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def _get_last_green_build(self, builder):
         """Returns the build proto for a builder's most recent successful build.
 
@@ -251,7 +251,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
         return build
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def _get_latest_cl(self, gerrit_host, project):
         """Returns number and patchset for a project's most recently landed CL.
 

@@ -4,10 +4,10 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from collections.abc import Sequence
 import datetime
 import functools
-from collections import OrderedDict
-from typing import Sequence
 
 from recipe_engine import recipe_api
 

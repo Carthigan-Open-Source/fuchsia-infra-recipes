@@ -27,7 +27,7 @@ def main():
     placeholders = _eval_gce_meta_placeholders()
 
     with (
-        open(args.input, "r", encoding="utf-8") as in_file,
+        open(args.input, encoding="utf-8") as in_file,
         open(args.output, "w", encoding="utf-8") as out_file,
     ):
         for line in in_file:

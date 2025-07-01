@@ -5,14 +5,14 @@
 from __future__ import annotations
 
 import collections
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 import dataclasses
 import datetime
 import enum
 import itertools
 import re
 import textwrap
-from typing import Any, Callable, Sequence
+from typing import Any
 
 import attr
 

@@ -225,7 +225,7 @@ def generate_config_toml(args):
 
     config_toml = BUILD_CONFIG.format(
         prefix=args.prefix,
-        jemalloc=str(not "windows" in args.host).lower(),
+        jemalloc=str("windows" not in args.host).lower(),
         cmake_settings=cmake_fragment,
         llvm_thinlto=str(args.thinlto).lower(),
         rust_thinlto='lto = "thin"' if args.thinlto else "",

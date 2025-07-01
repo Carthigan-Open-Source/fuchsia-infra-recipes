@@ -268,7 +268,7 @@ def RunSteps(api, props):
                 **kwargs,
             )
             short_rev = api.release.shorten_revision(new_revision)
-            urls = ", ".join((c.change_url for c in props.changes))
+            urls = ", ".join(c.change_url for c in props.changes)
             commit_message = (
                 f"Update {props.target_project} to {short_rev} after cherry-pick {urls}"
                 + "\n\n"

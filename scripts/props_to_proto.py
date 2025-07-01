@@ -81,7 +81,9 @@ def main(filename):
     imports = set()
 
     fields = []
-    for i, (key, val) in enumerate(zip(properties.keys, properties.values)):
+    for i, (key, val) in enumerate(
+        zip(properties.keys, properties.values, strict=False)
+    ):
         prop_name = key.s
         kwargs = {kw.arg: kw.value for kw in val.keywords}
 

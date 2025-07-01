@@ -39,7 +39,7 @@ class PreparedStep:
         self._step = step
         self._test_status = None
         self._resultdb_resource = resultdb_resource
-        logs = list(x for x in step.presentation.logs.keys())
+        logs = list(step.presentation.logs.keys())
 
         # stdout is not always part of the `presentation.logs`.
         # This line is making sure to always include it.

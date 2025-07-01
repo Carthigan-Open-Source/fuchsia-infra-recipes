@@ -78,7 +78,7 @@ def ruff_lint(ctx):
         ctx.emit.finding(
             filepath = filepath,
             message = "%s: %s" % (finding["code"], finding["message"]),
-            level = "warning",
+            level = "error",
             line = start_loc["row"],
             col = start_loc["column"],
             end_line = end_loc["row"],

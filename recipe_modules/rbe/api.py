@@ -40,7 +40,7 @@ def record_to_bq_dict(record):
         ]
 
     def rerun_metadata_map_to_list(dct, metadata):
-        for elm, data in zip(dct, metadata):
+        for elm, data in zip(dct, metadata, strict=False):
             elm["output_file_digests"] = map_to_list(data.output_file_digests)
             elm["output_directory_digests"] = map_to_list(data.output_directory_digests)
             elm["event_times"] = map_to_list(data.event_times)

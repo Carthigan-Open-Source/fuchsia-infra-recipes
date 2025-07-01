@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 import dataclasses
 import re
-from typing import Callable, Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api

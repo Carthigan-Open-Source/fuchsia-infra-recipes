@@ -49,7 +49,7 @@ outputting the final runtimes.json spec. Refinement means adding possible
 # >
 # [VPYTHON:END]
 
-from __future__ import annotations, print_function
+from __future__ import annotations
 
 import argparse
 import glob

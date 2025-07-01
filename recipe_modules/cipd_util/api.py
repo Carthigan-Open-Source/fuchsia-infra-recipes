@@ -5,7 +5,7 @@
 # TODO: fxbug.dev/332707272 - Use dict[], list[], |, etc. instead of these.
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from recipe_engine import config_types, recipe_api
 

@@ -1483,7 +1483,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             return TestOrchestrationInputs.DIGEST_PROPERTY
 
-    @functools.lru_cache(maxsize=None)
+    @functools.cache
     def _fint_context(
         self,
         checkout,

@@ -21,19 +21,24 @@ ignore = [
   "E731",
   # Allow "ambiguous" variable names like `l`.
   "E741",
-  # Don't require that exceptions be raised `from ...`
+  # Don't require that exceptions be raised `from ...`.
   "B904",
-  # Allow functools.cache usage
+  # Allow functools.cache usage.
   "B019",
-  # Allow useless expressions
+  # Allow useless expressions, for recipe unit testing.
   "B018",
-  # Allow `assert False`
+  # Allow `assert False`.
   "B011",
-  # Allow dict() instead of {}.
+  # Allow set() instead of {}, for readability.
+  "C401",
+  # Allow dict() instead of {}, for readability.
   "C408",
+  # Don't require using `dict.fromkeys()` for dicts where all values are the
+  # same.
+  "C420",
   # Allow % and .format() instead of f-strings.
   "UP031", "UP032",
-  # Deprecated rule.
+  # Deprecated rule. https://docs.astral.sh/ruff/rules/non-pep604-isinstance/
   "UP038",
 ]
 dummy-variable-rgx = "^(_.*|api)$"

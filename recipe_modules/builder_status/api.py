@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 import dataclasses
 import datetime
 import functools
-from typing import Sequence
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,

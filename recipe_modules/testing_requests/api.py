@@ -142,6 +142,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             Returns the path at which the tool can be accessed on the testing
             bot, relative to the task's working directory.
             """
+            nonlocal upload_paths
             path = build_results.tool(tool_name, cpu=test_bot_cpu)
             upload_paths.append(path)
             return self.m.path.relpath(path, start=relative_to)

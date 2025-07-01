@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
-
 DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",

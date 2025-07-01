@@ -89,7 +89,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     failing_presubmits.append((downstream_project, e))
 
         with self.m.step.nest("cleanup presubmits"):
-            for downstream_project, change_num, buildbucket_ids in triggered_presubmits:
+            for downstream_project, change_num, _ in triggered_presubmits:
                 has_hardcoded_cl = (
                     downstream_project.change_number
                     and downstream_project.patchset_number

@@ -133,7 +133,7 @@ def RunSteps(api, props):
             relpath = api.path.relpath(srcpath, ffmpeg_src_dir)
             dstpath = include_dir / relpath
             dirname = api.path.dirname(dstpath)
-            if not dirname in ensured:
+            if dirname not in ensured:
                 api.file.ensure_directory(f"ensure {dirname}", dirname)
                 ensured.add(dirname)
             api.file.copy(f"copy {relpath}", srcpath, dstpath)
@@ -161,7 +161,7 @@ def RunSteps(api, props):
                 continue
             relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
             dstpath = include_fuchsia_dir / relpath
-            if not dirname in ensured:
+            if dirname not in ensured:
                 dirname = api.path.dirname(dstpath)
                 api.file.ensure_directory(f"ensure {dirname}", dirname)
             api.file.copy(f"copy {relpath}", srcpath, dstpath)

@@ -32,7 +32,7 @@ Interacting with each project only via such a target has severalbenefits:
 
 from __future__ import annotations
 
-from typing import Generator
+from collections.abc import Generator
 
 from google.protobuf import json_format as jsonpb
 

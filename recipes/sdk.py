@@ -334,10 +334,10 @@ def run_companion_image_steps(
             package_overrides[package] = digest
 
     artifact_gcs_buckets = list(
-        set(
+        {
             api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
             for b in companion_image_builds.values()
-        )
+        }
     )
     assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
     artifact_gcs_bucket = artifact_gcs_buckets[0]

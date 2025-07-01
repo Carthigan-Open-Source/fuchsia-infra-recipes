@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from recipe_engine import recipe_test_api
 
@@ -32,18 +32,18 @@ class Roll(roll_commit_message_api.BaseRoll):
     def short_name(self) -> str:
         return self._short_name
 
-    def message_header(  # pylint: disable=unused-argument
+    def message_header(
         self,
-        force_summary_version: bool = False,
+        force_summary_version: bool = False,  # noqa: ARG002
     ) -> str:
         return self._header
 
-    def message_body(  # pylint: disable=unused-argument
+    def message_body(
         self,
         *,
-        force_summary_version: bool = False,
-        escape_tags: Sequence[str] | None = None,
-        filter_tags: Sequence[str] | None = None,
+        force_summary_version: bool = False,  # noqa: ARG002
+        escape_tags: Sequence[str] | None = None,  # noqa: ARG002
+        filter_tags: Sequence[str] | None = None,  # noqa: ARG002
     ) -> str:
         return self._body
 

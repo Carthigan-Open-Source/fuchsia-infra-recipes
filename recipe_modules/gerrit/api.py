@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Sequence
+from collections.abc import Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api

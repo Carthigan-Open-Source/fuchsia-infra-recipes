@@ -138,7 +138,7 @@ def check_metadata(api, checkout):
         files = [
             f
             for f in files
-            if f.endswith(("METADATA.textproto")) and "third_party" not in f
+            if f.endswith("METADATA.textproto") and "third_party" not in f
         ]
 
         malformed_files = []

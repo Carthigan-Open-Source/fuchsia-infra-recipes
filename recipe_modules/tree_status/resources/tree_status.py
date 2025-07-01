@@ -68,7 +68,6 @@ from __future__ import annotations
 import argparse
 import os
 import time
-import warnings
 
 import requests
 
@@ -127,20 +126,17 @@ def get_status(args):
 
 
 def set_status(args):
-    try:
-        result = make_googleplex_request(
-            f"{TREE_STATUS_SERVICE}/CreateStatus",
-            {
-                "parent": f"trees/{args.tree_name}/status",
-                "status": {
-                    "generalState": args.state.upper(),
-                    "message": args.message,
-                },
+    result = make_googleplex_request(
+        f"{TREE_STATUS_SERVICE}/CreateStatus",
+        {
+            "parent": f"trees/{args.tree_name}/status",
+            "status": {
+                "generalState": args.state.upper(),
+                "message": args.message,
             },
-        )
-        print(result)
-    except Exception as e:
-        warnings.warn(str(e))
+        },
+    )
+    print(result)
 
 
 class BadHTTPResponse(Exception):
