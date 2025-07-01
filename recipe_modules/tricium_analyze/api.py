@@ -204,11 +204,16 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             name="reading inclusive words file",
                             source=inclusive_file,
                             test_data={
-                                "foo": ["bar", "baz"],
-                                "master": ["main", "primary"],
+                                "foo": "bar, baz",
+                                "master": "main, primary",
                             },
                             include_log=False,
                         )
+                        # Convert replacements from strings into arrays.
+                        inclusive_word_replacements = {
+                            k: v.split(", ")
+                            for k, v in inclusive_word_replacements.items()
+                        }
 
                 defer(
                     self._check_for_inclusivity,
