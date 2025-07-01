@@ -376,8 +376,8 @@ pkgconfig = '{str(cipd_dir.joinpath("bin", "pkg-config"))}'
 # exe_wrapper = 'qemu-aarch64'
 
 [host_machine]
-system = '{platform.os.replace('mac', 'darwin')}'
-cpu_family = '{platform.arch.replace('amd64', 'x86_64').replace('arm64', 'aarch64')}'
+system = '{platform.os.replace("mac", "darwin")}'
+cpu_family = '{platform.arch.replace("amd64", "x86_64").replace("arm64", "aarch64")}'
 cpu = cpu_family
 endian = 'little'
 """,

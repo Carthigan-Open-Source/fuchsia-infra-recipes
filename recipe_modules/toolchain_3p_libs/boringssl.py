@@ -14,7 +14,6 @@ GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
 class BoringSSL(ExternalProject):
-
     def __init__(self, instance):
         self._git_path = None
         self._nasm_bin_path = None
@@ -53,10 +52,10 @@ class BoringSSL(ExternalProject):
             options.extend(cmake_extra_args)
             if self._api.platform.is_win:
                 options.append(
-                    f'-DCMAKE_ASM_NASM_COMPILER={self._nasm_bin_dir / "bin" / "nasm.exe"}'
+                    f"-DCMAKE_ASM_NASM_COMPILER={self._nasm_bin_dir / 'bin' / 'nasm.exe'}"
                 )
                 options.append(
-                    f'-DPERL_EXECUTABLE={self._git_bin_dir / "usr" / "bin" / "perl.exe"}'
+                    f"-DPERL_EXECUTABLE={self._git_bin_dir / 'usr' / 'bin' / 'perl.exe'}"
                 )
 
             return super()._build(

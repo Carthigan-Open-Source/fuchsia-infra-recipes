@@ -245,9 +245,7 @@ def read_stage0_git_revision(api, host, project, revision):
         return api.toml.read_file(
             "parse commit_hash from manifest",
             "stage0.toml",
-        )[
-            "pkg"
-        ]["rust"]["git_commit_hash"]
+        )["pkg"]["rust"]["git_commit_hash"]
 
 
 def find_already_built_cipd(api, revision):
@@ -334,25 +332,31 @@ def GenTests(api):
         triggers=["rust-stage0-linux-x64"],
         bucket="toolchain.ci.shadow",
     )
-    yield api.buildbucket_util.test("default") + default_properties + stage0_file_data(
-        "master", "1dea1"
-    ) + stage0_file_data("1dea1", "1dea2")
-    yield api.buildbucket_util.test(
-        "default_missing_stage0_cipd"
-    ) + default_properties + stage0_file_data("master", "1dea1") + stage0_file_data(
-        "1dea1", "1dea2"
-    ) + cipd_search_data(
-        "linux",
-        "amd64",
-        tag_name="git_revision",
-        revision="1dea2",
-        instances=0,
-    ) + cipd_search_data(
-        "linux",
-        "amd64",
-        tag_name="rust_stage0_toolchain_revision",
-        revision="1dea2",
-        instances=0,
+    yield (
+        api.buildbucket_util.test("default")
+        + default_properties
+        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("1dea1", "1dea2")
+    )
+    yield (
+        api.buildbucket_util.test("default_missing_stage0_cipd")
+        + default_properties
+        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("1dea1", "1dea2")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea2",
+            instances=0,
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea2",
+            instances=0,
+        )
     )
 
     test_build_failure = api.buildbucket.ci_build_message(
@@ -375,11 +379,14 @@ def GenTests(api):
         step_name="trigger stage0 builders with revision 1dea1.buildbucket.run.collect",
         builds=[test_build_failure],
     )
-    yield api.buildbucket_util.test(
-        "default_retry"
-    ) + default_properties + stage0_file_data("master", "1dea1") + stage0_file_data(
-        "1dea1", "1dea2"
-    ) + mock_failure_schedule_data + mock_failure_collect_data
+    yield (
+        api.buildbucket_util.test("default_retry")
+        + default_properties
+        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("1dea1", "1dea2")
+        + mock_failure_schedule_data
+        + mock_failure_collect_data
+    )
 
     def gen_build_message(
         api, id_offset, builder, revision, *, bucket="toolchain.ci", status="SUCCESS"
@@ -407,20 +414,27 @@ def GenTests(api):
             ),
         ],
     )
-    yield api.buildbucket_util.test(
-        "default_already_scheduled"
-    ) + default_properties + stage0_file_data("master", "1dea1") + stage0_file_data(
-        "1dea1", "1dea2"
-    ) + mock_search_data
-    yield api.buildbucket_util.test(
-        "default_already_scheduled_failed"
-    ) + default_properties + stage0_file_data("master", "1dea1") + stage0_file_data(
-        "1dea1", "1dea2"
-    ) + mock_search_data_failed
+    yield (
+        api.buildbucket_util.test("default_already_scheduled")
+        + default_properties
+        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("1dea1", "1dea2")
+        + mock_search_data
+    )
+    yield (
+        api.buildbucket_util.test("default_already_scheduled_failed")
+        + default_properties
+        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("1dea1", "1dea2")
+        + mock_search_data_failed
+    )
 
-    yield api.buildbucket_util.test("shadow") + shadow_properties + stage0_file_data(
-        "master", "1dea1"
-    ) + stage0_file_data("1dea1", "1dea2")
+    yield (
+        api.buildbucket_util.test("shadow")
+        + shadow_properties
+        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("1dea1", "1dea2")
+    )
 
     regular_mode_stop_if_in_cipd_properties = api.properties(
         triggers=["rust-stage0-linux-x64"],

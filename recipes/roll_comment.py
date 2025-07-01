@@ -49,9 +49,9 @@ COPYBARA_FOOTERS = (
 def RunSteps(api, props):
     max_attempts = props.max_attempts or 3
     commit = api.buildbucket.build.input.gitiles_commit
-    assert (
-        commit.host and commit.project and commit.id
-    ), "recipe must be triggered by a gitiles commit"
+    assert commit.host and commit.project and commit.id, (
+        "recipe must be triggered by a gitiles commit"
+    )
 
     dest_repo = f"https://{commit.host}/{commit.project}"
     dest_log = api.gitiles.log(
@@ -74,9 +74,9 @@ def RunSteps(api, props):
         # and CL number, to avoid leaking internal repository names.
         url = urlparse(reviewed_on)
         cl_num = url.path.split("/")[-1]
-        assert (
-            cl_num.isdigit()
-        ), f"Reviewed-on footer doesn't end with an integer: {reviewed_on}"
+        assert cl_num.isdigit(), (
+            f"Reviewed-on footer doesn't end with an integer: {reviewed_on}"
+        )
         roll_cl_url = f"https://{url.hostname}/{cl_num}"
 
     source_repos = api.git.read_commit_footer_multi(commit_msg, ROLLED_REPO_FOOTER)
@@ -85,9 +85,9 @@ def RunSteps(api, props):
         return
 
     commit_ranges = api.git.read_commit_footer_multi(commit_msg, ROLLED_COMMITS_FOOTER)
-    assert len(commit_ranges) == len(
-        source_repos
-    ), f"found differing counts of {ROLLED_REPO_FOOTER!r} and {ROLLED_COMMITS_FOOTER!r} footers"
+    assert len(commit_ranges) == len(source_repos), (
+        f"found differing counts of {ROLLED_REPO_FOOTER!r} and {ROLLED_COMMITS_FOOTER!r} footers"
+    )
 
     # Defer results because comment failures shouldn't prevent the roller from
     # commenting on the rest of the changes.
@@ -177,9 +177,9 @@ def comment_on_commit(
         return
 
     change_number = urlparse(reviewed_on).path.split("/")[-1]
-    assert (
-        change_number.isdigit()
-    ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
+    assert change_number.isdigit(), (
+        f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
+    )
 
     message = "Change has been successfully rolled"
     if roll_cl_url:

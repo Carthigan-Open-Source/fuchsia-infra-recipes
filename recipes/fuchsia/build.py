@@ -135,9 +135,9 @@ def RunSteps(api, props):
     repo_path = None
     if props.perfcompare:
         # Do input checks to catch problems before doing the build.
-        assert (
-            bb_input.gerrit_changes
-        ), "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"
+        assert bb_input.gerrit_changes, (
+            "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"
+        )
         project = bb_input.gerrit_changes[0].project
         with api.context(cwd=checkout.root_dir):
             repo_path = api.path.abs_to_path(checkout.project(project)["path"])

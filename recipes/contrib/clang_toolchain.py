@@ -974,7 +974,7 @@ def RunSteps(
             elif should_build_cpython or should_fetch_cpython:
                 python3_rpath = "$ORIGIN/../python3/lib"
                 if api.platform.is_win:
-                    python3_libraries = f"{cpython_install_dir}/libs/{PYTHON_MAJOR_MINOR.replace('.','')}.lib"
+                    python3_libraries = f"{cpython_install_dir}/libs/{PYTHON_MAJOR_MINOR.replace('.', '')}.lib"
                 else:
                     python3_libraries = (
                         f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0"
@@ -1183,7 +1183,7 @@ def RunSteps(
                 if api.platform.is_win:
                     # Copy python.dll to lldb.exe directory due to Windows
                     # DLL search path limitations.
-                    dllname = f"{PYTHON_MAJOR_MINOR.replace('.','')}.dll"
+                    dllname = f"{PYTHON_MAJOR_MINOR.replace('.', '')}.dll"
                     api.file.copy(
                         "copy python.dll",
                         cpython_install_dir / dllname,
@@ -1843,7 +1843,7 @@ def build_cpython(
 
 
 # Derive the string "python<MAJOR>.<MINOR>" from the version.
-PYTHON_MAJOR_MINOR = f'python{".".join(CPYTHON_VERSION.split(".")[:2])}'
+PYTHON_MAJOR_MINOR = f"python{'.'.join(CPYTHON_VERSION.split('.')[:2])}"
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.

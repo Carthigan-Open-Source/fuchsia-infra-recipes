@@ -424,9 +424,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             # the same ID, because the default testing output always
             # returns the same task ID value.
             for task_id in task_ids:
-                assert (
-                    task_id not in self._task_ids_seen
-                ), f"Duplicate task ID seen: {repr(task_id)}"
+                assert task_id not in self._task_ids_seen, (
+                    f"Duplicate task ID seen: {repr(task_id)}"
+                )
                 self._task_ids_seen.add(task_id)
 
     def _launch_and_collect(self, tasks, collect_output_dir, summary_presentation):

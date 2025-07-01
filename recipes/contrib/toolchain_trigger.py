@@ -117,7 +117,10 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("default", repo="example", revision="a" * 40)
-    ) + default_properties + mock_schedule_data + mock_collect_data
+        + default_properties
+        + mock_schedule_data
+        + mock_collect_data
+    )
 
     test_build_mismatch = api.buildbucket.ci_build_message(
         build_id=test_build.id + 1, status="SUCCESS", builder="clang-linux-x64"
@@ -151,7 +154,10 @@ def GenTests(api):
         api.buildbucket_util.test(
             "mismatch", repo="example", revision="a" * 40, status="FAILURE"
         )
-    ) + default_properties + mock_schedule_data_mismatch + mock_collect_data_mismatch
+        + default_properties
+        + mock_schedule_data_mismatch
+        + mock_collect_data_mismatch
+    )
 
     test_build_no_output = api.buildbucket.ci_build_message(
         status="SUCCESS", builder="clang-linux-x64"
@@ -180,8 +186,11 @@ def GenTests(api):
         enforce_output=False,
     )
     yield (
-        api.buildbucket_util.test("no_output", repo="example", revision="a" * 40)
-    ) + no_output_properties + mock_schedule_data_no_output + mock_collect_data_no_output
+        (api.buildbucket_util.test("no_output", repo="example", revision="a" * 40))
+        + no_output_properties
+        + mock_schedule_data_no_output
+        + mock_collect_data_no_output
+    )
 
     yield (
         api.buildbucket_util.test(
@@ -190,7 +199,10 @@ def GenTests(api):
             revision="a" * 40,
             status="FAILURE",
         )
-    ) + default_properties + mock_schedule_data_no_output + mock_collect_data_no_output
+        + default_properties
+        + mock_schedule_data_no_output
+        + mock_collect_data_no_output
+    )
 
     test_build_failure = api.buildbucket.ci_build_message(
         status="FAILURE", builder="clang-linux-x64"
@@ -217,4 +229,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "default_fail", repo="example", revision="a" * 40, status="FAILURE"
         )
-    ) + default_properties + mock_failure_schedule_data + mock_failure_collect_data
+        + default_properties
+        + mock_failure_schedule_data
+        + mock_failure_collect_data
+    )

@@ -187,9 +187,9 @@ class TestModifier:
                 # at all. Thus, we should take the value of 0 over a negative value.
                 fields[field.name] = max(v1, v2)
                 continue
-            assert not (
-                v1 and v2 and v1 != v2
-            ), "multiple modifiers have conflicting values for the same test"
+            assert not (v1 and v2 and v1 != v2), (
+                "multiple modifiers have conflicting values for the same test"
+            )
             fields[field.name] = v1 or v2
         return TestModifier(**fields)
 

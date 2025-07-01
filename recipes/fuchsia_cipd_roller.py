@@ -84,9 +84,9 @@ def RunSteps(api, props):
     all_packages = sorted(
         p for packages in packages_by_manifest.values() for p in packages
     )
-    assert packages_requiring_ref.issubset(
-        all_packages
-    ), "`packages_requiring_ref` must be a subset of the specified packages"
+    assert packages_requiring_ref.issubset(all_packages), (
+        "`packages_requiring_ref` must be a subset of the specified packages"
+    )
 
     candidate_versions = api.cipd_resolver.resolve_common_tags(
         ref=props.ref,

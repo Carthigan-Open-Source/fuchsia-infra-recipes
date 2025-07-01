@@ -20,9 +20,9 @@ def get_relative_file_paths(manifest_path, pkg_dir):
             if abs_path.startswith("file:/proc/cygdrive"):
                 abs_path = "file:" + abs_path[len("file:/proc/cygdrive") :]
 
-            assert abs_path.startswith(
-                prefix
-            ), f"unexpected manifest entry: {abs_path}\nshould start with: {prefix}"
+            assert abs_path.startswith(prefix), (
+                f"unexpected manifest entry: {abs_path}\nshould start with: {prefix}"
+            )
 
             # Trim to a relative path
             file_set.add(abs_path[len(prefix) :])

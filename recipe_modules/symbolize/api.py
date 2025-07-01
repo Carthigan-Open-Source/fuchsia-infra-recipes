@@ -39,9 +39,9 @@ class SymbolizeApi(recipe_api.RecipeApi):
         Returns:
           Symbolizer output, split into lines.
         """
-        assert (
-            build_id_dirs or debug_symbol_url
-        ), "one of a build-id directory or debug_symbol_url must be supplied"
+        assert build_id_dirs or debug_symbol_url, (
+            "one of a build-id directory or debug_symbol_url must be supplied"
+        )
 
         symbolizer_cmd = [symbolizer_tool]
 

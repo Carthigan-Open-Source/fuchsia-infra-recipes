@@ -414,9 +414,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # host. Only the x64 variation is available in the checkout and
                 # we have nothing that runs on an arm host that needs
                 # symbolizing.
-                register_tool("llvm-symbolizer")
-                if test_bot_cpu == "x64"
-                else ""
+                register_tool("llvm-symbolizer") if test_bot_cpu == "x64" else ""
             ),
             # TODO(fxb/38517): s/bootserver_new/bootserver.
             bootserver_path=register_tool("bootserver_new"),

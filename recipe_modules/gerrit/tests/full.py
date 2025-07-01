@@ -120,13 +120,17 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic", status="INFRA_FAILURE") + api.step_data(
-        "restore", retcode=1  # Cover exception handling.
-    ) + api.buildbucket.try_build(
-        project="manifest",
-        git_repo="https://fuchsia.googlesource.com/manifest",
-    ) + api.step_data(
-        "get details", retcode=1
+    yield (
+        api.test("basic", status="INFRA_FAILURE")
+        + api.step_data(
+            "restore",
+            retcode=1,  # Cover exception handling.
+        )
+        + api.buildbucket.try_build(
+            project="manifest",
+            git_repo="https://fuchsia.googlesource.com/manifest",
+        )
+        + api.step_data("get details", retcode=1)
     )
 
     yield api.test("ci") + api.buildbucket.ci_build(

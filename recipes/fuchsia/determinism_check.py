@@ -3,8 +3,7 @@
 # found in the LICENSE file.
 
 """determinism_check.py - Runs two builds with the same checkout and compares
-                          their output to validate the build produces
-                          deterministic blobs.
+their output to validate the build produces deterministic blobs.
 """
 
 from __future__ import annotations

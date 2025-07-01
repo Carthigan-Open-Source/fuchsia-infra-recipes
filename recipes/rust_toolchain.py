@@ -242,14 +242,14 @@ def RunSteps(api, props):
             host_triple = api.platform_util.host.triple
             LD_PATH_FLAG = "-L" if not api.platform_util.host.is_win else "/LIBPATH:"
             zlib_install_dir = host_dep_libs.zlib.build(host_triple)
-            llvm_cflags += f' -I{zlib_install_dir / "include"}'
-            llvm_ldflags += f' {LD_PATH_FLAG}{zlib_install_dir / "lib"}'
-            rustflags += f' -Clink-arg={LD_PATH_FLAG}{zlib_install_dir / "lib"}'
+            llvm_cflags += f" -I{zlib_install_dir / 'include'}"
+            llvm_ldflags += f" {LD_PATH_FLAG}{zlib_install_dir / 'lib'}"
+            rustflags += f" -Clink-arg={LD_PATH_FLAG}{zlib_install_dir / 'lib'}"
 
             zstd_install_dir = host_dep_libs.zstd.build(host_triple)
-            llvm_cflags += f' -I{zstd_install_dir / "include"}'
-            llvm_ldflags += f' {LD_PATH_FLAG}{zstd_install_dir / "lib"}'
-            rustflags += f' -Clink-arg={LD_PATH_FLAG}{zstd_install_dir / "lib"}'
+            llvm_cflags += f" -I{zstd_install_dir / 'include'}"
+            llvm_ldflags += f" {LD_PATH_FLAG}{zstd_install_dir / 'lib'}"
+            rustflags += f" -Clink-arg={LD_PATH_FLAG}{zstd_install_dir / 'lib'}"
 
         # We use generate_config's default target list, which is all the targets
         # needed for a Fuchsia build on the current host platform. We don't

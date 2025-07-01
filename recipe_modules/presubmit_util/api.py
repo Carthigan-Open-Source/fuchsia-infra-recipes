@@ -133,9 +133,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         assert bool(downstream_project.gerrit_host) == bool(
             downstream_project.gerrit_project
         ), "Either both gerrit_host and gerrit_projects must be supplied, or neither."
-        assert (
-            file_edits or gclient_variables or downstream_project.update_script
-        ), "Either file_edits, package_overrides, gclient_variables, or update_script must be specified to meaningfully run a presubmit."
+        assert file_edits or gclient_variables or downstream_project.update_script, (
+            "Either file_edits, package_overrides, gclient_variables, or update_script must be specified to meaningfully run a presubmit."
+        )
         assert not downstream_project.change_number or not (
             file_edits or downstream_project.update_script
         ), "If change_number is set, file_edits and update_script should be unset."
@@ -148,10 +148,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         if downstream_project.update_script:
             assert (
                 downstream_project.gerrit_host and downstream_project.gerrit_project
-            ), "If update_script is set for the downstream project, gerrit_host and gerrit_project must be set."
-            assert (
-                not file_edits
-            ), "If update_script is set for the downstream project, file_edits should be None."
+            ), (
+                "If update_script is set for the downstream project, gerrit_host and gerrit_project must be set."
+            )
+            assert not file_edits, (
+                "If update_script is set for the downstream project, file_edits should be None."
+            )
             with self.m.step.nest(
                 f"{self._get_name(downstream_project)}: run update_script"
             ) as presentation:

@@ -51,8 +51,7 @@ def RunSteps(api, props):
             api.step.empty(
                 "missing remote input",
                 step_text=(
-                    "`remote` must be specified if `lkg_builders` or "
-                    "`target_branch` is"
+                    "`remote` must be specified if `lkg_builders` or `target_branch` is"
                 ),
                 status=api.step.FAILURE,
             )

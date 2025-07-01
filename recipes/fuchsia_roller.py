@@ -85,9 +85,9 @@ def RunSteps(api, props):
         if repo.element_type == "project":
             paths_by_remote[roll_from_repo] = origin_manifest_element["path"]
         else:  # pragma: nocover
-            assert (
-                not repo.update_submodule
-            ), "update_submodule is only supported if element_type='project'"
+            assert not repo.update_submodule, (
+                "update_submodule is only supported if element_type='project'"
+            )
 
         roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
@@ -240,9 +240,9 @@ def update_submodule(api, remote, new_revision, path):
         for name, info in api.git.list_submodules().items()
         if info["url"] == remote and info["path"] == path
     ]
-    assert (
-        matching_submodules
-    ), f"no matching submodule with path={path!r} and remote={remote!r}"
+    assert matching_submodules, (
+        f"no matching submodule with path={path!r} and remote={remote!r}"
+    )
     assert len(matching_submodules) == 1, matching_submodules
     api.git(
         "update submodule revision",

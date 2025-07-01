@@ -53,9 +53,9 @@ def RunSteps(api):
                 case_checking_file,
                 test_data=f"blah\n{CASE_SENSITIVITY_CHECK_PATTERN}\nblah",
             )
-            assert (
-                CASE_SENSITIVITY_CHECK_PATTERN in contents
-            ), "missing expected case sensitivity check"
+            assert CASE_SENSITIVITY_CHECK_PATTERN in contents, (
+                "missing expected case sensitivity check"
+            )
             contents = contents.replace(CASE_SENSITIVITY_CHECK_PATTERN, "")
             api.file.write_text(
                 f"write back to {relpath}", case_checking_file, contents

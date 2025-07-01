@@ -366,9 +366,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         )
 
     def _analyzers_for_file(self, filename, enabled_analyzers):
-        assert isinstance(
-            filename, str
-        ), "filenames must be string paths relative to the checkout"
+        assert isinstance(filename, str), (
+            "filenames must be string paths relative to the checkout"
+        )
         _, ext = self.m.path.splitext(filename)
         return [
             analyzer_func

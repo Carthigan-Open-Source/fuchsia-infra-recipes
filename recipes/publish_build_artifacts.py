@@ -46,9 +46,9 @@ def RunSteps(api, props):
         with api.step.nest(f"resolve tool: {tool.name}"):
             path = build_results.tool(tool.name, os=tool.os)
             if tool.cipd_package:
-                assert tool.cipd_package.endswith(
-                    "/${platform}"
-                ), f"package {tool.cipd_package} must have a ${{platform}} suffix"
+                assert tool.cipd_package.endswith("/${platform}"), (
+                    f"package {tool.cipd_package} must have a ${{platform}} suffix"
+                )
 
         publish_artifact(
             api,
@@ -69,9 +69,9 @@ def RunSteps(api, props):
         cipd_dest_to_package = {}
         for archive_path, package_props in build_results.package_archives:
             cipd_dest = cipd_path_tmpl.substitute(package_props)
-            assert (
-                cipd_dest not in cipd_dest_to_package
-            ), f"packages {cipd_dest_to_package[cipd_dest]} and {(archive_path, package_props)!r} resolve to the same cipd dest: {cipd_dest}"
+            assert cipd_dest not in cipd_dest_to_package, (
+                f"packages {cipd_dest_to_package[cipd_dest]} and {(archive_path, package_props)!r} resolve to the same cipd dest: {cipd_dest}"
+            )
             cipd_dest_to_package[cipd_dest] = (archive_path, package_props)
 
         # Upload each package.
@@ -94,9 +94,9 @@ def RunSteps(api, props):
             filename = file["name"]
             filepath = file["path"]
             cipd_dest = props.root_build_artifacts_cipd_path + "/" + filename
-            assert (
-                cipd_dest not in cipd_dest_to_file
-            ), f"packages {cipd_dest_to_file[cipd_dest]} and {(filename, filepath)!r} resolve to the same cipd dest: {cipd_dest}"
+            assert cipd_dest not in cipd_dest_to_file, (
+                f"packages {cipd_dest_to_file[cipd_dest]} and {(filename, filepath)!r} resolve to the same cipd dest: {cipd_dest}"
+            )
             cipd_dest_to_file[cipd_dest] = (filename, filepath)
 
         # Upload each file.
@@ -199,9 +199,9 @@ def maybe_upload_cipd(api, name, path, checkout_root, remote, cas_digests, cipd_
 
 
 def maybe_upload_gcs(api, name, path, cas_digests, gcs_bucket, gcs_path):
-    assert bool(gcs_bucket) == bool(
-        gcs_path
-    ), f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
+    assert bool(gcs_bucket) == bool(gcs_path), (
+        f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
+    )
 
     if not gcs_bucket:
         return

@@ -387,9 +387,9 @@ def _nest(func):
         # call with infra_steps=True would cause each step to be an infra step
         # by default rather than a non-infra step, leading to steps being
         # incorrectly marked as infra failures.
-        assert (
-            not self.m.context.infra_step
-        ), f"api.checkout.{func.__name__}() must not be wrapped with api.context(infra_steps=True)"
+        assert not self.m.context.infra_step, (
+            f"api.checkout.{func.__name__}() must not be wrapped with api.context(infra_steps=True)"
+        )
 
         with self.m.step.nest(step_name) as pres:
             self._presentation = pres
@@ -667,9 +667,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change = None
         patches = []  # Details of projects to patch (used in CQ).
         if build_input.gerrit_changes:
-            assert (
-                len(build_input.gerrit_changes) == 1
-            ), "build input contains more than one gerrit_change"
+            assert len(build_input.gerrit_changes) == 1, (
+                "build input contains more than one gerrit_change"
+            )
             gerrit_change = build_input.gerrit_changes[0]
 
             change_details = self._get_change_details(gerrit_change)

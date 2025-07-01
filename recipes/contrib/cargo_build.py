@@ -178,17 +178,25 @@ def GenTests(api):
     )
     test_bin = "bindgen"
     test_cipd = "fuchsia/third_party/rust_bindgen/${platform}"
-    yield api.test("ci") + api.platform.name("linux") + api.properties(
-        remote=test_remote,
-        bin_name=test_bin,
-        cipd_package=test_cipd,
-        dry_run=True,
+    yield (
+        api.test("ci")
+        + api.platform.name("linux")
+        + api.properties(
+            remote=test_remote,
+            bin_name=test_bin,
+            cipd_package=test_cipd,
+            dry_run=True,
+        )
     )
-    yield api.test("prod") + api.platform.name("mac") + api.properties(
-        remote=test_remote,
-        bin_name=test_bin,
-        cipd_package=test_cipd,
-        dry_run=False,
-        features=["bogus-feature-for-testing", "second-fake-feature"],
-        env={"CFG_RELEASE": "true"},
+    yield (
+        api.test("prod")
+        + api.platform.name("mac")
+        + api.properties(
+            remote=test_remote,
+            bin_name=test_bin,
+            cipd_package=test_cipd,
+            dry_run=False,
+            features=["bogus-feature-for-testing", "second-fake-feature"],
+            env={"CFG_RELEASE": "true"},
+        )
     )

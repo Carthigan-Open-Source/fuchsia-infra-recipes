@@ -8,7 +8,6 @@ from functools import cached_property
 
 
 class ExternalProject:
-
     def __init__(self, instance):
         self._api = instance._api
         self._toolchain_dir = instance.toolchain_dir

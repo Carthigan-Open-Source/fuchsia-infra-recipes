@@ -52,9 +52,9 @@ def RunSteps(api, props):
         step_name="read commit history",
     )
     commits_history = [entry["id"] for entry in output]
-    api.step.empty(f"commit history of {repo_url}").presentation.logs[
-        "stdout"
-    ] = commits_history
+    api.step.empty(f"commit history of {repo_url}").presentation.logs["stdout"] = (
+        commits_history
+    )
     # Query the build results.
     now = int(api.time.time())
     time_range = common_pb2.TimeRange(
@@ -298,18 +298,32 @@ def GenTests(api):
         )
     )
 
-    yield api.buildbucket_util.test(
-        "default"
-    ) + default_properties + gitiles_step_data + mock_search_data
+    yield (
+        api.buildbucket_util.test("default")
+        + default_properties
+        + gitiles_step_data
+        + mock_search_data
+    )
 
-    yield api.buildbucket_util.test(
-        "exact_match"
-    ) + exact_match_properties + gitiles_step_data + mock_search_data_exact
+    yield (
+        api.buildbucket_util.test("exact_match")
+        + exact_match_properties
+        + gitiles_step_data
+        + mock_search_data_exact
+    )
 
-    yield api.buildbucket_util.test(
-        "already_scheduled"
-    ) + retrigger_on_failures_properties + gitiles_step_data + mock_search_data + mock_search_data_prod
+    yield (
+        api.buildbucket_util.test("already_scheduled")
+        + retrigger_on_failures_properties
+        + gitiles_step_data
+        + mock_search_data
+        + mock_search_data_prod
+    )
 
-    yield api.buildbucket_util.test(
-        "already_scheduled_with_failures"
-    ) + retrigger_on_failures_properties + gitiles_step_data + mock_search_data + mock_search_data_prod_failure
+    yield (
+        api.buildbucket_util.test("already_scheduled_with_failures")
+        + retrigger_on_failures_properties
+        + gitiles_step_data
+        + mock_search_data
+        + mock_search_data_prod_failure
+    )

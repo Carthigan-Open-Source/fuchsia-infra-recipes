@@ -580,9 +580,9 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         test_data="m4_define([BFD_VERSION], [2.27.0])",
     )
     m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
-    assert m and m.group(
-        1
-    ), f"bfd/version.m4 has unexpected format: {binutils_version!r}"
+    assert m and m.group(1), (
+        f"bfd/version.m4 has unexpected format: {binutils_version!r}"
+    )
     binutils_version = m.group(1)
     gcc_version = api.file.read_text(
         "gcc version", gcc_dir.joinpath("gcc", "BASE-VER")

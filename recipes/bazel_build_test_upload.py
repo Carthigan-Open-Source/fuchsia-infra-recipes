@@ -284,7 +284,8 @@ def create_task_requests(
                 # "latest".
                 .add_package(
                     "infra/tools/rdb/${platform}", "latest", subdir="luci-tools"
-                ).add_package(
+                )
+                .add_package(
                     "infra/tools/luci-auth/${platform}", "latest", subdir="luci-tools"
                 )
             )

@@ -106,9 +106,12 @@ def GenTests(api):
         }
     }
 
-    yield api.test(
-        "roll_and_generate_version_history"
-    ) + api.auto_roller.success() + api.gitiles.fetch(
-        "resolve target API levels.fetch",
-        api.json.dumps(default_platform_version).encode(),
-    ) + default_props
+    yield (
+        api.test("roll_and_generate_version_history")
+        + api.auto_roller.success()
+        + api.gitiles.fetch(
+            "resolve target API levels.fetch",
+            api.json.dumps(default_platform_version).encode(),
+        )
+        + default_props
+    )

@@ -107,8 +107,7 @@ def RunSteps(api, props):
             if not builder_names:
                 pres.properties["no_builders_collect_coverage"] = True
                 message = (
-                    "No builders collect coverage for the changed files: no "
-                    "work to do."
+                    "No builders collect coverage for the changed files: no work to do."
                 )
                 return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 

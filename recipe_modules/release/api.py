@@ -28,9 +28,9 @@ def int_match(pattern):
 
     def validator(_, attribute, value):
         match = regex.match(str(value))
-        assert (
-            match
-        ), f"{attribute.name!r} value {value!r} does not match regex {pattern!r}"
+        assert match, (
+            f"{attribute.name!r} value {value!r} does not match regex {pattern!r}"
+        )
 
     return validator
 

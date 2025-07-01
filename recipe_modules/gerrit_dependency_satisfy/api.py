@@ -394,9 +394,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             for url in dependency_urls:
                 presentation.links[f"{url} (one-way)"] = url
         except BadDependOnException as e:  # pragma: no cover
-            self.m.step.empty("found bad Depends-on footer").presentation.step_text = (
-                str(e)
-            )
+            self.m.step.empty(
+                "found bad Depends-on footer"
+            ).presentation.step_text = str(e)
             return False
 
         # Check if all changes in dependency_set are submitted

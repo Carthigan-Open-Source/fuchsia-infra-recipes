@@ -56,7 +56,6 @@ class TreeStatus:
 
 
 class TreeStatusApi(recipe_api.RecipeApi):
-
     TreeStatus = TreeStatus
 
     @property

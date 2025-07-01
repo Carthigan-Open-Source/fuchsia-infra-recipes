@@ -254,9 +254,9 @@ class GitApi(recipe_api.RecipeApi):
             filters: Use git's --filter option. If True, uses "blob:none".
             step_name: Passed through to __call__().
         """
-        assert (repository and not all_remotes) or (
-            all_remotes and not repository
-        ), "only one of `repository` or `all_remotes` can be set"
+        assert (repository and not all_remotes) or (all_remotes and not repository), (
+            "only one of `repository` or `all_remotes` can be set"
+        )
         args = ["fetch"]
         if all_remotes:
             args.append("--all")

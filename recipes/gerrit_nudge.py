@@ -116,58 +116,64 @@ def get_eligible_changes_with_messages(api, gerrit_host, query, labels, dirs):
 
 def GenTests(api):
     # For this test, check that there are no fx lsc comments added.
-    yield api.test("empty") + api.properties(
-        gerrit_host="fuchsia-review.googlesource.com", query="test"
-    ) + api.step_data("get eligible changes", api.json.output([]))
+    yield (
+        api.test("empty")
+        + api.properties(gerrit_host="fuchsia-review.googlesource.com", query="test")
+        + api.step_data("get eligible changes", api.json.output([]))
+    )
     # For this test, check that only change 1000, 1001 and 1002 got
     # a fx lsc comment added. 1002 should use the new logic with an
     # unresolved comment.
-    yield api.test("default") + api.properties(
-        gerrit_host="fuchsia-review.googlesource.com", query="directory:foo"
-    ) + api.step_data(
-        "get eligible changes",
-        api.json.output(
-            [
-                {
-                    "id": "myProject~main~1000",
-                    "project": "myProject",
-                    "status": "NEW",
-                    "_number": 1000,
-                    "messages": [],
-                },
-                {
-                    "id": "myProject~main~1001",
-                    "project": "myProject",
-                    "status": "NEW",
-                    "_number": 1001,
-                    "messages": [
-                        {"message": ""},
-                        {"message": "nothing"},
-                    ],
-                },
-                {
-                    "id": "myProject~main~1003",
-                    "project": "myProject",
-                    "status": "NEW",
-                    "_number": 1003,
-                    "messages": [
-                        {"message": ""},
-                        {"message": "foo", "tag": FX_LSC_TAG},
-                        {"message": "nothing"},
-                    ],
-                },
-                {
-                    "id": "myProject~main~1004",
-                    "project": "myProject",
-                    "status": "NEW",
-                    "_number": 1004,
-                    "messages": [
-                        {
-                            "message": "Different from current FX_LSC_MESSAGE",
-                            "tag": FX_LSC_TAG,
-                        },
-                    ],
-                },
-            ]
-        ),
+    yield (
+        api.test("default")
+        + api.properties(
+            gerrit_host="fuchsia-review.googlesource.com", query="directory:foo"
+        )
+        + api.step_data(
+            "get eligible changes",
+            api.json.output(
+                [
+                    {
+                        "id": "myProject~main~1000",
+                        "project": "myProject",
+                        "status": "NEW",
+                        "_number": 1000,
+                        "messages": [],
+                    },
+                    {
+                        "id": "myProject~main~1001",
+                        "project": "myProject",
+                        "status": "NEW",
+                        "_number": 1001,
+                        "messages": [
+                            {"message": ""},
+                            {"message": "nothing"},
+                        ],
+                    },
+                    {
+                        "id": "myProject~main~1003",
+                        "project": "myProject",
+                        "status": "NEW",
+                        "_number": 1003,
+                        "messages": [
+                            {"message": ""},
+                            {"message": "foo", "tag": FX_LSC_TAG},
+                            {"message": "nothing"},
+                        ],
+                    },
+                    {
+                        "id": "myProject~main~1004",
+                        "project": "myProject",
+                        "status": "NEW",
+                        "_number": 1004,
+                        "messages": [
+                            {
+                                "message": "Different from current FX_LSC_MESSAGE",
+                                "tag": FX_LSC_TAG,
+                            },
+                        ],
+                    },
+                ]
+            ),
+        )
     )

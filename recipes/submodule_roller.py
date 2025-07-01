@@ -110,7 +110,6 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-
     def properties(**kwargs):
         props = {
             "submodule_path": "foo/bar",
@@ -123,36 +122,43 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.buildbucket_util.test(
-        "roll", builder="submodule-roller"
-    ) + api.git.list_submodules(
-        "list submodules",
-        "\n".join(
-            [
-                "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
-                "submodule.foo/bar.path=foo/bar",
-            ]
-        ),
-    ) + api.git.submodule_status(
-        "git submodule status",
-        "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
-    ) + api.gitiles.log(
-        "log foo/bar", "A"
-    ) + api.auto_roller.success() + properties()
+    yield (
+        api.buildbucket_util.test("roll", builder="submodule-roller")
+        + api.git.list_submodules(
+            "list submodules",
+            "\n".join(
+                [
+                    "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
+                    "submodule.foo/bar.path=foo/bar",
+                ]
+            ),
+        )
+        + api.git.submodule_status(
+            "git submodule status",
+            "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
+        )
+        + api.gitiles.log("log foo/bar", "A")
+        + api.auto_roller.success()
+        + properties()
+    )
 
-    yield api.buildbucket_util.test(
-        "noop_roll", builder="submodule-roller"
-    ) + api.git.list_submodules(
-        "list submodules",
-        "\n".join(
-            [
-                "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
-                "submodule.foo/bar.path=foo/bar",
-            ]
-        ),
-    ) + api.git.get_remote_branch_head(
-        "git ls-remote", "2d214e84bbfdc9338ead4790ae15145d013976fa"
-    ) + api.git.submodule_status(
-        "git submodule status",
-        "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
-    ) + properties()
+    yield (
+        api.buildbucket_util.test("noop_roll", builder="submodule-roller")
+        + api.git.list_submodules(
+            "list submodules",
+            "\n".join(
+                [
+                    "submodule.foo/bar.url=https://fuchsia.googlesource.com/foo/bar",
+                    "submodule.foo/bar.path=foo/bar",
+                ]
+            ),
+        )
+        + api.git.get_remote_branch_head(
+            "git ls-remote", "2d214e84bbfdc9338ead4790ae15145d013976fa"
+        )
+        + api.git.submodule_status(
+            "git submodule status",
+            "2d214e84bbfdc9338ead4790ae15145d013976fa foo/bar (remotes/origin/head)",
+        )
+        + properties()
+    )

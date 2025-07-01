@@ -395,9 +395,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             assert not commit_message, "commit_message cannot be set with edits"
             # Things get complicated if we need to monitor CQ for a whole stack
             # of changes, so only allow edits for force-submit rolls for now.
-            assert (
-                len(edits) == 1 or opts.force_submit
-            ), "multiple edits are only supported for force-submit rolls"
+            assert len(edits) == 1 or opts.force_submit, (
+                "multiple edits are only supported for force-submit rolls"
+            )
         else:
             assert commit_message, "commit_message is required if edits is unspecified"
             # Default is a no-op edit, assumes that the caller has already made
@@ -445,9 +445,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._force_submit(changes[-1])
             return changes[-1]
 
-        assert (
-            len(changes) == 1
-        ), "unexpectedly got multiple changes in non-force-submit mode"
+        assert len(changes) == 1, (
+            "unexpectedly got multiple changes in non-force-submit mode"
+        )
         change = changes.pop()
 
         # If uploading the CL for manual review or wait_for_presubmit is set to False, don't wait for CQ,
@@ -557,9 +557,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         opts = Options()
         opts.CopyFrom(original_opts)
 
-        assert not (
-            opts.force_submit and opts.no_tryjobs
-        ), "`force_submit` and `no_tryjobs` are mutually exclusive"
+        assert not (opts.force_submit and opts.no_tryjobs), (
+            "`force_submit` and `no_tryjobs` are mutually exclusive"
+        )
 
         # Apply defaults.
         opts.upstream_ref = opts.upstream_ref or DEFAULT_UPSTREAM_REF
@@ -648,9 +648,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             for do_edit in edits:
                 with self.m.context(infra_steps=False):
                     commit_message, author_override = do_edit()
-                    assert (
-                        commit_message
-                    ), "edit function didn't return a commit message"
+                    assert commit_message, (
+                        "edit function didn't return a commit message"
+                    )
 
                 # Check to see if there are actually any changes in repo_dir before
                 # continuing.
@@ -668,9 +668,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 change_id, dupe_details = self._find_usable_change_id(opts)
 
                 if dupe_details and opts.dry_run:
-                    assert (
-                        len(edits) == 1
-                    ), "found dupe but have multiple edits to apply"
+                    assert len(edits) == 1, (
+                        "found dupe but have multiple edits to apply"
+                    )
                     # If we've already done a CQ dry run with these changes, it's
                     # likely a waste of resources to do additional dry runs.
                     self.m.step.empty("no new changes to dry-run")

@@ -420,9 +420,9 @@ exec %s --embed "$@"
         test_data="m4_define([BFD_VERSION], [2.27.0])",
     )
     m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
-    assert m and m.group(
-        1
-    ), f"bfd/version.m4 has unexpected format: {binutils_version!r}"
+    assert m and m.group(1), (
+        f"bfd/version.m4 has unexpected format: {binutils_version!r}"
+    )
     binutils_version = m.group(1)
 
     # Copy the license file to the canonical name at the root of the package.

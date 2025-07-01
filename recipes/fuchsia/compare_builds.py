@@ -2,9 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""compare_builds.py - Runs two builds with the same checkout and compares
-                       their output to validate the build produces
-                       consistent outputs.
+"""compare_builds.py - Runs two builds with the same checkout and compares their
+output to validate the build produces consistent outputs.
 """
 
 from __future__ import annotations

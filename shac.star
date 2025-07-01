@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-def black(ctx):
+def ruff_format(ctx):
     tools_dir = _install_tools(ctx)
 
     py_files = [
@@ -21,7 +21,10 @@ def black(ctx):
     for filepath in py_files:
         original = str(ctx.io.read_file(filepath))
         original_contents[filepath] = original
-        procs[filepath] = ctx.os.exec([tools_dir + "/black", "-"], stdin = original)
+        procs[filepath] = ctx.os.exec(
+            [tools_dir + "/ruff", "format", "-"],
+            stdin = original,
+        )
 
     for filepath, proc in procs.items():
         res = proc.wait()
@@ -33,7 +36,9 @@ def black(ctx):
                 replacements = [res.stdout],
             )
 
-def pylint(ctx):
+def ruff_lint(ctx):
+    tools_dir = _install_tools(ctx)
+
     py_files = [
         f
         for f in ctx.scm.affected_files()
@@ -46,40 +51,39 @@ def pylint(ctx):
         return
 
     res = ctx.os.exec(
-        ["scripts/pylint", "--output-format", "json2"] + py_files,
-        # pylint returns bit-encoded exit codes, so it can produce a wide
-        # variety of exit codes:
-        # https://pylint.pycqa.org/en/stable/user_guide/usage/run.html#exit-codes
-        # 32 or higher indicates a usage error.
-        ok_retcodes = range(0, 31),
+        [
+            tools_dir + "/ruff",
+            "check",
+            "--output-format",
+            "json",
+        ] +
+        py_files,
+        ok_retcodes = [0, 1],
         # Needs to be able to install deps with vpython.
         allow_network = True,
     ).wait()
 
-    for msg in json.decode(res.stdout)["messages"]:
-        level = "warning"
+    for finding in json.decode(res.stdout):
+        filepath = finding["filename"]
+        if filepath.startswith(ctx.scm.root):
+            filepath = filepath[len(ctx.scm.root) + 1:]
+        start_loc, end_loc = finding["location"], finding["end_location"]
 
-        # Unused imports and variables are very high-confidence errors and
-        # should be fixed.
-        if msg["symbol"].startswith("unused"):
-            level = "error"
-
-        # Pylint uses 0-based column indices but shac uses 1-based.
-        col = msg.get("column")
-        if col != None:
-            col += 1
-        end_col = msg.get("endColumn")
-        if end_col != None:
-            end_col += 1
+        # TODO(olivernewman): Shac doesn't allow this, but it's actually valid
+        # when inserting text without replacing anything. Update shac to support
+        # the case where the start and end locations are equal.
+        if end_loc == start_loc:
+            end_loc["column"] += 1
 
         ctx.emit.finding(
-            filepath = msg["path"],
-            message = msg["message"] + " (%s)" % msg["symbol"],
-            level = level,
-            line = msg["line"],
-            end_line = msg["endLine"],
-            col = col,
-            end_col = end_col,
+            filepath = filepath,
+            message = "%s: %s" % (finding["code"], finding["message"]),
+            level = "warning",
+            line = start_loc["row"],
+            col = start_loc["column"],
+            end_line = end_loc["row"],
+            end_col = end_loc["column"],
+            # TODO(olivernewman): Also pass through `replacements`.
         )
 
 def proto_format(ctx):
@@ -244,11 +248,11 @@ def prohibited_properties(ctx):
                 replacements = [renaming_schema[property_name]],
             )
 
-shac.register_check(shac.check(black, formatter = True))
+shac.register_check(shac.check(ruff_format, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(shac.check(proto_field_numbering, formatter = True))
 
 shac.register_check(prohibited_properties)
-shac.register_check(pylint)
+shac.register_check(ruff_lint)
 shac.register_check(check_deps)
 shac.register_check(recipe_style_guide)

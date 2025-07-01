@@ -14,7 +14,6 @@ RESULTDB_FILENAME = "r.j"
 
 
 class ResultDBUtilApi(recipe_api.RecipeApi):
-
     @property
     def resultdb_filename(self):
         """Returns the filename of resultdb's JSON output."""

@@ -223,9 +223,9 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"]["robot_comments"] = robot_comments
 
         if ignore_automatic_attention_set_rules:
-            input_json["input"][
-                "ignore_automatic_attention_set_rules"
-            ] = ignore_automatic_attention_set_rules
+            input_json["input"]["ignore_automatic_attention_set_rules"] = (
+                ignore_automatic_attention_set_rules
+            )
 
         return self._run(
             name=name, subcmd="set-review", input_json=input_json, **kwargs

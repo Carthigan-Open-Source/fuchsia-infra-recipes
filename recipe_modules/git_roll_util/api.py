@@ -404,9 +404,9 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         gitiles_remote = f"https://{input_commit.host}/{input_commit.project}"
         if input_commit.id and remotes_equivalent(gitiles_remote, repo):
             return input_commit.id  # pragma nocover
-        assert (
-            default_ref
-        ), "`default_ref` property is required when there's no input commit"
+        assert default_ref, (
+            "`default_ref` property is required when there's no input commit"
+        )
         return self.m.git.get_remote_branch_head(repo, default_ref)
 
     def normalize_remote(self, remote: str, base: str) -> str:

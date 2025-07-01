@@ -65,6 +65,7 @@ def GenTests(api):
     )
 
     yield api.test("default") + default_properties
-    yield api.buildbucket_util.test(
-        "with_buildset", repo="fuchsia", revision="a" * 40
-    ) + buildset_properties
+    yield (
+        api.buildbucket_util.test("with_buildset", repo="fuchsia", revision="a" * 40)
+        + buildset_properties
+    )

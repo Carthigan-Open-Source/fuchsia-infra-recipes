@@ -57,9 +57,9 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         shard.os
         shard.targets_fuchsia
         if disabled_device_types:
-            assert (
-                shard.device_type not in disabled_device_types
-            ), f"shard has OS: {shard.os} and device_type: {shard.device_type}"
+            assert shard.device_type not in disabled_device_types, (
+                f"shard has OS: {shard.os} and device_type: {shard.device_type}"
+            )
     # pylint: enable=pointless-statement
 
 
@@ -115,9 +115,9 @@ def run_all_tests_unittests(api):
     }
     for commit_msg, want in cases.items():
         got = api.testsharder.should_run_all_tests(commit_msg)
-        assert (
-            got == want
-        ), f"should_run_all_tests({commit_msg}) failed, got {got}, want {want}"
+        assert got == want, (
+            f"should_run_all_tests({commit_msg}) failed, got {got}, want {want}"
+        )
 
 
 def multiplier_unittests(api):
@@ -188,13 +188,13 @@ def multiplier_unittests(api):
         except Exception as e:
             if not issubclass(expected_result, Exception):  # pragma: no cover
                 raise
-            assert isinstance(
-                e, expected_result
-            ), f"bad exception {type(e)}, expected {expected_result}"
+            assert isinstance(e, expected_result), (
+                f"bad exception {type(e)}, expected {expected_result}"
+            )
         else:
-            assert (
-                multipliers == expected_result
-            ), f"{multipliers!r} != {expected_result!r}"
+            assert multipliers == expected_result, (
+                f"{multipliers!r} != {expected_result!r}"
+            )
 
 
 def GenTests(api):

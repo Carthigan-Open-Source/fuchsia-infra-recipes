@@ -373,9 +373,9 @@ def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
         if not (rule.concurrent_failures or rule.concurrent_failure_percent):
             continue
 
-        assert (
-            0 <= rule.concurrent_failure_percent <= 100
-        ), "concurrent_failure_percent must be between 0 and 100"
+        assert 0 <= rule.concurrent_failure_percent <= 100, (
+            "concurrent_failure_percent must be between 0 and 100"
+        )
 
         matched_builders = {}
         # We only consider the most recent build of each builder when checking

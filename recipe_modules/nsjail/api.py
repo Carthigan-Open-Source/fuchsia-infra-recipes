@@ -77,9 +77,9 @@ class NsjailCmdBuilder:
         for m in self._ro_mounts:
             is_writable[m] = False
         for m in self._rw_mounts:
-            assert (
-                m not in is_writable
-            ), f"path cannot be both read-only and read-write: {m}"
+            assert m not in is_writable, (
+                f"path cannot be both read-only and read-write: {m}"
+            )
             is_writable[m] = True
 
         for m, writable in sorted(is_writable.items()):
@@ -331,6 +331,8 @@ class NsjailApi(recipe_api.RecipeApi):
                 ),
             ).stdout.strip()
             self._which_cache[cache_key] = [
-                l for l in output.splitlines() if l  # Filter empty lines.
+                l
+                for l in output.splitlines()
+                if l  # Filter empty lines.
             ]
         return self._which_cache[cache_key]

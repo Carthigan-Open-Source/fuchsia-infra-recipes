@@ -10,8 +10,7 @@ set -o pipefail
 # available via the user's $PATH.
 if command -v shac > /dev/null; then
     shac_output_path=$(mktemp)
-    # Skip pylint because it's slow.
-    if ! shac check --skip pylint > "$shac_output_path"; then
+    if ! shac check > "$shac_output_path"; then
         # Only print shac's output in case of failure.
         cat "$shac_output_path"
         exit 1

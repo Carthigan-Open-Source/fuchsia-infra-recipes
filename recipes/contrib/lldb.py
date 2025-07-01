@@ -281,7 +281,7 @@ def RunSteps(
         elif should_build_cpython or should_fetch_cpython:
             python3_rpath = "$ORIGIN/../python3/lib"
             if api.platform.is_win:
-                python3_libraries = f"{cpython_install_dir}/libs/{python_major_minor.replace('.','')}.lib"
+                python3_libraries = f"{cpython_install_dir}/libs/{python_major_minor.replace('.', '')}.lib"
             else:
                 python3_libraries = (
                     f"{cpython_install_dir}/lib/lib{python_major_minor}.so.1.0"
@@ -333,7 +333,7 @@ def RunSteps(
                         # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
                         f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{python_major_minor}/site-packages",
                         f"-DPython3_EXECUTABLE={cpython_install_dir / 'bin' / 'python3'}",
-                        f"-DPython3_INCLUDE_DIRS={cpython_install_dir / 'include' /python_major_minor}",
+                        f"-DPython3_INCLUDE_DIRS={cpython_install_dir / 'include' / python_major_minor}",
                     ]
                 )
             if should_fetch_cpython:
@@ -342,8 +342,8 @@ def RunSteps(
                         # This is the path to install the LLDB python packages to relative to the prefix.
                         # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
                         "-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/site-packages",
-                        f"-DPython3_EXECUTABLE={cpython_install_dir /'python.exe' }",
-                        f"-DPython3_INCLUDE_DIRS={cpython_install_dir / 'include' }",
+                        f"-DPython3_EXECUTABLE={cpython_install_dir / 'python.exe'}",
+                        f"-DPython3_INCLUDE_DIRS={cpython_install_dir / 'include'}",
                     ]
                 )
             if api.platform.is_win:
@@ -387,7 +387,7 @@ def RunSteps(
                 [
                     "-DLLDB_HAS_LIBCXX=ON",
                     f"-DLIBCXX_LIBRARY_DIR={toolchain_dir / 'lib'}",
-                    f"-DLIBCXX_GENERATED_INCLUDE_DIR={toolchain_dir / 'include' / 'c++' / 'v1' }",
+                    f"-DLIBCXX_GENERATED_INCLUDE_DIR={toolchain_dir / 'include' / 'c++' / 'v1'}",
                 ]
             )
 

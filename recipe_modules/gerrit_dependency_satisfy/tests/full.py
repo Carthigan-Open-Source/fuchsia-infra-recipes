@@ -238,12 +238,12 @@ def GenTests(api):
 
     def set_satisfied(gerrit_host, parent_change_id, iteration=None):
         return api.step_data(
-            f"{get_step_prefix(gerrit_host,iteration)}.change {parent_change_id}.set Dependencies-Satisfied +1",
+            f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.set Dependencies-Satisfied +1",
         )
 
     def send_comments(gerrit_host, parent_change_id, iteration=None):
         return api.step_data(
-            f"{get_step_prefix(gerrit_host,iteration)}.change {parent_change_id}.send comments",
+            f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.send comments",
         )
 
     yield (

@@ -109,9 +109,9 @@ def RunSteps(api, props):
             step_name="read commit history",
         )
         commits_history = [entry["id"] for entry in output]
-        api.step.empty(f"commit history of {repo_url}").presentation.logs[
-            "stdout"
-        ] = commits_history
+        api.step.empty(f"commit history of {repo_url}").presentation.logs["stdout"] = (
+            commits_history
+        )
         llvm_candidate_commits = api.buildbucket_util.find_common_green_commits(
             builders=props.input_llvm_builders,
             bucket=props.input_llvm_builder_bucket,
@@ -357,30 +357,43 @@ def GenTests(api):
             )
         ],
     )
-    yield api.buildbucket_util.test(
-        "default"
-    ) + default_properties + gitiles_step_data + mock_search_data_rust + mock_search_data_llvm
+    yield (
+        api.buildbucket_util.test("default")
+        + default_properties
+        + gitiles_step_data
+        + mock_search_data_rust
+        + mock_search_data_llvm
+    )
 
-    yield api.buildbucket_util.test(
-        "already_scheduled"
-    ) + default_properties + gitiles_step_data + mock_search_data_rust + mock_search_data_llvm + mock_search_data_prod
+    yield (
+        api.buildbucket_util.test("already_scheduled")
+        + default_properties
+        + gitiles_step_data
+        + mock_search_data_rust
+        + mock_search_data_llvm
+        + mock_search_data_prod
+    )
 
-    yield api.buildbucket_util.test("integration_llvm") + api.properties(
-        input_rust_builders=[
-            "rust-linux-arm64",
-            "rust-linux-x64",
-            "rust-mac-x64",
-            "rust-windows-x64",
-        ],
-        input_rust_builder_bucket="toolchain.ci",
-        llvm_revision="integration",
-        triggers=["rust-prod-trigger"],
-        bucket="prod",
-        rust_repo="https://rust.googlesource.com/rust-lang/rust",
-        start_time_delta_days=0,
-        timeout_secs=3600,
-        build_set_mode=BuildSetMode.RUST,
-    ) + mock_search_data_rust
+    yield (
+        api.buildbucket_util.test("integration_llvm")
+        + api.properties(
+            input_rust_builders=[
+                "rust-linux-arm64",
+                "rust-linux-x64",
+                "rust-mac-x64",
+                "rust-windows-x64",
+            ],
+            input_rust_builder_bucket="toolchain.ci",
+            llvm_revision="integration",
+            triggers=["rust-prod-trigger"],
+            bucket="prod",
+            rust_repo="https://rust.googlesource.com/rust-lang/rust",
+            start_time_delta_days=0,
+            timeout_secs=3600,
+            build_set_mode=BuildSetMode.RUST,
+        )
+        + mock_search_data_rust
+    )
 
     mock_search_data_llvm_rust_integration = (
         api.buildbucket.simulated_multi_predicates_search_results(
@@ -397,19 +410,24 @@ def GenTests(api):
         )
     )
 
-    yield api.buildbucket_util.test("integration_rust") + api.properties(
-        input_llvm_builders=[
-            "clang-linux-arm64",
-            "clang-linux-x64",
-            "clang-mac-x64",
-            "clang-windows-x64",
-        ],
-        input_llvm_builder_bucket="toolchain.ci",
-        rust_revision="integration",
-        triggers=["rust-prod-trigger"],
-        bucket="prod",
-        rust_repo="https://rust.googlesource.com/rust-lang/rust",
-        start_time_delta_days=0,
-        timeout_secs=3600,
-        build_set_mode=BuildSetMode.LLVM,
-    ) + gitiles_step_data + mock_search_data_llvm_rust_integration
+    yield (
+        api.buildbucket_util.test("integration_rust")
+        + api.properties(
+            input_llvm_builders=[
+                "clang-linux-arm64",
+                "clang-linux-x64",
+                "clang-mac-x64",
+                "clang-windows-x64",
+            ],
+            input_llvm_builder_bucket="toolchain.ci",
+            rust_revision="integration",
+            triggers=["rust-prod-trigger"],
+            bucket="prod",
+            rust_repo="https://rust.googlesource.com/rust-lang/rust",
+            start_time_delta_days=0,
+            timeout_secs=3600,
+            build_set_mode=BuildSetMode.LLVM,
+        )
+        + gitiles_step_data
+        + mock_search_data_llvm_rust_integration
+    )

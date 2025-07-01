@@ -1,7 +1,7 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-""" sdk.py - Builds, tests, and uploads SDKs and companion images.
+"""sdk.py - Builds, tests, and uploads SDKs and companion images.
 
 # Execution overview
 
@@ -178,14 +178,14 @@ def RunSteps(api, props):
     bazel_sdk_path = run_bazel_sdk_steps(api, sdk_build)
     rules_fuchsia_path = run_rules_fuchsia_steps(api, sdk_build)
 
-    assert (
-        core_sdk_archive_path or bazel_sdk_path
-    ), "neither a core nor Bazel SDK were built"
+    assert core_sdk_archive_path or bazel_sdk_path, (
+        "neither a core nor Bazel SDK were built"
+    )
 
     if bazel_sdk_path:
-        assert (
-            rules_fuchsia_path
-        ), "rules_fuchsia not present when building the Bazel SDK"
+        assert rules_fuchsia_path, (
+            "rules_fuchsia not present when building the Bazel SDK"
+        )
 
     tools_digests = None
     if props.sdk_override_configs.tool_overrides:
@@ -328,9 +328,9 @@ def run_companion_image_steps(
         except api.step.InfraFailure:
             continue
         for package, digest in cas_digests.items():
-            assert (
-                package not in package_overrides
-            ), f"duplicate overridden package {package}"
+            assert package not in package_overrides, (
+                f"duplicate overridden package {package}"
+            )
             package_overrides[package] = digest
 
     artifact_gcs_buckets = list(

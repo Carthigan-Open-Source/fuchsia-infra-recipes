@@ -88,9 +88,9 @@ def RunSteps(api, props):
                 repo = candidate_repo
                 break
 
-        assert (
-            repo
-        ), f"None of the `integration_repo_options` branch regexes matches {props.target_branch!r}"
+        assert repo, (
+            f"None of the `integration_repo_options` branch regexes matches {props.target_branch!r}"
+        )
 
         https_remote = api.sso.sso_to_https(repo.remote)
 
@@ -136,9 +136,9 @@ def RunSteps(api, props):
         )
         # If this happens, it means something went wrong with the previous
         # cherry-pick.
-        assert (
-            release_version
-        ), f"{props.target_branch} branch HEAD is missing a version tag"
+        assert release_version, (
+            f"{props.target_branch} branch HEAD is missing a version tag"
+        )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
                 summary_markdown=(

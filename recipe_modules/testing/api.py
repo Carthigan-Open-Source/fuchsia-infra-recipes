@@ -390,8 +390,7 @@ class FuchsiaTestResults:
                 ok_ret="any",
                 stdout=self._api.raw_io.output_text(
                     # Write to the results_dir so it gets uploaded to ResultDB.
-                    leak_to=self.results_dir
-                    / output_file
+                    leak_to=self.results_dir / output_file
                 ),
                 step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
                     "triage info"
@@ -779,9 +778,9 @@ class TestingApi(recipe_api.RecipeApi):
             self.m.file.ensure_directory("create test results dir", test_results_dir)
             return test_results_dir
 
-        assert (
-            test_results_path
-        ), f"test results not found amongst outputs of task {task_result.name}: {task_result.outputs}"
+        assert test_results_path, (
+            f"test results not found amongst outputs of task {task_result.name}: {task_result.outputs}"
+        )
         self.m.file.move(step_name, source=test_results_path, dest=test_results_dir)
 
         # This is only needed for the recipe tests. file.listdir() doesn't mock the

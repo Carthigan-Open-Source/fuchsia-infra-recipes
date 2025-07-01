@@ -95,9 +95,9 @@ def RunSteps(api):
             packages=packages,
             platforms=platforms,
         )
-        assert (
-            expanded_packages == expected_packages
-        ), f"expected {expected_packages}, got {expanded_packages}"
+        assert expanded_packages == expected_packages, (
+            f"expected {expected_packages}, got {expanded_packages}"
+        )
 
 
 def GenTests(api):

@@ -204,7 +204,7 @@ def GenTests(api):
     def summary(*, newly_set: int, already_set: int):
         res = api.post_process(
             post_process.MustRun,
-            f"newly set refs on {newly_set} " f"package{'' if newly_set == 1 else 's'}",
+            f"newly set refs on {newly_set} package{'' if newly_set == 1 else 's'}",
         )
         res += api.post_process(
             post_process.MustRun,

@@ -20,7 +20,7 @@ class CPython(ExternalProject):
     @cached_property
     def python_major_minor(self):
         return (
-            f'python{".".join(REVISION.rsplit("/", maxsplit=1)[1][1:].split(".")[:2])}'
+            f"python{'.'.join(REVISION.rsplit('/', maxsplit=1)[1][1:].split('.')[:2])}"
         )
 
     def build(

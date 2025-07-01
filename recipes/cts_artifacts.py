@@ -79,16 +79,24 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(InputProperties(**props))
 
-    yield api.buildbucket_util.test(
-        "milestone",
-        repo="integration",
-        git_ref="refs/heads/releases/f5",
-    ) + properties() + api.release.ref_to_release_version("releases/5.20210102.3.1")
-    yield api.buildbucket_util.test(
-        "canary",
-        repo="integration",
-        git_ref="refs/heads/releases/canary",
-    ) + properties() + api.release.ref_to_release_version("releases/5.20210102.3.1")
+    yield (
+        api.buildbucket_util.test(
+            "milestone",
+            repo="integration",
+            git_ref="refs/heads/releases/f5",
+        )
+        + properties()
+        + api.release.ref_to_release_version("releases/5.20210102.3.1")
+    )
+    yield (
+        api.buildbucket_util.test(
+            "canary",
+            repo="integration",
+            git_ref="refs/heads/releases/canary",
+        )
+        + properties()
+        + api.release.ref_to_release_version("releases/5.20210102.3.1")
+    )
 
     yield api.buildbucket_util.test("ci", repo="fuchsia") + properties()
     yield api.buildbucket_util.test("cq", tryjob=True, repo="fuchsia") + properties()

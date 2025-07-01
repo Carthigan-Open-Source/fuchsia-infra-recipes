@@ -91,77 +91,102 @@ def GenTests(api):
         ),
     )
 
-    yield api.test(
-        "path_in_repos",
-    ) + api.properties(input_properties) + api.auto_roller.success() + api.step_data(
-        "read repos list",
-        api.file.read_json({"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}),
-    ) + api.path.exists(
-        api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
-    ) + api.buildbucket.simulated_get(
-        {
-            "input": {
-                "gitiles_commit": {
-                    "host": "fuchsia.googlesource.com",
-                    "project": "fuchsia",
-                }
-            }
-        }
-    )
-
-    yield api.test(
-        "path_not_in_repos",
-    ) + api.properties(input_properties) + api.auto_roller.success() + api.step_data(
-        "read repos list", api.file.read_json({})
-    ) + api.path.exists(
-        api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
-    ) + api.buildbucket.simulated_get(
-        {
-            "input": {
-                "gitiles_commit": {
-                    "host": "fuchsia.googlesource.com",
-                    "project": "fuchsia",
-                }
-            }
-        }
-    )
-
-    yield api.test(
-        "rollers_textproto_file_not_found",
-    ) + api.properties(input_properties) + api.step_data(
-        "read repos list",
-        api.file.read_json({"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}),
-    ) + api.auto_roller.success() + api.buildbucket.simulated_get(
-        {
-            "input": {
-                "gitiles_commit": {
-                    "host": "fuchsia.googlesource.com",
-                    "project": "fuchsia",
-                }
-            }
-        }
-    )
-
-    yield api.test(
-        "no_input_gitiles_commit_present",
-    ) + api.properties(input_properties) + api.step_data(
-        "read repos list",
-        api.file.read_json(
+    yield (
+        api.test("path_in_repos")
+        + api.properties(input_properties)
+        + api.auto_roller.success()
+        + api.step_data(
+            "read repos list",
+            api.file.read_json(
+                {"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}
+            ),
+        )
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
+        )
+        + api.buildbucket.simulated_get(
             {
-                "https://fuchsia.googlesource.com/boards/emac": "fuchsia.googlesource.com/boards-emac/rollers.json"
+                "input": {
+                    "gitiles_commit": {
+                        "host": "fuchsia.googlesource.com",
+                        "project": "fuchsia",
+                    }
+                }
             }
-        ),
-    ) + api.path.exists(
-        api.path.start_dir.joinpath("fuchsia-boards-emac", "rollers.textproto")
-    ) + api.auto_roller.success()
+        )
+    )
 
-    yield api.test(
-        "no_input_gitiles_commit_present_and_no_rollers_textproto_file_present",
-    ) + api.properties(input_properties) + api.step_data(
-        "read repos list",
-        api.file.read_json(
+    yield (
+        api.test("path_not_in_repos")
+        + api.properties(input_properties)
+        + api.auto_roller.success()
+        + api.step_data("read repos list", api.file.read_json({}))
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
+        )
+        + api.buildbucket.simulated_get(
             {
-                "https://fuchsia.googlesource.com/boards/emac": "fuchsia.googlesource.com/boards-emac/rollers.json"
+                "input": {
+                    "gitiles_commit": {
+                        "host": "fuchsia.googlesource.com",
+                        "project": "fuchsia",
+                    }
+                }
             }
-        ),
-    ) + api.auto_roller.success()
+        )
+    )
+
+    yield (
+        api.test("rollers_textproto_file_not_found")
+        + api.properties(input_properties)
+        + api.step_data(
+            "read repos list",
+            api.file.read_json(
+                {"https://fuchsia.googlesource.com/fuchsia": "/fuchsia"}
+            ),
+        )
+        + api.auto_roller.success()
+        + api.buildbucket.simulated_get(
+            {
+                "input": {
+                    "gitiles_commit": {
+                        "host": "fuchsia.googlesource.com",
+                        "project": "fuchsia",
+                    }
+                }
+            }
+        )
+    )
+
+    yield (
+        api.test("no_input_gitiles_commit_present")
+        + api.properties(input_properties)
+        + api.step_data(
+            "read repos list",
+            api.file.read_json(
+                {
+                    "https://fuchsia.googlesource.com/boards/emac": "fuchsia.googlesource.com/boards-emac/rollers.json"
+                }
+            ),
+        )
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-boards-emac", "rollers.textproto")
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        api.test(
+            "no_input_gitiles_commit_present_and_no_rollers_textproto_file_present"
+        )
+        + api.properties(input_properties)
+        + api.step_data(
+            "read repos list",
+            api.file.read_json(
+                {
+                    "https://fuchsia.googlesource.com/boards/emac": "fuchsia.googlesource.com/boards-emac/rollers.json"
+                }
+            ),
+        )
+        + api.auto_roller.success()
+    )

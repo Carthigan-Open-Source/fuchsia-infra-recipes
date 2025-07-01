@@ -56,5 +56,4 @@ class Roll(roll_commit_message_api.BaseRoll):
 
 
 class RollCommitMessageTestApi(recipe_test_api.RecipeTestApi):
-
     Roll = Roll

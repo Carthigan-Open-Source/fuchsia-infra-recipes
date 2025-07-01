@@ -117,13 +117,13 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             if dry_run:
                 return cipd_pin.instance_id
 
-            assert (
-                len(search_tag) >= 1
-            ), "search_tag must contain at least one (key: value) pair to search for."
+            assert len(search_tag) >= 1, (
+                "search_tag must contain at least one (key: value) pair to search for."
+            )
             for search_tag_key, search_tag_value in search_tag.items():
-                assert (
-                    search_tag_value
-                ), f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"
+                assert search_tag_value, (
+                    f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"
+                )
                 cipd_pins = self.m.cipd.search(
                     pkg_name,
                     f"{search_tag_key}:{search_tag_value}",

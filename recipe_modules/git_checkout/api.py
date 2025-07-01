@@ -51,9 +51,9 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 'git submodule update'.
         """
         if ignore_build_input:
-            assert (
-                not revision
-            ), "it's redundant to set both ignore_build_input and revision"
+            assert not revision, (
+                "it's redundant to set both ignore_build_input and revision"
+            )
             revision = "main"
 
         repo = self.m.sso.sso_to_https(repo)

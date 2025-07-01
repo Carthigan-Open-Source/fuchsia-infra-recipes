@@ -1,78 +1,10 @@
-[tool.black]
-target-version = ['py311']
-include = '\.pyi?$'
-exclude = '''
-# Start regex with a forward slash so that black will only ignore these files
-# if they're in the root of the repo.
-^/(
-  (
-    (
-        \.eggs
-      | \.git
-      | \.mypy_cache
-      | \.venv
-      | \.recipe_deps
-    )/
-    # recipes.py is vendored from upstream recipe engine, so we want to keep it
-    # identical to upstream.
-    | recipes.py
-  )
-)
-'''
-
-[tool.pylint."messages control"]
-disable = [
-  "broad-exception-caught",
-  "broad-exception-raised",
-  # keep-sorted start
-  "consider-using-f-string",
-  # Many false positives.
-  "duplicate-code",
-  # Annoying to warn about TODOs.
-  "fixme",
-  # pylint can't evaluate recipe imports.
-  "import-error",
-  # RunSteps can optionally return a RawResult object, but most often has no
-  # return.
-  "inconsistent-return-statements",
-  "invalid-name",
-  "line-too-long",
-  # Recipes are short-lived so it's ok to use unbounded caches.
-  "method-cache-max-size-none",
-  "missing-class-docstring",
-  "missing-function-docstring",
-  "missing-module-docstring",
-  "no-else-break",
-  "no-else-continue",
-  "no-else-raise",
-  "no-else-return",
-  # Too many false positives.
-  "possibly-used-before-assignment",
-  "protected-access",
-  "raise-missing-from",
-  "redundant-keyword-arg",
-  "too-few-public-methods",
-  "too-many-arguments",
-  "too-many-branches",
-  "too-many-instance-attributes",
-  "too-many-lines",
-  "too-many-locals",
-  "too-many-statements",
-  "too-many-public-methods",
-  "too-many-return-statements",
-  "unnecessary-lambda-assignment",
-  "unspecified-encoding",
-  "use-dict-literal",
-  "use-maxsplit-arg",
-]
-
 [tool.ruff]
 exclude = [
   # The root recipes.py file is vendored from the upstream recipe engine as-is
   # and should not be modified.
   "./recipes.py",
 ]
-target-version = "py38"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [
@@ -101,5 +33,7 @@ ignore = [
   "C408",
   # Allow % and .format() instead of f-strings.
   "UP031", "UP032",
+  # Deprecated rule.
+  "UP038",
 ]
 dummy-variable-rgx = "^(_.*|api)$"
