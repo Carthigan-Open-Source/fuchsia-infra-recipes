@@ -237,7 +237,7 @@ def RunSteps(
             cl_notify_option="NONE",
             cc_emails=["foo@google.com"],
             reviewer_emails=["bar@google.com"],
-            hashtags=["hashtag"],
+            hashtags=["hashtag_*[]"],
         )
 
         # Atomically push multiple refs with additional options.

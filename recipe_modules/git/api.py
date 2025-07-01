@@ -829,6 +829,16 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
+    def escape_string(self, x: str) -> str:
+        """Escape a string for use with the message= or hashtag= push options.
+
+        For more see
+        https://gerrit-review.googlesource.com/Documentation/user-upload.html#patch_set_description
+        """
+        for ch in "%^@.,~-+_:/!'\"[](){}":
+            x = x.replace(ch, f"%{ord(ch):02x}")
+        return x.replace(" ", "_")
+
     Notify = (
         Literal["NONE"] | Literal["OWNER"] | Literal["OWNER_REVIEWERS"] | Literal["ALL"]
     )
@@ -872,7 +882,7 @@ class GitApi(recipe_api.RecipeApi):
         if reviewer_emails:
             gerrit_options.extend(f"r={r}" for r in reviewer_emails)
         if hashtags:
-            gerrit_options.extend(f"hashtag={h}" for h in hashtags)
+            gerrit_options.extend(f"hashtag={self.escape_string(h)}" for h in hashtags)
         push_ref = f"HEAD:refs/for/{upstream_ref}"
         if gerrit_options:
             push_ref += "%" + ",".join(gerrit_options)
