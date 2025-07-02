@@ -15,11 +15,4 @@ message InputProperties {
 
   // Gerrit query to determine eligible changes.
   string query = 3;
-
-  // TODO(danikay): Delete dirs and labels once builders transition to using query
-  // List of directories to check for eligible changes in.
-  repeated string dirs = 4;
-
-  // Labels to narrow down list of eligible changes
-  repeated string labels = 5;
 }
