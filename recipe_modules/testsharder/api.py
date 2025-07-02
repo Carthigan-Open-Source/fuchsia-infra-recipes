@@ -100,6 +100,9 @@ class Shard:
     # local build artifacts.
     build_metadata = attr.ib(factory=dict)
 
+    # Whether to use TCG instead of KVM for emulator shards.
+    use_tcg = attr.ib(type=bool, default=False)
+
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
@@ -128,6 +131,7 @@ class Shard:
             relative_cwd=jsond.get("relative_cwd", ""),
             tests_json=jsond.get("tests_json", ""),
             build_metadata=jsond.get("build_metadata", {}),
+            use_tcg=jsond.get("use_tcg", False),
         )
 
     @property

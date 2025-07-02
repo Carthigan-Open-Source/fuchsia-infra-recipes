@@ -163,7 +163,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         ]
 
         is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
-        test_bot_cpu = self._bot_cpu_type(shard, build_results, test_spec)
+        test_bot_cpu = self._bot_cpu_type(shard, build_results)
 
         is_linux = not shard.os or shard.os.lower() == "linux"
         ensure_file = self.m.cipd.EnsureFile()
@@ -290,7 +290,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "vbmeta_metadata": shard.gpt_uefi_disk.get(
                             "vbmeta_key_metadata_path", ""
                         ),
-                        "kvm": not test_spec.use_tcg,
+                        "kvm": not shard.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup
                         # case, this being used for executing tests at that level;
@@ -471,7 +471,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         self,
         shard,
         build_results,
-        test_spec,
     ):
         # Determine what system architecture we want this test task to run on.
         # First, pure host tests should always run on the architecture of the
@@ -494,7 +493,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # fully emulate hardware, in which case we'd rather that run on big x64
         # machines (since we don't have any riscv64 hardware capable of running
         # that workload).
-        if test_spec.use_tcg:
+        if shard.use_tcg:
             return "x64"
         return build_results.set_metadata.target_arch
 

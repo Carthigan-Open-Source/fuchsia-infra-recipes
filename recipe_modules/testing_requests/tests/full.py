@@ -207,6 +207,7 @@ def RunSteps(
             relative_cwd="out/not-default",
             tests_json="NAME_tests.json",
             base_command=["./linux_x64/botanist", "run"],
+            use_tcg=use_tcg,
         ),
         api.testsharder.Shard(
             "NAME2",
@@ -231,6 +232,7 @@ def RunSteps(
             relative_cwd="out/not-default",
             tests_json="NAME2_tests.json",
             base_command=["./linux_x64/botanist", "run"],
+            use_tcg=use_tcg,
         ),
     )
     task_requests = api.testing_requests.task_requests(
