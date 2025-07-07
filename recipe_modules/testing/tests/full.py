@@ -154,7 +154,7 @@ def GenTests(api):
         "benchmark.catapult_json",
     ]
 
-    def test_task_data(*shard_names, **kwargs):  # pylint: disable=invalid-name
+    def test_task_data(*shard_names, **kwargs):
         iteration = kwargs.pop("iteration", 0)
         assert not kwargs
         results = []

@@ -25,8 +25,6 @@ ignore = [
   "B904",
   # Allow functools.cache usage.
   "B019",
-  # Allow useless expressions, for recipe unit testing.
-  "B018",
   # Allow `assert False`.
   "B011",
   # Allow set() instead of {}, for readability.

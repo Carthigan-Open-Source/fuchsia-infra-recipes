@@ -629,7 +629,6 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    # pylint: disable-next=redefined-builtin
     def test_step_data(id="610", failure=False, skip_download_step=False):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]

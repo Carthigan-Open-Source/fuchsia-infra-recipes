@@ -389,7 +389,6 @@ def generate_env(args):
             print("{}={}".format(key, val).replace("\\", "/"))
 
 
-# pylint: disable=unused-argument
 def generate_runtimes_spec(args):
     """
     Unused argument `args` required to preserve usage pattern:

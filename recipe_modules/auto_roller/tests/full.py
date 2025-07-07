@@ -42,7 +42,7 @@ def RunSteps(api, props):
         commit_message="hello world!",
     )
     if change:  # For code coverage.
-        change.revision  # pylint: disable=pointless-statement
+        change.revision  # noqa: B018
 
     return api.auto_roller.raw_result(change)
 

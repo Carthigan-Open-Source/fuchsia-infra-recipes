@@ -48,8 +48,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
 
     BuilderStatus = BuilderStatus
 
-    # functools.cache was added in Python 3.9.
-    @functools.cache  # pylint: disable=no-member
+    @functools.cache
     def _buildbucket_config(self, project: str):
         return self.m.luci_config.buildbucket(project=project)
 
@@ -102,7 +101,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         ),
         assume_existence: bool = False,
         fields: Sequence[str] | None = None,
-    ) -> BuilderStatus:  # pylint: disable=undefined-variable
+    ) -> BuilderStatus:
         """Returns the most recent n builds that match the given criteria.
 
         Args:

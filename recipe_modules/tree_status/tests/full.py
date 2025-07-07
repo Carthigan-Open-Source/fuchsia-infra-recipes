@@ -20,7 +20,7 @@ PROPERTIES = {
 
 def RunSteps(api, check_for_collisions):
     status = api.tree_status.get(tree_name=TREE_NAME)
-    status.open  # pylint: disable=pointless-statement
+    status.open  # noqa: B018
 
     last_status = None
     if check_for_collisions:

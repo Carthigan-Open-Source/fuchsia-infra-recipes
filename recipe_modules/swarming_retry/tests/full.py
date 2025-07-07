@@ -122,7 +122,6 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
         super().__init__(request, api, **kwargs)
 
 
-# pylint: disable=invalid-name
 def RunSteps(
     api,
     full,
@@ -141,7 +140,7 @@ def RunSteps(
         "infra_failure": InfraFailureTask,
     }
 
-    _create_task = task_types[task_type]  # pylint: disable=invalid-name
+    _create_task = task_types[task_type]
 
     if full:
         tasks = [
@@ -174,7 +173,7 @@ def RunSteps(
     )
 
 
-def GenTests(api):  # pylint: disable=invalid-name
+def GenTests(api):
     test_api = api.swarming_retry
 
     yield (

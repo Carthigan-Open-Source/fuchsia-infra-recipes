@@ -70,7 +70,7 @@ class GoApi(recipe_api.RecipeApi):
             # steps don't pollute the top level.
             with self.m.linux_sdk():
                 pass
-            self._clang  # pylint: disable=pointless-statement
+            self._clang  # noqa: B018
 
             return self.m.cipd_ensure(
                 self.resource("go/cipd.ensure"),

@@ -50,17 +50,15 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         skip_unaffected_tests=True,
     )
 
-    # pylint: disable=pointless-statement
     for shard in shards:
-        shard.dimensions
+        shard.dimensions  # noqa: B018
         api.step.empty(str(shard.device_type))
-        shard.os
-        shard.targets_fuchsia
+        shard.os  # noqa: B018
+        shard.targets_fuchsia  # noqa: B018
         if disabled_device_types:
             assert shard.device_type not in disabled_device_types, (
                 f"shard has OS: {shard.os} and device_type: {shard.device_type}"
             )
-    # pylint: enable=pointless-statement
 
 
 def should_skip_unittests():

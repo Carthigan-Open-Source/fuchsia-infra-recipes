@@ -206,7 +206,7 @@ def common_package_prefix(packages):
     """
     split_packages = [p.split("/") for p in packages]
     longest_package = max(split_packages, key=len)
-    for i in range(len(longest_package)):  # pylint: disable=consider-using-enumerate
+    for i in range(len(longest_package)):
         for split_package in split_packages:
             if i >= len(split_package) or split_package[i] != longest_package[i]:
                 return "/".join(split_package[:i])

@@ -25,7 +25,7 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     # Invoking _does_builder_exist directly for coverage.
     this_builder = api.buildbucket.build.builder
-    api.builder_status._does_builder_exist(  # pylint: disable=protected-access
+    api.builder_status._does_builder_exist(
         project=this_builder.project,
         bucket=this_builder.bucket,
         builder=this_builder.builder,
@@ -71,7 +71,7 @@ def RunSteps(api, props):
         pres.links["link"] = builder.link
 
 
-def GenTests(api):  # pylint: disable=invalid-name
+def GenTests(api):
     def props(include_incomplete=True):
         return api.properties(include_incomplete=include_incomplete)
 

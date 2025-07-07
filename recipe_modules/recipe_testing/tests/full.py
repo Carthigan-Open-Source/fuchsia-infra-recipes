@@ -27,7 +27,7 @@ MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):  # pylint: disable=invalid-name
+def RunSteps(api, props):
     recipes_path = api.path.start_dir / "recipe_path"
 
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")
@@ -43,7 +43,7 @@ def RunSteps(api, props):  # pylint: disable=invalid-name
     )
 
 
-def GenTests(api):  # pylint: disable=invalid-name
+def GenTests(api):
     test = api.recipe_testing
 
     project = "fuchsia"

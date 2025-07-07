@@ -60,7 +60,7 @@ def RunSteps(api, props):
         )
 
 
-def GenTests(api):  # pylint: disable=invalid-name
+def GenTests(api):
     def test(name, status="SUCCESS", run_tests=True, projects=(), **props):
         ret = (
             api.test(name, status=status)

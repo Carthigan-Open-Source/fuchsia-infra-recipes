@@ -26,10 +26,10 @@ def main():
     args = parser.parse_args()
 
     if args.file == "-":
-        print(json.dumps(yaml.safe_load(sys.stdin)))  # pylint: disable=no-member
+        print(json.dumps(yaml.safe_load(sys.stdin)))
     else:
         with open(args.file) as f:
-            print(json.dumps(yaml.safe_load(f)))  # pylint: disable=no-member
+            print(json.dumps(yaml.safe_load(f)))
 
 
 if __name__ == "__main__":

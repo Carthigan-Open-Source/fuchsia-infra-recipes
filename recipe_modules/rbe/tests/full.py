@@ -19,8 +19,8 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.rbe.jobs  # pylint: disable=pointless-statement
-    api.rbe.is_supported  # pylint: disable=pointless-statement
+    api.rbe.jobs  # noqa: B018
+    api.rbe.is_supported  # noqa: B018
     with api.rbe(reclient_path=api.path.cleanup_dir / "rbe"):
         # build something using rbe.
         api.step("build", ["echo", "Mission Complete!"])

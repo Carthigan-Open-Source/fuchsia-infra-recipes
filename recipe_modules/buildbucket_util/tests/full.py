@@ -86,14 +86,15 @@ def RunSteps(api):
     )
     api.step.empty("summary", step_text=truncated_summary)
 
-    # pylint: disable=pointless-statement
+    # Allow pointless statements for testing.
+    # ruff: noqa: B018
     api.buildbucket_util.triggering_branch
     api.buildbucket_util.is_dev_environment
     api.buildbucket_util.is_dev_or_try
     api.buildbucket_util.is_shadowed
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.bucket
-    # pylint: enable=pointless-statement
+
     commits = api.buildbucket_util.find_common_green_commits_exact(
         bucket="toolchain.ci",
         builders=[

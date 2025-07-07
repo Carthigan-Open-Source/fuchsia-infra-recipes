@@ -108,12 +108,14 @@ def RunSteps(
     unit_tests(checkout)
     assert checkout.root_dir
     assert checkout.snapshot_file
-    checkout.resultdb_sources  # pylint: disable=pointless-statement
-    checkout.integration_revision  # pylint: disable=pointless-statement
-    checkout.corresponding_internal_integration_revision  # pylint: disable=pointless-statement
-    checkout.release_branch  # pylint: disable=pointless-statement
-    checkout.release_version  # pylint: disable=pointless-statement
-    checkout.remote  # pylint: disable=pointless-statement
+    # Allow pointless statements.
+    # ruff: noqa: B018
+    checkout.resultdb_sources
+    checkout.integration_revision
+    checkout.corresponding_internal_integration_revision
+    checkout.release_branch
+    checkout.release_version
+    checkout.remote
     checkout.list_files()
     checkout.changed_files(base=None)
     checkout.upload_results("artifact_gcs_bucket")

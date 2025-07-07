@@ -124,7 +124,6 @@ def main(filename):
             has_truthy_default = True
 
         if has_truthy_default:
-            # pylint: disable=no-member
             print(
                 f"WARNING: property {prop_name} has default value: {ast.unparse(default)}"
             )

@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-import pipes  # pylint: disable=deprecated-module
+import pipes
 import re
 
 from PB.recipes.fuchsia.contrib.gcc_toolchain import InputProperties

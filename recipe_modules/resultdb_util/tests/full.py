@@ -16,7 +16,7 @@ DEPS = [
 
 def RunSteps(api):
     build_dir = api.path.start_dir
-    api.resultdb_util.resultdb_filename  # pylint: disable=pointless-statement
+    api.resultdb_util.resultdb_filename  # noqa: B018
     with api.resultdb_util.upload_to_resultdb(build_dir):
         api.ninja(
             "tests",

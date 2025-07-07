@@ -1344,7 +1344,6 @@ endif()"""
         for arch in ("intel", "arm") if platform == "linux" else ("intel",):
             for legacy_stage0 in ("_legacy_stage0", ""):
                 for branch in ("main", "upstream/beta"):
-                    # pylint: disable=use-maxsplit-arg
                     test = (
                         api.buildbucket_util.test(
                             f"rust_{arch}_{platform}_{branch.split('/')[-1]}{legacy_stage0}",

@@ -32,7 +32,7 @@ def RunSteps(api):
         ncurses_install_dir,
         zlib_install_dir,
     )
-    dep_libs.cpython.python_major_minor  # pylint: disable=pointless-statement
+    dep_libs.cpython.python_major_minor  # noqa: B018
     dep_libs.zstd.build("x86_64-linux-gnu")
     dep_libs.yasm.build("x86_64-pc-windows-msvc")
     dep_libs.boringssl.build(

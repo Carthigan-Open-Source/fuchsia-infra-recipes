@@ -152,7 +152,6 @@ exec {compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
 
         lib_install_dir = api.path.start_dir / "libs"
         host_cflags = "-O3"
-        # pylint: disable=condition-evals-to-constant
         if api.platform.name != "mac":  # pragma: no cover
             # LTO works for binutils on Linux but fails on macOS.
             host_cflags += " -flto"

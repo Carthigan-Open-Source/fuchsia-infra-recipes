@@ -11,7 +11,6 @@ A hacky script to clean up recipe DEPS:
 - Sort all DEPS lists alphabetically.
 """
 
-# pylint: disable=unspecified-encoding
 from __future__ import annotations
 
 import argparse

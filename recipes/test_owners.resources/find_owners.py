@@ -150,7 +150,7 @@ def load_owners(owners_file):
 
 def load_metadata(metadata_file):
     """Given a METADATA.textproto file, return a bug component ID."""
-    with open(metadata_file) as f:  # pylint: disable=unspecified-encoding
+    with open(metadata_file) as f:
         line = f.read().strip()
         if match := METADATA_COMPONENT_ID_REGEX.match(line):
             return int(match.group("component_id"))
@@ -160,7 +160,6 @@ def load_metadata(metadata_file):
 # Run tests with recipes/test_owners.resources/run_resource_tests.sh
 class TestLoadOwners(unittest.TestCase):
     def setUp(self):
-        # pylint: disable-next=consider-using-with
         self.tempdir = tempfile.TemporaryDirectory("find_owners_tests")
         os.chdir(self.tempdir.name)
 

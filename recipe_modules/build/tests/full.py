@@ -90,7 +90,7 @@ def RunSteps(
         return
 
     # These statements are just for test coverage, so don't lint them.
-    # pylint: disable=pointless-statement
+    # ruff: noqa: B018
     build_results.platform_artifacts
     build_results.boards
     build_results.board_input_bundle_sets
@@ -111,7 +111,6 @@ def RunSteps(
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
         pass
-    # pylint: enable=pointless-statement
 
     build_results.cipd_assembly_artifacts(missing_ok=False)
 

@@ -750,7 +750,7 @@ class _GNResults:
     def __attrs_post_init__(self):
         # Eagerly read in the tools manifest so that it always has the same
         # step name regardless of when the caller first accesses the manifest.
-        self._tools  # pylint: disable=pointless-statement
+        self._tools  # noqa: B018
 
     @property
     def skip_build(self):
