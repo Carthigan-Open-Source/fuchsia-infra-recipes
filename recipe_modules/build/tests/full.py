@@ -5,8 +5,8 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
 from recipe_engine.post_process import DropExpectation
+from recipe_engine.recipe_api import Property
 
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 

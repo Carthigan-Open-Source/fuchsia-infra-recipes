@@ -14,12 +14,14 @@ import attr
 
 from recipe_engine import post_process
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
-    build as build_pb2,
     builder_common as builder_common_pb2,
-    builds_service as builds_service_pb2,
-    common as common_pb2,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties

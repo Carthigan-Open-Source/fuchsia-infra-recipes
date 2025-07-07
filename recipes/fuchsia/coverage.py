@@ -27,13 +27,13 @@ from urllib.parse import urlparse
 
 from google.protobuf import json_format, struct_pb2
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
-    build as build_pb2,
-    common as common_pb2,
 )
-from PB.recipe_engine.result import RawResult
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
+from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )

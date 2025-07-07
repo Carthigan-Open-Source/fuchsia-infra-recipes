@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from recipe_engine import recipe_test_api
+
 from RECIPE_MODULES.fuchsia.buildbucket_util.api import BuildbucketUtilApi
 
 

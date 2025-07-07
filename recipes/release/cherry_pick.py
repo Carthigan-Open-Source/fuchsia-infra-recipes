@@ -22,12 +22,12 @@ from urllib.parse import urlparse
 
 from recipe_engine import post_process
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
-
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.cherry_pick import InputProperties
+
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEPS = [
     "fuchsia/checkout",

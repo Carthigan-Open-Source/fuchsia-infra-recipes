@@ -8,12 +8,11 @@ import contextlib
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
-
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
 AUTOCORRELATOR_HEADER = "This failure may be a false rejection."

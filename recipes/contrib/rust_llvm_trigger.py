@@ -10,13 +10,15 @@ import datetime
 from urllib.parse import urlparse
 
 from google.protobuf import timestamp_pb2
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
-    builds_service as builds_service_pb2,
-    common as common_pb2,
 )
-from PB.recipes.fuchsia.contrib.rust_llvm_trigger import InputProperties, BuildSetMode
-
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipes.fuchsia.contrib.rust_llvm_trigger import BuildSetMode, InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",

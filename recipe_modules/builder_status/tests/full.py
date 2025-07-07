@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime
 
 from recipe_engine import post_process
+
 from PB.recipe_modules.fuchsia.builder_status.tests.full import InputProperties
 
 DEPS = [

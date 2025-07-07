@@ -11,12 +11,13 @@ This recipe fills in those test coverage gaps by running the `checkout` module
 with various build inputs to exercise the important edge cases.
 """
 
+from __future__ import annotations
+
 import difflib
 import re
 from urllib.parse import urlparse
 
-from recipe_engine import config_types
-from recipe_engine import post_process
+from recipe_engine import config_types, post_process
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2

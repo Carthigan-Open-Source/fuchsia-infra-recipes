@@ -33,11 +33,10 @@ SDK (and possibly companion images) are compatible.
 
 from __future__ import annotations
 
-from google.protobuf import json_format
-from google.protobuf import struct_pb2
+from google.protobuf import json_format, struct_pb2
 
-from PB.recipes.fuchsia.sdk import InputProperties
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
+from PB.recipes.fuchsia.sdk import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",

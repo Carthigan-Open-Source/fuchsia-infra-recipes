@@ -8,9 +8,7 @@ from collections.abc import Sequence
 
 from recipe_engine import recipe_test_api
 
-from RECIPE_MODULES.fuchsia.roll_commit_message import (
-    api as roll_commit_message_api,
-)
+from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
 
 
 class Roll(roll_commit_message_api.BaseRoll):

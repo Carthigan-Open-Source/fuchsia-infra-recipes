@@ -8,8 +8,8 @@ import datetime
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
-    common as common_pb2,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
     "fuchsia/buildbucket_util",

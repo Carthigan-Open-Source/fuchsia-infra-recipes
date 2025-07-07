@@ -5,14 +5,14 @@
 
 from __future__ import annotations
 
+from google.protobuf import timestamp_pb2
+
+from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
+from PB.go.chromium.org.luci.cv.api.v0 import service_runs as service_runs_pb
+from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options as gds_options
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
     InputProperties,
 )
-from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options as gds_options
-from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
-from PB.go.chromium.org.luci.cv.api.v0 import service_runs as service_runs_pb
-from google.protobuf import timestamp_pb2
-
 
 DEPS = [
     "fuchsia/gerrit_dependency_satisfy",

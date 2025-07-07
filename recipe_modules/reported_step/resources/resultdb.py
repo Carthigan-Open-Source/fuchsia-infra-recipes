@@ -28,10 +28,11 @@
 
 from __future__ import annotations
 
-import json
 import argparse
+import json
 import os
 import sys
+
 import requests
 
 

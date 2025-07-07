@@ -10,6 +10,7 @@ import itertools
 from urllib.parse import urlparse
 
 import attr
+
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize

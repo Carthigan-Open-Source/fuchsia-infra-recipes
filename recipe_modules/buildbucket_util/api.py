@@ -4,19 +4,21 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict
-from collections.abc import Sequence
 import datetime
 import functools
+from collections import OrderedDict
+from collections.abc import Sequence
 
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
-    build as build_pb2,
     builder_common as builder_common_pb2,
-    builds_service as builds_service_pb2,
-    common as common_pb2,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 

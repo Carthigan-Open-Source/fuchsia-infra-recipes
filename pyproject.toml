@@ -42,3 +42,24 @@ ignore = [
   "UP038",
 ]
 dummy-variable-rgx = "^(_.*|api)$"
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+section-order = [
+  "future",
+  "standard-library",
+  "third-party",
+  "first-party",
+  "recipe_engine",
+  "protos",
+  "recipe_modules",
+  "local-folder",
+]
+# Import future annotations so types can be referenced in type annotations above
+# where they're defined.
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.isort.sections]
+recipe_engine = ["recipe_engine"]
+recipe_modules = ["RECIPE_MODULES"]
+protos = ["PB"]

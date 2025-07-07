@@ -9,6 +9,7 @@ import hashlib
 import attr
 
 from recipe_engine import recipe_api
+
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
 
 # The path to the botanist config on the host.

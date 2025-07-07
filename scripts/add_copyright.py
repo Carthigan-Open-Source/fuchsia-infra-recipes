@@ -5,6 +5,8 @@
 """This script finds all Python recipe files that are missing a copyright
 notice and adds a copyright, modifying the files in-place."""
 
+from __future__ import annotations
+
 import datetime
 import os
 

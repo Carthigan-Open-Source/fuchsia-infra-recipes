@@ -4,8 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine import config_types
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 
 class CMakeApi(recipe_api.RecipeApi):

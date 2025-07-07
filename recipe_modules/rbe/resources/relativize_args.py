@@ -19,10 +19,10 @@ which also comes with unit-tests.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable, Sequence
 import os
 import subprocess
 import sys
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 _SCRIPT_BASENAME = os.path.basename(__file__)

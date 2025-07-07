@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from recipe_engine import recipe_api
 
-
 PLATFORM_TO_TRIPLE = {
     "fuchsia-amd64": "x86_64-fuchsia",
     "fuchsia-arm64": "aarch64-fuchsia",

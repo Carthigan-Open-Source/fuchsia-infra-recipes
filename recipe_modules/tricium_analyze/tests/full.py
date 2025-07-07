@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import textwrap
 
-from recipe_engine.recipe_api import Property
 from recipe_engine.config import List
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build",

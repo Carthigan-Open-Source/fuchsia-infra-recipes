@@ -4,8 +4,7 @@
 
 from __future__ import annotations
 
-from google.protobuf import json_format
-from google.protobuf import struct_pb2
+from google.protobuf import json_format, struct_pb2
 
 from recipe_engine.recipe_api import Property
 

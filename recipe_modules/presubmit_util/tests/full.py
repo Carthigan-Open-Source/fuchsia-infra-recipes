@@ -7,7 +7,7 @@ from __future__ import annotations
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from PB.recipe_modules.fuchsia.presubmit_util.options import Options, DownstreamProject
+from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
 
 DEPS = [
     "fuchsia/auto_roller",

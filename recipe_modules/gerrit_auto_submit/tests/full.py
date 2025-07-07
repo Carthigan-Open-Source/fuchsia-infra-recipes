@@ -8,9 +8,7 @@ import datetime
 
 from google.protobuf import json_format, timestamp_pb2
 
-from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
-    state as state_pb,
-)
+from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
 DEPS = [

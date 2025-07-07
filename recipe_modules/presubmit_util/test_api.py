@@ -9,9 +9,7 @@ from recipe_engine import recipe_test_api
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
-
-from PB.recipe_modules.fuchsia.presubmit_util.options import Options
-from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject
+from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
 
 
 class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):

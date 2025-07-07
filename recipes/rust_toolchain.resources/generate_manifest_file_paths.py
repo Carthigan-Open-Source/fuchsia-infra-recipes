@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
 import argparse
+import os
 import sys
+from pathlib import Path
 
 
 def get_relative_file_paths(manifest_path, pkg_dir):

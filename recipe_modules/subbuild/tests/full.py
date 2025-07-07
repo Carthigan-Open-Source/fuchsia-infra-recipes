@@ -4,8 +4,9 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
 from recipe_engine.config import List
+from recipe_engine.recipe_api import Property
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,

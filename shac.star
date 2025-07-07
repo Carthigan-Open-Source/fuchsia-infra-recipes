@@ -2,10 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-def ruff_format(ctx):
-    tools_dir = _install_tools(ctx)
-
-    py_files = [
+def _get_affected_python_files(ctx):
+    return [
         f
         for f in ctx.scm.affected_files()
         if f.endswith(".py") and
@@ -13,6 +11,11 @@ def ruff_format(ctx):
            # ignored.
            f != "recipes.py"
     ]
+
+def ruff_format(ctx):
+    tools_dir = _install_tools(ctx)
+
+    py_files = _get_affected_python_files(ctx)
     if not py_files:
         return
 
@@ -36,17 +39,34 @@ def ruff_format(ctx):
                 replacements = [res.stdout],
             )
 
+def isort(ctx):
+    """Checks insert sorting using ruff."""
+    tools_dir = _install_tools(ctx)
+
+    py_files = _get_affected_python_files(ctx)
+    if not py_files:
+        return
+
+    res = ctx.os.exec(
+        [
+            tools_dir + "/ruff",
+            "check",
+            "--output-format",
+            "json",
+            "--show-fixes",
+            # Only check import sorting.
+            "--select=I",
+        ] +
+        py_files,
+        ok_retcodes = [0, 1],
+    ).wait()
+
+    _emit_ruff_check_findings(ctx, json.decode(res.stdout))
+
 def ruff_lint(ctx):
     tools_dir = _install_tools(ctx)
 
-    py_files = [
-        f
-        for f in ctx.scm.affected_files()
-        if f.endswith(".py") and
-           # recipes.py is vendored from the recipe engine and should be
-           # ignored.
-           f != "recipes.py"
-    ]
+    py_files = _get_affected_python_files(ctx)
     if not py_files:
         return
 
@@ -60,11 +80,12 @@ def ruff_lint(ctx):
         ] +
         py_files,
         ok_retcodes = [0, 1],
-        # Needs to be able to install deps with vpython.
-        allow_network = True,
     ).wait()
 
-    for finding in json.decode(res.stdout):
+    _emit_ruff_check_findings(ctx, json.decode(res.stdout))
+
+def _emit_ruff_check_findings(ctx, ruff_output_json):
+    for finding in ruff_output_json:
         filepath = finding["filename"]
         if filepath.startswith(ctx.scm.root):
             filepath = filepath[len(ctx.scm.root) + 1:]
@@ -251,6 +272,7 @@ def prohibited_properties(ctx):
             )
 
 shac.register_check(shac.check(ruff_format, formatter = True))
+shac.register_check(shac.check(isort, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(shac.check(proto_field_numbering, formatter = True))
 

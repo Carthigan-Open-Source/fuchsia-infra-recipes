@@ -13,8 +13,8 @@ import argparse
 import errno
 import json
 import os
-import sys
 import shutil
+import sys
 
 
 def main(args):

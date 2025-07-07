@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from recipe_engine import recipe_api
+
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult, TestStatus
 
 # step_name must include all parents steps separated by | (pipe), this is the

@@ -8,6 +8,7 @@ from __future__ import annotations
 import functools
 
 from recipe_engine.post_process import MustRun
+
 from PB.recipes.fuchsia.tricium.tricium import InputProperties
 
 DEPS = [

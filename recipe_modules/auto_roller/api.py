@@ -5,28 +5,28 @@
 from __future__ import annotations
 
 import collections
-from collections.abc import Callable, Mapping, Sequence
 import dataclasses
 import datetime
 import enum
 import itertools
 import re
 import textwrap
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import attr
 
 from recipe_engine import config_types, engine_types, recipe_api, step_data
 
-from RECIPE_MODULES.fuchsia.git import api as git_api
-
-from PB.recipe_engine import result
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
 from PB.go.chromium.org.luci.buildbucket.proto import (
-    build as build_pb,
     builds_service as builds_service_pb,
-    common as common_pb,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
+from PB.recipe_engine import result
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
+
+from RECIPE_MODULES.fuchsia.git import api as git_api
 
 DEFAULT_UPSTREAM_REF = "main"
 

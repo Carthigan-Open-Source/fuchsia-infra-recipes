@@ -5,9 +5,6 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict
-from os import path, getcwd
-from pathlib import Path
 import argparse
 import glob
 import json
@@ -15,6 +12,9 @@ import os
 import platform
 import sys
 import tempfile
+from collections import OrderedDict
+from os import getcwd, path
+from pathlib import Path
 
 DEFAULT_TOOLS = [
     "cargo",

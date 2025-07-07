@@ -36,11 +36,12 @@ from collections.abc import Generator
 
 from google.protobuf import json_format as jsonpb
 
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.infra.build_test_upload.test_manifest import TestManifest
 from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
 from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
 
-from recipe_engine import recipe_api, recipe_test_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [

@@ -4,16 +4,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
 import dataclasses
 import re
+from collections.abc import Callable, Sequence
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
-from RECIPE_MODULES.fuchsia.roll_commit_message import (
-    api as roll_commit_message_api,
-)
+
 from RECIPE_MODULES.fuchsia.git import api as git_api
+from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break

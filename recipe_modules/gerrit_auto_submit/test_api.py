@@ -7,6 +7,7 @@ from __future__ import annotations
 import datetime
 
 from recipe_engine import recipe_test_api
+
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
 
 

@@ -11,9 +11,10 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
+
 from RECIPE_MODULES.fuchsia.validate_lucicfg import (
-    NEW_BUILDERS_IN_CQ_MSG,
     CQ_BUILDERS_DELETED_MSG,
+    NEW_BUILDERS_IN_CQ_MSG,
 )
 
 # lucicfg version used when the `lucicfg_ensure_file` option is not set.

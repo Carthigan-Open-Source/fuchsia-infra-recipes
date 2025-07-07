@@ -5,14 +5,14 @@
 from __future__ import annotations
 
 import collections
-from contextlib import contextmanager
 import functools
 import itertools
 import re
-
-from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
+from contextlib import contextmanager
 
 from recipe_engine import recipe_api
+
+from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 
 Range = collections.namedtuple("Range", "start end")
 

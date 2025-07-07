@@ -8,10 +8,9 @@ from __future__ import annotations
 import datetime
 
 from recipe_engine import post_process
-from PB.go.chromium.org.luci.buildbucket.proto import (
-    build as build_pb2,
-    common as common_pb2,
-)
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.fuchsia.recipe_testing.tests.full import InputProperties
 
 DEPS = [

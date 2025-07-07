@@ -13,9 +13,11 @@ export BUILDER="fuchsia/try:core.x64-asan"
 led get-builder ${BUILDER} | led edit-recipe-bundle | /bin/bash -c $(scripts/led_edit_to_reuse_subbuild.py ${BUILDER}) | led launch
 """
 
+from __future__ import annotations
+
 import json
-import sys
 import subprocess
+import sys
 
 
 def main(argv):

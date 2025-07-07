@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
-from PB.recipes.fuchsia.static_checks import InputProperties
 from PB.infra.metadata import Metadata
+from PB.recipes.fuchsia.static_checks import InputProperties
+
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEPS = [
     "fuchsia/autocorrelator",

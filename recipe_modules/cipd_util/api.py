@@ -10,8 +10,9 @@ from collections.abc import Sequence
 from recipe_engine import config_types, recipe_api
 
 from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
-from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
+
 from RECIPE_MODULES.recipe_engine.cipd.api import InstallMode, Metadata
+from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
 
 
 class HardlinkTree(SymlinkTree):

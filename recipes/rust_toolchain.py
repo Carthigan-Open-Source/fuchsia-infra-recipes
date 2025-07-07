@@ -11,7 +11,7 @@ import re
 import shlex
 from collections import namedtuple
 
-from PB.recipes.fuchsia.rust_toolchain import InputProperties, BuildType
+from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",

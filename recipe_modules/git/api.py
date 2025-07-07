@@ -4,18 +4,17 @@
 
 from __future__ import annotations
 
-from urllib.parse import urlparse
-
 import collections
 import datetime
 import hashlib
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Literal, TypedDict
-from collections.abc import Callable, Sequence
+from urllib.parse import urlparse
+
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
-from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 
 class Author(TypedDict):

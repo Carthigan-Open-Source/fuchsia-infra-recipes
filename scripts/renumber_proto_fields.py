@@ -10,6 +10,8 @@ used to de/serialize JSON-encoding protos, which are only sensitive to field
 names, not field numbers.
 """
 
+from __future__ import annotations
+
 import argparse
 import re
 

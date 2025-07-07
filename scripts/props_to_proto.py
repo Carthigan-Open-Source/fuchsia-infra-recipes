@@ -35,6 +35,8 @@ Limitations:
   manually wrapped to 80 columns.
 """
 
+from __future__ import annotations
+
 import ast
 import dataclasses
 import datetime

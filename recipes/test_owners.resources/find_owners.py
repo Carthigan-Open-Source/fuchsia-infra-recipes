@@ -18,7 +18,6 @@ import sys
 import tempfile
 import unittest
 
-
 # OWNERS file lines that match this regex (a very crude email matcher) will be
 # considered to represent owners.
 OWNER_REGEX = re.compile(r"^\S+@\S+$")

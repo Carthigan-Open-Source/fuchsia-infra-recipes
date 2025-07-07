@@ -8,6 +8,7 @@ Recipe to build GCE images with Packer.
 from __future__ import annotations
 
 import re
+
 from PB.recipes.fuchsia.contrib.salt_packer import InputProperties
 
 DEPS = [

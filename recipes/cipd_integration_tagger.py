@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import enum
 
+from recipe_engine import post_process, recipe_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
-from recipe_engine import post_process, recipe_api
 
 DEPS = [
     "fuchsia/checkout",

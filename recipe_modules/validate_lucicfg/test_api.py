@@ -4,13 +4,14 @@
 
 from __future__ import annotations
 
-from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
-from PB.recipe_modules.fuchsia.validate_lucicfg.options import Options
 from recipe_engine import recipe_test_api
 
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
+from PB.recipe_modules.fuchsia.validate_lucicfg.options import Options
+
 from RECIPE_MODULES.fuchsia.validate_lucicfg import (
-    NEW_BUILDERS_IN_CQ_MSG,
     CQ_BUILDERS_DELETED_MSG,
+    NEW_BUILDERS_IN_CQ_MSG,
 )
 
 

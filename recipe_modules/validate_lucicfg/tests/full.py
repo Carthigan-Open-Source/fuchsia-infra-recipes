@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     project_config as project_config_pb2,
 )

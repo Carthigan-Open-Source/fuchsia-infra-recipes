@@ -13,9 +13,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import sys
-import os.path
 import glob
+import os.path
+import sys
 
 
 def main():

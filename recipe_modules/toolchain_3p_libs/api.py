@@ -9,9 +9,9 @@ from functools import cached_property
 from recipe_engine import recipe_api
 
 from .boringssl import BoringSSL
-from .curl import Curl
 from .cpp_httplib import Cpp_HttpLib
 from .cpython import CPython
+from .curl import Curl
 from .libedit import Libedit
 from .libffi import Libffi
 from .libxml2 import Libxml2

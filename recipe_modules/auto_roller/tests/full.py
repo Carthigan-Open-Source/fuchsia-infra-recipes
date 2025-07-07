@@ -7,14 +7,14 @@ from __future__ import annotations
 
 from recipe_engine import post_process
 
+from PB.go.chromium.org.luci.buildbucket.proto import common
+from PB.recipe_modules.fuchsia.auto_roller.tests.full import InputProperties
+
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_SERVICE_ACCOUNT_DOMAIN,
     FAILED_DRY_RUN_MESSAGES,
     PASSED_DRY_RUN_MESSAGES,
 )
-
-from PB.go.chromium.org.luci.buildbucket.proto import common
-from PB.recipe_modules.fuchsia.auto_roller.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",

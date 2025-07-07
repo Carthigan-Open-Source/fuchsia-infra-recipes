@@ -6,8 +6,8 @@
 
 from __future__ import annotations
 
-import os
 import argparse
+import os
 import string
 
 

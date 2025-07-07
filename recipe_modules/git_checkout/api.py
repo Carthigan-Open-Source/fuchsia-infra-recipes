@@ -4,13 +4,12 @@
 
 from __future__ import annotations
 
-import datetime
-from urllib.parse import urlparse
-
 import contextlib
+import datetime
 import json
 import re
 from collections import namedtuple
+from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 

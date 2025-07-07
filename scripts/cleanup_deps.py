@@ -10,7 +10,9 @@ A hacky script to clean up recipe DEPS:
 - Ensure all deps are prefixed with a repo name (e.g. "fuchsia").
 - Sort all DEPS lists alphabetically.
 """
+
 # pylint: disable=unspecified-encoding
+from __future__ import annotations
 
 import argparse
 import ast

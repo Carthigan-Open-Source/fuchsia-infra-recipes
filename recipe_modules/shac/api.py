@@ -9,8 +9,8 @@ import functools
 
 from recipe_engine import config_types, recipe_api
 
-from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
+from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
 # Keep in sync with the Aye-Aye configs; see http://cl/744779279.
 #
