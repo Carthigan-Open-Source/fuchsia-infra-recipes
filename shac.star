@@ -56,6 +56,7 @@ def ruff_lint(ctx):
             "check",
             "--output-format",
             "json",
+            "--show-fixes",
         ] +
         py_files,
         ok_retcodes = [0, 1],
@@ -67,13 +68,14 @@ def ruff_lint(ctx):
         filepath = finding["filename"]
         if filepath.startswith(ctx.scm.root):
             filepath = filepath[len(ctx.scm.root) + 1:]
-        start_loc, end_loc = finding["location"], finding["end_location"]
 
-        # TODO(olivernewman): Shac doesn't allow this, but it's actually valid
-        # when inserting text without replacing anything. Update shac to support
-        # the case where the start and end locations are equal.
-        if end_loc == start_loc:
-            end_loc["column"] += 1
+        replacements = None
+        if finding.get("fix") and len(finding["fix"].get("edits", [])) == 1:
+            edit = finding["fix"]["edits"][0]
+            start_loc, end_loc = edit["location"], edit["end_location"]
+            replacements = [edit["content"]]
+        else:
+            start_loc, end_loc = finding["location"], finding["end_location"]
 
         ctx.emit.finding(
             filepath = filepath,
@@ -83,7 +85,7 @@ def ruff_lint(ctx):
             col = start_loc["column"],
             end_line = end_loc["row"],
             end_col = end_loc["column"],
-            # TODO(olivernewman): Also pass through `replacements`.
+            replacements = replacements,
         )
 
 def proto_format(ctx):
