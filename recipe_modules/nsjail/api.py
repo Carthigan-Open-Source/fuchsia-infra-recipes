@@ -50,6 +50,10 @@ class NsjailCmdBuilder:
             # Disable rlimits because our builds are single-tenant and can
             # safely use all of the system resources.
             "--disable_rlimits",
+            # Create tmpfs at /dev/shm. It seems that Python's multiprocessing
+            # module relies on it for IPC in Debian 12.
+            "--mount",
+            "none:/dev/shm:tmpfs:",
             # Increase the time limit to 12 hours.
             "--time_limit",
             "43200",
