@@ -91,6 +91,11 @@ class ShacApi(recipe_api.RecipeApi):
             )
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
+            if not step.proto.output:  # pragma: no cover
+                # Some internal error must have happened that caused the checks
+                # to fail fatally in such a way that they didn't even report
+                # results.
+                raise self.m.step.StepFailure("Checks failed")
 
         with self.m.step.nest("report shac findings"):
             findings, errors_by_check = self._convert_findings(step.proto.output, root)
