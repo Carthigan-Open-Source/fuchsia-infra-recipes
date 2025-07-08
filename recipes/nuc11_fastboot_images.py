@@ -1,0 +1,83 @@
+# Copyright 2025 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for uploading nuc11 images to CIPD paths
+fuchsia_internal/infra/images/nuc11/gpt.bin and
+fuchsia_internal/infra/images/nuc11/bootx64_glb.efi.
+"""
+
+from __future__ import annotations
+
+from PB.recipes.fuchsia.nuc11_fastboot_images import InputProperties
+
+DEPS = [
+    "fuchsia/build",
+    "fuchsia/checkout",
+    "fuchsia/cipd_util",
+    "recipe_engine/file",
+    "recipe_engine/properties",
+]
+
+PROPERTIES = InputProperties
+
+
+def RunSteps(api, props):
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+    )
+
+    build_results = api.build.with_options(
+        checkout=checkout, fint_params_path=props.fint_params_path
+    )
+
+    fastboot_images_path = build_results.build_dir.joinpath(
+        "nuc11_fastboot_images_location.json"
+    )
+    paths_json = api.file.read_json(
+        "read fastboot images paths json", fastboot_images_path
+    )
+
+    gpt_bin_path = (build_results.build_dir / paths_json["gpt_bin_path"]).parent
+    fastboot_tcp_gbl_path = (
+        build_results.build_dir / paths_json["fastboot_tcp_gbl_path"]
+    ).parent
+    # Upload gpt.bin to cipd
+    api.cipd_util.upload_package(
+        pkg_name="gpt.bin",
+        pkg_root=gpt_bin_path,
+        pkg_paths=[gpt_bin_path],
+        search_tag={"git_revision": checkout.integration_revision},
+        repository=props.remote,
+        name="fuchsia_internal/images/nuc11/gpt.bin",
+    )
+
+    # Upload bootx64_glb.efi to cipd
+    api.cipd_util.upload_package(
+        pkg_name="bootx64_glb.efi",
+        pkg_root=fastboot_tcp_gbl_path,
+        pkg_paths=[fastboot_tcp_gbl_path],
+        search_tag={"git_revision": checkout.integration_revision},
+        repository=props.remote,
+        name="fuchsia_internal/images/nuc11/bootx64_glb.efi",
+    )
+
+
+def GenTests(api):
+    yield (
+        api.test("basic")
+        + api.properties(
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            manifest="minimal",
+            fint_params_path="specs/nuc11-images.textproto",
+        )
+        + api.step_data(
+            "read fastboot images paths json",
+            api.file.read_json(
+                {
+                    "gpt_bin_path": "src/firmware/gigaboot/boards/nuc/gpt.bin",
+                    "fastboot_tcp_gbl_path": "prebuilt/images/bootx64_gbl.efi",
+                }
+            ),
+        )
+    )
