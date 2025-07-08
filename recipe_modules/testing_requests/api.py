@@ -250,20 +250,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # EMU and non-EMU tasks all use the same serial log name and directory
             # so add it to the expected outputs for all tasks that target Fuchsia.
             outputs.append(self.SERIAL_LOG_DIR)
-            # We expect the serial log and directory to be in the swarming task
+            # We expect the serial log directory to be in the swarming task
             # root directory, but the botanist command is run within
             # relative_cwd, so the path provided to botanist should be relative
             # to the relative_cwd.
-            serial_log_path = self.m.path.relpath(
-                self.SERIAL_LOG_DIR + "/serial_log.txt",
-                relative_cwd,
-            )
             serial_log_dir = self.m.path.relpath(self.SERIAL_LOG_DIR, relative_cwd)
 
-            # In the emulator case where we don't need to read/write to serial,
-            # serial output is redirected to a file through the qemu config.
-            if not is_emu_type or need_serial:
-                cmd.extend(["-serial-log-dir", serial_log_dir])
+            cmd.extend(["-serial-log-dir", serial_log_dir])
 
             if need_ssh:
                 # We expect the syslogs to be in the swarming task root
@@ -303,7 +296,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "fvm_tool": register_tool("fvm") if not shard.netboot else "",
                         # Used to embed the ssh key into the zbi.
                         "zbi_tool": register_tool("zbi"),
-                        "logfile": serial_log_path if not need_serial else "",
                     }
                 ]
 
