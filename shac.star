@@ -20,16 +20,43 @@ def ruff_format(ctx):
         return
 
     original_contents = {}
-    procs = {}
+
+    # First run `ruff check --fix --select=I` to sort imports, which `ruff
+    # format` doesn't support.
+    isort_procs = {}
     for filepath in py_files:
         original = str(ctx.io.read_file(filepath))
         original_contents[filepath] = original
-        procs[filepath] = ctx.os.exec(
-            [tools_dir + "/ruff", "format", "-"],
+        isort_procs[filepath] = ctx.os.exec(
+            [
+                tools_dir + "/ruff",
+                "check",
+                "--fix",
+                # Only check import sorting.
+                "--select=I",
+                "--stdin-filename",
+                filepath,
+                "-",
+            ],
             stdin = original,
         )
 
-    for filepath, proc in procs.items():
+    # Then run `ruff format`.
+    format_procs = {}
+    for filepath, proc in isort_procs.items():
+        res = proc.wait()
+        format_procs[filepath] = ctx.os.exec(
+            [
+                tools_dir + "/ruff",
+                "format",
+                "--stdin-filename",
+                filepath,
+                "-",
+            ],
+            stdin = res.stdout,
+        )
+
+    for filepath, proc in format_procs.items():
         res = proc.wait()
         original = original_contents[filepath]
         if res.stdout != original:
@@ -38,30 +65,6 @@ def ruff_format(ctx):
                 level = "error",
                 replacements = [res.stdout],
             )
-
-def isort(ctx):
-    """Checks insert sorting using ruff."""
-    tools_dir = _install_tools(ctx)
-
-    py_files = _get_affected_python_files(ctx)
-    if not py_files:
-        return
-
-    res = ctx.os.exec(
-        [
-            tools_dir + "/ruff",
-            "check",
-            "--output-format",
-            "json",
-            "--show-fixes",
-            # Only check import sorting.
-            "--select=I",
-        ] +
-        py_files,
-        ok_retcodes = [0, 1],
-    ).wait()
-
-    _emit_ruff_check_findings(ctx, json.decode(res.stdout))
 
 def ruff_lint(ctx):
     tools_dir = _install_tools(ctx)
@@ -82,10 +85,7 @@ def ruff_lint(ctx):
         ok_retcodes = [0, 1],
     ).wait()
 
-    _emit_ruff_check_findings(ctx, json.decode(res.stdout))
-
-def _emit_ruff_check_findings(ctx, ruff_output_json):
-    for finding in ruff_output_json:
+    for finding in json.decode(res.stdout):
         filepath = finding["filename"]
         if filepath.startswith(ctx.scm.root):
             filepath = filepath[len(ctx.scm.root) + 1:]
@@ -272,7 +272,6 @@ def prohibited_properties(ctx):
             )
 
 shac.register_check(shac.check(ruff_format, formatter = True))
-shac.register_check(shac.check(isort, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(shac.check(proto_field_numbering, formatter = True))
 
