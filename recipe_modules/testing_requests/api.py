@@ -18,8 +18,6 @@ BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
 BOTANIST_LOG_LEVEL = "debug"
-# Name of image manifest produced by the build.
-IMAGES_JSON = "images.json"
 # Name of product bundles manifest produced by the build.
 PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
@@ -402,7 +400,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             catapult_dashboard_bot=test_spec.catapult_dashboard_bot,
             release_branch=build_results.checkout.release_branch,
             release_version=build_results.checkout.release_version,
-            image_manifest=IMAGES_JSON,
             llvm_symbolizer_path=(
                 # Relevant for automatic symbolization of things running on
                 # host. Only the x64 variation is available in the checkout and
@@ -410,8 +407,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # symbolizing.
                 register_tool("llvm-symbolizer") if test_bot_cpu == "x64" else ""
             ),
-            # TODO(fxb/38517): s/bootserver_new/bootserver.
-            bootserver_path=register_tool("bootserver_new"),
             internal_integration_revision=internal_integration_revision,
             public_integration_revision=public_integration_revision,
             smart_integration_revision=smart_integration_revision,
@@ -494,13 +489,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         self,
         build,
         device_type,
-        image_manifest,
         catapult_dashboard_master,
         catapult_dashboard_bot,
         release_branch,
         release_version,
         llvm_symbolizer_path,
-        bootserver_path,
         internal_integration_revision,
         public_integration_revision,
         smart_integration_revision,
@@ -533,9 +526,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Used by performance tests.
             RELEASE_VERSION=str(release_version) if release_version else None,
             # Used by the fuchsia-specific Swarming pre-task hook.
-            BOOTSERVER_PATH="./" + bootserver_path,
-            # Used by the fuchsia-specific Swarming pre-task hook.
-            IMAGE_MANIFEST_PATH=image_manifest,
+            # TODO(https://fxbug.dev/42124288): Remove once the pre-task hook no
+            # longer looks for the bootserver and image manifest paths. The
+            # actual values are not used so we can set it to any random string.
+            BOOTSERVER_PATH="NONE",
+            IMAGE_MANIFEST_PATH="NONE",
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
         )
         if llvm_symbolizer_path:
