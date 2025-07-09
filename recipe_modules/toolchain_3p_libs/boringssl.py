@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://boringssl.googlesource.com/boringssl"
-REVISION = "0.20250514.0"  # Official boringssl tag.
+REVISION = "01d195bd03bfff54dc99c0df0858197c71d35417"
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
@@ -48,11 +48,6 @@ class BoringSSL(ExternalProject):
         extra_c_flags=(),
     ):
         with self._api.step.nest("boringssl"):
-            # TODO(fxbug.dev/427289805): This is required due to a CMake limitation but
-            # it is brittle and may break with future BoringSSL updates. We should look
-            # into alternatives that don't require patching BoringSSL.
-            with self._api.context(cwd=self.src_dir):
-                self._api.git.apply_patchfile(self._resource_func("boringssl.patch"))
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             if self._api.platform.is_win:
