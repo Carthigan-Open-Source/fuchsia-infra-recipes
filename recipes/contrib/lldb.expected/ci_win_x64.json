@@ -6361,7 +6361,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "0.20250514.0"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
     "env": {
@@ -6406,7 +6407,7 @@
       "git",
       "checkout",
       "-f",
-      "01d195bd03bfff54dc99c0df0858197c71d35417"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]\\boringssl-boringssl",
     "env": {
