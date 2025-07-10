@@ -412,7 +412,6 @@ def build_runtimes(
                     "-DLIBC_ENABLE_USE_BY_CLANG=ON",
                     "-DLIBCXX_ENABLE_STATIC=ON",
                     "-DLIBCXX_SHARED_OUTPUT_NAME=c++-shared",
-                    "-DLIBCXX_LIBC=llvm-libc",
                     "-DLIBCXX_CXX_ABI=none",
                     "-DLIBCXX_ENABLE_FILESYSTEM=OFF",
                     "-DLIBCXX_ENABLE_RANDOM_DEVICE=OFF",
@@ -423,6 +422,7 @@ def build_runtimes(
                     "-DLIBCXX_ENABLE_RTTI=OFF",
                     "-DLIBCXX_ENABLE_THREADS=OFF",
                     "-DLIBCXX_ENABLE_MONOTONIC_CLOCK=OFF",
+                    "-DRUNTIMES_USE_LIBC=llvm-libc",
                 ]
             )
         else:
