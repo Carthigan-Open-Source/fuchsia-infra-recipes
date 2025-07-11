@@ -146,8 +146,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             upload_paths.append(path)
             return self.m.path.relpath(path, start=relative_to)
 
-        test_manifest = shard.tests_json
-
         flags = [
             "-out-dir",
             # testrunner writes the out-dir directly to the task outputs dir,
@@ -191,17 +189,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 *self.m.nsjail.tool_metadata,
                 subdir=relative_cwd,
             )
-        flags.append(test_manifest)
+        flags.append(shard.tests_json)
 
         cmd = []
 
         outputs = []
         is_gce_type = shard.device_type == "GCE"
-        # Shards that don't expect SSH require serial, but boot tests which
-        # only need to read from serial do not require access to write to
-        # serial.
-        need_ssh = shard.expects_ssh
-        need_serial = not need_ssh and not bool(shard.is_boot_test)
 
         # This command spins up a metadata server that allows its subcommands to
         # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
@@ -256,7 +249,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
             cmd.extend(["-serial-log-dir", serial_log_dir])
 
-            if need_ssh:
+            if shard.expects_ssh:
                 # We expect the syslogs to be in the swarming task root
                 # directory, but the path provided to botanist should be
                 # relative to the relative_cwd.
@@ -269,44 +262,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 outputs.append(self.SYSLOG_DIR)
 
             config = BOTANIST_DEVICE_CONFIG
-            if is_emu_type:
-                emu_config = [
-                    {
-                        "type": shard.device_type.lower(),
-                        "path": f"./{shard.device_type.lower()}/bin",
-                        "edk2_dir": "./edk2",
-                        "target": build_results.set_metadata.target_arch,
-                        "virtual_device": shard.virtual_device_spec.get("name", ""),
-                        "uefi": shard.gpt_uefi_disk.get("name", "") != "",
-                        "vbmeta_key": shard.gpt_uefi_disk.get("vbmeta_key_path", ""),
-                        "vbmeta_metadata": shard.gpt_uefi_disk.get(
-                            "vbmeta_key_metadata_path", ""
-                        ),
-                        "kvm": not shard.use_tcg,
-                        # Is a directive to run the emu process in a way in which we can
-                        # synthesize a 'serial device'. We need only do this in the bringup
-                        # case, this being used for executing tests at that level;
-                        # restriction to the minimal case is especially important as this
-                        # mode shows tendencies to slow certain processes down.
-                        "serial": need_serial,
-                        # Used to dynamically extend fvm.blk to fit downloaded
-                        # test packages.
-                        "fvm_tool": register_tool("fvm") if not shard.netboot else "",
-                        # Used to embed the ssh key into the zbi.
-                        "zbi_tool": register_tool("zbi"),
-                    }
-                ]
-
-                config_basename = shard.name + ".botanist.json"
-                config = "./" + config_basename
-
-                self.m.file.write_json(
-                    "write emu config",
-                    build_results.build_dir / config_basename,
-                    emu_config,
-                    indent=2,
-                )
-                cleanup_upload_paths.append(build_results.build_dir / config_basename)
+            if shard.botanist_config:
+                config = shard.botanist_config
             elif is_gce_type:
                 ensure_file.add_package(
                     gce_api.GCEM_CLIENT_CIPD_PATH,

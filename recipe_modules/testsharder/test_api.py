@@ -69,4 +69,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "base_command": ["./linux_x64/botanist", "-level", "debug", "run"],
             "relative_cwd": "out/not-default",
             "tests_json": shard.name + "_tests.json",
+            "botanist_config": "botanist.config.json",
         }

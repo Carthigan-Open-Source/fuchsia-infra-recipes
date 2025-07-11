@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/emu",
     "fuchsia/git",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
@@ -208,6 +209,9 @@ def RunSteps(
             tests_json="NAME_tests.json",
             base_command=["./linux_x64/botanist", "run"],
             use_tcg=use_tcg,
+            botanist_config=(
+                "./NAME.botanist.json" if api.emu.is_emulator_type(device_type) else ""
+            ),
         ),
         api.testsharder.Shard(
             "NAME2",

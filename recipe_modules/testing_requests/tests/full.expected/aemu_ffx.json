@@ -124,52 +124,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"edk2_dir\": \"./edk2\",\n    \"fvm_tool\": \"linux_x64/fvm\",\n    \"kvm\": true,\n    \"path\": \"./aemu/bin\",\n    \"serial\": false,\n    \"target\": \"x64\",\n    \"type\": \"aemu\",\n    \"uefi\": false,\n    \"vbmeta_key\": \"\",\n    \"vbmeta_metadata\": \"\",\n    \"virtual_device\": \"\",\n    \"zbi_tool\": \"linux_x64/zbi\"\n  }\n]",
-      "[START_DIR]/out/not-default/NAME.botanist.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.write emu config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@[@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@  {@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"edk2_dir\": \"./edk2\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"fvm_tool\": \"linux_x64/fvm\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"kvm\": true,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"path\": \"./aemu/bin\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"serial\": false,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"target\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"type\": \"aemu\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"uefi\": false,@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"vbmeta_key\": \"\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"vbmeta_metadata\": \"\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"virtual_device\": \"\",@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@    \"zbi_tool\": \"linux_x64/zbi\"@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@  }@@@",
-      "@@@STEP_LOG_LINE@NAME.botanist.json@]@@@",
-      "@@@STEP_LOG_END@NAME.botanist.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
@@ -325,7 +279,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]\", \"out/not-default/NAME.botanist.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/fvm\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/linux_x64/zbi\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
+      "[[\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"], [\"[START_DIR]\", \"out/not-default/path/to/a/dep\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -345,34 +299,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[START_DIR]/out/not-default/NAME.botanist.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard NAME.remove NAME.botanist.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -428,7 +354,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:AEMU-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:fdd15620384df53e1c6e447a48793dfb01d9f0a6e40221e990430b9b21d1d288\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:f0def716029bef3101945884eb89a0909d56fdcf3ff02b8f915511deecf133bb\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:coverage\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
@@ -606,7 +532,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:ee1cd3ba9f5731e97e74fed21a09a7f27c0a81551c88563ababc27a0da814bbd\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:54750b6c30851c678b41237eac3a1f1af744a6c3acaa86d9f257829f1d345189\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:coverage\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",

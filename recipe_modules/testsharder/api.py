@@ -96,6 +96,9 @@ class Shard:
     # The test manifest containing all the tests to run.
     tests_json = attr.ib(type=str, default="")
 
+    # The botanist config.
+    botanist_config = attr.ib(type=str, default="")
+
     # The fint set artifacts metadata attached to the shard when running with
     # local build artifacts.
     build_metadata = attr.ib(factory=dict)
@@ -130,6 +133,7 @@ class Shard:
             base_command=jsond.get("base_command", ()),
             relative_cwd=jsond.get("relative_cwd", ""),
             tests_json=jsond.get("tests_json", ""),
+            botanist_config=jsond.get("botanist_config", ""),
             build_metadata=jsond.get("build_metadata", {}),
             use_tcg=jsond.get("use_tcg", False),
         )

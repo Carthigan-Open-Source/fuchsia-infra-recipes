@@ -4606,6 +4606,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"bot_dimensions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"pool\": \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"botanist_config\": \"botanist.config.json\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cipd_packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"emu_package\",@@@",
