@@ -8953,6 +8953,7 @@
       "-DCMAKE_C_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh",
+      "-DBUILD_TESTING=OFF",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DGO_EXECUTABLE=[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "-DCMAKE_C_FLAGS=--target=x86_64-linux-gnu -Wno-character-conversion",

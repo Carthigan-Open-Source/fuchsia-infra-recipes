@@ -6284,6 +6284,7 @@
       "-DCMAKE_C_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
+      "-DBUILD_TESTING=OFF",
       "-DCMAKE_C_FLAGS=--target=x86_64-linux-gnu -Wno-foo",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-linux-gnu -Wno-foo",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-linux-gnu -Wno-foo"
@@ -6428,6 +6429,7 @@
       "-DCMAKE_C_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[START_DIR]/goma/gomacc",
+      "-DBUILD_TESTING=OFF",
       "-DCMAKE_C_FLAGS=--target=x86_64-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-linux-gnu",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-linux-gnu"

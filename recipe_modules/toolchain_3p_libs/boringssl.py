@@ -59,6 +59,9 @@ class BoringSSL(ExternalProject):
                         self._resource_func("boringssl.patch")
                     )
             options = super()._common_cmake_args(target_triple)
+            # The sysroot pinned by the LLVM builders is missing NT_ARM_SYSTEM_CALL symbol,
+            # causing build failures on aarch64. See fxbug.dev/431068065.
+            options.append("-DBUILD_TESTING=OFF")
             options.extend(cmake_extra_args)
             if self._api.platform.is_win:
                 options.append(

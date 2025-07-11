@@ -6469,6 +6469,7 @@
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/clang/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/clang/lib/libc++.a",
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/clang/lib/libc++.a",
+      "-DBUILD_TESTING=OFF",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DGO_EXECUTABLE=[START_DIR]/cipd_tool/infra/3pp/tools/go/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/go",
       "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin -Wno-character-conversion -mmacosx-version-min=10.13",
