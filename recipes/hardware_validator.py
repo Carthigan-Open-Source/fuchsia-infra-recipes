@@ -39,11 +39,22 @@ def RunSteps(api):
             "fuchsia_internal/infra/foundation/go/hardware_validator",
             "latest",
         )
+        ensure_file.add_package(
+            "fuchsia_internal/infra/memtest/mt86",
+            "UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC",
+            subdir="boot_assets",
+        )
         env_vars = {"BOOTSERVER_PATH": ".", "IMAGE_MANIFEST_PATH": "."}
         request = request.with_slice(
             0,
             request[0]
-            .with_command(["./linux-amd64/hardware_validator"])
+            .with_command(
+                [
+                    "./linux-amd64/hardware_validator",
+                    "--logtostderr",
+                    "-boot_assets_path=./boot_assets",
+                ]
+            )
             .with_env_vars(**env_vars)
             .with_dimensions(**dimensions)
             .with_cipd_ensure_file(ensure_file)
