@@ -5,14 +5,23 @@
 from __future__ import annotations
 
 import datetime
+from typing import Any
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, step_data
 
 
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
-    def log(self, url, treeish, limit=100, step_name=None, test_data=None, **kwargs):
+    def log(
+        self,
+        url: str,
+        treeish: str,
+        limit: int = 100,
+        step_name: str | None = None,
+        test_data: list[dict] | None = None,
+        **kwargs: Any,
+    ) -> list[dict[str, Any]]:
         """Returns the most recent commits for treeish object.
 
         Args:
@@ -30,14 +39,22 @@ class GitilesApi(recipe_api.RecipeApi):
             self.m.json.output(),
         ]
         if limit:
-            cmd.extend(["-limit", limit])
+            cmd.extend(["-limit", str(limit)])
         cmd.extend([url, treeish])
         if test_data is not None:
             kwargs["step_test_data"] = lambda: self.m.json.test_api.output(test_data)
         step_name = step_name or f"gitiles log: {treeish}"
         return self._run(step_name, cmd, **kwargs).json.output
 
-    def fetch(self, host, project, path, ref="main", test_data=None, **kwargs):
+    def fetch(
+        self,
+        host: str,
+        project: str,
+        path: str,
+        ref: str = "main",
+        test_data: bytes | None = None,
+        **kwargs: Any,
+    ) -> bytes:
         """Fetches raw file content from a Gitiles repository.
 
         Args:
@@ -70,13 +87,13 @@ class GitilesApi(recipe_api.RecipeApi):
         ).stdout
 
     @property
-    def _gitiles_path(self):
+    def _gitiles_path(self) -> recipe_api.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "infra/tools/luci/gitiles/${platform}",
         )
 
-    def _run(self, step_name, cmd, **kwargs):
+    def _run(self, step_name: str, cmd: list[str], **kwargs: Any) -> step_data.StepData:
         full_cmd = [self._gitiles_path]
         full_cmd.extend(cmd)
         return self.m.step(

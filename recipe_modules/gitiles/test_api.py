@@ -6,26 +6,28 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Mapping, Sequence
+from typing import Any
 
-from recipe_engine import recipe_test_api
+from recipe_engine import recipe_test_api, step_data
 
 
 class GitilesTestApi(recipe_test_api.RecipeTestApi):
-    def hash(self, *bases):
+    def hash(self, *bases: str) -> str:
         return hashlib.sha1(":".join(bases).encode()).hexdigest()
 
-    def log(self, step_name, *args, **kwargs):
+    def log(self, step_name: str, *args: Any, **kwargs: Any) -> step_data.StepData:
         commits = self.log_data(*args, **kwargs)
         return self.step_data(step_name, self.m.json.output(commits))
 
     def log_data(
         self,
-        s,
-        n=3,
-        add_change_id=False,
-        extra_footers=(),
-        committer_email=None,
-    ):
+        s: str,
+        n: int = 3,
+        add_change_id: bool = False,
+        extra_footers: Mapping[str, str] | Sequence[tuple[str, str]] = (),
+        committer_email: str | None = None,
+    ) -> list[dict[str, Any]]:
         commits = []
         for i in range(n):
             commit = f"fake {s} hash {int(i)}"
@@ -34,10 +36,11 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
 
             message_lines = [f"fake {s} msg {int(i)}"]
 
-            footers = []
-            if isinstance(extra_footers, dict):
-                extra_footers = extra_footers.items()
-            footers.extend(extra_footers)
+            footers: list[tuple[str, str]] = []
+            if isinstance(extra_footers, Mapping):
+                footers.extend(extra_footers.items())
+            else:
+                footers.extend(extra_footers)
             if add_change_id:
                 # Using commit from above as Change-Id, but removing whitespace
                 # and possibly future punctuation.
@@ -78,5 +81,5 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
             )
         return commits
 
-    def fetch(self, step_name, data):
+    def fetch(self, step_name: str, data: bytes) -> step_data.StepData:
         return self.step_data(step_name, stdout=self.m.raw_io.output(data))
