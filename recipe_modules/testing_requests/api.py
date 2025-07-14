@@ -482,12 +482,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             RELEASE_BRANCH=release_branch,
             # Used by performance tests.
             RELEASE_VERSION=str(release_version) if release_version else None,
-            # Used by the fuchsia-specific Swarming pre-task hook.
-            # TODO(https://fxbug.dev/42124288): Remove once the pre-task hook no
-            # longer looks for the bootserver and image manifest paths. The
-            # actual values are not used so we can set it to any random string.
-            BOOTSERVER_PATH="NONE",
-            IMAGE_MANIFEST_PATH="NONE",
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
         )
         if llvm_symbolizer_path:
