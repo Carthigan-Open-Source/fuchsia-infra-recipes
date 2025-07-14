@@ -2624,6 +2624,49 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/assembly_manifests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read assembly_manifests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@[@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@  {@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@    \"assembly_manifest_path\": \"assembly_manifest.json\",@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@    \"image_name\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@  }@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@]@@@",
+      "@@@STEP_LOG_END@assembly_manifests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/assembly_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read [START_DIR]/fuchsia/out/not-default/assembly_manifest.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@assembly_manifest.json@{\"some\": \"product bundle\"}@@@",
+      "@@@STEP_LOG_END@assembly_manifest.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.ninja - upload to resultdb",
     "~followup_annotations": [

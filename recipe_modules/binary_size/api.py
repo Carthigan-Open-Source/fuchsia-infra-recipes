@@ -134,18 +134,16 @@ class BinarySizeApi(recipe_api.RecipeApi):
         base_commit,
         ci_builder,
         tool,
-        build_dir,
     ):
         """Compute product size diff based on current build's assembly manifest
         against base commit build's assembly manifest.
 
         Args:
-            assembly_manifest_path (str): Build path of the assembly manifest.
+            assembly_manifest_path (str): Absolute path of the assembly manifest.
             gitiles_remote (str): Gitiles remote for base commit.
             base_commit (str): Base commit as sha1.
             ci_builder (builder_pb2.BuilderID): CI builder to inspect.
             tool (str): Path to ffx-assembly subtool.
-            build_dir (str): Path to build directory of this build.
 
         Output:
             prints the diff to stdout log, and does not return anything.
@@ -197,7 +195,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
                 "--auth",
                 get_access_token_script,
                 "--assembly-manifest",
-                "%s/%s" % (build_dir, assembly_manifest_path),
+                assembly_manifest_path,
                 "--base-assembly-manifest",
                 assembly_manifest_url,
             ],

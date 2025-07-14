@@ -44,7 +44,6 @@ def RunSteps(api):
             builder="size-builder",
         ),
         "ffx-assembly",
-        api.path.start_dir,
     )
 
 

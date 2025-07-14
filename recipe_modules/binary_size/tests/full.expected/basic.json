@@ -281,7 +281,7 @@
       "--auth",
       "[CLEANUP]/get_access_token.sh_tmp_1",
       "--assembly-manifest",
-      "[START_DIR]/[START_DIR]/assembly_manifests.json",
+      "[START_DIR]/assembly_manifests.json",
       "--base-assembly-manifest",
       "test_assembly_manifest_url"
     ],

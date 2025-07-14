@@ -45,6 +45,7 @@ EXPORTED_FILES_JSON = "exported_files.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
+ASSEMBLY_MANIFEST_JSON = "assembly_manifest.json"
 NINJA_SUBBUILDS_JSON = "ninja_subbuilds.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 RBE_SCRIPTS_JSON = "rbe_scripts.json"
@@ -91,6 +92,26 @@ def _get_upload_filename(upload_name, source_path):
     if source_path.endswith(".gz"):
         upload_name += ".gz"  # pragma: no cover
     return upload_name
+
+
+def _get_assembly_manifest_path(api, build_dir):
+    """Absolute path to the main assembly manifest produced by the build."""
+    assembly_manifests = api.file.read_json(
+        f"read {ASSEMBLY_MANIFESTS_JSON}",
+        build_dir / ASSEMBLY_MANIFESTS_JSON,
+        test_data=[
+            {
+                "image_name": "fuchsia",
+                "assembly_manifest_path": "assembly_manifest.json",
+            }
+        ],
+    )
+    for manifest_data in assembly_manifests:
+        name = manifest_data["image_name"]
+        path = build_dir / manifest_data["assembly_manifest_path"]
+        if name == "fuchsia":
+            return path
+    return None  # pragma: no cover
 
 
 class NoSuchTool(Exception):
@@ -190,29 +211,9 @@ class _FuchsiaBuildResults:
         """The main assembly manifest produced by the build.
 
         Returns:
-            dict: Assembly Manifest.
+            str: absolute path to the main assembly manifest
         """
-        assembly_manifests = self._api.file.read_json(
-            f"read {ASSEMBLY_MANIFESTS_JSON}",
-            self.build_dir / ASSEMBLY_MANIFESTS_JSON,
-            test_data=[
-                {
-                    "image_name": "fuchsia",
-                    "assembly_manifest_path": "assembly_manifest.json",
-                }
-            ],
-        )
-        fuchsia_manifest = None
-        for manifest_data in assembly_manifests:
-            name = manifest_data["image_name"]
-            path = manifest_data["assembly_manifest_path"]
-            # Read the file so that it will be visible and debugging in the LUCI output.
-            self._api.file.read_json(
-                f"read {name} assembly manifest",
-                self.build_dir / path,
-            )
-            if name == "fuchsia":
-                fuchsia_manifest = path
+        fuchsia_manifest = _get_assembly_manifest_path(self._api, self.build_dir)
         if not fuchsia_manifest:  # pragma: no cover
             raise self._api.step.StepFailure("expected fuchsia assembly manifest")
         return fuchsia_manifest
@@ -698,7 +699,6 @@ class _FuchsiaBuildResults:
                     builder=ci_builder or self._api.buildbucket.build.builder.builder,
                 ),
                 self.tool("ffx-assembly"),
-                self.build_dir,
             )
 
     def upload(self, gcs_bucket, namespace=None):
@@ -1338,6 +1338,20 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             summary = fint_build_artifacts.failure_summary.splitlines()
             presentation.logs[FAILURE_SUMMARY_LOG] = summary
             prepared_step.add_artifact(FAILURE_SUMMARY_LOG, summary)
+
+        if assembly_manifest_path := _get_assembly_manifest_path(
+            self.m, gn_results.build_dir
+        ):
+            self.m.path.mock_add_paths(assembly_manifest_path)
+            if self.m.path.exists(assembly_manifest_path):
+                prepared_step.add_artifact(
+                    ASSEMBLY_MANIFEST_JSON,
+                    self.m.file.read_text(
+                        f"read {assembly_manifest_path}",
+                        assembly_manifest_path,
+                        test_data='{"some": "product bundle"}',
+                    ),
+                )
 
         prepared_step.upload()
 
