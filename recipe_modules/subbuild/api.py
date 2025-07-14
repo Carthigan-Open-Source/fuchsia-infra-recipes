@@ -13,6 +13,9 @@ import attr
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
@@ -65,15 +68,6 @@ class SubbuildResult:
     build_id = attr.ib(type=str, converter=str)
     url = attr.ib(type=str, default=None)
     build_proto = attr.ib(type=build_pb2.Build, default=None)
-
-
-@attr.s
-class _SplitBuilder:
-    """Project/bucket/name triplet."""
-
-    project = attr.ib(type=str)
-    bucket = attr.ib(type=str)
-    name = attr.ib(type=str)
 
 
 class SubbuildApi(recipe_api.RecipeApi):
@@ -151,7 +145,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 self.m.buildbucket.schedule_request(
                     project=builder.project,
                     bucket=builder.bucket,
-                    builder=builder.name,
+                    builder=builder.builder,
                     properties=properties,
                     swarming_parent_run_id=swarming_parent_run_id,
                     priority=(
@@ -185,7 +179,7 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         return builds
 
-    def split_builder(self, builder_name: str) -> _SplitBuilder:
+    def split_builder(self, builder_name: str) -> builder_common_pb2.BuilderID:
         """Split a builder name into parts, filling in from current build."""
         parent = self.m.buildbucket.build.builder
 
@@ -200,7 +194,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             project = parent.project
             bucket = self.m.buildbucket.shadowed_bucket or parent.bucket
 
-        return _SplitBuilder(project, bucket, name)
+        return builder_common_pb2.BuilderID(
+            project=project, bucket=bucket, builder=name
+        )
 
     def collect(
         self,
