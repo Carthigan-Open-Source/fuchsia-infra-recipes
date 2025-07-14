@@ -1,0 +1,19 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.hardware_validator;
+
+message InputProperties {
+  // The device type to run validation on.
+  string device_type = 1;
+
+  // The pool to get devices from.
+  string pool = 2;
+
+  // The min free capacity needed to run the test, as a fractional percentage
+  // between 0 and 1.
+  double min_capacity = 3;
+}

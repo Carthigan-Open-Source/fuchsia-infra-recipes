@@ -1,22 +1,24 @@
 # Copyright 2025 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
+
 from __future__ import annotations
+
+from PB.recipes.fuchsia.hardware_validator import InputProperties
 
 DEPS = [
     "recipe_engine/cipd",
+    "recipe_engine/properties",
     "recipe_engine/swarming",
 ]
 
-
-# The minimum percentage of idle bots required to run tasks on devices in the target pool.
-MIN_CAPACITY = 0.5
+PROPERTIES = InputProperties
 
 
-def RunSteps(api):
+def RunSteps(api, props):
     dimensions = {
-        "device_type": "Intel NUC Kit NUC11TNHv5",
-        "pool": "fuchsia.dev.tests",
+        "device_type": props.device_type,
+        "pool": props.pool,
     }
 
     bots = api.swarming.list_bots("list swarming bots", dimensions)
@@ -26,7 +28,7 @@ def RunSteps(api):
 
     # This value represents the percentage of available bots.
     available_capacity = len(idle_bots) / len(bots)
-    if available_capacity > MIN_CAPACITY:
+    if available_capacity > props.min_capacity:
         request = (
             api.swarming.task_request()
             .with_name("hardware validator")
@@ -67,4 +69,11 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic")
+    yield (
+        api.test("basic")
+        + api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="0.5",
+        )
+    )
