@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 import datetime
+from typing import Any
 
 import attr
 
@@ -82,18 +83,18 @@ class SubbuildApi(recipe_api.RecipeApi):
 
     def launch(
         self,
-        builder_names,
-        presentation,
-        extra_properties=None,
-        set_swarming_parent_run_id=True,
-        hide_in_gerrit=True,
-        include_sub_invs=True,
-        experiments=None,
-        can_outlive_parent=None,
-        as_shadow_if_parent_is_led=True,
-        gerrit_changes=None,
-        gitiles_commit=None,
-    ):
+        builder_names: list[str],
+        presentation: recipe_api.StepPresentation,
+        extra_properties: dict | None = None,
+        set_swarming_parent_run_id: bool = True,
+        hide_in_gerrit: bool = True,
+        include_sub_invs: bool = True,
+        experiments: list[str] | None = None,
+        can_outlive_parent: bool | None = None,
+        as_shadow_if_parent_is_led: bool = True,
+        gerrit_changes: list[build_pb2.GerritChange] | None = None,
+        gitiles_commit: build_pb2.GitilesCommit | None = None,
+    ) -> dict[str, SubbuildResult]:
         """Launches builds with buildbucket or led.
 
         If the current task was launched with led, then subbuilds will also be
@@ -184,7 +185,7 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         return builds
 
-    def split_builder(self, builder_name):
+    def split_builder(self, builder_name: str) -> _SplitBuilder:
         """Split a builder name into parts, filling in from current build."""
         parent = self.m.buildbucket.build.builder
 
@@ -201,7 +202,12 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         return _SplitBuilder(project, bucket, name)
 
-    def collect(self, build_ids, extra_fields=frozenset(), eager=False):
+    def collect(
+        self,
+        build_ids: list[str],
+        extra_fields: frozenset[str] = frozenset(),
+        eager: bool = False,
+    ) -> collections.OrderedDict[str, SubbuildResult]:
         """Collects builds with the provided build_ids.
 
         Args:
@@ -277,7 +283,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
         )
 
-    def get_property(self, build_proto, property_name):
+    def get_property(self, build_proto: build_pb2.Build, property_name: str) -> Any:
         """Retrieve an output property from a subbuild's Build proto.
 
         Ensures a clear and unified missing property error message across all

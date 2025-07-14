@@ -4,15 +4,24 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
 
 
 class SubbuildTestApi(recipe_test_api.RecipeTestApi):
-    def ci_build_message(self, builder, input_props=None, output_props=None, **kwargs):
+    def ci_build_message(
+        self,
+        builder: str,
+        input_props: dict | None = None,
+        output_props: dict | None = None,
+        **kwargs: Any,
+    ) -> build_pb2.Build:
         """Generates a CI Buildbucket Build message.
 
         Args:
@@ -32,7 +41,13 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
-    def try_build_message(self, builder, input_props=None, output_props=None, **kwargs):
+    def try_build_message(
+        self,
+        builder: str,
+        input_props: dict | None = None,
+        output_props: dict | None = None,
+        **kwargs: Any,
+    ) -> build_pb2.Build:
         """Generates a try Buildbucket Build message.
 
         Args:
@@ -53,8 +68,12 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         return msg
 
     def child_build_steps(
-        self, builds, launch_step="build", collect_step="build", collect_attempt=1
-    ):
+        self,
+        builds: list[build_pb2.Build],
+        launch_step: str = "build",
+        collect_step: str = "build",
+        collect_attempt: int = 1,
+    ) -> recipe_test_api.TestData:
         """Generates step data to schedule and collect from child builds.
 
         Args:
