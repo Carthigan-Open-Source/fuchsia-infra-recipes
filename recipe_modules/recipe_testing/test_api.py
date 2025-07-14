@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sequence
+from typing import Any
 
 from google.protobuf import timestamp_pb2
 
@@ -273,11 +275,11 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
 class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
     def project(
         self,
-        name="fuchsia",
-        include_unrestricted=True,
-        cq_config_name="commit-queue.cfg",
-        **kwargs,
-    ):
+        name: str = "fuchsia",
+        include_unrestricted: bool = True,
+        cq_config_name: str = "commit-queue.cfg",
+        **kwargs: Any,
+    ) -> options_pb2.Project:
         return options_pb2.Project(
             name=name,
             include_unrestricted=include_unrestricted,
@@ -287,10 +289,10 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
     def options(
         self,
-        projects=(),
-        use_buildbucket=False,
-        **kwargs,
-    ):
+        projects: Sequence[options_pb2.Project] = (),
+        use_buildbucket: bool = False,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         if not projects:
             projects = [self.project()]
         return self.m.properties(
@@ -302,8 +304,11 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def commit_queue_config_data(
-        self, project, data_or_name="default", config_name="commit-queue.cfg"
-    ):
+        self,
+        project: str,
+        data_or_name: str = "default",
+        config_name: str = "commit-queue.cfg",
+    ) -> recipe_test_api.TestData:
         """Mock contents of a commit-queue.cfg file.
 
         Arguments:
@@ -318,16 +323,16 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
     def build_data(
         self,
-        name,
-        recipe,
-        age_seconds=ONE_DAY,
-        cl_cached=False,
-        skip=False,
-        num_log_entries=1,
+        name: str,
+        recipe: str,
+        age_seconds: int = ONE_DAY,
+        cl_cached: bool = False,
+        skip: bool = False,
+        num_log_entries: int = 1,
         # used for both buildbucket build id and swarming task id.
-        fake_id=100,
-        using_led=True,
-    ):
+        fake_id: int = 100,
+        using_led: bool = True,
+    ) -> recipe_test_api.TestData:
         # This time is taken from the time recipe_engine module. I see no way
         # of getting it programmatically.
         curr_time = 1337000000
@@ -392,20 +397,20 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
         return result
 
-    def no_build(self, name):
+    def no_build(self, name: str) -> recipe_test_api.TestData:
         return self.m.buildbucket.simulated_search_results(
             [], f"get builders.{name}.buildbucket.search"
         )
 
     def affected_recipes_data(
         self,
-        affected_recipes,
-        recipe_files=None,
-        changed_files=None,
-        error=None,
-        invalid_recipes=(),
-        step_name="get_affected_recipes.recipes-analyze",
-    ):
+        affected_recipes: list[str],
+        recipe_files: list[str] | None = None,
+        changed_files: list[str] | None = None,
+        error: str | None = None,
+        invalid_recipes: Sequence[str] = (),
+        step_name: str = "get_affected_recipes.recipes-analyze",
+    ) -> recipe_test_api.TestData:
         if not recipe_files:
             recipe_files = ["foo", "fuchsia.py", "recipes.py", "sdk.expected"]
         res = self.step_data(
@@ -437,7 +442,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
         return res
 
-    def existing_green_tryjobs(self, tryjobs):
+    def existing_green_tryjobs(self, tryjobs: list[str]) -> recipe_test_api.TestData:
         search_results = []
         for builder_name in tryjobs:
             project, bucket, builder = builder_name.split("/")
@@ -456,7 +461,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             step_name="get builders.get green tryjobs",
         )
 
-    def builder_id(self, name):
+    def builder_id(self, name: str) -> builder_common_pb2.BuilderID:
         project, bucket, builder = name.split("/")
         return builder_common_pb2.BuilderID(
             project=project,

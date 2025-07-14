@@ -9,11 +9,13 @@ import collections
 import datetime
 import fnmatch
 import functools
+from collections.abc import Mapping
+from typing import Any
 
 from google.protobuf import json_format as jsonpb
 from google.protobuf import timestamp_pb2
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -25,7 +27,16 @@ from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb
 
 
 class Build:
-    def __init__(self, api, name, led_data):
+    _api: recipe_api.RecipeApi
+    _name: str
+    _led_data: recipe_api.LedData
+
+    def __init__(
+        self,
+        api: recipe_api.RecipeApi,
+        name: str,
+        led_data: recipe_api.LedData,
+    ):
         self._api = api
         self._name = name
         self._led_data = led_data
@@ -33,14 +44,14 @@ class Build:
         build = led_data.result.buildbucket.bbagent_args.build
         self._infra_pb = build.infra
 
-    def include_cl(self, cl):
+    def include_cl(self, cl: str) -> None:
         self._led_data = self._led_data.then("edit-gerrit-cl", cl)
 
-    def include_recipe_bundle(self, path=None):
+    def include_recipe_bundle(self, path: config_types.Path | None = None) -> None:
         with self._api.context(cwd=path):
             self._led_data = self._led_data.then("edit-recipe-bundle")
 
-    def use_realms(self):
+    def use_realms(self) -> None:
         self._led_data = self._led_data.then(
             "edit",
             "-experiment",
@@ -49,19 +60,19 @@ class Build:
             "luci.non_production=false",
         )
 
-    def set_properties(self, properties):
+    def set_properties(self, properties: Mapping[str, Any]) -> None:
         args = []
         for k, v in properties.items():
             args += ["-pa", f"{k}={self._api.json.dumps(v)}"]
         self._led_data = self._led_data.then("edit", *args)
 
-    def launch(self):
+    def launch(self) -> build_pb2.Build:
         assert self._led_data
         res = self._led_data.then("launch", "-modernize")
         return res.launch_result
 
 
-def led_task_name(builder):
+def led_task_name(builder: str) -> str:
     """Returns the name to use for the led swarming task for the builder."""
     return f"recipes-cq:{builder}"
 
@@ -69,14 +80,21 @@ def led_task_name(builder):
 class RecipeTestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
 
-    def __init__(self, props, *args, **kwargs):
+    _recipe_depth: int
+    enabled: bool
+    max_build_age_seconds: int
+    projects: tuple[str, ...]
+
+    def __init__(
+        self, props: properties_pb2.InputProperties, *args: Any, **kwargs: Any
+    ) -> None:
         super().__init__(*args, **kwargs)
         self._recipe_depth = props.recipe_depth
         self.enabled = props.enabled
         self.max_build_age_seconds = int(datetime.timedelta(days=28).total_seconds())
         self.projects = ("fuchsia",)
 
-    def _get_affected_recipes(self, recipes_path):
+    def _get_affected_recipes(self, recipes_path: config_types.Path) -> set[str]:
         """Collect affected recipes.
 
         For now assume we care about all recipes.
@@ -193,7 +211,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return {r for r in affected_recipes if not r.startswith("contrib/")}
 
     @functools.cache
-    def _get_last_green_build(self, builder):
+    def _get_last_green_build(self, builder: str) -> build_pb2.Build | None:
         """Returns the build proto for a builder's most recent successful build.
 
         If no build younger than `self.max_build_age_seconds` is found, returns
@@ -216,7 +234,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return None
         return build
 
-    def _create_led_build(self, orig_build, selftest_cl):
+    def _create_led_build(self, orig_build: build_pb2.Build, selftest_cl: str) -> Build:
         builder = orig_build.builder
         builder_lookup_name = f"{builder.project}/{builder.bucket}/{builder.builder}"
         # Using `led get-builder` instead of `led get-build` ensures that we
@@ -253,7 +271,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         return build
 
     @functools.cache
-    def _get_latest_cl(self, gerrit_host, project):
+    def _get_latest_cl(
+        self, gerrit_host: str, project: str
+    ) -> tuple[int | None, int | None]:
         """Returns number and patchset for a project's most recently landed CL.
 
         Args:
@@ -297,7 +317,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 return (cl_number, ps_number)
         return None, None
 
-    def run_lint(self, recipes_path, allowlist=""):
+    def run_lint(self, recipes_path: config_types.Path, allowlist: str = "") -> None:
         """Run lint on recipes.
 
         Args:
@@ -313,7 +333,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 cmd=[self.m.context.cwd / "recipes.py"] + args,
             )
 
-    def run_unit_tests(self, recipes_path):
+    def run_unit_tests(self, recipes_path: config_types.Path) -> None:
         """Run the recipe unit tests."""
         with self.m.context(cwd=recipes_path):
             self.m.step(
@@ -327,11 +347,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     def run_tests(
         self,
-        recipes_path,
-        selftest_cl,
-        config,
-        selftest_builder=None,
-    ):
+        recipes_path: config_types.Path,
+        selftest_cl: str,
+        config: properties_pb2.RecipeTesting,
+        selftest_builder: str | None = None,
+    ) -> None:
         """Launch CQ builders.
 
         Args:
@@ -457,7 +477,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 raise_on_failure=True,
             )
 
-    def _is_build_affected(self, orig_build, affected_recipes, presentation):
+    def _is_build_affected(
+        self,
+        orig_build: build_pb2.Build,
+        affected_recipes: set[str],
+        presentation: recipe_api.StepPresentation,
+    ) -> bool:
         if not orig_build:
             presentation.step_summary_text = "no recent builds found"
             return False
@@ -470,7 +495,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         presentation.logs["recipe_used"] = recipe
         return is_recipe_affected
 
-    def _get_green_tryjobs(self, expiry_secs=24 * 60 * 60, shadow=False):
+    def _get_green_tryjobs(
+        self, expiry_secs: int = 24 * 60 * 60, shadow: bool = False
+    ) -> set[str]:
         """Return the set of tryjobs that are green on the current patchset.
 
         Args:
@@ -549,7 +576,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             for b in builds
         }
 
-    def _tryjob_properties(self):
+    def _tryjob_properties(self) -> dict[str, dict[str, Any]]:
         """Properties that should be set on each launched tryjob."""
         props = properties_pb2.InputProperties(
             # Signal to the launched build that it's being tested by this module.
@@ -564,7 +591,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
         }
 
-    def _all_tryjobs(self, project_config):
+    def _all_tryjobs(self, project_config: properties_pb2.ProjectConfig) -> set[str]:
         cfg = self.m.luci_config.commit_queue(
             project=project_config.name,
             config_name=project_config.cq_config_name or "commit-queue.cfg",
