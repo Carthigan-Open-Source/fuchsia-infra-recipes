@@ -22,15 +22,13 @@ DEPS = [
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
-    "fuchsia/platform_util",
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/resultdb_util",
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
+    "fuchsia/toolchain_3p_libs",
     "fuchsia/windows_sdk",
-    "fuchsia/zlib",
-    "fuchsia/zstd",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -412,323 +410,134 @@ def RunSteps(
             )
             platform_options_target.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
 
-        with api.step.nest("zlib"):
-            zlib_build_dir_target = staging_dir / "zlib_build_target"
-            api.file.ensure_directory("create zlib_build_dir", zlib_build_dir_target)
-            zlib_install_dir_target = staging_dir / "zlib_install_target"
-            api.file.ensure_directory(
-                "create zlib_install_dir", zlib_install_dir_target
+        with api.step.nest("build llvm dependencies"):
+            options.append("-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON")
+            target_dep_libs = api.toolchain_3p_libs(
+                toolchain_dir=cipd_dir,
+                sysroot_dir=arguments["target_sysroot"],
+                manifest=manifest,
+                compiler_wrapper=None
+                if "compiler_wrapper" not in arguments
+                else arguments["compiler_wrapper"],
             )
-            api.zlib.build(
+
+            zlib_install_dir_target = target_dep_libs.zlib.build(target_triple)
+
+            zstd_install_dir = target_dep_libs.zstd.build(target_triple)
+
+            libxml2_install_dir_target = target_dep_libs.libxml2.build(target_triple)
+            libxml2_cmake_dir_target = (
+                libxml2_install_dir_target / "lib" / "cmake" / "libxml2-2.9.10"
+            )
+
+            boringssl_install_dir = target_dep_libs.boringssl.build(
+                target_triple,
                 cmake_extra_args=[
-                    option.format(**arguments)
-                    for option in options
-                    + platform_options_target
-                    + [
-                        # TODO: once we upgrade to CMake 3.20, we can use
-                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET.
-                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                        for lang in ["C", "CXX", "ASM"]
-                    ]
-                    + [
-                        # TODO: once we no longer build libLTO, we can drop
-                        # this.
-                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    ]
-                ],
-                platform=api.platform_util.platform(target_platform),
-                ninja_jobs=ninja_jobs,
-                build_dir=zlib_build_dir_target,
-                install_dir=zlib_install_dir_target,
-            )
-
-            use_zlib_options_target = [
-                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_target / 'include'}",
-                f"-DZLIB_LIBRARY={zlib_install_dir_target / 'lib' / ('zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
-            ]
-
-            if host_triple != target_triple:
-                zlib_build_dir_host = staging_dir / "zlib_build_host"
-                api.file.ensure_directory("create zlib_build_dir", zlib_build_dir_host)
-                zlib_install_dir_host = staging_dir / "zlib_install_host"
-                api.file.ensure_directory(
-                    "create zlib_install_dir", zlib_install_dir_host
-                )
-                api.zlib.build(
-                    cmake_extra_args=[
-                        option.format(**arguments)
-                        for option in options
-                        + platform_options
-                        + [
-                            # TODO: once we upgrade to CMake 3.20, we can use
-                            # CMAKE_{C,CXX,ASM}_COMPILER_TARGET.
-                            f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
-                            for lang in ["C", "CXX", "ASM"]
-                        ]
-                        + [
-                            # TODO: once we no longer build libLTO, we can drop
-                            # this.
-                            "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                        ]
-                    ],
-                    platform=api.platform_util.platform(host_platform),
-                    ninja_jobs=ninja_jobs,
-                    build_dir=zlib_build_dir_host,
-                    install_dir=zlib_install_dir_host,
-                )
-                use_zlib_options_host = [
-                    f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.joinpath('include')}",
-                    f"-DZLIB_LIBRARY={zlib_install_dir_host.joinpath('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
-                ]
-
-        with api.step.nest("zstd"):
-            zstd_build_dir = staging_dir / "zstd_build"
-            api.file.ensure_directory("create zstd", zstd_build_dir)
-            zstd_install_dir = staging_dir / "zstd_install"
-            api.file.ensure_directory("create zstd_install_dir", zstd_install_dir)
-            api.zstd.build(
-                cmake_extra_args=[
-                    option.format(**arguments)
-                    for option in options
-                    + platform_options_target
-                    + [
-                        # TODO: once we upgrade to CMake 3.20, we can use
-                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                        for lang in ["C", "CXX", "ASM"]
-                    ]
-                    + [
-                        "-DZSTD_BUILD_SHARED=OFF",
-                        # TODO: once we no longer build libLTO, we can drop this
-                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    ]
-                ],
-                ninja_jobs=ninja_jobs,
-                build_dir=zstd_build_dir,
-                install_dir=zstd_install_dir,
-            )
-
-        with api.step.nest("libxml2"):
-            libxml2_install_dir_target = staging_dir / "libxml2_install_target"
-            api.file.ensure_directory(
-                "create libxml2_install_dir", libxml2_install_dir_target
-            )
-            libxml2_cmake_dir_target, libxml2_dir_target = build_libxml2(
-                api,
-                options
-                + platform_options_target
-                + [
-                    # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                    for lang in ["C", "CXX", "ASM"]
-                ]
-                + use_zlib_options_target
-                + [
-                    # TODO: once we no longer build libLTO, we can drop this
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
-                arguments,
-                libxml2_install_dir_target,
-                ninja_jobs,
-                manifest,
-                dir_suffix="_target",
+                # TODO(https://fxbug.dev/418827514): remove the -Wno-character-conversion
+                # suppression once there is a new enough boringssl rolled into the build.
+                extra_c_flags=["-Wno-character-conversion"],
             )
+            boringssl_cmake_dir = boringssl_install_dir / "lib" / "cmake" / "OpenSSL"
+
+            curl_install_dir = target_dep_libs.curl.build(
+                target_triple,
+                ssl_install_dir=boringssl_install_dir,
+                zlib_install_dir=zlib_install_dir_target,
+            )
+            curl_cmake_dir = curl_install_dir / "lib" / "cmake" / "CURL"
+
+            cpp_httplib_install_dir = target_dep_libs.cpp_httplib.build(
+                target_triple, zlib_install_dir=zlib_install_dir_target
+            )
+            cpp_httplib_cmake_dir = (
+                cpp_httplib_install_dir / "lib" / "cmake" / "httplib"
+            )
+
             if host_triple != target_triple:
-                libxml2_install_dir_host = staging_dir / "libxml2_install_host"
-                api.file.ensure_directory(
-                    "create libxml2_install_dir for host", libxml2_install_dir_host
+                host_dep_libs = api.toolchain_3p_libs(
+                    toolchain_dir=cipd_dir,
+                    sysroot_dir=arguments["host_sysroot"],
+                    manifest=manifest,
+                    compiler_wrapper=None
+                    if "compiler_wrapper" not in arguments
+                    else arguments["compiler_wrapper"],
                 )
-                libxml2_cmake_dir_host, _ = build_libxml2(
-                    api,
-                    options
-                    + platform_options
-                    + [
-                        # TODO: once we upgrade to CMake 3.20, we can use
-                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
-                        for lang in ["C", "CXX", "ASM"]
-                    ]
-                    + use_zlib_options_host
-                    + [
-                        # TODO: once we no longer build libLTO, we can drop this
-                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    ],
-                    arguments,
-                    libxml2_install_dir_host,
-                    ninja_jobs,
-                    manifest,
-                    dir_suffix="_host",
+                zlib_install_dir_host = host_dep_libs.zlib.build(host_triple)
+
+                libxml2_install_dir_host = host_dep_libs.libxml2.build(host_triple)
+                libxml2_cmake_dir_host = (
+                    libxml2_install_dir_host / "lib" / "cmake" / "libxml2-2.9.10"
                 )
 
-        if api.platform.is_win:
-            with api.step.nest("yasm"):
-                yasm_install_dir = staging_dir / "yasm_install"
-                api.file.ensure_directory("create yasm install dir", yasm_install_dir)
-                build_yasm(
-                    api,
-                    options
-                    + platform_options_target
-                    + [
-                        # TODO: once we upgrade to CMake 3.20, we can use
-                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                        for lang in ["C", "CXX", "ASM"]
-                    ],
-                    arguments,
-                    yasm_install_dir,
-                    ninja_jobs,
-                    manifest,
-                )
-
-        with api.step.nest("boringssl"):
-            boringssl_install_dir = staging_dir / "boringssl_install"
-            api.file.ensure_directory(
-                "create boringssl_install_dir", boringssl_install_dir
-            )
-            nasm_option = []
-            if api.platform.is_win:
-                nasm_option = [
-                    f"-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir.joinpath('bin', 'yasm.exe')}"
-                ]
-            boringssl_pic_option = []
             if build_lldb:
-                boringssl_pic_option = ["-DCMAKE_POSITION_INDEPENDENT_CODE=ON"]
-            boringssl_cmake_dir = build_boringssl(
-                api,
-                options
-                + platform_options_target
-                + [
-                    # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    # TODO(https://fxbug.dev/418827514): remove the -Wno-character-conversion
-                    # suppression once there is a new enough boringssl rolled into the build.
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple} -Wno-character-conversion"
-                    for lang in ["C", "CXX", "ASM"]
-                ]
-                + [f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}"]
-                + nasm_option
-                + boringssl_pic_option,
-                arguments,
-                boringssl_install_dir,
-                ninja_jobs,
-                manifest,
-            )
-
-        with api.step.nest("curl"):
-            curl_install_dir = staging_dir / "curl_install"
-            api.file.ensure_directory("create curl install dir", curl_install_dir)
-            curl_cmake_dir = build_curl(
-                api,
-                options
-                + platform_options_target
-                + [
-                    # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                    for lang in ["C", "CXX", "ASM"]
-                ]
-                + [
-                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-                    f"-DOpenSSL_ROOT={boringssl_cmake_dir}",
-                ]
-                + use_zlib_options_target,
-                arguments,
-                curl_install_dir,
-                ninja_jobs,
-                manifest,
-            )
-
-        with api.step.nest("cpp-httplib"):
-            cpp_httplib_install_dir = staging_dir / "cpp_httplib_install"
-            api.file.ensure_directory(
-                "create cpp-httplib install dir", cpp_httplib_install_dir
-            )
-            cpp_httplib_cmake_dir = build_cpp_httplib(
-                api,
-                options
-                + platform_options_target
-                + [
-                    # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                    for lang in ["C", "CXX", "ASM"]
-                ]
-                + [
-                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-                ]
-                + use_zlib_options_target,
-                arguments,
-                cpp_httplib_install_dir,
-                manifest,
-            )
-
-        if build_lldb:
-            if should_build_ncurses:
-                with api.step.nest("ncurses"):
-                    ncurses_install_dir = staging_dir / "ncurses_install"
-                    api.file.ensure_directory(
-                        "create ncurses install dir", ncurses_install_dir
-                    )
-                    build_ncurses(
-                        api,
-                        arguments,
-                        ncurses_install_dir,
-                        manifest,
-                    )
-                with api.step.nest("libedit"):
-                    libedit_install_dir = staging_dir / "libedit_install"
-                    api.file.ensure_directory(
-                        "create libedit install dir", libedit_install_dir
-                    )
-                    build_libedit(
-                        api,
-                        arguments,
-                        ncurses_install_dir,
-                        libedit_install_dir,
-                        manifest,
-                    )
-            if should_fetch_cpython:
-                cpython_install_dir = lldb_pkg_dir / "python3"
-                api.file.ensure_directory(
-                    "create cpython install dir", cpython_install_dir
-                )
-                fetch_and_extract_windows_python(
-                    api, CPYTHON_VERSION, cpython_install_dir
-                )
-
-            if should_build_cpython:
-                with api.step.nest("libffi"):
-                    libffi_install_dir = staging_dir / "libffi_install"
-                    api.file.ensure_directory(
-                        "create libffi install dir", libffi_install_dir
-                    )
-                    build_libffi(
-                        api,
-                        arguments,
-                        libffi_install_dir,
-                        manifest,
-                    )
-                with api.step.nest("cpython"):
-                    zlib_install_dir = (
-                        zlib_install_dir_host
-                        if host_triple != target_triple
-                        else zlib_install_dir_target
-                    )
+                if should_build_ncurses:
+                    with api.step.nest("ncurses"):
+                        ncurses_install_dir = staging_dir / "ncurses_install"
+                        api.file.ensure_directory(
+                            "create ncurses install dir", ncurses_install_dir
+                        )
+                        build_ncurses(
+                            api,
+                            arguments,
+                            ncurses_install_dir,
+                            manifest,
+                        )
+                    with api.step.nest("libedit"):
+                        libedit_install_dir = staging_dir / "libedit_install"
+                        api.file.ensure_directory(
+                            "create libedit install dir", libedit_install_dir
+                        )
+                        build_libedit(
+                            api,
+                            arguments,
+                            ncurses_install_dir,
+                            libedit_install_dir,
+                            manifest,
+                        )
+                if should_fetch_cpython:
                     cpython_install_dir = lldb_pkg_dir / "python3"
                     api.file.ensure_directory(
                         "create cpython install dir", cpython_install_dir
                     )
-                    build_cpython(
-                        api,
-                        arguments,
-                        libedit_install_dir,
-                        libffi_install_dir,
-                        ncurses_install_dir,
-                        zlib_install_dir,
-                        cpython_install_dir,
-                        manifest,
+                    fetch_and_extract_windows_python(
+                        api, CPYTHON_VERSION, cpython_install_dir
                     )
+
+                if should_build_cpython:
+                    with api.step.nest("libffi"):
+                        libffi_install_dir = staging_dir / "libffi_install"
+                        api.file.ensure_directory(
+                            "create libffi install dir", libffi_install_dir
+                        )
+                        build_libffi(
+                            api,
+                            arguments,
+                            libffi_install_dir,
+                            manifest,
+                        )
+                    with api.step.nest("cpython"):
+                        zlib_install_dir = (
+                            zlib_install_dir_host
+                            if host_triple != target_triple
+                            else zlib_install_dir_target
+                        )
+                        cpython_install_dir = lldb_pkg_dir / "python3"
+                        api.file.ensure_directory(
+                            "create cpython install dir", cpython_install_dir
+                        )
+                        build_cpython(
+                            api,
+                            arguments,
+                            libedit_install_dir,
+                            libffi_install_dir,
+                            ncurses_install_dir,
+                            zlib_install_dir,
+                            cpython_install_dir,
+                            manifest,
+                        )
 
         api.file.write_proto(
             "source manifest", pkg_dir / "source_manifest.json", manifest, "JSONPB"
@@ -1202,14 +1011,31 @@ def RunSteps(
                     use_breakpad,
                     clang_version,
                 )
-                generate_license(
-                    api,
-                    llvm_dir,
-                    pkg_dir,
-                    llvm_projects + llvm_runtimes,
-                    libxml2_dir_target,
-                    should_build_ncurses,
-                    should_build_cpython,
+                api.toolchain.generate_license(
+                    llvm_dir=llvm_dir,
+                    pkg_dir=pkg_dir,
+                    projects=llvm_projects + llvm_runtimes,
+                    libxml2_src_dir=target_dep_libs.libxml2.src_dir,
+                    zlib_src_dir=target_dep_libs.zlib.src_dir,
+                    boringssl_src_dir=target_dep_libs.boringssl.src_dir,
+                    ncurses_src_dir=(
+                        target_dep_libs.ncurses.src_dir
+                        if should_build_ncurses
+                        else None
+                    ),
+                    libedit_src_dir=(
+                        target_dep_libs.libedit.src_dir
+                        if should_build_ncurses
+                        else None
+                    ),
+                    libffi_src_dir=(
+                        target_dep_libs.libffi.src_dir if should_build_cpython else None
+                    ),
+                    cpython_src_dir=(
+                        target_dep_libs.cpython.src_dir
+                        if should_build_cpython
+                        else None
+                    ),
                     is_lldb=False,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
@@ -1237,14 +1063,33 @@ def RunSteps(
 
             if build_lldb:
                 with api.step.nest("lldb"):
-                    generate_license(
-                        api,
-                        llvm_dir,
-                        lldb_pkg_dir,
-                        ["clang", "llvm"],
-                        libxml2_dir_target,
-                        should_build_ncurses,
-                        should_build_cpython,
+                    api.toolchain.generate_license(
+                        llvm_dir=llvm_dir,
+                        pkg_dir=pkg_dir,
+                        projects=["clang", "llvm"],
+                        libxml2_src_dir=target_dep_libs.libxml2.src_dir,
+                        zlib_src_dir=target_dep_libs.zlib.src_dir,
+                        boringssl_src_dir=target_dep_libs.boringssl.src_dir,
+                        ncurses_src_dir=(
+                            target_dep_libs.ncurses.src_dir
+                            if should_build_ncurses
+                            else None
+                        ),
+                        libedit_src_dir=(
+                            target_dep_libs.libedit.src_dir
+                            if should_build_ncurses
+                            else None
+                        ),
+                        libffi_src_dir=(
+                            target_dep_libs.libffi.src_dir
+                            if should_build_cpython
+                            else None
+                        ),
+                        cpython_src_dir=(
+                            target_dep_libs.cpython.src_dir
+                            if should_build_cpython
+                            else None
+                        ),
                         is_lldb=True,
                     )
                     api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
@@ -1482,148 +1327,6 @@ def fetch_and_extract_windows_python(api, py_version, install_dir):
                     "/quiet",
                 ],
             )
-
-
-def build_libxml2(
-    api,
-    options,
-    arguments,
-    destdir,
-    ninja_jobs,
-    manifest,
-    dir_suffix,
-):
-    # libxml2 requires CMAKE_INSTALL_PREFIX to be set to a valid path so replace
-    # an empty prefix with the destination directory.
-    install_prefix = "-DCMAKE_INSTALL_PREFIX="
-    options = [
-        install_prefix + str(destdir) if option == install_prefix else option
-        for option in options
-    ]
-
-    libxml2_dir = api.path.start_dir.joinpath("libxml2%s" % dir_suffix)
-    src_dir = libxml2_dir / "src"
-    checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
-    build_dir = libxml2_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options]
-        + [
-            "-DBUILD_SHARED_LIBS=OFF",
-            "-DLIBXML2_WITH_ICONV=OFF",
-            "-DLIBXML2_WITH_ICU=OFF",
-            "-DLIBXML2_WITH_LZMA=OFF",
-            "-DLIBXML2_WITH_PYTHON=OFF",
-            "-DLIBXML2_WITH_TESTS=OFF",
-            # TODO(phosek): lld only links libxml2 and not zlib, so when
-            # zlib support in libxml2 is enabled, this fails in the case of
-            # static linking.
-            "-DLIBXML2_WITH_ZLIB=OFF",
-        ],
-        ninja_jobs=ninja_jobs,
-    )
-    return destdir.joinpath("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
-
-
-def build_boringssl(api, options, arguments, destdir, ninja_jobs, manifest):
-    base_dir = api.path.start_dir / "boringssl"
-    src_dir = base_dir / "src"
-    checkout_source(
-        api,
-        BORINGSSL_GIT,
-        "01d195bd03bfff54dc99c0df0858197c71d35417",
-        src_dir,
-        manifest,
-    )
-
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        install_dir=destdir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options],
-        ninja_jobs=ninja_jobs,
-    )
-    return destdir.joinpath("lib", "cmake", "OpenSSL")
-
-
-def build_curl(api, options, arguments, destdir, ninja_jobs, manifest):
-    base_dir = api.path.start_dir / "curl"
-    src_dir = base_dir / "src"
-    checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        install_dir=destdir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options]
-        + [
-            "-DBUILD_SHARED_LIBS=OFF",
-            "-DCURL_USE_OPENSSL=ON",
-        ],
-        ninja_jobs=ninja_jobs,
-    )
-    return destdir.joinpath("lib", "cmake", "CURL")
-
-
-def build_yasm(api, options, arguments, destdir, ninja_jobs, manifest):
-    base_dir = api.path.start_dir / "yasm"
-    src_dir = base_dir / "src"
-    checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
-
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        install_dir=destdir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options],
-        ninja_jobs=ninja_jobs,
-    )
-
-
-def build_cpp_httplib(api, options, arguments, destdir, manifest):
-    # cpp-httplib requires CMAKE_INSTALL_PREFIX to be set to a valid path so
-    # replace an empty prefix with the destination directory.
-    install_prefix = "-DCMAKE_INSTALL_PREFIX="
-    options = [
-        install_prefix + str(destdir) if option == install_prefix else option
-        for option in options
-    ]
-
-    base_dir = api.path.start_dir / "cpp-httplib"
-    src_dir = base_dir / "src"
-    checkout_source(api, CPP_HTTPLIB_GIT, "refs/tags/v0.12.2", src_dir, manifest)
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
-        src_dir=src_dir,
-        build_dir=build_dir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options]
-        + [
-            "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
-            # TODO(fxbug.dev/125958): Enable boringssl in cpp-httplib.
-            "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
-            "-DHTTPLIB_REQUIRE_ZLIB=ON",
-        ],
-    )
-    # This is a header-only library, so there's no build step.
-    api.ninja(
-        "install",
-        ["install"],
-        build_dir=build_dir,
-    )
-    return destdir.joinpath("lib", "cmake", "httplib")
 
 
 COMMON_CONFIGURE_OPTIONS = [
@@ -2052,81 +1755,6 @@ def generate_clang_runtime_json(
     )
 
 
-def generate_license(
-    api,
-    llvm_dir,
-    pkg_dir,
-    projects,
-    libxml2_dir,
-    built_ncurses,
-    built_cpython,
-    is_lldb,
-):
-    license_args = ["--include"] + [
-        llvm_dir.joinpath(project, "LICENSE.TXT") for project in projects
-    ]
-
-    if not is_lldb:
-        license_args.extend(
-            [
-                "--extract",
-                llvm_dir.joinpath("polly", "lib", "External", "isl", "LICENSE"),
-                "-",
-            ]
-        )
-
-    license_args.extend(
-        [
-            "--extract",
-            llvm_dir.joinpath(
-                "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
-            ),
-            "17-63",
-            "--extract",
-            libxml2_dir.joinpath("src", "Copyright"),
-            "-",
-            "--extract",
-            api.zlib.checkout / "zlib.h",
-            "4-22",
-            "--extract",
-            api.path.start_dir.joinpath("boringssl", "src", "LICENSE"),
-            "-",
-            "--extract",
-            api.path.start_dir.joinpath("curl", "src", "COPYING"),
-            "-",
-        ]
-    )
-
-    if is_lldb:
-        if built_ncurses:
-            license_args.extend(
-                [
-                    "--extract",
-                    api.path.start_dir.joinpath("ncurses", "src", "COPYING"),
-                    "-",
-                    "--extract",
-                    api.path.start_dir.joinpath("libedit", "src", "COPYING"),
-                    "-",
-                ]
-            )
-        if built_cpython:
-            license_args.extend(
-                [
-                    "--extract",
-                    api.path.start_dir.joinpath("libffi", "src", "LICENSE"),
-                    "-",
-                    "--extract",
-                    api.path.start_dir.joinpath("cpython", "src", "LICENSE"),
-                    "-",
-                ]
-            )
-    api.step(
-        "generate license",
-        cmd=["python3", api.resource("generate_license.py")] + license_args,
-        stdout=api.raw_io.output_text(leak_to=pkg_dir / "LICENSE"),
-    )
-
-
 def GenTests(api):
     builders = {
         "linux-amd64": ["fuchsia/linux-x64-builder"],
@@ -2180,7 +1808,6 @@ def GenTests(api):
                 upload_package=True,
                 enable_lldb=True,
             )
-            + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
 
     yield (
