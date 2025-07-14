@@ -436,9 +436,6 @@ def RunSteps(
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
-                # TODO(https://fxbug.dev/418827514): remove the -Wno-character-conversion
-                # suppression once there is a new enough boringssl rolled into the build.
-                extra_c_flags=["-Wno-character-conversion"],
             )
             boringssl_cmake_dir = boringssl_install_dir / "lib" / "cmake" / "OpenSSL"
 
