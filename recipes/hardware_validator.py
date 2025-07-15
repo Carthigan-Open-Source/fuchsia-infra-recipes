@@ -7,15 +7,24 @@ from __future__ import annotations
 from PB.recipes.fuchsia.hardware_validator import InputProperties
 
 DEPS = [
+    "fuchsia/builder_state",
+    "fuchsia/cas_util",
     "recipe_engine/cipd",
+    "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/step",
     "recipe_engine/swarming",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    # state of previous build
+    state = api.builder_state.fetch_previous_state()
+
     dimensions = {
         "device_type": props.device_type,
         "pool": props.pool,
@@ -65,7 +74,35 @@ def RunSteps(api, props):
         )
 
         requests = api.swarming.trigger("hardware validator", requests=[request])
-        api.swarming.collect("check task", requests)
+        # collects the results of the triggered tasks
+        task = api.swarming.collect("check task", requests)[0]
+
+        temp_dir = api.path.mkdtemp("json_upload")
+        json_file_path = temp_dir / "data.json"
+        # CAS digest of previous state
+        prev_cas_digest = state.get("cas_digest")
+
+        if prev_cas_digest:
+            try:
+                # read the previous json file from cas.
+                api.cas_util.download(prev_cas_digest, temp_dir)
+                data = api.file.read_json("read previous bot data", json_file_path)
+            except api.step.StepFailure:
+                data = {}
+
+        tested_bot_id = task.bot_id
+        data[tested_bot_id] = {"memtest_date": str(api.time.utcnow())}
+
+        # Upload data to CAS
+        api.file.write_json("write bot data", json_file_path, data, indent=4)
+        cas_hash = api.cas_util.upload(json_file_path)
+
+        # TODO(michaeladeniyi) Parse file to find a device that matches the criteria of selection and
+        # Launch a task targeting that specific device
+
+        # saving the CAS digest of the current state
+        state["cas_digest"] = cas_hash
+        api.builder_state.save(state)
 
 
 def GenTests(api):
@@ -75,5 +112,11 @@ def GenTests(api):
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
+        )
+        + api.builder_state({"cas_digest": "digest"})
+        + api.step_data(
+            "read previous bot data",
+            api.file.read_json({"bot_id": {"memtest_date": "date"}}),
+            retcode=1,
         )
     )
