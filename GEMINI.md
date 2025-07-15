@@ -55,6 +55,29 @@ After making changes, run:
 These don't need to be run after every modification, only after completing a
 series of modifications before exiting.
 
+## Type annotations.
+
+Use Python type annotations where possible.
+
+* Use 'list' and 'dict' instead of 'typing.List' and 'typing.Dict'
+* Use 'from typing import ...' and 'from collections.abc import ...' instead
+  of 'import typing' and 'import collections.abc'
+* Prefer importing from 'collections.abc' over 'typing'
+* Use 'from __future__ import annotations'
+* Function and method arguments should use generic types if possible, like
+  'Sequence'
+* Return values should use specific types, like 'list'
+* In most cases, don't hide type annotation imports under 'if TYPE_CHECKING:'
+  * Yes:
+      from typing import Callable
+  * No:
+      from typing import TYPE_CHECKING
+      ...
+      if TYPE_CHECKING:
+          from typing import Callable
+* Make sure any "if TYPE_CHECKING:" lines that do exist have a
+    "# pragma: no cover" comment
+
 ## Commit workflow
 
 Do not automatically create or amend commits. You may run git read operations to
