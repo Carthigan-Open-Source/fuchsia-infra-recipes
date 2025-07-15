@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 from recipe_engine import recipe_test_api
 
@@ -18,8 +19,8 @@ class Roll(roll_commit_message_api.BaseRoll):
         header: str,
         body: str,
         footer: str,
-        *args,
-        **kwargs,
+        *args: Any,
+        **kwargs: Any,
     ):
         super().__init__(*args, **kwargs)
         self._short_name = short_name

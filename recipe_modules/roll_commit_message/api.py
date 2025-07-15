@@ -8,6 +8,7 @@ import abc
 import re
 import textwrap
 from collections.abc import Sequence
+from typing import Any
 
 from recipe_engine import recipe_api
 
@@ -121,14 +122,14 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
 
     def multi_packages(
         self,
-        changed_packages,
-        multiply="",
-        divider="",
-        extra_commit_message_content="",
-        title_packages="",
-        title_version="",
-        dry_run=False,
-    ):
+        changed_packages: Sequence[dict[str, Any]],
+        multiply: str = "",
+        divider: str = "",
+        extra_commit_message_content: str = "",
+        title_packages: str = "",
+        title_version: str = "",
+        dry_run: bool = False,
+    ) -> str:
         """Generate a commit message for multiple sets of rolling CIPD packages."""
         roller_string = self.m.buildbucket.builder_name.replace("-roller", "").replace(
             "-dryrun", ""
@@ -197,14 +198,14 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
 
     def package(
         self,
-        packages,
-        version,
-        old_version=None,
-        multiply="",
-        divider="",
-        extra_commit_message_content="",
-        dry_run=False,
-    ):
+        packages: Sequence[str],
+        version: str,
+        old_version: str | None = None,
+        multiply: str = "",
+        divider: str = "",
+        extra_commit_message_content: str = "",
+        dry_run: bool = False,
+    ) -> str:
         """Generate a commit message for a set of rolling CIPD packages."""
         roller_string = self.m.buildbucket.builder_name.replace("-roller", "").replace(
             "-dryrun", ""
