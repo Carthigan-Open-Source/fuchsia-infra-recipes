@@ -39,7 +39,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
-    "recipe_engine/url",
 ]
 
 TARGET_TO_ARCH = {
@@ -47,17 +46,6 @@ TARGET_TO_ARCH = {
     "arm64": "aarch64",
 }
 TARGETS = TARGET_TO_ARCH.keys()
-
-LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
-BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
-CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
-YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
-CPP_HTTPLIB_GIT = "https://llvm.googlesource.com/third_party/cpp-httplib"
-NCURSES_GIT = "https://llvm.googlesource.com/third_party/ncurses"
-LIBEDIT_GIT = "https://llvm.googlesource.com/third_party/libedit"
-LIBFFI_GIT = "https://llvm.googlesource.com/third_party/libffi"
-CPYTHON_GIT = "https://llvm.googlesource.com/third_party/cpython"
-CPYTHON_VERSION = "3.11.4"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -96,24 +84,6 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-
-    build_lldb = props.enable_lldb if props.enable_lldb is not None else False
-    should_build_ncurses = (
-        build_lldb
-        and target_platform != "mac-arm64"
-        and target_platform != "windows-amd64"
-    )
-    should_build_cpython = (
-        build_lldb
-        and host_platform == target_platform
-        and target_platform != "windows-amd64"
-    )
-    should_fetch_cpython = (
-        build_lldb
-        and host_platform == target_platform
-        and target_platform == "windows-amd64"
-    )
-    should_run_lldb_test = should_build_cpython
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -159,14 +129,6 @@ def RunSteps(
                 pkgs.add_package(
                     "fuchsia/tools/ninjatrace/${platform}", "latest", "ninjatrace"
                 )
-            if build_lldb:
-                if should_build_cpython or should_build_ncurses:
-                    # There is no make for Windows in CIPD.
-                    # Current Windows LLDB setup also doesn't need GNU make.
-                    pkgs.add_package(
-                        "fuchsia/third_party/make/${platform}", "version:4.3"
-                    )
-                pkgs.add_package("infra/3pp/tools/swig/${platform}", "latest")
             if api.platform.is_linux:
                 # TODO: Remove this once we update compiler-rt to no longer assume binutils.
                 pkgs.add_package(
@@ -194,9 +156,6 @@ def RunSteps(
     staging_dir = api.path.start_dir
     pkg_dir = staging_dir / "llvm_install"
     api.file.ensure_directory("create pkg dir", pkg_dir)
-    if build_lldb:
-        lldb_pkg_dir = staging_dir / "lldb_install"
-        api.file.ensure_directory("create lldb pkg dir", lldb_pkg_dir)
 
     llvm_dir, revision = api.git_checkout(props.remote, fallback_ref=props.revision)
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
@@ -469,73 +428,6 @@ def RunSteps(
                     libxml2_install_dir_host / "lib" / "cmake" / "libxml2-2.9.10"
                 )
 
-            if build_lldb:
-                if should_build_ncurses:
-                    with api.step.nest("ncurses"):
-                        ncurses_install_dir = staging_dir / "ncurses_install"
-                        api.file.ensure_directory(
-                            "create ncurses install dir", ncurses_install_dir
-                        )
-                        build_ncurses(
-                            api,
-                            arguments,
-                            ncurses_install_dir,
-                            manifest,
-                        )
-                    with api.step.nest("libedit"):
-                        libedit_install_dir = staging_dir / "libedit_install"
-                        api.file.ensure_directory(
-                            "create libedit install dir", libedit_install_dir
-                        )
-                        build_libedit(
-                            api,
-                            arguments,
-                            ncurses_install_dir,
-                            libedit_install_dir,
-                            manifest,
-                        )
-                if should_fetch_cpython:
-                    cpython_install_dir = lldb_pkg_dir / "python3"
-                    api.file.ensure_directory(
-                        "create cpython install dir", cpython_install_dir
-                    )
-                    fetch_and_extract_windows_python(
-                        api, CPYTHON_VERSION, cpython_install_dir
-                    )
-
-                if should_build_cpython:
-                    with api.step.nest("libffi"):
-                        libffi_install_dir = staging_dir / "libffi_install"
-                        api.file.ensure_directory(
-                            "create libffi install dir", libffi_install_dir
-                        )
-                        build_libffi(
-                            api,
-                            arguments,
-                            libffi_install_dir,
-                            manifest,
-                        )
-                    with api.step.nest("cpython"):
-                        zlib_install_dir = (
-                            zlib_install_dir_host
-                            if host_triple != target_triple
-                            else zlib_install_dir_target
-                        )
-                        cpython_install_dir = lldb_pkg_dir / "python3"
-                        api.file.ensure_directory(
-                            "create cpython install dir", cpython_install_dir
-                        )
-                        build_cpython(
-                            api,
-                            arguments,
-                            libedit_install_dir,
-                            libffi_install_dir,
-                            ncurses_install_dir,
-                            zlib_install_dir,
-                            cpython_install_dir,
-                            manifest,
-                        )
-
         api.file.write_proto(
             "source manifest", pkg_dir / "source_manifest.json", manifest, "JSONPB"
         )
@@ -543,30 +435,6 @@ def RunSteps(
         # build clang+llvm
         build_dir = staging_dir / "llvm_build"
         api.file.ensure_directory("create llvm build dir", build_dir)
-
-        # The LLDB Python host looks for libraries relative to the executable,
-        # so copy the libraries from the install directory into the appropriate
-        # relative paths from binaries used during testing.
-        if build_lldb:
-            lldb_build_dir = build_dir
-            if props.do_2stage:
-                lldb_build_dir = lldb_build_dir.joinpath(
-                    "tools", "clang", "stage2-bins"
-                )
-
-            if should_build_cpython or should_fetch_cpython:
-                api.file.copytree(
-                    "copy python libraries to build dir",
-                    cpython_install_dir,
-                    lldb_build_dir / "python3",
-                )
-                api.file.copytree(
-                    "copy python libraries to unit test dir",
-                    cpython_install_dir,
-                    lldb_build_dir.joinpath(
-                        "tools", "lldb", "unittests", "ScriptInterpreter", "python3"
-                    ),
-                )
 
         arguments.update(
             {
@@ -767,110 +635,17 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
-        python3_libraries = None
-        python3_rpath = None
-        if build_lldb:
-            if api.platform.is_mac:
-                if should_build_cpython:
-                    python3_rpath = "@loader_path/../python3"
-                    python3_libraries = (
-                        f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.dylib"
-                    )
-                options.append("-D{BOOTSTRAP_}LLDB_USE_SYSTEM_DEBUGSERVER=ON")
-            elif should_build_cpython or should_fetch_cpython:
-                python3_rpath = "$ORIGIN/../python3/lib"
-                if api.platform.is_win:
-                    python3_libraries = f"{cpython_install_dir}/libs/{PYTHON_MAJOR_MINOR.replace('.', '')}.lib"
-                else:
-                    python3_libraries = (
-                        f"{cpython_install_dir}/lib/lib{PYTHON_MAJOR_MINOR}.so.1.0"
-                    )
-            options.extend(
-                [
-                    "-DFUCHSIA_ENABLE_LLDB=ON",
-                    f"-DLLDB_ENABLE_PYTHON={'ON' if (should_build_cpython or should_fetch_cpython) else 'OFF'}",
-                ]
-            )
-            if should_build_ncurses:
-                options.extend(
-                    [
-                        "-D{BOOTSTRAP_}LLDB_ENABLE_CURSES=ON",
-                        # Libedit requires ncurses for terminfo, but the wide
-                        # character header check in LLDB does not include any
-                        # library dependencies.
-                        "-D{BOOTSTRAP_}LLDB_EDITLINE_USE_WCHAR=ON",
-                        "-D{BOOTSTRAP_}CURSES_INCLUDE_DIRS="
-                        + f"{ncurses_install_dir}/include;{ncurses_install_dir}/include/ncurses",
-                        "-D{BOOTSTRAP_}CURSES_LIBRARIES="
-                        + f"{ncurses_install_dir}/lib/libncurses.a",
-                        "-D{BOOTSTRAP_}PANEL_LIBRARIES="
-                        + f"{ncurses_install_dir}/lib/libpanel.a",
-                        "-D{BOOTSTRAP_}LLVM_ENABLE_TERMINFO=FORCE_ON",
-                        "-D{BOOTSTRAP_}Terminfo_LIBRARIES="
-                        + f"{ncurses_install_dir}/lib/libncurses.a",
-                        "-D{BOOTSTRAP_}LLVM_ENABLE_LIBEDIT=FORCE_ON",
-                        "-D{BOOTSTRAP_}LLDB_ENABLE_LIBEDIT=ON",
-                        "-D{BOOTSTRAP_}LibEdit_INCLUDE_DIRS="
-                        + f"{libedit_install_dir}/include",
-                        "-D{BOOTSTRAP_}LibEdit_LIBRARIES="
-                        + f"{libedit_install_dir}/lib/libedit.a;{ncurses_install_dir}/lib/libncurses.a",
-                    ]
-                )
-            if should_build_cpython or should_fetch_cpython:
-                options.extend(
-                    [
-                        "-DLLDB_EMBED_PYTHON_HOME=ON",
-                        # Python directories are searched for in
-                        # $PYTHONHOME/lib/python<MAJOR>.<MINOR>, relative to
-                        # liblldb
-                        "-DLLDB_PYTHON_HOME=../python3",
-                        f"-DPython3_LIBRARIES={python3_libraries}",
-                        f"-DPython3_RPATH={python3_rpath}",
-                        "-D{BOOTSTRAP_}LLDB_TEST_USER_ARGS=--skip-category=pexpect",
-                    ]
-                )
-                if should_build_cpython:
-                    options.extend(
-                        [
-                            # This is the path to install the LLDB python packages to relative to the prefix.
-                            # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
-                            f"-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/{PYTHON_MAJOR_MINOR}/site-packages",
-                            f"-DPython3_EXECUTABLE={cpython_install_dir}/bin/python3",
-                            f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include/{PYTHON_MAJOR_MINOR}",
-                        ]
-                    )
-                if should_fetch_cpython:
-                    options.extend(
-                        [
-                            # This is the path to install the LLDB python packages to relative to the prefix.
-                            # The autodetect script doesn't like the fake prefix and defaults to lib/python<x.xx>.
-                            "-DLLDB_PYTHON_RELATIVE_PATH=python3/lib/site-packages",
-                            f"-DPython3_EXECUTABLE={cpython_install_dir}/python.exe",
-                            f"-DPython3_INCLUDE_DIRS={cpython_install_dir}/include",
-                        ]
-                    )
-                if api.platform.is_win:
-                    # On windows, cmake cannot find swig automatically even though it is
-                    # placed in PATH. Use SWIG_DIR and SWIG_EXECUTABLE to explicitly to
-                    # configure it.
-                    options.extend(
-                        [
-                            "-DSWIG_DIR=" + f"{cipd_dir / 'Lib'}",
-                            "-DSWIG_EXECUTABLE=" + f"{cipd_dir / 'swig.exe'}",
-                        ]
-                    )
-        else:
-            vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
-            options.extend(
-                [
-                    f"-DPython3_EXECUTABLE={vpython3_path}",
-                ]
-            )
-            api.file.copy(
-                "pyyaml.vpython",
-                vpython_config,
-                llvm_dir / ".vpython3",
-            )
+        vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
+        options.extend(
+            [
+                f"-DPython3_EXECUTABLE={vpython3_path}",
+            ]
+        )
+        api.file.copy(
+            "pyyaml.vpython",
+            vpython_config,
+            llvm_dir / ".vpython3",
+        )
 
         if api.platform.is_linux:
             env_prefixes = {"PATH": [cipd_dir.joinpath("binutils-gdb", "bin")]}
@@ -900,9 +675,6 @@ def RunSteps(
         install_dirs = api.file.glob_paths(
             "find dependency install dirs", staging_dir, "*install*"
         )
-        if build_lldb:
-            # This directory contains CPython, since it's installed with LLDB.
-            install_dirs.append(lldb_pkg_dir)
 
         api.cas_util.upload(
             staging_dir,
@@ -933,8 +705,6 @@ def RunSteps(
             )
 
             targets = ["{stage2_}toolchain-distribution".format(**arguments)]
-            if build_lldb:
-                targets.append("{stage2_}debugger-distribution".format(**arguments))
 
             try:
                 # Build the full (two-stage) distribution.
@@ -975,27 +745,6 @@ def RunSteps(
                     build_dir=build_dir,
                 )
 
-            if build_lldb:
-                with api.context(env={"DESTDIR": lldb_pkg_dir}):
-                    api.ninja(
-                        "install",
-                        [
-                            "{stage2_}install-debugger-distribution".format(
-                                **arguments
-                            ),
-                        ],
-                        build_dir=build_dir,
-                    )
-                if api.platform.is_win:
-                    # Copy python.dll to lldb.exe directory due to Windows
-                    # DLL search path limitations.
-                    dllname = f"{PYTHON_MAJOR_MINOR.replace('.', '')}.dll"
-                    api.file.copy(
-                        "copy python.dll",
-                        cpython_install_dir / dllname,
-                        lldb_pkg_dir.joinpath("bin", dllname),
-                    )
-
             # Upload toolchain to CAS before running clang tests.
             with api.context(cwd=api.path.start_dir):
                 clang_version = api.toolchain.read_clang_version_from_build(
@@ -1015,24 +764,6 @@ def RunSteps(
                     libxml2_src_dir=target_dep_libs.libxml2.src_dir,
                     zlib_src_dir=target_dep_libs.zlib.src_dir,
                     boringssl_src_dir=target_dep_libs.boringssl.src_dir,
-                    ncurses_src_dir=(
-                        target_dep_libs.ncurses.src_dir
-                        if should_build_ncurses
-                        else None
-                    ),
-                    libedit_src_dir=(
-                        target_dep_libs.libedit.src_dir
-                        if should_build_ncurses
-                        else None
-                    ),
-                    libffi_src_dir=(
-                        target_dep_libs.libffi.src_dir if should_build_cpython else None
-                    ),
-                    cpython_src_dir=(
-                        target_dep_libs.cpython.src_dir
-                        if should_build_cpython
-                        else None
-                    ),
                     is_lldb=False,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
@@ -1057,39 +788,6 @@ def RunSteps(
                         builders=props.lldb_builders[target_platform],
                         step_name="Schedule LLDB build",
                     )
-
-            if build_lldb:
-                with api.step.nest("lldb"):
-                    api.toolchain.generate_license(
-                        llvm_dir=llvm_dir,
-                        pkg_dir=pkg_dir,
-                        projects=["clang", "llvm"],
-                        libxml2_src_dir=target_dep_libs.libxml2.src_dir,
-                        zlib_src_dir=target_dep_libs.zlib.src_dir,
-                        boringssl_src_dir=target_dep_libs.boringssl.src_dir,
-                        ncurses_src_dir=(
-                            target_dep_libs.ncurses.src_dir
-                            if should_build_ncurses
-                            else None
-                        ),
-                        libedit_src_dir=(
-                            target_dep_libs.libedit.src_dir
-                            if should_build_ncurses
-                            else None
-                        ),
-                        libffi_src_dir=(
-                            target_dep_libs.libffi.src_dir
-                            if should_build_cpython
-                            else None
-                        ),
-                        cpython_src_dir=(
-                            target_dep_libs.cpython.src_dir
-                            if should_build_cpython
-                            else None
-                        ),
-                        is_lldb=True,
-                    )
-                    api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
 
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
@@ -1218,332 +916,6 @@ def RunSteps(
                     fuchsia_ref="refs/heads/main",
                     step_name="Trigger Clang canary ToT builder",
                 )
-
-        # TODO(https://fxbug.dev/42074681): Enable LLDB tests on Windows once python binding is working.
-        if build_lldb:
-            with api.step.nest("lldb"):
-                xfail_tests = [
-                    # http://fxbug.dev/132371
-                    "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py",
-                    "lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py",
-                    "lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py",
-                    "lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py",
-                    "lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py",
-                    # http://fxbug.dev/132375
-                    "lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py",
-                    "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
-                    # http://fxbug.dev/132431
-                    "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
-                ]
-                filter_regexps = []
-                filter_out_regexps = [
-                    # Fail to build test application
-                    "data-formatter-stl/(generic|libstdcpp)",
-                    "functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py",
-                    "iohandler/unicode/TestUnicode.py",
-                    # TODO(fxbug.dev/331486430): TestConcurrentVFork potentially leave a few process without
-                    # cleaning up, causing the test to time out. Disable it for now.
-                    "functionalities/fork/concurrent_vfork/TestConcurrentVFork.py",
-                    # TODO(https://issues.fuchsia.dev/337293279) Once we can
-                    # handle psutil tests, TestDAP_console.py should be removed
-                    # from this list
-                    "tools/lldb-dap/console/TestDAP_console.py",
-                ]
-                if api.platform.is_mac:
-                    # Just run a smoke test. See http://fxbug.dev/319159788.
-                    filter_regexps.append("commands/expression")
-
-                if target_platform != "linux-arm64":
-                    xfail_tests.extend(
-                        [
-                            # http://fxbug.dev/132425
-                            "lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
-                        ]
-                    )
-                if should_run_lldb_test:
-                    with api.context(
-                        env={
-                            "LIT_XFAIL": ";".join(xfail_tests),
-                            "LIT_FILTER": "|".join(filter_regexps),
-                            "LIT_FILTER_OUT": "|".join(filter_out_regexps),
-                        }
-                    ):
-                        # Separately test lldb and upload it if those tests succeed.
-                        # If this step fails, it prevents uploading lldb but not clang.
-                        maybe_run_tests("test", ["lldb"], ninja_jobs=ninja_jobs)
-
-                        api.step(
-                            "uninstall Python packages",
-                            [
-                                cpython_install_dir / "bin" / "python3",
-                                "-m",
-                                "pip",
-                                "uninstall",
-                                "--yes",
-                                "packaging",
-                            ],
-                        )
-
-                maybe_upload("lldb", lldb_pkg_dir)
-
-
-def checkout_source(api, git, ref, src_dir, manifest):
-    _, revision = api.git_checkout(git, path=src_dir, revision=ref)
-    git_checkout = manifest.directories[str(src_dir)].git_checkout
-    git_checkout.repo_url = git
-    git_checkout.revision = revision
-
-
-def fetch_and_extract_windows_python(api, py_version, install_dir):
-    list_of_installers = [
-        f"https://www.python.org/ftp/python/{py_version}/amd64/core.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/dev.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/doc.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/exe.msi",
-        f"https://www.python.org/ftp/python/{py_version}/amd64/lib.msi",
-    ]
-    download_dir = api.path.start_dir / "msi"
-    api.file.ensure_directory("create python download dir", download_dir)
-    downloaded_installer = []
-    with api.step.nest("fetch cpython"):
-        for item in list_of_installers:
-            filename = item.split("/")[-1].strip()
-            file_path = download_dir / filename
-            api.url.get_file(item, file_path, step_name=f"Download {filename}")
-            downloaded_installer.append(file_path)
-    with api.step.nest("extract cpython"):
-        for item in downloaded_installer:
-            filename = str(item)
-            api.step(
-                f"install {filename}",
-                [
-                    "msiexec.exe",
-                    "/a",
-                    item,
-                    f"targetdir={install_dir}",
-                    "/quiet",
-                ],
-            )
-
-
-COMMON_CONFIGURE_OPTIONS = [
-    "CC={cc}",
-    "CXX={cxx}",
-    "AR={ar}",
-    "LD={ld}",
-    "RANLIB={ranlib}",
-    "NM={nm}",
-    "STRIP={strip}",
-    "OBJCOPY={objcopy}",
-]
-
-
-def build_ncurses(api, arguments, destdir, manifest):
-    base_dir = api.path.start_dir / "ncurses"
-    src_dir = base_dir / "src"
-    checkout_source(api, NCURSES_GIT, "refs/tags/v6.4", src_dir, manifest)
-
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-
-    with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [src_dir / "configure"]
-            + [
-                option.format(**arguments)
-                for option in [
-                    "--prefix=",
-                    "--host={target_triple}",
-                    "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
-                    "--with-default-terminfo-dir=/usr/share/terminfo",
-                    "--disable-stripping",
-                    *COMMON_CONFIGURE_OPTIONS,
-                    "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}",
-                    "CFLAGS={cflags} -fPIC -O3",
-                    "CXXFLAGS={cxxflags} -fPIC -O3",
-                    "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}",
-                ]
-            ],
-        )
-
-        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
-        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
-
-
-def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
-    base_dir = api.path.start_dir / "libedit"
-    src_dir = base_dir / "src"
-    checkout_source(api, LIBEDIT_GIT, "refs/tags/v20221030-3.1", src_dir, manifest)
-
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-
-    with api.context(cwd=build_dir):
-        # Git does preserve timestamps, so the configure script attempts to re-run autotools.
-        # See https://www.gnu.org/software/automake/manual/html_node/CVS.html
-        api.step(
-            "touch generated files",
-            [
-                "touch",
-                src_dir / "aclocal.m4",
-                src_dir / "configure",
-                src_dir / "config.h.in",
-                *api.file.glob_paths("find makefiles", src_dir, "**/Makefile.in"),
-            ],
-        )
-        api.step(
-            "configure",
-            [src_dir / "configure"]
-            + [
-                option.format(**arguments)
-                for option in [
-                    "--prefix=",
-                    "--host={target_triple}",
-                    "--disable-shared",
-                    "--with-pic",
-                    *COMMON_CONFIGURE_OPTIONS,
-                    # Note: --with-sysroot does not affect compilation tests,
-                    # so using it fails on MacOS.
-                    "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}"
-                    + f" -I{ncurses_install_dir.joinpath('include')} -I{ncurses_install_dir.joinpath('include', 'ncurses')}",
-                    "CFLAGS=-O3 {cflags}",
-                    "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}"
-                    + f" -L{ncurses_install_dir / 'lib'}",
-                ]
-            ],
-        )
-        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
-        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
-
-
-def build_libffi(api, arguments, destdir, manifest):
-    base_dir = api.path.start_dir / "libffi"
-    src_dir = base_dir / "src"
-    checkout_source(api, LIBFFI_GIT, "refs/tags/v3.4.4", src_dir, manifest)
-
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-
-    with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [src_dir / "configure"]
-            + [
-                option.format(**arguments)
-                for option in [
-                    "--prefix=",
-                    "--host={target_triple}",
-                    "--disable-docs",
-                    "--disable-shared",
-                    *COMMON_CONFIGURE_OPTIONS,
-                    "CPPFLAGS=--sysroot={host_sysroot} --target={target_triple}",
-                    "CFLAGS=-O3 -fPIC -Wno-error=implicit-function-declaration {cflags}",
-                    "LDFLAGS=--sysroot={host_sysroot} --target={target_triple} {ldflags}",
-                ]
-            ],
-        )
-        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
-        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
-
-
-def build_cpython(
-    api,
-    arguments,
-    libedit_install_dir,
-    libffi_install_dir,
-    ncurses_install_dir,
-    zlib_install_dir,
-    destdir,
-    manifest,
-):
-    base_dir = api.path.start_dir / "cpython"
-    src_dir = base_dir / "src"
-    checkout_source(
-        api, CPYTHON_GIT, "refs/tags/v" + CPYTHON_VERSION, src_dir, manifest
-    )
-
-    # Rpath works differently on Darwin, and Python's Makefile already includes
-    # irrevocable handling of it that precludes a portable installation. Patch
-    # the Makefile to set up a relative dylib search.
-    if api.platform.is_mac:
-        with api.context(cwd=src_dir):
-            api.git.apply_patchfile(api.resource("cpython-darwin.patch"))
-
-    build_dir = base_dir / "build"
-    api.file.ensure_directory("make build dir", build_dir)
-
-    # These directories have their include and lib directories added formulaically.
-    dep_dirs = [
-        libedit_install_dir,
-        libffi_install_dir,
-        ncurses_install_dir,
-        zlib_install_dir,
-    ]
-
-    include_args = "--sysroot={host_sysroot} " + " ".join(
-        [f"-I{dep_dir / 'include'}" for dep_dir in dep_dirs]
-        + [f"-I{ncurses_install_dir.joinpath('include').joinpath('ncurses')}"]
-    )
-
-    cpython_ldflags = ""
-    if not api.platform.is_mac:
-        cpython_ldflags = "-Wl,-rpath,'$$ORIGIN'/../lib "
-    cpython_ldflags += "--sysroot={host_sysroot} " + " ".join(
-        [f"-L{dep_dir / 'lib'}" for dep_dir in dep_dirs]
-    )
-
-    with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [src_dir / "configure"]
-            + [
-                option.format(**arguments)
-                for option in [
-                    # While this leaks the destination directory into Python,
-                    # Python's build and install process currently requires a
-                    # real prefix to work properly. It's possible to fake the
-                    # prefix with "/.", but this breaks the later installation
-                    # of pip and setuptools.
-                    f"--prefix={destdir}",
-                    "--enable-shared",
-                    "--enable-optimizations",
-                    "--with-readline=editline",
-                    *COMMON_CONFIGURE_OPTIONS,
-                    f"CPPFLAGS={include_args}",
-                    # On Darwin CPPFLAGS isn't forwarded to the module build.
-                    f"CFLAGS=-O3 {include_args}" + " {cflags}",
-                    f"LDFLAGS={cpython_ldflags}" + " {ldflags}",
-                ]
-            ],
-        )
-        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
-        api.step("install", ["make", "install"])
-
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("infra/python/wheels/packaging-py3", "version:24.1")
-        pkgs.add_package(
-            "infra/python/wheels/pyyaml/${platform}_cp311_cp311",
-            "version:5.4.1.chromium.2",
-        )
-        cipd_dir = base_dir / "cipd"
-        api.cipd.ensure(cipd_dir, pkgs)
-        api.step(
-            "install packaging",
-            [
-                destdir / "bin" / "python3",
-                "-m",
-                "pip",
-                "install",
-                "--no-deps",
-                cipd_dir / "packaging-24.1-py3-none-any.whl",
-                cipd_dir / "PyYAML-5.4.1-py2.py3-none-any.whl",
-            ],
-        )
-
-
-# Derive the string "python<MAJOR>.<MINOR>" from the version.
-PYTHON_MAJOR_MINOR = f"python{'.'.join(CPYTHON_VERSION.split('.')[:2])}"
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -1784,7 +1156,6 @@ def GenTests(api):
                 tot_builders=tot_builders,
                 lldb_builders=lldb_builders,
                 reverts=["b" * 40],
-                enable_lldb=True,
             )
         )
 
@@ -1803,7 +1174,6 @@ def GenTests(api):
                 tot_builders=tot_builders,
                 do_2stage=True,
                 upload_package=True,
-                enable_lldb=True,
             )
         )
 
@@ -1821,7 +1191,6 @@ def GenTests(api):
             do_2stage=True,
             builders=builders,
             tot_builders=tot_builders,
-            enable_lldb=True,
         )
     )
 
@@ -1840,7 +1209,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             upload_package=True,
-            enable_lldb=True,
         )
     )
 
@@ -1860,7 +1228,6 @@ def GenTests(api):
             upload_package=False,
             builders=builders,
             tot_builders=tot_builders,
-            enable_lldb=False,
         )
     )
 
@@ -1878,7 +1245,6 @@ def GenTests(api):
             enable_lld=True,
             builders=builders,
             tot_builders=tot_builders,
-            enable_lldb=True,
         )
     )
 
@@ -1896,7 +1262,6 @@ def GenTests(api):
             lto_mode=LTOMode.FULL,
             builders=builders,
             tot_builders=tot_builders,
-            enable_lldb=True,
         )
     )
 
@@ -1914,7 +1279,6 @@ def GenTests(api):
             lto_mode=LTOMode.THIN,
             builders=builders,
             tot_builders=tot_builders,
-            enable_lldb=True,
         )
     )
 
@@ -1932,7 +1296,6 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             use_rbe=True,
-            enable_lldb=True,
         )
     )
 
@@ -1950,7 +1313,6 @@ def GenTests(api):
             lto_mode=LTOMode.THIN,
             builders=builders,
             tot_builders=tot_builders,
-            enable_lldb=True,
         )
         + api.step_data("clang.build", retcode=1)
     )
@@ -1973,6 +1335,5 @@ def GenTests(api):
             lldb_builders=lldb_builders,
             rust_builders=rust_builders,
             reverts=["b" * 40],
-            enable_lldb=True,
         )
     )
