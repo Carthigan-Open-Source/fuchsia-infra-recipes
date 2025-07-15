@@ -85,8 +85,8 @@ def RunSteps(api, props):
     # The clang revision can be retrieved from the rust git_version tag.
     cipd_ref_map = {
         ResolveMode.TOOLCHAIN_LATEST: "latest",
-        ResolveMode.TOOLCHAIN_INTEGRATION_CLANG: "latest_integration_clang",
-        ResolveMode.TOOLCHAIN_INTEGRATION_RUST: "latest_integration_rust",
+        ResolveMode.TOOLCHAIN_INTEGRATION_CLANG: "latest-integration-clang",
+        ResolveMode.TOOLCHAIN_INTEGRATION_RUST: "latest-integration-rust",
     }
     rust_ref = cipd_ref_map[props.resolve_mode]
     candidate_rust_versions = api.cipd_resolver.resolve_common_tags(
