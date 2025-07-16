@@ -7,6 +7,7 @@ from __future__ import annotations
 import dataclasses
 import re
 from collections.abc import Callable, Sequence
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -258,9 +259,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         return self.get_roll_from_log(repo_url, repo_short_name, log, gerrit_host)
 
-    def raise_backwards_roll_error(
-        self, old_rev: str, new_rev: str
-    ) -> BackwardsRollError:
+    def raise_backwards_roll_error(self, old_rev: str, new_rev: str) -> None:
         reason = (
             f"Detected backwards roll: expected {old_rev[:7]} to precede "
             f"{new_rev[:7]} in git history"
@@ -272,7 +271,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         repo_url: str,
         repo_short_name: str,
-        log: list[dict],
+        log: list[dict[str, Any]],
         gerrit_host: str | None = None,
     ) -> Roll:
         assert log, f"empty log for {repo_url}"
@@ -387,7 +386,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         repo: str,
         default_ref: str,
-        remotes_equivalent: Callable[[str, str], bool | None] = None,
+        remotes_equivalent: Callable[[str, str], bool | None] | None = None,
     ) -> str:
         """Resolve the revision to roll to.
 
@@ -441,7 +440,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
     @staticmethod
     def output_property(
         remote: str, repo_short_name: str, old_rev: str, new_rev: str
-    ) -> dict:
+    ) -> dict[str, Any]:
         return {
             "remote": remote,
             "name": repo_short_name,
