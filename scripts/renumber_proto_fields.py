@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import re
 
+_ONEOF = object()
+
 
 def renumber_fields(lines):
     # Copy the lines for modification.
@@ -30,8 +32,11 @@ def renumber_fields(lines):
             if stripped.startswith("enum"):
                 # First field number for enums is 0.
                 levels.append(0)
-            elif stripped.startswith(("message", "oneof")):
-                # First field number for messages and oneofs is 1.
+            elif stripped.startswith("oneof"):
+                # oneofs share numbering with the parent level
+                levels.append(_ONEOF)
+            elif stripped.startswith("message"):
+                # First field number for messages is 1.
                 levels.append(1)
             elif stripped.startswith("option"):
                 # option clauses shouldn't contain any numbered fields.
@@ -52,9 +57,15 @@ def renumber_fields(lines):
                 # Reserved fields are not necessary in recipe property protos.
                 newlines[i] = line.replace(match.group(0), "")
                 continue
-            new = f"{match.group('field')} {levels[-1]}{match.group('option') or ''};"
+
+            idx = 0
+            for j, level in enumerate(levels):
+                if level != _ONEOF:
+                    idx = j
+            level = levels[idx]
+            new = f"{match.group('field')} {level}{match.group('option') or ''};"
             newlines[i] = line.replace(match.group(0), new)
-            levels[-1] += 1
+            levels[idx] += 1
 
     return newlines
 
