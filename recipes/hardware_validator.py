@@ -40,7 +40,7 @@ def RunSteps(api, props):
     if available_capacity > props.min_capacity:
         request = (
             api.swarming.task_request()
-            .with_name("hardware validator")
+            .with_name("memory_validation")
             .with_service_account(
                 "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
             )
@@ -73,9 +73,19 @@ def RunSteps(api, props):
             .with_io_timeout_secs(600),
         )
 
-        requests = api.swarming.trigger("hardware validator", requests=[request])
-        # collects the results of the triggered tasks
-        task = api.swarming.collect("check task", requests)[0]
+        with api.step.nest("run memtest"):
+            requests = api.swarming.trigger(
+                "trigger memory validation", requests=[request]
+            )
+            task = api.swarming.collect("collect", requests)[0]
+            m = api.step.empty("check memtest state")
+            if not task.success:
+                if task.state == api.swarming.TaskState.COMPLETED:
+                    m.presentation.status = api.step.FAILURE
+                    raise api.step.StepFailure("Memtest Failure")
+                else:
+                    m.presentation.status = api.step.INFRA_FAILURE
+                    raise api.step.InfraFailure("Memtest Failure")
 
         temp_dir = api.path.mkdtemp("json_upload")
         json_file_path = temp_dir / "data.json"
@@ -107,17 +117,59 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.test("basic")
-        + api.properties(
+    task_fail = api.swarming.task_result(
+        id="0",
+        name="memory_validation",
+        state=api.swarming.TaskState.COMPLETED,
+        failure=True,
+        outputs=("test.test"),
+        output="Test",
+    )
+    task_fail_infra = api.swarming.task_result(
+        id="0",
+        name="memory_validation",
+        state=api.swarming.TaskState.NO_RESOURCE,
+        failure=True,
+        outputs=("test.test"),
+        output="Test",
+    )
+    yield api.test(
+        "basic",
+        api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
-        )
-        + api.builder_state({"cas_digest": "hash"})
-        + api.step_data(
+        ),
+        api.builder_state({"cas_digest": "hash"}),
+        api.step_data(
             "read previous bot data",
             api.file.read_json({"bot_id": {"memtest_date": "date"}}),
             retcode=1,
-        )
+        ),
+    )
+    yield api.test(
+        "swarm_task_failure",
+        api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="0.5",
+        ),
+        api.step_data(
+            "run memtest.collect",
+            api.swarming.collect([task_fail]),
+        ),
+        status="FAILURE",
+    )
+    yield api.test(
+        "swarm_task_failure_infra",
+        api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="0.5",
+        ),
+        api.step_data(
+            "run memtest.collect",
+            api.swarming.collect([task_fail_infra]),
+        ),
+        status="INFRA_FAILURE",
     )
