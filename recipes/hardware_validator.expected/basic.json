@@ -68,7 +68,7 @@
       "@@@STEP_LOG_LINE@json.output@            },@@@",
       "@@@STEP_LOG_LINE@json.output@            \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@              \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@                \"state\": \"{\\\"cas_digest\\\": \\\"digest\\\"}\"@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"state\": \"{\\\"cas_digest\\\": \\\"hash\\\"}\"@@@",
       "@@@STEP_LOG_LINE@json.output@              }@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
@@ -459,7 +459,7 @@
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-digest",
-      "digest",
+      "hash",
       "-dir",
       "[CLEANUP]/json_upload_tmp_1"
     ],

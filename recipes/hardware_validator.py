@@ -29,7 +29,7 @@ def RunSteps(api, props):
         "device_type": props.device_type,
         "pool": props.pool,
     }
-
+    data = {}
     bots = api.swarming.list_bots("list swarming bots", dimensions)
     idle_bots = [
         bot for bot in bots if "task_id" not in bot._bot_json and not bot.is_dead
@@ -87,6 +87,7 @@ def RunSteps(api, props):
                 # read the previous json file from cas.
                 api.cas_util.download(prev_cas_digest, temp_dir)
                 data = api.file.read_json("read previous bot data", json_file_path)
+
             except api.step.StepFailure:
                 data = {}
 
@@ -113,7 +114,7 @@ def GenTests(api):
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
         )
-        + api.builder_state({"cas_digest": "digest"})
+        + api.builder_state({"cas_digest": "hash"})
         + api.step_data(
             "read previous bot data",
             api.file.read_json({"bot_id": {"memtest_date": "date"}}),
