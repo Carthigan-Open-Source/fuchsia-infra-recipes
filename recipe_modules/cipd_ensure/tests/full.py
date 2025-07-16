@@ -4,6 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
+from recipe_engine import recipe_api, recipe_test_api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "recipe_engine/cipd",
@@ -12,7 +16,7 @@ DEPS = [
 ]
 
 
-def RunSteps(api):
+def RunSteps(api: recipe_api.RecipeApi) -> None:
     ensure_file = api.cipd.EnsureFile()
     ensure_file.add_package("infra/tool/${platform}", "version:1")
     ensure_file_path = api.path.start_dir / "cipd.ensure"
@@ -36,7 +40,9 @@ def RunSteps(api):
     api.cipd_ensure.get_roller_metadata(roller_metadata_path)
 
 
-def GenTests(api):
+def GenTests(
+    api: recipe_test_api.RecipeTestApi,
+) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.cipd_ensure.get_packages(

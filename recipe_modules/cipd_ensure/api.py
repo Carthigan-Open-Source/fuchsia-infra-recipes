@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Sequence
+from typing import Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.infra.roller_metadata import RollerMetadata
 
@@ -19,25 +21,25 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
     ARCH_RE = re.compile(r"\${arch=?(.*)}")
     PLATFORM_RE = re.compile(r"\${platform}")
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self._installed_tools = {}
-        self._lock = None
+        self._installed_tools: dict[tuple[str, str], config_types.Path] = {}
+        self._lock: recipe_api.futures.BoundedSemaphore | None = None
 
-    def initialize(self):
+    def initialize(self) -> None:
         self._lock = self.m.futures.make_bounded_semaphore()
 
     @functools.cache
-    def get_roller_metadata(self, manifest_path):
+    def get_roller_metadata(self, manifest_path: config_types.Path) -> RollerMetadata:
         """
         Read a roller metadata file and return its contents.
 
         Args:
-            manifest_path (Path): Path to roller metadata jsonpb which can be
+            manifest_path: Path to roller metadata jsonpb which can be
                 parsed into a RollerMetadata proto message.
 
         Returns:
-            RollerMetadata: Tool metadata from manifest.
+            Tool metadata from manifest.
         """
         return self.m.file.read_proto(
             "read roller metadata",
@@ -51,15 +53,17 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
             ),
         )
 
-    def get_packages(self, step_name, ensure_file, test_data=""):
+    def get_packages(
+        self, step_name: str, ensure_file: config_types.Path, test_data: str = ""
+    ) -> dict[str, str]:
         """Get packages in a CIPD ensure file.
 
         Args:
-            step_name (str): Name of the step.
-            ensure_file (Path): Path to ensure file.
+            step_name: Name of the step.
+            ensure_file: Path to ensure file.
 
         Returns:
-            dict: Mapping of packages to versions.
+            Mapping of packages to versions.
         """
         packages = {}
         with self.m.step.nest(step_name):
@@ -76,15 +80,17 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
                 packages[package] = version
         return packages
 
-    def get_platforms(self, step_name, ensure_file):
+    def get_platforms(
+        self, step_name: str, ensure_file: config_types.Path
+    ) -> list[str]:
         """Get platforms specified in a CIPD ensure file.
 
         Args:
-            step_name (str): Name of the step.
-            ensure_file (Path): Path to ensure file.
+            step_name: Name of the step.
+            ensure_file: Path to ensure file.
 
         Returns:
-            list(str): List of platforms.
+            List of platforms.
         """
         platforms = []
         with self.m.step.nest(step_name):
@@ -95,7 +101,9 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
                     platforms.extend(line.split(" ")[1:])
         return platforms
 
-    def expand_packages_by_platforms(self, packages, platforms):
+    def expand_packages_by_platforms(
+        self, packages: Sequence[str], platforms: Sequence[str]
+    ) -> list[str]:
         """Expand packages by platforms.
 
         e.g. for platforms ["linux-amd64", "linux-arm64", "mac-amd64"],
@@ -107,23 +115,23 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
         ["pkg/${os=linux,mac}"] -> ["pkg/linux", "pkg/mac"]
 
         Args:
-            packages (list(str)): Package names which may contain CIPD magic
+            packages: Package names which may contain CIPD magic
               strings.
-            platforms (list(str)): List of platform names.
+            platforms: List of platform names.
 
         Returns:
-            list(str): Expanded list of platform-specific packages.
+            Expanded list of platform-specific packages.
         """
         if not platforms:
-            return packages
+            return list(packages)
 
-        def parse_allowlist(match):
+        def parse_allowlist(match: re.Match[str] | None) -> list[str]:
             if not match:
                 return []
             allowed = match.group(1)
             return allowed.split(",") if allowed else []
 
-        expanded_packages = set()
+        expanded_packages: set[str] = set()
 
         for package in packages:
             match_platform = self.PLATFORM_RE.search(package)
@@ -167,11 +175,11 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
 
     def update_packages(
         self,
-        step_name,
-        ensure_file,
-        packages,
-        version,
-    ):
+        step_name: str,
+        ensure_file: config_types.Path,
+        packages: Sequence[str],
+        version: str,
+    ) -> list[str]:
         """Updates an ensure file's packages to the target version.
 
         NOTE: This is a custom parser. This should be relatively safe because
@@ -180,13 +188,13 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
         go/rolling-cipd-ensure-files.
 
         Args:
-            step_name (str): Name of the step.
-            ensure_file (Path): Path to ensure file.
-            packages (seq(str)): Packages to update.
-            version (str): Target version to update to.
+            step_name: Name of the step.
+            ensure_file: Path to ensure file.
+            packages: Packages to update.
+            version: Target version to update to.
 
         Returns:
-            list(str): The packages that were updated.
+            The packages that were updated.
         """
         with self.m.step.nest(step_name):
             lines = self.m.file.read_text("read ensure file", ensure_file).split("\n")
@@ -213,21 +221,27 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
             )
             return updated_packages
 
-    def __call__(self, ensure_file, package_name, executable_path=None):
+    def __call__(
+        self,
+        ensure_file: config_types.Path,
+        package_name: str,
+        executable_path: config_types.Path | None = None,
+    ) -> config_types.Path:
         """
         Given an ensure file, ensure a tool within the file and return its Path.
 
         Args:
-            ensure_file (Path): Path to ensure file.
-            package_name (str): Package name within the ensure file.
-            executable_path (Path): Passed to api.cipd.ensure_tool().
+            ensure_file: Path to ensure file.
+            package_name: Package name within the ensure file.
+            executable_path: Passed to api.cipd.ensure_tool().
 
         Returns:
-            Path: Path to tool.
+            Path to tool.
         """
 
         cache_key = (package_name, str(ensure_file))
 
+        assert self._lock is not None
         with self._lock:
             if cache_key not in self._installed_tools:
                 with self.m.step.nest(f"ensure {package_name}"):

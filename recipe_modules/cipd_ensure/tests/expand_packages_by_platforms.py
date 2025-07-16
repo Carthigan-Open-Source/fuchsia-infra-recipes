@@ -4,12 +4,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
+from recipe_engine import recipe_api, recipe_test_api
+
 DEPS = [
     "fuchsia/cipd_ensure",
 ]
 
 
-def RunSteps(api):
+def RunSteps(api: recipe_api.RecipeApi) -> None:
     test_cases = [
         [
             ["fuchsia/foo/xyz"],
@@ -100,5 +104,7 @@ def RunSteps(api):
         )
 
 
-def GenTests(api):
+def GenTests(
+    api: recipe_test_api.RecipeTestApi,
+) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic")
