@@ -37,7 +37,7 @@ def renumber_fields(lines):
                 # option clauses shouldn't contain any numbered fields.
                 levels.append(None)
             else:
-                raise ValueError("invalid line: %r" % line)
+                raise ValueError(f"invalid line: {line}")
             continue
         if stripped.startswith("}"):
             levels.pop()
@@ -52,11 +52,7 @@ def renumber_fields(lines):
                 # Reserved fields are not necessary in recipe property protos.
                 newlines[i] = line.replace(match.group(0), "")
                 continue
-            new = "%s %d%s;" % (
-                match.group("field"),
-                levels[-1],
-                match.group("option") or "",
-            )
+            new = f"{match.group('field')} {levels[-1]}{match.group('option') or ''};"
             newlines[i] = line.replace(match.group(0), new)
             levels[-1] += 1
 
