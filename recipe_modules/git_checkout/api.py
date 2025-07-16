@@ -9,9 +9,14 @@ import datetime
 import json
 import re
 from collections import namedtuple
+from collections.abc import Mapping, Sequence
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 
 class GitCheckoutApi(recipe_api.RecipeApi):
@@ -21,15 +26,15 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        repo,
-        path=None,
-        fallback_ref=None,
-        revision=None,
-        ignore_build_input=False,
-        step_name="checkout",
-        submodule_timeout=datetime.timedelta(minutes=30),
-        **kwargs,
-    ):
+        repo: str,
+        path: recipe_api.Path | None = None,
+        fallback_ref: str | None = None,
+        revision: str | None = None,
+        ignore_build_input: bool = False,
+        step_name: str = "checkout",
+        submodule_timeout: datetime.timedelta = datetime.timedelta(minutes=30),
+        **kwargs: Any,
+    ) -> tuple[recipe_api.Path, str]:
         """Clone a repository using git, respecting the Buildbucket input.
 
         Args:
@@ -102,12 +107,22 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 **kwargs,
             )
 
-    def _checkout_gitiles_commit(self, gitiles_commit, path, **kwargs):
+    def _checkout_gitiles_commit(
+        self,
+        gitiles_commit: build_pb2.GitilesCommit,
+        path: recipe_api.Path,
+        **kwargs: Any,
+    ) -> tuple[recipe_api.Path, str]:
         """Checkout a commit specified by a GitilesCommit."""
         url = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
         return self._checkout(url, path=path, ref=gitiles_commit.id, **kwargs)
 
-    def _checkout_gerrit_change(self, gerrit_change, path, **kwargs):
+    def _checkout_gerrit_change(
+        self,
+        gerrit_change: common_pb2.GerritChange,
+        path: recipe_api.Path,
+        **kwargs: Any,
+    ) -> tuple[recipe_api.Path, str]:
         """Checkout a CL specified by a GerritChange and rebase it onto ref."""
         change_details = self.m.gerrit.change_details(
             name="get change details",
@@ -131,25 +146,25 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def _checkout(
         self,
-        url,
-        path=None,
-        ref=None,
-        recursive=False,
-        submodules=True,
-        submodule_force=False,
-        submodule_paths=None,
-        submodule_timeout=None,
-        remote="origin",
-        cache=True,
-        depth=None,
-        filters=None,
-        use_packfiles=True,
-        tags=True,
-        insteadof=None,
-        excluded_submodules=None,
-        use_submodule_cache=False,
-        **kwargs,
-    ):
+        url: str,
+        path: recipe_api.Path | None = None,
+        ref: str | None = None,
+        recursive: bool = False,
+        submodules: bool = True,
+        submodule_force: bool = False,
+        submodule_paths: Sequence[str] | None = None,
+        submodule_timeout: datetime.timedelta | None = None,
+        remote: str = "origin",
+        cache: bool = True,
+        depth: int | None = None,
+        filters: bool | str | Sequence[str] | None = None,
+        use_packfiles: bool = True,
+        tags: bool = True,
+        insteadof: Mapping[str, str] | None = None,
+        excluded_submodules: Sequence[str] | None = None,
+        use_submodule_cache: bool = False,
+        **kwargs: Any,
+    ) -> tuple[recipe_api.Path, str]:
         """Clone a repo and return the checked out directory and revision.
 
         Args:
@@ -286,14 +301,14 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def _create_update_git_cache(
         self,
-        url,
-        remote="origin",
-        use_packfiles=True,
-        tags=True,
-        depth=None,
-        filters=None,
-        **kwargs,
-    ):
+        url: str,
+        remote: str = "origin",
+        use_packfiles: bool = True,
+        tags: bool = True,
+        depth: int | None = None,
+        filters: bool | str | Sequence[str] | None = None,
+        **kwargs: Any,
+    ) -> recipe_api.Path:
         o = urlparse(url)
         dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
         cache_path = self.m.path.cache_dir.joinpath("git", dirname)
@@ -351,16 +366,16 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def _perform_cached_submodule_checkout_with_reference_flag(
         self,
-        path,
-        excluded_submodules,
-        insteadof,
-        remote,
-        use_packfiles,
-        tags,
-        depth,
-        filters,
-        **kwargs,
-    ):
+        path: recipe_api.Path,
+        excluded_submodules: Sequence[str] | None,
+        insteadof: Mapping[str, str] | None,
+        remote: str,
+        use_packfiles: bool,
+        tags: bool,
+        depth: int | None,
+        filters: bool | str | Sequence[str] | None,
+        **kwargs: Any,
+    ) -> None:
         submodules_entries = self._read_submodule_list(path)
         if not submodules_entries:
             return
@@ -394,15 +409,15 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def _perform_regular_submodule_checkout(
         self,
-        excluded_submodules,
-        recursive,
-        submodule_force,
-        filters,
-        submodule_timeout,
-        depth,
-        submodule_paths,
-        **kwargs,
-    ):
+        excluded_submodules: Sequence[str] | None,
+        recursive: bool,
+        submodule_force: bool,
+        filters: bool | str | Sequence[str] | None,
+        submodule_timeout: datetime.timedelta | None,
+        depth: int | None,
+        submodule_paths: Sequence[str] | None,
+        **kwargs: Any,
+    ) -> None:
         with self.m.step.nest("submodule"):
             self.m.git.submodule_sync(**kwargs)
             if excluded_submodules:
@@ -431,13 +446,17 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 **kwargs,
             )
 
-    def _rewrite_url_with_insteadof(self, url, insteadof):
+    def _rewrite_url_with_insteadof(
+        self, url: str, insteadof: Mapping[str, str] | None
+    ) -> str:
+        if not insteadof:
+            return url  # pragma: no cover
         for base, instead in reversed(insteadof.items()):
             if url.startswith(base):
                 return url.replace(base, instead)
         return url
 
-    def _read_submodule_revision(self, path):
+    def _read_submodule_revision(self, path: recipe_api.Path) -> str:
         ls_tree_output = (
             self.m.git(
                 f"read revision for submodule {path}",
@@ -460,7 +479,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             )
         return ls_tree_output[2]
 
-    def _read_submodule_list(self, path):
+    def _read_submodule_list(self, path: recipe_api.Path) -> list[namedtuple]:
         """Read .gitmodules file and look up the revision of each submodule. Return
         list of namedtuple in format (submodule_relative_path, repo_url, revision).
 
@@ -501,7 +520,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 )
         return submodules_info
 
-    def _enable_packfiles(self, **kwargs):
+    def _enable_packfiles(self, **kwargs: Any) -> None:
         """Enable downloading precomputed packfiles from a CDN.
 
         This is more efficient than the default, which is for the Git server to
@@ -511,7 +530,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             "fetch.uriprotocols", "https", step_name="enable packfiles", **kwargs
         )
 
-    def _disable_packfiles(self, **kwargs):
+    def _disable_packfiles(self, **kwargs: Any) -> None:
         """Disable downloading precomputed packfiles from a CDN.
 
         This is needed when ACLs are granted through twosync, which isn't
