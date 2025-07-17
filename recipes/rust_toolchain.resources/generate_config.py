@@ -60,7 +60,6 @@ change-id = 129295
 download-ci-llvm = false
 optimize = true
 thin-lto = {llvm_thinlto}
-ccache = false
 ninja = true
 libzstd=true
 targets = "AArch64;ARM;RISCV;WebAssembly;X86"
@@ -71,6 +70,7 @@ use-libcxx = true
 static-libstdcpp = false
 
 [build]
+ccache = false
 target = [{target}]
 {host_triple}
 build-dir = "fuchsia-build"
