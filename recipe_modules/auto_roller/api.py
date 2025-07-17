@@ -14,8 +14,6 @@ import textwrap
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-import attr
-
 from recipe_engine import config_types, engine_types, recipe_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
@@ -91,11 +89,11 @@ FAILURE_REASONS = {
 }
 
 
-@attr.s
+@dataclasses.dataclass
 class _ChangeId:
-    project = attr.ib(type=str)
-    branch = attr.ib(type=str)
-    id = attr.ib(type=str)
+    project: str
+    branch: str
+    id: str
 
     def __str__(self):
         return f"{self.project}~{self.branch}~{self.id}"
@@ -176,26 +174,26 @@ class TryjobStatus:
             present_build(name, build, summary="incomplete")
 
 
-@attr.s
+@dataclasses.dataclass
 class GerritChange:
-    _api = attr.ib()
-    id = attr.ib(type=_ChangeId)
-    upstream_ref = attr.ib(type=str)
-    dry_run = attr.ib(type=bool)
-    remote = attr.ib(type=str)
+    api: recipe_api.RecipeApi
+    id: _ChangeId
+    upstream_ref: str
+    dry_run: bool
+    remote: str
     # project and host are computed from remote.
-    project = attr.ib(type=str, init=False)
-    host = attr.ib(type=str, init=False)
-    number = attr.ib(type=int, default=None)
-    patchset = attr.ib(type=int, default=None)
-    presubmit_result = attr.ib(type=PresubmitResult, default=None)
-    _last_seen_status = attr.ib(type=str, default="")
-    _revision = attr.ib(type=str, default="", init=False)
-    tryjob_status = attr.ib(type=TryjobStatus, default=None)
+    project: str = dataclasses.field(init=False)
+    host: str = dataclasses.field(init=False)
+    number: int | None = None
+    patchset: int | None = None
+    presubmit_result: PresubmitResult | None = None
+    _last_seen_status: str = ""
+    _revision: str = dataclasses.field(default="", init=False)
+    tryjob_status: TryjobStatus | None = None
 
-    def __attrs_post_init__(self):
-        self.host = self._api.gerrit.host_from_remote_url(self.remote)
-        self.project = self._api.gerrit.project_from_remote_url(self.remote)
+    def __post_init__(self):
+        self.host = self.api.gerrit.host_from_remote_url(self.remote)
+        self.project = self.api.gerrit.project_from_remote_url(self.remote)
 
     @property
     def url(self) -> str:
@@ -240,9 +238,9 @@ class GerritChange:
     @property
     def retrigger_link(self) -> str:
         """Link to retrigger the roll."""
-        trigger = f"{self._api.buildbucket.build.builder.project}/{self._api.buildbucket.build.builder.builder}"
+        trigger = f"{self.api.buildbucket.build.builder.project}/{self.api.buildbucket.build.builder.builder}"
 
-        for tag in self._api.buildbucket.build.tags:
+        for tag in self.api.buildbucket.build.tags:
             if tag.key == "scheduler_job_id":
                 trigger = tag.value
                 break
@@ -268,7 +266,7 @@ class GerritChange:
         Returns:
             A dict corresponding to the Gerrit API response.
         """
-        step = self._api.gerrit.change_details(
+        step = self.api.gerrit.change_details(
             step_name,
             self.id,
             host=self.host,
@@ -681,8 +679,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                         id=change_id,
                         dry_run=opts.dry_run,
                         presubmit_result=self._cq_dry_run_result(dupe_details),
-                        last_seen_status=dupe_details["status"],
                     )
+                    change._last_seen_status = dupe_details["status"]
                     return [change]
 
                 if len(commit_message.splitlines()) == 1:
