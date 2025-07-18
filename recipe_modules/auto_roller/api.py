@@ -287,15 +287,15 @@ class GerritChange:
         self._last_seen_status = details["status"]
         self._revision = details["current_revision"]
 
-        # Update the number and patchset—they're unset until here. They should be fixed,
-        # but it's harmless to update them each time. Hide them behind conditionals to
-        # make testing easier.
-        if "_number" in details:
+        # Set the number and patchset lazily; they're not required by the
+        # constructor, because they can only be determined by querying the
+        # Gerrit API, and we want to be able to construct `GerritChange` objects
+        # without doing a Gerrit API request since it may take some time for a
+        # change to be visible via the API due to backend race conditions.
+        if not self.number:
             self.number = details["_number"]
-        if "revisions" in details and "current_revision" in details:
-            current_revision = details["revisions"][details["current_revision"]]
-            if "_number" in current_revision:
-                self.patchset = current_revision["_number"]
+        if not self.patchset:
+            self.patchset = details["current_revision_number"]
 
         return details
 
@@ -679,6 +679,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                         id=change_id,
                         dry_run=opts.dry_run,
                         presubmit_result=self._cq_dry_run_result(dupe_details),
+                        number=dupe_details["_number"],
+                        patchset=dupe_details["current_revision_number"],
                     )
                     change._last_seen_status = dupe_details["status"]
                     return [change]
@@ -1057,6 +1059,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _summarize_builds(self, change: GerritChange) -> TryjobStatus:
         predicate = builds_service_pb.BuildPredicate()
+        assert change.number and change.patchset, "no change number or patchset"
         predicate.gerrit_changes.append(
             common_pb.GerritChange(
                 host=change.host,

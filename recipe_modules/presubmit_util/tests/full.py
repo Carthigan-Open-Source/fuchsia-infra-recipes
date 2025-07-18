@@ -239,6 +239,7 @@ def GenTests(api):
                 {
                     "_number": 456,
                     "current_revision": "abc",
+                    "current_revision_number": 1,
                     "status": "NEW",
                 }
             ),

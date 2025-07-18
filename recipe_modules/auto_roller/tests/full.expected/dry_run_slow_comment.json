@@ -1373,6 +1373,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 456,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"abc\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision_number\": 3,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {}@@@",
       "@@@STEP_LOG_LINE@json.output@  },@@@",
@@ -1384,11 +1385,6 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"abc\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  },@@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1511,6 +1507,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 123456,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"abc123\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision_number\": 3,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"approved\": {}@@@",
@@ -1530,11 +1527,6 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"abc123\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  },@@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"submittable\": false@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1574,7 +1566,7 @@
       }
     },
     "name": "check for completion.check if done (1).buildbucket.search",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\"}, \"predicate\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"3\", \"project\": \"integration\"}], \"tags\": [{\"key\": \"user_agent\", \"value\": \"cq\"}, {\"key\": \"cq_experimental\", \"value\": \"false\"}]}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,summaryMarkdown,updateTime\"}, \"predicate\": {\"gerritChanges\": [{\"change\": \"456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"3\", \"project\": \"integration\"}], \"tags\": [{\"key\": \"user_agent\", \"value\": \"cq\"}, {\"key\": \"cq_experimental\", \"value\": \"false\"}]}}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1595,7 +1587,7 @@
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"gerritChanges\": [@@@",
       "@@@STEP_LOG_LINE@request@            {@@@",
-      "@@@STEP_LOG_LINE@request@              \"change\": \"123456\",@@@",
+      "@@@STEP_LOG_LINE@request@              \"change\": \"456\",@@@",
       "@@@STEP_LOG_LINE@request@              \"host\": \"fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@request@              \"patchset\": \"3\",@@@",
       "@@@STEP_LOG_LINE@request@              \"project\": \"integration\"@@@",
@@ -1617,7 +1609,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22gerritChanges%22%3A+%5B%7B%22host%22%3A+%22fuchsia-review.googlesource.com%22%2C+%22project%22%3A+%22integration%22%2C+%22change%22%3A+%22123456%22%2C+%22patchset%22%3A+%223%22%7D%5D%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22user_agent%22%2C+%22value%22%3A+%22cq%22%7D%2C+%7B%22key%22%3A+%22cq_experimental%22%2C+%22value%22%3A+%22false%22%7D%5D%7D%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CsummaryMarkdown%2CupdateTime%22%7D%7D@@@"
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22gerritChanges%22%3A+%5B%7B%22host%22%3A+%22fuchsia-review.googlesource.com%22%2C+%22project%22%3A+%22integration%22%2C+%22change%22%3A+%22456%22%2C+%22patchset%22%3A+%223%22%7D%5D%2C+%22tags%22%3A+%5B%7B%22key%22%3A+%22user_agent%22%2C+%22value%22%3A+%22cq%22%7D%2C+%7B%22key%22%3A+%22cq_experimental%22%2C+%22value%22%3A+%22false%22%7D%5D%7D%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CsummaryMarkdown%2CupdateTime%22%7D%7D@@@"
     ]
   },
   {

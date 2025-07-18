@@ -1234,6 +1234,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 456,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_revision_number\": 1,@@@",
       "@@@STEP_LOG_LINE@json.output@    \"labels\": null,@@@",
       "@@@STEP_LOG_LINE@json.output@    \"messages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",

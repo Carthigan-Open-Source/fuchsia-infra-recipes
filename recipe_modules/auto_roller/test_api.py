@@ -47,9 +47,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
     ):
         output.setdefault("current_revision", "abc123")
         output.setdefault("_number", 123456)
-        output.setdefault("revisions", {})
-        output["revisions"].setdefault(output["current_revision"], {})
-        output["revisions"][output["current_revision"]].setdefault("_number", 3)
+        output.setdefault("current_revision_number", 3)
         name = name.format(iteration)
         return self.step_data(name, self.m.json.output(output))
 
