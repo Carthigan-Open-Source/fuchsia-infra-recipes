@@ -5,13 +5,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 
 class SsoTestApi(recipe_test_api.RecipeTestApi):
     """Test API for sso."""
 
-    def properties(self, hosts=None):
+    def properties(self, hosts: Sequence[str] | None = None) -> dict[str, Any]:
         if hosts is None:
             hosts = ["fuchsia"]
         return {

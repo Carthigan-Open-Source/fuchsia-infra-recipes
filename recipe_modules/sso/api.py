@@ -10,17 +10,21 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
+from PB.recipe_modules.fuchsia.sso.properties import InputProperties
+
 
 class SSOApi(recipe_api.RecipeApi):
     """API for SSO utility functions."""
 
-    def __init__(self, props, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._hosts_to_configure_insteadof = props.hosts_to_configure_insteadof
-        self._initialized = False
-        self._configured = set()
+        self._hosts_to_configure_insteadof: list[str] = (
+            props.hosts_to_configure_insteadof
+        )
+        self._initialized: bool = False
+        self._configured: set[str] = set()
 
-    def initialize(self):
+    def initialize(self) -> None:
         if self._initialized:
             return
         self._initialized = True
@@ -33,7 +37,7 @@ class SSOApi(recipe_api.RecipeApi):
                     url = f"sso://{host}"
                     self.configure_insteadof(url)
 
-    def configure_insteadof(self, sso_url):
+    def configure_insteadof(self, sso_url: str) -> None:
         """Configure git to automatically rewrite an sso:// URL to https://.
 
         If always calling git directly, transforming the URL ahead of time using
@@ -46,7 +50,7 @@ class SSOApi(recipe_api.RecipeApi):
         INFRA_GIT_WRAPPER_HOME instead, and that is cleaned up after each job.
 
         Args:
-          host (str): An "sso://..." URL or a hostname.
+          sso_url (str): An "sso://..." URL or a hostname.
         """
         if not sso_url.startswith("sso://"):
             sso_url = "sso://" + sso_url
@@ -76,7 +80,7 @@ class SSOApi(recipe_api.RecipeApi):
         )
         self._configured.add(sso)
 
-    def _sso_to_https(self, remote):
+    def _sso_to_https(self, remote: str) -> tuple[str, str]:
         url = urlparse(remote)
         host = url.netloc
         # Sometimes URLs use '.git.corp.google.com' instead of
@@ -90,7 +94,7 @@ class SSOApi(recipe_api.RecipeApi):
 
         return (https_host, url.path)
 
-    def sso_to_https(self, remote):
+    def sso_to_https(self, remote: str) -> str:
         """Transform a remote URL of SSO scheme to its associated https version.
 
         If not SSO, do nothing.
@@ -99,7 +103,7 @@ class SSOApi(recipe_api.RecipeApi):
           remote (str): SSO or https remote URL.
 
         Returns:
-          str: input as SSO URL.
+          The https version of the URL.
         """
         remote = remote.replace(".git.corp.google.com", ".googlesource.com")
         if not remote.startswith("sso://") and ".git.corp.google.com" not in remote:
