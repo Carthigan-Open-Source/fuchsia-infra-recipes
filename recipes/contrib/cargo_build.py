@@ -138,6 +138,7 @@ def RunSteps(api, props):
             "cargo",
             "build",
             "--release",
+            "--verbose",
             "--bin",
             props.bin_name,
         ]

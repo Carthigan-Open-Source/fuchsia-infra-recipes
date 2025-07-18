@@ -1047,6 +1047,7 @@
       "cargo",
       "build",
       "--release",
+      "--verbose",
       "--bin",
       "bindgen",
       "--features",
