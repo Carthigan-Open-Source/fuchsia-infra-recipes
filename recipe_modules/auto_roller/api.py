@@ -176,7 +176,7 @@ class TryjobStatus:
 
 @dataclasses.dataclass
 class GerritChange:
-    api: recipe_api.RecipeApi
+    _api: recipe_api.RecipeApi
     id: _ChangeId
     upstream_ref: str
     dry_run: bool
@@ -192,8 +192,8 @@ class GerritChange:
     tryjob_status: TryjobStatus | None = None
 
     def __post_init__(self):
-        self.host = self.api.gerrit.host_from_remote_url(self.remote)
-        self.project = self.api.gerrit.project_from_remote_url(self.remote)
+        self.host = self._api.gerrit.host_from_remote_url(self.remote)
+        self.project = self._api.gerrit.project_from_remote_url(self.remote)
 
     @property
     def url(self) -> str:
@@ -238,9 +238,12 @@ class GerritChange:
     @property
     def retrigger_link(self) -> str:
         """Link to retrigger the roll."""
-        trigger = f"{self.api.buildbucket.build.builder.project}/{self.api.buildbucket.build.builder.builder}"
+        trigger = (
+            f"{self._api.buildbucket.build.builder.project}/"
+            f"{self._api.buildbucket.build.builder.builder}"
+        )
 
-        for tag in self.api.buildbucket.build.tags:
+        for tag in self._api.buildbucket.build.tags:
             if tag.key == "scheduler_job_id":
                 trigger = tag.value
                 break
@@ -266,7 +269,7 @@ class GerritChange:
         Returns:
             A dict corresponding to the Gerrit API response.
         """
-        step = self.api.gerrit.change_details(
+        step = self._api.gerrit.change_details(
             step_name,
             self.id,
             host=self.host,
@@ -673,7 +676,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     # likely a waste of resources to do additional dry runs.
                     self.m.step.empty("no new changes to dry-run")
                     change = GerritChange(
-                        api=self.m,
+                        _api=self.m,
                         remote=opts.remote,
                         upstream_ref=opts.upstream_ref,
                         id=change_id,
@@ -713,7 +716,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             changes = [
                 GerritChange(
-                    api=self.m,
+                    _api=self.m,
                     remote=opts.remote,
                     upstream_ref=upstream_ref,
                     id=change_id,
