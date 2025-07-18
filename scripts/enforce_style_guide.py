@@ -39,6 +39,7 @@ def main():
     if is_recipe_file(args.filename):
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
+        findings.extend(check_test_call_args(tree))
 
     print(
         json.dumps(
@@ -137,6 +138,72 @@ def check_properties_type(filename: str, tree: ast.AST):
                 col=node.col_offset + 1,
                 end_col=node.end_col_offset + 1,
             )
+
+
+def check_test_call_args(tree: ast.AST):
+    """Check for test cases with multiple positional args.
+
+    The positional argument syntax for tests was only supported to work around
+    ugly formatting by yapf of large summations, but since our recipes don't use
+    yapf, summation formatting is perfectly readable and there's no reason to
+    use the positional argument syntax.
+
+    Checks not only for `api.test()` calls, but any `yield`ed function call
+    within a `GenTests` function.
+
+    BAD:
+        yield api.test(
+            "foo",
+            api.step_data(...),
+            api.step_data(...),
+        )
+
+    GOOD:
+        yield (
+            api.test("foo")
+            + api.step_data(...)
+            + api.step_data(...)
+        )
+    """
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.FunctionDef) or node.name != "GenTests":
+            continue
+
+        for subnode in ast.walk(node):
+            if not isinstance(subnode, ast.Expr):
+                continue
+            if not isinstance(subnode.value, ast.Yield):
+                continue
+
+            yield_value = subnode.value.value
+            if yield_value is None:
+                continue
+
+            call = None
+            if isinstance(yield_value, ast.Call):
+                call = yield_value
+            elif isinstance(yield_value, ast.BinOp):
+                curr = yield_value
+                while isinstance(curr, ast.BinOp):
+                    curr = curr.left
+                if isinstance(curr, ast.Call):
+                    call = curr
+
+            # The only positional argument to a `yield api.test(...)` call
+            # should be the test name. Any other positional arguments are
+            # assumed to be test data that should instead be passed via
+            # summation.
+            if call and len(call.args) > 1:
+                yield Finding(
+                    message=(
+                        "tests should provide step data via summation instead of "
+                        "positional arguments"
+                    ),
+                    line=call.lineno,
+                    end_line=call.end_lineno,
+                    col=call.col_offset + 1,
+                    end_col=call.end_col_offset + 1,
+                )
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
         else:
             build = self.m.buildbucket.ci_build(**kwargs)
 
-        return super().test(name, build, *args, status=status, **kwargs)
+        return super().test(name, *args, status=status, **kwargs) + build
 
     def tryjob_branch(self, branch):
         """Mocks the branch name returned by `triggering_branch`.

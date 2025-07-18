@@ -51,8 +51,8 @@ def GenTests(api):
         kwargs.setdefault("revision", DEFAULT_NEW_REV)
         return api.buildbucket_util.test(name, *args, **kwargs)
 
-    yield test(
-        "basic",
-        api.gitiles.log("log foobar1", "A", add_change_id=True),
-        api.gitiles.log("log foobar2", "A", add_change_id=True),
+    yield (
+        test("basic")
+        + api.gitiles.log("log foobar1", "A", add_change_id=True)
+        + api.gitiles.log("log foobar2", "A", add_change_id=True)
     )

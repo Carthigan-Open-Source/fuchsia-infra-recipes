@@ -133,43 +133,41 @@ def GenTests(api):
         outputs=("test.test"),
         output="Test",
     )
-    yield api.test(
-        "basic",
-        api.properties(
+    yield (
+        api.test("basic")
+        + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
-        ),
-        api.builder_state({"cas_digest": "hash"}),
-        api.step_data(
+        )
+        + api.builder_state({"cas_digest": "hash"})
+        + api.step_data(
             "read previous bot data",
             api.file.read_json({"bot_id": {"memtest_date": "date"}}),
             retcode=1,
-        ),
+        )
     )
-    yield api.test(
-        "swarm_task_failure",
-        api.properties(
+    yield (
+        api.test("swarm_task_failure", status="FAILURE")
+        + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
-        ),
-        api.step_data(
+        )
+        + api.step_data(
             "run memtest.collect",
             api.swarming.collect([task_fail]),
-        ),
-        status="FAILURE",
+        )
     )
-    yield api.test(
-        "swarm_task_failure_infra",
-        api.properties(
+    yield (
+        api.test("swarm_task_failure_infra", status="INFRA_FAILURE")
+        + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
-        ),
-        api.step_data(
+        )
+        + api.step_data(
             "run memtest.collect",
             api.swarming.collect([task_fail_infra]),
-        ),
-        status="INFRA_FAILURE",
+        )
     )

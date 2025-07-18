@@ -484,7 +484,7 @@ def GenTests(api):
 
     for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
         yield (
-            test(f"{platform}_{arch}", platform, arch)
+            test(f"{platform}_{arch}", platform=platform, arch=arch)
             + api.step_data(
                 "checkout.git rev-parse",
                 api.raw_io.stream_output_text(binutils_revision),
