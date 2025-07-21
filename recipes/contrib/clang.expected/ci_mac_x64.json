@@ -8938,6 +8938,8 @@
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",
+      "-DLLVM_ENABLE_ASSERTIONS=False",
+      "-DLLVM_ENABLE_BACKTRACES=False",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v --max-time=600",
       "-C",
       "RECIPE[fuchsia::contrib/clang].resources/Fuchsia-toolchain.cmake"

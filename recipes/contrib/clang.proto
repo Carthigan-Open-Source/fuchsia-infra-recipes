@@ -20,4 +20,10 @@ message InputProperties {
 
   // Mapping from platform name to list of runtime builders.
   map<string, google.protobuf.ListValue> runtime_builders = 4;
+
+  // Enable assertions.
+  bool enable_assertions = 5;
+
+  // Enable backtraces.
+  bool enable_backtraces = 6;
 }

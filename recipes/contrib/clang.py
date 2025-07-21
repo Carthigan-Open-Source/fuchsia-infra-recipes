@@ -201,6 +201,13 @@ def RunSteps(api, props):
                 ]
             )
 
+        options.extend(
+            [
+                f"-DLLVM_ENABLE_ASSERTIONS={props.enable_assertions}",
+                f"-DLLVM_ENABLE_BACKTRACES={props.enable_backtraces}",
+            ]
+        )
+
         options.append(
             f"-DLLVM_LIT_ARGS=--resultdb-output={api.resultdb_util.resultdb_filename} -v --max-time=600"
         )
