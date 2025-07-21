@@ -87,26 +87,22 @@ def RunSteps(api, props):
                     m.presentation.status = api.step.INFRA_FAILURE
                     raise api.step.InfraFailure("Memtest Failure")
 
-        temp_dir = api.path.mkdtemp("json_upload")
-        json_file_path = temp_dir / "data.json"
+        temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
+        json_file_path = temp_download_dir / "data.json"
         # CAS digest of previous state
         prev_cas_digest = state.get("cas_digest")
 
         if prev_cas_digest:
-            try:
-                # read the previous json file from cas.
-                api.cas_util.download(prev_cas_digest, temp_dir)
-                data = api.file.read_json("read previous bot data", json_file_path)
-
-            except api.step.StepFailure:
-                data = {}
+            # read the previous Data from cas.
+            api.cas_util.download(prev_cas_digest, temp_download_dir)
+            data = api.file.read_json("read previous bot data", json_file_path)
 
         tested_bot_id = task.bot_id
         data[tested_bot_id] = {"memtest_date": str(api.time.utcnow())}
 
         # Upload data to CAS
         api.file.write_json("write bot data", json_file_path, data, indent=4)
-        cas_hash = api.cas_util.upload(json_file_path)
+        cas_hash = api.cas_util.upload(temp_download_dir)
 
         # TODO(michaeladeniyi) Parse file to find a device that matches the criteria of selection and
         # Launch a task targeting that specific device
@@ -144,9 +140,9 @@ def GenTests(api):
         + api.step_data(
             "read previous bot data",
             api.file.read_json({"bot_id": {"memtest_date": "date"}}),
-            retcode=1,
         )
     )
+
     yield (
         api.test("swarm_task_failure", status="FAILURE")
         + api.properties(

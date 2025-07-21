@@ -474,7 +474,7 @@
       "-digest",
       "hash",
       "-dir",
-      "[CLEANUP]/json_upload_tmp_1"
+      "[CLEANUP]/hardware_validator_data_download_tmp_1"
     ],
     "infra_step": true,
     "name": "download"
@@ -487,13 +487,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/json_upload_tmp_1/data.json",
+      "[CLEANUP]/hardware_validator_data_download_tmp_1/data.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "read previous bot data",
     "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_LOG_LINE@data.json@{@@@",
+      "@@@STEP_LOG_LINE@data.json@  \"bot_id\": {@@@",
+      "@@@STEP_LOG_LINE@data.json@    \"memtest_date\": \"date\"@@@",
+      "@@@STEP_LOG_LINE@data.json@  }@@@",
+      "@@@STEP_LOG_LINE@data.json@}@@@",
+      "@@@STEP_LOG_END@data.json@@@"
     ]
   },
   {
@@ -504,13 +509,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n    \"vm-123\": {\n        \"memtest_date\": \"2012-05-14 12:53:21.500000\"\n    }\n}",
-      "[CLEANUP]/json_upload_tmp_1/data.json"
+      "{\n    \"bot_id\": {\n        \"memtest_date\": \"date\"\n    },\n    \"vm-123\": {\n        \"memtest_date\": \"2012-05-14 12:53:21.500000\"\n    }\n}",
+      "[CLEANUP]/hardware_validator_data_download_tmp_1/data.json"
     ],
     "infra_step": true,
     "name": "write bot data",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@data.json@{@@@",
+      "@@@STEP_LOG_LINE@data.json@    \"bot_id\": {@@@",
+      "@@@STEP_LOG_LINE@data.json@        \"memtest_date\": \"date\"@@@",
+      "@@@STEP_LOG_LINE@data.json@    },@@@",
       "@@@STEP_LOG_LINE@data.json@    \"vm-123\": {@@@",
       "@@@STEP_LOG_LINE@data.json@        \"memtest_date\": \"2012-05-14 12:53:21.500000\"@@@",
       "@@@STEP_LOG_LINE@data.json@    }@@@",
@@ -529,7 +537,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/json_upload_tmp_1/data.json\", \".\"]]"
+      "[[\"[CLEANUP]/hardware_validator_data_download_tmp_1\", \".\"]]"
     ],
     "infra_step": true,
     "name": "archive",
