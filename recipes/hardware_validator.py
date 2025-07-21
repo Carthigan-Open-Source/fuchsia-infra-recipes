@@ -100,6 +100,11 @@ def RunSteps(api, props):
         tested_bot_id = task.bot_id
         data[tested_bot_id] = {"memtest_date": str(api.time.utcnow())}
 
+        for bot in bots:
+            bot_id = bot.bot_id
+            if bot_id not in data:
+                data[bot_id] = {}
+
         # Upload data to CAS
         api.file.write_json("write bot data", json_file_path, data, indent=4)
         cas_hash = api.cas_util.upload(temp_download_dir)
