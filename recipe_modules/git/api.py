@@ -733,6 +733,7 @@ class GitApi(recipe_api.RecipeApi):
 
     def diff(
         self,
+        *files: config_types.Path,
         step_name: str = "git diff",
         ref_base: str = "HEAD",
         ref: str | None = None,
@@ -747,6 +748,7 @@ class GitApi(recipe_api.RecipeApi):
         """Run git diff in the current working directory.
 
         Args:
+            files: Files to be diffed.
             step_name: Name of the step.
             ref_base: Base ref for diff.
             ref: Secondary ref for diff.
@@ -794,6 +796,7 @@ class GitApi(recipe_api.RecipeApi):
         return self(
             step_name,
             *args,
+            *files,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(leak_to=patch_file),
             **kwargs,
