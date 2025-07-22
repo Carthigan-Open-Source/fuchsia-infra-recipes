@@ -16,4 +16,7 @@ message InputProperties {
   // The min free capacity needed to run the test, as a fractional percentage
   // between 0 and 1.
   double min_capacity = 3;
+
+  // Type of test to run.
+  string validation_type = 4;
 }

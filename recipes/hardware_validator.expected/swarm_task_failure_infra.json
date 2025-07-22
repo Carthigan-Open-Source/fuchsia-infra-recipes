@@ -174,7 +174,7 @@
   },
   {
     "cmd": [],
-    "name": "run memtest",
+    "name": "run",
     "~followup_annotations": [
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -191,7 +191,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "run memtest.trigger memory validation",
+    "name": "run.trigger validation",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -294,7 +294,7 @@
       "net": 0
     },
     "infra_step": true,
-    "name": "run memtest.collect",
+    "name": "run.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -331,7 +331,7 @@
   },
   {
     "cmd": [],
-    "name": "run memtest.check memtest state",
+    "name": "run.check state",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
@@ -339,7 +339,7 @@
   },
   {
     "failure": {
-      "humanReason": "Memtest Failure"
+      "humanReason": "Infra-Related Failure"
     },
     "name": "$result"
   }

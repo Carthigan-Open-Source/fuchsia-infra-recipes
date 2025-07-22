@@ -50,11 +50,12 @@ def RunSteps(api, props):
             "fuchsia_internal/infra/foundation/go/hardware_validator",
             "latest",
         )
-        ensure_file.add_package(
-            "fuchsia_internal/infra/memtest/mt86",
-            "UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC",
-            subdir="boot_assets",
-        )
+        if props.validation_type == "memtest":
+            ensure_file.add_package(
+                "fuchsia_internal/infra/memtest/mt86",
+                "UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC",
+                subdir="boot_assets",
+            )
         env_vars = {"BOOTSERVER_PATH": ".", "IMAGE_MANIFEST_PATH": "."}
         request = request.with_slice(
             0,
@@ -63,7 +64,11 @@ def RunSteps(api, props):
                 [
                     "./linux-amd64/hardware_validator",
                     "--logtostderr",
-                    "-boot_assets_path=./boot_assets",
+                    (
+                        "-boot_assets_path=./boot_assets"
+                        if props.validation_type == "memtest"
+                        else "-mode=" + props.validation_type
+                    ),
                 ]
             )
             .with_env_vars(**env_vars)
@@ -73,19 +78,17 @@ def RunSteps(api, props):
             .with_io_timeout_secs(600),
         )
 
-        with api.step.nest("run memtest"):
-            requests = api.swarming.trigger(
-                "trigger memory validation", requests=[request]
-            )
+        with api.step.nest("run"):
+            requests = api.swarming.trigger("trigger validation", requests=[request])
             task = api.swarming.collect("collect", requests)[0]
-            m = api.step.empty("check memtest state")
+            m = api.step.empty("check state")
             if not task.success:
                 if task.state == api.swarming.TaskState.COMPLETED:
                     m.presentation.status = api.step.FAILURE
-                    raise api.step.StepFailure("Memtest Failure")
+                    raise api.step.StepFailure("Validation Failure")
                 else:
                     m.presentation.status = api.step.INFRA_FAILURE
-                    raise api.step.InfraFailure("Memtest Failure")
+                    raise api.step.InfraFailure("Infra-Related Failure")
 
         temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
         json_file_path = temp_download_dir / "data.json"
@@ -98,7 +101,7 @@ def RunSteps(api, props):
             data = api.file.read_json("read previous bot data", json_file_path)
 
         tested_bot_id = task.bot_id
-        data[tested_bot_id] = {"memtest_date": str(api.time.utcnow())}
+        data[tested_bot_id] = {props.validation_type + "_date": str(api.time.utcnow())}
 
         for bot in bots:
             bot_id = bot.bot_id
@@ -140,11 +143,26 @@ def GenTests(api):
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
+            validation_type="memtest",
         )
         + api.builder_state({"cas_digest": "hash"})
         + api.step_data(
             "read previous bot data",
             api.file.read_json({"bot_id": {"memtest_date": "date"}}),
+        )
+    )
+    yield (
+        api.test("custom_validation_type")
+        + api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="0.5",
+            validation_type="custom",
+        )
+        + api.builder_state({"cas_digest": "hash"})
+        + api.step_data(
+            "read previous bot data",
+            api.file.read_json({"bot_id": {"custom_date": "date"}}),
         )
     )
 
@@ -154,9 +172,10 @@ def GenTests(api):
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
+            validation_type="memtest",
         )
         + api.step_data(
-            "run memtest.collect",
+            "run.collect",
             api.swarming.collect([task_fail]),
         )
     )
@@ -166,9 +185,10 @@ def GenTests(api):
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.5",
+            validation_type="memtest",
         )
         + api.step_data(
-            "run memtest.collect",
+            "run.collect",
             api.swarming.collect([task_fail_infra]),
         )
     )
