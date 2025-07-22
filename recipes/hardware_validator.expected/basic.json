@@ -244,7 +244,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"memory_validation\", \"priority\": \"200\", \"service_account\": \"hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"3600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia_internal/infra/foundation/go/hardware_validator\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia_internal/infra/memtest/mt86\", \"path\": \"boot_assets\", \"version\": \"UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC\"}]}, \"command\": [\"./linux-amd64/hardware_validator\", \"--logtostderr\", \"-boot_assets_path=./boot_assets\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC11TNHv5\"}, {\"key\": \"pool\", \"value\": \"fuchsia.dev.tests\"}], \"env\": [{\"key\": \"BOOTSERVER_PATH\", \"value\": \".\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \".\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"1200\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"600\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"memtest_validation\", \"priority\": \"200\", \"service_account\": \"hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"3600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia_internal/infra/foundation/go/hardware_validator\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia_internal/infra/memtest/mt86\", \"path\": \"boot_assets\", \"version\": \"UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC\"}]}, \"command\": [\"./linux-amd64/hardware_validator\", \"--logtostderr\", \"-boot_assets_path=./boot_assets\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC11TNHv5\"}, {\"key\": \"pool\", \"value\": \"fuchsia.dev.tests\"}], \"env\": [{\"key\": \"BOOTSERVER_PATH\", \"value\": \".\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \".\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"1200\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"600\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -256,7 +256,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"name\": \"memory_validation\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"memtest_validation\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
@@ -266,7 +266,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"requests\": [@@@",
       "@@@STEP_LOG_LINE@json.input@    {@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"name\": \"memory_validation\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"name\": \"memtest_validation\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"priority\": \"200\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"service_account\": \"hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"task_slices\": [@@@",
@@ -330,7 +330,7 @@
       "@@@STEP_LOG_LINE@json.input@  ]@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@task UI: memory_validation@https://example.swarmingserver.appspot.com/task?id=0@@@"
+      "@@@STEP_LINK@task UI: memtest_validation@https://example.swarmingserver.appspot.com/task?id=0@@@"
     ]
   },
   {
@@ -372,7 +372,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"created_ts\": \"2025-04-23T19:10:21.951949Z\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35,@@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": \"0\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"memory_validation\",@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"memtest_validation\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"resultdb_info\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"invocation\": \"invocations/some-inv-name\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
@@ -383,9 +383,9 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: memory_validation@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: memory_validation@@@",
-      "@@@STEP_LINK@task cas outputs: memory_validation@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@"
+      "@@@STEP_LOG_LINE@task stdout+stderr: memtest_validation@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: memtest_validation@@@",
+      "@@@STEP_LINK@task cas outputs: memtest_validation@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@"
     ]
   },
   {

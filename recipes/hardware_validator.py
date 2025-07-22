@@ -40,7 +40,7 @@ def RunSteps(api, props):
     if available_capacity > props.min_capacity:
         request = (
             api.swarming.task_request()
-            .with_name("memory_validation")
+            .with_name(props.validation_type + "_validation")
             .with_service_account(
                 "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
             )
