@@ -56,6 +56,12 @@ def RunSteps(api, props):
                 "UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC",
                 subdir="boot_assets",
             )
+        else:
+            ensure_file.add_package(
+                "fuchsia/third_party/fastboot/linux-amd64",
+                "2MY_HAUvXhsn0qufs5S7Sqg6nT06UKO_cRiw7GzjboIC",
+            )
+
         env_vars = {"BOOTSERVER_PATH": ".", "IMAGE_MANIFEST_PATH": "."}
         request = request.with_slice(
             0,
