@@ -281,12 +281,19 @@ class ToolchainApi(recipe_api.RecipeApi):
                 step_name=step_name,
             )
 
-    def read_clang_version_from_build(self, build_dir, do_2stage):
+    def read_clang_version_from_build(
+        self, build_dir, do_2stage, is_instrumented=False
+    ):
         step_result = self.m.file.read_text(
             "Version.inc",
-            (build_dir / "tools" / "clang" / "stage2-bins" if do_2stage else build_dir)
+            build_dir
             / "tools"
             / "clang"
+            / (
+                f"stage2{'-instrumented' if is_instrumented else ''}-bins/tools/clang"
+                if do_2stage
+                else ""
+            )
             / "include"
             / "clang"
             / "Basic"
