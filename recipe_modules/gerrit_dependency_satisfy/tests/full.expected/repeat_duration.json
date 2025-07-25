@@ -108,7 +108,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -128,7 +128,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -148,7 +148,7 @@
       "-host",
       "https://other-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -206,7 +206,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -440,7 +440,7 @@
       "-host",
       "https://other-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -460,7 +460,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -480,7 +480,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -500,7 +500,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -524,7 +524,7 @@
       "-host",
       "https://other-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -544,7 +544,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -564,7 +564,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"}}",
+      "{\"params\": {\"o\": [\"LABELS\", \"CURRENT_REVISION\", \"CURRENT_COMMIT\", \"MESSAGES\", \"SUBMIT_REQUIREMENTS\"], \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -584,7 +584,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"SUBMIT_REQUIREMENTS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip hasfooter:Depends-on -label:Dependencies-Satisfied+1 -age:30d\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (hasfooter:Depends-on OR hasfooter:Depends-On) -label:Dependencies-Satisfied+1 -age:30d\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"

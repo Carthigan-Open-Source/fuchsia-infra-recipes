@@ -35,6 +35,8 @@ DEFAULT_QUERY_PARAMS = [
     "SUBMIT_REQUIREMENTS",
 ]
 
+ACCEPTED_FOOTER_SPELLINGS = ("Depends-on", "Depends-On")
+
 
 # The return type of api.gerrit.change.change_details().
 ChangeDetails = dict[str, Any]
@@ -124,11 +126,18 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         return labeled_changes
 
     def _get_eligible_changes(self, gerrit_host: str) -> list[ChangeDetails]:
+        footer_string = (
+            "("
+            + " OR ".join(
+                ["hasfooter:" + footer for footer in ACCEPTED_FOOTER_SPELLINGS]
+            )
+            + ")"
+        )
         raw_query = " ".join(
             [
                 "is:open",
                 "-is:wip",
-                "hasfooter:Depends-on",
+                footer_string,
                 # If this change already has the label set, don't update it
                 # repeatedly.
                 "-label:Dependencies-Satisfied+1",
@@ -571,7 +580,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self, commit_msg: str, gerrit_host: str
     ) -> list[tuple[str, str]]:
         dependencies = []
-        footers = self.m.git.read_commit_footer_multi(commit_msg, "Depends-on")
+        footers = []
+        for footer in ACCEPTED_FOOTER_SPELLINGS:
+            footers.extend(self.m.git.read_commit_footer_multi(commit_msg, footer))
         for footer in footers:
             # Depends-on footer has two valid formats:
             #
