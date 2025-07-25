@@ -17,6 +17,9 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         # minimum necessary to be somewhat realistic.
         kwargs["tests"] = [{"name": test_name} for test_name in tests]
         kwargs.setdefault("timeout_secs", 30 * 60)
+        kwargs.setdefault("host_cpu", "x64")
+        netboot = kwargs.pop("netboot", False)
+        kwargs["expects_ssh"] = not netboot
         return Shard(**kwargs)
 
     def execute(self, step_name, shards):
@@ -41,8 +44,8 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         env = {"dimensions": shard.dimensions}
         if shard.service_account:
             env["service_account"] = shard.service_account
-        if shard.netboot:
-            env["netboot"] = shard.netboot
+        if not shard.expects_ssh:
+            env["netboot"] = True
         return {
             "name": shard.name,
             "tests": shard.tests,
@@ -50,9 +53,8 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "deps": shard.deps + ("linux_x64/botanist",),
             "timeout_secs": shard.timeout_secs,
             "summary": shard.summary,
-            "expects_ssh": not shard.netboot,
+            "expects_ssh": shard.expects_ssh,
             "is_boot_test": shard.is_boot_test,
-            "product_bundle": shard.product_bundle or "core.x64",
             "cipd_packages": [
                 {
                     "name": "emu_package",
@@ -70,4 +72,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "relative_cwd": "out/not-default",
             "tests_json": shard.name + "_tests.json",
             "botanist_config": "botanist.config.json",
+            "host_cpu": shard.host_cpu,
         }

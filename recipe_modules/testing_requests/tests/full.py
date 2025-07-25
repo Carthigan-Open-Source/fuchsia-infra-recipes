@@ -182,14 +182,10 @@ def RunSteps(
             ],
             deps=["path/to/a/dep"],
             dimensions={"device_type": device_type},
-            netboot=not pave,
             expects_ssh=pave,
             service_account="foo@bar.com",
             timeout_secs=task_timeout_secs or 1800,
-            pkg_repo="path/to/pkg/repo",
-            product_bundle="product_bundle",
             is_boot_test=use_product_bundle,
-            bootup_timeout_secs=600 if use_product_bundle else 0,
             cipd_packages=[
                 {
                     "name": "emu_package",
@@ -208,7 +204,9 @@ def RunSteps(
             relative_cwd="out/not-default",
             tests_json="NAME_tests.json",
             base_command=["./linux_x64/botanist", "run"],
-            use_tcg=use_tcg,
+            host_cpu="x64"
+            if use_tcg or not api.emu.is_emulator_type(device_type)
+            else target_arch,
             botanist_config=(
                 "./NAME.botanist.json" if api.emu.is_emulator_type(device_type) else ""
             ),
@@ -225,18 +223,16 @@ def RunSteps(
             ],
             deps=["path/to/a/dep"],
             dimensions={"os": "Linux"},
-            netboot=not pave,
             expects_ssh=pave,
             service_account="foo@bar.com",
             timeout_secs=task_timeout_secs or 1800,
-            pkg_repo="path/to/pkg/repo",
             bot_dimensions={"pool": pool},
             experiment_specs=experiments,
             enabled_experiments=experiments,
             relative_cwd="out/not-default",
             tests_json="NAME2_tests.json",
             base_command=["./linux_x64/botanist", "run"],
-            use_tcg=use_tcg,
+            host_cpu="x64",
         ),
     )
     task_requests = api.testing_requests.task_requests(

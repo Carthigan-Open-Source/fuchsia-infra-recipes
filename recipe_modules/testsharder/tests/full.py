@@ -66,6 +66,7 @@ def should_skip_unittests():
         name="should not skip",
         tests=["test1"],
         dimensions={"os": "fuchsia"},
+        host_cpu="x64",
     )
     assert not shard1.should_skip
 
@@ -73,6 +74,7 @@ def should_skip_unittests():
         name="should skip",
         tests=["test1"],
         dimensions={"os": "fuchsia"},
+        host_cpu="x64",
         summary={
             "tests": {
                 "test1": "PASSED",

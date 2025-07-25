@@ -34,11 +34,8 @@ class Shard:
         type=dict, converter=lambda d: {k: str(v) for k, v in d.items()}
     )
 
-    # The virtual device spec to run `ffx emu start` with.
-    virtual_device_spec = attr.ib(factory=dict)
-
-    # Whether to run `ffx emu start` with a full GPT/UEFI system disk.
-    gpt_uefi_disk = attr.ib(factory=dict)
+    # The host CPU for this shard.
+    host_cpu = attr.ib(type=str)
 
     # The execution timeout to set for the task that runs this shard.
     timeout_secs = attr.ib(type=int, default=0)
@@ -46,22 +43,10 @@ class Shard:
     # A service account to be attached to a swarming task when this shard is run.
     service_account = attr.ib(type=str, default="")
 
-    # Whether to netboot instead of paving before running the tests.
-    netboot = attr.ib(type=bool, default=False)
-
     # The runtime dependencies of the tests in the shard given as relative paths
     # within the build directory. This field only makes sense for Linux and Mac
     # tests.
     deps = attr.ib(factory=tuple, converter=tuple)
-
-    # The path to the shard specific package repository.
-    pkg_repo = attr.ib(type=str, default="")
-
-    # The name of the product bundle to use for this shard.
-    product_bundle = attr.ib(type=str, default="")
-
-    # The timeout to wait for the specified product bundle images to boot.
-    bootup_timeout_secs = attr.ib(type=int, default=0)
 
     # Whether the test is expected to run against a product bundle that supports
     # SSH.
@@ -103,9 +88,6 @@ class Shard:
     # local build artifacts.
     build_metadata = attr.ib(factory=dict)
 
-    # Whether to use TCG instead of KVM for emulator shards.
-    use_tcg = attr.ib(type=bool, default=False)
-
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
@@ -114,15 +96,10 @@ class Shard:
             name=jsond["name"],
             tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
-            virtual_device_spec=jsond["environment"].get("virtual_device_spec", {}),
-            gpt_uefi_disk=jsond["environment"].get("gpt_uefi_disk", {}),
+            host_cpu=jsond["host_cpu"],
             service_account=jsond["environment"].get("service_account", ""),
             deps=jsond.get("deps", ()),
-            netboot=jsond["environment"].get("netboot", False),
             timeout_secs=jsond.get("timeout_secs", 0),
-            pkg_repo=jsond.get("pkg_repo", ""),
-            product_bundle=jsond.get("product_bundle", ""),
-            bootup_timeout_secs=jsond.get("bootup_timeout_secs", 0),
             expects_ssh=jsond.get("expects_ssh", False),
             is_boot_test=jsond.get("is_boot_test", False),
             summary=jsond.get("summary", {}),
@@ -135,7 +112,6 @@ class Shard:
             tests_json=jsond.get("tests_json", ""),
             botanist_config=jsond.get("botanist_config", ""),
             build_metadata=jsond.get("build_metadata", {}),
-            use_tcg=jsond.get("use_tcg", False),
         )
 
     @property
