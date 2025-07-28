@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.hardware_validator;
 
+import "google/protobuf/duration.proto";
+
 message InputProperties {
   // The device type to run validation on.
   string device_type = 1;
@@ -19,4 +21,13 @@ message InputProperties {
 
   // Type of test to run.
   string validation_type = 4;
+
+  // The max number of bots to test at once.
+  int32 max_bot_count = 5;
+
+  // The time to live for obsolete bot data in CAS (a bot is obsolete if it does not appear in the list returned by list_bots).
+  google.protobuf.Duration old_bot_ttl = 6;
+
+  // How often bots should be tested
+  google.protobuf.Duration test_interval = 7;
 }
