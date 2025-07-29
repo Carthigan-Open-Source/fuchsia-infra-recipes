@@ -815,10 +815,6 @@ def RunSteps(
                     [
                         "libcxx/utilities/expected/expected.expected/transform_error.mandates.verify.cpp",
                         "libcxx/utilities/expected/expected.void/transform_error.mandates.verify.cpp",
-                        # TODO(https://fxbug.dev/432526890): Remove the following 3 tests once they're fixed upstream.
-                        "libcxx/fuzzing/random.pass.cpp",
-                        "std/depr/depr.c.headers/math_h.pass.cpp",
-                        "std/numerics/c.math/cmath.pass.cpp",
                     ]
                 )
             if api.platform.is_linux and api.platform.arch == "arm":
