@@ -370,6 +370,11 @@ def RunSteps(api, props):
             "CXXFLAGS": llvm_cflags,
             "LDFLAGS": llvm_ldflags,
             "RUSTFLAGS": rustflags,
+            # fxbug.dev/432320440: This sets the build timestamp to Jan 1st 2025
+            # to mitigate the issue that openssl, as part of rustc build, log its
+            # build time in its output. This should be removed once we find a way
+            # to strip the volatile information from all rustc dependencies.
+            "SOURCE_DATE_EPOCH": "1735689600",
         }
         for line in env_data.stdout.splitlines():
             key, value = line.split("=", 1)

@@ -4165,6 +4165,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-apple-darwin/include -I[START_DIR]/install-zstd-x86_64-apple-darwin/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-apple-darwin/lib -L[START_DIR]/install-zstd-x86_64-apple-darwin/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-apple-darwin/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-apple-darwin/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4234,6 +4235,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-apple-darwin/include -I[START_DIR]/install-zstd-x86_64-apple-darwin/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-apple-darwin/lib -L[START_DIR]/install-zstd-x86_64-apple-darwin/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-apple-darwin/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-apple-darwin/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4303,6 +4305,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-apple-darwin/include -I[START_DIR]/install-zstd-x86_64-apple-darwin/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-apple-darwin/lib -L[START_DIR]/install-zstd-x86_64-apple-darwin/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-apple-darwin/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-apple-darwin/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {

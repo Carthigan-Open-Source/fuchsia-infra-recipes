@@ -3966,6 +3966,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4052,6 +4053,7 @@
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4137,6 +4139,7 @@
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4222,6 +4225,7 @@
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4307,6 +4311,7 @@
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4392,6 +4397,7 @@
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4477,6 +4483,7 @@
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4520,6 +4527,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4574,6 +4582,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4627,6 +4636,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4681,6 +4691,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4736,6 +4747,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4805,6 +4817,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {
@@ -4874,6 +4887,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
     "env_prefixes": {

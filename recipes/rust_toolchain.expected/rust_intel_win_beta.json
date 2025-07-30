@@ -4260,6 +4260,7 @@
       "CXXFLAGS": " -I[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\include -I[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\include",
       "LDFLAGS": " /LIBPATH:[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\lib /LIBPATH:[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\lib",
       "RUSTFLAGS": " -Clink-arg=/LIBPATH:[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\lib -Clink-arg=/LIBPATH:[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
@@ -4331,6 +4332,7 @@
       "CXXFLAGS": " -I[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\include -I[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\include",
       "LDFLAGS": " /LIBPATH:[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\lib /LIBPATH:[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\lib",
       "RUSTFLAGS": " -Clink-arg=/LIBPATH:[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\lib -Clink-arg=/LIBPATH:[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
@@ -4402,6 +4404,7 @@
       "CXXFLAGS": " -I[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\include -I[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\include",
       "LDFLAGS": " /LIBPATH:[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\lib /LIBPATH:[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\lib",
       "RUSTFLAGS": " -Clink-arg=/LIBPATH:[START_DIR]\\install-zlib-x86_64-pc-windows-msvc\\lib -Clink-arg=/LIBPATH:[START_DIR]\\install-zstd-x86_64-pc-windows-msvc\\lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]\\tmp_tmp_2",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
