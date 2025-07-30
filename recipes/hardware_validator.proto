@@ -30,4 +30,7 @@ message InputProperties {
 
   // How often bots should be tested
   google.protobuf.Duration test_interval = 7;
+
+  // Component to file bugs under
+  int32 component_id = 8;
 }
