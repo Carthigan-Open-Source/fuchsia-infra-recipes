@@ -584,8 +584,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/integration/config/generator.sh",
-      "--non-strict"
+      "[START_DIR]/fuchsia/integration/config/generator.sh"
     ],
     "name": "generate configs",
     "~followup_annotations": [

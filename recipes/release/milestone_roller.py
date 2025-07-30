@@ -100,7 +100,7 @@ def RunSteps(api, props):
             )
             generate_step = api.step(
                 "generate configs",
-                [project_path / props.config_generator_path, "--non-strict"],
+                [project_path / props.config_generator_path],
                 ok_ret="any",
             )
             # Catch generation failures so that we still upload a CL that can
