@@ -12,6 +12,7 @@ from PB.recipes.fuchsia.hardware_validator import InputProperties
 DEPS = [
     "fuchsia/builder_state",
     "fuchsia/cas_util",
+    "fuchsia/issuetracker",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -121,10 +122,26 @@ def RunSteps(api, props):
         if not task.success:
             if task.state == api.swarming.TaskState.COMPLETED:
                 step.presentation.status = api.step.FAILURE
-                raise api.step.StepFailure("Validation Failure")
+                if props.component_id != 0:
+                    api.issuetracker.file_bug(
+                        "file bug",
+                        tested_bot_id
+                        + " failed "
+                        + props.validation_type
+                        + " validaton.",
+                        "The bot with id: "
+                        + tested_bot_id
+                        + " failed "
+                        + props.validation_type
+                        + " validation, there is most likely an issue with the device."
+                        + " Please view more details as to the reason here: "
+                        + api.swarming.current_server
+                        + "/task?id="
+                        + task.id,
+                        props.component_id,
+                    )
             else:
                 step.presentation.status = api.step.INFRA_FAILURE
-                raise api.step.InfraFailure("Infra-Related Failure")
 
     for bot in tested_bots:
         sorted_data[bot] = {
@@ -383,7 +400,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("swarm_task_failure", status="FAILURE")
+        api.test("swarm_task_failure")
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
@@ -392,6 +409,7 @@ def GenTests(api):
             max_bot_count=3,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            component_id="123456",
         )
         + api.step_data(
             "collect triggered tasks",
@@ -399,7 +417,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("swarm_task_failure_infra", status="INFRA_FAILURE")
+        api.test("swarm_task_failure_infra")
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
