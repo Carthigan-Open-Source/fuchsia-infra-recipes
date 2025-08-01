@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from collections import deque
+from datetime import datetime
+
 from PB.recipes.fuchsia.hardware_validator import InputProperties
 
 DEPS = [
@@ -20,110 +23,245 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
+DATE_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
+
 
 def RunSteps(api, props):
-    # state of previous build
-    state = api.builder_state.fetch_previous_state()
-
     dimensions = {
         "device_type": props.device_type,
         "pool": props.pool,
     }
-    data = {}
+
     bots = api.swarming.list_bots("list swarming bots", dimensions)
-    idle_bots = [
-        bot for bot in bots if "task_id" not in bot._bot_json and not bot.is_dead
+    idle_bot_ids = [
+        bot.bot_id
+        for bot in bots
+        if "quarantined" not in bot._bot_json and "task_id" not in bot._bot_json
     ]
+    bot_ids = [bot.bot_id for bot in bots]
+    # state of previous build
+    state = api.builder_state.fetch_previous_state()
 
     # This value represents the percentage of available bots.
-    available_capacity = len(idle_bots) / len(bots)
-    if available_capacity > props.min_capacity:
-        request = (
-            api.swarming.task_request()
-            .with_name(props.validation_type + "_validation")
-            .with_service_account(
-                "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
-            )
+    available_capacity = len(idle_bot_ids) / len(bots)
+
+    #  Do not run if there is insufficient available capacity
+    if available_capacity <= props.min_capacity:
+        return
+    request = (
+        api.swarming.task_request()
+        .with_name(props.validation_type + "_validation")
+        .with_service_account(
+            "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
         )
-        ensure_file = api.cipd.EnsureFile()
+    )
+    ensure_file = api.cipd.EnsureFile()
+    ensure_file.add_package(
+        "fuchsia_internal/infra/foundation/go/hardware_validator",
+        "latest",
+    )
+    if props.validation_type == "memtest":
         ensure_file.add_package(
-            "fuchsia_internal/infra/foundation/go/hardware_validator",
-            "latest",
+            "fuchsia_internal/infra/memtest/mt86",
+            "UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC",
+            subdir="boot_assets",
         )
-        if props.validation_type == "memtest":
-            ensure_file.add_package(
-                "fuchsia_internal/infra/memtest/mt86",
-                "UmOGibMiQqr3oaHEPwKDZFykn-JVmupokV9CSf34NiIC",
-                subdir="boot_assets",
-            )
-        else:
-            ensure_file.add_package(
-                "fuchsia/third_party/fastboot/linux-amd64",
-                "2MY_HAUvXhsn0qufs5S7Sqg6nT06UKO_cRiw7GzjboIC",
-            )
-
-        env_vars = {"BOOTSERVER_PATH": ".", "IMAGE_MANIFEST_PATH": "."}
-        request = request.with_slice(
-            0,
-            request[0]
-            .with_command(
-                [
-                    "./linux-amd64/hardware_validator",
-                    "--logtostderr",
-                    (
-                        "-boot_assets_path=./boot_assets"
-                        if props.validation_type == "memtest"
-                        else "-mode=" + props.validation_type
-                    ),
-                ]
-            )
-            .with_env_vars(**env_vars)
-            .with_dimensions(**dimensions)
-            .with_cipd_ensure_file(ensure_file)
-            .with_expiration_secs(3600)
-            .with_io_timeout_secs(600),
+    else:
+        ensure_file.add_package(
+            "fuchsia/third_party/fastboot/linux-amd64",
+            "2MY_HAUvXhsn0qufs5S7Sqg6nT06UKO_cRiw7GzjboIC",
         )
 
-        with api.step.nest("run"):
-            requests = api.swarming.trigger("trigger validation", requests=[request])
-            task = api.swarming.collect("collect", requests)[0]
-            m = api.step.empty("check state")
-            if not task.success:
-                if task.state == api.swarming.TaskState.COMPLETED:
-                    m.presentation.status = api.step.FAILURE
-                    raise api.step.StepFailure("Validation Failure")
-                else:
-                    m.presentation.status = api.step.INFRA_FAILURE
-                    raise api.step.InfraFailure("Infra-Related Failure")
+    env_vars = {"BOOTSERVER_PATH": ".", "IMAGE_MANIFEST_PATH": "."}
+    tested_bot_id = None
+    tested_bots = []
+    triggered_tasks = []
+    bots_to_test_on = []
+    sorted_data = {}
 
-        temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
-        json_file_path = temp_download_dir / "data.json"
-        # CAS digest of previous state
-        prev_cas_digest = state.get("cas_digest")
+    temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
+    json_file_path = temp_download_dir / "data.json"
+    # CAS digest of previous state
+    prev_cas_digest = state.get("cas_digest")
+    current_time = str(api.time.utcnow())
 
-        if prev_cas_digest:
-            # read the previous Data from cas.
-            api.cas_util.download(prev_cas_digest, temp_download_dir)
-            data = api.file.read_json("read previous bot data", json_file_path)
+    if prev_cas_digest:
+        bots_to_test_on, sorted_data = trigger_tasks_with_previous_state(
+            api,
+            prev_cas_digest,
+            temp_download_dir,
+            json_file_path,
+            props,
+            bot_ids,
+            idle_bot_ids,
+            current_time,
+        )
+        for bot in bots_to_test_on:
+            task_id = trigger_task(
+                api,
+                request,
+                ensure_file,
+                props,
+                env_vars,
+                dimension={"id": bot, **dimensions},
+            )
+            triggered_tasks.append(task_id)
 
+    else:
+        task_id = trigger_task(api, request, ensure_file, props, env_vars, dimensions)
+        triggered_tasks.append(task_id)
+
+    collected_tasks = api.swarming.collect("collect triggered tasks", triggered_tasks)
+
+    # Raise step failure for tasks that did not succeed
+    for task in collected_tasks:
         tested_bot_id = task.bot_id
-        data[tested_bot_id] = {props.validation_type + "_date": str(api.time.utcnow())}
+        tested_bots.append(tested_bot_id)
+        step = api.step.empty("check state")
+        if not task.success:
+            if task.state == api.swarming.TaskState.COMPLETED:
+                step.presentation.status = api.step.FAILURE
+                raise api.step.StepFailure("Validation Failure")
+            else:
+                step.presentation.status = api.step.INFRA_FAILURE
+                raise api.step.InfraFailure("Infra-Related Failure")
 
-        for bot in bots:
-            bot_id = bot.bot_id
-            if bot_id not in data:
-                data[bot_id] = {}
+    for bot in tested_bots:
+        sorted_data[bot] = {
+            props.validation_type + "_date": str(api.time.utcnow()),
+            "last_seen": current_time,
+        }
 
-        # Upload data to CAS
-        api.file.write_json("write bot data", json_file_path, data, indent=4)
-        cas_hash = api.cas_util.upload(temp_download_dir)
+    # Upload data to CAS
+    api.file.write_json("write bot data", json_file_path, sorted_data, indent=4)
+    cas_hash = api.cas_util.upload(temp_download_dir)
 
-        # TODO(michaeladeniyi) Parse file to find a device that matches the criteria of selection and
-        # Launch a task targeting that specific device
+    # saving the CAS digest of the current state
+    state["cas_digest"] = cas_hash
+    api.builder_state.save(state)
 
-        # saving the CAS digest of the current state
-        state["cas_digest"] = cas_hash
-        api.builder_state.save(state)
+
+def sort_data(data, props):
+    """sort data to give priority to bots that do not have not had a memtest run on them."""
+
+    no_memtest_date = deque()
+    has_memtest_date = deque()
+
+    for bot, info in data.items():
+        if props.validation_type + "_date" not in info:
+            no_memtest_date.append((bot, info))
+        else:
+            has_memtest_date.append((bot, info))
+    sorted_items = list(no_memtest_date) + list(has_memtest_date)
+    sorted_dict = dict(sorted_items)
+
+    return sorted_dict
+
+
+def update_last_seen(current_time, data, bots):
+    """Update the last seen fields of the bots in the file and add files from swarming that were not in the file previously."""
+
+    for bot in data:
+        if bot in bots:
+            data[bot]["last_seen"] = current_time
+    for bot in bots:
+        if bot not in data:
+            data[bot] = {"last_seen": current_time}
+
+
+def remove_bot(api, data, props):
+    """function to remove bots that have been in the file in cas beyond the threshold time"""
+
+    for bot in data.copy():
+        current_epoch_time = api.time.time()
+        last_seen = data[bot].get("last_seen")
+        if not last_seen:
+            continue
+        last_seen__date = datetime.strptime(last_seen, DATE_TIME_FORMAT)
+        last_seen_epoch_seconds = last_seen__date.timestamp()
+        if current_epoch_time - last_seen_epoch_seconds >= props.old_bot_ttl.seconds:
+            del data[bot]
+
+
+def get_requests(request, ensure_file, props, env_vars, dimension):
+    """function to get the request for a new task"""
+
+    get_request = request.with_slice(
+        0,
+        request[0]
+        .with_command(
+            [
+                "./linux-amd64/hardware_validator",
+                "--logtostderr",
+                (
+                    "-boot_assets_path=./boot_assets"
+                    if props.validation_type == "memtest"
+                    else "-mode=" + props.validation_type
+                ),
+            ]
+        )
+        .with_env_vars(**env_vars)
+        .with_dimensions(**dimension)
+        .with_cipd_ensure_file(ensure_file)
+        .with_expiration_secs(3600)
+        .with_io_timeout_secs(600),
+    )
+    return get_request
+
+
+def trigger_task(api, request, ensure_file, props, env_vars, dimension):
+    """function to trigger a new task"""
+
+    requests = get_requests(
+        request, ensure_file, props, env_vars=env_vars, dimension=dimension
+    )
+    task = api.swarming.trigger("trigger validation", requests=[requests])[0]
+    return task.id
+
+
+def trigger_tasks_with_previous_state(
+    api,
+    prev_cas_digest,
+    temp_download_dir,
+    json_file_path,
+    props,
+    bot_ids,
+    idle_bot_ids,
+    current_time,
+):
+    """function to launch task on specific bots that match criteria for selection, using the previous build state"""
+
+    bots_to_test_on = []
+    # read the previous Data from cas.
+    api.cas_util.download(prev_cas_digest, temp_download_dir)
+    data = api.file.read_json("read previous bot data", json_file_path)
+    remove_bot(api, data, props)
+    update_last_seen(current_time, data, bot_ids)
+    sorted_data = sort_data(data, props)
+
+    # the maximum number of bots for tasks to be launched on
+    count = 0
+    for bot in sorted_data:
+        if bot in idle_bot_ids:
+            current_epoch_time = api.time.time()
+            memtest_date = sorted_data[bot].get(props.validation_type + "_date")
+            if not memtest_date:
+                bots_to_test_on.append(bot)
+            else:
+                # calculate if bot has been tested or not within the past seven days
+                mem_test_date = datetime.strptime(memtest_date, DATE_TIME_FORMAT)
+                mem_test_epoch_seconds = mem_test_date.timestamp()
+                if (
+                    current_epoch_time - mem_test_epoch_seconds
+                    >= props.test_interval.seconds
+                ):
+                    bots_to_test_on.append(bot)
+
+            count += 1
+        if count == props.max_bot_count:
+            break
+
+    return bots_to_test_on, sorted_data
 
 
 def GenTests(api):
@@ -144,17 +282,64 @@ def GenTests(api):
         output="Test",
     )
     yield (
+        api.test("no_available_capacity")
+        + api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="2.5",
+            validation_type="memtest",
+            max_bot_count=3,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
+        )
+    )
+    yield (
         api.test("basic")
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
-            min_capacity="0.5",
+            min_capacity="0.3",
             validation_type="memtest",
+            max_bot_count=3,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
         )
-        + api.builder_state({"cas_digest": "hash"})
+        + api.builder_state(
+            {"cas_digest": "hash"},
+            {},
+        )
+        + api.time.step(8090000000)
         + api.step_data(
             "read previous bot data",
-            api.file.read_json({"bot_id": {"memtest_date": "date"}}),
+            api.file.read_json(
+                {
+                    "fuchsia-greenhouse-2-2-01--fuchsia-4821-0b31-e2fd": {},
+                    "build11-dead--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build12-quarantined--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build13-maintenance--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "bot3": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-07-23 03:44:57.386884",
+                    },
+                    "build14-alive--device1": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-06-23 03:44:57.386884",
+                    },
+                    "bot5": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-07-23 03:44:57.386884",
+                    },
+                }
+            ),
         )
     )
     yield (
@@ -162,13 +347,38 @@ def GenTests(api):
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
-            min_capacity="0.5",
+            min_capacity="0.3",
             validation_type="custom",
+            max_bot_count=3,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
         )
-        + api.builder_state({"cas_digest": "hash"})
+        + api.builder_state(
+            {"cas_digest": "hash"},
+            {},
+        )
+        + api.time.step(8090000000)
         + api.step_data(
             "read previous bot data",
-            api.file.read_json({"bot_id": {"custom_date": "date"}}),
+            api.file.read_json(
+                {
+                    "fuchsia-greenhouse-2-2-01--fuchsia-4821-0b31-e2fd": {},
+                    "build11-dead--device1": {
+                        "custom_date": "2025-06-10 03:15:29.925921"
+                    },
+                    "build12-quarantined--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                    },
+                    "build13-maintenance--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                    },
+                    "bot3": {"memtest_date": "2025-06-10 03:15:29.925921"},
+                    "build14-alive--device1": {
+                        "memtest_date": "2025-06-10 03:15:29.925921"
+                    },
+                    "bot5": {"memtest_date": "2025-06-10 03:15:29.925921"},
+                }
+            ),
         )
     )
 
@@ -177,11 +387,14 @@ def GenTests(api):
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
-            min_capacity="0.5",
+            min_capacity="0.3",
             validation_type="memtest",
+            max_bot_count=3,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
         )
         + api.step_data(
-            "run.collect",
+            "collect triggered tasks",
             api.swarming.collect([task_fail]),
         )
     )
@@ -190,11 +403,14 @@ def GenTests(api):
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
-            min_capacity="0.5",
+            min_capacity="0.3",
             validation_type="memtest",
+            max_bot_count=3,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
         )
         + api.step_data(
-            "run.collect",
+            "collect triggered tasks",
             api.swarming.collect([task_fail_infra]),
         )
     )
