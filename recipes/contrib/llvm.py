@@ -93,6 +93,7 @@ DEFAULT_COMPONENTS = [
     "LLVMExecutionEngine",
     "LLVMFrontendAtomic",
     "LLVMFrontendDirective",
+    "LLVMFrontendHLSL",
     "LLVMFrontendOffloading",
     "LLVMFrontendOpenMP",
     "LLVMGlobalISel",
