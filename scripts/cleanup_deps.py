@@ -319,6 +319,7 @@ def analyze_module(module_dir, repo_name):
 _IGNORE_ATTRS = (
     "test",
     "step_data",
+    "post_check",
     "post_process",
     "resource",
     "expect_exception",
