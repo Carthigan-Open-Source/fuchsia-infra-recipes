@@ -6,8 +6,6 @@ syntax = "proto3";
 
 package recipes.fuchsia.cipd_integration_tagger;
 
-import "google/protobuf/struct.proto";
-
 message InputProperties {
   // Jiri manifest to use.
   string manifest = 1;
@@ -24,9 +22,4 @@ message InputProperties {
   // Whether to execute this method in dry_run mode (upload the changes and do a
   // CQ dry run, but don't submit).
   bool dry_run = 5;
-
-  // Map of CIPD packages to set <ref> on. The key should be
-  // the main package, the value should be list of packages
-  // that should sets to the same ref if they share the same tags.
-  map<string, google.protobuf.ListValue> package_map = 6;
 }

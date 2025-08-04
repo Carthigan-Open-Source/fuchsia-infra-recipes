@@ -44,26 +44,10 @@ def RunSteps(
     statuses = {SetStatus.NEWLY_SET: 0, SetStatus.ALREADY_SET: 0}
 
     with api.context(cwd=checkout.root_dir):
-        package_map = props.package_map or {}
-        for package in props.packages or []:
-            if package not in package_map:
-                package_map[package] = []
-        packages = list(props.package_map)
-        package_data = api.jiri.package(packages)
+        package_data = api.jiri.package(props.packages)
 
         for package in package_data:
             platforms = package.get("platforms", None)
-
-            for related_package in package_map.get(package["name"], []):
-                result = set_ref(
-                    api=api,
-                    name=related_package,
-                    version=package["version"],
-                    ref=props.ref,
-                    dry_run=props.dry_run,
-                )
-                statuses[result] += 1
-
             if not platforms:
                 result = set_ref(
                     api=api,
@@ -171,21 +155,6 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def properties_with_map(**kwargs):
-        props = {
-            "packages": [],
-            "package_map": {
-                "ref-set/${platform}": [
-                    "ref-set-related/linux-x64",
-                ],
-                "ref-unset/${platform}": [],
-            },
-            "remote": "https://fuchsia.googlesource.com/integration",
-            "manifest": "flower",
-        }
-        props.update(kwargs)
-        return api.properties(**props)
-
     def cipd_describe(package: str, ref: str):
         return api.step_data(
             f"{package}.cipd describe {package}",
@@ -254,19 +223,6 @@ def GenTests(api):
         + newly_set("ref-set/linux-arm64", version_1)
         + newly_set("ref-unset/linux-x64", unset_version)
         + summary(newly_set=4, already_set=0)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("default_with_map")
-        + properties_with_map()
-        + api.step_data("jiri package", package_test_data())
-        + newly_set("ref-set/linux-x64", version)
-        + newly_set("ref-set/mac-x64", version)
-        + newly_set("ref-set/linux-arm64", version_1)
-        + newly_set("ref-unset/linux-x64", unset_version)
-        + newly_set("ref-set-related/linux-x64", version)
-        + summary(newly_set=5, already_set=0)
         + api.post_process(post_process.DropExpectation)
     )
 
