@@ -3819,6 +3819,8 @@
       "[START_DIR]/install-zlib-x86_64-linux-gnu",
       "--zstd-path",
       "[START_DIR]/install-zstd-x86_64-linux-gnu",
+      "--temp-dir",
+      "[START_DIR]",
       "--llvm-is-vanilla"
     ],
     "luci_context": {
@@ -3855,7 +3857,9 @@
       "--linux-arm64-sysroot",
       "[START_DIR]/cipd/linux",
       "--linux-riscv64-sysroot",
-      "[START_DIR]/cipd/ubuntu20.04"
+      "[START_DIR]/cipd/ubuntu20.04",
+      "--temp-dir",
+      "[START_DIR]"
     ],
     "luci_context": {
       "realm": {

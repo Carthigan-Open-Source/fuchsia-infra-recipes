@@ -166,9 +166,14 @@ def clang_tool(args, tool, flags=None):
     # Create a wrapper script to include necessary args (e.g. --sysroot) as
     # Cargo does not properly select RUSTFLAGS when `--target` is passed.
     if flags:
-        fd, name = tempfile.mkstemp()
-        with os.fdopen(fd, "w") as f:
-            f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
+        if not args.temp_dir:
+            fd, name = tempfile.mkstemp()
+            with os.fdopen(fd, "w") as f:
+                f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
+        else:
+            name = path.join(args.temp_dir, f"{tool}_wrapper")
+            with open(name, "w") as f:
+                f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
         os.chmod(name, 0o775)
         return name
     return tool_binary
@@ -503,6 +508,11 @@ def main():
         help="path to ZSTD install directory",
         default="",
     )
+    parser_config.add_argument(
+        "--temp-dir",
+        help="path to dir that store temporary toolchain wrapper",
+        default="",
+    )
     parser_config.set_defaults(func=generate_config_toml)
 
     parser_env.add_argument("--source", help="rust source path", default=getcwd())
@@ -532,6 +542,11 @@ def main():
         default=False,
         action="store_true",
         help="format output for evaluating in a terminal",
+    )
+    parser_env.add_argument(
+        "--temp-dir",
+        help="path to dir that store temporary toolchain wrapper",
+        default="",
     )
 
     parser_env.set_defaults(func=generate_env)

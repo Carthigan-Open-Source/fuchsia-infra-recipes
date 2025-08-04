@@ -3794,6 +3794,8 @@
       "[START_DIR]/install-zlib-aarch64-linux-gnu",
       "--zstd-path",
       "[START_DIR]/install-zstd-aarch64-linux-gnu",
+      "--temp-dir",
+      "[START_DIR]",
       "--stage0",
       "[START_DIR]/cipd/stage0"
     ],
@@ -3832,6 +3834,8 @@
       "[START_DIR]/cipd/linux",
       "--linux-riscv64-sysroot",
       "[START_DIR]/cipd/ubuntu20.04",
+      "--temp-dir",
+      "[START_DIR]",
       "--stage0",
       "[START_DIR]/cipd/stage0"
     ],

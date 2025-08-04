@@ -305,6 +305,8 @@ def RunSteps(api, props):
                 zlib_install_dir,
                 "--zstd-path",
                 zstd_install_dir,
+                "--temp-dir",
+                api.path.start_dir,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--llvm-is-vanilla"] if used_vanilla_llvm else []),
@@ -334,6 +336,8 @@ def RunSteps(api, props):
                 cipd_dir / "linux",
                 "--linux-riscv64-sysroot",
                 cipd_dir / "ubuntu20.04",
+                "--temp-dir",
+                api.path.start_dir,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
