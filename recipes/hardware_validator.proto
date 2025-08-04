@@ -33,4 +33,7 @@ message InputProperties {
 
   // Component to file bugs under
   int32 component_id = 8;
+
+  // Optional Swarming server property
+  string swarming_server = 9;
 }
