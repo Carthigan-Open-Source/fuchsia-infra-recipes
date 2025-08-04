@@ -44,7 +44,7 @@ def RunSteps(
     statuses = {SetStatus.NEWLY_SET: 0, SetStatus.ALREADY_SET: 0}
 
     with api.context(cwd=checkout.root_dir):
-        package_map = props.package_map or {}
+        package_map = dict(props.package_map or {})
         for package in props.packages or []:
             if package not in package_map:
                 package_map[package] = []
