@@ -206,6 +206,15 @@ def RunSteps(api, props):
                     api, props, orchestration_inputs, spec, runs_per_shard
                 )
         except api.step.StepFailure as exc:
+            if spec.test.allow_no_tests and "No tests run" in exc.reason:
+                # A builder that's used for running flaky tests until they are promoted to
+                # stable builders may set `allow_no_tests` to true to NOT fail the build
+                # even if there are no tests to run because they've all been moved to the
+                # stable builders.
+                return RawResult(
+                    summary_markdown=exc.reason,
+                    status=common_pb2.SUCCESS,
+                )
             if (
                 spec.checkout.do_not_rebase_patch
                 and api.buildbucket_util.is_tryjob
@@ -649,6 +658,7 @@ def GenTests(api):
         guitar_config=None,
         piper_presubmit=False,
         do_not_rebase_patch=False,
+        allow_no_tests=False,
         **kwargs,
     ):
         test_spec = None
@@ -662,6 +672,7 @@ def GenTests(api):
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 experiments=["use_ffx_strict:50"],
+                allow_no_tests=allow_no_tests,
             )
         if run_fxt_tests:
             kwargs["fxt_options"] = api.fxt.Options(
@@ -1198,6 +1209,16 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("no_tests_run", status="FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.testing.task_requests_step_data(
+            [],
+            "build.download test orchestration inputs.load task requests",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("allow_no_tests_run")
+        + properties(artifact_gcs_bucket="gcs-bucket", allow_no_tests=True)
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.testing.task_requests_step_data(
             [],

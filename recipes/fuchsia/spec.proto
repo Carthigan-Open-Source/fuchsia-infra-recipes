@@ -260,5 +260,9 @@ message Fuchsia {
     // The product bundle to run tests against instead of the default
     // product.board.
     string product_bundle_override = 24;
+
+    // Whether to allow a build to have no tests to run. If true and there are
+    // no tests to run, the build will pass instead of fail.
+    bool allow_no_tests = 25;
   }
 }
