@@ -322,7 +322,7 @@
   },
   {
     "cmd": [],
-    "name": "check state",
+    "name": "check vm-123",
     "~followup_annotations": [
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -448,6 +448,9 @@
     ]
   },
   {
+    "failure": {
+      "humanReason": "Infra Failure on:  vm-123"
+    },
     "name": "$result"
   }
 ]

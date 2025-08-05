@@ -12,7 +12,6 @@ from PB.recipes.fuchsia.hardware_validator import InputProperties
 DEPS = [
     "fuchsia/builder_state",
     "fuchsia/cas_util",
-    "fuchsia/issuetracker",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -32,12 +31,13 @@ def RunSteps(api, props):
         "device_type": props.device_type,
         "pool": props.pool,
     }
-
     bots = api.swarming.list_bots("list swarming bots", dimensions)
     idle_bot_ids = [
         bot.bot_id
         for bot in bots
-        if "quarantined" not in bot._bot_json and "task_id" not in bot._bot_json
+        if "quarantined" not in bot._bot_json
+        and "task_id" not in bot._bot_json
+        and "is_dead" not in bot._bot_json
     ]
     bot_ids = [bot.bot_id for bot in bots]
     # state of previous build
@@ -48,7 +48,22 @@ def RunSteps(api, props):
 
     #  Do not run if there is insufficient available capacity
     if available_capacity <= props.min_capacity:
-        return
+        prev_cas_digest = state.get("cas_digest")
+        if prev_cas_digest:
+            temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
+            json_file_path = temp_download_dir / "data.json"
+            api.cas_util.download(prev_cas_digest, temp_download_dir)
+            data = api.file.read_json("read previous bot data", json_file_path)
+
+            # Upload data to CAS
+            api.file.write_json("write bot data", json_file_path, data, indent=4)
+            cas_hash = api.cas_util.upload(temp_download_dir)
+
+            # saving the CAS digest of the current state
+            state["cas_digest"] = cas_hash
+            api.builder_state.save(state)
+            return
+
     request = (
         api.swarming.task_request()
         .with_name(props.validation_type + "_validation")
@@ -79,6 +94,8 @@ def RunSteps(api, props):
     triggered_tasks = []
     bots_to_test_on = []
     sorted_data = {}
+    failed_validations = []
+    failed_infra = []
 
     temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
     json_file_path = temp_download_dir / "data.json"
@@ -118,29 +135,16 @@ def RunSteps(api, props):
     for task in collected_tasks:
         tested_bot_id = task.bot_id
         tested_bots.append(tested_bot_id)
-        step = api.step.empty("check state")
+        status = ""
+        if tested_bot_id is not None:
+            status = tested_bot_id
+        step = api.step.empty("check " + status)
         if not task.success:
             if task.state == api.swarming.TaskState.COMPLETED:
+                failed_validations.append(tested_bot_id)
                 step.presentation.status = api.step.FAILURE
-                if props.component_id != 0:
-                    api.issuetracker.file_bug(
-                        "file bug",
-                        tested_bot_id
-                        + " failed "
-                        + props.validation_type
-                        + " validaton.",
-                        "The bot with id: "
-                        + tested_bot_id
-                        + " failed "
-                        + props.validation_type
-                        + " validation, there is most likely an issue with the device."
-                        + " Please view more details as to the reason here: "
-                        + api.swarming.current_server
-                        + "/task?id="
-                        + task.id,
-                        props.component_id,
-                    )
             else:
+                failed_infra.append(tested_bot_id)
                 step.presentation.status = api.step.INFRA_FAILURE
 
     for bot in tested_bots:
@@ -156,6 +160,18 @@ def RunSteps(api, props):
     # saving the CAS digest of the current state
     state["cas_digest"] = cas_hash
     api.builder_state.save(state)
+
+    if failed_validations:
+        error_string = "Validation Failed on: "
+        for bot in failed_validations:
+            error_string = error_string + " " + bot
+        raise api.step.StepFailure(error_string)
+
+    if failed_infra:
+        error_string = "Infra Failure on: "
+        for bot in failed_infra:
+            error_string = error_string + " " + bot
+        raise api.step.InfraFailure(error_string)
 
 
 def sort_data(data, props):
@@ -317,7 +333,51 @@ def GenTests(api):
             pool="fuchsia.dev.tests",
             min_capacity="0.3",
             validation_type="memtest",
-            max_bot_count=3,
+            max_bot_count=1,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
+        )
+        + api.builder_state(
+            {"cas_digest": "hash"},
+            {},
+        )
+        + api.time.step(8090000000)
+        + api.step_data(
+            "read previous bot data",
+            api.file.read_json(
+                {
+                    "build11-dead--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build12-quarantined--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build13-maintenance--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build14-alive--device1": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-06-23 03:44:57.386884",
+                    },
+                    "bot5": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-07-23 03:44:57.386884",
+                    },
+                }
+            ),
+        )
+    )
+    yield (
+        api.test("no_capacity")
+        + api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="1",
+            validation_type="memtest",
+            max_bot_count=1,
             old_bot_ttl="2629743s",
             test_interval="604800s",
         )
@@ -384,23 +444,22 @@ def GenTests(api):
                         "custom_date": "2025-06-10 03:15:29.925921"
                     },
                     "build12-quarantined--device1": {
-                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "custom_date": "2025-04-10 03:15:29.925921",
                     },
                     "build13-maintenance--device1": {
-                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "custom_date": "2025-04-10 03:15:29.925921",
                     },
-                    "bot3": {"memtest_date": "2025-06-10 03:15:29.925921"},
+                    "bot3": {"custom_date": "2025-06-10 03:15:29.925921"},
                     "build14-alive--device1": {
-                        "memtest_date": "2025-06-10 03:15:29.925921"
+                        "custom_date": "2025-06-10 03:15:29.925921"
                     },
-                    "bot5": {"memtest_date": "2025-06-10 03:15:29.925921"},
+                    "bot5": {"custom_date": "2025-06-10 03:15:29.925921"},
                 }
             ),
         )
     )
-
     yield (
-        api.test("swarm_task_failure")
+        api.test("swarm_task_failure", status="FAILURE")
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
@@ -417,7 +476,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("swarm_task_failure_infra")
+        api.test("swarm_task_failure_infra", status="INFRA_FAILURE")
         + api.properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
