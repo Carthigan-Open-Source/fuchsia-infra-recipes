@@ -192,7 +192,11 @@
       "-artifact",
       "build-target,folder.zip",
       "-artifact",
-      "build-target,bin/binary"
+      "build-target,folder2.zip",
+      "-artifact",
+      "build-target,bin/binary",
+      "-artifact",
+      "build-target,binary2"
     ],
     "name": "find latest build containing all artifacts.get latest bid from Android build for android-branch",
     "~followup_annotations": [

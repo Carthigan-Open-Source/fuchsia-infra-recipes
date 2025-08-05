@@ -6,6 +6,27 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.android_artifact_downloader;
 
+// Represents a single artifact file.
+message FileSpec {
+  // The destination at which to install the file in the CIPD package. If unset,
+  // will default to the relative path in the build directory.
+  string destination = 1;
+
+  // Whether the file should be ensured as executable.
+  bool executable = 2;
+}
+
+// Represents an archive of artifacts, or a subset of them.
+message ArchiveSpec {
+  // An optional list of globs to specify a filtered set of paths within the
+  // archive.
+  repeated string files = 1;
+
+  // The path in the archive relative to which the specified files should be
+  // installed in the CIPD package.
+  string root = 2;
+}
+
 // Specifications of which artifacts to download and any transformations.
 message AndroidBuildArtifactSpec {
   // The target to download the artifact from.
@@ -19,17 +40,31 @@ message AndroidBuildArtifactSpec {
   string cipd_path = 3;
 
   // Whether to extract the target from a compressed format.
-  bool extract = 4;
+  //
+  // TODO(https://fxbug.dev/432538327): Specify via `archive`.
+  bool extract = 4 [deprecated = true];
 
   // When extracting the target, subdir can be used to specify a portion of
   // the extracted directory structure to import into the CIPD package.
-  string extract_subdir = 5;
+  //
+  // TODO(https://fxbug.dev/432538327): Specify via `archive.root`.
+  string extract_subdir = 5 [deprecated = true];
 
   // Whether to make the file executable.
-  bool make_executable = 6;
+  //
+  // TODO(https://fxbug.dev/432538327): Specify via `file.executable`.
+  bool make_executable = 6 [deprecated = true];
 
   // Paths to include when extracting from an archive.
-  repeated string include_files = 7;
+  //
+  // TODO(https://fxbug.dev/432538327): Specify via `archive.files`.
+  repeated string include_files = 7 [deprecated = true];
+
+  // The specified artifact.
+  oneof artifact {
+    FileSpec file = 8;
+    ArchiveSpec archive = 9;
+  }
 }
 
 message InputProperties {

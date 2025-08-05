@@ -7,6 +7,11 @@ ignore: "/recipe_proto/go.chromium.org/"
 ignore: "/recipe_proto/go.fuchsia.dev/"
 ignore: "/recipe_proto/go/"
 ignore: "/recipe_proto/google/"
+
+# TODO(https://fxbug.dev/436615200): shac currently is confused about field
+# numbering within a oneof.
+ignore: "/recipes/contrib/android_artifact_downloader.proto"
+
 # TODO(olivernewman): Use named caches and pass-throughs once implemented in
 # shac to avoid needing write access to the checkout.
 writable_root: true

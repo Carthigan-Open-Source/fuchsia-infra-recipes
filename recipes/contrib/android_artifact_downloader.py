@@ -10,7 +10,10 @@ from collections import defaultdict
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
-from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
+from PB.recipes.fuchsia.contrib.android_artifact_downloader import (
+    AndroidBuildArtifactSpec,
+    InputProperties,
+)
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -53,6 +56,11 @@ def RunSteps(api, props):
     targets, then build and upload cipd packages if they don't already exist
     for that build id.
     """
+
+    # TODO(https://fxbug.dev/432538327): Remove when builders are updated to the v1
+    # spellings.
+    for spec in props.artifact_specs:
+        convert_to_v2_artifact_spec(spec)
 
     # The android_downloader tool doesn't expect all of the artifact metadata,
     # so this formats them into a dict<string><array<string>> for consumption.
@@ -141,6 +149,29 @@ def RunSteps(api, props):
     )
 
 
+# TODO(https://fxbug.dev/432538327): Remove when builders are updated to the v1
+# spellings.
+def convert_to_v2_artifact_spec(spec: AndroidBuildArtifactSpec):
+    # If the 'artifact' oneof is already set, it's already a v2 spec.
+    if spec.WhichOneof("artifact"):
+        return
+
+    if spec.extract:  # Artifact is an archive
+        spec.archive.SetInParent()
+        spec.archive.root = spec.extract_subdir
+        spec.archive.files.extend(spec.include_files)
+
+    else:  # Artifact is a single file.
+        spec.file.SetInParent()
+        spec.file.executable = spec.make_executable
+
+    # Clear the now-redundant v1 fields.
+    spec.ClearField("extract")
+    spec.ClearField("extract_subdir")
+    spec.ClearField("make_executable")
+    spec.ClearField("include_files")
+
+
 def find_bid(api, artifacts, branch, luci_auth, ab_downloader):
     with api.step.nest("find latest build containing all artifacts"):
         args = [
@@ -208,19 +239,19 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
             fp = artifact.file_path.replace("{bid}", str(bid))
             file_src = download_root / artifact.target / fp
 
-            if artifact.extract:
+            if artifact.HasField("archive"):
                 ext_root = api.path.mkdtemp(f"{artifact.target}_{fp}")
 
                 api.archive.extract(
                     f"extract {fp}",
                     archive_file=file_src,
                     output=ext_root,
-                    include_files=artifact.include_files,
+                    include_files=artifact.archive.files,
                 )
 
-                if artifact.extract_subdir:
+                if artifact.archive.root:
                     ext_root = api.path.abs_to_path(
-                        api.path.abspath(ext_root / artifact.extract_subdir)
+                        api.path.abspath(ext_root / artifact.archive.root)
                     )
 
                 with api.step.nest(
@@ -237,11 +268,13 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                             pkg_to_path[artifact.cipd_path] / api.path.basename(f),
                         )
             else:
-                file_dest = pkg_to_path[artifact.cipd_path] / fp
+                file_dest = pkg_to_path[artifact.cipd_path] / (
+                    artifact.file.destination or fp
+                )
                 api.file.ensure_directory(
                     f"ensure destination {file_dest}", api.path.dirname(file_dest)
                 )
-                if artifact.make_executable:
+                if artifact.file.executable:
                     api.file.chmod(f"make {fp} executable", file_src, "0755")
                 api.file.move(
                     f"move {fp} to {artifact.cipd_path} package",
@@ -264,9 +297,26 @@ def GenTests(api):
                 },
                 {
                     "target": "build-target",
+                    "cipd_path": "path/to/pkg",
+                    "file_path": "folder2.zip",
+                    "archive": {
+                        "root": "secrets/",
+                    },
+                },
+                {
+                    "target": "build-target",
                     "cipd_path": "path/to/pkg2",
                     "file_path": "bin/binary",
                     "make_executable": True,
+                },
+                {
+                    "target": "build-target",
+                    "cipd_path": "path/to/pkg2",
+                    "file_path": "binary2",
+                    "file": {
+                        "destination": "bin/binary2",
+                        "executable": True,
+                    },
                 },
             ],
         }

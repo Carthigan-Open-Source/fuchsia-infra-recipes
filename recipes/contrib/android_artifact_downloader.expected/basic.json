@@ -261,7 +261,11 @@
       "-artifact",
       "build-target,folder.zip",
       "-artifact",
-      "build-target,bin/binary"
+      "build-target,folder2.zip",
+      "-artifact",
+      "build-target,bin/binary",
+      "-artifact",
+      "build-target,binary2"
     ],
     "luci_context": {
       "realm": {
@@ -335,7 +339,11 @@
       "-artifact",
       "build-target,folder.zip",
       "-artifact",
-      "build-target,bin/binary"
+      "build-target,folder2.zip",
+      "-artifact",
+      "build-target,bin/binary",
+      "-artifact",
+      "build-target,binary2"
     ],
     "luci_context": {
       "realm": {
@@ -520,6 +528,167 @@
     "cmd": [
       "vpython3",
       "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567_tmp_1/build-target/folder2.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/build-target_folder2.zip_tmp_1\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.extract folder2.zip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder2.zip_tmp_1/secrets to path/to/pkg package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/build-target_folder2.zip_tmp_1/secrets"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder2.zip_tmp_1/secrets to path/to/pkg package.list files in [CLEANUP]/build-target_folder2.zip_tmp_1/secrets",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder2.zip_tmp_1/secrets/baz.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder2.zip_tmp_1/secrets/bin/bar@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder2.zip_tmp_1/secrets/foo@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/build-target_folder2.zip_tmp_1/secrets/baz.zip",
+      "[CLEANUP]/path-to-pkg_tmp_1/baz.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder2.zip_tmp_1/secrets to path/to/pkg package.move [CLEANUP]/build-target_folder2.zip_tmp_1/secrets/baz.zip to path/to/pkg package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/build-target_folder2.zip_tmp_1/secrets/bin/bar",
+      "[CLEANUP]/path-to-pkg_tmp_1/bar"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder2.zip_tmp_1/secrets to path/to/pkg package.move [CLEANUP]/build-target_folder2.zip_tmp_1/secrets/bin/bar to path/to/pkg package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/build-target_folder2.zip_tmp_1/secrets/foo",
+      "[CLEANUP]/path-to-pkg_tmp_1/foo"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder2.zip_tmp_1/secrets to path/to/pkg package.move [CLEANUP]/build-target_folder2.zip_tmp_1/secrets/foo to path/to/pkg package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
@@ -601,6 +770,95 @@
       }
     },
     "name": "apply transformations to downloaded files.move bin/binary to path/to/pkg2 package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/path-to-pkg2_tmp_1/bin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.ensure destination [CLEANUP]/path-to-pkg2_tmp_1/bin/binary2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[CLEANUP]/1234567_tmp_1/build-target/binary2",
+      "--mode",
+      "0755"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.make binary2 executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/1234567_tmp_1/build-target/binary2",
+      "[CLEANUP]/path-to-pkg2_tmp_1/bin/binary2"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.move binary2 to path/to/pkg2 package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
