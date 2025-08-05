@@ -915,7 +915,52 @@
     "name": "build.read tests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"environments\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      {@@@",
+      "@@@STEP_LOG_LINE@tests.json@        \"device_type\": \"AEMU\",@@@",
+      "@@@STEP_LOG_LINE@tests.json@        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@          \"tag1\",@@@",
+      "@@@STEP_LOG_LINE@tests.json@          \"tag2\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@        ]@@@",
+      "@@@STEP_LOG_LINE@tests.json@      }@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ],@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    }@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/infra/specs/params.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read testsharder params",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

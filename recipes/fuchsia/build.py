@@ -157,6 +157,15 @@ def RunSteps(api, props):
                 without_cl=False,
             )
     except api.step.StepFailure as exc:
+        if spec.test.allow_no_tests and api.build.NO_TESTS_RUN_MESSAGE in exc.reason:
+            # A builder that's used for running flaky tests until they are promoted to
+            # stable builders may set `allow_no_tests` to true to NOT fail the build
+            # even if there are no tests to run because they've all been moved to the
+            # stable builders.
+            return RawResult(
+                summary_markdown=exc.reason,
+                status=common_pb2.SUCCESS,
+            )
         if (
             spec.checkout.do_not_rebase_patch
             and api.buildbucket_util.is_tryjob
@@ -227,6 +236,15 @@ def run_build_steps(
         use_sandboxing=spec.build.enable_sandboxing,
         product_bundle_override=spec.test.product_bundle_override,
         bazel_sdk_name=spec.build.bazel_sdk_name,
+        testsharder_params_path=spec.test.testsharder_params_path,
+        # Skip building if run_tests=True and there are no tests to run.
+        # This will cause the build to raise an exception because it would
+        # be very bad if a builder that was meant to run tests stopped
+        # running tests, so we want a noisy failure.
+        #
+        # Any builder that has a legitimate reason for not running tests
+        # should set `run_tests=False`.
+        skip_build_if_no_tests=spec.build.run_tests,
     )
 
     had_input_multipliers = bool(modifiers)
@@ -751,6 +769,7 @@ def GenTests(api):
         is_release_version=False,
         do_not_rebase_patch=False,
         product_bundle_override=None,
+        allow_no_tests=False,
         **kwargs,
     ):
         test_spec = None
@@ -772,6 +791,8 @@ def GenTests(api):
                 skip_unaffected_tests=skip_unaffected_tests,
                 enable_sandboxing=True,
                 product_bundle_override=product_bundle_override,
+                allow_no_tests=allow_no_tests,
+                testsharder_params_path="testsharder_params/core.textproto",
             )
         return api.properties(
             parent_id=parent_id,
@@ -1120,4 +1141,27 @@ def GenTests(api):
             do_not_rebase_patch=True,
         )
         + api.step_data("build.ninja", retcode=1)
+    )
+
+    yield (
+        test("skip_if_no_tests_and_fail", tryjob=True, status="FAILURE")
+        + properties(
+            gcs_bucket="fuchsia-infra",
+        )
+        + api.step_data(
+            "build.read testsharder params",
+            api.raw_io.output_text('environment_tags: "value"'),
+        )
+    )
+
+    yield (
+        test("skip_if_no_tests_and_pass", tryjob=True)
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            allow_no_tests=True,
+        )
+        + api.step_data(
+            "build.read testsharder params",
+            api.raw_io.output_text('environment_tags: "value"'),
+        )
     )

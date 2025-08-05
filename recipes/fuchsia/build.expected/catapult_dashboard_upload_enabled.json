@@ -29,6 +29,7 @@
       "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@properties@      \"testsharder_params_path\": \"testsharder_params/core.textproto\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"pool\": \"fuchsia.tests\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_expiration_timeout_secs\": 600,@@@",
       "@@@STEP_LOG_LINE@properties@      \"swarming_io_timeout_secs\": 300,@@@",
@@ -1971,7 +1972,52 @@
     "name": "build.read tests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"environments\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      {@@@",
+      "@@@STEP_LOG_LINE@tests.json@        \"device_type\": \"AEMU\",@@@",
+      "@@@STEP_LOG_LINE@tests.json@        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@          \"tag1\",@@@",
+      "@@@STEP_LOG_LINE@tests.json@          \"tag2\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@        ]@@@",
+      "@@@STEP_LOG_LINE@tests.json@      }@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ],@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    }@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/testsharder_params/core.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read testsharder params",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -5216,7 +5262,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia",
+      "[START_DIR]/fuchsia/testsharder_params/core.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -5234,8 +5280,8 @@
     },
     "name": "read testsharder params",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@fuchsia@field: \"value\"@@@",
-      "@@@STEP_LOG_END@fuchsia@@@"
+      "@@@STEP_LOG_LINE@core.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@core.textproto@@@"
     ]
   },
   {
@@ -5248,7 +5294,7 @@
       "-output-file",
       "/path/to/tmp/json",
       "-params-file",
-      "[START_DIR]/fuchsia",
+      "[START_DIR]/fuchsia/testsharder_params/core.textproto",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-affected-tests",

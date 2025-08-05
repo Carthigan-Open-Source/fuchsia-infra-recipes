@@ -24,6 +24,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/swarming",
 ]
 
@@ -84,6 +85,8 @@ def RunSteps(
         artifact_gcs_bucket=gcs_bucket,
         upload_namespace="namespace",
         product_bundle_override=product_bundle_override,
+        testsharder_params_path="infra/specs/params.textproto",
+        skip_build_if_no_tests=True,
     )
     if not build_results:
         assert not api.recipe_testing.enabled
@@ -417,5 +420,13 @@ def GenTests(api):
                     },
                 ]
             ),
+        )
+    )
+
+    yield (
+        test("skip_build_if_no_tests", status="FAILURE")
+        + api.step_data(
+            "build.read testsharder params",
+            api.raw_io.output_text('environment_tags: "value"'),
         )
     )

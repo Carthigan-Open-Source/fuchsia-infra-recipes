@@ -2212,6 +2212,22 @@
     "name": "build.read tests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"environments\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      {@@@",
+      "@@@STEP_LOG_LINE@tests.json@        \"device_type\": \"AEMU\",@@@",
+      "@@@STEP_LOG_LINE@tests.json@        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@          \"tag1\",@@@",
+      "@@@STEP_LOG_LINE@tests.json@          \"tag2\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@        ]@@@",
+      "@@@STEP_LOG_LINE@tests.json@      }@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ],@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    }@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
     ]
   },

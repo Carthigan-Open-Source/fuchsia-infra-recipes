@@ -996,6 +996,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
     ZBI_SIZE_PROPERTY = "zbi_size"
+    NO_TESTS_RUN_MESSAGE = "No tests run. Did the build produce any tests?"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1012,6 +1013,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         clean_check=True,
         run_all_tests=False,
         use_sandboxing=True,
+        testsharder_params_path=None,
+        skip_build_if_no_tests=False,
         **kwargs,
     ):
         """Builds Fuchsia from a Jiri checkout.
@@ -1081,9 +1084,38 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
             # Upload tests.json to Logdog so it's available to aid in debugging.
-            self.m.file.read_text(
-                "read tests.json", gn_results.build_dir / "tests.json"
+            tests = self.m.file.read_json(
+                "read tests.json",
+                gn_results.build_dir / "tests.json",
+                test_data=[
+                    {
+                        "environments": [
+                            {"device_type": "AEMU", "tags": ["tag1", "tag2"]}
+                        ],
+                        "test": {"name": "test"},
+                    }
+                ],
             )
+            if testsharder_params_path:
+                testsharder_params = self.m.file.read_text(
+                    "read testsharder params",
+                    checkout.root_dir / testsharder_params_path,
+                    test_data='field: "value"\nenvironment_tags: "tag2"\nenvironment_tags: "tag1"',
+                    include_log=False,
+                )
+                tags_to_filter = []
+                for line in testsharder_params.splitlines():
+                    parts = line.split(": ")
+                    if parts[0] == "environment_tags":
+                        tags_to_filter.append(parts[1].strip('"'))
+                tests_to_run = []
+                for test in tests:
+                    for env in test.get("environments", []):
+                        tags = env.get("tags", [])
+                        if set(tags) == set(tags_to_filter):
+                            tests_to_run.append(test)
+                if not tests_to_run and skip_build_if_no_tests:
+                    raise self.m.step.StepFailure(self.NO_TESTS_RUN_MESSAGE)
 
             if (
                 not run_all_tests

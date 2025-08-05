@@ -141,6 +141,19 @@ def RunSteps(api, props):
                 is_source_spec_final=True,
             )
 
+        if (
+            child_build
+            and api.build.NO_TESTS_RUN_MESSAGE in child_build.summary_markdown
+            and spec.test.allow_no_tests
+        ):
+            # A builder that's used for running flaky tests until they are promoted to
+            # stable builders may set `allow_no_tests` to true to NOT fail the build
+            # even if there are no tests to run because they've all been moved to the
+            # stable builders.
+            return RawResult(
+                summary_markdown=child_build.summary_markdown, status=common_pb2.SUCCESS
+            )
+
         skipped_because_unaffected = bool(child_props.get("skipped_because_unaffected"))
         affected_tests_no_work = bool(child_props.get("affected_tests_no_work"))
         if (
@@ -206,15 +219,6 @@ def RunSteps(api, props):
                     api, props, orchestration_inputs, spec, runs_per_shard
                 )
         except api.step.StepFailure as exc:
-            if spec.test.allow_no_tests and "No tests run" in exc.reason:
-                # A builder that's used for running flaky tests until they are promoted to
-                # stable builders may set `allow_no_tests` to true to NOT fail the build
-                # even if there are no tests to run because they've all been moved to the
-                # stable builders.
-                return RawResult(
-                    summary_markdown=exc.reason,
-                    status=common_pb2.SUCCESS,
-                )
             if (
                 spec.checkout.do_not_rebase_patch
                 and api.buildbucket_util.is_tryjob
@@ -440,18 +444,6 @@ def run_with_local_build(api, spec, props):
 
 def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     tryjob = api.buildbucket_util.is_tryjob
-
-    # It's very bad if a builder that's supposed to run tests stops running
-    # tests, so we want a noisy failure.
-    #
-    # Any builder that has a legitimate reason for not running tests should
-    # either use the fuchsia/build.py recipe instead if it's a build-only
-    # builder, or set `run_tests=False`.
-    if (
-        not orchestration_inputs.skipped_shards
-        and not orchestration_inputs.task_requests
-    ):
-        raise api.step.StepFailure("No tests run. Did the build produce any tests?")
 
     skipped_results = api.testing.test_results_from_skipped_shards(
         orchestration_inputs.skipped_shards
@@ -1206,22 +1198,23 @@ def GenTests(api):
         + api.fxt.orchestrate_fxt_tests(success=False)
     )
 
+    no_tests_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild",
+        output_props={"got_revision": "abcdef"},
+        status="FAILURE",
+        summary_markdown="No tests run. Did the build produce any tests?",
+    )
+
     yield (
         api.buildbucket_util.test("no_tests_run", status="FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
-        + api.subbuild.child_build_steps(builds=[child_build])
-        + api.testing.task_requests_step_data(
-            [],
-            "build.download test orchestration inputs.load task requests",
-        )
+        + api.subbuild.child_build_steps(builds=[no_tests_child_build])
     )
+
+    no_tests_child_build.status = common_pb2.SUCCESS
 
     yield (
         api.buildbucket_util.test("allow_no_tests_run")
         + properties(artifact_gcs_bucket="gcs-bucket", allow_no_tests=True)
-        + api.subbuild.child_build_steps(builds=[child_build])
-        + api.testing.task_requests_step_data(
-            [],
-            "build.download test orchestration inputs.load task requests",
-        )
+        + api.subbuild.child_build_steps(builds=[no_tests_child_build])
     )
