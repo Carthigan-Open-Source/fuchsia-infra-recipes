@@ -112,6 +112,16 @@ class FuchsiaTestResults:
         )
 
     @property
+    def logs_to_present(self):
+        """The logs to present in the step logs."""
+        return [
+            self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
+            "stdout-and-stderr.txt",
+            "serial_log.txt",
+            "syslog.txt",
+        ]
+
+    @property
     def passed_tests(self):
         """All entries in |self._outputs| for tests that passed."""
         self._separate_tests_by_result()
@@ -193,13 +203,6 @@ class FuchsiaTestResults:
                     self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red):
-        logs_to_present = [
-            self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
-            "stdout-and-stderr.txt",
-            "serial_log.txt",
-            "syslog.txt",
-        ]
-
         def show_failed_tests(tests):
             for test in tests:
                 infra_failure = False
@@ -217,10 +220,10 @@ class FuchsiaTestResults:
                     test_output_dir = test.get("output_dir", "")
                     if test_output_dir != "":
                         output_file = f"{test_output_dir}/{output_file}"
-                    output = self._outputs[output_file]
                     log_name = self._api.path.basename(output_file)
-                    if log_name not in logs_to_present:
+                    if log_name not in self.logs_to_present:
                         continue
+                    output = self._outputs[output_file]
                     if not output.strip():
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = output.splitlines()
@@ -627,10 +630,14 @@ class Task(swarming_retry_api.TriggeredTask):
                     test_output_dir = test.get("output_dir", "")
                     if test_output_dir != "":
                         output_file = f"{test_output_dir}/{output_file}"
-                    # Proactively read the log so that we can use an empty step
-                    # that doesn't have "execution details" or "stdout" logs to
-                    # present the failed test more clearly.
-                    test_results.get_output(output_file)
+                    if (
+                        self._api.path.basename(output_file)
+                        in test_results.logs_to_present
+                    ):
+                        # Proactively read the log so that we can use an empty step
+                        # that doesn't have "execution details" or "stdout" logs to
+                        # present the failed test more clearly.
+                        test_results.get_output(output_file)
 
         triage_step = test_results.run_triage(
             self._orchestration_inputs.triage,
