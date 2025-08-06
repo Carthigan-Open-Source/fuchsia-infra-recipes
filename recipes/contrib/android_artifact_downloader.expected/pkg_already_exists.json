@@ -261,7 +261,9 @@
       "-artifact",
       "build-target,folder2.zip",
       "-artifact",
-      "build-target,binary2"
+      "build-target,binary2",
+      "-artifact",
+      "build-target,manifest_{bid}.xml"
     ],
     "luci_context": {
       "realm": {

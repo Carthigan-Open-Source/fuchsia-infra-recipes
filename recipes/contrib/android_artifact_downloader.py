@@ -7,6 +7,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
+
+from recipe_engine import config_types
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
@@ -17,9 +20,12 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_util",
+    "fuchsia/git_checkout",
+    "fuchsia/python3",
     "recipe_engine/archive",
     "recipe_engine/cipd",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -47,6 +53,18 @@ SCOPES = [
 
 PROPERTIES = InputProperties
 
+# Reusable test data for an Android project name
+TEST_PROJECT = "myproject"
+
+
+@dataclass
+class Project:
+    """An project in a given Android checkout."""
+
+    repository: str
+    revision: str
+    checkout: config_types.Path
+
 
 def RunSteps(api, props):
     """Checks latest available build from the target branch containing all
@@ -58,7 +76,18 @@ def RunSteps(api, props):
     # so this formats them into a dict<string><array<string>> for consumption.
     ad_artifacts = defaultdict(list)
     for artifact_spec in props.artifact_specs:
-        ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
+        # The paths of source artifacts lie within the checkout, so skip those
+        # as artifact paths to be downloaded, but include the (templated)
+        # manifest names that we'll need to check those out.
+        #
+        # We'll only actually parse the first manifest one we come across in the
+        # processing of source artifacts as they are all the same. However, we
+        # don't assume the order of that processing so just ensure they are
+        # downloaded for any target that specifies a source artifact.
+        if artifact_spec.HasField("source"):
+            ad_artifacts[artifact_spec.target] += ["manifest_{bid}.xml"]
+        else:
+            ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
 
     luci_auth = api.cipd_ensure(
         api.resource("luci_auth/cipd.ensure"),
@@ -202,11 +231,15 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
     extract - unpack from a compressed file
     make_executable - chmod +x
     """
+    # We maintain a map of project name to Project object. These can be parsed
+    # any target.
+    projects: dict[str, Project] = {}
     with api.step.nest("apply transformations to downloaded files"):
         for artifact in artifacts:
             # Populate the placeholder {bid} with the actual bid.
             fp = artifact.file_path.replace("{bid}", str(bid))
-            file_src = download_root / artifact.target / fp
+            artifact_dir = download_root / artifact.target
+            file_src = artifact_dir / fp
 
             if artifact.HasField("archive"):
                 ext_root = api.path.mkdtemp(f"{artifact.target}_{fp}")
@@ -237,19 +270,65 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                             pkg_to_path[artifact.cipd_path] / api.path.basename(f),
                         )
             else:
-                file_dest = pkg_to_path[artifact.cipd_path] / (
-                    artifact.file.destination or fp
-                )
+                if artifact.HasField("source"):
+                    # Parse this target's manifest if we haven't yet parsed any.
+                    if not projects:
+                        manifest = artifact_dir / f"manifest_{bid}.xml"
+                        projects = parse_manifest(api, manifest)
+
+                    if artifact.source.project not in projects:  # pragma: no cover
+                        raise api.step.InfraFailure(
+                            f"Unknown project: {artifact.source.project}"
+                        )
+
+                    # Checkout this project at the appropriate revision if we haven't
+                    # already.
+                    project = projects[artifact.source.project]
+                    if not project.checkout:
+                        with api.step.nest(f"checking out {artifact.source.project}"):
+                            project.checkout, _ = api.git_checkout(
+                                repo=project.repository,
+                                revision=project.revision,
+                            )
+                    file_src = project.checkout / fp
+                    destination = artifact.source.destination
+                elif artifact.file.executable:
+                    destination = artifact.file.destination
+                    api.file.chmod(f"make {fp} executable", file_src, "0755")
+
+                file_dest = pkg_to_path[artifact.cipd_path] / (destination or fp)
                 api.file.ensure_directory(
                     f"ensure destination {file_dest}", api.path.dirname(file_dest)
                 )
-                if artifact.file.executable:
-                    api.file.chmod(f"make {fp} executable", file_src, "0755")
                 api.file.move(
                     f"move {fp} to {artifact.cipd_path} package",
                     file_src,
                     file_dest,
                 )
+
+
+# Parses a given Android manifest, returning the dictionary mapping project name to its
+# associated Project object (with a None `checkout` field).
+def parse_manifest(api, manifest) -> dict[str, Project]:
+    name_to_properties = api.python3(
+        f"parse manifest: {api.path.basename(manifest)}",
+        [api.resource("parse_manifest.py"), "--manifest", manifest],
+        stdout=api.json.output(),
+        step_test_data=lambda: api.json.test_api.output_stream(
+            {
+                TEST_PROJECT: {
+                    "repository": f"sso://android/{TEST_PROJECT}",
+                    "revision": "a1b2c3",
+                }
+            }
+        ),
+    ).stdout
+    projects = {}
+    for name, props in name_to_properties.items():
+        projects[name] = Project(
+            repository=props["repository"], revision=props["revision"], checkout=None
+        )
+    return projects
 
 
 def GenTests(api):
@@ -272,6 +351,14 @@ def GenTests(api):
                     "file": {
                         "destination": "bin/binary2",
                         "executable": True,
+                    },
+                },
+                {
+                    "target": "build-target",
+                    "cipd_path": "path/to/pkg",
+                    "file_path": "LICENSE",
+                    "source": {
+                        "project": "myproject",
                     },
                 },
             ],
