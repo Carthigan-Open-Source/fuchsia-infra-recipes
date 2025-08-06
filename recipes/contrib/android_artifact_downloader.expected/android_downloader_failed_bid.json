@@ -262,11 +262,7 @@
       "-branch",
       "android-branch",
       "-artifact",
-      "build-target,folder.zip",
-      "-artifact",
       "build-target,folder2.zip",
-      "-artifact",
-      "build-target,bin/binary",
       "-artifact",
       "build-target,binary2"
     ],

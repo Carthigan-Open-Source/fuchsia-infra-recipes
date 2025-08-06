@@ -10,10 +10,7 @@ from collections import defaultdict
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
-from PB.recipes.fuchsia.contrib.android_artifact_downloader import (
-    AndroidBuildArtifactSpec,
-    InputProperties,
-)
+from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -56,11 +53,6 @@ def RunSteps(api, props):
     targets, then build and upload cipd packages if they don't already exist
     for that build id.
     """
-
-    # TODO(https://fxbug.dev/432538327): Remove when builders are updated to the v1
-    # spellings.
-    for spec in props.artifact_specs:
-        convert_to_v2_artifact_spec(spec)
 
     # The android_downloader tool doesn't expect all of the artifact metadata,
     # so this formats them into a dict<string><array<string>> for consumption.
@@ -147,29 +139,6 @@ def RunSteps(api, props):
         status=common.SUCCESS,
         summary_markdown=f"successfully uploaded packages to {upload_service}: {all_cipd_packages}.",
     )
-
-
-# TODO(https://fxbug.dev/432538327): Remove when builders are updated to the v1
-# spellings.
-def convert_to_v2_artifact_spec(spec: AndroidBuildArtifactSpec):
-    # If the 'artifact' oneof is already set, it's already a v2 spec.
-    if spec.WhichOneof("artifact"):
-        return
-
-    if spec.extract:  # Artifact is an archive
-        spec.archive.SetInParent()
-        spec.archive.root = spec.extract_subdir
-        spec.archive.files.extend(spec.include_files)
-
-    else:  # Artifact is a single file.
-        spec.file.SetInParent()
-        spec.file.executable = spec.make_executable
-
-    # Clear the now-redundant v1 fields.
-    spec.ClearField("extract")
-    spec.ClearField("extract_subdir")
-    spec.ClearField("make_executable")
-    spec.ClearField("include_files")
 
 
 def find_bid(api, artifacts, branch, luci_auth, ab_downloader):
@@ -291,23 +260,10 @@ def GenTests(api):
                 {
                     "target": "build-target",
                     "cipd_path": "path/to/pkg",
-                    "file_path": "folder.zip",
-                    "extract": True,
-                    "extract_subdir": "secrets/",
-                },
-                {
-                    "target": "build-target",
-                    "cipd_path": "path/to/pkg",
                     "file_path": "folder2.zip",
                     "archive": {
                         "root": "secrets/",
                     },
-                },
-                {
-                    "target": "build-target",
-                    "cipd_path": "path/to/pkg2",
-                    "file_path": "bin/binary",
-                    "make_executable": True,
                 },
                 {
                     "target": "build-target",
