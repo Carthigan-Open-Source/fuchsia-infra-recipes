@@ -67,9 +67,7 @@ def RunSteps(api, props):
     request = (
         api.swarming.task_request()
         .with_name(props.validation_type + "_validation")
-        .with_service_account(
-            "hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com"
-        )
+        .with_service_account(props.service_account)
     )
     ensure_file = api.cipd.EnsureFile()
     ensure_file.add_package(
@@ -341,6 +339,7 @@ def GenTests(api):
             max_bot_count=3,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
     )
     yield (
@@ -353,6 +352,7 @@ def GenTests(api):
             max_bot_count=1,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
         + api.builder_state(
             {"cas_digest": "hash"},
@@ -397,6 +397,7 @@ def GenTests(api):
             max_bot_count=1,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
         + api.builder_state(
             {"cas_digest": "hash"},
@@ -446,6 +447,7 @@ def GenTests(api):
             max_bot_count=1,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
         + api.builder_state(
             {"cas_digest": "hash"},
@@ -495,6 +497,7 @@ def GenTests(api):
             max_bot_count=3,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
         + api.builder_state(
             {"cas_digest": "hash"},
@@ -535,6 +538,7 @@ def GenTests(api):
             old_bot_ttl="2629743s",
             test_interval="604800s",
             component_id="123456",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
         + api.step_data(
             "collect triggered tasks",
@@ -551,6 +555,7 @@ def GenTests(api):
             max_bot_count=3,
             old_bot_ttl="2629743s",
             test_interval="604800s",
+            service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
         + api.step_data(
             "collect triggered tasks",
