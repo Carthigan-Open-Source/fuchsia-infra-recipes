@@ -129,6 +129,23 @@ def RunSteps(api, props):
         task_id = trigger_task(api, request, ensure_file, props, env_vars, dimensions)
         triggered_tasks.append(task_id)
 
+    if len(triggered_tasks) == 0:
+        prev_cas_digest = state.get("cas_digest")
+        if prev_cas_digest:
+            temp_download_dir = api.path.mkdtemp("hardware_validator_data_download")
+            json_file_path = temp_download_dir / "data.json"
+            api.cas_util.download(prev_cas_digest, temp_download_dir)
+            data = api.file.read_json("read previous bot data", json_file_path)
+
+            # Upload data to CAS
+            api.file.write_json("write bot data", json_file_path, data, indent=4)
+            cas_hash = api.cas_util.upload(temp_download_dir)
+
+            # saving the CAS digest of the current state
+            state["cas_digest"] = cas_hash
+            api.builder_state.save(state)
+            return
+
     collected_tasks = api.swarming.collect("collect triggered tasks", triggered_tasks)
 
     # Raise step failure for tasks that did not succeed
@@ -410,6 +427,55 @@ def GenTests(api):
                     "build14-alive--device1": {
                         "memtest_date": "2025-06-10 03:15:29.925921",
                         "last_seen": "2025-06-23 03:44:57.386884",
+                    },
+                    "bot5": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-07-23 03:44:57.386884",
+                    },
+                }
+            ),
+        )
+    )
+    yield (
+        api.test("no_triggered")
+        + api.properties(
+            device_type="Intel NUC Kit NUC11TNHv5",
+            pool="fuchsia.dev.tests",
+            min_capacity="0",
+            validation_type="memtest",
+            max_bot_count=1,
+            old_bot_ttl="2629743s",
+            test_interval="604800s",
+        )
+        + api.builder_state(
+            {"cas_digest": "hash"},
+            {},
+        )
+        + api.time.seed(1754489298)
+        + api.step_data(
+            "read previous bot data",
+            api.file.read_json(
+                {
+                    "fuchsia-greenhouse-2-2-01--fuchsia-4821-0b31-e2fd": {},
+                    "build11-dead--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build12-quarantined--device1": {
+                        "memtest_date": "2025-04-10 03:15:29.925921",
+                        "last_seen": "2025-04-23 03:44:57.386884",
+                    },
+                    "build13-maintenance--device1": {
+                        "memtest_date": "2025-08-05 03:15:29.925921",
+                        "last_seen": "2025-08-05 03:44:57.386884",
+                    },
+                    "bot3": {
+                        "memtest_date": "2025-06-10 03:15:29.925921",
+                        "last_seen": "2025-07-23 03:44:57.386884",
+                    },
+                    "build14-alive--device1": {
+                        "memtest_date": "2025-08-05 03:15:29.925921",
+                        "last_seen": "2025-08-05 03:44:57.386884",
                     },
                     "bot5": {
                         "memtest_date": "2025-06-10 03:15:29.925921",
