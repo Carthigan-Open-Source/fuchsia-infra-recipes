@@ -27,28 +27,13 @@ message ArchiveSpec {
   string root = 2;
 }
 
-// Not an artifact per se, but a specification of a relevant source file to
-// include in the CIPD package. The primary example of this is a LICENSE file.
-// This message specifies a project and it is at the revision of that project
-// associated with the build where the source file will be located.
-message SourceSpec {
-  // The Android project in which to find the source.
-  string project = 1;
-
-  // The destination at which to install the file in the CIPD package. If unset,
-  // will default to the relative path in the repo.
-  string destination = 2;
-}
-
 // Specifications of which artifacts to download and any transformations.
 message AndroidBuildArtifactSpec {
   // The target to download the artifact from.
   string target = 1;
 
   // The filepath for the artifact. If the artifact includes the bid this can
-  // be represented as {bid} and will be replaced at target resolution. In the
-  // case of a source artifact, this path is not one in the target artifact
-  // directory but rather the associated git repository.
+  // be represented as {bid} and will be replaced at target resolution.
   string file_path = 2;
 
   // Which CIPD path to upload this artifact to.
@@ -58,7 +43,6 @@ message AndroidBuildArtifactSpec {
   oneof artifact {
     FileSpec file = 4;
     ArchiveSpec archive = 5;
-    SourceSpec source = 6;
   }
 }
 
