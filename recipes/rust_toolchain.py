@@ -695,7 +695,8 @@ def profile_rustc(api, profile_args):
     rustc_bin = profile_args.build_dir.joinpath(
         "fuchsia-build", "host", f"stage{profile_args.stage}", "bin", "rustc"
     )
-    hello_world = profile_args.rust_dir / "tests/ui/warnings/hello-world.rs"
+    hello_world = profile_args.rust_dir / "tests/ui/parallel-rustc/hello_world.rs"
+
     command = [
         rustc_bin,
         "-v",
