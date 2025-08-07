@@ -46,7 +46,8 @@
       "@@@STEP_LOG_LINE@properties@    \"platform_artifacts_cipd_path\": \"fuchsia/assembly/platform/foo-arch\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"board_cipd_prefix\": \"fuchsia/assembly/boards\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"partitions_cipd_prefix\": \"fuchsia/assembly/partitions\",@@@",
-      "@@@STEP_LOG_LINE@properties@    \"board_input_bundle_set_cipd_prefix\": \"fuchsia/assembly/board_input_bundles\"@@@",
+      "@@@STEP_LOG_LINE@properties@    \"board_input_bundle_set_cipd_prefix\": \"fuchsia/assembly/board_input_bundles\",@@@",
+      "@@@STEP_LOG_LINE@properties@    \"product_input_bundle_cipd_prefix\": \"fuchsia/assembly/product_input_bundles\"@@@",
       "@@@STEP_LOG_LINE@properties@  },@@@",
       "@@@STEP_LOG_LINE@properties@  \"$recipe_engine/buildbucket\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
@@ -5771,6 +5772,82 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/product_input_bundles.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.read product_input_bundles.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@    \"outdir\": \"obj/foo-pib\"@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_input_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/fuchsia/out/not-default/obj/foo-pib\", \".\"]]"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/partitions.json",
       "/path/to/tmp/"
     ],
@@ -5869,7 +5946,7 @@
     "cmd": [],
     "name": "set cas_digests output property",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/board_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/boards/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/partitions/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/platform/foo-arch\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/board_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/boards/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/partitions/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/platform/foo-arch\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/product_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
     ]
   },
   {
@@ -9969,6 +10046,82 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/product_input_bundles.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build without CL.publish assembly artifacts.read product_input_bundles.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@    \"outdir\": \"obj/foo-pib\"@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_input_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build without CL.publish assembly artifacts.publish product input bundles to CIPD: foo",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/fuchsia/out/not-default/obj/foo-pib\", \".\"]]"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build without CL.publish assembly artifacts.publish product input bundles to CIPD: foo.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/partitions.json",
       "/path/to/tmp/"
     ],
@@ -10068,7 +10221,7 @@
     "name": "build without CL.set cas_digests output property",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/board_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/boards/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/partitions/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/platform/foo-arch\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/board_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/boards/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/partitions/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/platform/foo-arch\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/product_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
     ]
   },
   {

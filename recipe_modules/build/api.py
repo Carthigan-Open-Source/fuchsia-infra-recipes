@@ -39,6 +39,7 @@ FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 BOARDS_JSON = "boards.json"
 BOARD_INPUT_BUNDLE_SETS_JSON = "board_input_bundle_sets.json"
+PRODUCT_INPUT_BUNDLES_JSON = "product_input_bundles.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTF_ARTIFACTS_PATH_JSON = "ctf_artifacts_path.json"
 EXPORTED_FILES_JSON = "exported_files.json"
@@ -441,6 +442,22 @@ class _FuchsiaBuildResults:
             bib_set["cipd_name"]: self.build_dir / bib_set["outdir"]
             for bib_set in bib_sets
         }
+
+    @functools.cached_property
+    def product_input_bundles(self):
+        """Parses the `product_input_bundles` build api module to create a
+        mapping of product input bundle names to their paths.
+
+        Returns:
+            A mapping of released product input bundle name to absolute product
+            input bundle artifact path.
+        """
+        pibs = self._api.file.read_json(
+            f"read {PRODUCT_INPUT_BUNDLES_JSON}",
+            self.build_dir / PRODUCT_INPUT_BUNDLES_JSON,
+            test_data=[{"name": "foo", "outdir": "obj/foo-pib"}],
+        )
+        return {pib["name"]: self.build_dir / pib["outdir"] for pib in pibs}
 
     @functools.cached_property
     def partitions(self):

@@ -3693,6 +3693,41 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/product_input_bundles.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read product_input_bundles.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@product_input_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@    \"outdir\": \"obj/foo-pib\"@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_input_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_input_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/partitions.json",
       "/path/to/tmp/"
     ],

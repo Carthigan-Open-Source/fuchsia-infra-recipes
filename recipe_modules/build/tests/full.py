@@ -97,6 +97,7 @@ def RunSteps(
     build_results.platform_artifacts
     build_results.boards
     build_results.board_input_bundle_sets
+    build_results.product_input_bundles
     build_results.partitions
     build_results.compdb_path
     build_results.generated_sources
