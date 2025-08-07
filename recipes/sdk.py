@@ -477,14 +477,17 @@ def run_upload_steps(
         }
         with api.step.nest("upload bazel SDK"):
             core_cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
+            google_cipd_pkg = f"{props.cipd_root}/sdk/google/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
             pdk_cipd_pkg = f"{props.cipd_root}/sdk/pdk/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
             if props.bazel_sdk_name == "final_fuchsia_sdk":
                 cipd_pkg = core_cipd_pkg
+            elif props.bazel_sdk_name == "google_bazel_sdk":
+                cipd_pkg = google_cipd_pkg
             elif props.bazel_sdk_name == "pdk_sdk":
                 cipd_pkg = pdk_cipd_pkg
             else:
                 raise api.step.StepFailure(
-                    f"bazel_sdk_name `{props.bazel_sdk_name}` is not supported. Only `final_fuchsia_sdk` and `pdk_sdk` are supported."
+                    f"bazel_sdk_name `{props.bazel_sdk_name}` is not supported. Only `final_fuchsia_sdk`, `google_bazel_sdk` and `pdk_sdk` are supported."
                 )  # pragma: no cover
             if props.is_release_version:
                 api.cipd_util.upload_package(cipd_pkg, bazel_sdk_path, **cipd_kwargs)
@@ -837,6 +840,23 @@ def GenTests(api):
             is_release_version=True,
             ref_settings=ref_settings,
             bazel_sdk_name="pdk_sdk",
+        )
+        + sdk_subbuild(
+            BAZEL_SDK_OUTPUT_KEY,
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
+        )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
+    )
+    yield (
+        api.buildbucket_util.test(
+            "google_bazel_sdk_release",
+            git_ref="refs/heads/releases/foo",
+        )
+        + properties(
+            is_release_version=True,
+            ref_settings=ref_settings,
+            bazel_sdk_name="google_bazel_sdk",
         )
         + sdk_subbuild(
             BAZEL_SDK_OUTPUT_KEY,
