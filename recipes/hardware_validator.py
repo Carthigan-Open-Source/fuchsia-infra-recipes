@@ -263,7 +263,13 @@ def trigger_task(api, request, ensure_file, props, env_vars, dimension):
     requests = get_requests(
         request, ensure_file, props, env_vars=env_vars, dimension=dimension
     )
-    task = api.swarming.trigger("trigger validation", requests=[requests])[0]
+    task = None
+    if "id" in dimension:
+        task = api.swarming.trigger(f"validate {dimension['id']}", requests=[requests])[
+            0
+        ]
+    else:
+        task = api.swarming.trigger("trigger validation", requests=[requests])[0]
     return task.id
 
 

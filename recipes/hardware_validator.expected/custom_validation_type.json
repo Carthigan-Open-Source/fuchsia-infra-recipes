@@ -367,7 +367,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "trigger validation",
+    "name": "validate build13-maintenance--device1",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
@@ -466,7 +466,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "trigger validation (2)",
+    "name": "validate build14-alive--device1",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
