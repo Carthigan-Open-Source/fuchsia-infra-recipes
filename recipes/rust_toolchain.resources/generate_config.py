@@ -158,7 +158,7 @@ def _ldflags(args, sysroot):
     )
 
 
-def clang_tool(args, tool, flags=None):
+def clang_tool(args, tool, flags=None, mode="", triple=""):
     tool_binary = path.join(args.clang_prefix, "bin", tool) + (
         ".exe" if "windows" in args.host else ""
     )
@@ -171,7 +171,7 @@ def clang_tool(args, tool, flags=None):
             with os.fdopen(fd, "w") as f:
                 f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
         else:
-            name = path.join(args.temp_dir, f"{tool}_wrapper")
+            name = path.join(args.temp_dir, f"{tool}_{mode}_{triple}_wrapper")
             with open(name, "w") as f:
                 f.write(TOOL_WRAPPER_SCRIPT % dict(linker=tool_binary, flags=flags))
         os.chmod(name, 0o775)
@@ -251,23 +251,23 @@ def generate_config_toml(args):
             cflags = _cflags(args.host_sysroot)
             cxxflags = _cxxflags(args.host_sysroot)
             ldflags = _ldflags(args, args.host_sysroot)
-        cc = clang_tool(args, "clang", cflags)
-        cxx = clang_tool(args, "clang++", cxxflags)
-        linker = clang_tool(args, "clang++", ldflags)
-        ar = clang_tool(args, "llvm-ar")
+        cc = clang_tool(args, "clang", cflags, mode="cfg", triple=target.lower())
+        cxx = clang_tool(args, "clang++", cxxflags, mode="cfg", triple=target.lower())
+        linker = clang_tool(args, "clang++", ldflags, mode="cfg", triple=target.lower())
+        ar = clang_tool(args, "llvm-ar", mode="cfg", triple=target.lower())
         if "fuchsia" in target:
-            linker = clang_tool(args, "ld.lld")
+            linker = clang_tool(args, "ld.lld", mode="cfg", triple=target.lower())
         elif "windows" in target:
-            cc = cxx = clang_tool(args, "clang-cl")
-            linker = clang_tool(args, "lld-link")
-            ar = clang_tool(args, "llvm-lib")
+            cc = cxx = clang_tool(args, "clang-cl", mode="cfg", triple=target.lower())
+            linker = clang_tool(args, "lld-link", mode="cfg", triple=target.lower())
+            ar = clang_tool(args, "llvm-lib", mode="cfg", triple=target.lower())
 
         config_toml += TARGET_CONFIG.format(
             triple=target,
             cc=cc,
             cxx=cxx,
             ar=ar,
-            ranlib=clang_tool(args, "llvm-ranlib"),
+            ranlib=clang_tool(args, "llvm-ranlib", mode="cfg", triple=target.lower()),
             linker=linker,
             # Enabling the profiler for wasm caused the build to fail, so we
             # disable it for now.
@@ -292,9 +292,15 @@ def generate_env(args):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         clang_target = target.replace("riscv64gc", "riscv64")
-        env["AR_%s" % triple_lower] = clang_tool(args, "llvm-ar")
-        env["CC_%s" % triple_lower] = clang_tool(args, "clang")
-        env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
+        env["AR_%s" % triple_lower] = clang_tool(
+            args, "llvm-ar", mode="env", triple=triple_lower
+        )
+        env["CC_%s" % triple_lower] = clang_tool(
+            args, "clang", mode="env", triple=triple_lower
+        )
+        env["CXX_%s" % triple_lower] = clang_tool(
+            args, "clang++", mode="env", triple=triple_lower
+        )
         env["CFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
             clang_target,
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
@@ -310,7 +316,9 @@ def generate_env(args):
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "arch", gn_arch, "lib"),
         )
-        env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
+        env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(
+            args, "llvm-ar", mode="env", triple=triple_lower
+        )
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             [
                 "-Clink-arg=--sysroot=%s"
@@ -350,8 +358,12 @@ def generate_env(args):
 
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
-        env["CC_%s" % triple_lower] = clang_tool(args, "clang", _cflags(sysroot))
-        env["CXX_%s" % triple_lower] = clang_tool(args, "clang++", _cxxflags(sysroot))
+        env["CC_%s" % triple_lower] = clang_tool(
+            args, "clang", _cflags(sysroot), mode="env", triple=triple_lower
+        )
+        env["CXX_%s" % triple_lower] = clang_tool(
+            args, "clang++", _cxxflags(sysroot), mode="env", triple=triple_lower
+        )
         env["CFLAGS_%s" % triple_lower] = " ".join(
             ["--target=" + clang_target, "--sysroot=" + sysroot]
             # TODO(https://fxbug.dev/69260): Find a longer-term solution.
@@ -365,7 +377,9 @@ def generate_env(args):
             clang_target,
             sysroot,
         ) + (" -fuse-ld=lld" if "apple" not in target else "")
-        env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
+        env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(
+            args, "llvm-ar", mode="env", triple=triple_lower
+        )
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             [
                 "-Clink-arg=--target=%s" % clang_target,
