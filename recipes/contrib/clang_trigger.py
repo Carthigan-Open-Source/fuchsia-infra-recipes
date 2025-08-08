@@ -82,6 +82,9 @@ def RunSteps(api, props):
         raise api.step.StepFailure(
             "candidate_commit cannot be found"
         )  # pragma: no cover
+    api.step.empty("candidate commits to trigger").presentation.logs["stdout"] = (
+        candidate_commits
+    )
     candidate_commit = candidate_commits[0]
     # TODO(haowei): Change it to the trigger builder once this change
     # lands.

@@ -328,7 +328,13 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         for build in builds:
             if build.builder.builder not in retmap:
                 retmap[build.builder.builder] = OrderedDict()
-            retmap[build.builder.builder][build.input.gitiles_commit.id] = (
+            if build.input.gitiles_commit.id not in retmap[build.builder.builder]:
+                retmap[build.builder.builder][build.input.gitiles_commit.id] = False
+            # commit is considered green if there exist a green build, regardless of
+            # how many failed builds in the past.
+            retmap[build.builder.builder][build.input.gitiles_commit.id] = retmap[
+                build.builder.builder
+            ][build.input.gitiles_commit.id] or (
                 build.status and build.status == common_pb2.Status.SUCCESS
             )
 

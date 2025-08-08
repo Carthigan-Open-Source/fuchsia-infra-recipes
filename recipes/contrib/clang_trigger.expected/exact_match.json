@@ -704,6 +704,15 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "candidate commits to trigger",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@1111111111111111111111111111111111111111@@@",
+      "@@@STEP_LOG_LINE@stdout@2222222222222222222222222222222222222222@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
     "cmd": [
       "bb",
       "ls",
