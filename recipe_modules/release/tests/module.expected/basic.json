@@ -577,58 +577,6 @@
     ]
   },
   {
-    "cmd": [
-      "git",
-      "branch",
-      "--remotes"
-    ],
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "name": "get branches (2)",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191019.0.1@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "branch",
-      "--remotes"
-    ],
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "name": "get branches (3)",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191019.1.2@@@",
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191019.1.1@@@",
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191019.0.1@@@",
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191018.0.1@@@",
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191017.1.10@@@",
-      "@@@STEP_LOG_LINE@stdout@  origin/not_a_release_version@@@",
-      "@@@STEP_LOG_LINE@stdout@  origin/releases/0.20191017.1.9@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "lookup builds",
     "~followup_annotations": [

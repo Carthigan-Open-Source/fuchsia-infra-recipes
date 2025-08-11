@@ -123,18 +123,6 @@ def RunSteps(api, ref, date):
         repo_path=repo_path,
     )
     api.release.get_current_release_version(repo_path=repo_path)
-    got = api.release.get_previous_release_version(
-        api.release.ReleaseVersion.from_string("0.20191019.1.1"),
-        repo_path=repo_path,
-    )
-    want = api.release.ReleaseVersion.from_string("0.20191019.0.1")
-    assert got == want
-    got = api.release.get_previous_release_version(
-        api.release.ReleaseVersion.from_string("0.20191017.1.9"),
-        repo_path=repo_path,
-    )
-    want = None
-    assert got == want
     api.release.lookup_builds(
         builders=["a/b/c", "d/e/f"],
         revision=ref,
@@ -184,8 +172,6 @@ def GenTests(api):
         + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=4)
         + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=5)
         + api.release.ref_to_release_version("", rep=4, retcode=1)
-        + api.release.get_previous_release_version("0.20191019.0.1", rep=2)
-        + api.release.get_branches(test_tags, remotes=True, rep=3)
         + api.step_data(
             "get release versions on foo",
             api.raw_io.stream_output_text("\n".join(test_tags)),

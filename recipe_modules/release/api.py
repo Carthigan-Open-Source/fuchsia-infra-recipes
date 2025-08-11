@@ -170,29 +170,6 @@ class ReleaseApi(recipe_api.RecipeApi):
         revision = str(self.m.buildbucket.build.input.gitiles_commit.id)
         return self.ref_to_release_version(revision, repo_path)
 
-    def get_previous_release_version(self, release, repo_path):
-        """Gets the most recent release version up to a given release.
-
-        Args:
-          release (ReleaseVersion): The release version to search up to.
-          repo_path (Path): The git repository containing the release branches.
-
-        Returns:
-          Optional[ReleaseVersion]: The release version right before release,
-            if one exists.
-        """
-        result = None
-        release_tags = self.get_branches(repo_path, remotes=True)
-        for release_tag in release_tags:
-            past_release = ReleaseVersion.from_string(
-                release_tag.replace("releases/", "")
-            )
-            if past_release >= release:
-                continue
-            if result is None or past_release > result:
-                result = past_release
-        return result
-
     def get_initial_release_version(
         self,
         candidate_version_increment,
