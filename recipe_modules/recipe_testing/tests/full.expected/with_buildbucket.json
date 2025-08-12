@@ -575,6 +575,7 @@
     "cmd": [],
     "name": "launch builds",
     "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@launched 2 builds@@@",
       "@@@STEP_LINK@core.arm64-debug@https://ci.chromium.org/b/8922054662172514000@@@",
       "@@@STEP_LINK@core.x64-debug@https://ci.chromium.org/b/8922054662172514001@@@"
     ]

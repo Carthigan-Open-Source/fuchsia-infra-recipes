@@ -377,6 +377,7 @@
     "cmd": [],
     "name": "launch builds",
     "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@launched 1 builds@@@",
       "@@@STEP_LINK@recipes@https://ci.chromium.org/b/8922054662172514000@@@"
     ]
   },

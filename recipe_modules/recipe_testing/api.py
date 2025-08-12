@@ -442,13 +442,13 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 build_ids = []
 
                 for builder in affected_builders:
-                    with self.m.step.nest(builder) as presentation:
+                    with self.m.step.nest(builder) as build_pres:
                         orig_build = self._get_last_green_build(builder)
                         build = self._create_led_build(orig_build, selftest_cl)
                         build.include_recipe_bundle(recipes_path)
                         launched = build.launch()
                         build_ids.append(launched.build_id)
-                        presentation.links[launched.build_id] = (
+                        build_pres.links[launched.build_id] = (
                             f"https://ci.chromium.org/b/{launched.build_id}"
                         )
 
@@ -466,6 +466,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     include_sub_invs=False,
                 )
                 build_ids = [str(b.build_id) for b in builds.values()]
+
+            presentation.step_summary_text = f"launched {len(build_ids)} builds"
 
         with self.m.step.nest("collect builds"):
             results = self.m.subbuild.collect(

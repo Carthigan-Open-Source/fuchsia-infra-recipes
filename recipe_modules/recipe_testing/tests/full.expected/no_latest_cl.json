@@ -679,7 +679,10 @@
   },
   {
     "cmd": [],
-    "name": "launch builds"
+    "name": "launch builds",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@launched 2 builds@@@"
+    ]
   },
   {
     "cmd": [],
