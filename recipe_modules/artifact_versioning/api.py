@@ -21,9 +21,9 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         Args:
             project (string): A shared project namespace to scope this `version`
                 under.
-            previous_version (Optional[string]): The version preceding this
-                `version`.
-            version (string): The new version to register.
+            previous_version (Optional[ReleaseVersion]): The version preceding
+                this `version`.
+            version (ReleaseVersion): The new version to register.
             dryrun (bool): Whether to use the preprod update server backend.
         """
 
@@ -35,11 +35,12 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             project,
         ]
         if previous_version:
+            assert version > previous_version
             args += [
                 "--after",
-                previous_version,
+                f"version:{previous_version}",
             ]
-        args.append(version)
+        args.append(f"version:{version}")
         return self.m.step("register release version with update server", args)
 
     def register_artifact(
