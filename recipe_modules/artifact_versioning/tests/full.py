@@ -15,20 +15,20 @@ def RunSteps(api):
 
     api.artifact_versioning.register_version(
         project="foo-repo",
-        previous_version=ReleaseVersion("0.20200101.1.1"),
-        version=ReleaseVersion("0.20200101.1.2"),
+        previous_version="0.20200101.1.1",
+        version="0.20200101.1.2",
         dryrun=False,
     )
     api.artifact_versioning.register_version(
         project="foo-repo-no-previous-version",
         previous_version=None,
-        version=ReleaseVersion("0.20200101.1.2"),
+        version="0.20200101.1.2",
         dryrun=False,
     )
     api.artifact_versioning.register_version(
         project="foo-repo-dryrun",
-        previous_version=ReleaseVersion("0.20200101.1.1"),
-        version=ReleaseVersion("0.20200101.1.2"),
+        previous_version="0.20200101.1.1",
+        version="0.20200101.1.2",
         dryrun=True,
     )
 
