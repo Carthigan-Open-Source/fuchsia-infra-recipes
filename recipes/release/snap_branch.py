@@ -26,6 +26,7 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.snap_branch import InputProperties
 
 DEPS = [
+    "fuchsia/artifact_versioning",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/git_checkout",
@@ -186,6 +187,7 @@ def RunSteps(api, props):
                         ),
                         status=common_pb2.FAILURE,
                     )
+                previous_version = rollback_version
                 # Resolve the new release version, which is the next candidate
                 # version on the branch.
                 release_version = api.release.get_next_candidate_version(
@@ -203,6 +205,13 @@ def RunSteps(api, props):
                 candidate_version_increment=candidate_version_increment,
                 repo_path=integration_root,
             )
+            # The previous version will then be the existing version candidate
+            # associated with `revision`.
+            if release_version:
+                previous_version = api.release.ref_to_release_version(
+                    ref=revision,
+                    repo_path=integration_root,
+                )
             # Otherwise, get the next release version. This means that the
             # target revision has no release history, and is almost certainly
             # from the main branch.
@@ -216,6 +225,27 @@ def RunSteps(api, props):
                     candidate_version_increment=candidate_version_increment,
                     release_version_initialization=props.release_version_initialization,
                 )
+                # Get the release tag associated with the tip of `target_branch`
+                # as `previous_version`.
+                #
+                # It should be safe to assume that the tip of `target_branch`
+                # will have a release tag because:
+                # 1. This codepath is only reached when snapping commits without
+                #    an existing associated release version.
+                # 2. Snapping commits not associated with existing release
+                #    versions is only done on the canary target branches,
+                #    (not teamfood or f-branches), which are performed by our
+                #    `[*-]integration-snap-canary-auto` builders.
+                # 3. The tip of canary branches will always have a release tag.
+                #
+                # An coherence-check below asserts the assumption above is
+                # correct, and that the relative ordering of `previous_version`
+                # and `release_version` is correct.
+                previous_version = api.release.ref_to_release_version(
+                    ref=f"origin/{props.target_branch}",
+                    repo_path=integration_root,
+                )
+
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
                 summary_markdown=(
@@ -240,6 +270,38 @@ def RunSteps(api, props):
                         "not match",
                         status=common_pb2.SUCCESS,
                     )
+
+        # Coherence check: Assert that `previous_version` is resolved and is an
+        # ancestor of (or the same commit as) the `revision` to-be-snapped.
+        #
+        # This can fail if we're trying to snap backwards to an older commit
+        # without using `props.rollback`, ensuring better quality of versioning
+        # history reported to the upstream artifact versioning server -- infra
+        # should never report that a `previous_version` comes before the new
+        # `release_version` if it's not actually the case.
+        #
+        # The following edge cases are accounted for:
+        #  1. `api.git.is_ancestor()` is True for cases where the commit snapped
+        #      by `previous_version` is the same commit as `revision`, which can
+        #      happen in `props.rollback` cases.
+        #  2. `previous_version` being a back-to-back release (snapping zero
+        #     commits on top of its own parent release) is handled by the fact
+        #     that release commits never have parent release commits in their
+        #     ancestor chain -- previous release info is instead embedded within
+        #     the merge info of any release commits.
+        assert previous_version, (
+            f"Unable to find the release version directly preceeding {revision}"
+            + f" (the tip of {props.target_branch} may need a release tag)."
+        )
+        with api.context(cwd=integration_root):
+            assert api.git.is_ancestor(
+                commit_1=f"{previous_version.tag_name}^",
+                commit_2=revision,
+            ), (
+                f"Snapping to a commit ({revision}) older than the current "
+                + f"release of {previous_version.tag_name} is only allowed if "
+                + "`props.rollback = True`."
+            )
 
     with api.step.nest("snap integration"), api.context(infra_steps=True):
         # If the source revision has an associated release version, add it
@@ -311,6 +373,17 @@ def RunSteps(api, props):
             release_version,
             https_remote,
         )
+
+    # It's better report versioning to the upstream server after actually
+    # snapping, since the failure mode of <snapping, failing to report> is
+    # better than the failure mode of <reporting, failing to snap> which may
+    # cause subsequent retry-snaps using the same `release_version` to fail.
+    api.artifact_versioning.register_version(
+        project="fuchsia",
+        previous_version=previous_version and str(previous_version),
+        version=str(release_version),
+        dryrun=props.dryrun,
+    )
 
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(
@@ -418,11 +491,15 @@ def GenTests(api):
         nesting="resolve release version",
         retcode=1,
     )
-    version_does_not_exist = api.step_data(
+    remote_version_tag_does_not_exist = api.step_data(
         "resolve release version.get remote tag",
         empty_output,
     )
     source_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.1",
+        nesting="resolve release version",
+    )
+    rollback_source_version = api.release.ref_to_release_version(
         "releases/0.20200101.0.1",
         nesting="resolve release version.check rollback inputs",
     )
@@ -450,6 +527,27 @@ def GenTests(api):
         nesting="snap integration",
         retcode=1,
     )
+    tip_of_target_branch_has_version = api.release.ref_to_release_version(
+        "releases/0.20191231.9.9",
+        nesting="resolve release version",
+        rep=2,
+    )
+    source_version_is_previous_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.1",
+        nesting="resolve release version",
+        rep=2,
+    )
+    tip_of_target_branch_has_no_version = api.release.ref_to_release_version(
+        "",
+        nesting="resolve release version",
+        rep=2,
+        retcode=1,
+    )
+    git_is_ancestor_check_failed = api.step_data(
+        "resolve release version.is ancestor",
+        retcode=1,
+    )
+    assertion_failed = api.expect_exception("AssertionError")
 
     yield (
         api.test("mutually_exclusive_rev_input", status="FAILURE")
@@ -484,6 +582,43 @@ def GenTests(api):
         + revision_has_no_release_history
     )
 
+    # The recipe won't be able to determine the `previous_version` in this case.
+    yield (
+        api.test("target_branch_tip_has_no_release", status="INFRA_FAILURE")
+        + api.properties(
+            revision=default_revision,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            target_branch=default_branch,
+        )
+        + revision_has_no_release_history
+        + tip_of_target_branch_has_no_version
+        + remote_version_tag_does_not_exist
+        + assertion_failed
+    )
+
+    # The `previous_version` identified by the release tag on the tip of
+    # `target_branch` isn't actually a ancestor of `release_version`.
+    yield (
+        api.test(
+            "previous_version_is_not_ancestor_of_release_version",
+            status="INFRA_FAILURE",
+        )
+        + api.properties(
+            revision=default_revision,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            target_branch=default_branch,
+        )
+        + revision_has_no_release_history
+        + tip_of_target_branch_has_version
+        + remote_version_tag_does_not_exist
+        + git_is_ancestor_check_failed
+        + assertion_failed
+    )
+
     yield (
         api.test("revision_from_main")
         + api.properties(
@@ -496,7 +631,8 @@ def GenTests(api):
             snap_projects=True,
         )
         + revision_has_no_release_history
-        + version_does_not_exist
+        + tip_of_target_branch_has_version
+        + remote_version_tag_does_not_exist
         + no_matching_source_version
         + api.step_data(
             "snap projects.get bar branch HEAD",
@@ -515,10 +651,10 @@ def GenTests(api):
             rollback=True,
             snap_projects=True,
         )
-        + source_version
+        + rollback_source_version
         + rollback_branch_version
         + rollback_target_version
-        + version_does_not_exist
+        + remote_version_tag_does_not_exist
         + no_matching_source_version
     )
 
@@ -533,7 +669,7 @@ def GenTests(api):
             rollback=True,
             snap_projects=True,
         )
-        + source_version
+        + rollback_source_version
         + invalid_rollback_branch_version
     )
 
@@ -547,8 +683,9 @@ def GenTests(api):
             remote=default_remote,
             snap_projects=True,
         )
-        + revision_has_no_release_history
-        + version_does_not_exist
+        + source_version
+        + source_version_is_previous_version
+        + remote_version_tag_does_not_exist
         + matching_source_version
     )
     yield (
@@ -563,7 +700,7 @@ def GenTests(api):
             snap_projects=True,
         )
         + revision_has_no_release_history
-        + version_does_not_exist
+        + remote_version_tag_does_not_exist
         + api.step_data(
             "resolve release version.check milestone match.get major number",
             api.file.read_text("1\n"),
