@@ -1,0 +1,18 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.adb_downloader;
+
+message InputProperties {
+  // If dry_run is true, the recipe will force a build but will
+  // not upload to CIPD. Useful for try builders to test if
+  // the recipe can successfully download adb without uploading it to CIPD.
+  bool dry_run = 1;
+  // Jiri manifest to use.
+  string manifest = 2;
+  // Remote manifest repository.
+  string remote = 3;
+}
