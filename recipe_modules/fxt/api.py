@@ -15,13 +15,14 @@ class FxtApi(recipe_api.RecipeApi):
     Options = Options
 
     def orchestrate_fxt_tests(
-        self, bucket, namespace, options, guitar_test_filter_exprs=()
+        self, bucket, namespace, package_overrides, options, guitar_test_filter_exprs=()
     ):
         with self.m.step.nest("run external tests") as presentation:
             resp = self._launch(
                 "launch",
                 bucket,
                 namespace,
+                package_overrides=package_overrides,
                 options=options,
                 guitar_test_filter_exprs=guitar_test_filter_exprs,
                 presentation=presentation,
@@ -48,6 +49,7 @@ class FxtApi(recipe_api.RecipeApi):
         step_name,
         bucket,
         namespace,
+        package_overrides,
         options,
         guitar_test_filter_exprs,
         presentation,
@@ -58,6 +60,7 @@ class FxtApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           bucket (str): GCS bucket containing Fuchsia build artifacts.
           namespace (str): Unique identifier for a build.
+          package_overrides (dict): Package override mappings.
           options (fxt.Options): fxt tool options.
           guitar_test_filter_exprs (seq(str)): Guitar test filter expressions.
             See go/bqr for examples.
@@ -78,6 +81,8 @@ class FxtApi(recipe_api.RecipeApi):
             bucket,
             "-namespace",
             namespace,
+            "-package-overrides",
+            ",".join(f"{k}:{v}" for k, v in package_overrides.items()),
             "-json-output",
             self.m.json.output(),
         ]

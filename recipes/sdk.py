@@ -258,6 +258,7 @@ def RunSteps(api, props):
         api.fxt.orchestrate_fxt_tests(
             bucket=props.gcs_bucket,
             namespace=sdk_id,
+            package_overrides=package_overrides,
             options=props.fxt_options,
         )
 

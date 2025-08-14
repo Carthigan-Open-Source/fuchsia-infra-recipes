@@ -1395,6 +1395,8 @@
       "foo-artifacts",
       "-namespace",
       "8945511751514863184",
+      "-package-overrides",
+      "",
       "-json-output",
       "/path/to/tmp/json",
       "-sdk"

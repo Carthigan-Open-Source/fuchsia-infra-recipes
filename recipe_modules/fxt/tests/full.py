@@ -23,6 +23,9 @@ def RunSteps(api, sdk_mode, piper_presubmit):
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",
+        package_overrides={
+            "fuchsia_internal/sdk/google/linux-amd64": "1234/1647",
+        },
         options=api.fxt.Options(
             use_staging_host=True,
             tap_projects=["tap-project1", "tap-project2"],

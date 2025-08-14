@@ -105,6 +105,8 @@
       "foo-bucket",
       "-namespace",
       "123456",
+      "-package-overrides",
+      "fuchsia_internal/sdk/google/linux-amd64:1234/1647",
       "-json-output",
       "/path/to/tmp/json",
       "-sdk",

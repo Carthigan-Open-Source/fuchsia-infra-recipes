@@ -235,6 +235,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         api.fxt.orchestrate_fxt_tests(
             bucket=props.gcs_bucket,
             namespace=upload_namespace,
+            package_overrides=cas_digests,
             options=props.fxt_options,
         )
 

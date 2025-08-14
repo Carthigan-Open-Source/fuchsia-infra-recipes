@@ -1695,6 +1695,8 @@
       "fuchsia",
       "-namespace",
       "8945511751514863184",
+      "-package-overrides",
+      "fuchsia/sdk/core/linux-amd64:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0",
       "-json-output",
       "/path/to/tmp/json",
       "-sdk",

@@ -266,6 +266,7 @@ def RunSteps(api, props):
         api.fxt.orchestrate_fxt_tests(
             bucket=api.artifacts.gcs_bucket,
             namespace=api.artifacts.namespace,
+            package_overrides={},  # Not used for guitar based FXT
             options=props.fxt_options,
             guitar_test_filter_exprs=props.guitar_test_filter_exprs,
         )
