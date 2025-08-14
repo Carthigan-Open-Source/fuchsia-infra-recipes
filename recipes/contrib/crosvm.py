@@ -29,12 +29,10 @@ PROPERTIES = InputProperties
 # package built without also changing any upstream revision pin.
 RECIPE_SALT = ""
 
-# There's no particular release branch/tag that seems appropriate to use, so the
-# revision below is just what is relatively recent and determined in practice to be
-# 'known good'.
+# There's no particular release branch/tag that seems appropriate to use, and crosvm
+# aims to be stable on ToT main (and also compatible with pvmfw on ToT git_main).
 CROSVM_REPO = "https://chromium.googlesource.com/crosvm/crosvm"
 CROSVM_REF = "refs/heads/main"
-CROSVM_REVISION = "304f2a68675abf803d6fb83e5ec6833310947c24"
 
 # Comma-separated list of crosvm build features.
 #
@@ -48,10 +46,9 @@ LIBCAP_REF = "refs/tags/cap/v1.2.70"
 
 
 def RunSteps(api, props):
-    checkout_dir, _ = api.git_checkout(
+    checkout_dir, revision = api.git_checkout(
         CROSVM_REPO,
         fallback_ref=CROSVM_REF,
-        revision=CROSVM_REVISION,
         submodules=True,
         recursive=True,
     )
@@ -185,8 +182,7 @@ def RunSteps(api, props):
             f"fuchsia/third_party/crosvm/{host_platform}",
             artifact_dir,
             search_tag={
-                "git_revision": CROSVM_REVISION
-                + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
+                "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
             },
             repository=CROSVM_REPO,
         )

@@ -404,6 +404,7 @@
       "--jobs",
       "4",
       "origin",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
@@ -429,7 +430,7 @@
       "git",
       "checkout",
       "-f",
-      "304f2a68675abf803d6fb83e5ec6833310947c24"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/chromium-crosvm-crosvm",
     "env": {
