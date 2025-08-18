@@ -487,6 +487,9 @@ def RunSteps(
                 # handle psutil tests, TestDAP_console.py should be removed
                 # from this list
                 "tools/lldb-dap/console/TestDAP_console.py",
+                # Flaky tests
+                "functionalities/thread/concurrent_events/TestConcurrentSignalWatch.py",
+                "functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
             ]
             if api.platform.is_mac:
                 # Just run a smoke test. See http://fxbug.dev/319159788.

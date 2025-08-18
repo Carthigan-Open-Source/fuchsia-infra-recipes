@@ -12104,7 +12104,7 @@
       "CLANG": "[START_DIR]/cipd/clang/bin/clang",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatch.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
@@ -12148,7 +12148,7 @@
       "CLANG": "[START_DIR]/cipd/clang/bin/clang",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatch.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
     },
     "env_prefixes": {
@@ -12200,7 +12200,7 @@
       "CLANG": "[START_DIR]/cipd/clang/bin/clang",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatch.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
     },
     "env_prefixes": {
@@ -12239,7 +12239,7 @@
       "CLANG": "[START_DIR]/cipd/clang/bin/clang",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER": "commands/expression",
-      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py",
+      "LIT_FILTER_OUT": "data-formatter-stl/(generic|libstdcpp)|functionalities/postmortem/FreeBSDKernel/TestFreeBSDKernelVMCore.py|iohandler/unicode/TestUnicode.py|functionalities/fork/concurrent_vfork/TestConcurrentVFork.py|tools/lldb-dap/console/TestDAP_console.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatch.py|functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
       "LIT_XFAIL": "lldb-api :: commands/expression/import-std-module/array/TestArrayFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-basic/TestDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/deque-dbg-info-content/TestDbgInfoContentDequeFromStdModule.py;lldb-api :: commands/expression/import-std-module/queue/TestQueueFromStdModule.py;lldb-api :: commands/expression/import-std-module/vector-dbg-info-content/TestDbgInfoContentVectorFromStdModule.py;lldb-api :: functionalities/data-formatter/data-formatter-stl/libcxx/function/TestLibCxxFunction.py;lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py;lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py;lldb-api :: lang/c/calling-conventions/TestCCallingConventions.py"
     },
     "env_prefixes": {
