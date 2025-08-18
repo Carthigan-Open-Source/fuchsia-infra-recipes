@@ -2674,7 +2674,11 @@
     },
     "name": "build.read testsharder params",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@core.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_LINE@core.textproto@environment_tags: \"tag2\"@@@",
+      "@@@STEP_LOG_LINE@core.textproto@environment_tags: \"tag1\"@@@",
+      "@@@STEP_LOG_END@core.textproto@@@"
     ]
   },
   {
@@ -7932,7 +7936,11 @@
     },
     "name": "build without CL.build.read testsharder params",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@core.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_LINE@core.textproto@environment_tags: \"tag2\"@@@",
+      "@@@STEP_LOG_LINE@core.textproto@environment_tags: \"tag1\"@@@",
+      "@@@STEP_LOG_END@core.textproto@@@"
     ]
   },
   {

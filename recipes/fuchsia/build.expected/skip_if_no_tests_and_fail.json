@@ -2662,7 +2662,9 @@
     },
     "name": "build.read testsharder params",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@core.textproto@environment_tags: \"value\"@@@",
+      "@@@STEP_LOG_END@core.textproto@@@"
     ]
   },
   {
@@ -2814,7 +2816,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "No tests run. Did the build produce any tests?",
+      "No tests to run. Did the build produce any tests?\nThis builder only runs tests with the environment tags: ['value']",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -2847,7 +2849,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "No tests run. Did the build produce any tests?"
+      "humanReason": "No tests to run. Did the build produce any tests?\nThis builder only runs tests with the environment tags: ['value']"
     },
     "name": "$result"
   }

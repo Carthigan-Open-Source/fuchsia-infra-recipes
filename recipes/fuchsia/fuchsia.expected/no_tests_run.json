@@ -274,7 +274,7 @@
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"status\": \"FAILURE\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"No tests run. Did the build produce any tests?\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"No tests to run. Did the build produce any tests?\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
       "@@@STEP_LOG_LINE@json.output@          {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"key\": \"cq_experimental\",@@@",
@@ -449,7 +449,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) failed: No tests run. Did the build produce any tests?"
+      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) failed: No tests to run. Did the build produce any tests?"
     },
     "name": "$result"
   }

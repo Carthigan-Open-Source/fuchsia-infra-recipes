@@ -1203,7 +1203,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={"got_revision": "abcdef"},
         status="FAILURE",
-        summary_markdown="No tests run. Did the build produce any tests?",
+        summary_markdown="No tests to run. Did the build produce any tests?",
     )
 
     yield (

@@ -273,7 +273,7 @@
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"No tests run. Did the build produce any tests?\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"No tests to run. Did the build produce any tests?\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
       "@@@STEP_LOG_LINE@json.output@          {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"key\": \"cq_experimental\",@@@",
@@ -301,6 +301,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "No tests run. Did the build produce any tests?"
+    "summaryMarkdown": "No tests to run. Did the build produce any tests?"
   }
 ]

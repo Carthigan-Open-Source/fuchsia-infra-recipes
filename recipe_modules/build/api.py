@@ -1013,7 +1013,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
     ZBI_SIZE_PROPERTY = "zbi_size"
-    NO_TESTS_RUN_MESSAGE = "No tests run. Did the build produce any tests?"
+    NO_TESTS_RUN_MESSAGE = "No tests to run. Did the build produce any tests?"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1118,7 +1118,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "read testsharder params",
                     checkout.root_dir / testsharder_params_path,
                     test_data='field: "value"\nenvironment_tags: "tag2"\nenvironment_tags: "tag1"',
-                    include_log=False,
                 )
                 tags_to_filter = []
                 for line in testsharder_params.splitlines():
@@ -1132,7 +1131,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         if set(tags) == set(tags_to_filter):
                             tests_to_run.append(test)
                 if not tests_to_run and skip_build_if_no_tests:
-                    raise self.m.step.StepFailure(self.NO_TESTS_RUN_MESSAGE)
+                    err_msg = self.NO_TESTS_RUN_MESSAGE
+                    if tags_to_filter:
+                        err_msg += f"\nThis builder only runs tests with the environment tags: {tags_to_filter}"
+                    raise self.m.step.StepFailure(err_msg)
 
             if (
                 not run_all_tests
