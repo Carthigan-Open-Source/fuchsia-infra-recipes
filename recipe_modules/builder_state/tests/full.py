@@ -32,7 +32,7 @@ def GenTests(api):
         + api.post_process(
             post_process.PropertyMatchesCallable,
             "state",
-            lambda value: json.loads(value) == {"foo": "bar"},
+            lambda check, value: check(json.loads(value) == {"foo": "bar"}),
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -47,7 +47,7 @@ def GenTests(api):
         + api.post_process(
             post_process.PropertyMatchesCallable,
             "state",
-            lambda value: json.loads(value) == {},
+            lambda check, value: check(json.loads(value) == {}),
         )
         + api.post_process(post_process.DropExpectation)
     )
