@@ -54,6 +54,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check if building fuchsia can be skipped"
+  },
+  {
     "failure": {
       "humanReason": "if not running tests, use the fuchsia/build recipe directly"
     },

@@ -71,6 +71,10 @@
   },
   {
     "cmd": [],
+    "name": "check if building fuchsia can be skipped"
+  },
+  {
+    "cmd": [],
     "name": "build"
   },
   {

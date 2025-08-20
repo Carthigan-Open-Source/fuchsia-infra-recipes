@@ -27,8 +27,17 @@ reports the results.
 
 from __future__ import annotations
 
-from google.protobuf import json_format, struct_pb2
+import datetime
 
+from google.protobuf import json_format, struct_pb2, timestamp_pb2
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+)
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
 from PB.go.chromium.org.luci.resultdb.proto.v1 import invocation as invocation_pb2
@@ -70,6 +79,7 @@ DEPS = [
     "recipe_engine/resultdb",
     "recipe_engine/step",
     "recipe_engine/swarming",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -96,6 +106,24 @@ def RunSteps(api, props):
     )
 
     use_local_build = bool(props.local_build_artifacts_cas_digest)
+    # Determine if we can reuse a previous build.
+    # A previous build can be used if this is a CQ retry
+    # (running the same builder on the same patchset).
+    with api.step.nest("check if building fuchsia can be skipped") as presentation:
+        previous_builds = previous_runs_on_patchset(api)
+        num_of_prev_builds = len(previous_builds)
+        use_previous_build = num_of_prev_builds == 1
+        if (
+            use_previous_build
+            and "child_build_id" in previous_builds[0].output.properties.keys()
+        ):
+            last_previous_build = previous_builds[0]
+            child_build_id = int(
+                last_previous_build.output.properties["child_build_id"]
+            )
+            presentation.properties["reused_subbuild"] = "true"
+            presentation.properties["retried_build_id"] = str(last_previous_build.id)
+            presentation.properties["child_build_id"] = str(child_build_id)
 
     if not spec.build.run_tests and not run_fxt_tests:
         raise api.step.InfraFailure(
@@ -274,6 +302,26 @@ def RunSteps(api, props):
     if spec.build.run_tests:
         message = api.testing.passed_test_msg(results_with_cl)
         return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
+
+
+def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
+    if len(api.buildbucket.build.input.gerrit_changes) == 0:
+        return []
+    tp_proto = timestamp_pb2.Timestamp()
+    tp_proto.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
+    return api.buildbucket.search(
+        builds_service_pb2.BuildPredicate(
+            builder=builder_common_pb2.BuilderID(
+                project=api.buildbucket.build.builder.project,
+                bucket=api.buildbucket.build.builder.bucket.removesuffix(".shadow"),
+                builder=api.buildbucket.build.builder.builder,
+            ),
+            gerrit_changes=api.buildbucket.build.input.gerrit_changes,
+            create_time=common_pb2.TimeRange(
+                start_time=tp_proto,
+            ),
+        ),
+    )
 
 
 def run_build_steps(
@@ -767,6 +815,65 @@ def GenTests(api):
         status="INFRA_FAILURE",
     )
     infra_failure_child_build.summary_markdown = "checkout timed out\nafter 30m"
+
+    previous_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild",
+        input_props={"parent_id": "123123"},
+        output_props={
+            "integration-revision-count": 1,
+            "test_orchestration_inputs_digest": "abc",
+            "got_revision": "abcdef",
+            "checkout_info": {"manifest": "foo"},
+            "resultdb_sources": {
+                "gitiles_commit": {
+                    "host": "foo.googlesource.com",
+                    "project": "bar",
+                    "commit_hash": "abc123",
+                    "ref": "refs/heads/main",
+                    "position": 2134,
+                }
+            },
+            "experiment_specs": ["use_ffx_strict:50"],
+            "enabled_experiments": ["use_ffx_strict"],
+        },
+        status="SUCCESS",
+    )
+    previous_child_build.steps.add().MergeFrom(
+        json_format.ParseDict(
+            {
+                "name": "build",
+                "logs": [
+                    {"name": "foo.txt", "view_url": "https://logs.example.com/foo.txt"},
+                    {"name": "bar.txt", "view_url": "https://logs.example.com/bar.txt"},
+                ],
+                "summary_markdown": "a summary",
+            },
+            step_pb2.Step(),
+        )
+    )
+    previous_child_build.id = 8945511751514863183
+
+    previous_build = api.buildbucket.try_build_message(
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
+        execution_timeout=10 * 60 * 60,
+        project="fuchsia",
+        on_backend=True,
+        build_id=8945511751514863182,
+    )
+    previous_build.output.properties["child_build_id"] = "8945511751514863183"
+
+    yield (
+        api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry", tryjob=True)
+        + properties(artifact_gcs_bucket="gcs-bucket")
+        + api.buildbucket.simulated_search_results(
+            [previous_build],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.buildbucket.simulated_get(
+            previous_child_build, step_name="build.buildbucket.get"
+        )
+        + test_step_data()
+    )
 
     yield (
         api.buildbucket_util.test("successful_build_and_test")
