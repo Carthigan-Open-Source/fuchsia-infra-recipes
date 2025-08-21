@@ -407,23 +407,6 @@ class _FuchsiaBuildResults:
             )
         return self.build_dir / platform_artifacts[0]["path"]
 
-    def filter_artifacts(self, artifacts):
-        """Filteres the `artifacts` according to the current checkout. Public
-        checkouts should only list public artifacts. Internal checkouts should
-        only list internal artifacts.
-
-        Returns:
-            A list of filtered artifacts.
-        """
-        filtered = []
-        is_public_checkout = "fuchsia.googlesource.com" in self.checkout.remote
-        for artifact in artifacts:
-            # Anything in //vendor is considered internal.
-            is_public_artifact = not artifact["label"].startswith("//vendor")
-            if is_public_checkout == is_public_artifact:
-                filtered.append(artifact)
-        return filtered
-
     @functools.cached_property
     def boards(self):
         """Parses the `boards` build api module to create a mapping of board
@@ -435,21 +418,8 @@ class _FuchsiaBuildResults:
         boards = self._api.file.read_json(
             f"read {BOARDS_JSON}",
             self.build_dir / BOARDS_JSON,
-            test_data=[
-                {
-                    "cipd_name": "foo",
-                    "outdir": "obj/foo-board",
-                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-                {
-                    "cipd_name": "internal",
-                    "outdir": "obj/internal-board",
-                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-            ],
+            test_data=[{"cipd_name": "foo", "outdir": "obj/foo-board"}],
         )
-
-        boards = self.filter_artifacts(boards)
         return {
             board["cipd_name"]: self.build_dir / board["outdir"] for board in boards
         }
@@ -466,20 +436,8 @@ class _FuchsiaBuildResults:
         bib_sets = self._api.file.read_json(
             f"read {BOARD_INPUT_BUNDLE_SETS_JSON}",
             self.build_dir / BOARD_INPUT_BUNDLE_SETS_JSON,
-            test_data=[
-                {
-                    "cipd_name": "foo",
-                    "outdir": "obj/foo-bib-set",
-                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-                {
-                    "cipd_name": "internal",
-                    "outdir": "obj/internal-bib-set",
-                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-            ],
+            test_data=[{"cipd_name": "foo", "outdir": "obj/foo-bib-set"}],
         )
-        bib_sets = self.filter_artifacts(bib_sets)
         return {
             bib_set["cipd_name"]: self.build_dir / bib_set["outdir"]
             for bib_set in bib_sets
@@ -497,20 +455,8 @@ class _FuchsiaBuildResults:
         pibs = self._api.file.read_json(
             f"read {PRODUCT_INPUT_BUNDLES_JSON}",
             self.build_dir / PRODUCT_INPUT_BUNDLES_JSON,
-            test_data=[
-                {
-                    "name": "foo",
-                    "outdir": "obj/foo-pib",
-                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-                {
-                    "name": "internal",
-                    "outdir": "obj/internal-pib",
-                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-            ],
+            test_data=[{"name": "foo", "outdir": "obj/foo-pib"}],
         )
-        pibs = self.filter_artifacts(pibs)
         return {pib["name"]: self.build_dir / pib["outdir"] for pib in pibs}
 
     @functools.cached_property
@@ -525,20 +471,8 @@ class _FuchsiaBuildResults:
         partitions = self._api.file.read_json(
             f"read {PARTITIONS_JSON}",
             self.build_dir / PARTITIONS_JSON,
-            test_data=[
-                {
-                    "name": "foo",
-                    "outdir": "obj/foo-partition",
-                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-                {
-                    "name": "internal",
-                    "outdir": "obj/internal-partition",
-                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
-                },
-            ],
+            test_data=[{"name": "foo", "outdir": "obj/foo-partition"}],
         )
-        partitions = self.filter_artifacts(partitions)
         return {
             partition["name"]: self.build_dir / partition["outdir"]
             for partition in partitions
