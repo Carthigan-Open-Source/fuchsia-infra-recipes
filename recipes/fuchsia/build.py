@@ -352,8 +352,26 @@ def run_build_steps(
                     cipd_ref,
                 )
 
+        def filter_artifacts(artifacts, cipd_prefix):
+            """Filters the `artifacts` according to where it is being uploaded
+            to using `cipd_prefix`. Public artifacts should only be uploaded to
+            'fuchsia/' cipd packages. Internal artifacts should only be
+            uploaded to `fuchsia_internal/` cipd packages.
+
+            Returns:
+                A view into a map of artifact name to artifact path
+            """
+            filtered = {}
+            is_internal_cipd = cipd_prefix.startswith("fuchsia_internal/")
+            for artifact_name, artifact in artifacts.items():
+                if is_internal_cipd == artifact["internal"]:
+                    filtered[artifact_name] = artifact["path"]
+            return filtered.items()
+
         if spec.board_cipd_prefix:
-            for board_name, board_path in build_results.boards.items():
+            for board_name, board_path in filter_artifacts(
+                build_results.boards, spec.board_cipd_prefix
+            ):
                 with api.step.nest(
                     f"publish board to CIPD: {board_name}"
                 ) as presentation:
@@ -371,7 +389,10 @@ def run_build_steps(
             for (
                 bib_set_name,
                 bib_set_path,
-            ) in build_results.board_input_bundle_sets.items():
+            ) in filter_artifacts(
+                build_results.board_input_bundle_sets,
+                spec.board_input_bundle_set_cipd_prefix,
+            ):
                 with api.step.nest(
                     f"publish board input bundle sets to CIPD: {bib_set_name}"
                 ) as presentation:
@@ -393,7 +414,10 @@ def run_build_steps(
             for (
                 pib_name,
                 pib_path,
-            ) in build_results.product_input_bundles.items():
+            ) in filter_artifacts(
+                build_results.product_input_bundles,
+                spec.product_input_bundle_cipd_prefix,
+            ):
                 with api.step.nest(
                     f"publish product input bundles to CIPD: {pib_name}"
                 ) as presentation:
@@ -412,7 +436,9 @@ def run_build_steps(
                     )
 
         if spec.partitions_cipd_prefix:
-            for partitions_name, partitions_path in build_results.partitions.items():
+            for partitions_name, partitions_path in filter_artifacts(
+                build_results.partitions, spec.partitions_cipd_prefix
+            ):
                 with api.step.nest(
                     f"publish partitions to CIPD: {partitions_name}"
                 ) as presentation:

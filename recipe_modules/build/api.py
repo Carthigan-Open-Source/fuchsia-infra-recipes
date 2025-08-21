@@ -418,10 +418,26 @@ class _FuchsiaBuildResults:
         boards = self._api.file.read_json(
             f"read {BOARDS_JSON}",
             self.build_dir / BOARDS_JSON,
-            test_data=[{"cipd_name": "foo", "outdir": "obj/foo-board"}],
+            test_data=[
+                {
+                    "cipd_name": "foo",
+                    "outdir": "obj/foo-board",
+                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+                {
+                    "cipd_name": "internal",
+                    "outdir": "obj/internal-board",
+                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+            ],
         )
+
         return {
-            board["cipd_name"]: self.build_dir / board["outdir"] for board in boards
+            board["cipd_name"]: {
+                "path": self.build_dir / board["outdir"],
+                "internal": board["label"].startswith("//vendor"),
+            }
+            for board in boards
         }
 
     @functools.cached_property
@@ -436,10 +452,24 @@ class _FuchsiaBuildResults:
         bib_sets = self._api.file.read_json(
             f"read {BOARD_INPUT_BUNDLE_SETS_JSON}",
             self.build_dir / BOARD_INPUT_BUNDLE_SETS_JSON,
-            test_data=[{"cipd_name": "foo", "outdir": "obj/foo-bib-set"}],
+            test_data=[
+                {
+                    "cipd_name": "foo",
+                    "outdir": "obj/foo-bib-set",
+                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+                {
+                    "cipd_name": "internal",
+                    "outdir": "obj/internal-bib-set",
+                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+            ],
         )
         return {
-            bib_set["cipd_name"]: self.build_dir / bib_set["outdir"]
+            bib_set["cipd_name"]: {
+                "path": self.build_dir / bib_set["outdir"],
+                "internal": bib_set["label"].startswith("//vendor"),
+            }
             for bib_set in bib_sets
         }
 
@@ -455,9 +485,26 @@ class _FuchsiaBuildResults:
         pibs = self._api.file.read_json(
             f"read {PRODUCT_INPUT_BUNDLES_JSON}",
             self.build_dir / PRODUCT_INPUT_BUNDLES_JSON,
-            test_data=[{"name": "foo", "outdir": "obj/foo-pib"}],
+            test_data=[
+                {
+                    "name": "foo",
+                    "outdir": "obj/foo-pib",
+                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+                {
+                    "name": "internal",
+                    "outdir": "obj/internal-pib",
+                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+            ],
         )
-        return {pib["name"]: self.build_dir / pib["outdir"] for pib in pibs}
+        return {
+            pib["name"]: {
+                "path": self.build_dir / pib["outdir"],
+                "internal": pib["label"].startswith("//vendor"),
+            }
+            for pib in pibs
+        }
 
     @functools.cached_property
     def partitions(self):
@@ -471,10 +518,24 @@ class _FuchsiaBuildResults:
         partitions = self._api.file.read_json(
             f"read {PARTITIONS_JSON}",
             self.build_dir / PARTITIONS_JSON,
-            test_data=[{"name": "foo", "outdir": "obj/foo-partition"}],
+            test_data=[
+                {
+                    "name": "foo",
+                    "outdir": "obj/foo-partition",
+                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+                {
+                    "name": "internal",
+                    "outdir": "obj/internal-partition",
+                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+            ],
         )
         return {
-            partition["name"]: self.build_dir / partition["outdir"]
+            partition["name"]: {
+                "path": self.build_dir / partition["outdir"],
+                "internal": partition["label"].startswith("//vendor"),
+            }
             for partition in partitions
         }
 
