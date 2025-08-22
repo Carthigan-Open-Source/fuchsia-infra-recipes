@@ -289,19 +289,21 @@ def RunSteps(api, props):
         #     that release commits never have parent release commits in their
         #     ancestor chain -- previous release info is instead embedded within
         #     the merge info of any release commits.
-        assert previous_version, (
-            f"Unable to find the release version directly preceeding {revision}"
-            + f" (the tip of {props.target_branch} may need a release tag)."
-        )
+        if not previous_version:
+            raise api.step.InfraFailure(
+                f"Unable to find the release version directly preceeding {revision}"
+                + f" (the tip of {props.target_branch} may need a release tag)."
+            )
         with api.context(cwd=integration_root):
-            assert api.git.is_ancestor(
+            if not api.git.is_ancestor(
                 commit_1=f"{previous_version.tag_name}^",
                 commit_2=revision,
-            ), (
-                f"Snapping to a commit ({revision}) older than the current "
-                + f"release of {previous_version.tag_name} is only allowed if "
-                + "`props.rollback = True`."
-            )
+            ):
+                raise api.step.InfraFailure(
+                    f"Snapping to a commit ({revision}) older than the current "
+                    + f"release of {previous_version.tag_name} is only allowed if "
+                    + "`props.rollback = True`."
+                )
 
     with api.step.nest("snap integration"), api.context(infra_steps=True):
         # If the source revision has an associated release version, add it
@@ -547,7 +549,6 @@ def GenTests(api):
         "resolve release version.is ancestor",
         retcode=1,
     )
-    assertion_failed = api.expect_exception("AssertionError")
 
     yield (
         api.test("mutually_exclusive_rev_input", status="FAILURE")
@@ -595,7 +596,6 @@ def GenTests(api):
         + revision_has_no_release_history
         + tip_of_target_branch_has_no_version
         + remote_version_tag_does_not_exist
-        + assertion_failed
     )
 
     # The `previous_version` identified by the release tag on the tip of
@@ -616,7 +616,6 @@ def GenTests(api):
         + tip_of_target_branch_has_version
         + remote_version_tag_does_not_exist
         + git_is_ancestor_check_failed
-        + assertion_failed
     )
 
     yield (
