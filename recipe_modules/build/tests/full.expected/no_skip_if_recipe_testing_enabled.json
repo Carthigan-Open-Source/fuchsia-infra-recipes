@@ -2185,6 +2185,47 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/products.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read products.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@products.json@[@@@",
+      "@@@STEP_LOG_LINE@products.json@  {@@@",
+      "@@@STEP_LOG_LINE@products.json@    \"label\": \"//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)\",@@@",
+      "@@@STEP_LOG_LINE@products.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@products.json@    \"outdir\": \"obj/foo-product\"@@@",
+      "@@@STEP_LOG_LINE@products.json@  },@@@",
+      "@@@STEP_LOG_LINE@products.json@  {@@@",
+      "@@@STEP_LOG_LINE@products.json@    \"label\": \"//vendor:vendor(//build/toolchain/fuchsia:arm64)\",@@@",
+      "@@@STEP_LOG_LINE@products.json@    \"name\": \"internal\",@@@",
+      "@@@STEP_LOG_LINE@products.json@    \"outdir\": \"obj/internal-product\"@@@",
+      "@@@STEP_LOG_LINE@products.json@  }@@@",
+      "@@@STEP_LOG_LINE@products.json@]@@@",
+      "@@@STEP_LOG_END@products.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/board_input_bundle_sets.json",
       "/path/to/tmp/"
     ],

@@ -96,6 +96,7 @@ def RunSteps(
     # ruff: noqa: B018
     build_results.platform_artifacts
     build_results.boards
+    build_results.products
     build_results.board_input_bundle_sets
     build_results.product_input_bundles
     build_results.partitions

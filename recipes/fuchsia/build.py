@@ -385,6 +385,23 @@ def run_build_steps(
                         cipd_ref,
                     )
 
+        if spec.product_cipd_prefix:
+            for product_name, product_path in filter_artifacts(
+                build_results.products, spec.product_cipd_prefix
+            ):
+                with api.step.nest(
+                    f"publish product to CIPD: {product_name}"
+                ) as presentation:
+                    publish_tree(
+                        api,
+                        checkout,
+                        spec,
+                        "%s/%s" % (spec.product_cipd_prefix.rstrip("/"), product_name),
+                        product_path,
+                        cas_digests,
+                        cipd_ref,
+                    )
+
         if spec.board_input_bundle_set_cipd_prefix:
             for (
                 bib_set_name,
@@ -870,6 +887,7 @@ def GenTests(api):
                 artifact_gcs_bucket="fuchsia-infra-artifacts",
                 platform_artifacts_cipd_path="fuchsia/assembly/platform/foo-arch",
                 board_cipd_prefix="fuchsia/assembly/boards",
+                product_cipd_prefix="fuchsia/assembly/products",
                 board_input_bundle_set_cipd_prefix="fuchsia/assembly/board_input_bundles",
                 product_input_bundle_cipd_prefix="fuchsia/assembly/product_input_bundles",
                 partitions_cipd_prefix="fuchsia/assembly/partitions",

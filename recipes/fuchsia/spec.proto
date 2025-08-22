@@ -58,6 +58,10 @@ message Fuchsia {
   // will happen if this is empty.
   string product_input_bundle_cipd_prefix = 10;
 
+  // The CIPD package base prefix to release all products specified in the
+  // `products.json` build API module. No upload will happen if this is empty.
+  string product_cipd_prefix = 11;
+
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
     // Jiri <package> attribute values indicating additional packages to fetch

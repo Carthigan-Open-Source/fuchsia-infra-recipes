@@ -38,6 +38,7 @@ FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 # Manifests produced by the build.
 BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 BOARDS_JSON = "boards.json"
+PRODUCTS_JSON = "products.json"
 BOARD_INPUT_BUNDLE_SETS_JSON = "board_input_bundle_sets.json"
 PRODUCT_INPUT_BUNDLES_JSON = "product_input_bundles.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
@@ -438,6 +439,39 @@ class _FuchsiaBuildResults:
                 "internal": board["label"].startswith("//vendor"),
             }
             for board in boards
+        }
+
+    @functools.cached_property
+    def products(self):
+        """Parses the `products` build api module to create a mapping of product
+        names to their paths.
+
+        Returns:
+            A mapping of released product name to absolute product artifact path.
+        """
+        products = self._api.file.read_json(
+            f"read {PRODUCTS_JSON}",
+            self.build_dir / PRODUCTS_JSON,
+            test_data=[
+                {
+                    "name": "foo",
+                    "outdir": "obj/foo-product",
+                    "label": "//not/in/vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+                {
+                    "name": "internal",
+                    "outdir": "obj/internal-product",
+                    "label": "//vendor:vendor(//build/toolchain/fuchsia:arm64)",
+                },
+            ],
+        )
+
+        return {
+            product["name"]: {
+                "path": self.build_dir / product["outdir"],
+                "internal": product["label"].startswith("//vendor"),
+            }
+            for product in products
         }
 
     @functools.cached_property
