@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import datetime
 import re
-import shlex
 from collections import namedtuple
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
@@ -67,6 +66,8 @@ PGODirs = namedtuple(
         "build_dir",
         "cipd_dir",
         "rust_dir",
+        "pkg_dir",
+        "sdk_dir",
     ],
 )
 
@@ -86,13 +87,21 @@ PGOBuild = namedtuple(
 ProfileArgs = namedtuple(
     "ProfileArgs",
     [
-        "build_dir",
-        "rust_dir",
-        "stage",
+        "pkg_dir",
         "target",
-        "target_flags",
         "profile_env",
         "opt_name",
+        "is_embedded",
+    ],
+)
+
+TargetInfo = namedtuple(
+    "TargetInfo",
+    [
+        "linker",
+        "is_embedded",
+        "sysroot",
+        "lib",
     ],
 )
 
@@ -410,6 +419,8 @@ def RunSteps(api, props):
                         build_dir,
                         cipd_dir,
                         rust_dir,
+                        pkg_dir,
+                        sdk_dir,
                     ),
                     PGOBuild(
                         config_file,
@@ -535,6 +546,52 @@ def RunSteps(api, props):
     )
 
 
+FUCHSIA_TRIPLE_TO_GN_ARCH = {
+    "aarch64-unknown-fuchsia": "arm64",
+    "riscv64gc-unknown-fuchsia": "riscv64",
+    "x86_64-unknown-fuchsia": "x64",
+}
+
+
+def GetTargetInfo(api, pgo_dirs: PGODirs):
+    with api.macos_sdk(), api.windows_sdk():
+        lld = f"{pgo_dirs.cipd_dir}/bin/lld"
+        linux = f"{pgo_dirs.cipd_dir}/linux"
+        mac_info = (
+            TargetInfo(None, False, api.macos_sdk.sysroot, None)
+            if api.platform.name == "mac"
+            else None
+        )
+        return {
+            "aarch64-unknown-linux-gnu": TargetInfo(
+                lld,
+                False,
+                linux,
+                "aarch64-linux-gnu",
+            ),
+            "x86_64-unknown-linux-gnu": TargetInfo(
+                lld, False, linux, "x86_64-linux-gnu"
+            ),
+            "riscv64gc-unknown-linux-gnu": TargetInfo(
+                lld,
+                False,
+                f"{pgo_dirs.cipd_dir}/ubuntu20.04",
+                "riscv64-linux-gnu",
+            ),
+            "thumbv6m-none-eabi": TargetInfo(lld, True, None, None),
+            "thumbv7m-none-eabi": TargetInfo(lld, True, None, None),
+            "wasm32-unknown-unknown": TargetInfo(lld, True, None, None),
+            "riscv32imc-unknown-none-elf": TargetInfo(lld, True, None, None),
+            "aarch64-apple-darwin": mac_info,
+            "x86_64-apple-darwin": mac_info,
+            "x86_64-pc-windows-msvc": (
+                TargetInfo(None, False, api.windows_sdk.sdk_dir, None)
+                if api.platform.is_win
+                else None
+            ),
+        }
+
+
 def pgo_optimize_rustc(
     api,
     pgo_dirs,
@@ -550,7 +607,7 @@ def pgo_optimize_rustc(
         "Rust PGO instrumented build",
         [
             pgo_dirs.rust_dir / "x.py",
-            "build",
+            "install",
             "--config",
             pgo_build.config_file,
             "--rust-profile-generate",
@@ -569,87 +626,63 @@ def pgo_optimize_rustc(
 
     profile_env = pgo_build.env.copy()
     profile_env["LLVM_PROFILE_FILE"] = rust_pgo_dir / "default_%%m_%%p.profraw"
+    rustflags = profile_env["RUSTFLAGS"]
 
     with api.step.nest("Rust PGO Corpus"):
-        flags = shlex.split(profile_env["RUSTFLAGS"])
-        # TODO(https://fxbug.dev/395627619): use up-to-date list from common source
-        # rather than inline here.
-        flags.extend(
-            [
-                "-Cdefault-linker-libraries",
-                "-Zremap-cwd-prefix=.",
-                "-Cdebuginfo=2",
-                "-Cdebug-assertions=yes",
-                "-Zallow-features=",
-                "--cap-lints=deny",
-                "-Wrust-2018-idioms",
-                "-Dderef-nullptr",
-                "-Dinvalid-value",
-                "-Dunused-must-use",
-                "-Aunknown_lints",
-                "-Anon_local_definitions",
-                "-Aelided_named_lifetimes",
-                "-Wunused_crate_dependencies",
-                "-Dunused_results",
-                "--edition=2021",
-            ]
-        )
-        for opt_name, opt in [
-            ("release", "s"),
-            ("debug", "0"),
-        ]:
+        target_info_map = GetTargetInfo(api, pgo_dirs)
+        for opt_name in ["release", "debug"]:
             # Non-fuchsia targets
-            for _ in pgo_build.targets:
-                # TODO(https://fxbug.dev/395627619): Profile non-fuchsia targets.
-                pass
-            # Fuchsia targets
-            for target in [
-                "aarch64-unknown-fuchsia",
-                "riscv64gc-unknown-fuchsia",
-                "x86_64-unknown-fuchsia",
-            ]:
-                target_flags = flags.copy()
-                triple_lower = target.replace("-", "_").lower()
-                triple_upper = triple_lower.upper()
-
-                if f"CARGO_TARGET_{triple_upper}_RUSTFLAGS" in profile_env:
-                    target_flags.extend(
-                        shlex.split(
-                            profile_env[f"CARGO_TARGET_{triple_upper}_RUSTFLAGS"]
-                        )
-                    )
-                target_flags.extend(
+            for target in pgo_build.targets:
+                target_info = target_info_map[target]
+                linker = target_info.linker
+                sysroot = target_info.sysroot
+                sysroot_target = target_info.lib
+                # Reuse rustflags from supplied env for sysroot.
+                profile_env["RUSTFLAGS"] = " ".join(
                     [
-                        f"-Clinker={pgo_dirs.cipd_dir}/bin/lld",
-                        f"-Clink-arg=-L{pgo_dirs.cipd_dir}/lib/{target}/noexcept",
-                        f"-Clink-arg=-L{pgo_dirs.cipd_dir}/lib/clang/20/lib/{target}",
-                        "-Clink-arg=--pack-dyn-relocs=relr",
-                        "-Clink-arg=-dynamic-linker=ld.so.1",
-                        "-Clink-arg=--icf=all",
-                        "-Clink-arg=-zrel",
-                        "-Cforce-frame-pointers",
-                        f"-Copt-level={opt}",
-                        "-Clink-arg=--compress-debug-sections=zstd",
-                        "-Cprefer-dynamic",
-                        "-Clink-args=-zstack-size=0x200000",
-                        "-Cpanic=abort",
-                        "-Cforce-unwind-tables=yes",
-                        "-Zpanic_abort_tests",
-                        "-Csymbol-mangling-version=v0",
-                        "-ldylib=fdio",
+                        rustflags,
+                        f"-Clinker={linker}",
                     ]
                 )
+                if sysroot is not None:
+                    profile_env["RUSTFLAGS"] = " ".join(
+                        [
+                            profile_env["RUSTFLAGS"],
+                            f"-Clink-arg=--sysroot={sysroot}",
+                            f"-Lnative={sysroot}/usr/lib/{sysroot_target}",
+                            f"-Lnative={sysroot}/lib/{sysroot_target}",
+                        ]
+                    )
+                profile_rustc(
+                    api,
+                    ProfileArgs(
+                        pgo_dirs.pkg_dir,
+                        target,
+                        profile_env,
+                        opt_name,
+                        target_info.is_embedded,
+                    ),
+                )
+            # Fuchsia targets
+            for target, gn_arch in list(FUCHSIA_TRIPLE_TO_GN_ARCH.items()):
+                # Override rustflags
+                fuchsia_link_flags = [
+                    f"-Clinker={pgo_dirs.cipd_dir}/bin/lld",
+                    f"-Clink-arg=--sysroot={pgo_dirs.sdk_dir}/arch/{gn_arch}/sysroot",
+                    f"-Lnative={pgo_dirs.sdk_dir}/arch/{gn_arch}/sysroot/lib",
+                    f"-Lnative={pgo_dirs.sdk_dir}/arch/{gn_arch}/lib",
+                    "-Cpanic=abort",
+                ]
+                profile_env["RUSTFLAGS"] = " ".join(fuchsia_link_flags)
 
                 profile_rustc(
                     api,
                     ProfileArgs(
-                        pgo_dirs.build_dir,
-                        pgo_dirs.rust_dir,
-                        stage,
+                        pgo_dirs.pkg_dir,
                         target,
-                        target_flags,
                         profile_env,
                         opt_name,
+                        False,
                     ),
                 )
     profdata_bin = pgo_dirs.build_dir.joinpath(
@@ -692,25 +725,29 @@ def pgo_optimize_rustc(
 
 
 def profile_rustc(api, profile_args):
-    rustc_bin = profile_args.build_dir.joinpath(
-        "fuchsia-build", "host", f"stage{profile_args.stage}", "bin", "rustc"
-    )
-    hello_world = profile_args.rust_dir / "tests/ui/parallel-rustc/hello_world.rs"
+    cargo_bin = profile_args.pkg_dir.joinpath("bin", "cargo")
+    env_prefixes = {"PATH": [profile_args.pkg_dir.joinpath("bin")]}
 
-    command = [
-        rustc_bin,
-        "-v",
-        "--crate-name",
-        "hello_world",
-        "--crate-type",
-        "bin",
-        "--target",
-        profile_args.target,
-        hello_world,
-    ]
-    command.extend(profile_args.target_flags)
+    app = (
+        "rust_embedded_hello_world" if profile_args.is_embedded else "rust_hello_world"
+    )
+
     # TODO(https://fxbug.dev/395627619): Improve corpus beyond hello world.
-    with api.context(env=profile_args.profile_env):
+    with api.context(
+        cwd=api.resource(app),
+        env=profile_args.profile_env,
+        env_prefixes=env_prefixes,
+    ):
+        # TODO(https://fxbug.dev/395627619): Improve coverage by looping and compiling
+        # with several sanitizers and opt levels
+        command = [
+            cargo_bin,
+            "build",
+            "--target",
+            profile_args.target,
+        ]
+        if profile_args.opt_name == "release":
+            command.append("--release")
         api.step(
             f"Profiling rustc hello world for {profile_args.target} {profile_args.opt_name}",
             command,
