@@ -309,7 +309,7 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
         return []
     tp_proto = timestamp_pb2.Timestamp()
     tp_proto.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
-    return api.buildbucket.search(
+    builds = api.buildbucket.search(
         builds_service_pb2.BuildPredicate(
             builder=builder_common_pb2.BuilderID(
                 project=api.buildbucket.build.builder.project,
@@ -322,6 +322,7 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
             ),
         ),
     )
+    return [build for build in builds if build.id != api.buildbucket.build.id]
 
 
 def run_build_steps(
