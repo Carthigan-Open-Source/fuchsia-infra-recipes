@@ -7,6 +7,7 @@ from __future__ import annotations
 DEPS = [
     "fuchsia/build",
     "fuchsia/catapult",
+    "fuchsia/emu",
     "fuchsia/gsutil",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",

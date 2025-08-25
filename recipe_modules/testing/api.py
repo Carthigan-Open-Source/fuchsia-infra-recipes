@@ -46,6 +46,7 @@ class FuchsiaTestResults:
     results_dir = attr.ib(type=Path)
     task_output_dir = attr.ib(type=Path)
     task_output_link = attr.ib(type=str)
+    controller_logs_link = attr.ib(type=str)
     swarming_bot_id = attr.ib(type=str)
     swarming_task_id = attr.ib(type=str)
     swarming_host = attr.ib(type=str)
@@ -100,6 +101,7 @@ class FuchsiaTestResults:
             results_dir="",
             task_output_dir="",
             task_output_link="",
+            controller_logs_link="",
             swarming_bot_id="",
             swarming_task_id="",
             swarming_host="",
@@ -323,6 +325,8 @@ class FuchsiaTestResults:
                 )
             if self.task_output_link:
                 tags["cas_outputs"] = self.task_output_link
+            if self.controller_logs_link:
+                tags["controller_logs"] = self.controller_logs_link
 
         cmd = [oi.resultdb, "--summary", self._api.json.input(self.summary)]
         if self.results_dir:
@@ -444,6 +448,20 @@ class Task(swarming_retry_api.TriggeredTask):
         attempt = super().launch(priority_boost_amount)
         attempt.test_results = None
         return attempt
+
+    def controller_logs_url(self, result):
+        controller_id = ""
+        pools = ""
+        for kvpair in result.raw["results"].get("bot_dimensions", []):
+            if kvpair["key"] == "controller":
+                controller_id = kvpair["value"][0]
+            elif kvpair["key"] == "pool":
+                pools = ",".join(kvpair["value"])
+        if not controller_id or not pools:
+            return ""
+        start_time = result.started_ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        end_time = result.completed_ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        return f"http://go/fxif-klog/{'dev' if 'dev' in pools else 'prod'}/{controller_id}/{start_time}/{end_time}"
 
     def process_result(self, attempt):
         """Processes the results produced by a test shard."""
@@ -575,6 +593,14 @@ class Task(swarming_retry_api.TriggeredTask):
         attempt.logs[TEST_SUMMARY_JSON] = self._api.json.dumps(summary, indent=2)
 
         tags = dict(tag.split(":", 1) for tag in self._request.tags)
+        env_name = tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME]
+        # The env name should look like {device_type}-{target_arch}.
+        env_name_parts = env_name.split("-", 1)
+        if targets_fuchsia and (
+            not self._api.emu.is_emulator_type(env_name_parts[0])
+            or env_name_parts[1] == "arm64"
+        ):
+            attempt.controller_logs_link = self.controller_logs_url(result)
 
         test_results = FuchsiaTestResults(
             from_fuchsia=targets_fuchsia,
@@ -583,10 +609,11 @@ class Task(swarming_retry_api.TriggeredTask):
             swarming_bot_id=result.bot_id,
             swarming_host=attempt.host,
             shard_name=self._api.testing.shard_name_from_task(result.name),
-            env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
+            env_name=env_name,
             api=self._api,
             task_output_dir=result.output_dir,
             task_output_link=result.cas_outputs.url if result.cas_outputs else "",
+            controller_logs_link=attempt.controller_logs_link,
             summary=summary,
             resultdb_artifacts=[log.name for log in to_process],
         )
@@ -707,6 +734,8 @@ class Task(swarming_retry_api.TriggeredTask):
                 presentation.links["task outputs"] = attempt.task_outputs_link
             if attempt.bot_ui_link:
                 presentation.links[f"bot {attempt.bot_id}"] = attempt.bot_ui_link
+            if attempt.controller_logs_link:
+                presentation.links["controller logs"] = attempt.controller_logs_link
 
             if attempt.test_results and attempt.test_results.snapshot_url:
                 presentation.links["view snapshot in fsv"] = (

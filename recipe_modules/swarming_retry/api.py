@@ -39,6 +39,7 @@ class Attempt:
     has_flakes = attr.ib(type=bool, default=False)
     has_infra_failures = attr.ib(type=bool, default=False)
     task_outputs_link = attr.ib(type=str, default=None)
+    controller_logs_link = attr.ib(type=str, default=None)
     logs = attr.ib(type=dict, default=attr.Factory(dict))
 
     def __attrs_post_init__(self):

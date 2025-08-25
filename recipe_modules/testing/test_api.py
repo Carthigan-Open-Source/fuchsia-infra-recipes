@@ -54,6 +54,13 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         step_data = None
         if iteration >= 0:
             for task in task_results:
+                task["results"]["bot_dimensions"] = [
+                    {"key": "controller", "value": ["abcd"]},
+                    {"key": "pool", "value": ["fuchsia.tests"]},
+                ]
+                task["tags"] = [
+                    f"{TestingRequestsApi.TEST_ENVIRONMENT_TAG_NAME}:Device_type-arch"
+                ]
                 results = task["results"]
                 launch_step_data = self.m.swarming_retry.trigger_data(
                     name=results["name"],
