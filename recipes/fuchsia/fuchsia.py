@@ -341,12 +341,17 @@ def run_build_steps(
         "steps.*.logs.*.name",
         "steps.*.logs.*.view_url",
     }
+    child_build_to_reuse = None
     if child_build_id:
-        # Text is meant to avoid confusion.
-        presentation.step_text = "Reusing child build instead of triggering"
-        output_build = api.buildbucket.get(
+        child_build_to_reuse = api.buildbucket.get(
             child_build_id, fields=api.buildbucket.DEFAULT_FIELDS.union(extra_fields)
         )
+    if (
+        child_build_to_reuse is not None
+        and child_build_to_reuse.status == common_pb2.Status.SUCCESS
+    ):
+        presentation.step_text = "Reusing child build instead of triggering"
+        output_build = child_build_to_reuse
         build_url = f"https://ci.chromium.org/b/{int(child_build_id)}"
         presentation.links[builder_name] = build_url
     else:
