@@ -117,7 +117,7 @@ class PreparedStep:
         cmd = [
             "vpython3",
             self._resultdb_resource,
-            self._api.proto.encode(test_result, "JSONPB"),
+            self._api.proto.encode(test_result, self._api.proto.JSONPB),
         ]
 
         for name, contents in self._artifacts.items():

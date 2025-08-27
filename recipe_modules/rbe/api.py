@@ -485,7 +485,7 @@ exec {wrapped_command} "$@\"
             "read rbe_metrics.pb",
             path,
             stats_pb2.Stats,
-            codec="BINARY",
+            codec=self.m.proto.BINARY,
             include_log=False,
             test_proto=stats_pb2.Stats(
                 environment=dict(
@@ -536,7 +536,7 @@ exec {wrapped_command} "$@\"
             f"read {self.m.path.basename(logs_bin_proto)}",
             logs_bin_proto,
             log_pb2.LogDump,
-            codec="BINARY",
+            codec=self.m.proto.BINARY,
             include_log=False,
             test_proto=log_pb2.LogDump(),
         )

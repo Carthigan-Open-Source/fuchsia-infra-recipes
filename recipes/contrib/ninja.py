@@ -26,6 +26,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
 
@@ -99,7 +100,7 @@ def RunSteps(api, props):
         "source manifest",
         src_dir / "source_manifest.json",
         manifest,
-        "JSONPB",
+        api.proto.JSONPB,
     )
 
     with api.step.nest("googletest"):

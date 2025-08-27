@@ -37,6 +37,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -429,7 +430,10 @@ def RunSteps(
                 )
 
         api.file.write_proto(
-            "source manifest", pkg_dir / "source_manifest.json", manifest, "JSONPB"
+            "source manifest",
+            pkg_dir / "source_manifest.json",
+            manifest,
+            api.proto.JSONPB,
         )
 
         # build clang+llvm

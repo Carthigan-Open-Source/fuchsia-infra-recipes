@@ -161,7 +161,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
             "read builder manifest",
             builder_manifest_path,
             BuilderManifest,
-            codec="JSONPB",
+            codec=api.proto.JSONPB,
         )
 
         if builder_manifest.testing_manifest and props.testing_pool:
@@ -169,7 +169,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
                 f"read test manifest {builder_manifest.testing_manifest}",
                 checkout_dir / builder_manifest.testing_manifest,
                 TestManifest,
-                codec="JSONPB",
+                codec=api.proto.JSONPB,
             )
             with api.step.nest("upload test dependencies"):
                 task_requests = create_task_requests(
@@ -203,7 +203,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
                 f"read cipd manifest {cipd_manifest_path}",
                 checkout_dir / cipd_manifest_path,
                 CIPDUploadManifest,
-                codec="JSONPB",
+                codec=api.proto.JSONPB,
             )
             for cipd_manifest_path in builder_manifest.cipd_manifests
         ]

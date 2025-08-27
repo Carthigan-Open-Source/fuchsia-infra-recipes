@@ -40,7 +40,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
             "read builder manifest",
             "manifest.json",
             BuilderManifest,
-            codec="JSONPB",
+            codec=api.proto.JSONPB,
         )
 
         cipd_manifests = [
@@ -48,7 +48,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
                 f"read cipd manifest {cipd_manifest_path}",
                 checkout_dir / cipd_manifest_path,
                 CIPDUploadManifest,
-                codec="JSONPB",
+                codec=api.proto.JSONPB,
             )
             for cipd_manifest_path in builder_manifest.cipd_manifests
         ]

@@ -1325,7 +1325,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "read fint set artifacts",
                     self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
                     fint_set_artifacts_pb2.SetArtifacts,
-                    "JSONPB",
+                    self.m.proto.JSONPB,
                     test_proto=fint_set_artifacts_pb2.SetArtifacts(
                         gn_trace_path=self.m.path.join(
                             context.artifact_dir, "mock-gn-trace.json"
@@ -1458,7 +1458,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "read fint build artifacts",
                 self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
                 fint_build_artifacts_pb2.BuildArtifacts,
-                "JSONPB",
+                self.m.proto.JSONPB,
                 test_proto=self.test_api.fint_build_artifacts_proto(
                     # This isn't super realistic because tests sometimes aren't
                     # included in the build graph, in which case there would never
@@ -1710,7 +1710,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         use_buildproxywrap=False,
         **kwargs,
     ):
-        context_textproto = self.m.proto.encode(context, "TEXTPB")
+        context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
         context_path = self.m.path.mkstemp()
         self.m.file.write_raw("write fint context", context_path, context_textproto)
         # TODO(fxbug.dev/101594): These should be configured higher in the

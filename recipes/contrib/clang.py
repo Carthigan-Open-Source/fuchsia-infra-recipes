@@ -31,6 +31,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
 
@@ -120,7 +121,7 @@ def RunSteps(api, props):
             "source manifest",
             pkg_dir.joinpath("source_manifest.json"),
             manifest,
-            "JSONPB",
+            api.proto.JSONPB,
         )
         # build clang+llvm
         build_dir = staging_dir.joinpath("llvm_build")

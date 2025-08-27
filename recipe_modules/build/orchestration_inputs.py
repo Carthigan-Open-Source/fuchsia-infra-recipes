@@ -206,7 +206,7 @@ class TestOrchestrationInputs:
                 "load fint set metadata",
                 download_dir / FINT_SET_METADATA_JSON,
                 fint_set_artifacts_pb2.SetArtifacts.Metadata,
-                codec="JSONPB",
+                codec=api.proto.JSONPB,
                 test_proto=fint_set_artifacts_pb2.SetArtifacts.Metadata(
                     target_arch="x64",
                     board="board.gni",
@@ -324,7 +324,7 @@ class TestOrchestrationInputs:
             f"write {FINT_SET_METADATA_JSON}",
             proto_msg=self.fint_set_metadata,
             dest=root / FINT_SET_METADATA_JSON,
-            codec="JSONPB",
+            codec=self._api.proto.JSONPB,
         )
         self._api.file.write_json(
             f"write {TRIAGE_SOURCES_JSON}",

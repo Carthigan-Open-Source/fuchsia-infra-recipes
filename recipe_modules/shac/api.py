@@ -48,7 +48,7 @@ class ShacApi(recipe_api.RecipeApi):
             shac_path,
             "check",
             "--json-output",
-            self.m.proto.output(sarif_pb2.Document, "JSONPB"),
+            self.m.proto.output(sarif_pb2.Document, self.m.proto.JSONPB),
         ]
         repro_cmd = [
             "shac",

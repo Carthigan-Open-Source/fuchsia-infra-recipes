@@ -150,7 +150,7 @@ def check_metadata(api, checkout):
                 checkout.root_dir / f,
             )
             try:
-                api.proto.decode(txt, Metadata, "TEXTPB")
+                api.proto.decode(txt, Metadata, api.proto.TEXTPB)
             except Exception:
                 malformed_files.append(f)
 

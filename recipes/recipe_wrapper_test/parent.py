@@ -62,7 +62,7 @@ def RunSteps(api, props):
     # Log the input build.proto for debugging purposes.
     step = api.step.empty("construct child build.proto")
     step.presentation.logs["child build.proto"] = api.proto.encode(
-        subbuild, "JSONPB", indent=2
+        subbuild, api.proto.JSONPB, indent=2
     ).splitlines()
 
     try:

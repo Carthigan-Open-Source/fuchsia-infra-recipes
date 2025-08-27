@@ -45,7 +45,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
             "read roller metadata",
             manifest_path,
             RollerMetadata,
-            "JSONPB",
+            self.m.proto.JSONPB,
             test_proto=RollerMetadata(
                 ref="latest",
                 do_not_autoroll=False,

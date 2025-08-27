@@ -22,6 +22,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
 
@@ -163,7 +164,7 @@ endif()""",
             "source manifest",
             pkg_dir.joinpath("source_manifest.json"),
             manifest,
-            "JSONPB",
+            api.proto.JSONPB,
         )
 
         vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()

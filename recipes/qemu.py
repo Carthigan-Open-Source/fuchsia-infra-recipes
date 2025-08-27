@@ -26,6 +26,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
 
@@ -213,7 +214,10 @@ def RunSteps(api, props):
             )
 
     api.file.write_proto(
-        "source manifest", install_dir / "source_manifest.json", manifest, "JSONPB"
+        "source manifest",
+        install_dir / "source_manifest.json",
+        manifest,
+        api.proto.JSONPB,
     )
 
     cas_digest = api.cas_util.upload(install_dir, output_property="isolated")

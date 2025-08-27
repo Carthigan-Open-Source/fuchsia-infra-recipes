@@ -29,6 +29,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
 
@@ -190,7 +191,7 @@ def RunSteps(api, props):
         "source manifest",
         install_dir / "source_manifest.json",
         manifest,
-        "JSONPB",
+        api.proto.JSONPB,
     )
 
     # Upload the installation to CAS.
