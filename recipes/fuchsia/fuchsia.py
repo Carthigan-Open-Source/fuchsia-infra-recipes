@@ -109,21 +109,24 @@ def RunSteps(api, props):
     # Determine if we can reuse a previous build.
     # A previous build can be used if this is a CQ retry
     # (running the same builder on the same patchset).
-    with api.step.nest("check if building fuchsia can be skipped") as presentation:
-        previous_builds = previous_runs_on_patchset(api)
-        num_of_prev_builds = len(previous_builds)
-        use_previous_build = num_of_prev_builds == 1
-        if (
-            use_previous_build
-            and "child_build_id" in previous_builds[0].output.properties.keys()
-        ):
-            last_previous_build = previous_builds[0]
-            child_build_id = int(
-                last_previous_build.output.properties["child_build_id"]
-            )
-            presentation.properties["reused_subbuild"] = "true"
-            presentation.properties["retried_build_id"] = str(last_previous_build.id)
-            presentation.properties["child_build_id"] = str(child_build_id)
+    if props.skip_building_fuchsia_on_cq_retry:
+        with api.step.nest("check if building fuchsia can be skipped") as presentation:
+            previous_builds = previous_runs_on_patchset(api)
+            num_of_prev_builds = len(previous_builds)
+            use_previous_build = num_of_prev_builds == 1
+            if (
+                use_previous_build
+                and "child_build_id" in previous_builds[0].output.properties.keys()
+            ):
+                last_previous_build = previous_builds[0]
+                child_build_id = int(
+                    last_previous_build.output.properties["child_build_id"]
+                )
+                presentation.properties["reused_subbuild"] = "true"
+                presentation.properties["retried_build_id"] = str(
+                    last_previous_build.id
+                )
+                presentation.properties["child_build_id"] = str(child_build_id)
 
     if not spec.build.run_tests and not run_fxt_tests:
         raise api.step.InfraFailure(
@@ -870,7 +873,9 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry", tryjob=True)
-        + properties(artifact_gcs_bucket="gcs-bucket")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket", skip_building_fuchsia_on_cq_retry=True
+        )
         + api.buildbucket.simulated_search_results(
             [previous_build],
             step_name="check if building fuchsia can be skipped.buildbucket.search",
@@ -878,6 +883,16 @@ def GenTests(api):
         + api.buildbucket.simulated_get(
             previous_child_build, step_name="build.buildbucket.get"
         )
+        + test_step_data()
+    )
+
+    yield (
+        api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry_no_cl")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket", skip_building_fuchsia_on_cq_retry=True
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_skipped_shards(nesting="build")
         + test_step_data()
     )
 

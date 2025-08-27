@@ -71,4 +71,8 @@ message InputProperties {
 
   // Whether to compute CTF FIDL coverage.
   bool run_ctf_fidl_coverage = 11;
+
+  // Whether to skip building fuchsia on the first retry of this builder in CQ.
+  // A retry is the same builder run on the same patchset a second time.
+  bool skip_building_fuchsia_on_cq_retry = 12;
 }
