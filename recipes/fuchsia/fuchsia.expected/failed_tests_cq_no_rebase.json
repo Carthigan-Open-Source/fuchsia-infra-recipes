@@ -2153,7 +2153,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "This builder does not rebase on top of HEAD, which may have caused the following failure(s). If it looks unrelated to your CL, try rebasing the CL and relaunching the builder.\n\n2 tests failed:\n\n- `goodbye`\n- `hello`"
+      "humanReason": "2 tests failed:\n\n- `goodbye`\n- `hello`\n\nThis builder does not rebase on top of HEAD, which may or may not have caused the above failure(s). Please look though the logs for the real error and if it looks unrelated to your CL, try rebasing and relaunching the builder."
     },
     "name": "$result"
   }

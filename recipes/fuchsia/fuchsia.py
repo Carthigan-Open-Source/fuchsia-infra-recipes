@@ -253,10 +253,10 @@ def RunSteps(api, props):
                 and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
             ):
                 summary_markdown = (
-                    "This builder does not rebase on top of HEAD, which may have "
-                    + "caused the following failure(s). If it looks unrelated to "
-                    + "your CL, try rebasing the CL and relaunching the builder.\n\n"
-                    + exc.reason
+                    exc.reason
+                    + "\n\nThis builder does not rebase on top of HEAD, which may or may not have "
+                    + "caused the above failure(s). Please look though the logs for the real error "
+                    + "and if it looks unrelated to your CL, try rebasing and relaunching the builder."
                 )
                 raise api.step.StepFailure(summary_markdown)
             raise exc
