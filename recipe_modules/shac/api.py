@@ -79,7 +79,11 @@ class ShacApi(recipe_api.RecipeApi):
         with self.m.context(cwd=root):
             step = self.m.step(
                 "shac check",
-                self.m.resultdb.wrap(cmd, test_id_prefix=test_id_prefix),
+                self.m.resultdb.wrap(
+                    cmd,
+                    require_build_inv=False,
+                    test_id_prefix=test_id_prefix,
+                ),
                 ok_ret=(0, 1),
                 step_test_data=lambda: self.m.proto.test_api.output(
                     sarif_pb2.Document()
