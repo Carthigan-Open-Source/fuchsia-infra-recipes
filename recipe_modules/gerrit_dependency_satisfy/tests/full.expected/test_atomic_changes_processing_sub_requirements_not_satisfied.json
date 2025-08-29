@@ -301,7 +301,7 @@
   },
   {
     "cmd": [],
-    "name": "other.change myProject~3965.detect atomic changes",
+    "name": "other.change myProject~3965.detected atomic changes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

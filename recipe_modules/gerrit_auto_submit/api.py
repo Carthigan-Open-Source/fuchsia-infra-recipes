@@ -107,7 +107,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             with self.m.step.nest(f"get details for {change['_number']}"):
                 change_id = self.m.url.unquote(change["id"])
 
-                other_changes_info = self.m.gerrit.changes_submitted_together(
+                other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
                     "find dependent changes",
                     change_id,
                     query_params=["NON_VISIBLE_CHANGES"],

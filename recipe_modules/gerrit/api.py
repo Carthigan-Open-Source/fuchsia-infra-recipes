@@ -450,15 +450,16 @@ class GerritApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
-    def changes_submitted_together(
+    def unsubmitted_changes_in_stack(
         self,
         name: str,
         change_id: str | int,
         query_params: Sequence[str] | None = None,
         **kwargs,
     ) -> step_data.StepData:
-        """Returns a JSON dict of changes that would be submitted with the
-        current change.
+        """Returns a JSON dict of unsubmitted parent changes.
+
+        See https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#submitted-together
 
         Args:
             name (str): The name of the step.

@@ -108,7 +108,7 @@ def RunSteps(api):
 
     api.gerrit.get_mergeable("get mergeable", change_id)
 
-    api.gerrit.changes_submitted_together(
+    api.gerrit.unsubmitted_changes_in_stack(
         "submitted together", change_id, query_params=["SUBMITTABLE"]
     )
 

@@ -150,6 +150,25 @@ def GenTests(api):
             ),
         )
 
+    def changes_submitted_together_test_data(
+        parent_change_id, other_change_count=0, gerrit_host=None, iteration=None
+    ):
+        return api.step_data(
+            f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.fetch unsubmitted parent changes",
+            api.json.output(
+                {
+                    "changes": [
+                        {
+                            "id": "myProject~main~I8473b95934b5732ac55d26311a706c9c2bde994%d"
+                            % n,
+                        }
+                        for n in range(other_change_count)
+                    ],
+                    "non_visible_changes": other_change_count,
+                }
+            ),
+        )
+
     def get_dependency_status_test_data(
         gerrit_host,
         change_id,
@@ -427,6 +446,25 @@ def GenTests(api):
             depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
             submit_requirements_satisfied=False,
+        )
+    )
+
+    yield (
+        api.test("test_atomic_changes_processing_with_unsubmitted_parent_changes")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + changes_submitted_together_test_data(
+            "myProject~3965", gerrit_host="other", other_change_count=1
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
         )
     )
 

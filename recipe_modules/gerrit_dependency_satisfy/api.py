@@ -247,17 +247,17 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         atomic_set: list[Change],
         dry_run: bool,
     ) -> bool:
-        self.m.step.empty("detect atomic changes")
-
-        missing_auto_submit = False
+        self.m.step.empty("detected atomic changes")
 
         # Check if the change is in the allowed projects
         if not self._check_all_changes_in_same_group(opts, atomic_set, dry_run):
             return False
 
+        missing_auto_submit = False
         for change in atomic_set:
             details = change.details
             gerrit_host = change.host
+
             # Check submission requirements are satisfied except Dependencies-Satisfied. The name of
             # the requirements needs to be kept in sync with submit-requirement entry in Gerrit
             # project.config file. e.g.:
@@ -269,6 +269,24 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 ):
                     self.m.step.empty("pending submit requirements")
                     return False
+
+            # Check if all dependent changes are submitted
+            other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
+                "fetch unsubmitted parent changes",
+                self.m.url.unquote(details["id"]),
+                query_params=["NON_VISIBLE_CHANGES"],
+                host=gerrit_host,
+                max_attempts=3,
+                timeout=GERRIT_TIMEOUT,
+                test_data=self.m.json.test_api.output({"changes": []}),
+            ).json.output
+
+            if (
+                len(other_changes_info["changes"]) > 1
+                or other_changes_info.get("non_visible_changes", 0) != 0
+            ):
+                self.m.step.empty("found unsubmitted parent changes")
+                return False
 
             # If Auto-submit is not set, leave a comment to the CL and return early.
             # If latest message has the NO_AUTO_SUBMIT_TAG, the deps are already checked. We don't
