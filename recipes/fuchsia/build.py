@@ -25,6 +25,7 @@ RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
 
 DEPS = [
+    "fuchsia/artifact_versioning",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
@@ -350,6 +351,7 @@ def run_build_steps(
                     build_results.platform_artifacts,
                     cas_digests,
                     cipd_ref,
+                    True,
                 )
 
         def filter_artifacts(artifacts, cipd_prefix):
@@ -383,6 +385,7 @@ def run_build_steps(
                         board_path,
                         cas_digests,
                         cipd_ref,
+                        True,
                     )
 
         if spec.product_cipd_prefix:
@@ -400,6 +403,7 @@ def run_build_steps(
                         product_path,
                         cas_digests,
                         cipd_ref,
+                        True,
                     )
 
         if spec.board_input_bundle_set_cipd_prefix:
@@ -425,6 +429,7 @@ def run_build_steps(
                         bib_set_path,
                         cas_digests,
                         cipd_ref,
+                        True,
                     )
 
         if spec.product_input_bundle_cipd_prefix:
@@ -450,6 +455,7 @@ def run_build_steps(
                         pib_path,
                         cas_digests,
                         cipd_ref,
+                        True,
                     )
 
         if spec.partitions_cipd_prefix:
@@ -688,7 +694,16 @@ def run_build_steps(
         build_results.check_size_budgets()
 
 
-def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests, cipd_ref):
+def publish_tree(
+    api,
+    checkout,
+    spec,
+    pkg_name,
+    root_dir,
+    cas_digests,
+    cipd_ref,
+    report_artifact_version=False,
+):
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
@@ -702,6 +717,18 @@ def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests, cipd_ref)
                 "version": str(checkout.release_version),
             },
         )
+
+        # If an artifact name is passed for versioning, register it with the
+        # update server.
+        if report_artifact_version:
+            api.artifact_versioning.register_artifact(
+                repository="fuchsia",
+                version=str(checkout.release_version),
+                artifact_src=root_dir,
+                artifact_dest=pkg_name,
+                artifact_tag=f"version:{str(checkout.release_version)}",
+                dryrun=False,
+            )
     else:
         cas_digest = api.cas_util.upload(root_dir)
         cas_digests[pkg_name] = cas_digest
