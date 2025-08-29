@@ -1752,7 +1752,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::artifact_versioning]/resources/cipd.ensure",
+      "RECIPE_MODULE[fuchsia::artifact_versioning]/resources/mos-artifact/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,

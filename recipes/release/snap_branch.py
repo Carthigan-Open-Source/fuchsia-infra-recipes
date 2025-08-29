@@ -381,7 +381,7 @@ def RunSteps(api, props):
     # better than the failure mode of <reporting, failing to snap> which may
     # cause subsequent retry-snaps using the same `release_version` to fail.
     api.artifact_versioning.register_version(
-        project="fuchsia",
+        repository="fuchsia",
         previous_version=previous_version and str(previous_version),
         version=str(release_version),
         dryrun=props.dryrun,
