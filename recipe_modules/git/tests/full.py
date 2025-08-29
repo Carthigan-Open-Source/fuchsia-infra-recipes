@@ -152,7 +152,7 @@ def RunSteps(
         api.git.submodule_update(recursive=True, force=True)
 
         # Check submodule status.
-        api.git.submodule_status()
+        api.git.submodule_status(recursive=True)
 
         # Commit the change
         api.git.commit("example change 1", no_verify=True)

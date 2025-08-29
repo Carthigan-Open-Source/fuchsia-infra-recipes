@@ -804,7 +804,8 @@
     "cmd": [
       "git",
       "submodule",
-      "status"
+      "status",
+      "--recursive"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {

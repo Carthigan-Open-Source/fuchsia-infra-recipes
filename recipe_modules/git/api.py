@@ -664,8 +664,11 @@ class GitApi(recipe_api.RecipeApi):
     def submodule_status(
         self,
         step_name: str = "git submodule status",
+        recursive: bool = False,
     ) -> list[str]:
         args = ["submodule", "status"]
+        if recursive:
+            args.append("--recursive")
         step = self(
             step_name,
             *args,
