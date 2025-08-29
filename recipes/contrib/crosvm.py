@@ -126,13 +126,15 @@ def RunSteps(api, props):
             # generating bindings to the build directly.
             api.git.apply_patchfile(api.resource("minijail.skip-bindgen.patch"))
 
+    sysroot_flag = f"--sysroot={sysroot}"
     lib_dirs = [
         sysroot,
         pkg_dir / "lib",
         cipd_dir / "lib" / "rustlib" / triple / "lib",
     ]
-    rustc_flags = [f"-Clink-arg=-L{lib}" for lib in lib_dirs]
-    clangxx = bin_dir / "clang++"
+    link_args = [sysroot_flag] + [f"-L{lib}" for lib in lib_dirs]
+    rustc_flags = [f"-Clink-arg={arg}" for arg in link_args]
+    clangxx = env["CXX"]
     cargo_flags = [
         "--release",
         f"--target={triple}",
@@ -152,6 +154,9 @@ def RunSteps(api, props):
             "PKG_CONFIG_LIBDIR": pkg_dir / "lib" / "pkgconfig",
             # Nice to have in the event of a build-time panic.
             "RUST_BACKTRACE": "full",
+            # For any build scripts that do their own compilation.
+            "CC": str(env["CC"]) + f" {sysroot_flag}",
+            "CXX": str(env["CXX"]) + f" {sysroot_flag}",
         },
     )
 
