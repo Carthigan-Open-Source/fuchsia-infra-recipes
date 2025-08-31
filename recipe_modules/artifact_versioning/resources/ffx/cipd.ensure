@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/ffx/${platform} git_revision:ad15029ddcf9d5ea0cc133035e864920fb5f2ead
+fuchsia/tools/ffx/${platform} git_revision:2e719819491874076f2a8453321c04dacbcbb1e5
