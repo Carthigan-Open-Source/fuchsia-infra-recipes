@@ -1,0 +1,33 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.bisector;
+
+message Options {
+  // Buckets to include in rerunning. Uses glob-style matching. Defaults to
+  // ["*.ci", "ci"] unless `consoles` are specified.
+  repeated string included_buckets = 1;
+
+  // Buckets to exclude from rerunning. Uses glob-style matching. Overrides
+  // included_buckets.
+  repeated string excluded_buckets = 2;
+
+  // Don't do anything that has external effects.
+  bool dry_run = 3;
+
+  // Number of past builds to check. Defaults to 15.
+  int32 num_builds = 4;
+
+  // Maximum age of builds to check. Defaults to seven days.
+  int32 max_age_days = 5;
+
+  // Maximum number of bisector-created builds at any given time.
+  int32 max_triggered_builds = 6;
+
+  // Consoles to look for builders to bisect. Does NOT use glob-style matching.
+  // The console names must be exact matches.
+  repeated string consoles = 7;
+}
