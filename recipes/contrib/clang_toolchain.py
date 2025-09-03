@@ -553,6 +553,16 @@ def RunSteps(
                 ]
             )
 
+        # Enable PGO in native linux builds (exclude cross builds) when two-staged build is enabled.
+        is_instrumented = False
+        if api.platform.is_linux and host_triple == target_triple and props.do_2stage:
+            is_instrumented = True
+            options.extend(
+                [
+                    "-DFUCHSIA_ENABLE_PGO=ON",
+                ]
+            )
+
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
 
         options.extend(
@@ -752,7 +762,7 @@ def RunSteps(
             # Upload toolchain to CAS before running clang tests.
             with api.context(cwd=api.path.start_dir):
                 clang_version = api.toolchain.read_clang_version_from_build(
-                    build_dir, props.do_2stage
+                    build_dir, props.do_2stage, is_instrumented
                 )
                 generate_clang_runtime_json(
                     api,
