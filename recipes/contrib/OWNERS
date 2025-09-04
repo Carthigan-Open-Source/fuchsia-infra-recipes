@@ -11,7 +11,6 @@ per-file cmake.**             = file:/TOOLCHAIN_OWNERS
 per-file crosvm.**            = joshuaseaton@google.com,tkilbourn@google.com
 per-file edk2.**              = joshuaseaton@google.com,mcgrathr@google.com
 per-file ffmpeg.**            = file:/TOOLCHAIN_OWNERS
-per-file firebase_docs.**     = jayzhuang@google.com,dkoloski@google.com
 per-file gcc_toolchain.**     = file:/TOOLCHAIN_OWNERS
 per-file gnu_build_tools.**   = file:/TOOLCHAIN_OWNERS
 per-file linux_sysroot.**     = file:/TOOLCHAIN_OWNERS
