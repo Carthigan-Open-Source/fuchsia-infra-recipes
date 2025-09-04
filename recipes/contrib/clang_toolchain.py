@@ -54,6 +54,11 @@ NINJA_LOG = ".ninja_log"
 
 PROPERTIES = InputProperties
 
+# TODO(fxbug.dev/442598607): Pin ninja trace to an older revision to mitigate
+# issue that ninjalog feature was removed from the latest ninjatrace. Remove
+# it once we have a better solution to parse ninja traces.
+NINJATRACE_REVISION = "git_revision:cdfa7852faa83b43bc6f4884c7daf3439246d8c9"
+
 
 def RunSteps(
     api,
@@ -128,7 +133,9 @@ def RunSteps(
             if api.platform.arch != "arm" and not api.platform.is_win:
                 use_ninjatrace = True
                 pkgs.add_package(
-                    "fuchsia/tools/ninjatrace/${platform}", "latest", "ninjatrace"
+                    "fuchsia/tools/ninjatrace/${platform}",
+                    NINJATRACE_REVISION,
+                    "ninjatrace",
                 )
             if api.platform.is_linux:
                 # TODO: Remove this once we update compiler-rt to no longer assume binutils.
