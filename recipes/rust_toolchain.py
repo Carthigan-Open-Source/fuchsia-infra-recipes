@@ -406,6 +406,7 @@ def RunSteps(api, props):
                     [
                         rust_dir / "x.py",
                         "install",
+                        "--verbose",
                         "--config",
                         config_file,
                     ]
@@ -608,6 +609,7 @@ def pgo_optimize_rustc(
         [
             pgo_dirs.rust_dir / "x.py",
             "install",
+            "--verbose",
             "--config",
             pgo_build.config_file,
             "--rust-profile-generate",
@@ -714,6 +716,7 @@ def pgo_optimize_rustc(
         [
             pgo_dirs.rust_dir / "x.py",
             "install",
+            "--verbose",
             "--config",
             pgo_build.config_file,
             "--rust-profile-use",
