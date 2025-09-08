@@ -530,6 +530,9 @@ class BisectorApi(recipe_api.RecipeApi):
             num_existing_builds = len(state["triggered_builds"])
             if num_existing_builds + len(bb_requests) > opts.max_triggered_builds:
                 orig_len = len(bb_requests)
+                truncated = bb_requests[
+                    opts.max_triggered_builds - num_existing_builds :
+                ]
                 del bb_requests[opts.max_triggered_builds - num_existing_builds :]
                 pres = self.m.step.empty(
                     f"truncated {orig_len - len(bb_requests)} requests"
@@ -537,6 +540,12 @@ class BisectorApi(recipe_api.RecipeApi):
                 pres.step_summary_text = (
                     f"max_triggered_builds = {opts.max_triggered_builds}"
                 )
+                for req in truncated:
+                    name = f"{req.builder.bucket}/{req.builder.builder}"
+                    pres.links[name] = (
+                        f"https://ci.chromium.org/ui/p/{req.builder.project}/"
+                        f"builders/{name}"
+                    )
 
             if opts.dry_run:
                 with self.m.step.nest("dry-run, not launching builds"):
