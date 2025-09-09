@@ -22,6 +22,11 @@ FINDINGS_CATEGORY = "fuchsia_shac"
 
 
 class ShacApi(recipe_api.RecipeApi):
+    def _resultdb_wrap(self, cmd, *args, **kwargs):
+        if self.m.resultdb.enabled:
+            return self.m.resultdb.wrap(cmd, *args, **kwargs)
+        return cmd  # pragma: no cover
+
     def check(
         self,
         root: config_types.Path,
@@ -79,7 +84,7 @@ class ShacApi(recipe_api.RecipeApi):
         with self.m.context(cwd=root):
             step = self.m.step(
                 "shac check",
-                self.m.resultdb.wrap(
+                self._resultdb_wrap(
                     cmd,
                     require_build_inv=False,
                     test_id_prefix=test_id_prefix,
