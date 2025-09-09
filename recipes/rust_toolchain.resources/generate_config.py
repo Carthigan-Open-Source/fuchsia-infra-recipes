@@ -292,6 +292,12 @@ def generate_env(args):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         clang_target = target.replace("riscv64gc", "riscv64")
+        shadow_stack_flag = (
+            "-Zsanitizer=shadow-call-stack"
+            if gn_arch == "riscv64" or gn_arch == "arm64"
+            else ""
+        )
+
         env["AR_%s" % triple_lower] = clang_tool(
             args, "llvm-ar", mode="env", triple=triple_lower
         )
@@ -327,6 +333,8 @@ def generate_env(args):
                 "-Lnative=%s" % path.join(args.sdk_dir, "arch", gn_arch, "lib"),
                 "-Cpanic=abort",
                 "-Cforce-unwind-tables=yes",
+                # we need to enable SCS if we're on an arch that supports it.
+                shadow_stack_flag,
             ]
         )
 
