@@ -527,6 +527,9 @@ class BisectorApi(recipe_api.RecipeApi):
             # from alphabetically earlier bucket/builder names.
             self.m.random.shuffle(bb_requests)
 
+            def bb_request_sort_key(req):
+                return (req.builder.bucket, req.builder.builder)
+
             num_existing_builds = len(state["triggered_builds"])
             if num_existing_builds + len(bb_requests) > opts.max_triggered_builds:
                 orig_len = len(bb_requests)
@@ -540,7 +543,7 @@ class BisectorApi(recipe_api.RecipeApi):
                 pres.step_summary_text = (
                     f"max_triggered_builds = {opts.max_triggered_builds}"
                 )
-                for req in truncated:
+                for req in sorted(truncated, key=bb_request_sort_key):
                     name = f"{req.builder.bucket}/{req.builder.builder}"
                     pres.links[name] = (
                         f"https://ci.chromium.org/ui/p/{req.builder.project}/"
@@ -553,7 +556,7 @@ class BisectorApi(recipe_api.RecipeApi):
 
                     links: list[tuple[str, str]] = []
 
-                    for req in bb_requests:
+                    for req in sorted(bb_requests, key=bb_request_sort_key):
                         bucket_builder: str = (
                             f"{req.builder.bucket}/{req.builder.builder}"
                         )
