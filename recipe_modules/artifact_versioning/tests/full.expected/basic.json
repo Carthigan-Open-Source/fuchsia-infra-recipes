@@ -282,6 +282,21 @@
     "name": "register versioned artifact with update server (3)"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
+      "--machine",
+      "json",
+      "product",
+      "get-version",
+      "[CLEANUP]/path/to/bar-artifact-src"
+    ],
+    "name": "get artifact metadata (4)"
+  },
+  {
+    "cmd": [],
+    "name": "bar_version: the-correct-bar-version"
+  },
+  {
     "name": "$result"
   }
 ]

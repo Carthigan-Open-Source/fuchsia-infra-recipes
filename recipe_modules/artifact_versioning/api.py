@@ -64,6 +64,23 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             result = mock_for_tests
         return result
 
+    def get_artifact_version(
+        self, artifact_src, mock_for_tests="default-mock-artifact-version"
+    ) -> str:
+        """Gets the version string associated with the assembly artifact.
+
+        Args:
+            artifact_src (Path): A local path to the artifact directory.
+            mock_for_tests (string): Optionally specify a mock value to return in the context of
+                recipe testing.
+
+        Returns:
+            str: The version associated with the artifact.
+        """
+        return self._get_artifact_metadata(
+            artifact_src, {"version_sanitized": mock_for_tests}
+        )["version_sanitized"]
+
     def register_artifact(
         self,
         repository,

@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/artifact_versioning",
     "recipe_engine/path",
     "recipe_engine/raw_io",
+    "recipe_engine/step",
 ]
 
 
@@ -59,6 +60,11 @@ def RunSteps(api):
         dryrun=False,
     )
 
+    bar_version = api.artifact_versioning.get_artifact_version(
+        api.path.cleanup_dir / "path" / "to" / "bar-artifact-src"
+    )
+    api.step.empty(f"bar_version: {bar_version}")
+
 
 def GenTests(api):
     yield (
@@ -73,6 +79,12 @@ def GenTests(api):
                 "name_sanitized": "foo-artifact"
             }
             """
+            ),
+        )
+        + api.step_data(
+            "get artifact metadata (4)",
+            api.raw_io.stream_output_text(
+                """{"version_sanitized": "the-correct-bar-version"}"""
             ),
         )
     )
