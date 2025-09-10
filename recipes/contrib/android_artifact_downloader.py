@@ -16,7 +16,6 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
 
 DEPS = [
-    "fuchsia/artifact_versioning",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
@@ -157,12 +156,11 @@ def RunSteps(api, props):
             if props.dry_run:
                 api.cas_util.upload(path, step_name=pkg)
             else:
-                version = api.artifact_versioning.get_artifact_version(path)
                 api.cipd_util.upload_package(
                     pkg_name=pkg,
                     pkg_root=path,
                     install_mode="copy",
-                    search_tag={"bid": cipd_tag, "version": version},
+                    search_tag={"bid": cipd_tag},
                     step_name=pkg,
                 )
 
