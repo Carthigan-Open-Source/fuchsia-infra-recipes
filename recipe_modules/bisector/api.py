@@ -593,6 +593,7 @@ class BisectorApi(recipe_api.RecipeApi):
                     deferred_result = defer(
                         self.m.buildbucket.schedule,
                         bb_requests,
+                        include_sub_invs=False,
                     )
                     if deferred_result.is_ok():
                         builds: list[build_pb.Build] = deferred_result.result()
