@@ -9212,7 +9212,6 @@
       "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
-      "-DFUCHSIA_ENABLE_PGO=ON",
       "-DSTAGE2_LINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DSTAGE2_LINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux",
       "-DSTAGE2_LINUX_i386-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
@@ -9695,7 +9694,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/llvm_build/tools/clang/stage2-instrumented-bins/tools/clang/include/clang/Basic/Version.inc",
+      "[START_DIR]/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "env": {

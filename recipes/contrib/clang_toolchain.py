@@ -561,8 +561,14 @@ def RunSteps(
             )
 
         # Enable PGO in native linux builds (exclude cross builds) when two-staged build is enabled.
+        # TODO(https://fxbug.dev/443760766): Re-enable on ARM once the timeout issue is resolved.
         is_instrumented = False
-        if api.platform.is_linux and host_triple == target_triple and props.do_2stage:
+        if (
+            api.platform.is_linux
+            and api.platform.arch != "arm"
+            and host_triple == target_triple
+            and props.do_2stage
+        ):
             is_instrumented = True
             options.extend(
                 [
