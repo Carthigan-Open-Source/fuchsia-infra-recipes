@@ -159,6 +159,13 @@ class _CheckoutResults:
         return self._changed_files_cache[1]
 
     def check_clean(self):
+        # Skip clean check on Mac because case-insensitive filesystems cause
+        # spurious check clean failures for certain edge cases. Context:
+        # http://b/442754664.
+        # TODO(olivernewman): Delete this clause after Mac support for building
+        # fuchsia is dropped.
+        if self._api.platform.is_mac:
+            return  # pragma: no cover
         # Wrap the check-clean step in an incremental cache guard so the cache
         # gets cleared if the checkout is dirty. Otherwise dirty checkouts could
         # persist in the cache and break the clean check on subsequent builds as
