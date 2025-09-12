@@ -416,7 +416,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 100,@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_id\": \"Idc82d1483b4be8480aaa87bb48af8d03cfa45858\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"current_revision_number\": 8,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"def456\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"project\": \"fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"abc123\": {@@@",

@@ -1135,14 +1135,19 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # Use the current patchset if unspecified.
         if patchset is None:
-            patchset = change_details["current_revision_number"]
-
-        current_rev = None
-        for rev_info in change_details["revisions"].values():
-            if rev_info["_number"] == patchset:
-                current_rev = rev_info
-                break
-        assert current_rev, f"patchset {patchset} missing from revisions"
+            current_rev = change_details["revisions"][
+                # Use `current_revision` instead of `current_revision_number`
+                # because `current_revision_number` is sometimes out of date
+                # relative to the contents of `revisions`, i.e. it points to a
+                # revision that's not actually the latest one.
+                change_details["current_revision"]
+            ]
+        else:
+            for rev_info in change_details["revisions"].values():
+                if rev_info["_number"] == patchset:
+                    current_rev = rev_info
+                    break
+            assert current_rev, f"patchset {patchset} missing from revisions"
 
         commit_message = current_rev["commit"]["message"]
         ref = current_rev["ref"]
@@ -1176,7 +1181,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                                 "branch": "main",
                                 "change_id": change_id,
                                 "project": "fuchsia",
-                                "current_revision_number": 9,
+                                "current_revision": "g7h8i9",
                                 "revisions": {
                                     "g7h8i9": {
                                         "_number": 9,
@@ -1262,7 +1267,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         # Fake the existence of one patchset newer than the
                         # triggering patchset to make sure we still use the
                         # triggering patchset.
-                        "current_revision_number": gerrit_change.patchset + 1,
+                        "current_revision": "def456",
                         "revisions": {
                             "abc123": {
                                 "_number": gerrit_change.patchset,
