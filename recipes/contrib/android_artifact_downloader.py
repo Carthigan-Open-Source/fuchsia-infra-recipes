@@ -16,6 +16,7 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
 
 DEPS = [
+    "fuchsia/artifact_versioning",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
@@ -156,11 +157,15 @@ def RunSteps(api, props):
             if props.dry_run:
                 api.cas_util.upload(path, step_name=pkg)
             else:
+                artifact = api.artifact_versioning.get_artifact_metadata(path)
+                search_tags = {"bid": cipd_tag}
+                if artifact:
+                    search_tags["version"] = artifact.version
                 api.cipd_util.upload_package(
                     pkg_name=pkg,
                     pkg_root=path,
                     install_mode="copy",
-                    search_tag={"bid": cipd_tag},
+                    search_tag=search_tags,
                     step_name=pkg,
                 )
 
@@ -404,5 +409,31 @@ def GenTests(api):
         + api.step_data(
             "find latest build containing all artifacts.get latest bid from Android build for android-branch",
             stdout=api.raw_io.output_text(""),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("tag_one_valid_package")
+        + properties(patch_version=2)
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:2@1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.step_data(
+            "upload packages to cipd.get artifact metadata",
+            stderr=api.raw_io.output_text("Invalid assembly artifact."),
+            retcode=1,
+        )
+        + api.step_data(
+            "upload packages to cipd.get artifact metadata (2)",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "pkg2-repository",
+                    "version_sanitized": "pkg2-version",
+                    "name_sanitized": "pkg2-name"
+                }
+                """
+            ),
         )
     )
