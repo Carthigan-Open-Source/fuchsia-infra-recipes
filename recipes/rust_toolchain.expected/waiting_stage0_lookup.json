@@ -4337,7 +4337,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot -Lnative=[START_DIR]/sdk/arch/arm64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/arm64/lib -Cpanic=abort",
+      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot -Lnative=[START_DIR]/sdk/arch/arm64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/arm64/lib -Cpanic=abort -Zsanitizer=shadow-call-stack",
       "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
@@ -4383,7 +4383,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/riscv64/sysroot -Lnative=[START_DIR]/sdk/arch/riscv64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/riscv64/lib -Cpanic=abort",
+      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/riscv64/sysroot -Lnative=[START_DIR]/sdk/arch/riscv64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/riscv64/lib -Cpanic=abort -Zsanitizer=shadow-call-stack",
       "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
@@ -4429,7 +4429,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot -Lnative=[START_DIR]/sdk/arch/x64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/x64/lib -Cpanic=abort",
+      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot -Lnative=[START_DIR]/sdk/arch/x64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/x64/lib -Cpanic=abort ",
       "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
@@ -4744,7 +4744,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot -Lnative=[START_DIR]/sdk/arch/arm64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/arm64/lib -Cpanic=abort",
+      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot -Lnative=[START_DIR]/sdk/arch/arm64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/arm64/lib -Cpanic=abort -Zsanitizer=shadow-call-stack",
       "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
@@ -4789,7 +4789,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/riscv64/sysroot -Lnative=[START_DIR]/sdk/arch/riscv64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/riscv64/lib -Cpanic=abort",
+      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/riscv64/sysroot -Lnative=[START_DIR]/sdk/arch/riscv64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/riscv64/lib -Cpanic=abort -Zsanitizer=shadow-call-stack",
       "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
@@ -4834,7 +4834,7 @@
       "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
       "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
       "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot -Lnative=[START_DIR]/sdk/arch/x64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/x64/lib -Cpanic=abort",
+      "RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot -Lnative=[START_DIR]/sdk/arch/x64/sysroot/lib -Lnative=[START_DIR]/sdk/arch/x64/lib -Cpanic=abort ",
       "SOURCE_DATE_EPOCH": "1735689600",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
     },
