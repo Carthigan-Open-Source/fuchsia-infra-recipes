@@ -25,6 +25,7 @@ RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
 
 DEPS = [
+    "fuchsia/artifact_versioning",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
@@ -309,12 +310,31 @@ def run_build_steps(
                 )
             )
 
+    # When perfcompare is enabled `run_build_steps` is run twice in a single builder execution, so
+    # disable artifact reporting the second time to prevent artifact duplication preflight check
+    # errors.
+    report_assembly_artifact_versions = not without_cl
     cas_digests = {}
     with api.step.nest(
         "publish assembly artifacts"
         if spec.build.assembly_artifacts_cipd_package
         else "validate assembly artifacts"
     ) as presentation:
+        # TODO(https://fxbug.dev/444527284): Remove this block once all possible
+        # `checkout.release_version` predeclared to MOS.
+        # This is noop for `snap_branch` versions, but ensures artifact registration doesn't
+        # fail for teamfood/f-branches, which would otherwise crash this recipe.
+        if report_assembly_artifact_versions and spec.checkout.is_release_version:
+            try:
+                api.artifact_versioning.register_version(
+                    repository="fuchsia",
+                    previous_version=None,
+                    version=str(checkout.release_version),
+                    dryrun=False,
+                )
+            except api.step.StepFailure:
+                pass
+
         tree = api.cipd_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
         # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
         # manifests.
@@ -350,6 +370,7 @@ def run_build_steps(
                     build_results.platform_artifacts,
                     cas_digests,
                     cipd_ref,
+                    report_assembly_artifact_versions,
                 )
 
         def filter_artifacts(artifacts, cipd_prefix):
@@ -383,6 +404,7 @@ def run_build_steps(
                         board_path,
                         cas_digests,
                         cipd_ref,
+                        report_assembly_artifact_versions,
                     )
 
         if spec.product_cipd_prefix:
@@ -400,6 +422,7 @@ def run_build_steps(
                         product_path,
                         cas_digests,
                         cipd_ref,
+                        report_assembly_artifact_versions,
                     )
 
         if spec.board_input_bundle_set_cipd_prefix:
@@ -425,6 +448,7 @@ def run_build_steps(
                         bib_set_path,
                         cas_digests,
                         cipd_ref,
+                        report_assembly_artifact_versions,
                     )
 
         if spec.product_input_bundle_cipd_prefix:
@@ -450,6 +474,7 @@ def run_build_steps(
                         pib_path,
                         cas_digests,
                         cipd_ref,
+                        report_assembly_artifact_versions,
                     )
 
         if spec.partitions_cipd_prefix:
@@ -688,7 +713,16 @@ def run_build_steps(
         build_results.check_size_budgets()
 
 
-def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests, cipd_ref):
+def publish_tree(
+    api,
+    checkout,
+    spec,
+    pkg_name,
+    root_dir,
+    cas_digests,
+    cipd_ref,
+    report_artifact_version=False,
+):
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
@@ -702,9 +736,29 @@ def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests, cipd_ref)
                 "version": str(checkout.release_version),
             },
         )
+
+        # If an artifact name is passed for versioning, register it with the
+        # update server.
+        if report_artifact_version:
+            api.artifact_versioning.register_artifact(
+                repository="fuchsia",
+                version=str(checkout.release_version),
+                artifact_src=root_dir,
+                artifact_dest=pkg_name,
+                artifact_tag=f"version:{str(checkout.release_version)}",
+                dryrun=False,
+            )
     else:
         cas_digest = api.cas_util.upload(root_dir)
         cas_digests[pkg_name] = cas_digest
+
+        # Preflight the artifact to validate metadata early and catch any
+        # artifact name collisions.
+        if report_artifact_version:
+            api.artifact_versioning.register_artifact_preflight(
+                repository="fuchsia",
+                artifact_src=root_dir,
+            )
 
 
 def parent_build_url(api, parent_id):
@@ -1230,5 +1284,22 @@ def GenTests(api):
         + api.step_data(
             "build.read testsharder params",
             api.raw_io.output_text('environment_tags: "value"'),
+        )
+    )
+
+    yield (
+        test("upstream_version_already_declared", tryjob=False)
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=False,
+            is_release_version=True,
+        )
+        + api.release.ref_to_release_version(
+            "releases/0.20191018.0.1", nesting="checkout.resolve release version"
+        )
+        + api.step_data(
+            "publish assembly artifacts.register release version with update server",
+            stderr=api.raw_io.output_text("Error: Upstream version already declared!"),
+            retcode=1,
         )
     )
