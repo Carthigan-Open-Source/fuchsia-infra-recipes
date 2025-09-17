@@ -24,10 +24,15 @@ def RunSteps(api):
         repository="foo-repo",
         artifact_src=api.path.cleanup_dir / "path" / "to" / "bar-artifact-src",
     )
+    # Since we're querying the baz artifact metadata here, the next `register_artifact` shouldn't
+    # need to rerun the same `ffx product get-version` command.
+    api.artifact_versioning.get_artifact_metadata(
+        api.path.cleanup_dir / "path" / "to" / "baz-artifact-src"
+    )
     api.artifact_versioning.register_artifact(
         repository="foo-repo-dryrun-automocked-metadata",
         version="automocked-version",
-        artifact_src=api.path.cleanup_dir / "path" / "to" / "foo-artifact-src",
+        artifact_src=api.path.cleanup_dir / "path" / "to" / "baz-artifact-src",
         artifact_dest="path/to/foo",
         artifact_tag="cipd_version_tag:automocked-version",
         dryrun=True,

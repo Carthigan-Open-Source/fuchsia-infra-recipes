@@ -64,7 +64,6 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         args.append(version)
         return self.m.step("register release version with update server", args)
 
-    @functools.cache
     def get_artifact_metadata(
         self,
         artifact_src: config_types.Path | str,
@@ -74,6 +73,8 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
 
         Returns `None` if `artifact_src` is not an assembly artifact.
 
+        Note: Artifact metadata lookup is cached, making it efficient to requery.
+
         Args:
             artifact_src (Path): A local path to the artifact directory.
             mock_for_tests (ArtifactMetadata): Optionally specify a mock value to return in the
@@ -82,6 +83,32 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         Returns:
             ArtifactMetadata | None: The assembly artifact's metadata, if it exists.
         """
+        ffx_metadata = self._ffx_product_get_version(artifact_src)
+        # `ffx product get-version` exit code is nonzero so it's not a valid artifact.
+        if ffx_metadata is None:
+            return None
+
+        # `ffx product get-version` had empty output, which might mean no step data.
+        # We return `mock_for_tests` here instead of in `_ffx_product_get_version`, since we don't
+        # want `functools.cache` to capture the `mock_for_tests` argument.
+        if ffx_metadata == {} and self._test_data.enabled:
+            return mock_for_tests
+
+        try:
+            return ArtifactMetadata(
+                repository=ffx_metadata["repository_sanitized"],
+                version=ffx_metadata["version_sanitized"],
+                name=ffx_metadata["name_sanitized"],
+            )
+        except KeyError:
+            raise self.m.step.InfraFailure(
+                f'Incomplete artifact metadata at "{artifact_src}": {ffx_metadata}'
+            )
+
+    @functools.cache
+    def _ffx_product_get_version(
+        self, artifact_src: config_types.Path | str
+    ) -> dict[str, str] | None:
         try:
             cmd = [
                 self._ffx_tool,
@@ -101,21 +128,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             )
         except self.m.step.StepFailure:
             return None
-
-        obj = self.m.json.loads(raw_metadata)
-        if not obj and self._test_data.enabled:
-            return mock_for_tests
-
-        try:
-            return ArtifactMetadata(
-                repository=obj["repository_sanitized"],
-                version=obj["version_sanitized"],
-                name=obj["name_sanitized"],
-            )
-        except KeyError:
-            raise self.m.step.InfraFailure(
-                f'Incomplete artifact metadata at "{artifact_src}": {obj}'
-            )
+        return self.m.json.loads(raw_metadata)
 
     def register_artifact_preflight(
         self,
@@ -138,6 +151,8 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
                 artifact under.
                 Must be consistent with the metadata within the artifact_src.
             artifact_src (Path): A local path to the artifact directory.
+            mock_for_tests (ArtifactMetadata): Optionally specify a mock value to return in the
+                context of recipe testing.
         Returns:
             ArtifactMetadata: The artifact metadata.
         """
@@ -169,7 +184,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         if previous_artifact_src:
             raise self.m.step.InfraFailure(
                 f"The artifact {artifact.name} has already been preflighted.\n"
-                + "This probably means there are 2 artifacts with the same name, which will lead "
+                + "This probably means there are 2 artifacts with the same name, which might lead "
                 + f'to an upstream collision.\nFirst artifact path: "{previous_artifact_src}"\n'
                 + f'Second artifact path: "{artifact_src}"'
             )

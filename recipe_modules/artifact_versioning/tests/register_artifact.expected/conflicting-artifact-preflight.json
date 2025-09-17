@@ -207,7 +207,7 @@
   },
   {
     "failure": {
-      "humanReason": "The artifact foo-artifact has already been preflighted.\nThis probably means there are 2 artifacts with the same name, which will lead to an upstream collision.\nFirst artifact path: \"[CLEANUP]/path/to/foo-artifact-src\"\nSecond artifact path: \"[CLEANUP]/path/to/bar-artifact-src\""
+      "humanReason": "The artifact foo-artifact has already been preflighted.\nThis probably means there are 2 artifacts with the same name, which might lead to an upstream collision.\nFirst artifact path: \"[CLEANUP]/path/to/foo-artifact-src\"\nSecond artifact path: \"[CLEANUP]/path/to/bar-artifact-src\""
     },
     "name": "$result"
   }

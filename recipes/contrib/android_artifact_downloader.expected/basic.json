@@ -1674,18 +1674,18 @@
   },
   {
     "cmd": [],
-    "name": "upload packages to cipd"
+    "name": "report version history"
   },
   {
     "cmd": [],
-    "name": "upload packages to cipd.ensure fuchsia/tools/ffx/${platform}",
+    "name": "report version history.ensure fuchsia/tools/ffx/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload packages to cipd.ensure fuchsia/tools/ffx/${platform}.get packages",
+    "name": "report version history.ensure fuchsia/tools/ffx/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1714,7 +1714,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
+    "name": "report version history.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/ffx/${platform} version:pinned-version@@@",
@@ -1723,7 +1723,7 @@
   },
   {
     "cmd": [],
-    "name": "upload packages to cipd.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
+    "name": "report version history.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1753,7 +1753,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
+    "name": "report version history.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1784,7 +1784,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
+    "name": "report version history.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1821,10 +1821,40 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload packages to cipd.get artifact metadata",
+    "name": "report version history.get artifact metadata",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
+      "--machine",
+      "json",
+      "product",
+      "get-version",
+      "[CLEANUP]/path-to-pkg2_tmp_1"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report version history.get artifact metadata (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload packages to cipd"
   },
   {
     "cmd": [],
@@ -1947,32 +1977,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
-      "--machine",
-      "json",
-      "product",
-      "get-version",
-      "[CLEANUP]/path-to-pkg2_tmp_1"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload packages to cipd.get artifact metadata (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "upload packages to cipd.path/to/pkg2",
     "~followup_annotations": [
@@ -2091,6 +2095,10 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@path/to/pkg2@https://chrome-infra-packages.appspot.com/p/path/to/pkg2/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions"
   },
   {
     "name": "$result",

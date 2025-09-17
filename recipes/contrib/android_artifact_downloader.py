@@ -151,6 +151,15 @@ def RunSteps(api, props):
 
     apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
 
+    # Report version history before setting any `version:` tags on CIPD.
+    # This ensures if the recipe crashes before a version is reported, the next run of this recipe
+    # will have an accurate view of the previous version, mitigating version history fragmentation
+    # on the upstream artifact versioning server.
+    # Note: If the recipe crashes after version reporting, subsequent reattempts against the same
+    # bid will raise a StepException.
+    if not props.dry_run:
+        report_version_history(api, pkg_to_path)
+
     upload_service = "cas" if props.dry_run else "cipd"
     with api.step.nest(f"upload packages to {upload_service}"):
         for pkg, path in pkg_to_path.items():
@@ -168,6 +177,27 @@ def RunSteps(api, props):
                     search_tag=search_tags,
                     step_name=pkg,
                 )
+
+    # Report artifacts to the upstream server after uploading all of them to CIPD.
+    # This mitigates the impact of artifact name collisions.
+    with api.step.nest("register artifact versions"):
+        for pkg, artifact_path in pkg_to_path.items():
+            artifact = api.artifact_versioning.get_artifact_metadata(artifact_path)
+            if artifact:
+                if props.dry_run:
+                    api.artifact_versioning.register_artifact_preflight(
+                        repository=artifact.repository,
+                        artifact_src=artifact_path,
+                    )
+                else:
+                    api.artifact_versioning.register_artifact(
+                        repository=artifact.repository,
+                        version=artifact.version,
+                        artifact_src=artifact_path,
+                        artifact_dest=pkg,
+                        artifact_tag=f"version:{artifact.version}",
+                        dryrun=False,
+                    )
 
     return RawResult(
         status=common.SUCCESS,
@@ -337,6 +367,95 @@ def parse_manifest(api, manifest) -> dict[str, Project]:
     return projects
 
 
+def warn(api, text: str):
+    # It doesn't look like there's a better way to issue a warning: https://crbug.com/40581344.
+    api.step.empty(
+        text,
+        status="EXCEPTION",
+        raise_on_failure=False,
+    )
+
+
+def report_version_history(api, pkg_to_path):
+    with api.step.nest("report version history"):
+        previous_timestamp_versions: list[tuple[int, str]] = []
+        current_repository_versions: dict[tuple[str, str], bool] = dict()
+        for pkg, path in pkg_to_path.items():
+            artifact = api.artifact_versioning.get_artifact_metadata(path)
+            if not artifact:
+                continue
+
+            # Keep track of this repository + version combination to report.
+            # Prefer `dict()` over `set()` to maintain insertion order, ensuring test determinism.
+            current_repository_versions[(artifact.repository, artifact.version)] = True
+
+            try:
+                cipd_description = api.cipd.describe(pkg, "latest")
+            except api.step.StepFailure:
+                # This might be the first time we're uploading `pkg`, so just issue a warning here.
+                warn(api, f"No previous version found for {pkg}@latest")
+                continue
+
+            for tag in cipd_description.tags:
+                if tag.tag.startswith("version:"):
+                    cipd_version = tag.tag.split(":", 1)[1]
+                    previous_timestamp_versions.append(
+                        (cipd_description.registered_ts, cipd_version)
+                    )
+
+        # Empty `current_repository_versions` means this builder isn't configured to release any
+        # assembly artifacts, so quit early.
+        if not current_repository_versions:
+            return
+
+        # Select the `previous_version` to use.
+        previous_version = None
+        if previous_timestamp_versions:
+            # Multiple `previous_versions` can indicate that we suspended and then resumed the
+            # release of an artifact, making the oldest previous version poisonous and unreliable.
+            # If we use it, we'd be unable to bisect any version captured in the span of
+            # `previous_versions` against any future versions.
+            # It's less accurate to lexographically compare the version strings in
+            # `previous_versions`, so prioritize upload timestamp comparison here.
+            _, previous_version = max(previous_timestamp_versions)
+
+            unique_previous_versions = list(
+                {version: None for _, version in previous_timestamp_versions}
+            )
+            if len(unique_previous_versions) > 1:
+                warn(
+                    api,
+                    f"Ambiguous previous versions found: {list(unique_previous_versions)}.\n"
+                    + f'Selecting "{previous_version}".',
+                )
+        else:
+            # No `previous_versions` can indicate this is the first time we're releasing/versioning
+            # any of these packages, resulting in a new version root node in the upstream artifact
+            # server.
+            warn(
+                api,
+                "No previous versions found.\n"
+                + f"No previous versions will be associated with {list(current_repository_versions)}.",
+            )
+
+        # Multiple `current_version` shouldn't be expected, but technically speaking a 1-to-many
+        # mapping of previous_version to next_version is allowed, so gracefully handle this here.
+        if len(current_repository_versions) > 1:
+            warn(
+                api,
+                f"Multiple current versions found: {list(current_repository_versions)}.\n"
+                + "They will all be registered.",
+            )
+
+        for repository, current_version in current_repository_versions:
+            api.artifact_versioning.register_version(
+                repository=repository,
+                previous_version=previous_version,
+                version=current_version,
+                dryrun=False,
+            )
+
+
 def GenTests(api):
     def properties(**kwargs):
         defaults = {
@@ -380,7 +499,53 @@ def GenTests(api):
         )
     )
 
-    yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))
+    yield (
+        api.buildbucket_util.test("dry_run")
+        + properties(dry_run=True)
+        + api.step_data(
+            "register artifact versions.get artifact metadata",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "foo-repo-should-not-be-registered",
+                    "version_sanitized": "foo-version-should-not-be-registered",
+                    "name_sanitized": "foo-name-should-not-be-registered"
+                }
+                """
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "dry_run_preflights_artifacts", status="INFRA_FAILURE"
+        )
+        + properties(dry_run=True)
+        + api.step_data(
+            "register artifact versions.get artifact metadata",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "repository-collision",
+                    "version_sanitized": "version-collision",
+                    "name_sanitized": "name-collision"
+                }
+                """
+            ),
+        )
+        + api.step_data(
+            "register artifact versions.get artifact metadata (2)",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "repository-collision",
+                    "version_sanitized": "version-collision",
+                    "name_sanitized": "name-collision"
+                }
+                """
+            ),
+        )
+    )
 
     yield (api.buildbucket_util.test("pkg_already_exists") + properties())
 
@@ -412,20 +577,47 @@ def GenTests(api):
         )
     )
 
+    # Artifact version reporting: Start the release of an artifact.
     yield (
-        api.buildbucket_util.test("tag_one_valid_package")
+        api.buildbucket_util.test("no_previous_versions")
+        + properties()
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.step_data(
+            "report version history.get artifact metadata",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "foo-repository",
+                    "version_sanitized": "foo-version",
+                    "name_sanitized": "pkg-name"
+                }
+                """
+            ),
+        )
+        + api.step_data(
+            "report version history.cipd describe path/to/pkg",
+            api.cipd.example_error("not found"),
+        )
+    )
+
+    # Artifact version reporting: Continue the release of an artifact.
+    yield (
+        api.buildbucket_util.test("one_versioned_package")
         + properties(patch_version=2)
         + api.step_data(
             "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:2@1234567",
             api.cipd.example_search("path/to/pkg", []),
         )
         + api.step_data(
-            "upload packages to cipd.get artifact metadata",
+            "report version history.get artifact metadata",
             stderr=api.raw_io.output_text("Invalid assembly artifact."),
             retcode=1,
         )
         + api.step_data(
-            "upload packages to cipd.get artifact metadata (2)",
+            "report version history.get artifact metadata (2)",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -434,6 +626,116 @@ def GenTests(api):
                     "name_sanitized": "pkg2-name"
                 }
                 """
+            ),
+        )
+        + api.step_data(
+            "report version history.cipd describe path/to/pkg2",
+            api.cipd.example_describe(
+                "path/to/pkg2",
+                version="latest",
+                test_data_tags=["version:previous-artifact-version"],
+            ),
+        )
+    )
+
+    # Artifact version reporting: Resume the release an artifact.
+    yield (
+        api.buildbucket_util.test("ambiguous_previous_versions")
+        + properties()
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.step_data(
+            "report version history.get artifact metadata",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "same-repository",
+                    "version_sanitized": "same-version",
+                    "name_sanitized": "pkg-name"
+                }
+                """
+            ),
+        )
+        + api.step_data(
+            "report version history.get artifact metadata (2)",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "same-repository",
+                    "version_sanitized": "same-version",
+                    "name_sanitized": "pkg2-name"
+                }
+                """
+            ),
+        )
+        + api.step_data(
+            "report version history.cipd describe path/to/pkg",
+            api.cipd.example_describe(
+                "path/to/pkg",
+                version="latest",
+                test_data_tags=["version:z-incorrect-old-existing-version"],
+                tstamp=100,
+            ),
+        )
+        + api.step_data(
+            "report version history.cipd describe path/to/pkg2",
+            api.cipd.example_describe(
+                "path/to/pkg2",
+                version="latest",
+                test_data_tags=["version:a-correct-newer-existing-version"],
+                tstamp=200,
+            ),
+        )
+    )
+
+    # Artifact version reporting: Release artifacts with different repositories and versions.
+    yield (
+        api.buildbucket_util.test("different_package_metadata")
+        + properties()
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.step_data(
+            "report version history.get artifact metadata",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "foo-repository",
+                    "version_sanitized": "foo-version",
+                    "name_sanitized": "pkg-name"
+                }
+                """
+            ),
+        )
+        + api.step_data(
+            "report version history.get artifact metadata (2)",
+            api.raw_io.stream_output_text(
+                """
+                {
+                    "repository_sanitized": "bar-repository",
+                    "version_sanitized": "bar-version",
+                    "name_sanitized": "pkg2-name"
+                }
+                """
+            ),
+        )
+        + api.step_data(
+            "report version history.cipd describe path/to/pkg",
+            api.cipd.example_describe(
+                "path/to/pkg",
+                version="latest",
+                test_data_tags=["version:previous-artifact-version"],
+            ),
+        )
+        + api.step_data(
+            "report version history.cipd describe path/to/pkg2",
+            api.cipd.example_describe(
+                "path/to/pkg2",
+                version="latest",
+                test_data_tags=["version:previous-artifact-version"],
             ),
         )
     )

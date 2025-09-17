@@ -212,7 +212,7 @@
       "json",
       "product",
       "get-version",
-      "[CLEANUP]/path/to/foo-artifact-src"
+      "[CLEANUP]/path/to/baz-artifact-src"
     ],
     "name": "get artifact metadata (3)"
   },
@@ -225,7 +225,7 @@
       "foo-repo-dryrun-automocked-metadata",
       "--version",
       "automocked-version",
-      "foo-artifact-src",
+      "baz-artifact-src",
       "path/to/foo@cipd_version_tag:automocked-version"
     ],
     "name": "register versioned artifact with update server (2)"
