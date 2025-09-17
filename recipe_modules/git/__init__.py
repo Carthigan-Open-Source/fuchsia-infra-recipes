@@ -7,6 +7,7 @@ from __future__ import annotations
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 
 DEPS = [
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",

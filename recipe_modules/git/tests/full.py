@@ -30,6 +30,8 @@ PROPERTIES = {
         help="Directory to checkout snap in, relative to start_dir",
         default=None,
     ),
+    "call_initialize": Property(kind=bool, default=False),
+    "test_trace": Property(kind=bool, default=False),
 }
 
 URL = "https://fuchsia.googlesource.com/fuchsia"
@@ -42,7 +44,18 @@ def RunSteps(
     revision,
     snap_ref,
     snap_path,
+    call_initialize,
+    test_trace,
 ):
+    if test_trace:
+        api.git("status", "status", trace=True)
+        return
+
+    if call_initialize:
+        api.git.initialize()
+        api.git.initialize()
+        return
+
     absolute_path = api.path.start_dir / path if path else None
 
     root_dir = absolute_path or api.path.start_dir / "fuchsia"
@@ -303,6 +316,7 @@ def RunSteps(
 def GenTests(api):
     yield (
         api.test("basic")
+        + api.properties(**{"fuchsia/git": {"trace": True}})
         + api.git.get_changed_files("git diff-tree", ["foo.txt"])
         + api.git.rev_parse("git rev-parse", "foo")
     )
@@ -313,6 +327,20 @@ def GenTests(api):
         + api.git.branch("git branch remotes", ["c", "d"], remotes=True)
     )
     yield api.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
+    yield (
+        api.test("disable_github_experiment")
+        + api.buildbucket.ci_build(
+            git_repo=URL,
+            experiments=["fuchsia.disable_github"],
+        )
+    )
+    yield (
+        api.test("disable_github_pigweed_experiment")
+        + api.buildbucket.ci_build(
+            git_repo=URL,
+            experiments=["pigweed.disable_github"],
+        )
+    )
     yield api.test("basic_path") + api.properties(path="foo")
     yield api.test("basic_ref") + api.properties(revision="refs/foo/bar")
     yield (
@@ -362,6 +390,10 @@ def GenTests(api):
         + api.properties(
             snap_ref="deadbeef",
             branch="snap_branch",
-            **{"$fuchsia/git": {"trace": True}},
+            **{"fuchsia/git": {"trace": True}},
         )
     )
+
+    yield api.test("initialize") + api.properties(call_initialize=True)
+
+    yield (api.test("trace") + api.properties(test_trace=True))

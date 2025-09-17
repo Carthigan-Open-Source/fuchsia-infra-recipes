@@ -36,6 +36,44 @@ class GitApi(recipe_api.RecipeApi):
     def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._trace = props.trace
+        self._initialized: bool = False
+
+    def initialize(self) -> None:
+        if self._initialized:
+            return
+        self._initialized = True
+        self._if_needed_disable_github()
+
+    def _if_needed_disable_github(self) -> None:
+        disable_github_experiments = {
+            "fuchsia.disable_github",
+            "pigweed.disable_github",
+        }.intersection(self.m.buildbucket.build.input.experiments)
+
+        if not disable_github_experiments:
+            return
+
+        experiment_name = disable_github_experiments.pop()
+        with self.m.step.nest("block github access"):
+            block_url = "https://blocked.example.com"
+            urls_to_block = [
+                "https://github.com",
+                "ssh://git@github.com",
+                "https://gitlab.com",
+                "ssh://git@gitlab.com",
+            ]
+            for url in urls_to_block:
+                self.m.step(
+                    f"block {url} via experiment ({experiment_name})",
+                    [
+                        "git",
+                        "config",
+                        "--global",
+                        "--add",
+                        f"url.{block_url}.insteadof",
+                        url,
+                    ],
+                )
 
     def __call__(
         self,
