@@ -766,232 +766,16 @@
   },
   {
     "cmd": [],
-    "name": "apply transformations to downloaded files.checking out myproject",
+    "name": "apply transformations to downloaded files.ensure infra/tools/luci/gitiles/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "apply transformations to downloaded files.checking out myproject.checkout",
+    "name": "apply transformations to downloaded files.ensure infra/tools/luci/gitiles/${platform}.get packages",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@https://android.googlesource.com/myproject@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/android-myproject"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.git init",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://android.googlesource.com/myproject"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.git remote",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "core.longpaths",
-      "true"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.set core.longpaths",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.enable packfiles",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[CACHE]/git"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.ensure git cache dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1002,10 +786,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
+      "RECIPE_MODULE[fuchsia::gitiles]/resources/cipd.ensure",
+      "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/android-myproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1019,9 +802,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.write git cache guard file",
+    "name": "apply transformations to downloaded files.ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gitiles/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "apply transformations to downloaded files.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1034,9 +826,8 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/android.googlesource.com-myproject"
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/android-myproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1050,28 +841,24 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.makedirs",
+    "name": "apply transformations to downloaded files.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
-      "git",
-      "init",
-      "--bare"
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/tools/luci/gitiles/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
-    "cwd": "[CACHE]/git/android.googlesource.com-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1085,231 +872,47 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.git init",
+    "name": "apply transformations to downloaded files.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
+      "download-file",
+      "https://android/myproject",
+      "a1b2c3",
+      "LICENSE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.fetch",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://android.googlesource.com/myproject"
-    ],
-    "cwd": "[CACHE]/git/android.googlesource.com-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.remote set-url",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "core.longpaths",
-      "true"
-    ],
-    "cwd": "[CACHE]/git/android.googlesource.com-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.set core.longpaths",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CACHE]/git/android.googlesource.com-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.enable packfiles",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/android.googlesource.com-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.replace fetch configs",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "--jobs",
-      "4",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/android.googlesource.com-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/android-myproject/.git/objects/info"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1320,10 +923,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/android.googlesource.com-myproject/objects\n",
-      "[START_DIR]/android-myproject/.git/objects/info/alternates"
+      "file contents of LICENSE",
+      "[CLEANUP]/tmp_tmp_1"
     ],
-    "cwd": "[START_DIR]/android-myproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1337,280 +939,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.alternates",
+    "name": "apply transformations to downloaded files.write LICENSE",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/android.googlesource.com-myproject/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.cache.remove git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "--jobs",
-      "4",
-      "origin",
-      "a1b2c3"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "FETCH_HEAD"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.git checkout",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.git rev-parse",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.git clean",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/android-myproject",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "apply transformations to downloaded files.checking out myproject.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1651,7 +982,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/android-myproject/LICENSE",
+      "[CLEANUP]/tmp_tmp_1",
       "[CLEANUP]/path-to-pkg_tmp_1/LICENSE"
     ],
     "infra_step": true,

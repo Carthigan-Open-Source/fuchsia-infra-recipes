@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-
-from recipe_engine import config_types
+from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
@@ -21,7 +20,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_util",
-    "fuchsia/git_checkout",
+    "fuchsia/gitiles",
     "fuchsia/python3",
     "recipe_engine/archive",
     "recipe_engine/cipd",
@@ -60,11 +59,11 @@ TEST_PROJECT = "myproject"
 
 @dataclass
 class Project:
-    """An project in a given Android checkout."""
+    """A project in a given Android checkout."""
 
-    repository: str
+    name: str
+    host: str
     revision: str
-    checkout: config_types.Path
 
 
 def RunSteps(api, props):
@@ -267,7 +266,7 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
     make_executable - chmod +x
     """
     # We maintain a map of project name to Project object. These can be parsed
-    # any target.
+    # for any target.
     projects: dict[str, Project] = {}
     with api.step.nest("apply transformations to downloaded files"):
         for artifact in artifacts:
@@ -316,16 +315,17 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                             f"Unknown project: {artifact.source.project}"
                         )
 
-                    # Checkout this project at the appropriate revision if we haven't
-                    # already.
+                    # Fetch the desired file from Gitiles.
                     project = projects[artifact.source.project]
-                    if not project.checkout:
-                        with api.step.nest(f"checking out {artifact.source.project}"):
-                            project.checkout, _ = api.git_checkout(
-                                repo=project.repository,
-                                revision=project.revision,
-                            )
-                    file_src = project.checkout / fp
+                    file_contents = api.gitiles.fetch(
+                        host=project.host,
+                        project=project.name,
+                        path=fp,
+                        ref=project.revision,
+                        test_data=f"file contents of {fp}",
+                    )
+                    file_src = api.path.mkstemp()
+                    api.file.write_raw(f"write {fp}", file_src, file_contents)
                     destination = artifact.source.destination
                 else:
                     destination = artifact.file.destination
@@ -361,8 +361,11 @@ def parse_manifest(api, manifest) -> dict[str, Project]:
     ).stdout
     projects = {}
     for name, props in name_to_properties.items():
+        url = urlparse(props["repository"])
         projects[name] = Project(
-            repository=props["repository"], revision=props["revision"], checkout=None
+            name=name,
+            host=url.hostname,
+            revision=props["revision"],
         )
     return projects
 
