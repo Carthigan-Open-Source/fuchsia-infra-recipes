@@ -221,6 +221,8 @@ class TaskTracker:
             try:
                 self._task.process_result(attempt)
             except recipe_api.StepFailure as e:
+                if e.was_cancelled:  # pragma: no cover
+                    raise
                 error_step = self._api.step.empty("exception")
                 error_step.presentation.step_summary_text = str(e)
                 attempt.failure_reason = "exception during result processing"

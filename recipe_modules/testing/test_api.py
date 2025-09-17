@@ -34,7 +34,12 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, self.m.file.read_json(task_requests))
 
     def task_retry_step_data(
-        self, task_results, iteration=0, collect_iteration=0, attempt=None
+        self,
+        task_results,
+        iteration=0,
+        collect_iteration=0,
+        attempt=None,
+        step_name_prefix="",
     ):
         """Returns mock step data for collecting Swarming test tasks.
 
@@ -67,6 +72,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     task_id=results["task_id"],
                     attempt=attempt,
                     iteration=iteration,
+                    step_name_prefix=step_name_prefix,
                 )
                 if step_data:
                     step_data += launch_step_data
@@ -75,7 +81,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
         if collect_iteration >= 0:
             collect_step_data = self.m.swarming_retry.collect_data(
-                task_results, iteration=max(collect_iteration, iteration)
+                task_results,
+                iteration=max(collect_iteration, iteration),
+                step_name_prefix=step_name_prefix,
             )
             if step_data:
                 step_data += collect_step_data
@@ -95,6 +103,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         tests=None,
         output_dir_contents=None,
         run_count_per_test=1,
+        step_name_prefix="",
     ):
         """Returns mock step data for test results.
 
@@ -117,7 +126,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             test_status = "FAIL" if failure else "PASS"
 
         if base_name is None:
-            base_name = f"launch/collect.{int(iteration)}.process results"
+            base_name = (
+                step_name_prefix + f"launch/collect.{int(iteration)}.process results"
+            )
             if shard_name:
                 base_name = f"{base_name}.{shard_name}"
         summary_step_name = base_name + ".tefmocheck"

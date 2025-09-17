@@ -73,6 +73,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         launch_step: str = "build",
         collect_step: str = "build",
         collect_attempt: int = 1,
+        step_name_prefix="",
     ) -> recipe_test_api.TestData:
         """Generates step data to schedule and collect from child builds.
 
@@ -85,13 +86,13 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
                 dict(schedule_build=dict(id=build.id, builder=build.builder))
             )
         mock_schedule_data = self.m.buildbucket.simulated_schedule_output(
-            step_name=f"{launch_step}.schedule",
+            step_name=step_name_prefix + f"{launch_step}.schedule",
             batch_response=builds_service_pb2.BatchResponse(responses=responses),
         )
 
         index = "" if collect_attempt <= 1 else (f" ({collect_attempt})")
         mock_collect_data = self.m.buildbucket.simulated_collect_output(
-            step_name=f"{collect_step}.collect{index}",
+            step_name=step_name_prefix + f"{collect_step}.collect{index}",
             builds=builds,
         )
         return mock_schedule_data + mock_collect_data

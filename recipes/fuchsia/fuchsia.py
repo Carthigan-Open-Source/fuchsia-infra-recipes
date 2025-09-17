@@ -28,6 +28,7 @@ reports the results.
 from __future__ import annotations
 
 import datetime
+from contextlib import nullcontext
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
@@ -72,6 +73,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",
+    "recipe_engine/futures",
     "recipe_engine/json",
     "recipe_engine/led",
     "recipe_engine/path",
@@ -95,17 +97,6 @@ def RunSteps(api, props):
     # internally.
     child_build_id = int(props.child_build_id) if props.child_build_id else None
 
-    orchestrator_id = str(api.buildbucket.build.id)
-
-    run_fxt_tests = any(
-        [
-            props.fxt_options.tap_projects,
-            props.fxt_options.guitar_config,
-            props.fxt_options.piper_presubmit,
-        ]
-    )
-
-    use_local_build = bool(props.local_build_artifacts_cas_digest)
     # Determine if we can reuse a previous build.
     # A previous build can be used if this is a CQ retry
     # (running the same builder on the same patchset).
@@ -117,6 +108,7 @@ def RunSteps(api, props):
             if (
                 use_previous_build
                 and "child_build_id" in previous_builds[0].output.properties.keys()
+                and not child_build_id
             ):
                 last_previous_build = previous_builds[0]
                 child_build_id = int(
@@ -127,6 +119,75 @@ def RunSteps(api, props):
                     last_previous_build.id
                 )
                 presentation.properties["child_build_id"] = str(child_build_id)
+
+    if child_build_id and props.skip_building_fuchsia_on_cq_retry:
+        reused_child_build_future = api.futures.spawn(
+            build_and_run_tests,
+            api,
+            spec,
+            props,
+            child_build_id,
+            "run tests reusing previous child build",
+        )
+        build_fuchsia_future = api.futures.spawn(
+            build_and_run_tests,
+            api,
+            spec,
+            props,
+            None,
+            "build and run tests with latest source code",
+            # Skip updating the invocation due to the invocation being configured to only be able
+            # to be set once (which is done for increased performance: go/luci-reference#test-results).
+            # This will mean that the invocation is updated to using the source information from the
+            # previous child build.
+            skip_updating_invocation=True,
+        )
+        result = None
+        api.futures.wait([reused_child_build_future])
+        try:
+            # Getting the result must occur first, otherwise the
+            # build_fuchsia_future can be cancelled before the StepFailure is
+            # caught and handled in the below except clause.
+            result = reused_child_build_future.result()
+        except api.step.StepFailure:
+            api.futures.wait([build_fuchsia_future])
+            return build_fuchsia_future.result()
+        else:
+            build_fuchsia_future.cancel()
+            return result
+    else:
+        return build_and_run_tests(api, spec, props, child_build_id)
+
+
+def build_and_run_tests(
+    api,
+    spec,
+    props,
+    child_build_id,
+    nested_message=None,
+    skip_updating_invocation=False,
+):
+    ctx = api.step.nest(nested_message) if nested_message else nullcontext()
+    with ctx:
+        return build_and_run_tests_impl(
+            api, spec, props, child_build_id, skip_updating_invocation
+        )
+
+
+def build_and_run_tests_impl(
+    api, spec, props, child_build_id, skip_updating_invocation=False
+):
+    orchestrator_id = str(api.buildbucket.build.id)
+
+    run_fxt_tests = any(
+        [
+            props.fxt_options.tap_projects,
+            props.fxt_options.guitar_config,
+            props.fxt_options.piper_presubmit,
+        ]
+    )
+
+    use_local_build = bool(props.local_build_artifacts_cas_digest)
 
     if not spec.build.run_tests and not run_fxt_tests:
         raise api.step.InfraFailure(
@@ -161,7 +222,9 @@ def RunSteps(api, props):
                 ),
             )
 
-        if resultdb_sources := child_props.get(api.checkout.RESULTDB_SOURCES_PROPERTY):
+        if (
+            resultdb_sources := child_props.get(api.checkout.RESULTDB_SOURCES_PROPERTY)
+        ) is not None and not skip_updating_invocation:
             api.resultdb.update_invocation(
                 step_name="set resultdb sources",
                 source_spec=invocation_pb2.SourceSpec(
@@ -678,24 +741,31 @@ def coalesce_multi_boot_dataset(api, dest_dir, all_results):
 
 
 def GenTests(api):
-    def download_step_data():
+    def download_step_data(step_name_prefix=""):
         task_request_jsonish = api.testing.task_request_jsonish()
         return api.testing.task_requests_step_data(
             [task_request_jsonish],
-            "build.download test orchestration inputs.load task requests",
+            step_name_prefix
+            + "build.download test orchestration inputs.load task requests",
         ) + api.step_data(
-            "build.download test orchestration inputs.load triage sources",
+            step_name_prefix
+            + "build.download test orchestration inputs.load triage sources",
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    def test_step_data(id="610", failure=False, skip_download_step=False):
+    def test_step_data(
+        id="610", failure=False, skip_download_step=False, step_name_prefix=""
+    ):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
         step_data = api.testing.task_retry_step_data(
-            [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)]
-        ) + api.testing.test_step_data(shard_name=shard_name, failure=failure)
+            [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)],
+            step_name_prefix=step_name_prefix,
+        ) + api.testing.test_step_data(
+            shard_name=shard_name, failure=failure, step_name_prefix=step_name_prefix
+        )
         if not skip_download_step:
-            step_data += download_step_data()
+            step_data += download_step_data(step_name_prefix=step_name_prefix)
         return step_data
 
     def properties(
@@ -869,7 +939,7 @@ def GenTests(api):
         on_backend=True,
         build_id=8945511751514863182,
     )
-    previous_build.output.properties["child_build_id"] = "8945511751514863183"
+    previous_build.output.properties["child_build_id"] = str(previous_child_build.id)
 
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry", tryjob=True)
@@ -881,9 +951,40 @@ def GenTests(api):
             step_name="check if building fuchsia can be skipped.buildbucket.search",
         )
         + api.buildbucket.simulated_get(
-            previous_child_build, step_name="build.buildbucket.get"
+            previous_child_build,
+            step_name="run tests reusing previous child build.build.buildbucket.get",
         )
-        + test_step_data()
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "skip_building_fuchsia_on_cq_retry_failed", tryjob=True, status="SUCCESS"
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            max_attempts=1,
+            do_not_rebase_patch=True,
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.buildbucket.simulated_get(
+            previous_child_build,
+            step_name="run tests reusing previous child build.build.buildbucket.get",
+        )
+        + test_step_data(
+            failure=True, step_name_prefix="run tests reusing previous child build."
+        )
+        + api.autocorrelator.check_try(
+            [{"build_id": "456", "score": 0.98, "is_green": False}],
+            step_name_prefix="run tests reusing previous child build.",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[child_build],
+            step_name_prefix="build and run tests with latest source code.",
+        )
     )
 
     yield (

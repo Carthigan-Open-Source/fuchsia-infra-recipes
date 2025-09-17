@@ -26,13 +26,16 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         # attempts is currently 2 this has to be attempt 1.
         return 1
 
-    def trigger_data(self, name, task_id, iteration=0, attempt=None):
+    def trigger_data(
+        self, name, task_id, iteration=0, attempt=None, step_name_prefix=""
+    ):
         """Like led_data() above, but for mocking api.swarming.trigger."""
 
         attempt = self._attempt(attempt=attempt, iteration=iteration)
 
         step_name = (
-            f"launch/collect.{iteration}.launch.{name} (attempt {attempt}).trigger"
+            step_name_prefix
+            + f"launch/collect.{iteration}.launch.{name} (attempt {attempt}).trigger"
         )
         launch_data = self.m.swarming.trigger(
             task_names=[name], initial_id=int(task_id)
@@ -81,7 +84,8 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
     def passed_task(self, name, task_id, **kwargs):
         return self.task_result(name, task_id, **kwargs)
 
-    def collect_data(self, results, iteration=0):
+    def collect_data(self, results, iteration=0, step_name_prefix=""):
         return self.override_step_data(
-            f"launch/collect.{int(iteration)}.collect", self.m.swarming.collect(results)
+            step_name_prefix + f"launch/collect.{int(iteration)}.collect",
+            self.m.swarming.collect(results),
         )
