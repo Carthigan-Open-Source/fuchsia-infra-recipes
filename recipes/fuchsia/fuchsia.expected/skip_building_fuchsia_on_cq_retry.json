@@ -967,6 +967,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "all tests passed",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@all_tests_passed_on_reused_subbuild@\"true\"@@@"
+    ]
+  },
+  {
     "name": "$result",
     "summaryMarkdown": "0 tests passed."
   }

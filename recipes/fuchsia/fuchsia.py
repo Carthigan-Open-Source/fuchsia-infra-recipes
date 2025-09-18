@@ -154,6 +154,8 @@ def RunSteps(api, props):
             return build_fuchsia_future.result()
         else:
             build_fuchsia_future.cancel()
+            with api.step.nest("all tests passed") as presentation:
+                presentation.properties["all_tests_passed_on_reused_subbuild"] = "true"
             return result
     else:
         return build_and_run_tests(api, spec, props, child_build_id)
