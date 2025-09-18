@@ -10,6 +10,7 @@ from PB.recipes.fuchsia.contrib.firebase_docs import InputProperties
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/git_checkout",
     "fuchsia/python3",
@@ -66,10 +67,12 @@ def RunSteps(api, props):
             gen_clang_doc(api, docs_dir, build_results)
     if "rustdoc" in props.generators:
         with api.step.nest("rustdoc"):
-            gen_rustdoc(api, checkout.root_dir, docs_dir, build_results.build_dir)
+            gen_rustdoc(api, checkout.root_dir, docs_dir, build_results)
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
-    if not props.dry_run and props.output_name == "all":
+
+    upload_to_prod = not props.dry_run and props.output_name == "all"
+    if upload_to_prod:
         with api.context(cwd=docs_dir, env={"PATH": cipd_dir / "bin"}):
             api.step(
                 "firebase deploy",
@@ -81,99 +84,172 @@ def RunSteps(api, props):
                     "--debug",
                 ],
             )
+    else:
+        # upload to cas so that we have visibility and don't break go/rvos-rustdoc
+        step_name = "upload docs to cas instead of firebase"
+        api.cas_util.upload(docs_dir, step_name=step_name)
 
 
-def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
+def gen_rustdoc(api, checkout_root, docs_dir, build_results):
     """Generate rust output.
 
-    The rustdoc script runs on GN targets. We find the Rust GN targets by finding
-    all targets that generate a Cargo.toml file, and use those.
+    The rustdoc script runs on GN targets.
 
     Args:
+        checkout_root (Path): root fuchsia checkout dir
         docs_dir (Path): The output directory for documentation.
-        build_dir (Path): The build directory.
+        build_results (Path): from api.build.with_options
     """
 
-    default_targets = api.file.read_json(
-        "read list of rust targets",
-        build_dir / "cargo/rustdoc_targets.json",
-        test_data=[
-            {
-                "label": "//src/target:lib",
-                "type": "rust_library",
-                "cargo_manifest_dir": "289484b2c1b7271f566115d3b44610003ed64792",
-            },
-            {
-                "label": "//src/target:wasm_lib(//build/toolchain:unknown_wasm32)",
-                "type": "shared_library",
-                "cargo_manifest_dir": "7d824f223c1fd4f697010c18ad425b4ac1b83c50",
-            },
-        ],
-    )
-    host_targets = api.file.read_json(
-        "read list of rust targets",
-        build_dir / "cargo/rustdoc_host_targets.json",
-        test_data=[
-            {
-                "label": "//src/target:lib(//build/toolchain:host_x64)",
-                "type": "rust_library",
-                "cargo_manifest_dir": "96609c122ae77526a35b79752f30f7d89f6a0914",
-            },
-        ],
-    )
-    rust_targets = sorted(default_targets + host_targets, key=lambda t: t["label"])
+    rustdoc_link_output_base = api.path.mkdtemp("rustdoc_link_output_base")
 
-    with api.step.nest("build docs"):
-        for rust_target in rust_targets:
-            target = rust_target["label"]
-            cargo_toml_path = build_dir.joinpath(
-                "cargo", rust_target["cargo_manifest_dir"], "Cargo.toml"
-            )
-            # don't build docs for wasm targets, it's a very small proportion of our
-            # crates and they break sometimes
-            # TODO(fxbug.dev/97619): figure out if the toolchain is supposed to be
-            # //build/toolchain:unknown_wasm32 or
-            # //build/toolchain:unknown_wasm32-shared and add back the ")"
-            if "(//build/toolchain:unknown_wasm32" in target:
-                continue
+    with api.context(
+        cwd=build_results.build_dir,
+        env={
+            "FUCHSIA_DIR": api.path.relpath(checkout_root, build_results.build_dir),
+            # We call all scripts with the build dir as the working directory.
+            # With '.' as the FUCHSIA_BUILD_DIR, we can ensure calls to
+            # Path(x).relative_to(FUCHSIA_BUILD_DIR) from the script are
+            # no-ops.
+            "FUCHSIA_BUILD_DIR": api.path.relpath(
+                build_results.build_dir, build_results.build_dir
+            ),
+        },
+    ):
+        fx_rustdoc_link = build_results.tool("rustdoc-link")
+        rebased_rustdoc_link_output_base = api.path.relpath(
+            rustdoc_link_output_base, build_results.build_dir
+        )
+        api.python3(
+            "run fx rustdoc-link --dry-run to generate a documentation plan",
+            [
+                fx_rustdoc_link,
+                "--dry-run",  # generate actions.json
+                "--no-build",  # we already ran api.build.with_options
+                "--verbose",  # make debugging failures easier
+                "--output-base",
+                rebased_rustdoc_link_output_base,
+            ],
+        )
 
+    # See the `fx rustdoc-link --help` text for a description
+    # of the contents of the docs/rust/actions.json file.
+    rustdoc_actions = api.file.read_json(
+        "read the documentation plan that fx rustdoc-link --dry-run generated",
+        build_results.build_dir.joinpath("docs", "rust", "actions.json"),
+        test_data={
+            "host_action": {
+                "build_action": None,
+                "rustdoc_action": {"argfile": "docs/rust/argfiles/host.args"},
+                "copy_action": {
+                    "srcs": [
+                        "host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/bar.aux.doc/.",
+                        "host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/baz.aux.doc/.",
+                    ],
+                    "dst": "some/temp/dir/docs/rust/doc/host",
+                },
+            },
+            "fuchsia_action": {
+                "build_action": None,
+                "rustdoc_action": {"argfile": "docs/rust/argfiles/fuchsia.args"},
+                "copy_action": {
+                    "srcs": [
+                        "gen/build/rust/tests/rustdoc-link/basic-dry-run/foo.aux.doc/."
+                    ],
+                    "dst": "some/temp/dir/docs/rust/doc",
+                },
+            },
+            "zip_action": None,
+            "verify_action": {
+                "executable": "path/to/vendored/python3",
+                "args": [
+                    "../../path/to/rustdoc_link_verify.py",
+                    "some/temp/dir/docs/rust/doc",
+                ],
+            },
+        },
+    )
+
+    # We are going to ignore "zip_action" and "build_action" in the above file.
+    # They are probably None. It also wouldn't make sense to execute them in the context
+    # of this infra recipe.
+
+    with api.step.nest("build host docs"):
+        execute_target_action(
+            api=api,
+            target_action=rustdoc_actions["host_action"],
+            build_results=build_results,
+        )
+
+    with api.step.nest("build fuchsia docs"):
+        execute_target_action(
+            api=api,
+            target_action=rustdoc_actions["fuchsia_action"],
+            build_results=build_results,
+        )
+
+    with api.context(
+        cwd=build_results.build_dir,
+        env={
+            "FUCHSIA_DIR": checkout_root,
+            "FUCHSIA_BUILD_DIR": build_results.build_dir,
+        },
+    ):
+        # verify script exits with nonzero return code if it determines that
+        # docs are broken
+        api.step(
+            "run verify script to ensure Rust docs are not empty or trivially broken",
+            [
+                rustdoc_actions["verify_action"]["executable"],
+                *rustdoc_actions["verify_action"]["args"],
+            ],
+        )
+
+    publish_destination_dir = docs_dir.joinpath("public", "rust")
+    api.file.move(
+        "move intermediate docs to publish destination",
+        rustdoc_link_output_base.joinpath("doc"),
+        publish_destination_dir,
+    )
+
+
+def execute_target_action(api, target_action, build_results) -> None:
+    """Merges docs for a particular target (host or fuchsia) into build_dir/docs/rust/doc."""
+
+    rustdoc_executable = build_results.tool("rustdoc")
+    argfile = "@" + target_action["rustdoc_action"]["argfile"]
+    with api.context(cwd=build_results.build_dir):
+        try:
+            api.step("run rustdoc --merge=finalize", [rustdoc_executable, argfile])
+        except api.step.StepFailure:
+            pass
+    with api.step.nest("copy docs to intermediate destination"):
+        srcs = target_action["copy_action"]["srcs"]
+        dst = build_results.build_dir.joinpath(target_action["copy_action"]["dst"])
+        for src in srcs:
+            name = f"copy {src}"
+            # Do not use joinpath. We would like to keep trailing slash dots in src.
+            src = f"{build_results.build_dir}/{src}"
             try:
-                with api.context(
-                    env={
-                        "FUCHSIA_DIR": checkout_root,
-                        "FUCHSIA_BUILD_DIR": build_dir,
-                    },
-                ):
-                    api.python3(
-                        f"rustdoc {target}",
-                        [
-                            checkout_root.joinpath(
-                                "tools/devshell/contrib/lib/rust/rustdoc.py",
-                            ),
-                            cargo_toml_path,
-                            "--no-deps",
-                            "--out-dir",
-                            build_dir,
-                        ],
-                    )
+                copytree_dirs_exist_ok(api, name, src, dst)
             except api.step.StepFailure:
                 pass
 
-    cargo_dir = checkout_root.joinpath("out", "cargo_target")
-    # Move the output to the docs directory.
-    api.file.move(
-        "move output to docs",
-        cargo_dir.joinpath("x86_64-unknown-fuchsia", "doc"),
-        docs_dir.joinpath("public", "rust"),
-    )
-    api.file.rmtree(
-        "remove crate named 'host'",
-        cargo_dir.joinpath("x86_64-unknown-fuchsia", "doc", "host"),
-    )
-    api.file.move(
-        "move host output to docs",
-        cargo_dir / "doc",
-        docs_dir.joinpath("public", "rust", "host"),
+
+def copytree_dirs_exist_ok(api, name, src, dst) -> None:
+    """Behaves like shutil.copytree(src, dst, dirs_exist_ok=True).
+
+    api.file.copytree doesn't yet support this option
+    """
+    api.step(
+        name,
+        [
+            "cp",
+            "--recursive",
+            "--force",
+            src,
+            dst,
+        ],
     )
 
 
@@ -207,17 +283,25 @@ def gen_clang_doc(api, docs_dir, build_results):
 
 
 def GenTests(api):
-    def properties():
+    def properties(dry_run: bool):
         return api.properties(
+            dry_run=dry_run,
             remote="https://fuchsia.googlesource.com/integration",
             fint_params_path="specs/firebase-docs.textproto",
             manifest="flower",
             output_name="all",
         )
 
-    yield (api.buildbucket_util.test("firebase_docs") + properties())
+    yield (api.buildbucket_util.test("firebase_docs") + properties(dry_run=False))
+    yield (
+        api.buildbucket_util.test("firebase_docs_dry_run") + properties(dry_run=True)
+    )
+    # need to mock failures so that we cover `pass` statements
+    fail_to_exec_rustdoc = "rustdoc.build fuchsia docs.run rustdoc --merge=finalize"
+    fail_to_merge = "rustdoc.build host docs.copy docs to intermediate destination.copy host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/bar.aux.doc/."
     yield (
         api.buildbucket_util.test("firebase_docs_failing_rustdoc")
-        + properties()
-        + api.step_data("rustdoc.build docs.rustdoc //src/target:lib", retcode=1)
+        + properties(dry_run=False)
+        + api.step_data(fail_to_merge, retcode=1)
+        + api.step_data(fail_to_exec_rustdoc, retcode=1)
     )

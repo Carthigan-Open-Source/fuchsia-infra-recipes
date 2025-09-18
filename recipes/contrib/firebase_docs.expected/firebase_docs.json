@@ -5078,16 +5078,19 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/not-default/cargo/rustdoc_targets.json",
-      "/path/to/tmp/"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/rustdoc-link",
+      "--dry-run",
+      "--no-build",
+      "--verbose",
+      "--output-base",
+      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1"
     ],
-    "infra_step": true,
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "env": {
+      "FUCHSIA_BUILD_DIR": ".",
+      "FUCHSIA_DIR": "../.."
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -5100,81 +5103,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rustdoc.read list of rust targets",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@[@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@  {@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@    \"cargo_manifest_dir\": \"289484b2c1b7271f566115d3b44610003ed64792\",@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@    \"label\": \"//src/target:lib\",@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@    \"type\": \"rust_library\"@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@  },@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@  {@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@    \"cargo_manifest_dir\": \"7d824f223c1fd4f697010c18ad425b4ac1b83c50\",@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@    \"label\": \"//src/target:wasm_lib(//build/toolchain:unknown_wasm32)\",@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@    \"type\": \"shared_library\"@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@  }@@@",
-      "@@@STEP_LOG_LINE@rustdoc_targets.json@]@@@",
-      "@@@STEP_LOG_END@rustdoc_targets.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/not-default/cargo/rustdoc_host_targets.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rustdoc.read list of rust targets (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@[@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@  {@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@    \"cargo_manifest_dir\": \"96609c122ae77526a35b79752f30f7d89f6a0914\",@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@    \"label\": \"//src/target:lib(//build/toolchain:host_x64)\",@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@    \"type\": \"rust_library\"@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@  }@@@",
-      "@@@STEP_LOG_LINE@rustdoc_host_targets.json@]@@@",
-      "@@@STEP_LOG_END@rustdoc_host_targets.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "rustdoc.build docs",
+    "name": "rustdoc.run fx rustdoc-link --dry-run to generate a documentation plan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/fuchsia/out/not-default/cargo/289484b2c1b7271f566115d3b44610003ed64792/Cargo.toml",
-      "--no-deps",
-      "--out-dir",
-      "[START_DIR]/fuchsia/out/not-default"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/docs/rust/actions.json",
+      "/path/to/tmp/"
     ],
-    "env": {
-      "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
-      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
-    },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -5187,20 +5132,203 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rustdoc.build docs.rustdoc //src/target:lib",
+    "name": "rustdoc.read the documentation plan that fx rustdoc-link --dry-run generated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@actions.json@{@@@",
+      "@@@STEP_LOG_LINE@actions.json@  \"fuchsia_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"build_action\": null,@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"copy_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"dst\": \"some/temp/dir/docs/rust/doc\",@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"srcs\": [@@@",
+      "@@@STEP_LOG_LINE@actions.json@        \"gen/build/rust/tests/rustdoc-link/basic-dry-run/foo.aux.doc/.\"@@@",
+      "@@@STEP_LOG_LINE@actions.json@      ]@@@",
+      "@@@STEP_LOG_LINE@actions.json@    },@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"rustdoc_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"argfile\": \"docs/rust/argfiles/fuchsia.args\"@@@",
+      "@@@STEP_LOG_LINE@actions.json@    }@@@",
+      "@@@STEP_LOG_LINE@actions.json@  },@@@",
+      "@@@STEP_LOG_LINE@actions.json@  \"host_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"build_action\": null,@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"copy_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"dst\": \"some/temp/dir/docs/rust/doc/host\",@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"srcs\": [@@@",
+      "@@@STEP_LOG_LINE@actions.json@        \"host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/bar.aux.doc/.\",@@@",
+      "@@@STEP_LOG_LINE@actions.json@        \"host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/baz.aux.doc/.\"@@@",
+      "@@@STEP_LOG_LINE@actions.json@      ]@@@",
+      "@@@STEP_LOG_LINE@actions.json@    },@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"rustdoc_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"argfile\": \"docs/rust/argfiles/host.args\"@@@",
+      "@@@STEP_LOG_LINE@actions.json@    }@@@",
+      "@@@STEP_LOG_LINE@actions.json@  },@@@",
+      "@@@STEP_LOG_LINE@actions.json@  \"verify_action\": {@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"args\": [@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"../../path/to/rustdoc_link_verify.py\",@@@",
+      "@@@STEP_LOG_LINE@actions.json@      \"some/temp/dir/docs/rust/doc\"@@@",
+      "@@@STEP_LOG_LINE@actions.json@    ],@@@",
+      "@@@STEP_LOG_LINE@actions.json@    \"executable\": \"path/to/vendored/python3\"@@@",
+      "@@@STEP_LOG_LINE@actions.json@  },@@@",
+      "@@@STEP_LOG_LINE@actions.json@  \"zip_action\": null@@@",
+      "@@@STEP_LOG_LINE@actions.json@}@@@",
+      "@@@STEP_LOG_END@actions.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "rustdoc.build host docs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/rustdoc",
+      "@docs/rust/argfiles/host.args"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rustdoc.build host docs.run rustdoc --merge=finalize",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "rustdoc.build host docs.copy docs to intermediate destination",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/fuchsia/out/not-default/cargo/96609c122ae77526a35b79752f30f7d89f6a0914/Cargo.toml",
-      "--no-deps",
-      "--out-dir",
-      "[START_DIR]/fuchsia/out/not-default"
+      "cp",
+      "--recursive",
+      "--force",
+      "[START_DIR]/fuchsia/out/not-default/host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/bar.aux.doc/.",
+      "[START_DIR]/fuchsia/out/not-default/some/temp/dir/docs/rust/doc/host"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rustdoc.build host docs.copy docs to intermediate destination.copy host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/bar.aux.doc/.",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cp",
+      "--recursive",
+      "--force",
+      "[START_DIR]/fuchsia/out/not-default/host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/baz.aux.doc/.",
+      "[START_DIR]/fuchsia/out/not-default/some/temp/dir/docs/rust/doc/host"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rustdoc.build host docs.copy docs to intermediate destination.copy host_x64/gen/build/rust/tests/rustdoc-link/basic-dry-run/baz.aux.doc/.",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "rustdoc.build fuchsia docs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/rustdoc",
+      "@docs/rust/argfiles/fuchsia.args"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rustdoc.build fuchsia docs.run rustdoc --merge=finalize",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "rustdoc.build fuchsia docs.copy docs to intermediate destination",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cp",
+      "--recursive",
+      "--force",
+      "[START_DIR]/fuchsia/out/not-default/gen/build/rust/tests/rustdoc-link/basic-dry-run/foo.aux.doc/.",
+      "[START_DIR]/fuchsia/out/not-default/some/temp/dir/docs/rust/doc"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rustdoc.build fuchsia docs.copy docs to intermediate destination.copy gen/build/rust/tests/rustdoc-link/basic-dry-run/foo.aux.doc/.",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "path/to/vendored/python3",
+      "../../path/to/rustdoc_link_verify.py",
+      "some/temp/dir/docs/rust/doc"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "env": {
       "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
       "FUCHSIA_DIR": "[START_DIR]/fuchsia"
@@ -5217,9 +5345,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rustdoc.build docs.rustdoc //src/target:lib(//build/toolchain:host_x64)",
+    "name": "rustdoc.run verify script to ensure Rust docs are not empty or trivially broken",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -5230,7 +5358,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fuchsia/out/cargo_target/x86_64-unknown-fuchsia/doc",
+      "[CLEANUP]/rustdoc_link_output_base_tmp_1/doc",
       "[START_DIR]/fuchsia/firebase/public/rust"
     ],
     "infra_step": true,
@@ -5246,64 +5374,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rustdoc.move output to docs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[START_DIR]/fuchsia/out/cargo_target/x86_64-unknown-fuchsia/doc/host"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rustdoc.remove crate named 'host'",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[START_DIR]/fuchsia/out/cargo_target/doc",
-      "[START_DIR]/fuchsia/firebase/public/rust/host"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rustdoc.move host output to docs",
+    "name": "rustdoc.move intermediate docs to publish destination",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
