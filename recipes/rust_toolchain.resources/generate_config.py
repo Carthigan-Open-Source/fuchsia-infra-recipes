@@ -80,6 +80,7 @@ extended = true
 cargo-native-static = true
 tools = [{tools}]
 {bootstrap}
+{windows_rc}
 
 [install]
 prefix = "{prefix}"
@@ -242,6 +243,9 @@ def generate_config_toml(args):
             'build = "x86_64-pc-windows-msvc"' if "windows" in args.host else ""
         ),
         bootstrap=BOOTSTRAP_CONFIG.format(stage0=args.stage0) if args.stage0 else "",
+        windows_rc=f'windows-rc = "{clang_tool(args, "llvm-rc")}"'
+        if "windows" in args.host
+        else "",
     )
     for target in targets:
         cflags = None
