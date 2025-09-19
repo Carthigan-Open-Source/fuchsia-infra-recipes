@@ -836,7 +836,8 @@
       "fetch",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--no-recurse-submodules"
     ],
     "cwd": "[START_DIR]\\fuchsia-third_party-rust",
     "env": {

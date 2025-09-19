@@ -144,7 +144,7 @@ def RunSteps(api, props):
     # Fetch all refs because the "rust install" step assumes that the master
     # branch is checked out (see https://fxbug.dev/132937).
     with api.context(cwd=rust_dir):
-        api.git.fetch(repository="origin")
+        api.git.fetch(repository="origin", recurse_submodules=False)
 
     # FIXME(b/399417231): We can remove this once
     # https://github.com/rust-lang/rust/pull/137583, and our stage0 has
