@@ -36,9 +36,7 @@ DEPS = [
 # We use LUCI Auth Impersonation go/luci-authorization#service-accounts-impersonation
 # to get authentication for accessing Android build API. This allows us to keep
 # separate Cloud projects for using different Google Cloud APIs.
-SERVICE_ACCOUNT = (
-    "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com"
-)
+SERVICE_ACCOUNT = "buildbot-atp@fuchsia-hsp.iam.gserviceaccount.com"
 
 # Auth scope used with luci-auth. Note that we need the additional scope
 # "https://www.googleapis.com/auth/androidbuild.internal" in order to access
