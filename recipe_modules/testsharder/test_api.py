@@ -50,7 +50,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "name": shard.name,
             "tests": shard.tests,
             "environment": env,
-            "deps": shard.deps + ("linux_x64/botanist",),
+            "deps": shard.deps + ("linux_x64/botanist", "linux_x64/ssh"),
             "timeout_secs": shard.timeout_secs,
             "summary": shard.summary,
             "expects_ssh": shard.expects_ssh,
@@ -73,4 +73,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "tests_json": shard.name + "_tests.json",
             "botanist_config": "botanist.config.json",
             "host_cpu": shard.host_cpu,
+            "env_prefixes": {"PATH": ["out/not-default/linux_x64"]},
         }

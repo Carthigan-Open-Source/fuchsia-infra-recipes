@@ -299,17 +299,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 for dep in shard.deps
             )
 
-        env_prefixes = {}
-        if not shard.os or shard.os.lower() != "mac":
-            # Add ssh to $PATH.
-            env_prefixes["PATH"] = [
-                self.m.path.normpath(
-                    self.m.path.join(
-                        relative_cwd, self.m.path.dirname(register_tool("ssh"))
-                    )
-                )
-            ]
-
         # Set up the integration revisions for uploading to Chromeperf/Catapult in a way that is
         # compatible with Skia Perf.
         internal_integration_revision = None
@@ -407,7 +396,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             .with_outputs(outputs)
             .with_cipd_ensure_file(ensure_file)
             .with_env_vars(**env_vars)
-            .with_env_prefixes(**env_prefixes)
+            .with_env_prefixes(**shard.env_prefixes)
         )
         return request.with_slice(0, task_slice)
 

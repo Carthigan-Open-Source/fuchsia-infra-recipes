@@ -84,6 +84,9 @@ class Shard:
     # The botanist config.
     botanist_config = attr.ib(type=str, default="")
 
+    # The env_prefixes to set on the task request for this shard.
+    env_prefixes = attr.ib(factory=dict)
+
     # The fint set artifacts metadata attached to the shard when running with
     # local build artifacts.
     build_metadata = attr.ib(factory=dict)
@@ -111,6 +114,7 @@ class Shard:
             relative_cwd=jsond.get("relative_cwd", ""),
             tests_json=jsond.get("tests_json", ""),
             botanist_config=jsond.get("botanist_config", ""),
+            env_prefixes=jsond.get("env_prefixes", {}),
             build_metadata=jsond.get("build_metadata", {}),
         )
 
