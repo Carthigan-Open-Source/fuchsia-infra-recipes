@@ -17086,6 +17086,7 @@
         "[START_DIR]/cipd/binutils-gdb/bin"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"

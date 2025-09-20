@@ -26,7 +26,8 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
         try:
             yield
         finally:
-            self._upload_to_resultdb(build_dir)
+            with self.m.context(infra_steps=True):
+                self._upload_to_resultdb(build_dir)
 
     def _upload_to_resultdb(self, build_dir):
         if not self.m.resultdb.enabled:

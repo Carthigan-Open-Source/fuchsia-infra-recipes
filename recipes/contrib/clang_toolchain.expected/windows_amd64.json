@@ -10778,6 +10778,7 @@
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

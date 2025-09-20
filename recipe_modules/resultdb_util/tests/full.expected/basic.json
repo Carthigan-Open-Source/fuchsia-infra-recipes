@@ -195,6 +195,7 @@
       "--json=[START_DIR]/[START_DIR]/r.j",
       "--json=[START_DIR]/[START_DIR]/test/r.j"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "proj:realm"
