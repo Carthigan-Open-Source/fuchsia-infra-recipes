@@ -560,21 +560,26 @@ def RunSteps(
                 ]
             )
 
-        # Enable PGO in native linux builds (exclude cross builds) when two-staged build is enabled.
-        # TODO(https://fxbug.dev/443760766): Re-enable on ARM once the timeout issue is resolved.
         is_instrumented = False
-        if (
-            api.platform.is_linux
-            and api.platform.arch != "arm"
-            and host_triple == target_triple
-            and props.do_2stage
-        ):
-            is_instrumented = True
-            options.extend(
-                [
-                    "-DFUCHSIA_ENABLE_PGO=ON",
-                ]
-            )
+        # Enable PGO if it is a two-stage build.
+        if props.do_2stage:
+            # Enable PGO on native builds.
+            is_native_build = host_triple == target_triple
+
+            # Enable PGO on native x64 Linux and arm64 Mac.
+            # TODO: Re-enable Linux arm64 (https://fxbug.dev/443760766):  Re-enable on Linux arm64 once the hanging issue is resolved.
+            is_supported_platform_arch = (
+                api.platform.is_linux and api.platform.arch == "intel"
+            ) or (api.platform.is_mac and api.platform.arch == "arm")
+
+            if is_native_build and is_supported_platform_arch:
+                is_instrumented = True
+                # Add the PGO flag for the build.
+                options.extend(
+                    [
+                        "-DFUCHSIA_ENABLE_PGO=ON",
+                    ]
+                )
 
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
 
