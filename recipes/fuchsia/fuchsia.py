@@ -56,6 +56,7 @@ from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
+    "fuchsia/bisector",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -591,6 +592,10 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         upload_to_catapult=(
             not tryjob
             and not use_local_build
+            # Don't upload results for bisector-launched builds because the
+            # commits these builds are run on are out-of-order, which is not
+            # supported. See https://fxbug.dev/445994940.
+            and not api.bisector.enabled
             and spec.test.catapult_dashboard_master
             and spec.test.catapult_dashboard_bot
         ),
@@ -781,6 +786,7 @@ def GenTests(api):
         piper_presubmit=False,
         do_not_rebase_patch=False,
         allow_no_tests=False,
+        upload_to_catapult=False,
         **kwargs,
     ):
         test_spec = None
@@ -795,6 +801,12 @@ def GenTests(api):
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 experiments=["use_ffx_strict:50"],
                 allow_no_tests=allow_no_tests,
+                catapult_dashboard_master="catapult_dashboard_master"
+                if upload_to_catapult
+                else "",
+                catapult_dashboard_bot="catapult_dashboard_bot"
+                if upload_to_catapult
+                else "",
             )
         if run_fxt_tests:
             kwargs["fxt_options"] = api.fxt.Options(
@@ -1001,7 +1013,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("successful_build_and_test")
-        + properties(artifact_gcs_bucket="gcs-bucket")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            upload_to_catapult=True,
+            **{
+                "$fuchsia/bisector": {"enabled": True},
+            },
+        )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")
         + test_step_data()
@@ -1013,6 +1031,7 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             local_build_artifacts_cas_digest="12345/123",
             local_build_dir="out/not-default",
+            upload_to_catapult=True,
         )
         + api.step_data(
             "build.read shards",
@@ -1042,6 +1061,7 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
             do_not_rebase_patch=True,
+            upload_to_catapult=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
@@ -1148,7 +1168,7 @@ def GenTests(api):
         outputs = ["out/path/to/output/file"]
         return (
             api.buildbucket_util.test("stop_after_failed_affected", status="FAILURE")
-            + properties(artifact_gcs_bucket="gcs-bucket")
+            + properties(artifact_gcs_bucket="gcs-bucket", upload_to_catapult=True)
             + api.subbuild.child_build_steps(builds=[child_build])
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(

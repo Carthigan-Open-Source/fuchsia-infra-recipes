@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from PB.recipe_modules.fuchsia.bisector.properties import InputProperties
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/builder_state",
@@ -17,3 +19,5 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
+
+PROPERTIES = InputProperties

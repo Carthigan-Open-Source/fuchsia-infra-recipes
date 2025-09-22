@@ -22,6 +22,8 @@
       "@@@STEP_LOG_LINE@properties@      \"swarming_grace_period_secs\": 30,@@@",
       "@@@STEP_LOG_LINE@properties@      \"botanist_grace_period_secs\": 60,@@@",
       "@@@STEP_LOG_LINE@properties@      \"max_attempts\": 1,@@@",
+      "@@@STEP_LOG_LINE@properties@      \"catapult_dashboard_master\": \"catapult_dashboard_master\",@@@",
+      "@@@STEP_LOG_LINE@properties@      \"catapult_dashboard_bot\": \"catapult_dashboard_bot\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"experiments\": [@@@",
       "@@@STEP_LOG_LINE@properties@        \"use_ffx_strict:50\"@@@",
       "@@@STEP_LOG_LINE@properties@      ]@@@",
