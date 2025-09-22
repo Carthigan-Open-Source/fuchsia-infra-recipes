@@ -61,3 +61,8 @@ required-imports = ["from __future__ import annotations"]
 recipe_engine = ["recipe_engine"]
 recipe_modules = ["RECIPE_MODULES"]
 protos = ["PB"]
+
+[tool.pyright]
+venvPath = '.recipe_deps/_venv'
+venv = 'normal'
+extraPaths = ['.recipe_deps/_path']
