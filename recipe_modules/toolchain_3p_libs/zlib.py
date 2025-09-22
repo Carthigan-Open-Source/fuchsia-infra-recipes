@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://fuchsia.googlesource.com/third_party/zlib"
-REVISION = "refs/tags/v1.3.1"
+REVISION = "5a82f71ed1dfc0bec044d9702463dbdf84ea3b71"
 
 
 class Zlib(ExternalProject):
@@ -22,6 +22,7 @@ class Zlib(ExternalProject):
         with self._api.step.nest("zlib"):
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
+            options.append("-DZLIB_BUILD_SHARED=OFF")
             if platform.is_linux or platform.is_fuchsia:
                 options.extend(
                     [
