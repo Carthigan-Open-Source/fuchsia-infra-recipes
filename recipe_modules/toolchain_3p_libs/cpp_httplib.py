@@ -42,7 +42,7 @@ class Cpp_HttpLib(ExternalProject):
                 options.extend(
                     [
                         f"-DZLIB_INCLUDE_DIR={zlib_install_dir / 'include'}",
-                        f"-DZLIB_LIBRARY={zlib_install_dir / 'lib' / ('zlibstatic.lib' if platform.is_win else 'libz.a')}",
+                        f"-DZLIB_LIBRARY={zlib_install_dir / 'lib' / ('zs.lib' if platform.is_win else 'libz.a')}",
                     ]
                 )
             self._api.cmake(

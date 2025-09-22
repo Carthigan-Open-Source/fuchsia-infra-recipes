@@ -468,7 +468,7 @@ def RunSteps(
                 % zlib_install_dir_target.joinpath("include"),
                 "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
                 % zlib_install_dir_target.joinpath(
-                    "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                    "lib", "zs.lib" if api.platform.is_win else "libz.a"
                 ),
                 "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
                 "-D{BOOTSTRAP_}zstd_DIR=%s"
@@ -548,7 +548,7 @@ def RunSteps(
                     "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir_host.joinpath("include"),
                     "-DZLIB_LIBRARY=%s"
                     % zlib_install_dir_host.joinpath(
-                        "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                        "lib", "zs.lib" if api.platform.is_win else "libz.a"
                     ),
                     "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
                     # Note that the LibXml2 spelling has to match the spelling used in

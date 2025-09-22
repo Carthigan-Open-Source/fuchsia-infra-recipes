@@ -312,7 +312,7 @@ def RunSteps(api, props):
             )
             use_zlib_options = [
                 f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host / 'include'}",
-                f"-DZLIB_LIBRARY={zlib_install_dir_host / 'lib' / ('zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+                f"-DZLIB_LIBRARY={zlib_install_dir_host / 'lib' / ('zs.lib' if api.platform.is_win else 'libz.a')}",
             ]
 
         # We only need a host build.

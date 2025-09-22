@@ -2066,8 +2066,7 @@
       "--tags",
       "--jobs",
       "4",
-      "origin",
-      "refs/tags/v1.3.1"
+      "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
@@ -2104,7 +2103,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "5a82f71ed1dfc0bec044d9702463dbdf84ea3b71"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
@@ -2508,6 +2507,9 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "-DZLIB_BUILD_SHARED=OFF",
+      "-DZLIB_BUILD_TESTING=OFF",
+      "-DZLIB_BUILD_SHARED=OFF",
       "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
       "-DCMAKE_C_FLAGS=--target=aarch64-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=aarch64-linux-gnu",

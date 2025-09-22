@@ -206,7 +206,7 @@ def generate_config_toml(args):
         zlib_path = Path(args.zlib_path)
         build_config["ZLIB_INCLUDE_DIR"] = zlib_path / "include"
         build_config["ZLIB_LIBRARY"] = (
-            zlib_path / "lib" / ("zlibstatic.lib" if is_win else "libz.a")
+            zlib_path / "lib" / ("zs.lib" if is_win else "libz.a")
         )
     if args.zstd_path:
         zstd_path = Path(args.zstd_path)

@@ -424,7 +424,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         return [
             "-DLLVM_ENABLE_ZLIB=FORCE_ON",
             f"-DZLIB_INCLUDE_DIR={deps_dir.joinpath('include')}",
-            f"-DZLIB_LIBRARY={deps_dir.joinpath('lib', 'zlibstatic.lib' if is_win else 'libz.a')}",
+            f"-DZLIB_LIBRARY={deps_dir.joinpath('lib', 'zs.lib' if is_win else 'libz.a')}",
         ]
 
     def libxml2_deps_flags(self, deps_dir):
