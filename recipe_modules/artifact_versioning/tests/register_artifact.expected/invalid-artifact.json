@@ -1,13 +1,20 @@
 [
   {
     "cmd": [],
-    "name": "ensure fuchsia/tools/ffx/${platform}"
+    "name": "get artifact metadata: foo-artifact-src"
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/tools/ffx/${platform}.get packages",
+    "name": "get artifact metadata: foo-artifact-src.ensure fuchsia/tools/ffx/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get artifact metadata: foo-artifact-src.ensure fuchsia/tools/ffx/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -22,18 +29,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
+    "name": "get artifact metadata: foo-artifact-src.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/ffx/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
+    "name": "get artifact metadata: foo-artifact-src.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -49,9 +56,9 @@
       "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
+    "name": "get artifact metadata: foo-artifact-src.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -68,9 +75,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
+    "name": "get artifact metadata: foo-artifact-src.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -93,9 +100,20 @@
       "get-version",
       "[CLEANUP]/path/to/foo-artifact-src"
     ],
-    "name": "get artifact metadata",
+    "name": "get artifact metadata: foo-artifact-src.ffx product get-version foo-artifact-src",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "not an assembly artifact: [CLEANUP]/path/to/foo-artifact-src"
+  },
+  {
+    "cmd": [],
+    "name": "validate artifact: foo-artifact-src",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {

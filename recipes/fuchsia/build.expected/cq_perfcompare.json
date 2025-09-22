@@ -5619,16 +5619,23 @@
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.ensure fuchsia/tools/ffx/${platform}",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.ensure fuchsia/tools/ffx/${platform}.get packages",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ensure fuchsia/tools/ffx/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ensure fuchsia/tools/ffx/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5655,18 +5662,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/ffx/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5694,9 +5701,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -5725,9 +5732,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -5762,7 +5769,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata",
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.get artifact metadata: platform_artifacts.ffx product get-version platform_artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.validate artifact: platform_artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5850,6 +5864,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish board to CIPD: foo.get artifact metadata: foo-board",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
       "--machine",
@@ -5870,7 +5891,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish board to CIPD: foo.get artifact metadata",
+    "name": "publish assembly artifacts.publish board to CIPD: foo.get artifact metadata: foo-board.ffx product get-version foo-board",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish board to CIPD: foo.validate artifact: foo-board",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -5958,6 +5986,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product to CIPD: foo.get artifact metadata: foo-product",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
       "--machine",
@@ -5978,7 +6013,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish product to CIPD: foo.get artifact metadata",
+    "name": "publish assembly artifacts.publish product to CIPD: foo.get artifact metadata: foo-product.ffx product get-version foo-product",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product to CIPD: foo.validate artifact: foo-product",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6066,6 +6108,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish board input bundle sets to CIPD: foo.get artifact metadata: foo-bib-set",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
       "--machine",
@@ -6086,7 +6135,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish board input bundle sets to CIPD: foo.get artifact metadata",
+    "name": "publish assembly artifacts.publish board input bundle sets to CIPD: foo.get artifact metadata: foo-bib-set.ffx product get-version foo-bib-set",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish board input bundle sets to CIPD: foo.validate artifact: foo-bib-set",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -6174,6 +6230,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo.get artifact metadata: foo-pib",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/ffx/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ffx",
       "--machine",
@@ -6194,7 +6257,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo.get artifact metadata",
+    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo.get artifact metadata: foo-pib.ffx product get-version foo-pib",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo.validate artifact: foo-pib",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

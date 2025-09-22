@@ -30,7 +30,7 @@ def GenTests(api):
     yield (
         api.test("custom-metadata")
         + api.step_data(
-            "get artifact metadata",
+            "get artifact metadata: artifact-src.ffx product get-version artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -46,7 +46,7 @@ def GenTests(api):
     yield (
         api.test("ffx-get-version-error")
         + api.step_data(
-            "get artifact metadata",
+            "get artifact metadata: artifact-src.ffx product get-version artifact-src",
             stderr=api.raw_io.output_text("Invalid assembly artifact."),
             retcode=1,
         )
@@ -55,7 +55,7 @@ def GenTests(api):
     yield (
         api.test("missing-metadata-key", status="INFRA_FAILURE")
         + api.step_data(
-            "get artifact metadata",
+            "get artifact metadata: artifact-src.ffx product get-version artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {

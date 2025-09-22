@@ -1156,16 +1156,23 @@
   },
   {
     "cmd": [],
-    "name": "register artifact versions.ensure fuchsia/tools/ffx/${platform}",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "register artifact versions.ensure fuchsia/tools/ffx/${platform}.get packages",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ensure fuchsia/tools/ffx/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ensure fuchsia/tools/ffx/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1192,18 +1199,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "register artifact versions.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ensure fuchsia/tools/ffx/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/ffx/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "register artifact versions.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1231,9 +1238,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "register artifact versions.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1262,9 +1269,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "register artifact versions.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ensure fuchsia/tools/ffx/${platform}.install fuchsia/tools/ffx.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1299,7 +1306,28 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "register artifact versions.get artifact metadata",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions.get artifact metadata: path-to-pkg_tmp_1 (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions.validate artifact: path-to-pkg_tmp_1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions.get artifact metadata: path-to-pkg2_tmp_1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1325,9 +1353,24 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "register artifact versions.get artifact metadata (2)",
+    "name": "register artifact versions.get artifact metadata: path-to-pkg2_tmp_1.ffx product get-version path-to-pkg2_tmp_1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions.get artifact metadata: path-to-pkg2_tmp_1 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "register artifact versions.validate artifact: path-to-pkg2_tmp_1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {

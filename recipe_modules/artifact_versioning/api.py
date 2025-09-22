@@ -83,9 +83,14 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         Returns:
             ArtifactMetadata | None: The assembly artifact's metadata, if it exists.
         """
-        ffx_metadata = self._ffx_product_get_version(artifact_src)
+        with self.m.step.nest(
+            f"get artifact metadata: {self.m.path.basename(artifact_src)}"
+        ):
+            ffx_metadata = self._ffx_product_get_version(artifact_src)
+
         # `ffx product get-version` exit code is nonzero so it's not a valid artifact.
         if ffx_metadata is None:
+            self.m.step.empty(f"not an assembly artifact: {artifact_src}")
             return None
 
         # `ffx product get-version` had empty output, which might mean no step data.
@@ -109,26 +114,23 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
     def _ffx_product_get_version(
         self, artifact_src: config_types.Path | str
     ) -> dict[str, str] | None:
-        try:
-            cmd = [
-                self._ffx_tool,
-                "--machine",
-                "json",
-                "product",
-                "get-version",
-                artifact_src,
-            ]
-            raw_metadata = (
-                self.m.step(
-                    "get artifact metadata",
-                    cmd,
-                    stdout=self.m.raw_io.output_text(),
-                ).stdout.strip()
-                or "{}"
-            )
-        except self.m.step.StepFailure:
+        cmd = [
+            self._ffx_tool,
+            "--machine",
+            "json",
+            "product",
+            "get-version",
+            artifact_src,
+        ]
+        step = self.m.step(
+            f"ffx product get-version {self.m.path.basename(artifact_src)}",
+            cmd,
+            stdout=self.m.raw_io.output_text(),
+            ok_ret=(0, 1),
+        )
+        if step.exc_result.retcode:
             return None
-        return self.m.json.loads(raw_metadata)
+        return self.m.json.loads(step.stdout.strip() or "{}")
 
     def register_artifact_preflight(
         self,
@@ -166,31 +168,34 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             ),
         )
 
-        if not artifact:
-            raise self.m.step.InfraFailure(
-                f"Invalid assembly artifact path: {artifact_src}"
-            )
+        with self.m.step.nest(
+            f"validate artifact: {self.m.path.basename(artifact_src)}"
+        ):
+            if not artifact:
+                raise self.m.step.InfraFailure(
+                    f"Invalid assembly artifact path: {artifact_src}"
+                )
 
-        if artifact.repository != repository:
-            raise self.m.step.InfraFailure(
-                "The repository id specified for the assembly artifact must match the artifact's "
-                + f'metadata!\nExpected repository: "{repository}"\n'
-                + f"Actual metadata: {repr(artifact)}"
-            )
+            if artifact.repository != repository:
+                raise self.m.step.InfraFailure(
+                    "The repository id specified for the assembly artifact must match the "
+                    + f'artifact\'s metadata!\nExpected repository: "{repository}"\n'
+                    + f"Actual metadata: {repr(artifact)}"
+                )
 
-        previous_artifact_src = self._preflighted_artifact_name_to_path.get(
-            artifact.name
-        )
-        if previous_artifact_src:
-            raise self.m.step.InfraFailure(
-                f"The artifact {artifact.name} has already been preflighted.\n"
-                + "This probably means there are 2 artifacts with the same name, which might lead "
-                + f'to an upstream collision.\nFirst artifact path: "{previous_artifact_src}"\n'
-                + f'Second artifact path: "{artifact_src}"'
+            previous_artifact_src = self._preflighted_artifact_name_to_path.get(
+                artifact.name
             )
-        self._preflighted_artifact_name_to_path[artifact.name] = artifact_src
+            if previous_artifact_src:
+                raise self.m.step.InfraFailure(
+                    f"The artifact {artifact.name} has already been preflighted.\nThis probably "
+                    + "means there are 2 artifacts with the same name, which might lead to an "
+                    + f'upstream collision.\nFirst artifact path: "{previous_artifact_src}"\n'
+                    + f'Second artifact path: "{artifact_src}"'
+                )
+            self._preflighted_artifact_name_to_path[artifact.name] = artifact_src
 
-        return artifact
+            return artifact
 
     def register_artifact(
         self,
@@ -249,7 +254,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             artifact.name,
             f"{artifact_dest}@{artifact_tag}",
         ]
-        return self.m.step("register versioned artifact with update server", args)
+        return self.m.step(f"register artifact: {artifact.name}@{version}", args)
 
     @property
     def _artifact_versioning_tool(self) -> config_types.Path:

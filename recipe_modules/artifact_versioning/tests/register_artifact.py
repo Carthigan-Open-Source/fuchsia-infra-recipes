@@ -41,7 +41,7 @@ def RunSteps(api):
 
 def GenTests(api):
     first_artifact_metadata = api.step_data(
-        "get artifact metadata",
+        "get artifact metadata: foo-artifact-src.ffx product get-version foo-artifact-src",
         api.raw_io.stream_output_text(
             """
             {
@@ -58,7 +58,7 @@ def GenTests(api):
     yield (
         api.test("invalid-artifact", status="INFRA_FAILURE")
         + api.step_data(
-            "get artifact metadata",
+            "get artifact metadata: foo-artifact-src.ffx product get-version foo-artifact-src",
             stderr=api.raw_io.output_text("Invalid assembly artifact."),
             retcode=1,
         )
@@ -67,7 +67,7 @@ def GenTests(api):
     yield (
         api.test("mismatched-repository", status="INFRA_FAILURE")
         + api.step_data(
-            "get artifact metadata",
+            "get artifact metadata: foo-artifact-src.ffx product get-version foo-artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -84,7 +84,7 @@ def GenTests(api):
         api.test("mismatched-repository-preflight", status="INFRA_FAILURE")
         + first_artifact_metadata
         + api.step_data(
-            "get artifact metadata (2)",
+            "get artifact metadata: bar-artifact-src.ffx product get-version bar-artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -100,7 +100,7 @@ def GenTests(api):
     yield (
         api.test("mismatched-version", status="INFRA_FAILURE")
         + api.step_data(
-            "get artifact metadata",
+            "get artifact metadata: foo-artifact-src.ffx product get-version foo-artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -118,7 +118,7 @@ def GenTests(api):
         api.test("arbitrary-version-preflight")
         + first_artifact_metadata
         + api.step_data(
-            "get artifact metadata (2)",
+            "get artifact metadata: bar-artifact-src.ffx product get-version bar-artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -135,7 +135,7 @@ def GenTests(api):
         api.test("conflicting-artifact-preflight", status="INFRA_FAILURE")
         + first_artifact_metadata
         + api.step_data(
-            "get artifact metadata (2)",
+            "get artifact metadata: bar-artifact-src.ffx product get-version bar-artifact-src",
             api.raw_io.stream_output_text(
                 """
                 {

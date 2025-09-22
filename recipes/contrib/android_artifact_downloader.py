@@ -504,7 +504,7 @@ def GenTests(api):
         api.buildbucket_util.test("dry_run")
         + properties(dry_run=True)
         + api.step_data(
-            "register artifact versions.get artifact metadata",
+            "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -523,7 +523,7 @@ def GenTests(api):
         )
         + properties(dry_run=True)
         + api.step_data(
-            "register artifact versions.get artifact metadata",
+            "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -535,7 +535,7 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "register artifact versions.get artifact metadata (2)",
+            "register artifact versions.get artifact metadata: path-to-pkg2_tmp_1.ffx product get-version path-to-pkg2_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -587,7 +587,7 @@ def GenTests(api):
             api.cipd.example_search("path/to/pkg", []),
         )
         + api.step_data(
-            "report version history.get artifact metadata",
+            "report version history.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -613,12 +613,12 @@ def GenTests(api):
             api.cipd.example_search("path/to/pkg", []),
         )
         + api.step_data(
-            "report version history.get artifact metadata",
+            "report version history.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
             stderr=api.raw_io.output_text("Invalid assembly artifact."),
             retcode=1,
         )
         + api.step_data(
-            "report version history.get artifact metadata (2)",
+            "report version history.get artifact metadata: path-to-pkg2_tmp_1.ffx product get-version path-to-pkg2_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -648,7 +648,7 @@ def GenTests(api):
             api.cipd.example_search("path/to/pkg", []),
         )
         + api.step_data(
-            "report version history.get artifact metadata",
+            "report version history.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -660,7 +660,7 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "report version history.get artifact metadata (2)",
+            "report version history.get artifact metadata: path-to-pkg2_tmp_1.ffx product get-version path-to-pkg2_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -700,7 +700,7 @@ def GenTests(api):
             api.cipd.example_search("path/to/pkg", []),
         )
         + api.step_data(
-            "report version history.get artifact metadata",
+            "report version history.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
@@ -712,7 +712,7 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "report version history.get artifact metadata (2)",
+            "report version history.get artifact metadata: path-to-pkg2_tmp_1.ffx product get-version path-to-pkg2_tmp_1",
             api.raw_io.stream_output_text(
                 """
                 {
