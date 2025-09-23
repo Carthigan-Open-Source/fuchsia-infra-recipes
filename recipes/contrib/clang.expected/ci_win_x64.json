@@ -2576,9 +2576,9 @@
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
       "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
       "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DZLIB_BUILD_SHARED=OFF",
       "-DZLIB_BUILD_TESTING=OFF",
-      "-DZLIB_BUILD_SHARED=OFF",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"
@@ -3833,8 +3833,8 @@
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
       "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
       "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
-      "-DZSTD_BUILD_SHARED=OFF",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "-DZSTD_BUILD_SHARED=OFF",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-pc-windows-msvc",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-pc-windows-msvc"

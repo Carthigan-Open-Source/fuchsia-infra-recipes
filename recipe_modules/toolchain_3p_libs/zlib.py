@@ -24,13 +24,13 @@ class Zlib(ExternalProject):
             options.extend(cmake_extra_args)
             options.extend(
                 [
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     "-DZLIB_BUILD_SHARED=OFF",
                     # Prevent building zlib test on Windows.
                     # The test coverage feature causing missing symbols issues.
                     "-DZLIB_BUILD_TESTING=OFF",
                 ]
             )
-            options.append("-DZLIB_BUILD_SHARED=OFF")
             if platform.is_linux or platform.is_fuchsia:
                 options.extend(
                     [

@@ -23,9 +23,8 @@ class Zstd(ExternalProject):
             options.extend(cmake_extra_args)
             options.extend(
                 [
-                    "-DZSTD_BUILD_SHARED=OFF",
-                    # TODO: once we no longer build libLTO, we can drop this
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    "-DZSTD_BUILD_SHARED=OFF",
                 ]
             )
             return super()._build(
