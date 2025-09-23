@@ -87,16 +87,11 @@ message InputProperties {
   // External testing options.
   recipe_modules.fuchsia.fxt.Options fxt_options = 12;
 
-  // Whether to relocate image archives.
-  // TODO(fxbug.dev/127210): Delete after archives are no longer necessary to
-  // build and distribute.
-  bool relocate_image_archives = 13;
-
   // Whether to allow running against CLs in repos that aren't included in the
   // checkout. This is useful for builders that trigger companion image builders
   // that use different checkouts.
-  bool allow_skipping_patch = 14;
+  bool allow_skipping_patch = 13;
 
   // The name of the bazel sdk to use.
-  string bazel_sdk_name = 15;
+  string bazel_sdk_name = 14;
 }

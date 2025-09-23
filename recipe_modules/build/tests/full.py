@@ -136,8 +136,6 @@ def RunSteps(
         )
     build_results.report_zbi_size()
 
-    build_results.upload(gcs_bucket=gcs_bucket)
-
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         "create test shards",

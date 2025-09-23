@@ -90,7 +90,7 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     spec = props.spec
-    api.fuchsia.setup(spec)
+    api.fuchsia.setup()
 
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
@@ -825,7 +825,6 @@ def GenTests(api):
                 ),
                 build=Fuchsia.Build(
                     run_tests=run_tests,
-                    upload_results=bool(artifact_gcs_bucket),
                 ),
                 test=test_spec,
                 artifact_gcs_bucket=artifact_gcs_bucket,

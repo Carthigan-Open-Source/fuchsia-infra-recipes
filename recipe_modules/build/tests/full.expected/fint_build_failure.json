@@ -3173,13 +3173,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_images\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"zircon-a\",@@@",

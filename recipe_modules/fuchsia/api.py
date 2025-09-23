@@ -10,7 +10,7 @@ from recipe_engine import recipe_api
 
 
 class FuchsiaApi(recipe_api.RecipeApi):
-    def setup(self, spec):
+    def setup(self):
         """Runs common setup logic for recipes that build fuchsia."""
         with self.m.step.nest("input properties") as presentation:
             properties = collections.OrderedDict(
@@ -28,7 +28,3 @@ class FuchsiaApi(recipe_api.RecipeApi):
             presentation.logs["properties"] = self.m.json.dumps(
                 properties, indent=2, sort_keys=False
             )
-
-            # The following tools depend on this property:
-            # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
-            presentation.properties["gcs_bucket"] = spec.gcs_bucket

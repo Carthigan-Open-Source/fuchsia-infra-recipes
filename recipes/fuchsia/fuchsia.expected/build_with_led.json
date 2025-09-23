@@ -64,8 +64,7 @@
       "@@@STEP_LOG_LINE@properties@    \"led_run_id\": \"led/user_example.com/abc123\"@@@",
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
-      "@@@STEP_LOG_END@properties@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
+      "@@@STEP_LOG_END@properties@@@"
     ]
   },
   {

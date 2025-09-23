@@ -27,40 +27,36 @@ message Fuchsia {
   // How to test Fuchsia. See Test docs.
   Test test = 3;
 
-  // The GCS bucket to upload results to.
-  // TODO(fxbug.dev/65086): Delete in favor of artifact_gcs_bucket.
-  string gcs_bucket = 4;
-
   // The GCS bucket to upload build artifacts to.
-  string artifact_gcs_bucket = 5;
+  string artifact_gcs_bucket = 4;
 
   // The CIPD package path to release the platform artifacts specified in the
   // `platform_artifacts.json` build API module.
   // No upload will happen if this is empty.
-  string platform_artifacts_cipd_path = 6;
+  string platform_artifacts_cipd_path = 5;
 
   // The CIPD package base prefix to release all boards specified in the
   // `boards.json` build API module. No upload will happen if this is empty.
-  string board_cipd_prefix = 7;
+  string board_cipd_prefix = 6;
 
   // The CIPD package base prefix to release all partition configs specified in
   // the `partitions.json` build API module.
   // No upload will happen if this is empty.
-  string partitions_cipd_prefix = 8;
+  string partitions_cipd_prefix = 7;
 
   // The CIPD package base prefix to release all board input bundle sets
   // specified in the `board_input_bundle_sets.json` build API module. No upload
   // will happen if this is empty.
-  string board_input_bundle_set_cipd_prefix = 9;
+  string board_input_bundle_set_cipd_prefix = 8;
 
   // The CIPD package base prefix to release all product input bundles
   // specified in the `product_input_bundles.json` build API module. No upload
   // will happen if this is empty.
-  string product_input_bundle_cipd_prefix = 10;
+  string product_input_bundle_cipd_prefix = 9;
 
   // The CIPD package base prefix to release all products specified in the
   // `products.json` build API module. No upload will happen if this is empty.
-  string product_cipd_prefix = 11;
+  string product_cipd_prefix = 10;
 
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
@@ -111,49 +107,45 @@ message Fuchsia {
     // Whether build is an SDK subbuild.
     bool sdk_subbuild = 3;
 
-    // Whether or not to upload build results to cloud storage.
-    // If true, gcs_bucket must be set.
-    bool upload_results = 4;
-
     // Whether to sign the artifacts.
-    bool sign_artifacts = 5;
+    bool sign_artifacts = 4;
 
     // How long to wait until timing out `fint build`.
-    int32 timeout_secs = 6;
+    int32 timeout_secs = 5;
 
     // Whether to perform an incremental build.
     // TODO(olivernewman): This field no longer affects the behavior of the
     // `build` recipe module, only the `checkout` recipe module. Replace it with
     // an appropriately named `Checkout` field.
-    bool incremental = 7;
+    bool incremental = 6;
 
     // CI bucket of the builder to use for size diffing. This field controls
     // whether a size diff will be computed.
-    string size_diff_ci_bucket = 8;
+    string size_diff_ci_bucket = 7;
 
     // CI builder name of the builder to use for size diffing. This can be set
     // to override the default of using the current builder's name.
-    string size_diff_ci_builder = 9;
+    string size_diff_ci_builder = 8;
 
     // The review label to use for size creep exemption. This field controls
     // whether size creep budgets are enforced.
-    string size_creep_label = 10;
+    string size_creep_label = 9;
 
     // The CIPD package to which assembly inputs should be uploaded. No upload
     // will happen if this is empty.
-    string assembly_artifacts_cipd_package = 11;
+    string assembly_artifacts_cipd_package = 10;
 
     // Whether to send binary size report to Gerrit and BigQuery.
-    bool report_binary_sizes = 12;
+    bool report_binary_sizes = 11;
 
     // Whether to enforce size budgets.
-    bool check_size_budgets = 13;
+    bool check_size_budgets = 12;
 
     // Whether to run builds in a sandbox.
-    bool enable_sandboxing = 14;
+    bool enable_sandboxing = 13;
 
     // The name of the bazel sdk to use.
-    string bazel_sdk_name = 15;
+    string bazel_sdk_name = 14;
   }
 
   // Describes how to test Fuchsia.

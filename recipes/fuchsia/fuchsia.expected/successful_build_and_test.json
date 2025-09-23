@@ -11,8 +11,7 @@
       "@@@STEP_LOG_LINE@properties@      \"remote\": \"remote\"@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
-      "@@@STEP_LOG_LINE@properties@      \"run_tests\": true,@@@",
-      "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
+      "@@@STEP_LOG_LINE@properties@      \"run_tests\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"test\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"pool\": \"fuchsia.tests\",@@@",
@@ -68,8 +67,7 @@
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
-      "@@@STEP_LOG_END@properties@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
+      "@@@STEP_LOG_END@properties@@@"
     ]
   },
   {

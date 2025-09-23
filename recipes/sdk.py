@@ -205,9 +205,7 @@ def RunSteps(api, props):
             )
         pbv2_path = run_companion_image_steps(
             api,
-            props,
             companion_image_builds,
-            sdk_id,
             package_overrides,
         )
 
@@ -314,9 +312,7 @@ def run_rules_fuchsia_steps(api, sdk_build):
 
 def run_companion_image_steps(
     api,
-    props,
     companion_image_builds,
-    sdk_id,
     package_overrides,
 ):
     for b in companion_image_builds.values():
@@ -350,31 +346,6 @@ def run_companion_image_steps(
             out_dir=pbv2_dir,
         )
         pbv2_path = pbv2_dir / PRODUCT_BUNDLES_JSON
-
-    if props.relocate_image_archives:
-        # Relocate the image archives into a well-known layout based on the
-        # SDK ID. Requires that the (deprecated) archives are published to GCS.
-        # TODO(fxbug.dev/127210): Remove once all users are migrated to PBv2.
-        with api.step.nest("relocate companion image archives"):
-            for b in companion_image_builds.values():
-                image_name = next(
-                    image.name
-                    for image in props.companion_images
-                    if image.builder == b.build_proto.builder.builder
-                )
-                # HACK: Only smart product images still require build archives
-                # to be uploaded.
-                if "smart" not in image_name:
-                    continue
-                src_bucket = api.subbuild.get_property(b.build_proto, "gcs_bucket")
-                src_bucket = src_bucket.strip('"')
-                api.gsutil.copy(
-                    src_bucket=src_bucket,
-                    src=f"builds/{b.build_proto.id}/build-archive.tgz",
-                    dst_bucket=props.gcs_bucket,
-                    dst=f"development/{sdk_id}/images/{image_name}.tgz",
-                    link_name=f"{image_name} build-archive",
-                )
 
     return pbv2_path
 
@@ -807,7 +778,6 @@ def GenTests(api):
         + properties(
             is_release_version=True,
             companion_images=companion_images,
-            relocate_image_archives=True,
             ref_settings=ref_settings,
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)

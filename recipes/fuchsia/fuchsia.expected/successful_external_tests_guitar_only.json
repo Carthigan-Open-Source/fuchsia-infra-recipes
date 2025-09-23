@@ -19,9 +19,7 @@
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"manifest\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"remote\": \"remote\"@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
-      "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
-      "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
-      "@@@STEP_LOG_LINE@properties@    },@@@",
+      "@@@STEP_LOG_LINE@properties@    \"build\": {},@@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"gcs-bucket\"@@@",
       "@@@STEP_LOG_LINE@properties@  },@@@",
       "@@@STEP_LOG_LINE@properties@  \"$recipe_engine/buildbucket\": {@@@",
@@ -61,8 +59,7 @@
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
-      "@@@STEP_LOG_END@properties@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
+      "@@@STEP_LOG_END@properties@@@"
     ]
   },
   {

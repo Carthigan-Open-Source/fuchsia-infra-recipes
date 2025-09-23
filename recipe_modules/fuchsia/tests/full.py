@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/fuchsia",
@@ -13,7 +11,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.fuchsia.setup(Fuchsia())
+    api.fuchsia.setup()
 
 
 def GenTests(api):

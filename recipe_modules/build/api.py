@@ -813,27 +813,6 @@ class _FuchsiaBuildResults:
                 self.tool("ffx-assembly"),
             )
 
-    def upload(self, gcs_bucket, namespace=None):
-        """Uploads artifacts from the build to Google Cloud Storage.
-
-        Args:
-            gcs_bucket (str): GCS bucket name to upload build results to.
-            namespace (str|None): A unique namespace for the GCS upload
-                location; if None, the current build's ID is used.
-        """
-        assert gcs_bucket
-        with self._api.step.nest("upload build results"):
-            for archive in self.archives:
-                path = self.build_dir / archive["path"]
-
-                # Upload the archive
-                self._api.gsutil.upload_namespaced_file(
-                    source=path,
-                    bucket=gcs_bucket,
-                    subpath=self._api.path.basename(path),
-                    namespace=namespace,
-                )
-
 
 @attr.s(frozen=True)
 class _GNResults:

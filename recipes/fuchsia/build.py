@@ -65,7 +65,7 @@ def RunSteps(api, props):
             presentation.links[props.parent_id] = parent_build_url(api, props.parent_id)
 
     spec = props.spec
-    api.fuchsia.setup(spec)
+    api.fuchsia.setup()
 
     bb_input = api.buildbucket.build.input
 
@@ -216,9 +216,6 @@ def run_build_steps(
     cipd_ref,
     without_cl,
 ):
-    if spec.build.upload_results:
-        assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
-
     build_results = api.build.with_options(
         checkout,
         spec.build.fint_params_path,
@@ -265,10 +262,6 @@ def run_build_steps(
     # is False; initialize them here so we can do that.
     affected_tests = []
     affected_tests_max_attempts = 0
-
-    if spec.build.upload_results:
-        assert spec.gcs_bucket
-        build_results.upload(gcs_bucket=spec.gcs_bucket, namespace=upload_namespace)
 
     if spec.build.run_tests and not without_cl:
         build_results.report_zbi_size()
@@ -873,7 +866,6 @@ def GenTests(api):
     def properties(
         sdk_subbuild=False,
         run_tests=True,
-        gcs_bucket=None,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
         max_attempts_per_test=0,
@@ -926,7 +918,6 @@ def GenTests(api):
                 build=Fuchsia.Build(
                     run_tests=run_tests,
                     sdk_subbuild=sdk_subbuild,
-                    upload_results=bool(gcs_bucket),
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     report_binary_sizes=True,
@@ -937,7 +928,6 @@ def GenTests(api):
                     enable_sandboxing=True,
                 ),
                 test=test_spec,
-                gcs_bucket=gcs_bucket,
                 artifact_gcs_bucket="fuchsia-infra-artifacts",
                 platform_artifacts_cipd_path="fuchsia/assembly/platform/foo-arch",
                 board_cipd_prefix="fuchsia/assembly/boards",
@@ -980,7 +970,6 @@ def GenTests(api):
     yield (
         test("default", tryjob=False, experiments=["use_ffx_test"])
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             product_bundle_override="other_product.board",
         )
@@ -990,9 +979,7 @@ def GenTests(api):
 
     yield (
         test("non_numeric_parent_id", tryjob=False)
-        + properties(
-            parent_id="not-a-number", gcs_bucket="fuchsia-infra", run_tests=True
-        )
+        + properties(parent_id="not-a-number", run_tests=True)
         + api.build.create_shards()
     )
 
@@ -1006,7 +993,6 @@ def GenTests(api):
     yield (
         test("catapult_dashboard_upload_enabled", tryjob=False)
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             catapult_dashboard_master="example.fuchsia.global.ci",
             catapult_dashboard_bot="example-core.x64-nuc",
@@ -1017,7 +1003,6 @@ def GenTests(api):
     yield (
         test("default_cq", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra",
             size_diff_ci_bucket="ci",
             size_creep_label="Size-Review",
             run_tests=True,
@@ -1066,7 +1051,6 @@ def GenTests(api):
     yield (
         test("collect_absolute_coverage", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             skip_unaffected_tests=True,
             coverage_collection=CoverageCollectionType.FULL,
@@ -1077,7 +1061,6 @@ def GenTests(api):
     yield (
         test("collect_selective_coverage", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             skip_unaffected_tests=True,
             coverage_collection=CoverageCollectionType.SELECTIVE,
@@ -1091,7 +1074,6 @@ def GenTests(api):
     yield (
         test("default_cq_no_affected_retry_task_on_test_failure", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             # This field will be ignored if no affected tests are detected.
             max_attempts_per_test=5,
@@ -1105,7 +1087,6 @@ def GenTests(api):
     yield (
         test("skip_if_unaffected", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra",
             skip_unaffected_tests=True,
         )
         + api.build.fint_set_artifacts(skip_build=True, metadata=fint_set_metadata())
@@ -1113,7 +1094,7 @@ def GenTests(api):
 
     yield (
         test("affected_tests_no_work", tryjob=True)
-        + properties(gcs_bucket="fuchsia-infra", skip_unaffected_tests=True)
+        + properties(skip_unaffected_tests=True)
         + api.build.fint_build_artifacts(build_not_affected=True)
     )
 
@@ -1210,7 +1191,6 @@ def GenTests(api):
             repo="third_party/example_repo",
         )
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             max_attempts_per_test=5,
             perfcompare=True,
@@ -1222,7 +1202,6 @@ def GenTests(api):
     yield (
         test("test_on_gce", tryjob=False)
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=True,
             gce_mediator=Fuchsia.Test.GCEMediator(
                 endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
@@ -1235,7 +1214,6 @@ def GenTests(api):
     yield (
         test("failed_build_cq", tryjob=True, status="FAILURE")
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=False,
             do_not_rebase_patch=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
@@ -1257,7 +1235,6 @@ def GenTests(api):
     yield (
         test("failed_build_cq_no_rebase", tryjob=True, status="FAILURE")
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=False,
             do_not_rebase_patch=True,
         )
@@ -1266,9 +1243,7 @@ def GenTests(api):
 
     yield (
         test("skip_if_no_tests_and_fail", tryjob=True, status="FAILURE")
-        + properties(
-            gcs_bucket="fuchsia-infra",
-        )
+        + properties()
         + api.step_data(
             "build.read testsharder params",
             api.raw_io.output_text('environment_tags: "value"'),
@@ -1278,7 +1253,6 @@ def GenTests(api):
     yield (
         test("skip_if_no_tests_and_pass", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra",
             allow_no_tests=True,
         )
         + api.step_data(
@@ -1290,7 +1264,6 @@ def GenTests(api):
     yield (
         test("upstream_version_already_declared", tryjob=False)
         + properties(
-            gcs_bucket="fuchsia-infra",
             run_tests=False,
             is_release_version=True,
         )

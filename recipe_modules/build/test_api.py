@@ -72,9 +72,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     def fint_build_artifacts_proto(self, **kwargs):
         final_kwargs = {
-            "built_archives": [
-                {"name": "archive", "path": "build-archive.tgz", "type": "tgz"},
-            ],
             "built_images": [
                 {"name": "zircon-a", "type": "zbi", "path": "fuchsia.zbi"}
             ],

@@ -1943,18 +1943,18 @@
   },
   {
     "cmd": [],
-    "name": "relocate companion image archives"
+    "name": "upload core SDK"
   },
   {
     "cmd": [],
-    "name": "relocate companion image archives.ensure infra/3pp/tools/gsutil",
+    "name": "upload core SDK.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "relocate companion image archives.ensure infra/3pp/tools/gsutil.get packages",
+    "name": "upload core SDK.ensure infra/3pp/tools/gsutil.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1983,7 +1983,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "relocate companion image archives.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
+    "name": "upload core SDK.ensure infra/3pp/tools/gsutil.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/gsutil version:pinned-version@@@",
@@ -1992,7 +1992,7 @@
   },
   {
     "cmd": [],
-    "name": "relocate companion image archives.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
+    "name": "upload core SDK.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2022,7 +2022,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "relocate companion image archives.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
+    "name": "upload core SDK.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2053,7 +2053,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "relocate companion image archives.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
+    "name": "upload core SDK.ensure infra/3pp/tools/gsutil.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2068,38 +2068,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://###BUCKET###/builds/123456789/build-archive.tgz",
-      "gs://fuchsia/development/0.20191018.0.1/images/smart_image.tgz"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "relocate companion image archives.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@smart_image build-archive@https://storage.cloud.google.com/fuchsia/development/0.20191018.0.1/images/smart_image.tgz@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload core SDK"
   },
   {
     "cmd": [

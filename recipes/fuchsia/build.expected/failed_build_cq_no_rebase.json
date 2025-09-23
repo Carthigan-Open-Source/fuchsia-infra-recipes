@@ -22,13 +22,11 @@
       "@@@STEP_LOG_LINE@properties@    },@@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\",@@@",
-      "@@@STEP_LOG_LINE@properties@      \"upload_results\": true,@@@",
       "@@@STEP_LOG_LINE@properties@      \"assembly_artifacts_cipd_package\": \"fuchsia/assembly-inputs/core.x64\",@@@",
       "@@@STEP_LOG_LINE@properties@      \"report_binary_sizes\": true,@@@",
       "@@@STEP_LOG_LINE@properties@      \"check_size_budgets\": true,@@@",
       "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
       "@@@STEP_LOG_LINE@properties@    },@@@",
-      "@@@STEP_LOG_LINE@properties@    \"gcs_bucket\": \"fuchsia-infra\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"platform_artifacts_cipd_path\": \"fuchsia/assembly/platform/foo-arch\",@@@",
       "@@@STEP_LOG_LINE@properties@    \"board_cipd_prefix\": \"fuchsia/assembly/boards\",@@@",
@@ -82,8 +80,7 @@
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
-      "@@@STEP_LOG_END@properties@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"fuchsia-infra\"@@@"
+      "@@@STEP_LOG_END@properties@@@"
     ]
   },
   {
@@ -4899,13 +4896,6 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_archives\": [@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_images\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
