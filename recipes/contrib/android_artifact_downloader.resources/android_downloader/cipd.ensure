@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-turquoise_internal/infra/android-build-downloader/${platform} git_revision:ffe3b722815b67bd0daa3a07d054fe4ffe7b709f
+turquoise_internal/infra/android-build-downloader/${platform} git_revision:88352df8ebd29f3d4fe88bd6ffbb3097cc50d63c
