@@ -12,7 +12,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
 
-from RECIPE_MODULES.fuchsia.validate_lucicfg import (
+from RECIPE_MODULES.fuchsia.validate_lucicfg.test_api import (
     CQ_BUILDERS_DELETED_MSG,
     NEW_BUILDERS_IN_CQ_MSG,
 )

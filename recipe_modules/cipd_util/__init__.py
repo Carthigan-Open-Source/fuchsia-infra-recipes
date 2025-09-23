@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -13,3 +15,5 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/step",
 ]
+
+API = _api.CIPDUtilApi

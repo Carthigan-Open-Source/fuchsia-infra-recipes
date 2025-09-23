@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/builder_state",
     "fuchsia/gerrit",
@@ -20,3 +23,6 @@ DEPS = [
     "recipe_engine/time",
     "recipe_engine/url",
 ]
+
+API = _api.GerritAutoSubmitApi
+TEST_API = _test_api.GerritAutoSubmitTestApi

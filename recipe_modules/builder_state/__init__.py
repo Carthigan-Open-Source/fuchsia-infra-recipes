@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.builder_state.properties import InputProperties
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/json",
@@ -13,3 +16,6 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+API = _api.BuilderStateApi
+TEST_API = _test_api.BuilderStateTestApi

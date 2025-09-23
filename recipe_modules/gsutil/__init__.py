@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/python3",
@@ -14,3 +16,5 @@ DEPS = [
     "recipe_engine/time",
     "recipe_engine/url",
 ]
+
+API = _api.GSUtilApi

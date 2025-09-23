@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -16,3 +19,6 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
+
+API = _api.PresubmitUtilApi
+TEST_API = _test_api.PresubmitUtilTestApi

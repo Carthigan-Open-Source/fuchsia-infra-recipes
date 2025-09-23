@@ -4,8 +4,12 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/gsutil",
     "recipe_engine/step",
 ]
+
+API = _api.ArtifactsApi

@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.recipe_testing.properties import InputProperties
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
@@ -26,3 +29,6 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+API = _api.RecipeTestingApi
+TEST_API = _test_api.RecipeTestingTestApi

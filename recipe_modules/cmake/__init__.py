@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/ninja",
@@ -13,3 +15,5 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/step",
 ]
+
+API = _api.CMakeApi

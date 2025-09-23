@@ -4,8 +4,14 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "recipe_engine/json",
     "recipe_engine/step",
 ]
+
+API = _api.FxtApi
+TEST_API = _test_api.FxtTestApi

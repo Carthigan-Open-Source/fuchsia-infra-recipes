@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/utils",
     "recipe_engine/context",
@@ -11,3 +14,6 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
+
+API = _api.RetrySwarmingApi
+TEST_API = _test_api.FuchsiaSwarmingRetryTestApi

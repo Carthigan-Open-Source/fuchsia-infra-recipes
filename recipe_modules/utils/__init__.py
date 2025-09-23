@@ -9,6 +9,8 @@ import datetime
 import functools
 import operator
 
+from . import api as _api
+
 DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
@@ -88,3 +90,6 @@ def nice_duration(duration: int | datetime.timedelta) -> str:
         divisor /= unit_size
 
     return " ".join(result_parts)
+
+
+API = _api.UtilsApi

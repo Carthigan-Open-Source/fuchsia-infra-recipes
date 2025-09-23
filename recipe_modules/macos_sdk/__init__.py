@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.macos_sdk.properties import InputProperties
 
+from . import api as _api
+
 DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -20,3 +22,5 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+API = _api.MacOSSDKApi

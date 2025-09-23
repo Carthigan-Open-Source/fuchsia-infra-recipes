@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/docker",
     "fuchsia/gsutil",
@@ -14,3 +17,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/step",
 ]
+
+API = _api.KytheApi
+TEST_API = _test_api.KytheTestApi

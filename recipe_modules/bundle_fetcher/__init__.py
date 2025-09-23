@@ -4,7 +4,11 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "recipe_engine/step",
 ]
+
+API = _api.BundleFetcherApi

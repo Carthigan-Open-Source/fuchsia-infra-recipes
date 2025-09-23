@@ -9,10 +9,17 @@ from recipe_engine import recipe_test_api
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.recipe_modules.fuchsia.validate_lucicfg.options import Options
 
-from RECIPE_MODULES.fuchsia.validate_lucicfg import (
-    CQ_BUILDERS_DELETED_MSG,
-    NEW_BUILDERS_IN_CQ_MSG,
-)
+NEW_BUILDERS_IN_CQ_MSG = """\
+The following builder(s) are referenced in commit-queue.cfg but aren't yet
+known to Buildbucket. Create the builder(s) in a separate change before adding
+them to commit-queue.cfg.
+"""
+
+CQ_BUILDERS_DELETED_MSG = """\
+The following builder(s) are running in CQ but missing from
+cr-buildbucket.cfg. Remove the builder(s) from CQ in a separate change before
+deleting them.
+"""
 
 
 class ValidateLucicfgTestApi(recipe_test_api.RecipeTestApi):

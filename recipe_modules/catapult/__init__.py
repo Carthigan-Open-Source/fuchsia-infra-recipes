@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "recipe_engine/context",
@@ -11,3 +13,5 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/step",
 ]
+
+API = _api.CatapultApi

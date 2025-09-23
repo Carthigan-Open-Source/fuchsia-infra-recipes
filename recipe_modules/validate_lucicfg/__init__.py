@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "recipe_engine/cipd",
@@ -16,14 +19,5 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-NEW_BUILDERS_IN_CQ_MSG = """\
-The following builder(s) are referenced in commit-queue.cfg but aren't yet
-known to Buildbucket. Create the builder(s) in a separate change before adding
-them to commit-queue.cfg.
-"""
-
-CQ_BUILDERS_DELETED_MSG = """\
-The following builder(s) are running in CQ but missing from
-cr-buildbucket.cfg. Remove the builder(s) from CQ in a separate change before
-deleting them.
-"""
+API = _api.ValidateLucicfgApi
+TEST_API = _test_api.ValidateLucicfgTestApi

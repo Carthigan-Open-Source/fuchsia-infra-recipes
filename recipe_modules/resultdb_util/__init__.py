@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -11,3 +13,5 @@ DEPS = [
     "recipe_engine/resultdb",
     "recipe_engine/step",
 ]
+
+API = _api.ResultDBUtilApi

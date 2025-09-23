@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
@@ -20,3 +22,5 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/tricium",
 ]
+
+API = _api.TriciumAnalyzeApi

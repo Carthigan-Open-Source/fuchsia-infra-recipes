@@ -4,7 +4,11 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
 ]
+
+API = _api.ZstdApi

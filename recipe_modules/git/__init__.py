@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -18,3 +21,6 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+API = _api.GitApi
+TEST_API = _test_api.GitTestApi

@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from . import api as _api
+from . import test_api as _test_api
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "recipe_engine/file",
@@ -11,3 +14,6 @@ DEPS = [
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
+
+API = _api.TestsharderApi
+TEST_API = _test_api.TestsharderTestApi

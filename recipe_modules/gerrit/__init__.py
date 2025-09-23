@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/cipd_ensure",
     "fuchsia/sso",
@@ -12,3 +14,5 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
+
+API = _api.GerritApi

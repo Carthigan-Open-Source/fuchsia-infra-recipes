@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/cas_util",
@@ -25,3 +27,5 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+API = _api.RbeApi

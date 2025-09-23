@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from . import api as _api
+
 DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
@@ -14,3 +16,5 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/step",
 ]
+
+API = _api.GitRepoRollerApi
