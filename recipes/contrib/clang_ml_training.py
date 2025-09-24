@@ -23,6 +23,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/sso",
     "fuchsia/tensorflow",
+    "fuchsia/zstd",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -45,48 +46,38 @@ PLATFORM_TO_TARGET = {
     "windows-arm64": "aarch64-pc-windows-msvc",
 }
 
-ML_COMPILER_OPT_TAG = "4120b973b3843a2b604533a40a0febcfba8e85ee"
+ML_COMPILER_OPT_TAG = "9b648b4686d435e463f24fc47d5951853e523998"
 
 REGISTRY_URL = "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo"
 
 IMAGE_NAME = "ml-compiler-opt"
 
 CPUINFO_REPOSITORY = (
-    "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo/"
+    "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo"
 )
-CPUINFO_TAG = "e77879a708ba3cb7e6966a93fbbc0ec044300038"
+CPUINFO_TAG = "ccd85721d67bce0e6a6a421bf6b45b9765ede80b"
 
 RUY_REPOSITORY = "https://fuchsia.googlesource.com/third_party/github.com/google/ruy"
-RUY_TAG = "3286a34cc8de6149ac6844107dfdffac91531e72"
+RUY_TAG = "c08ec529fc91722bde519628d9449258082eb847"
 
 ABSEIL_REPOSITORY = "https://fuchsia.googlesource.com/third_party/abseil-cpp"
-ABSEIL_TAG = "273292d1cfc0a94a65082ee350509af1d113344d"
+ABSEIL_TAG = "ac267be5cf9b722a89c0293ccaa7df1ecdb3a446"
 
 EIGEN_REPOSITORY = "https://third-party-mirror.googlesource.com/eigen"
-EIGEN_TAG = "cefe4a0684b2d4165e775e1a4e8f0eaee8311cfe"
+EIGEN_TAG = "cd3b0ab2e985e5fe26b4ca4a94be12ba76687e76"
 
 NEON_2_SSE_REPOSITORY = (
     "https://fuchsia.googlesource.com/third_party/github.com/intel/ARM_NEON_2_x86_SSE"
 )
-NEON_2_SSE_TAG = "a15b489e1222b2087007546b4912e21293ea86ff"
+NEON_2_SSE_TAG = "18625166e02e743497dad56f5fec049398c97d52"
 
 FLATBUFFERS_REPOSITORY = "https://fuchsia.googlesource.com/third_party/flatbuffers"
-FLATBUFFERS_TAG = "615616cb5549a34bdf288c04bc1b94bd7a65c396"
-
-PROTOBUF_REPOSITORY = "https://fuchsia.googlesource.com/third_party/protobuf"
-PROTOBUF_TAG = "c9869dc7803eb0a21d7e589c40ff4f9288cd34ae"
-
-# TODO: switch to our mirrors
-
-TENSORFLOW_REPOSITORY = (
-    "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
-)
-TENSORFLOW_TAG = "d74d591e8f9e42be640dd93cfa0584914e25e98e"
+FLATBUFFERS_TAG = "fb9afbafc7dfe226b9db54d4923bfb8839635274"
 
 GEMMLOWP_REPOSITORY = (
     "https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp"
 )
-GEMMLOWP_TAG = "08e4bb339e34017a0835269d4a37c4ea04d15a69"
+GEMMLOWP_TAG = "16e8662c34917be0065110bfcd9cc27d30f52fdf"
 
 FFT_REPOSITORY = (
     "https://fuchsia.googlesource.com/third_party/github.com/petewarden/OouraFFT"
@@ -97,6 +88,16 @@ FARMHASH_REPOSITORY = (
     "https://fuchsia.googlesource.com/third_party/github.com/google/farmhash"
 )
 FARMHASH_TAG = "f5996d61e7d7352c06cc0598b7ae98b6e1adc75a"
+
+TENSORFLOW_REPOSITORY = (
+    "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
+)
+TENSORFLOW_TAG = "bbed5f60cd2efbbc3f1032a4e7f9fe393a1760af"
+
+# TODO: switch to our mirrors
+
+ML_DTYPES_REPOSITORY = "https://github.com/jax-ml/ml_dtypes"
+ML_DTYPES_TAG = "b157c19cc98da40a754109993e02d7eab3d75358"
 
 
 def RunSteps(api, props):
@@ -174,6 +175,8 @@ def RunSteps(api, props):
         cpuinfo_src_dir, _ = api.git_checkout(
             CPUINFO_REPOSITORY,
             revision=CPUINFO_TAG,
+            recursive=False,
+            submodules=False,
         )
         cpuinfo_build_dir = api.path.start_dir / "cpuinfo_build"
         cpuinfo_install_dir = api.path.start_dir / "cpuinfo_install"
@@ -212,6 +215,8 @@ def RunSteps(api, props):
         ruy_src_dir, _ = api.git_checkout(
             RUY_REPOSITORY,
             revision=RUY_TAG,
+            recursive=False,
+            submodules=False,
         )
         ruy_build_dir = api.path.start_dir / "ruy_build"
         ruy_install_dir = api.path.start_dir / "ruy_install"
@@ -251,6 +256,8 @@ def RunSteps(api, props):
         absl_src_dir, _ = api.git_checkout(
             ABSEIL_REPOSITORY,
             revision=ABSEIL_TAG,
+            recursive=False,
+            submodules=False,
         )
         absl_build_dir = api.path.start_dir / "absl_build"
         absl_install_dir = api.path.start_dir / "absl_install"
@@ -286,8 +293,11 @@ def RunSteps(api, props):
     # eigen
     with api.step.nest("eigen"):
         eigen_src_dir, _ = api.git_checkout(
-            EIGEN_REPOSITORY,
-            revision=EIGEN_TAG,
+            # TODO: switch back to our mirror after it's updated.
+            "https://chromium.googlesource.com/external/gitlab.com/libeigen/eigen/",
+            revision="33d0937c6bdf5ec999939fb17f2a553183d14a74",
+            recursive=False,
+            submodules=False,
         )
         eigen_build_dir = api.path.start_dir / "eigen_build"
         eigen_install_dir = api.path.start_dir / "eigen_install"
@@ -325,6 +335,8 @@ def RunSteps(api, props):
         neon2sse_src_dir, _ = api.git_checkout(
             NEON_2_SSE_REPOSITORY,
             revision=NEON_2_SSE_TAG,
+            recursive=False,
+            submodules=False,
         )
         neon2sse_build_dir = api.path.start_dir / "neon2sse_build"
         neon2sse_install_dir = api.path.start_dir / "neon2sse_install"
@@ -360,6 +372,8 @@ def RunSteps(api, props):
         flatbuffers_src_dir, _ = api.git_checkout(
             FLATBUFFERS_REPOSITORY,
             revision=FLATBUFFERS_TAG,
+            recursive=False,
+            submodules=False,
         )
         flatbuffers_build_dir = api.path.start_dir / "flatbuffers_build"
         flatbuffers_install_dir = api.path.start_dir / "flatbuffers_install"
@@ -391,28 +405,64 @@ def RunSteps(api, props):
             ],
         )
 
+    # gemmlowp
+    with api.step.nest("gemmlowp"):
+        gemmlowp_src_dir, _ = api.git_checkout(
+            GEMMLOWP_REPOSITORY,
+            revision=GEMMLOWP_TAG,
+            recursive=False,
+            submodules=False,
+        )
+        gemmlowp_build_dir = api.path.start_dir / "gemmlowp_build"
+        gemmlowp_install_dir = api.path.start_dir / "gemmlowp_install"
+        api.step(
+            "configure",
+            [
+                cipd_dir.joinpath("bin", "cmake"),
+                "-S",
+                gemmlowp_src_dir / "contrib",
+                "-B",
+                gemmlowp_build_dir,
+                "-G",
+                "Ninja",
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir / 'ninja'}",
+                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                f"-DCMAKE_INSTALL_PREFIX:PATH={gemmlowp_install_dir}",
+                "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.joinpath('scripts', 'clang', 'ToolChain.cmake')}",
+            ],
+        )
+        api.step(
+            "build",
+            [
+                cipd_dir / "ninja",
+                "-C",
+                gemmlowp_build_dir,
+                "install",
+            ],
+        )
+
+    # ml_dtypes
+    with api.step.nest("ml_dtypes"):
+        ml_dtypes_src_dir, _ = api.git_checkout(
+            "https://github.com/jax-ml/ml_dtypes",
+            revision="780b6d0ee01ffbfac45f7ec5418bc08f2b166483",
+            recursive=False,
+            submodules=False,
+        )
+
     # tensorflow
     with api.step.nest("tensorflow"):
-        # TODO: extend tensorflow to allow using our own checkouts
-        # gemmlowp_src_dir, _ = api.git_checkout(
-        #     GEMMLOWP_REPOSITORY,
-        #     revision=GEMMLOWP_TAG,
-        # )
-        # fft_src_dir, _ = api.git_checkout(
-        #     FFT_REPOSITORY,
-        #     revision=FFT_TAG,
-        # )
-        # farmhash_src_dir, _ = api.git_checkout(
-        #     FARMHASH_REPOSITORY,
-        #     revision=FARMHASH_TAG,
-        # )
-
         tensorflow_src_dir, _ = api.git_checkout(
-            TENSORFLOW_REPOSITORY,
-            revision=TENSORFLOW_TAG,
+            # TODO: switch back to our mirror after it's updated.
+            "https://chromium.googlesource.com/external/github.com/tensorflow/tensorflow",
+            revision="bbed5f60cd2efbbc3f1032a4e7f9fe393a1760af",
+            recursive=False,
+            submodules=False,
         )
         tensorflow_build_dir = api.path.start_dir / "tensorflow_build"
         tensorflow_install_dir = api.path.start_dir / "tensorflow_install"
+
         api.step(
             "configure",
             [
@@ -435,9 +485,9 @@ def RunSteps(api, props):
                 f"-Dabsl_DIR:PATH={absl_install_dir.joinpath('lib', 'cmake', 'absl')}",
                 f"-DEigen3_DIR:PATH={eigen_install_dir.joinpath('share', 'eigen3', 'cmake')}",
                 f"-DNEON_2_SSE_DIR:PATH={neon2sse_install_dir.joinpath('lib', 'cmake', 'NEON_2_SSE')}",
-                f"-DFlatbuffers_DIR:PATH={flatbuffers_install_dir.joinpath('lib', 'cmake', 'flatbuffers')}",
-                f"-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_REPOSITORY={GEMMLOWP_REPOSITORY}",
-                f"-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_TAG={GEMMLOWP_TAG}",
+                f"-DFlatBuffers_DIR:PATH={flatbuffers_install_dir.joinpath('lib', 'cmake', 'flatbuffers')}",
+                f"-Dgemmlowp_DIR:PATH={gemmlowp_install_dir.joinpath('lib', 'cmake', 'gemmlowp')}",
+                f"-DML_DTYPES_SOURCE_DIR={ml_dtypes_src_dir}",
                 f"-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY={FFT_REPOSITORY}",
                 f"-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG={FFT_TAG}",
                 f"-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY={FARMHASH_REPOSITORY}",
@@ -455,39 +505,15 @@ def RunSteps(api, props):
             ],
         )
 
-    # protobuf
-    with api.step.nest("protobuf"):
-        protobuf_src_dir, _ = api.git_checkout(
-            PROTOBUF_REPOSITORY,
-            revision=PROTOBUF_TAG,
-        )
-        protobuf_build_dir = api.path.start_dir / "protobuf_build"
-        protobuf_install_dir = api.path.start_dir / "protobuf_install"
-        api.step(
-            "configure",
-            [
-                cipd_dir.joinpath("bin", "cmake"),
-                "-S",
-                protobuf_src_dir / "cmake",
-                "-B",
-                protobuf_build_dir,
-                "-G",
-                "Ninja",
-                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir / 'ninja'}",
-                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                f"-DCMAKE_INSTALL_PREFIX:PATH={protobuf_install_dir}",
+    with api.step.nest("zstd"):
+        zstd_install_dir = api.path.start_dir / "zstd"
+        api.zstd.build(
+            cmake_extra_args=[
+                f"-DCMAKE_MAKE_PROGRAM={cipd_dir / 'ninja'}",
+                "-DCMAKE_INSTALL_PREFIX=%s" % zstd_install_dir,
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
                 f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.joinpath('scripts', 'clang', 'ToolChain.cmake')}",
-                "-Dprotobuf_BUILD_TESTS:BOOL=OFF",
-            ],
-        )
-        api.step(
-            "build",
-            [
-                cipd_dir / "ninja",
-                "-C",
-                protobuf_build_dir,
-                "install",
+                "-DZSTD_BUILD_SHARED=OFF",
             ],
         )
 
@@ -509,19 +535,22 @@ def RunSteps(api, props):
                 "-G",
                 "Ninja",
                 f"-DCMAKE_MAKE_PROGRAM={cipd_dir / 'ninja'}",
+                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
                 "-DCMAKE_INSTALL_PREFIX=",
                 "-DLLVM_ENABLE_LTO=OFF",
+                "-DLLVM_ENABLE_ZSTD=FORCE_ON",
                 f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.joinpath('scripts', 'clang', 'ToolChain.cmake')}",
                 f"-DLINUX_x86_64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
                 f"-DLINUX_aarch64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
                 f"-DFUCHSIA_SDK={cipd_dir / 'sdk'}",
+                f"-Dzstd_DIR:PATH={zstd_install_dir.joinpath('lib', 'cmake', 'zstd')}",
                 f"-Dcpuinfo_DIR:PATH={cpuinfo_install_dir.joinpath('share', 'cpuinfo')}",
                 f"-Druy_DIR:PATH={ruy_install_dir.joinpath('lib', 'cmake', 'ruy')}",
                 f"-Dabsl_DIR:PATH={absl_install_dir.joinpath('lib', 'cmake', 'absl')}",
                 f"-DEigen3_DIR:PATH={eigen_install_dir.joinpath('share', 'eigen3', 'cmake')}",
                 f"-DNEON_2_SSE_DIR:PATH={neon2sse_install_dir.joinpath('lib', 'cmake', 'NEON_2_SSE')}",
-                f"-DFlatbuffers_DIR:PATH={flatbuffers_install_dir.joinpath('lib', 'cmake', 'flatbuffers')}",
-                f"-Dprotobuf_DIR:PATH={protobuf_install_dir.joinpath('lib', 'cmake', 'protobuf')}",
+                f"-DFlatBuffers_DIR:PATH={flatbuffers_install_dir.joinpath('lib', 'cmake', 'flatbuffers')}",
+                f"-Dgemmlowp_DIR:PATH={gemmlowp_install_dir.joinpath('lib', 'cmake', 'gemmlowp')}",
                 f"-Dtensorflow-lite_DIR:PATH={tensorflow_install_dir.joinpath('lib', 'cmake', 'tensorflow-lite')}",
                 f"-DTENSORFLOW_SRC_DIR:PATH={tensorflow_src_dir}",
                 "-DLLVM_HAVE_TFLITE:BOOL=ON",
@@ -542,7 +571,7 @@ def RunSteps(api, props):
                 cipd_dir / "ninja",
                 "-C",
                 llvm_build_dir,
-                "distribution",
+                "toolchain-distribution",
             ],
         )
 
@@ -555,7 +584,7 @@ def RunSteps(api, props):
                     cipd_dir / "ninja",
                     "-C",
                     llvm_build_dir,
-                    "install-distribution",
+                    "install-toolchain-distribution",
                 ],
             )
         api.step(
@@ -565,7 +594,7 @@ def RunSteps(api, props):
                 checkout.root_dir.joinpath("scripts", "clang", "generate_runtimes.py"),
                 f"--clang-prefix={clang_dir}",
                 f"--sdk-dir={sdk_dir}",
-                f"--build-id-dir={clang_dir.joinpath('lib', '.build-id')}",
+                f"--build-id-dir={clang_dir.joinpath('lib', 'debug', '.build-id')}",
             ],
             stdout=api.raw_io.output_text(
                 leak_to=clang_dir.joinpath("lib", "runtime.json"), add_output_log=True
@@ -610,28 +639,46 @@ def RunSteps(api, props):
                     )
 
                 # ...and extract IR from the generated object files.
-                docker_run(
-                    api,
-                    pyscript="compiler_opt/tools/extract_ir.py",
-                    step_name="extract ir",
-                    args=[
-                        "--cmd_filter=^-O2|-Os|-Oz$",
-                        f"--input={build_result.compdb_path}",
-                        "--input_type=json",
-                        f"--llvm_objcopy_path={build_result.tool('llvm-objcopy')}",
-                        f"--output_dir={corpus_dir / target_arch}",
-                    ],
-                )
+                with api.context(
+                    env={"PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"}
+                ):
+                    api.step(
+                        "extract_ir",
+                        [
+                            "vpython3",
+                            llvm_src_dir
+                            / "llvm"
+                            / "utils"
+                            / "mlgo-utils"
+                            / "mlgo"
+                            / "corpus"
+                            / "extract_ir.py",
+                            "--cmd_filter=^-O2|-Os|-Oz$",
+                            f"--input={build_result.compdb_path}",
+                            "--input_type=json",
+                            f"--llvm_objcopy_path={build_result.tool('llvm-objcopy')}",
+                            f"--output_dir={corpus_dir / target_arch}",
+                        ],
+                    )
 
         # Combine IR from both builds into a single training corpus.
-        docker_run(
-            api,
-            pyscript="compiler_opt/tools/combine_training_corpus.py",
-            step_name="combine training corpus",
-            args=[
-                f"--root_dir={corpus_dir}",
-            ],
-        )
+        with api.context(
+            env={"PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"}
+        ):
+            api.step(
+                "combine training corpus",
+                [
+                    "vpython3",
+                    llvm_src_dir
+                    / "llvm"
+                    / "utils"
+                    / "mlgo-utils"
+                    / "mlgo"
+                    / "corpus"
+                    / "combine_training_corpus.py",
+                    f"--root_dir={corpus_dir}",
+                ],
+            )
 
         # Upload the corpus to CAS.
         api.cas_util.upload(corpus_dir, step_name="archive corpus")
@@ -660,7 +707,7 @@ def RunSteps(api, props):
 
         docker_run(
             api,
-            pyscript="compiler_opt/tools/sparse_bucket_generator.py",
+            pyscript="compiler_opt/tools/generate_vocab.py",
             step_name="generate default vocab",
             args=[
                 f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin'}",
@@ -766,6 +813,9 @@ def RunSteps(api, props):
                     tensorflow_aot_path = api.docker.start(
                         container, attach=True, stdout=api.raw_io.output_text()
                     ).stdout.strip()
+                    api.file.ensure_directory(
+                        "ensure dir", inliner_model_dir / "tensorflow"
+                    )
                     api.docker.copy(
                         container,
                         [
@@ -861,7 +911,7 @@ def RunSteps(api, props):
                     cipd_dir / "ninja",
                     "-C",
                     build_dir,
-                    "distribution",
+                    "toolchain-distribution",
                 ],
             )
 
@@ -874,7 +924,7 @@ def RunSteps(api, props):
                         cipd_dir / "ninja",
                         "-C",
                         build_dir,
-                        "install-distribution",
+                        "install-toolchain-distribution",
                     ],
                 )
             api.step(
@@ -888,7 +938,7 @@ def RunSteps(api, props):
                     ),
                     f"--clang-prefix={clang_dir}",
                     f"--sdk-dir={sdk_dir}",
-                    f"--build-id-dir={clang_dir.joinpath('lib', '.build-id')}",
+                    f"--build-id-dir={clang_dir.joinpath('lib', 'debug', '.build-id')}",
                 ],
                 stdout=api.raw_io.output_text(
                     leak_to=clang_dir.joinpath("lib", "runtime.json"),

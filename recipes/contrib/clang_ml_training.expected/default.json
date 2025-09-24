@@ -964,7 +964,7 @@
     "name": "cpuinfo.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo/@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo@@@"
     ]
   },
   {
@@ -1038,7 +1038,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo/"
+      "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo",
     "env": {
@@ -1191,7 +1191,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo",
     "infra_step": true,
@@ -1218,7 +1218,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1253,9 +1253,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo/"
+      "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1292,7 +1292,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1329,7 +1329,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1368,7 +1368,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1408,7 +1408,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -1477,7 +1477,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-/objects\n",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo/objects\n",
       "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo",
@@ -1497,7 +1497,7 @@
     "name": "cpuinfo.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo-/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -1574,7 +1574,7 @@
       "git",
       "checkout",
       "-f",
-      "e77879a708ba3cb7e6966a93fbbc0ec044300038"
+      "ccd85721d67bce0e6a6a421bf6b45b9765ede80b"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo",
     "env": {
@@ -1678,95 +1678,6 @@
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cpuinfo.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cpuinfo.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cpuinfo.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-pytorch-cpuinfo",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cpuinfo.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2447,7 +2358,7 @@
       "git",
       "checkout",
       "-f",
-      "3286a34cc8de6149ac6844107dfdffac91531e72"
+      "c08ec529fc91722bde519628d9449258082eb847"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-ruy",
     "env": {
@@ -2551,95 +2462,6 @@
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ruy.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ruy.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-ruy",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ruy.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-ruy",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ruy.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3321,7 +3143,7 @@
       "git",
       "checkout",
       "-f",
-      "273292d1cfc0a94a65082ee350509af1d113344d"
+      "ac267be5cf9b722a89c0293ccaa7df1ecdb3a446"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-abseil-cpp",
     "env": {
@@ -3428,95 +3250,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "absl.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "absl.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-abseil-cpp",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "absl.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-abseil-cpp",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "absl.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-S",
@@ -3583,7 +3316,7 @@
     "name": "eigen.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://third-party-mirror.googlesource.com/eigen@@@"
+      "@@@STEP_TEXT@https://chromium.googlesource.com/external/gitlab.com/libeigen/eigen/@@@"
     ]
   },
   {
@@ -3596,7 +3329,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/third-party-mirror-eigen"
+      "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3621,7 +3354,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3657,9 +3390,9 @@
       "remote",
       "add",
       "origin",
-      "https://third-party-mirror.googlesource.com/eigen"
+      "https://chromium.googlesource.com/external/gitlab.com/libeigen/eigen/"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3696,7 +3429,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3733,7 +3466,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3781,7 +3514,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3810,9 +3543,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/third-party-mirror.googlesource.com-eigen"
+      "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3837,7 +3570,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/third-party-mirror.googlesource.com-eigen",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3872,9 +3605,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://third-party-mirror.googlesource.com/eigen"
+      "https://chromium.googlesource.com/external/gitlab.com/libeigen/eigen/"
     ],
-    "cwd": "[CACHE]/git/third-party-mirror.googlesource.com-eigen",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3911,7 +3644,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/third-party-mirror.googlesource.com-eigen",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3948,7 +3681,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/third-party-mirror.googlesource.com-eigen",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -3987,7 +3720,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/third-party-mirror.googlesource.com-eigen",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -4027,7 +3760,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/third-party-mirror.googlesource.com-eigen",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -4067,9 +3800,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/third-party-mirror-eigen/.git/objects/info"
+      "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4096,10 +3829,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/third-party-mirror.googlesource.com-eigen/objects\n",
-      "[START_DIR]/third-party-mirror-eigen/.git/objects/info/alternates"
+      "[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-/objects\n",
+      "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4116,7 +3849,7 @@
     "name": "eigen.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/third-party-mirror.googlesource.com-eigen/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-external-gitlab.com-libeigen-eigen-/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -4130,7 +3863,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4158,7 +3891,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -4193,9 +3926,9 @@
       "git",
       "checkout",
       "-f",
-      "cefe4a0684b2d4165e775e1a4e8f0eaee8311cfe"
+      "33d0937c6bdf5ec999939fb17f2a553183d14a74"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -4231,7 +3964,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -4269,7 +4002,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
+    "cwd": "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -4300,99 +4033,10 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "eigen.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "eigen.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "eigen.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/third-party-mirror-eigen",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "eigen.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-S",
-      "[START_DIR]/third-party-mirror-eigen",
+      "[START_DIR]/chromium-external-gitlab.com-libeigen-eigen",
       "-B",
       "[START_DIR]/eigen_build",
       "-G",
@@ -5065,7 +4709,7 @@
       "git",
       "checkout",
       "-f",
-      "a15b489e1222b2087007546b4912e21293ea86ff"
+      "18625166e02e743497dad56f5fec049398c97d52"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-intel-ARM_NEON_2_x86_SSE",
     "env": {
@@ -5169,95 +4813,6 @@
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "neon2sse.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "neon2sse.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-intel-ARM_NEON_2_x86_SSE",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "neon2sse.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-intel-ARM_NEON_2_x86_SSE",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "neon2sse.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5935,7 +5490,7 @@
       "git",
       "checkout",
       "-f",
-      "615616cb5549a34bdf288c04bc1b94bd7a65c396"
+      "fb9afbafc7dfe226b9db54d4923bfb8839635274"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-flatbuffers",
     "env": {
@@ -6042,95 +5597,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "flatbuffers.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "flatbuffers.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-flatbuffers",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "flatbuffers.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-flatbuffers",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "flatbuffers.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-S",
@@ -6189,14 +5655,14 @@
   },
   {
     "cmd": [],
-    "name": "tensorflow"
+    "name": "gemmlowp"
   },
   {
     "cmd": [],
-    "name": "tensorflow.checkout",
+    "name": "gemmlowp.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp@@@"
     ]
   },
   {
@@ -6209,7 +5675,1513 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow"
+      "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.git remote",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.enable packfiles",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "gemmlowp.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.enable packfiles",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp/objects\n",
+      "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-gemmlowp/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "16e8662c34917be0065110bfcd9cc27d30f52fdf"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.git checkout",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.checkout.git clean",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bin/cmake",
+      "-S",
+      "[START_DIR]/fuchsia-third_party-github.com-google-gemmlowp/contrib",
+      "-B",
+      "[START_DIR]/gemmlowp_build",
+      "-G",
+      "Ninja",
+      "-DCMAKE_MAKE_PROGRAM:PATH=[START_DIR]/cipd/ninja",
+      "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+      "-DCMAKE_INSTALL_PREFIX:PATH=[START_DIR]/gemmlowp_install",
+      "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+      "-DCMAKE_TOOLCHAIN_FILE=[START_DIR]/fuchsia/scripts/clang/ToolChain.cmake"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/ninja",
+      "-C",
+      "[START_DIR]/gemmlowp_build",
+      "install"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gemmlowp.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ml_dtypes"
+  },
+  {
+    "cmd": [],
+    "name": "ml_dtypes.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://github.com/jax-ml/ml_dtypes@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/github-jax-ml-ml_dtypes"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/jax-ml/ml_dtypes"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.git remote",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.enable packfiles",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ml_dtypes.checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git/github.com-jax--ml-ml_dtypes"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/github.com-jax--ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.git init",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://github.com/jax-ml/ml_dtypes"
+    ],
+    "cwd": "[CACHE]/git/github.com-jax--ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.remote set-url",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "cwd": "[CACHE]/git/github.com-jax--ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.set core.longpaths",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/github.com-jax--ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.enable packfiles",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/github.com-jax--ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.replace fetch configs",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/github.com-jax--ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/github-jax-ml-ml_dtypes/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/github.com-jax--ml-ml_dtypes/objects\n",
+      "[START_DIR]/github-jax-ml-ml_dtypes/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/github.com-jax--ml-ml_dtypes/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.cache.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "--jobs",
+      "4",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "780b6d0ee01ffbfac45f7ec5418bc08f2b166483"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.git checkout",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/github-jax-ml-ml_dtypes",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "3",
+      "GIT_CONFIG_KEY_0": "gc.auto",
+      "GIT_CONFIG_KEY_1": "gc.autoDetach",
+      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ml_dtypes.checkout.git clean",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "tensorflow"
+  },
+  {
+    "cmd": [],
+    "name": "tensorflow.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@https://chromium.googlesource.com/external/github.com/tensorflow/tensorflow@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6234,7 +7206,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6270,9 +7242,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
+      "https://chromium.googlesource.com/external/github.com/tensorflow/tensorflow"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6309,7 +7281,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6346,7 +7318,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6394,7 +7366,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -6423,9 +7395,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow"
+      "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -6450,7 +7422,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6485,9 +7457,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
+      "https://chromium.googlesource.com/external/github.com/tensorflow/tensorflow"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6524,7 +7496,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6561,7 +7533,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6600,7 +7572,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6640,7 +7612,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6680,9 +7652,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow/.git/objects/info"
+      "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -6709,10 +7681,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow/objects\n",
-      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow/.git/objects/info/alternates"
+      "[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow/objects\n",
+      "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -6729,7 +7701,7 @@
     "name": "tensorflow.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-external-github.com-tensorflow-tensorflow/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -6743,7 +7715,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -6771,7 +7743,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6806,9 +7778,9 @@
       "git",
       "checkout",
       "-f",
-      "d74d591e8f9e42be640dd93cfa0584914e25e98e"
+      "bbed5f60cd2efbbc3f1032a4e7f9fe393a1760af"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6844,7 +7816,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6882,7 +7854,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -6913,99 +7885,10 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "tensorflow.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "tensorflow.checkout.submodule.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "tensorflow.checkout.submodule.submodule.git submodule sync",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "tensorflow.checkout.submodule.submodule.git submodule update",
-    "timeout": 1800.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-S",
-      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow/tensorflow/lite",
+      "[START_DIR]/chromium-external-github.com-tensorflow-tensorflow/tensorflow/lite",
       "-B",
       "[START_DIR]/tensorflow_build",
       "-G",
@@ -7022,9 +7905,9 @@
       "-Dabsl_DIR:PATH=[START_DIR]/absl_install/lib/cmake/absl",
       "-DEigen3_DIR:PATH=[START_DIR]/eigen_install/share/eigen3/cmake",
       "-DNEON_2_SSE_DIR:PATH=[START_DIR]/neon2sse_install/lib/cmake/NEON_2_SSE",
-      "-DFlatbuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
-      "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp",
-      "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_TAG=08e4bb339e34017a0835269d4a37c4ea04d15a69",
+      "-DFlatBuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
+      "-Dgemmlowp_DIR:PATH=[START_DIR]/gemmlowp_install/lib/cmake/gemmlowp",
+      "-DML_DTYPES_SOURCE_DIR=[START_DIR]/github-jax-ml-ml_dtypes",
       "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/petewarden/OouraFFT",
       "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG=c6fd2dd6d21397baa6653139d31d84540d5449a2",
       "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/google/farmhash",
@@ -7074,14 +7957,14 @@
   },
   {
     "cmd": [],
-    "name": "protobuf"
+    "name": "zstd"
   },
   {
     "cmd": [],
-    "name": "protobuf.checkout",
+    "name": "zstd.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/protobuf@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
   {
@@ -7094,7 +7977,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-third_party-protobuf"
+      "[START_DIR]/fuchsia-third_party-zstd"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7109,7 +7992,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.makedirs",
+    "name": "zstd.checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7119,7 +8002,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7143,7 +8026,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.git init",
+    "name": "zstd.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7155,9 +8038,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/third_party/protobuf"
+      "https://fuchsia.googlesource.com/third_party/zstd"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7181,7 +8064,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.git remote",
+    "name": "zstd.checkout.git remote",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7194,7 +8077,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7218,7 +8101,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.set core.longpaths",
+    "name": "zstd.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7231,7 +8114,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7255,7 +8138,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.enable packfiles",
+    "name": "zstd.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7263,7 +8146,7 @@
   },
   {
     "cmd": [],
-    "name": "protobuf.checkout.cache",
+    "name": "zstd.checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7279,7 +8162,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7293,7 +8176,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.write git cache guard file",
+    "name": "zstd.checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7308,9 +8191,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7324,7 +8207,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.makedirs",
+    "name": "zstd.checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7335,7 +8218,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7359,7 +8242,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.git init",
+    "name": "zstd.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7370,9 +8253,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/third_party/protobuf"
+      "https://fuchsia.googlesource.com/third_party/zstd"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7396,7 +8279,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.remote set-url",
+    "name": "zstd.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7409,7 +8292,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7433,7 +8316,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.set core.longpaths",
+    "name": "zstd.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7446,7 +8329,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7470,7 +8353,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.enable packfiles",
+    "name": "zstd.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7485,7 +8368,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7509,7 +8392,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.replace fetch configs",
+    "name": "zstd.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7520,12 +8403,11 @@
       "git",
       "fetch",
       "--prune",
-      "--tags",
       "--jobs",
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7549,7 +8431,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.git fetch",
+    "name": "zstd.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -7565,9 +8447,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia-third_party-protobuf/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7581,7 +8463,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.makedirs object/info",
+    "name": "zstd.checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7594,10 +8476,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf/objects\n",
-      "[START_DIR]/fuchsia-third_party-protobuf/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects\n",
+      "[START_DIR]/fuchsia-third_party-zstd/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7611,10 +8493,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.alternates",
+    "name": "zstd.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-protobuf/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -7628,7 +8510,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7642,7 +8524,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.cache.remove git cache guard file",
+    "name": "zstd.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7651,12 +8533,11 @@
     "cmd": [
       "git",
       "fetch",
-      "--tags",
       "--jobs",
       "4",
       "origin"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7680,7 +8561,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.git fetch",
+    "name": "zstd.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7691,9 +8572,9 @@
       "git",
       "checkout",
       "-f",
-      "c9869dc7803eb0a21d7e589c40ff4f9288cd34ae"
+      "63779c798237346c2b245c546c40b72a5a5913fe"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7717,7 +8598,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.git checkout",
+    "name": "zstd.checkout.git checkout",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7729,7 +8610,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7753,7 +8634,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.git rev-parse",
+    "name": "zstd.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7767,7 +8648,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7791,7 +8672,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.git clean",
+    "name": "zstd.checkout.git clean",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -7799,14 +8680,14 @@
   },
   {
     "cmd": [],
-    "name": "protobuf.checkout.submodule",
+    "name": "zstd.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "protobuf.checkout.submodule.submodule",
+    "name": "zstd.checkout.submodule.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -7817,7 +8698,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7841,7 +8722,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.submodule.submodule.git submodule sync",
+    "name": "zstd.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -7856,7 +8737,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia-third_party-protobuf",
+    "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -7880,27 +8761,151 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.checkout.submodule.submodule.git submodule update",
+    "name": "zstd.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
-      "[START_DIR]/cipd/bin/cmake",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::cmake]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/cmake/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
       "-S",
-      "[START_DIR]/fuchsia-third_party-protobuf/cmake",
+      "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[START_DIR]/protobuf_build",
+      "[CLEANUP]/build_tmp_1",
       "-G",
       "Ninja",
-      "-DCMAKE_MAKE_PROGRAM:PATH=[START_DIR]/cipd/ninja",
-      "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-      "-DCMAKE_INSTALL_PREFIX:PATH=[START_DIR]/protobuf_install",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/zstd",
       "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
       "-DCMAKE_TOOLCHAIN_FILE=[START_DIR]/fuchsia/scripts/clang/ToolChain.cmake",
-      "-Dprotobuf_BUILD_TESTS:BOOL=OFF"
+      "-DZSTD_BUILD_SHARED=OFF"
     ],
     "luci_context": {
       "realm": {
@@ -7914,18 +8919,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.configure",
+    "name": "zstd.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
-      "-C",
-      "[START_DIR]/protobuf_build",
-      "install"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/build_tmp_1/CMakeFiles/CMakeConfigureLog.yaml",
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -7938,7 +8948,186 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "protobuf.build",
+    "name": "zstd.read CMakeConfigureLog.yaml",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/ninja/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "zstd.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/ninja/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[CLEANUP]/build_tmp_1",
+      "-j8"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
+      "-C",
+      "[CLEANUP]/build_tmp_1",
+      "install"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -8767,21 +9956,24 @@
       "-G",
       "Ninja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
+      "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DLLVM_ENABLE_LTO=OFF",
+      "-DLLVM_ENABLE_ZSTD=FORCE_ON",
       "-DCMAKE_TOOLCHAIN_FILE=[START_DIR]/fuchsia/scripts/clang/ToolChain.cmake",
       "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
+      "-Dzstd_DIR:PATH=[START_DIR]/zstd/lib/cmake/zstd",
       "-Dcpuinfo_DIR:PATH=[START_DIR]/cpuinfo_install/share/cpuinfo",
       "-Druy_DIR:PATH=[START_DIR]/ruy_install/lib/cmake/ruy",
       "-Dabsl_DIR:PATH=[START_DIR]/absl_install/lib/cmake/absl",
       "-DEigen3_DIR:PATH=[START_DIR]/eigen_install/share/eigen3/cmake",
       "-DNEON_2_SSE_DIR:PATH=[START_DIR]/neon2sse_install/lib/cmake/NEON_2_SSE",
-      "-DFlatbuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
-      "-Dprotobuf_DIR:PATH=[START_DIR]/protobuf_install/lib/cmake/protobuf",
+      "-DFlatBuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
+      "-Dgemmlowp_DIR:PATH=[START_DIR]/gemmlowp_install/lib/cmake/gemmlowp",
       "-Dtensorflow-lite_DIR:PATH=[START_DIR]/tensorflow_install/lib/cmake/tensorflow-lite",
-      "-DTENSORFLOW_SRC_DIR:PATH=[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
+      "-DTENSORFLOW_SRC_DIR:PATH=[START_DIR]/chromium-external-github.com-tensorflow-tensorflow",
       "-DLLVM_HAVE_TFLITE:BOOL=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake"
@@ -8808,7 +10000,7 @@
       "[START_DIR]/cipd/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "distribution"
+      "toolchain-distribution"
     ],
     "luci_context": {
       "realm": {
@@ -8832,7 +10024,7 @@
       "[START_DIR]/cipd/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "install-distribution"
+      "install-toolchain-distribution"
     ],
     "env": {
       "DESTDIR": "[START_DIR]/clang"
@@ -8860,7 +10052,7 @@
       "[START_DIR]/fuchsia/scripts/clang/generate_runtimes.py",
       "--clang-prefix=[START_DIR]/clang",
       "--sdk-dir=[START_DIR]/cipd/sdk",
-      "--build-id-dir=[START_DIR]/clang/lib/.build-id"
+      "--build-id-dir=[START_DIR]/clang/lib/debug/.build-id"
     ],
     "luci_context": {
       "realm": {
@@ -9687,6 +10879,8 @@
       "[CLEANUP]/tmp_tmp_1",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -11010,6 +12204,8 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -12369,54 +13565,16 @@
   {
     "cmd": [
       "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/vocab"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "corpus.arm64.host dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "docker",
-      "run",
-      "--mount",
-      "type=bind,source=[START_DIR],destination=[START_DIR]",
-      "--mount",
-      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
-      "--env",
-      "PYTHONPATH=/ml-compiler-opt",
-      "-w",
-      "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
-      "python3",
-      "/ml-compiler-opt/compiler_opt/tools/extract_ir.py",
+      "[START_DIR]/llvm-llvm-project/llvm/utils/mlgo-utils/mlgo/corpus/extract_ir.py",
       "--cmd_filter=^-O2|-Os|-Oz$",
       "--input=[START_DIR]/fuchsia/out/arm64/compile_commands.json",
       "--input_type=json",
       "--llvm_objcopy_path=[START_DIR]/fuchsia/out/arm64/linux_x64/llvm-objcopy",
       "--output_dir=[START_DIR]/corpus/arm64"
     ],
+    "env": {
+      "PYTHONPATH": "[START_DIR]/llvm-llvm-project/llvm/utils/mlgo-utils"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12429,7 +13587,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.extract ir",
+    "name": "corpus.arm64.extract_ir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -12753,6 +13911,8 @@
       "[CLEANUP]/tmp_tmp_5",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -13542,6 +14702,8 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -14722,25 +15884,17 @@
   },
   {
     "cmd": [
-      "docker",
-      "run",
-      "--mount",
-      "type=bind,source=[START_DIR],destination=[START_DIR]",
-      "--mount",
-      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
-      "--env",
-      "PYTHONPATH=/ml-compiler-opt",
-      "-w",
-      "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
-      "python3",
-      "/ml-compiler-opt/compiler_opt/tools/extract_ir.py",
+      "vpython3",
+      "[START_DIR]/llvm-llvm-project/llvm/utils/mlgo-utils/mlgo/corpus/extract_ir.py",
       "--cmd_filter=^-O2|-Os|-Oz$",
       "--input=[START_DIR]/fuchsia/out/x64/compile_commands.json",
       "--input_type=json",
       "--llvm_objcopy_path=[START_DIR]/fuchsia/out/x64/linux_x64/llvm-objcopy",
       "--output_dir=[START_DIR]/corpus/x64"
     ],
+    "env": {
+      "PYTHONPATH": "[START_DIR]/llvm-llvm-project/llvm/utils/mlgo-utils"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14753,28 +15907,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.extract ir",
+    "name": "corpus.x64.extract_ir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "docker",
-      "run",
-      "--mount",
-      "type=bind,source=[START_DIR],destination=[START_DIR]",
-      "--mount",
-      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
-      "--env",
-      "PYTHONPATH=/ml-compiler-opt",
-      "-w",
-      "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
-      "python3",
-      "/ml-compiler-opt/compiler_opt/tools/combine_training_corpus.py",
+      "vpython3",
+      "[START_DIR]/llvm-llvm-project/llvm/utils/mlgo-utils/mlgo/corpus/combine_training_corpus.py",
       "--root_dir=[START_DIR]/corpus"
     ],
+    "env": {
+      "PYTHONPATH": "[START_DIR]/llvm-llvm-project/llvm/utils/mlgo-utils"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14871,7 +16017,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
@@ -14943,9 +16089,9 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
-      "/ml-compiler-opt/compiler_opt/tools/sparse_bucket_generator.py",
+      "/ml-compiler-opt/compiler_opt/tools/generate_vocab.py",
       "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
       "--input=[START_DIR]/default_trace",
       "--output_dir=[START_DIR]/vocab"
@@ -15016,7 +16162,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/compiler_opt/rl/train_bc.py",
       "--root_dir=[START_DIR]/warmstart",
@@ -15091,7 +16237,7 @@
       "TF_CPP_MIN_LOG_LEVEL=2",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/compiler_opt/rl/train_locally.py",
       "--root_dir=[START_DIR]/model",
@@ -15324,7 +16470,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -15357,7 +16503,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998"
     ],
     "luci_context": {
       "realm": {
@@ -15371,7 +16517,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+    "name": "generate.linux-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -15380,7 +16526,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -15422,6 +16568,36 @@
       }
     },
     "name": "generate.linux-amd64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/inliner_model/linux-amd64/tensorflow"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-amd64.ensure dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -15707,7 +16883,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -15740,7 +16916,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998"
     ],
     "luci_context": {
       "realm": {
@@ -15754,7 +16930,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+    "name": "generate.linux-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -15763,7 +16939,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -15805,6 +16981,36 @@
       }
     },
     "name": "generate.linux-arm64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/inliner_model/linux-arm64/tensorflow"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.ensure dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -16090,7 +17296,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -16123,7 +17329,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998"
     ],
     "luci_context": {
       "realm": {
@@ -16137,7 +17343,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+    "name": "generate.mac-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -16146,7 +17352,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -16188,6 +17394,36 @@
       }
     },
     "name": "generate.mac-amd64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/inliner_model/mac-amd64/tensorflow"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.ensure dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -16473,7 +17709,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -16506,7 +17742,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998"
     ],
     "luci_context": {
       "realm": {
@@ -16520,7 +17756,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+    "name": "generate.mac-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -16529,7 +17765,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -16571,6 +17807,36 @@
       }
     },
     "name": "generate.mac-arm64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/inliner_model/mac-arm64/tensorflow"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.ensure dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -16856,7 +18122,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -16889,7 +18155,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998"
     ],
     "luci_context": {
       "realm": {
@@ -16903,7 +18169,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+    "name": "generate.windows-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -16912,7 +18178,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -16954,6 +18220,36 @@
       }
     },
     "name": "generate.windows-amd64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/inliner_model/windows-amd64/tensorflow"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.ensure dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -17239,7 +18535,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -17272,7 +18568,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998"
     ],
     "luci_context": {
       "realm": {
@@ -17286,7 +18582,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+    "name": "generate.windows-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -17295,7 +18591,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -17337,6 +18633,36 @@
       }
     },
     "name": "generate.windows-arm64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/inliner_model/windows-arm64/tensorflow"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.ensure dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -17591,7 +18917,7 @@
       "TF_CPP_MIN_LOG_LEVEL=2",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:9b648b4686d435e463f24fc47d5951853e523998",
       "python3",
       "/ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
@@ -17706,7 +19032,7 @@
       "[START_DIR]/cipd/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "distribution"
+      "toolchain-distribution"
     ],
     "luci_context": {
       "realm": {
@@ -17730,7 +19056,7 @@
       "[START_DIR]/cipd/ninja",
       "-C",
       "[START_DIR]/llvm_build",
-      "install-distribution"
+      "install-toolchain-distribution"
     ],
     "env": {
       "DESTDIR": "[START_DIR]/clang"
@@ -17760,7 +19086,7 @@
       "[START_DIR]/fuchsia/scripts/clang/generate_runtimes.py",
       "--clang-prefix=[START_DIR]/clang",
       "--sdk-dir=[START_DIR]/cipd/sdk",
-      "--build-id-dir=[START_DIR]/clang/lib/.build-id"
+      "--build-id-dir=[START_DIR]/clang/lib/debug/.build-id"
     ],
     "luci_context": {
       "realm": {
@@ -18075,6 +19401,8 @@
       "[CLEANUP]/tmp_tmp_9",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -18864,6 +20192,8 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -20298,6 +21628,8 @@
       "[CLEANUP]/tmp_tmp_13",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",
@@ -21087,6 +22419,8 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "--bindmount_ro",
+      "[START_DIR]/clang",
       "--bindmount",
       "[START_DIR]/fuchsia",
       "--bindmount",

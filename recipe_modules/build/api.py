@@ -1764,6 +1764,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         # version instead, at which point we can remove this mount.
                         "/usr/bin/openssl",
                         *(bpw.ro_mounts() if use_buildproxywrap else []),
+                        str(context.clang_toolchain_dir),
                     ],
                 ),
                 rw_mounts=filter(
