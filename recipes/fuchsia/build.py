@@ -33,7 +33,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
-    "fuchsia/fuchsia",
     "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
@@ -58,6 +57,8 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    api.buildbucket_util.log_input_properties()
+
     if props.parent_id:
         # Present a link to make it easier to navigate to the parent's build
         # results page.
@@ -65,7 +66,6 @@ def RunSteps(api, props):
             presentation.links[props.parent_id] = parent_build_url(api, props.parent_id)
 
     spec = props.spec
-    api.fuchsia.setup()
 
     bb_input = api.buildbucket.build.input
 

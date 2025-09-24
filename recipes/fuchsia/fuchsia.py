@@ -61,7 +61,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
-    "fuchsia/fuchsia",
     "fuchsia/fxt",
     "fuchsia/python3",
     "fuchsia/recipe_testing",
@@ -89,8 +88,9 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    api.buildbucket_util.log_input_properties()
+
     spec = props.spec
-    api.fuchsia.setup()
 
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is

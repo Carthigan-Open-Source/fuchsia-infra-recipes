@@ -1,6 +1,16 @@
 [
   {
     "cmd": [],
+    "name": "input properties",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@properties@{@@@",
+      "@@@STEP_LOG_LINE@properties@  \"recipe\": \"buildbucket_util:tests/full\"@@@",
+      "@@@STEP_LOG_LINE@properties@}@@@",
+      "@@@STEP_LOG_END@properties@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "buildbucket.collect"
   },
   {

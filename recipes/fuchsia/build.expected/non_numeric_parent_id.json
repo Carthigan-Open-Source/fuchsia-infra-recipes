@@ -1,13 +1,6 @@
 [
   {
     "cmd": [],
-    "name": "parent build",
-    "~followup_annotations": [
-      "@@@STEP_LINK@not-a-number@https://ci.chromium.org/swarming/task/fake-task-id?server=@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
@@ -84,6 +77,13 @@
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
       "@@@STEP_LOG_END@properties@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "parent build",
+    "~followup_annotations": [
+      "@@@STEP_LINK@not-a-number@https://ci.chromium.org/swarming/task/fake-task-id?server=@@@"
     ]
   },
   {

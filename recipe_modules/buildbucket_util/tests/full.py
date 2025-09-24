@@ -20,6 +20,8 @@ DEPS = [
 
 
 def RunSteps(api):
+    api.buildbucket_util.log_input_properties()
+
     builds = api.buildbucket.collect_builds(
         build_ids=[
             123456789012345678,

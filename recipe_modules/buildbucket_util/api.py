@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import collections
 import datetime
 import functools
 from collections import OrderedDict
@@ -107,6 +108,38 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         if ref and ref.startswith(branch_prefix):
             return ref.removeprefix(branch_prefix)
         return None
+
+    def log_input_properties(self, step_name="input properties"):
+        """Create a step with the build's input properties attached as a log.
+
+        This is helpful to run as a first step for recipes that are always run
+        using recipe_wrapper. Because the properties are read from a git repo at
+        runtime rather than passed via normal builder input properties, they
+        will not be visible in the normal place in the build results page, so as
+        a workaround we show them under a dedicated step.
+
+        The properties also get logged under the top-level "stderr" build log,
+        so it's not absolutely necessary to call this function in order for the
+        properties to be visible, but it can be useful for frequently-used
+        recipes where people with limited infra knowledge may sometimes want to
+        see the input properties.
+        """
+        with self.m.step.nest(step_name) as presentation:
+            properties = collections.OrderedDict(
+                sorted(
+                    self.m.properties.thaw().items(),
+                    # Sort recipe module properties last, since they're
+                    # generally less interesting than top-level properties.
+                    key=lambda item: (item[0].startswith("$"), item[0]),
+                )
+            )
+            # Present input properties for easy debugging.
+            # TODO(olivernewman): This will become unnecessary if and when
+            # Buildbucket lets a build update its own properties, assuming those
+            # updates propagate to the build results page.
+            presentation.logs["properties"] = self.m.json.dumps(
+                properties, indent=2, sort_keys=False
+            )
 
     def full_builder_name(self, builder=None, remove_shadow=False):
         """Retrieve the full name of the current builder.
