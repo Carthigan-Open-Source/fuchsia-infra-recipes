@@ -5,7 +5,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@properties@  \"skip_building_fuchsia_on_cq_retry\": true,@@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"manifest\",@@@",

@@ -98,11 +98,12 @@ def RunSteps(api, props):
     # internally.
     child_build_id = int(props.child_build_id) if props.child_build_id else None
 
-    # Determine if we can reuse a previous build.
-    # A previous build can be used if this is a CQ retry
-    # (running the same builder on the same patchset).
-    if props.skip_building_fuchsia_on_cq_retry:
+    # Skip checking for a previous subbuild that can be used if a child_build_id is provided.
+    if not child_build_id:
         with api.step.nest("check if building fuchsia can be skipped") as presentation:
+            # Determine if we can reuse a previous build.
+            # A previous build can be used if this is a CQ retry
+            # (running the same builder on the same patchset).
             previous_builds = previous_runs_on_patchset(api)
             num_of_prev_builds = len(previous_builds)
             use_previous_build = num_of_prev_builds == 1
@@ -121,45 +122,46 @@ def RunSteps(api, props):
                 )
                 presentation.properties["child_build_id"] = str(child_build_id)
 
-    if child_build_id and props.skip_building_fuchsia_on_cq_retry:
-        reused_child_build_future = api.futures.spawn(
-            build_and_run_tests,
-            api,
-            spec,
-            props,
-            child_build_id,
-            "run tests reusing previous child build",
-        )
-        build_fuchsia_future = api.futures.spawn(
-            build_and_run_tests,
-            api,
-            spec,
-            props,
-            None,
-            "build and run tests with latest source code",
-            # Skip updating the invocation due to the invocation being configured to only be able
-            # to be set once (which is done for increased performance: go/luci-reference#test-results).
-            # This will mean that the invocation is updated to using the source information from the
-            # previous child build.
-            skip_updating_invocation=True,
-        )
-        result = None
-        api.futures.wait([reused_child_build_future])
-        try:
-            # Getting the result must occur first, otherwise the
-            # build_fuchsia_future can be cancelled before the StepFailure is
-            # caught and handled in the below except clause.
-            result = reused_child_build_future.result()
-        except api.step.StepFailure:
-            api.futures.wait([build_fuchsia_future])
-            return build_fuchsia_future.result()
-        else:
-            build_fuchsia_future.cancel()
-            with api.step.nest("all tests passed") as presentation:
-                presentation.properties["all_tests_passed_on_reused_subbuild"] = "true"
-            return result
-    else:
-        return build_and_run_tests(api, spec, props, child_build_id)
+        if child_build_id:
+            reused_child_build_future = api.futures.spawn(
+                build_and_run_tests,
+                api,
+                spec,
+                props,
+                child_build_id,
+                "run tests reusing previous child build",
+            )
+            build_fuchsia_future = api.futures.spawn(
+                build_and_run_tests,
+                api,
+                spec,
+                props,
+                None,
+                "build and run tests with latest source code",
+                # Skip updating the invocation due to the invocation being configured to only be able
+                # to be set once (which is done for increased performance: go/luci-reference#test-results).
+                # This will mean that the invocation is updated to using the source information from the
+                # previous child build.
+                skip_updating_invocation=True,
+            )
+            result = None
+            api.futures.wait([reused_child_build_future])
+            try:
+                # Getting the result must occur first, otherwise the
+                # build_fuchsia_future can be cancelled before the StepFailure is
+                # caught and handled in the below except clause.
+                result = reused_child_build_future.result()
+            except api.step.StepFailure:
+                api.futures.wait([build_fuchsia_future])
+                return build_fuchsia_future.result()
+            else:
+                build_fuchsia_future.cancel()
+                with api.step.nest("all tests passed") as presentation:
+                    presentation.properties["all_tests_passed_on_reused_subbuild"] = (
+                        "true"
+                    )
+                return result
+    return build_and_run_tests(api, spec, props, child_build_id)
 
 
 def build_and_run_tests(
@@ -957,7 +959,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry", tryjob=True)
         + properties(
-            artifact_gcs_bucket="gcs-bucket", skip_building_fuchsia_on_cq_retry=True
+            artifact_gcs_bucket="gcs-bucket",
         )
         + api.buildbucket.simulated_search_results(
             [previous_build],
@@ -975,7 +977,6 @@ def GenTests(api):
         )
         + properties(
             artifact_gcs_bucket="gcs-bucket",
-            skip_building_fuchsia_on_cq_retry=True,
             max_attempts=1,
             do_not_rebase_patch=True,
         )
@@ -1003,7 +1004,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry_no_cl")
         + properties(
-            artifact_gcs_bucket="gcs-bucket", skip_building_fuchsia_on_cq_retry=True
+            artifact_gcs_bucket="gcs-bucket",
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")

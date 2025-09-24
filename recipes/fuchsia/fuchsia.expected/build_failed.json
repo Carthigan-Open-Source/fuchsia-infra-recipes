@@ -67,6 +67,10 @@
   },
   {
     "cmd": [],
+    "name": "check if building fuchsia can be skipped"
+  },
+  {
+    "cmd": [],
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_TEXT@(cache hit)@@@",
