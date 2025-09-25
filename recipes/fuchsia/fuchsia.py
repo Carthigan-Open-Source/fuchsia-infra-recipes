@@ -113,14 +113,24 @@ def RunSteps(api, props):
                 and not child_build_id
             ):
                 last_previous_build = previous_builds[0]
-                child_build_id = int(
+                potential_child_build_id = int(
                     last_previous_build.output.properties["child_build_id"]
                 )
-                presentation.properties["reused_subbuild"] = "true"
-                presentation.properties["retried_build_id"] = str(
-                    last_previous_build.id
+                potential_child_build_to_reuse = api.buildbucket.get(
+                    potential_child_build_id,
+                    fields=api.buildbucket.DEFAULT_FIELDS,
                 )
-                presentation.properties["child_build_id"] = str(child_build_id)
+                if (
+                    potential_child_build_to_reuse is not None
+                    and potential_child_build_to_reuse.status
+                    == common_pb2.Status.SUCCESS
+                ):
+                    child_build_id = potential_child_build_id
+                    presentation.properties["reused_subbuild"] = "true"
+                    presentation.properties["retried_build_id"] = str(
+                        last_previous_build.id
+                    )
+                    presentation.properties["child_build_id"] = str(child_build_id)
 
         if child_build_id:
             reused_child_build_future = api.futures.spawn(
