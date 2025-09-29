@@ -204,7 +204,10 @@ def trigger_stage0_builders(
         # entire set of builders.
         failure_detected = False
         for result in build_results:
-            if result.status != common_pb2.SUCCESS:
+            # Ignore windows builder failures as we always use upstream stage0 prebuilts on Windows.
+            if result.status != common_pb2.SUCCESS and (
+                "windows" not in result.builder.builder
+            ):
                 failure_detected = True
         if failure_detected:
             build_results = api.buildbucket.run(
