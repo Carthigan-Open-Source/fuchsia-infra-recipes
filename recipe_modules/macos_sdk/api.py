@@ -128,7 +128,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 stack.enter_context(
                     self.m.step.nest(f"ensure XCode {self._sdk_version}")
                 )
-                stack.enter_context(self.m.time.timeout(datetime.timedelta(minutes=20)))
+                stack.enter_context(self.m.time.timeout(datetime.timedelta(minutes=30)))
 
                 cache_dir = self.m.path.cache_dir / "macos_sdk"
                 if not self._mac_toolchain:

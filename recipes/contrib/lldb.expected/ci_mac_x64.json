@@ -987,7 +987,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001201.5
+        "soft_deadline": 1337001801.5
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -1028,7 +1028,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001201.5
+        "soft_deadline": 1337001801.5
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -1078,7 +1078,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001201.5
+        "soft_deadline": 1337001801.5
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -1113,7 +1113,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001201.5
+        "soft_deadline": 1337001801.5
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -1148,7 +1148,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001201.5
+        "soft_deadline": 1337001801.5
       },
       "realm": {
         "name": "fuchsia:ci"
