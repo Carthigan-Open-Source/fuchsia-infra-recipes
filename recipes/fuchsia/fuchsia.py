@@ -338,7 +338,7 @@ def build_and_run_tests_impl(
                     + "and if it looks unrelated to your CL, try rebasing and relaunching the builder."
                 )
                 raise api.step.StepFailure(summary_markdown)
-            raise exc
+            raise api.step.StepFailure(api.bisector.summary(exc.reason))
 
         if props.perfcompare and not use_local_build:
             with api.step.nest("test without CL"):
@@ -379,7 +379,7 @@ def build_and_run_tests_impl(
         )
 
     if spec.build.run_tests:
-        message = api.testing.passed_test_msg(results_with_cl)
+        message = api.bisector.summary(api.testing.passed_test_msg(results_with_cl))
         return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
 

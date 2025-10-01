@@ -32,6 +32,8 @@ COLLECT_TIMEOUT = datetime.timedelta(hours=24)
 # between builds) should be configured explicitly on the subbuild's builder
 # rather than implicitly passing them through.
 PASS_THROUGH_PROPERTIES = {
+    # Used to signal to child builds that they were launched by a bisector.
+    "$fuchsia/bisector",
     # Used by toolchain recipes to pass commit info.
     "$fuchsia/checkout",
     # recipe_wrapper may pass some properties to subbuilds via this field.

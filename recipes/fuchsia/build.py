@@ -28,6 +28,7 @@ DEPS = [
     "fuchsia/artifact_versioning",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
+    "fuchsia/bisector",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -178,8 +179,8 @@ def RunSteps(api, props):
                 + "try rebasing the CL and relaunching the builder.\n\n"
                 + exc.reason
             )
-            raise api.step.StepFailure(summary_markdown)
-        raise exc
+            raise api.step.StepFailure(api.bisector.summary(summary_markdown))
+        raise api.bisector.summary(exc)
 
     if props.perfcompare:
         with api.step.nest("build without CL"):
@@ -204,6 +205,9 @@ def RunSteps(api, props):
                 cipd_ref=cipd_ref,
                 without_cl=True,
             )
+    return RawResult(
+        summary_markdown=api.bisector.summary(""), status=common_pb2.SUCCESS
+    )
 
 
 def run_build_steps(

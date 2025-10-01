@@ -639,3 +639,13 @@ class BisectorApi(recipe_api.RecipeApi):
                     summary_markdown=f"launched: {links_combined}",
                     status=common_pb.SUCCESS,
                 )
+
+    def summary(self, message):
+        if self.enabled:
+            if message:
+                message += "\n\n"
+            return (
+                message
+                + "**This build was launched by the bisector on an older commit.**"
+            )
+        return message
