@@ -20,6 +20,7 @@ DEFAULT_TOOLS = [
     "cargo",
     "rustfmt",
     "cargo-fmt",
+    "cargo-miri",
     "clippy",
     "src",
     "llvm-tools",
