@@ -98,78 +98,131 @@ def RunSteps(api, props):
     # internally.
     child_build_id = int(props.child_build_id) if props.child_build_id else None
 
-    # Determine if we can reuse a previous build.
-    # A previous build can be used if this is a CQ retry
-    # (running the same builder on the same patchset).
-    if props.skip_building_fuchsia_on_cq_retry:
-        with api.step.nest("check if building fuchsia can be skipped") as presentation:
-            previous_builds = previous_runs_on_patchset(api)
-            num_of_prev_builds = len(previous_builds)
-            use_previous_build = num_of_prev_builds == 1
-            if (
-                use_previous_build
-                and "child_build_id" in previous_builds[0].output.properties.keys()
-                and not child_build_id
-            ):
-                last_previous_build = previous_builds[0]
-                potential_child_build_id = int(
-                    last_previous_build.output.properties["child_build_id"]
-                )
-                potential_child_build_to_reuse = api.buildbucket.get(
-                    potential_child_build_id,
-                    fields=api.buildbucket.DEFAULT_FIELDS,
-                )
-                if (
-                    potential_child_build_to_reuse is not None
-                    and potential_child_build_to_reuse.status
-                    == common_pb2.Status.SUCCESS
-                ):
-                    child_build_id = potential_child_build_id
-                    presentation.properties["reused_subbuild"] = "true"
-                    presentation.properties["retried_build_id"] = str(
-                        last_previous_build.id
-                    )
-                    presentation.properties["child_build_id"] = str(child_build_id)
-
-    if child_build_id and props.skip_building_fuchsia_on_cq_retry:
-        reused_child_build_future = api.futures.spawn(
-            build_and_run_tests,
-            api,
-            spec,
-            props,
-            child_build_id,
-            "run tests reusing previous child build",
-        )
-        build_fuchsia_future = api.futures.spawn(
-            build_and_run_tests,
-            api,
-            spec,
-            props,
-            None,
-            "build and run tests with latest source code",
-            # Skip updating the invocation due to the invocation being configured to only be able
-            # to be set once (which is done for increased performance: go/luci-reference#test-results).
-            # This will mean that the invocation is updated to using the source information from the
-            # previous child build.
-            skip_updating_invocation=True,
-        )
-        result = None
-        api.futures.wait([reused_child_build_future])
-        try:
-            # Getting the result must occur first, otherwise the
-            # build_fuchsia_future can be cancelled before the StepFailure is
-            # caught and handled in the below except clause.
-            result = reused_child_build_future.result()
-        except api.step.StepFailure:
-            api.futures.wait([build_fuchsia_future])
-            return build_fuchsia_future.result()
-        else:
-            build_fuchsia_future.cancel()
-            with api.step.nest("all tests passed") as presentation:
-                presentation.properties["all_tests_passed_on_reused_subbuild"] = "true"
-            return result
-    else:
+    # Skip checking for a previous subbuild that can be used if a child_build_id is provided.
+    if (
+        child_build_id
+        or not props.skip_building_fuchsia_on_cq_retry
+        # If the build was launched with custom properties, it is probably
+        # because it was launched manually using `bb add`. In that case, the
+        # person who launched it probably expects it to do a full build and
+        # test.
+        or not has_unmodified_request_properties(api.buildbucket.build)
+    ):
         return build_and_run_tests(api, spec, props, child_build_id)
+
+    id_of_child_build_to_reuse = get_reusable_child_build_id(api)
+    if not id_of_child_build_to_reuse:
+        return build_and_run_tests(api, spec, props, child_build_id)
+
+    reused_child_build_future = api.futures.spawn(
+        run_tests_on_previous_child_build_in_subbuild,
+        api,
+        id_of_child_build_to_reuse,
+    )
+    build_fuchsia_future = api.futures.spawn(
+        build_and_run_tests,
+        api,
+        spec,
+        props,
+        None,
+        "build and run tests with latest source code",
+    )
+    api.futures.wait([reused_child_build_future])
+    output_build, all_tests_passed = reused_child_build_future.result()
+    if all_tests_passed:
+        build_fuchsia_future.cancel()
+        with api.step.nest("all tests passed") as presentation:
+            presentation.properties["all_tests_passed_on_reused_subbuild"] = "true"
+        build_url = f"https://ci.chromium.org/b/{output_build.id}"
+        return RawResult(
+            summary_markdown=output_build.summary_markdown
+            + f"  \nTests ran on a reused build of Fuchsia. See test results here: [{output_build.id}]({build_url})",
+            status=common_pb2.SUCCESS,
+        )
+    api.futures.wait([build_fuchsia_future])
+    return build_fuchsia_future.result()
+
+
+def get_reusable_child_build_id(api) -> int | None:
+    """
+    Return the id of a previous build of Fuchsia that can be reused.
+
+    A previous child build can be reused if this is a CQ retry
+    (running the same builder on the same patchset). Return None if no
+    reusable child build can be found or if this builder was run more than
+    once on this patchset.
+    """
+    with api.step.nest("check if building fuchsia can be skipped") as presentation:
+        previous_builds = previous_runs_on_patchset(api)
+        # To limit the scope to the most anticipated use case:
+        # a CQ builder has a test failure due to a flake and rerunning the builder
+        # on the same patchset should result in the previously failing test passing,
+        # the first successful build of Fuchsia on this patchset will only be reused once.
+        if (
+            len(previous_builds) != 1
+            or "child_build_id" not in previous_builds[0].output.properties.keys()
+            or not has_unmodified_request_properties(previous_builds[0])
+        ):
+            return None
+        last_previous_build = previous_builds[0]
+        id_of_potential_child_build_to_reuse = int(
+            last_previous_build.output.properties["child_build_id"]
+        )
+        potential_child_build_to_reuse = api.buildbucket.get(
+            id_of_potential_child_build_to_reuse,
+            fields=api.buildbucket.DEFAULT_FIELDS,
+        )
+        if (
+            potential_child_build_to_reuse is None
+            or potential_child_build_to_reuse.status != common_pb2.Status.SUCCESS
+        ):
+            return None
+        presentation.properties["reused_subbuild"] = "true"
+        presentation.properties["retried_build_id"] = str(last_previous_build.id)
+        return id_of_potential_child_build_to_reuse
+
+
+def has_unmodified_request_properties(build: build_pb2.Build):
+    """
+    Return True if the given build only has request_properties where the keys
+    are prefixed by `$recipe_engine/`.
+
+    Unmodified request_properties are defined as request_properties that only
+    have key, value pairs where the key is prefixed by `$recipe_engine/` as
+    such properties are only provided by the CV/CQ system. The presence of any
+    other request_properties is indicative of extra arguments in the request
+    to create the buildbucket build. This happens when users run `bb add` with
+    extra arguments. Such builds should not be reused because they may have
+    non-default behavior that means they differ from how the builder normally
+    behaves in presubmit.
+    """
+    prefix_to_ignore = "$recipe_engine/"
+    for key in build.infra.buildbucket.requested_properties.keys():
+        if not key.startswith(prefix_to_ignore):
+            return False
+    return True
+
+
+def run_tests_on_previous_child_build_in_subbuild(api, child_build_id):
+    with api.step.nest("run tests reusing previous child build") as presentation:
+        builder_name = api.buildbucket.build.builder.builder
+        builds = api.subbuild.launch(
+            [builder_name],
+            presentation,
+            extra_properties=json_format.MessageToDict(
+                InputProperties(child_build_id=str(child_build_id)),
+                preserving_proto_field_name=True,
+            ),
+            experiments=api.buildbucket.build.input.experiments,
+            include_sub_invs=False,  # keep the results of the parent and child builds isolated
+        )
+        build_id = builds[builder_name].build_id
+        builds = api.subbuild.collect([build_id])
+        output_build = builds[build_id].build_proto
+        all_tests_passed = output_build.status == common_pb2.SUCCESS
+        if all_tests_passed:
+            presentation.step_text = "All tests passed when reusing subbuild"
+        return output_build, all_tests_passed
 
 
 def build_and_run_tests(
@@ -178,17 +231,22 @@ def build_and_run_tests(
     props,
     child_build_id,
     nested_message=None,
-    skip_updating_invocation=False,
 ):
     ctx = api.step.nest(nested_message) if nested_message else nullcontext()
     with ctx:
         return build_and_run_tests_impl(
-            api, spec, props, child_build_id, skip_updating_invocation
+            api,
+            spec,
+            props,
+            child_build_id,
         )
 
 
 def build_and_run_tests_impl(
-    api, spec, props, child_build_id, skip_updating_invocation=False
+    api,
+    spec,
+    props,
+    child_build_id,
 ):
     orchestrator_id = str(api.buildbucket.build.id)
 
@@ -237,7 +295,7 @@ def build_and_run_tests_impl(
 
         if (
             resultdb_sources := child_props.get(api.checkout.RESULTDB_SOURCES_PROPERTY)
-        ) is not None and not skip_updating_invocation:
+        ) is not None:
             api.resultdb.update_invocation(
                 step_name="set resultdb sources",
                 source_spec=invocation_pb2.SourceSpec(
@@ -399,6 +457,9 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
             create_time=common_pb2.TimeRange(
                 start_time=tp_proto,
             ),
+        ),
+        fields=api.buildbucket.DEFAULT_FIELDS.union(
+            {"infra.buildbucket.requested_properties"}
         ),
     )
     return [build for build in builds if build.id != api.buildbucket.build.id]
@@ -918,6 +979,18 @@ def GenTests(api):
     )
     infra_failure_child_build.summary_markdown = "checkout timed out\nafter 30m"
 
+    subbuild_that_runs_tests_on_reused_fuchsia_build = api.subbuild.try_build_message(
+        builder="builder",
+        status="SUCCESS",
+    )
+
+    subbuild_that_runs_tests_on_reused_fuchsia_build_with_failed_tests = (
+        api.subbuild.try_build_message(
+            builder="builder",
+            status="FAILURE",
+        )
+    )
+
     previous_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
         input_props={"parent_id": "123123"},
@@ -955,6 +1028,30 @@ def GenTests(api):
     )
     previous_child_build.id = 8945511751514863183
 
+    failed_previous_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild",
+        input_props={"parent_id": "123123"},
+        output_props={
+            "integration-revision-count": 1,
+            "test_orchestration_inputs_digest": "abc",
+            "got_revision": "abcdef",
+            "checkout_info": {"manifest": "foo"},
+            "resultdb_sources": {
+                "gitiles_commit": {
+                    "host": "foo.googlesource.com",
+                    "project": "bar",
+                    "commit_hash": "abc123",
+                    "ref": "refs/heads/main",
+                    "position": 2134,
+                }
+            },
+            "experiment_specs": ["use_ffx_strict:50"],
+            "enabled_experiments": ["use_ffx_strict"],
+        },
+        status="FAILURE",
+    )
+    failed_previous_child_build.id = 8945511751514863184
+
     previous_build = api.buildbucket.try_build_message(
         git_repo="https://fuchsia.googlesource.com/fuchsia",
         execution_timeout=10 * 60 * 60,
@@ -964,56 +1061,126 @@ def GenTests(api):
     )
     previous_build.output.properties["child_build_id"] = str(previous_child_build.id)
 
+    previous_build_with_failed_child_build = api.buildbucket.try_build_message(
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
+        execution_timeout=10 * 60 * 60,
+        project="fuchsia",
+        on_backend=True,
+        build_id=8945511751514863182,
+    )
+    previous_build_with_failed_child_build.output.properties["child_build_id"] = str(
+        failed_previous_child_build.id
+    )
+
+    previous_build_with_extra_parameters = api.buildbucket.try_build_message(
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
+        execution_timeout=10 * 60 * 60,
+        project="fuchsia",
+        on_backend=True,
+        build_id=8945511751514863182,
+    )
+    previous_build_with_extra_parameters.output.properties["child_build_id"] = str(
+        previous_child_build.id
+    )
+    previous_build_with_extra_parameters.infra.buildbucket.requested_properties[
+        "$recipe_engine/cq"
+    ] = "test_value"
+    previous_build_with_extra_parameters.infra.buildbucket.requested_properties[
+        "$recipe_engine/cv"
+    ] = "test_value"
+    previous_build_with_extra_parameters.infra.buildbucket.requested_properties[
+        "extra_parameter"
+    ] = "test_value"
+
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry", tryjob=True)
         + properties(
-            artifact_gcs_bucket="gcs-bucket", skip_building_fuchsia_on_cq_retry=True
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
         )
         + api.buildbucket.simulated_search_results(
             [previous_build],
             step_name="check if building fuchsia can be skipped.buildbucket.search",
         )
-        + api.buildbucket.simulated_get(
-            previous_child_build,
-            step_name="run tests reusing previous child build.build.buildbucket.get",
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_that_runs_tests_on_reused_fuchsia_build],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
         )
     )
 
     yield (
         api.buildbucket_util.test(
-            "skip_building_fuchsia_on_cq_retry_failed", tryjob=True, status="SUCCESS"
+            "skip_building_fuchsia_on_cq_retry_previous_child_build_failed", tryjob=True
         )
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             skip_building_fuchsia_on_cq_retry=True,
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_child_build],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.buildbucket.simulated_get(
+            failed_previous_child_build,
+            step_name="check if building fuchsia can be skipped.buildbucket.get",
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_skipped_shards(nesting="build")
+        + test_step_data()
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "skip_building_fuchsia_on_cq_retry_tests_failed_when_reusing_fuchsia_build",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
             do_not_rebase_patch=True,
+            skip_building_fuchsia_on_cq_retry=True,
         )
         + api.buildbucket.simulated_search_results(
             [previous_build],
             step_name="check if building fuchsia can be skipped.buildbucket.search",
         )
-        + api.buildbucket.simulated_get(
-            previous_child_build,
-            step_name="run tests reusing previous child build.build.buildbucket.get",
-        )
-        + test_step_data(
-            failure=True, step_name_prefix="run tests reusing previous child build."
-        )
-        + api.autocorrelator.check_try(
-            [{"build_id": "456", "score": 0.98, "is_green": False}],
-            step_name_prefix="run tests reusing previous child build.",
-        )
         + api.subbuild.child_build_steps(
             builds=[child_build],
             step_name_prefix="build and run tests with latest source code.",
         )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_that_runs_tests_on_reused_fuchsia_build_with_failed_tests],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "skip_building_fuchsia_on_cq_retry_tests_extra_parameters",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=1,
+            do_not_rebase_patch=True,
+            skip_building_fuchsia_on_cq_retry=True,
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_extra_parameters],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_skipped_shards(nesting="build")
+        + test_step_data()
     )
 
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry_no_cl")
         + properties(
-            artifact_gcs_bucket="gcs-bucket", skip_building_fuchsia_on_cq_retry=True
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")
