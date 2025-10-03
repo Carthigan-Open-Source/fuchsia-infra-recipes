@@ -1,6 +1,28 @@
 [
   {
     "cmd": [
+      "id",
+      "-u"
+    ],
+    "name": "get the current UID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@UID@@@@",
+      "@@@STEP_LOG_END@UID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "id",
+      "-g"
+    ],
+    "name": "get the current GID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@GID@@@@",
+      "@@@STEP_LOG_END@GID@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -18,6 +40,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=/foo,destination=/bar",
       "--env",

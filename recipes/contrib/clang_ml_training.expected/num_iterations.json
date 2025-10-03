@@ -16007,8 +16007,58 @@
   },
   {
     "cmd": [
+      "id",
+      "-u"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "trace.get the current UID",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@UID@@@@",
+      "@@@STEP_LOG_END@UID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "id",
+      "-g"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "trace.get the current GID",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@GID@@@@",
+      "@@@STEP_LOG_END@GID@@@"
+    ]
+  },
+  {
+    "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -16081,6 +16131,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -16154,6 +16206,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -16227,6 +16281,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -16463,6 +16519,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -16876,6 +16934,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -17289,6 +17349,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -17702,6 +17764,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -18115,6 +18179,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -18528,6 +18594,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",
@@ -18908,6 +18976,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[START_DIR],destination=[START_DIR]",
       "--mount",

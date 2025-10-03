@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from functools import cached_property
 
 from recipe_engine import recipe_api
 
@@ -162,6 +163,24 @@ class DockerApi(recipe_api.RecipeApi):
         """Clean up storage resources used by docker."""
         self("system", "prune", "-f", "-a", step_name="docker cleanup")
 
+    @cached_property
+    def host_uid(self):
+        uid_step = self.m.step(
+            "get the current UID", ["id", "-u"], stdout=self.m.raw_io.output_text()
+        )
+        uid = uid_step.stdout.strip()
+        uid_step.presentation.logs["UID"] = [uid]
+        return uid
+
+    @cached_property
+    def host_gid(self):
+        gid_step = self.m.step(
+            "get the current GID", ["id", "-g"], stdout=self.m.raw_io.output_text()
+        )
+        gid = gid_step.stdout.strip()
+        gid_step.presentation.logs["GID"] = [gid]
+        return gid
+
     def run(
         self,
         image,
@@ -185,6 +204,18 @@ class DockerApi(recipe_api.RecipeApi):
           cwd (str): Path to the working directory for the container.
         """
         args = ["run"]
+
+        # Pass UID/GID to the docker container to ensure container
+        # created files are owned by the same user that runs the
+        # recipe engine. Otherwise recipe engine will not be able
+        # to clean up these files after the task finishes.
+        if self.m.platform.is_linux or self.m.platform.is_mac:
+            args.extend(
+                [
+                    "--user",
+                    f"{self.host_uid}:{self.host_gid}",
+                ]
+            )
 
         if dir_mapping:
             for host_dir, docker_dir in dir_mapping:

@@ -4363,6 +4363,54 @@
   },
   {
     "cmd": [
+      "id",
+      "-u"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get the current UID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@UID@@@@",
+      "@@@STEP_LOG_END@UID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "id",
+      "-g"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get the current GID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@GID@@@@",
+      "@@@STEP_LOG_END@GID@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4449,6 +4497,8 @@
     "cmd": [
       "docker",
       "run",
+      "--user",
+      ":",
       "--mount",
       "type=bind,source=[CLEANUP]/docker-mounts_tmp_1/runextractor,destination=[CLEANUP]/docker-mounts_tmp_1/runextractor",
       "--mount",
