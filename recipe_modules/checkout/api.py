@@ -30,9 +30,10 @@ CHECKOUT_FAILED_PROPERTY = "checkout_failed"
 # build dashboards.
 CACHED_REVISION_PROPERTY = "cached_revision"
 
-# By default, skip patching GerritChanges which map to these projects. They are
-# not valid projects to patch into standard Fuchsia checkouts.
-SKIP_PATCH_PROJECTS = ("infra/recipes",)
+# By default, attempt patching GerritChanges which map to these projects, but
+# skip if it fails since they may not be valid projects to patch into standard
+# Fuchsia checkouts.
+ALLOW_SKIP_PATCH_PROJECTS = ("infra/recipes",)
 
 
 class _CheckoutResults:
@@ -603,7 +604,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes=(),
         build_input=None,
         fetch_packages=True,
-        skip_patch_projects=SKIP_PATCH_PROJECTS,
+        allow_skip_patch_projects=ALLOW_SKIP_PATCH_PROJECTS,
         use_incremental_cache=False,
         allow_skipping_patch=False,
         rebase_patch=True,
@@ -631,8 +632,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 packages without running hooks. And when we want to disable
                 both, we generally care more about disabling fetching packages
                 since it normally takes the longest time.
-            skip_patch_projects (seq(str)): Do not attempt to patch these
-                projects.
+            allow_skip_patch_projects (seq(str)): Attempt to patch these
+                projects, but skip patching if it fails.
             use_incremental_cache (bool): Whether or not this checkout will be
                 used for an incremental build.
             allow_skipping_patch (bool): Whether to ignore patch failures
@@ -713,14 +714,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                     remote, branch=change_branch
                 )
 
-            if gerrit_change.project not in skip_patch_projects:
-                patches.extend(
-                    self._recursively_collect_dependencies(
-                        change_details,
-                        gerrit_change.host,
-                        patchset=gerrit_change.patchset,
-                    )
+            patches.extend(
+                self._recursively_collect_dependencies(
+                    change_details,
+                    gerrit_change.host,
+                    patchset=gerrit_change.patchset,
                 )
+            )
 
         # Only use the Gitiles commit to resolve the base manifest revision if
         # it wasn't already resolved in the previous section.
@@ -837,6 +837,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         # even when the tryjob's checkout doesn't include
                         # the integration repo.
                         or self.is_integration_project(p["project"])
+                        or p["project"] in allow_skip_patch_projects
                     ):
                         self.m.step.empty("skipping patch", step_text=str(e))
                         continue

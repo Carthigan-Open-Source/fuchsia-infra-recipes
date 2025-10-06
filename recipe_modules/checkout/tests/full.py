@@ -444,6 +444,8 @@ def GenTests(api):
             tryjob=True,
             repo="infra/recipes",
         )
+        + api.step_data("checkout.jiri project", api.json.output([]))
+        + api.post_process(post_process.MustRun, "checkout.skipping patch")
     )
 
     yield (

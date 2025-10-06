@@ -49,8 +49,8 @@ def RunSteps(api, props):
             manifest=props.manifest,
             remote=props.remote,
             # Tricium should always be triggered on CLs that affect projects in
-            # the checkout, so we shouldn't skip patching any CLs.
-            skip_patch_projects=(),
+            # the checkout, so we shouldn't ignore patch failures from any CLs.
+            allow_skip_patch_projects=(),
             use_incremental_cache=props.incremental_build,
         )
         project_dir = api.path.abs_to_path(checkout.project(project_name)["path"])
