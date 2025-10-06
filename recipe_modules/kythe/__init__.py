@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import KytheApi as API
+from .test_api import KytheTestApi as TEST_API
 
 DEPS = [
     "fuchsia/docker",
@@ -18,5 +18,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.KytheApi
-TEST_API = _test_api.KytheTestApi
+__all__ = ["API", "DEPS", "TEST_API"]

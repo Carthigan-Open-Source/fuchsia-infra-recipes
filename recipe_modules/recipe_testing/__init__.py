@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.recipe_testing.properties import InputProperties
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import RecipeTestingApi as API
+from .test_api import RecipeTestingTestApi as TEST_API
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -30,5 +30,4 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-API = _api.RecipeTestingApi
-TEST_API = _test_api.RecipeTestingTestApi
+__all__ = ["API", "DEPS", "PROPERTIES", "TEST_API"]

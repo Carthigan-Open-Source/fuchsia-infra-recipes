@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import TensorFlowApi as API
 
 DEPS = [
     "recipe_engine/path",
@@ -12,4 +12,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.TensorFlowApi
+__all__ = ["API", "DEPS"]

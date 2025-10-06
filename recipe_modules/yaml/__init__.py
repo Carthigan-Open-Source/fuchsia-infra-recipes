@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import YamlApi as API
 
 DEPS = [
     "recipe_engine/json",
     "recipe_engine/step",
 ]
 
-API = _api.YamlApi
+__all__ = ["API", "DEPS"]

@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import TestingApi as API
+from .test_api import FuchsiaTestTestApi as TEST_API
 
 DEPS = [
     "fuchsia/build",
@@ -29,5 +29,4 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-API = _api.TestingApi
-TEST_API = _test_api.FuchsiaTestTestApi
+__all__ = ["API", "DEPS", "TEST_API"]

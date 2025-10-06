@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import ToolchainApi as API
 
 DEPS = [
     "fuchsia/git",
@@ -19,4 +19,4 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-API = _api.ToolchainApi
+__all__ = ["API", "DEPS"]

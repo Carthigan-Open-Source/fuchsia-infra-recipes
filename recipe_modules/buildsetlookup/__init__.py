@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import BuildSetLookupApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
@@ -13,4 +13,4 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-API = _api.BuildSetLookupApi
+__all__ = ["API", "DEPS"]

@@ -4,10 +4,10 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import PlatformUtilApi as API
 
 DEPS = [
     "recipe_engine/platform",
 ]
 
-API = _api.PlatformUtilApi
+__all__ = ["API", "DEPS"]

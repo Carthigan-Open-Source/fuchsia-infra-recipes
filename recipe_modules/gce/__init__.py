@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import GCEApi as API
 
 DEPS = [
     "recipe_engine/buildbucket",
@@ -14,4 +14,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.GCEApi
+__all__ = ["API", "DEPS"]

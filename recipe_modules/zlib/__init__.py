@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import ZlibApi as API
 
 DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
 ]
 
-API = _api.ZlibApi
+__all__ = ["API", "DEPS"]

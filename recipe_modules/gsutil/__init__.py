@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import GSUtilApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
@@ -17,4 +17,4 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-API = _api.GSUtilApi
+__all__ = ["API", "DEPS"]

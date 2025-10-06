@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import BundleFetcherApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
     "recipe_engine/step",
 ]
 
-API = _api.BundleFetcherApi
+__all__ = ["API", "DEPS"]

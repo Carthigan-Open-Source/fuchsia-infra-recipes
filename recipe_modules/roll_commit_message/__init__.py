@@ -4,13 +4,12 @@
 
 from __future__ import annotations
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import RollCommitMessageApi as API
+from .test_api import RollCommitMessageTestApi as TEST_API
 
 DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
 ]
 
-API = _api.RollCommitMessageApi
-TEST_API = _test_api.RollCommitMessageTestApi
+__all__ = ["API", "DEPS", "TEST_API"]

@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import LinuxSDKApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
     "recipe_engine/platform",
 ]
 
-API = _api.LinuxSDKApi
+__all__ = ["API", "DEPS"]

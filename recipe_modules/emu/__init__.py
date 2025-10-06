@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import EmuApi as API
 
 DEPS = []
 
-API = _api.EmuApi
+__all__ = ["API", "DEPS"]

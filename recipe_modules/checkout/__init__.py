@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import CheckoutApi as API
+from .test_api import CheckoutTestApi as TEST_API
 
 DEPS = [
     "fuchsia/cache",
@@ -35,5 +35,4 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-API = _api.CheckoutApi
-TEST_API = _test_api.CheckoutTestApi
+__all__ = ["API", "DEPS", "PROPERTIES", "TEST_API"]

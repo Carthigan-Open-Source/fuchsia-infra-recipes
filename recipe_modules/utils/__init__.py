@@ -9,7 +9,7 @@ import datetime
 import functools
 import operator
 
-from . import api as _api
+from .api import UtilsApi as API
 
 DEPS = [
     "recipe_engine/step",
@@ -92,4 +92,4 @@ def nice_duration(duration: int | datetime.timedelta) -> str:
     return " ".join(result_parts)
 
 
-API = _api.UtilsApi
+__all__ = ["API", "DEPS"]

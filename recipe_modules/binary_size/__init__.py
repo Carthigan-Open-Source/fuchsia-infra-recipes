@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import BinarySizeApi as API
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -19,4 +19,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.BinarySizeApi
+__all__ = ["API", "DEPS"]

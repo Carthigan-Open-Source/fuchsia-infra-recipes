@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import NsjailApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
@@ -13,4 +13,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.NsjailApi
+__all__ = ["API", "DEPS"]

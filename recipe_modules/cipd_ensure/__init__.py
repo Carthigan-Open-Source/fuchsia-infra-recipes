@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import CIPDEnsureApi as API
+from .test_api import CIPDEnsureTestApi as TEST_API
 
 DEPS = [
     "recipe_engine/cipd",
@@ -15,5 +15,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.CIPDEnsureApi
-TEST_API = _test_api.CIPDEnsureTestApi
+__all__ = ["API", "DEPS", "TEST_API"]

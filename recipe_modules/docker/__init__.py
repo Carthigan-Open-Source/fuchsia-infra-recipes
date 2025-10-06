@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import DockerApi as API
 
 DEPS = [
     "recipe_engine/context",
@@ -15,4 +15,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.DockerApi
+__all__ = ["API", "DEPS"]

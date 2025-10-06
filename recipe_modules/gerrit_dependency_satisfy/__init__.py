@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import GerritDependencySatisfyApi as API
 
 DEPS = [
     "fuchsia/gerrit",
@@ -19,4 +19,4 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-API = _api.GerritDependencySatisfyApi
+__all__ = ["API", "DEPS"]

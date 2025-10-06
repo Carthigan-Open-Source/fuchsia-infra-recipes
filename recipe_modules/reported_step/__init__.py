@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import ReportedStepApi as API
 
 DEPS = [
     "recipe_engine/buildbucket",
@@ -15,4 +15,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.ReportedStepApi
+__all__ = ["API", "DEPS"]

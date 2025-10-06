@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.autocorrelator.properties import InputProperties
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import AutocorrelatorApi as API
+from .test_api import AutocorrelatorTestApi as TEST_API
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -22,5 +22,4 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-API = _api.AutocorrelatorApi
-TEST_API = _test_api.AutocorrelatorTestApi
+__all__ = ["API", "DEPS", "PROPERTIES", "TEST_API"]

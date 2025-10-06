@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import GitCheckoutApi as API
 
 DEPS = [
     "fuchsia/cache",
@@ -20,4 +20,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.GitCheckoutApi
+__all__ = ["API", "DEPS"]

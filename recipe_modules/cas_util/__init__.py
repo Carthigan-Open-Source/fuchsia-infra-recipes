@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import CasUtilApi as API
 
 DEPS = [
     "recipe_engine/cas",
     "recipe_engine/step",
 ]
 
-API = _api.CasUtilApi
+__all__ = ["API", "DEPS"]

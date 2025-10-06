@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import Toolchain3PLibsApi as API
 
 DEPS = [
     "fuchsia/cmake",
@@ -22,4 +22,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.Toolchain3PLibsApi
+__all__ = ["API", "DEPS"]

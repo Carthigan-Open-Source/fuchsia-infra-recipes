@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.sso.properties import InputProperties
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import SSOApi as API
+from .test_api import SsoTestApi as TEST_API
 
 DEPS = [
     "fuchsia/git",
@@ -16,5 +16,4 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-API = _api.SSOApi
-TEST_API = _test_api.SsoTestApi
+__all__ = ["API", "DEPS", "PROPERTIES", "TEST_API"]

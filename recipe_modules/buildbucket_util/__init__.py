@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import BuildbucketUtilApi as API
+from .test_api import BuildbucketUtilTestApi as TEST_API
 
 DEPS = [
     "fuchsia/gerrit",
@@ -18,5 +18,4 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-API = _api.BuildbucketUtilApi
-TEST_API = _test_api.BuildbucketUtilTestApi
+__all__ = ["API", "DEPS", "TEST_API"]

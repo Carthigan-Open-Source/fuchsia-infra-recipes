@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.windows_sdk import windows_sdk
 
-from . import api as _api
+from .api import WindowsSDKApi as API
 
 DEPS = [
     "recipe_engine/cipd",
@@ -20,4 +20,4 @@ DEPS = [
 
 PROPERTIES = windows_sdk.InputProperties
 
-API = _api.WindowsSDKApi
+__all__ = ["API", "DEPS", "PROPERTIES"]

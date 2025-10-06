@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import CatapultApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
@@ -14,4 +14,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.CatapultApi
+__all__ = ["API", "DEPS"]

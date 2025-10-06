@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from . import api as _api
-from . import test_api as _test_api
+from .api import BuilderStatusApi as API
+from .test_api import BuilderStatusTestApi as TEST_API
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -13,5 +13,4 @@ DEPS = [
     "recipe_engine/luci_config",
 ]
 
-API = _api.BuilderStatusApi
-TEST_API = _test_api.BuilderStatusTestApi
+__all__ = ["API", "DEPS", "TEST_API"]

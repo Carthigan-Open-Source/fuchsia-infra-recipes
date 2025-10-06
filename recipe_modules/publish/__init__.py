@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from . import api as _api
+from .api import PublishApi as API
 
 DEPS = [
     "fuchsia/cipd_ensure",
@@ -12,4 +12,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-API = _api.PublishApi
+__all__ = ["API", "DEPS"]
