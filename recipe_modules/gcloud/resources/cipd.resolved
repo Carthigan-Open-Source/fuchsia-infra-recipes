@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/3pp/tools/gcloud/linux-amd64
-	version:3@541.0.0.chromium.4
-	P0cst76YEDqqZDIvT9BPOBtP2cYPs6RaUn9Em3q9yQ4C
+	version:3@542.0.0.chromium.4
+	ljkVNdwTZoZzyEWbiVTFnoNOUF_gvCpJUg5Tf8Fl0xAC
 
 infra/3pp/tools/gcloud/mac-amd64
-	version:3@541.0.0.chromium.4
-	JZx3qJf49sJ9TaSfeHiBhDwHpfhZCBdghlm4mWGynKgC
+	version:3@542.0.0.chromium.4
+	FoRNW8R6vGmkDbPLvXh2dfaAaLy0VlnNRr3pdQs3cQIC
 
 infra/3pp/tools/gcloud/mac-arm64
-	version:3@541.0.0.chromium.4
-	dyFmrTyojyfx2oyxkeeXFAf_rUu834N4W8po_q545ewC
+	version:3@542.0.0.chromium.4
+	XwUmHLggdWFFfgQV14G5pxMkmpSjJdD8foFrQ-1XSv4C
