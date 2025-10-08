@@ -1,0 +1,27 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.create_compat_branch;
+
+message InputProperties {
+  // Enable dry_run mode: do not modify anything remotely.
+  bool dry_run = 1;
+
+  // Remote integration manifest repository.
+  string remote = 2;
+
+  // Integration project name.
+  string project = 3;
+
+  // Remote integration manifest name.
+  string manifest = 4;
+
+  // Additional projects in the Jiri checkout to initialize branches for.
+  repeated string projects_to_initialize = 5;
+
+  // Path to the version_history.json file in the integration repo
+  string version_history_path = 6;
+}
