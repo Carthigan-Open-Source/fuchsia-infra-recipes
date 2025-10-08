@@ -127,20 +127,31 @@ def RunSteps(api, props):
         None,
         "build and run tests with latest source code",
     )
-    api.futures.wait([reused_child_build_future])
-    output_build, all_tests_passed = reused_child_build_future.result()
-    if all_tests_passed:
-        build_fuchsia_future.cancel()
-        with api.step.nest("all tests passed") as presentation:
-            presentation.properties["all_tests_passed_on_reused_subbuild"] = "true"
-        build_url = f"https://ci.chromium.org/b/{output_build.id}"
-        return RawResult(
-            summary_markdown=output_build.summary_markdown
-            + f"  \nTests ran on a reused build of Fuchsia. See test results here: [{output_build.id}]({build_url})",
-            status=common_pb2.SUCCESS,
-        )
-    api.futures.wait([build_fuchsia_future])
-    return build_fuchsia_future.result()
+    for future in api.futures.iwait(
+        [reused_child_build_future, build_fuchsia_future], count=1
+    ):
+        if future == reused_child_build_future:
+            output_build, all_tests_passed = reused_child_build_future.result()
+            if all_tests_passed:
+                build_fuchsia_future.cancel()
+                with api.step.nest("all tests passed") as presentation:
+                    presentation.properties["all_tests_passed_on_reused_subbuild"] = (
+                        "true"
+                    )
+                build_url = f"https://ci.chromium.org/b/{output_build.id}"
+                return RawResult(
+                    summary_markdown=output_build.summary_markdown
+                    + f"  \nTests ran on a reused build of Fuchsia. See test results here: [{output_build.id}]({build_url})",
+                    status=common_pb2.SUCCESS,
+                )
+            else:
+                api.futures.wait([build_fuchsia_future])
+                return build_fuchsia_future.result()
+        else:  # pragma: no cover
+            # This cannot be covered by recipe testing due to the inability to
+            # order future completion in test.
+            reused_child_build_future.cancel()
+            return build_fuchsia_future.result()
 
 
 def get_reusable_child_build_id(api) -> int | None:
@@ -223,6 +234,30 @@ def run_tests_on_previous_child_build_in_subbuild(api, child_build_id):
         if all_tests_passed:
             presentation.step_text = "All tests passed when reusing subbuild"
         return output_build, all_tests_passed
+
+
+def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
+    if len(api.buildbucket.build.input.gerrit_changes) == 0:
+        return []
+    tp_proto = timestamp_pb2.Timestamp()
+    tp_proto.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
+    builds = api.buildbucket.search(
+        builds_service_pb2.BuildPredicate(
+            builder=builder_common_pb2.BuilderID(
+                project=api.buildbucket.build.builder.project,
+                bucket=api.buildbucket.build.builder.bucket.removesuffix(".shadow"),
+                builder=api.buildbucket.build.builder.builder,
+            ),
+            gerrit_changes=api.buildbucket.build.input.gerrit_changes,
+            create_time=common_pb2.TimeRange(
+                start_time=tp_proto,
+            ),
+        ),
+        fields=api.buildbucket.DEFAULT_FIELDS.union(
+            {"infra.buildbucket.requested_properties"}
+        ),
+    )
+    return [build for build in builds if build.id != api.buildbucket.build.id]
 
 
 def build_and_run_tests(
@@ -439,30 +474,6 @@ def build_and_run_tests_impl(
     if spec.build.run_tests:
         message = api.bisector.summary(api.testing.passed_test_msg(results_with_cl))
         return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
-
-
-def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
-    if len(api.buildbucket.build.input.gerrit_changes) == 0:
-        return []
-    tp_proto = timestamp_pb2.Timestamp()
-    tp_proto.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
-    builds = api.buildbucket.search(
-        builds_service_pb2.BuildPredicate(
-            builder=builder_common_pb2.BuilderID(
-                project=api.buildbucket.build.builder.project,
-                bucket=api.buildbucket.build.builder.bucket.removesuffix(".shadow"),
-                builder=api.buildbucket.build.builder.builder,
-            ),
-            gerrit_changes=api.buildbucket.build.input.gerrit_changes,
-            create_time=common_pb2.TimeRange(
-                start_time=tp_proto,
-            ),
-        ),
-        fields=api.buildbucket.DEFAULT_FIELDS.union(
-            {"infra.buildbucket.requested_properties"}
-        ),
-    )
-    return [build for build in builds if build.id != api.buildbucket.build.id]
 
 
 def run_build_steps(
@@ -1137,8 +1148,6 @@ def GenTests(api):
         )
         + properties(
             artifact_gcs_bucket="gcs-bucket",
-            max_attempts=1,
-            do_not_rebase_patch=True,
             skip_building_fuchsia_on_cq_retry=True,
         )
         + api.buildbucket.simulated_search_results(
