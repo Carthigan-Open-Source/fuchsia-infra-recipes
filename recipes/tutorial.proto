@@ -1,8 +1,0 @@
-syntax = "proto3";
-
-package recipes.fuchsia.tutorial;
-
-message InputProperties {
-  //The URL of the remote repository to clone
-  string repo = 1;
-}
