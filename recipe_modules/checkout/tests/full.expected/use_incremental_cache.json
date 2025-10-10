@@ -702,7 +702,7 @@
       "-j=8",
       "run-hooks",
       "-attempts=3",
-      "-hook-timeout=14"
+      "-hook-timeout=20"
     ],
     "cwd": "[CACHE]/incremental",
     "env": {

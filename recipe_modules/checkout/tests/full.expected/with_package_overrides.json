@@ -1212,7 +1212,7 @@
       "-j=8",
       "run-hooks",
       "-attempts=3",
-      "-hook-timeout=14",
+      "-hook-timeout=20",
       "-local-manifest-project=fuchsia",
       "-package-to-skip=path/to/package"
     ],

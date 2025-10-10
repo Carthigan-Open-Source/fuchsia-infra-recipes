@@ -521,7 +521,7 @@
       "-j=8",
       "run-hooks",
       "-attempts=3",
-      "-hook-timeout=14"
+      "-hook-timeout=20"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
