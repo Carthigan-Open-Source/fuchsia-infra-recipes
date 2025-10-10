@@ -11,4 +11,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/update_test_durations/${platform} git_revision:6c1aba977be6e58e18c8b0d2bd64b3e51ae5e3f9
+fuchsia/infra/update_test_durations/${platform} git_revision:f4abdd40d804f1c30e9c2f211d91872a0779df58
