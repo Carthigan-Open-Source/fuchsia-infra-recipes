@@ -21,6 +21,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/toolchain_3p_libs",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -80,6 +81,7 @@ def RunSteps(api, props):
                     "-DCMAKE_RC=rc.exe",
                 ]
             )
+            target_sysroot = api.windows_sdk.sdk_dir
         else:
             options.extend(
                 [
@@ -91,6 +93,7 @@ def RunSteps(api, props):
             )
         if target_platform.is_linux:
             options.extend([f"-DCMAKE_SYSROOT={api.linux_sdk.sysroot}"])
+            target_sysroot = api.linux_sdk.sysroot
         if target_platform.is_mac:
             options.extend(
                 [f"-DCMAKE_SYSROOT={api.macos_sdk.sysroot}"]
@@ -99,6 +102,7 @@ def RunSteps(api, props):
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
+            target_sysroot = api.macos_sdk.sysroot
         if target_platform != host_platform:
             options.extend(
                 [
@@ -111,39 +115,17 @@ def RunSteps(api, props):
             )
 
         with api.step.nest("boringssl"):
-            boringssl_src_dir = api.path.start_dir.joinpath("src", "boringssl")
-            _, revision = api.git_checkout(
-                BORINGSSL_GIT_URL,
-                path=boringssl_src_dir,
-                # TODO(fxbug.dev/128281): Pin boringssl to the same revision as
-                # we did in clang_toolchain recipe.
-                revision="01d195bd03bfff54dc99c0df0858197c71d35417",
+            dep_libs = api.toolchain_3p_libs(
+                toolchain_dir=cipd_dir,
+                sysroot_dir=target_sysroot,
+                manifest=manifest,
             )
-            git_checkout = manifest.directories[
-                relpath(api, boringssl_src_dir)
-            ].git_checkout
-            git_checkout.repo_url = BORINGSSL_GIT_URL
-            git_checkout.revision = revision
-
-            boringssl_build_dir = api.path.start_dir.joinpath("src", "boringssl-build")
-            boringssl_install_dir = api.path.start_dir / "boringssl"
-            api.cmake.build_with_ninja(
-                src_dir=boringssl_src_dir,
-                build_dir=boringssl_build_dir,
-                install_dir=boringssl_install_dir,
-                build_type="Release",
-                extra_args=[
-                    "-DCMAKE_INSTALL_PREFIX=",
+            boringssl_install_dir = dep_libs.boringssl.build(
+                target_platform.triple,
+                cmake_extra_args=[
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
-                ]
-                + (
-                    [
-                        f"-DCMAKE_ASM_NASM_COMPILER={cipd_dir.joinpath('bin', 'yasm.exe')}",
-                    ]
-                    if target_platform.is_win
-                    else []
-                )
-                + options,
+                ],
             )
 
         src_dir = api.path.start_dir.joinpath("src", "cmake")
