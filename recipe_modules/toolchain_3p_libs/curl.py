@@ -26,6 +26,8 @@ class Curl(ExternalProject):
     ):
         platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("curl"):
+            with self._api.context(cwd=self.src_dir):
+                self._api.git.apply_patchfile(self._resource_func("curl.patch"))
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             options.extend(

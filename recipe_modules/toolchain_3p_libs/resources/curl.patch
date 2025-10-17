@@ -1,0 +1,13 @@
+diff --git a/CMake/CurlTests.c b/CMake/CurlTests.c
+index 42addd718..a78b5879d 100644
+--- a/CMake/CurlTests.c
++++ b/CMake/CurlTests.c
+@@ -308,7 +308,7 @@ int
+ main ()
+ {
+ 
+-        int flags = 0;
++        u_long flags = 0;
+         if(0 != ioctlsocket(0, FIONBIO, &flags))
+           return 1;
+ 
