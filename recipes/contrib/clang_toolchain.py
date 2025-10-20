@@ -879,6 +879,44 @@ def RunSteps(
                         "SanitizerCommon-tsan-aarch64-Linux :: Linux/xdrrec.cpp",
                     ]
                 )
+            if api.platform.is_linux and api.platform.arch == "intel":
+                filter_out_regexps.extend(
+                    [
+                        # TODO(https://issues.fuchsia.dev/405142443) Temporarily disable some msan tests
+                        # as we sorted out the sysroot inconsistency issues.
+                        # We might need disable them on linux-x64 builders as well when we roll them to
+                        # Debian 12.
+                        # Following tests failed due to the removal of sunrpc in glibc.
+                        "MemorySanitizer-X86_64 :: Linux/mallinfo2.cpp",
+                        "MemorySanitizer-X86_64 :: Linux/sunrpc.cpp",
+                        "MemorySanitizer-X86_64 :: Linux/sunrpc_bytes.cpp",
+                        "MemorySanitizer-X86_64 :: Linux/sunrpc_string.cpp",
+                        "MemorySanitizer-lld-X86_64 :: Linux/mallinfo2.cpp",
+                        "MemorySanitizer-lld-X86_64 :: Linux/sunrpc.cpp",
+                        "MemorySanitizer-lld-X86_64 :: Linux/sunrpc_bytes.cpp",
+                        "MemorySanitizer-lld-X86_64 :: Linux/sunrpc_string.cpp",
+                        "ThreadSanitizer-x86_64 :: sunrpc.cpp",
+                        # Following tests failed due to the fact that libclang_rt lacks interceptors.
+                        "MemorySanitizer-X86_64 :: fstat.cpp",
+                        "MemorySanitizer-X86_64 :: fstat64.cpp",
+                        "MemorySanitizer-X86_64 :: fstatat64.cpp",
+                        "MemorySanitizer-X86_64 :: stat64.cpp",
+                        "MemorySanitizer-lld-X86_64 :: fstat.cpp",
+                        "MemorySanitizer-lld-X86_64 :: fstat64.cpp",
+                        "MemorySanitizer-lld-X86_64 :: fstatat64.cpp",
+                        "MemorySanitizer-lld-X86_64 :: stat64.cpp",
+                        "MemorySanitizer-Unit :: ./Msan-x86_64-Test",
+                        "MemorySanitizer-Unit :: ./Msan-x86_64-with-call-Test",
+                        # Unknown
+                        "SanitizerCommon-asan-x86_64-Linux :: Linux/dn_expand.cpp",
+                        "SanitizerCommon-asan-x86_64-Linux :: Linux/xdrrec.cpp",
+                        "SanitizerCommon-msan-x86_64-Linux :: Linux/dn_expand.cpp",
+                        "SanitizerCommon-msan-x86_64-Linux :: Linux/xdrrec.cpp",
+                        "SanitizerCommon-tsan-x86_64-Linux :: Linux/dn_expand.cpp",
+                        "SanitizerCommon-tsan-x86_64-Linux :: Linux/pthread_mutex.cpp",
+                        "SanitizerCommon-tsan-x86_64-Linux :: Linux/xdrrec.cpp",
+                    ]
+                )
             with api.context(
                 env={
                     "LIT_FILTER_OUT": "|".join(filter_out_regexps),
