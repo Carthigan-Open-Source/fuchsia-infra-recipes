@@ -9362,6 +9362,7 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
+      "LIT_USE_INTERNAL_SHELL": "0",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -9399,7 +9400,8 @@
       "**/r.j"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "LIT_USE_INTERNAL_SHELL": "0"
     },
     "env_prefixes": {
       "PATH": [
@@ -9447,7 +9449,8 @@
       "--json=[START_DIR]/llvm_build/[START_DIR]/llvm_build/test/r.j"
     ],
     "env": {
-      "CLANG_MODULE_CACHE_PATH": ""
+      "CLANG_MODULE_CACHE_PATH": "",
+      "LIT_USE_INTERNAL_SHELL": "0"
     },
     "env_prefixes": {
       "PATH": [

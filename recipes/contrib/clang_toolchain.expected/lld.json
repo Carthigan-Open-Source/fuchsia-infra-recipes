@@ -10058,6 +10058,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
+      "LIT_USE_INTERNAL_SHELL": "0",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -10096,7 +10097,8 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp"
+      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
+      "LIT_USE_INTERNAL_SHELL": "0"
     },
     "env_prefixes": {
       "PATH": [
@@ -10145,7 +10147,8 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp"
+      "LIT_FILTER_OUT": "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp|std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
+      "LIT_USE_INTERNAL_SHELL": "0"
     },
     "env_prefixes": {
       "PATH": [

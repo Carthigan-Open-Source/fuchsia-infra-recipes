@@ -917,11 +917,12 @@ def RunSteps(
                         "SanitizerCommon-tsan-x86_64-Linux :: Linux/xdrrec.cpp",
                     ]
                 )
-            with api.context(
-                env={
-                    "LIT_FILTER_OUT": "|".join(filter_out_regexps),
-                }
-            ):
+            env = {
+                "LIT_FILTER_OUT": "|".join(filter_out_regexps),
+            }
+            if api.platform.is_mac and api.platform.arch == "intel":
+                env["LIT_USE_INTERNAL_SHELL"] = 0
+            with api.context(env=env):
                 maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
             # Trigger Rust builders
             if (
