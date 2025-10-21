@@ -196,7 +196,7 @@
       "-json",
       "-nopage",
       "-n",
-      "10",
+      "30",
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
       "-predicate",

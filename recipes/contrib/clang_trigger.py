@@ -34,6 +34,7 @@ DEPS = [
 PROPERTIES = InputProperties
 _SECONDS_PER_DAY = 24 * 3600
 SHALLOW_DEPTH = 256
+MAX_NUMBER_OF_BUILD = 30
 
 
 def RunSteps(api, props):
@@ -70,6 +71,7 @@ def RunSteps(api, props):
             builders=props.input_builders,
             bucket=props.input_builder_bucket,
             max_age=datetime.timedelta(days=props.start_time_delta_days),
+            n=MAX_NUMBER_OF_BUILD,
         )
     else:
         candidate_commits = api.buildbucket_util.find_common_green_commits(
@@ -77,6 +79,7 @@ def RunSteps(api, props):
             bucket=props.input_builder_bucket,
             max_age=datetime.timedelta(days=props.start_time_delta_days),
             commits_history=commits_history,
+            n=MAX_NUMBER_OF_BUILD,
         )
     if not candidate_commits:
         raise api.step.StepFailure(

@@ -208,7 +208,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for clang-linux-arm64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-arm64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:23Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 30, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-arm64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:23Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -284,7 +284,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 30,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -301,7 +301,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-linux-arm64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A23Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-linux-arm64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A23Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+30%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
       "@@@STEP_LINK@8945511751514863187@https://cr-buildbucket.appspot.com/build/8945511751514863187@@@",
       "@@@STEP_LINK@8945511751514863191@https://cr-buildbucket.appspot.com/build/8945511751514863191@@@"
     ]
@@ -337,7 +337,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for clang-linux-x64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:24.500Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 30, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:24.500Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -413,7 +413,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 30,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -430,7 +430,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-linux-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A24.500Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-linux-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A24.500Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+30%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
       "@@@STEP_LINK@8945511751514863188@https://cr-buildbucket.appspot.com/build/8945511751514863188@@@"
     ]
@@ -466,7 +466,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for clang-mac-x64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:26Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 30, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:26Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -542,7 +542,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 30,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -559,7 +559,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-mac-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A26Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-mac-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A26Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+30%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
       "@@@STEP_LINK@8945511751514863185@https://cr-buildbucket.appspot.com/build/8945511751514863185@@@",
       "@@@STEP_LINK@8945511751514863189@https://cr-buildbucket.appspot.com/build/8945511751514863189@@@"
     ]
@@ -595,7 +595,7 @@
       }
     },
     "name": "lookup build history.lookup existing builds for clang-windows-x64",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 10, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-windows-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:27.500Z\"}, \"includeExperimental\": true}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"mask\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"}, \"pageSize\": 30, \"predicate\": {\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-windows-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"startTime\": \"2012-04-14T12:53:27.500Z\"}, \"includeExperimental\": true}}}]}",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -671,7 +671,7 @@
       "@@@STEP_LOG_LINE@request@        \"mask\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
-      "@@@STEP_LOG_LINE@request@        \"pageSize\": 10,@@@",
+      "@@@STEP_LOG_LINE@request@        \"pageSize\": 30,@@@",
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"toolchain.ci\",@@@",
@@ -688,7 +688,7 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-windows-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A27.500Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+10%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
+      "@@@STEP_LINK@rpc-explorer@https://cr-buildbucket.appspot.com/rpcexplorer/services/buildbucket.v2.Builds/SearchBuilds?request=%7B%22predicate%22%3A+%7B%22builder%22%3A+%7B%22project%22%3A+%22fuchsia%22%2C+%22bucket%22%3A+%22toolchain.ci%22%2C+%22builder%22%3A+%22clang-windows-x64%22%7D%2C+%22createTime%22%3A+%7B%22startTime%22%3A+%222012-04-14T12%3A53%3A27.500Z%22%7D%2C+%22includeExperimental%22%3A+true%7D%2C+%22pageSize%22%3A+30%2C+%22mask%22%3A+%7B%22fields%22%3A+%22builder%2CcreateTime%2CcreatedBy%2Ccritical%2CendTime%2Cid%2Cinfra%2Cinput%2Cnumber%2Coutput%2CstartTime%2Cstatus%2CupdateTime%22%7D%7D@@@",
       "@@@STEP_LINK@8945511751514863186@https://cr-buildbucket.appspot.com/build/8945511751514863186@@@",
       "@@@STEP_LINK@8945511751514863190@https://cr-buildbucket.appspot.com/build/8945511751514863190@@@"
     ]
