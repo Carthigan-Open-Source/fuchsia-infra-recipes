@@ -432,7 +432,28 @@ def last_n_builds(api, console_builder, n, create_time=None):
     builds = api.buildbucket.search(
         predicate, limit=n, step_name=builder_name, fields=fields
     )
-    return builds
+    # Exclude bisector builds from the builds that can close the tree.
+    valid_builds = [
+        build
+        for build in builds
+        if "$fuchsia/bisector" not in build.input.properties
+        or not build.input.properties["$fuchsia/bisector"]["enabled"]
+    ]
+    # If some builds are invalid, continue fetching builds until we've reached
+    # the required count of valid builds.
+    missing_count = len(builds) - len(valid_builds)
+    if missing_count > 0:
+        # Set the end time of the create time for the next query to 1
+        # second before the create_time of the oldest build.
+        end_time = min(builds, key=lambda b: b.start_time.seconds).create_time
+        end_time.seconds -= 1
+        valid_builds += last_n_builds(
+            api,
+            console_builder,
+            missing_count,
+            create_time=common_pb2.TimeRange(end_time=end_time),
+        )
+    return valid_builds
 
 
 def run_autogardener(api, build_ids):
@@ -685,7 +706,7 @@ def GenTests(api):
 
         return res
 
-    def _build(build_status, steps=None, summary_markdown=""):
+    def _build(build_status, steps=None, summary_markdown="", input_properties=None):
         """Returns a Build proto for mocking buildbucket.search requests.
 
         Args:
@@ -695,10 +716,13 @@ def GenTests(api):
                 by | pipes) to status strings, also corresponding to
                 common_pb2.Status values.
             summary_markdown (str): The summary to set for the build.
+            input_properties (dict): Input properties to set for the build.
         """
         steps = steps or {}
+        input_properties = input_properties or {}
         b = api.buildbucket.ci_build_message(status=build_status)
         b.summary_markdown = summary_markdown
+        b.input.properties.update(input_properties)
         for step_name, status in steps.items():
             step = b.steps.add()
             step.name = step_name
@@ -718,7 +742,11 @@ def GenTests(api):
     yield test(
         name="all_green",
         builder_history={
-            "core.arm64-asan": [success(), failure()],
+            "core.arm64-asan": [
+                failure(input_properties={"$fuchsia/bisector": {"enabled": True}}),
+                success(),
+                failure(),
+            ],
             "core.x64-asan": [success(), failure()],
             "bringup.x64-asan": [success(), failure()],
         },
@@ -733,6 +761,7 @@ def GenTests(api):
         builder_history={
             "core.arm64-asan": [failure(steps={"foo": "FAILURE"}), success()],
             "core.x64-asan": [
+                success(input_properties={"$fuchsia/bisector": {"enabled": True}}),
                 failure(steps={"foo": "FAILURE"}),
                 failure(steps={"bar": "SUCCESS", "foo": "FAILURE"}),
             ],
@@ -769,6 +798,10 @@ def GenTests(api):
         name="consecutive_failures_no_matched_step",
         builder_history={
             "core.x64-asan": [
+                failure(
+                    steps={"foo": "FAILURE"},
+                    input_properties={"$fuchsia/bisector": {"enabled": True}},
+                ),
                 failure(steps={"foo": "FAILURE"}),
                 failure(steps={"bar": "FAILURE"}),
             ]
