@@ -235,14 +235,14 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
         return api.post_process(post_process.DropExpectation)
 
     def properties(**kwargs):
-        return api.properties(
-            bisector_options=api.bisector.options(**kwargs),
-            **{
-                "$fuchsia/bisector": {"enabled": True},
-            },
-        ) + api.post_check(
-            post_process.MustRun,
-            "build passed.\n\n**This build was launched by the bisector on an older commit.**",
+        return (
+            api.properties(bisector_options=api.bisector.options(**kwargs))
+            + api.bisector.in_bisection()
+            + api.post_check(
+                post_process.MustRun,
+                "build passed.\n\n**This build was launched by the bisector on an older "
+                "commit.**",
+            )
         )
 
     yield (

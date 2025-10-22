@@ -18,6 +18,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/defer",
     "recipe_engine/luci_config",
+    "recipe_engine/properties",
     "recipe_engine/random",
     "recipe_engine/step",
     "recipe_engine/time",

@@ -10,10 +10,19 @@ from collections.abc import Sequence
 from recipe_engine import recipe_test_api
 
 from PB.recipe_modules.fuchsia.bisector.options import Options
+from PB.recipe_modules.fuchsia.bisector.properties import InputProperties
 
 
 class BisectorTestApi(recipe_test_api.RecipeTestApi):
     """Test API for bisector."""
+
+    def in_bisection(self, value: bool = True):
+        return self.m.properties(
+            **{"$fuchsia/bisector": InputProperties(enabled=value)},
+        )
+
+    def not_in_bisection(self):
+        return self.in_bisection(False)  # pragma: no cover
 
     def options(
         self,
