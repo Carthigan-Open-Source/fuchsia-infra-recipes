@@ -900,7 +900,7 @@
       "git",
       "commit",
       "-m",
-      "[infra] Very good code\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
+      "[infra] Very good code\n\nRoller-URL: https://cr-buildbucket.appspot.com/build/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
       "-a",
       "--no-verify"
     ],
@@ -931,7 +931,7 @@
       "--push-option",
       "banned-words~skip",
       "origin",
-      "HEAD:refs/for/main%l=+1"
+      "HEAD:refs/for/main%l=Commit-Queue+1"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "env": {

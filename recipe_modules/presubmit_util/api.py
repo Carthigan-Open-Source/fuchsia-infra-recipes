@@ -188,7 +188,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                             labels_to_set={
                                 downstream_project.presubmit_trigger_label: 1,
                                 "Commit-Queue": 0,
-                            },
+                            }
+                            if downstream_project.presubmit_trigger_label
+                            else {},
                             commit_untracked=True,
                         ),
                         repo_dir=root_checkout_dir,
