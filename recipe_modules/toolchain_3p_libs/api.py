@@ -8,14 +8,22 @@ from functools import cached_property
 
 from recipe_engine import recipe_api
 
+from .absl import Absl
 from .boringssl import BoringSSL
 from .cpp_httplib import Cpp_HttpLib
+from .cpuinfo import CpuInfo
 from .cpython import CPython
 from .curl import Curl
+from .eigen import Eigen
+from .flatbuffers import Flatbuffers
+from .gemmlowp import Gemmlowp
 from .libedit import Libedit
 from .libffi import Libffi
 from .libxml2 import Libxml2
 from .ncurses import Ncurses
+from .neon2sse import Neon2SSE
+from .ruy import Ruy
+from .tensorflow import TensorFlow
 from .yasm import Yasm
 from .zlib import Zlib
 from .zstd import Zstd
@@ -65,12 +73,20 @@ class Toolchain3PLibs:
         return self._sysroot_dir
 
     @cached_property
+    def absl(self):
+        return Absl(instance=self)
+
+    @cached_property
     def boringssl(self):
         return BoringSSL(instance=self)
 
     @cached_property
     def cpp_httplib(self):
         return Cpp_HttpLib(instance=self)
+
+    @cached_property
+    def cpuinfo(self):
+        return CpuInfo(instance=self)
 
     @cached_property
     def cpython(self):
@@ -81,8 +97,16 @@ class Toolchain3PLibs:
         return Curl(instance=self)
 
     @cached_property
-    def ncurses(self):
-        return Ncurses(instance=self)
+    def eigen(self):
+        return Eigen(instance=self)
+
+    @cached_property
+    def flatbuffers(self):
+        return Flatbuffers(instance=self)
+
+    @cached_property
+    def gemmlowp(self):
+        return Gemmlowp(instance=self)
 
     @cached_property
     def libedit(self):
@@ -95,6 +119,22 @@ class Toolchain3PLibs:
     @cached_property
     def libxml2(self):
         return Libxml2(instance=self)
+
+    @cached_property
+    def ncurses(self):
+        return Ncurses(instance=self)
+
+    @cached_property
+    def neon2sse(self):
+        return Neon2SSE(instance=self)
+
+    @cached_property
+    def ruy(self):
+        return Ruy(instance=self)
+
+    @cached_property
+    def tensorflow(self):
+        return TensorFlow(instance=self)
 
     @cached_property
     def yasm(self):
