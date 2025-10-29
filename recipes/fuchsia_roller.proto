@@ -37,6 +37,10 @@ message InputProperties {
     // Whether to also update the corresponding submodule with the same path and
     // remote as the Jiri project.
     bool update_submodule = 5;
+    // Whether or not to use the commit_divider for rolls of this repo. This is
+    // false by default and repos must explicitly set this to true to use the
+    // commit_divider.
+    bool use_commit_divider = 6;
   }
 
   repeated Repository repos_to_roll = 5;
