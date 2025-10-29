@@ -213,6 +213,10 @@ def RunSteps(api, props):
         commit_message = api.roll_commit_message.format(
             *group,
             commit_divider=props.commit_divider,
+            repos_using_commit_divider={
+                roll.short_name(): repos_by_remote[roll.repo_url].use_commit_divider
+                for roll in group
+            },
             send_comment=props.send_comment,
         )
         return commit_message, author_override
@@ -255,7 +259,13 @@ def update_submodule(api, remote, new_revision, path):
 def GenTests(api):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
-    def properties(dry_run=False, force_submit=False, element_type="project", **kwargs):
+    def properties(
+        dry_run=False,
+        force_submit=False,
+        element_type="project",
+        commit_divider="",
+        **kwargs,
+    ):
         props = dict(
             project="integration",
             manifest="minimal",
@@ -268,11 +278,13 @@ def GenTests(api):
                 dry_run=dry_run,
                 force_submit=force_submit,
             ),
+            commit_divider=commit_divider,
             repos_to_roll=[
                 {
                     "name": "fuchsia",
                     "manifest": "stem",
                     "element_type": element_type,
+                    "use_commit_divider": commit_divider != "",
                 }
             ],
         )
@@ -601,9 +613,15 @@ def GenTests(api):
             repos_to_roll=[
                 # This project should be skipped because it does not match the
                 # triggering commit remote.
-                {"name": "foo", "manifest": "some/manifest", "element_type": "project"},
+                {
+                    "name": "foo",
+                    "manifest": "some/manifest",
+                    "element_type": "project",
+                    "use_commit_divider": True,
+                },
                 {"name": "bar", "manifest": "some/manifest", "element_type": "project"},
             ],
+            commit_divider="COMMIT_DIVIDER",
             force_submit=True,
         )
         + read_manifest_element(

@@ -36,8 +36,50 @@ def RunSteps(api):
         commit_divider="test comment",
         send_comment=True,
     )
+    roll2 = api.roll_commit_message.test_api.Roll(
+        short_name="short_name2",
+        header="header2",
+        body="body2",
+        footer="footer2",
+    )
+    repos_using_commit_divider = {roll.short_name(): True}
+    multi_roll_with_divider_message = api.roll_commit_message.format(
+        roll,
+        roll2,
+        commit_divider="test comment",
+        send_comment=True,
+    )
+    multi_roll_without_divider_message = api.roll_commit_message.format(
+        roll,
+        roll2,
+        commit_divider="test comment",
+        repos_using_commit_divider=repos_using_commit_divider,
+        send_comment=True,
+    )
+    roll_with_divider_message = api.roll_commit_message.format(
+        roll,
+        commit_divider="test comment",
+        repos_using_commit_divider=repos_using_commit_divider,
+        send_comment=True,
+    )
+    roll_without_divider_message = api.roll_commit_message.format(
+        roll2,
+        commit_divider="test comment",
+        repos_using_commit_divider=repos_using_commit_divider,
+        send_comment=True,
+    )
     pres = api.step.empty("commit message").presentation
     pres.logs["commit message"] = message
+    pres.logs["multi-roll with divider commit message"] = (
+        multi_roll_with_divider_message
+    )
+    pres.logs["multi-roll without divider commit message"] = (
+        multi_roll_without_divider_message
+    )
+    pres.logs["single roll with divider commit message"] = roll_with_divider_message
+    pres.logs["single roll without divider commit message"] = (
+        roll_without_divider_message
+    )
     pres.properties["rolls"] = [roll.output_property()]
 
     api.roll_commit_message.multi_packages(

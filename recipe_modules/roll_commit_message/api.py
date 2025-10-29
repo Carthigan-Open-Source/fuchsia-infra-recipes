@@ -64,12 +64,15 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         *rolls: BaseRoll,
         send_comment: bool,
         commit_divider: str = "",
+        repos_using_commit_divider: dict[str, bool] | None = None,
         escape_tags: Sequence[str | re.Pattern] | None = None,
         filter_tags: Sequence[str | re.Pattern] | None = None,
         roll_prefix: str = "[roll] Roll",
         header_override: str | None = None,
         footers: Sequence[str] = (),
     ) -> str:
+        if repos_using_commit_divider is None:
+            repos_using_commit_divider = {roll.short_name(): True for roll in rolls}
         if len(rolls) == 1:
             footer = [rolls[0].message_footer(send_comment=send_comment)]
             footer.extend(footers)
@@ -81,7 +84,9 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
                     escape_tags=escape_tags,
                     filter_tags=filter_tags,
                 ),
-                divider=commit_divider,
+                divider=commit_divider
+                if repos_using_commit_divider.get(rolls[0].short_name(), False)
+                else "",
                 comment_footers="\n".join(footer),
             )
             return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
@@ -114,7 +119,12 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
             prefix=roll_prefix,
             header=header,
             body="\n".join(body),
-            divider=commit_divider,
+            divider=commit_divider
+            if all(
+                repos_using_commit_divider.get(roll.short_name(), False)
+                for roll in rolls
+            )
+            else "",
             comment_footers="\n".join(footer),
         ).strip()
 

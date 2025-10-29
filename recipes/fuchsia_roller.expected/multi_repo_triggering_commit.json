@@ -1407,7 +1407,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll foo fake A msg 0\n\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\n\nRolled-Repo: https://foo.googlesource.com/foo\nRolled-Commits: 83a7614b3b6095..3e30158f2a7cac\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic4708792bf834dabb46327ce0d32f681f6b6de60",
+      "[roll] Roll foo fake A msg 0\n\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nCOMMIT_DIVIDER\n\nRolled-Repo: https://foo.googlesource.com/foo\nRolled-Commits: 83a7614b3b6095..3e30158f2a7cac\nRoller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ic4708792bf834dabb46327ce0d32f681f6b6de60",
       "-a",
       "--no-verify",
       "--author",
