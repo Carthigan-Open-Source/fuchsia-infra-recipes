@@ -270,6 +270,95 @@ def GenTests(api):
         )
     )
 
+    yield (
+        api.buildbucket_util.test(
+            "changes_with_dependencies_also_in_parents",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "_number": 100,
+                    "branch": "original",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "d4e5f6",
+                    "revisions": {
+                        "d4e5f6": {
+                            "_number": 7,
+                            "ref": "refs/changes/00/100/7",
+                            "commit": {
+                                "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n",
+                                "parents": [{"commit": "abcdef"}],
+                            },
+                        },
+                    },
+                }
+            ),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes",
+            api.json.output(
+                {
+                    "changes": [
+                        {
+                            "_number": 100,
+                            "branch": "original",
+                            "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                            "project": "fuchsia",
+                            "current_revision": "d4e5f6",
+                            "revisions": {
+                                "d4e5f6": {
+                                    "_number": 7,
+                                    "ref": "refs/changes/00/100/7",
+                                    "commit": {
+                                        "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n",
+                                        "parents": [{"commit": "abcdef"}],
+                                    },
+                                },
+                            },
+                        },
+                        {
+                            "_number": 101,
+                            "branch": "original",
+                            "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45859",
+                            "project": "fuchsia",
+                            "current_revision": "abcdef",
+                            "revisions": {
+                                "abcdef": {
+                                    "_number": 7,
+                                    "ref": "refs/changes/00/101/7",
+                                    "commit": {
+                                        "message": "Test message\n\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45859\n",
+                                        "parents": [{"commit": "abcdeg"}],
+                                    },
+                                },
+                            },
+                        },
+                        {
+                            "_number": 102,
+                            "branch": "original",
+                            "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45860",
+                            "project": "fuchsia",
+                            "current_revision": "abcdeg",
+                            "revisions": {
+                                "abcdeg": {
+                                    "_number": 7,
+                                    "ref": "refs/changes/00/102/7",
+                                    "commit": {
+                                        "message": "Test message\n\nDepends-on: Iea57d1483b4be8480aaa87bb48af8d03cfa45857\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45860\n"
+                                    },
+                                },
+                            },
+                        },
+                    ],
+                }
+            ),
+        )
+    )
+
     # The current patchset may not immediately be queryable in Gerrit if it was
     # recently uploaded, due to replication delays. If it's not included in the
     # change details, we should retry until it is included.

@@ -1103,6 +1103,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_host,
         patchset=None,
         depends_on_patches=None,
+        fetch_unsubmitted_changes=True,
     ):
         """
         Walk through the `Depends-on` dependency graph to collect all the
@@ -1157,7 +1158,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # when encountering circular dependencies.
         depends_on_patches[key] = []
 
-        # Also add their dependencies
+        # Add their dependencies
         dependencies = self.m.gerrit_dependency_satisfy.read_depends_on_footers(
             commit_message, gerrit_host
         )
@@ -1222,8 +1223,63 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # dependencies.
                 patchset=None,
                 depends_on_patches=depends_on_patches,
+                fetch_unsubmitted_changes=True,
             )
             depends_on_patches[key].extend(deps)
+
+        if fetch_unsubmitted_changes:
+            # In addition to dependencies of current change, we also check
+            # the dependencies of unsubmitted parent CLs and patch them
+            # when running CQ.
+            unsubmitted_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
+                "fetch unsubmitted parent changes",
+                f"{change_details['project']}~{change_details['branch']}~{change_details['change_id']}",
+                query_params=[
+                    "LABELS",
+                    "ALL_REVISIONS",
+                    "ALL_COMMITS",
+                    "MESSAGES",
+                    "SUBMIT_REQUIREMENTS",
+                    "NON_VISIBLE_CHANGES",
+                ],
+                host=gerrit_host,
+                max_attempts=3,
+                test_data=self.m.json.test_api.output({"changes": []}),
+            ).json.output
+            rev_to_change_details = {}
+            revs_to_process = [current_rev]
+            for details in unsubmitted_changes_info["changes"]:
+                for revision in details["revisions"].keys():
+                    rev_to_change_details[revision] = details
+            while len(revs_to_process) > 0:
+                rev_details = revs_to_process.pop()
+                parents = rev_details["commit"].get("parents", [])
+                for parent in parents:
+                    # Get the change details for the parent commit.
+                    parent_change_details = rev_to_change_details.get(
+                        parent["commit"], None
+                    )
+                    if parent_change_details:
+                        parent_rev_details = parent_change_details["revisions"][
+                            parent["commit"]
+                        ]
+                        revs_to_process.append(parent_rev_details)
+                        deps = self._recursively_collect_dependencies(
+                            parent_change_details,
+                            gerrit_host,
+                            patchset=parent_rev_details["_number"],
+                            depends_on_patches=depends_on_patches,
+                            # No need to fetch unsubmitted changes since they
+                            # should be a subset of the unsubmitted changes of the
+                            # current change and thus should already be accounted
+                            # for.
+                            fetch_unsubmitted_changes=False,
+                        )
+                        # Add the deps except for the first one which is the
+                        # parent change itself since stacked parent changes are
+                        # already patched in when the top-level change is
+                        # patched in.
+                        depends_on_patches[key].extend(deps[1:])
 
         # Add the change itself.
         depends_on_patches[key].insert(
