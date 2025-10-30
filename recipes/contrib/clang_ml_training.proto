@@ -24,4 +24,10 @@ message InputProperties {
 
   // Number of iterations.
   int32 num_iterations = 6;
+
+  // Existing Corpus CAS digest
+  string cas_corpus = 7;
+
+  // Skip building the llvm and evaluation after the training.
+  bool skip_evaluation = 8;
 }

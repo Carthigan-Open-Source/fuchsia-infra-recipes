@@ -292,78 +292,85 @@ def RunSteps(api, props):
     with api.step.nest("corpus"):
         corpus_dir = api.path.start_dir / "corpus"
 
-        for target_arch, fint_params_path in props.fint_params_paths.items():
-            with api.step.nest(target_arch):
-                fint_params = api.file.read_text(
-                    "read fint params",
-                    checkout.root_dir / fint_params_path,
-                    test_data='field: "value"',
-                )
-                fint_params += 'gn_args: "clang_embed_bitcode = true"\n'
-                fint_params += 'gn_args: "clang_ml_inliner = false"\n'
-                api.file.write_text(
-                    "write fint params",
-                    checkout.root_dir / fint_params_path,
-                    fint_params,
-                )
-
-                # Build Fuchsia for each target architecture...
-                build_result = api.build.with_options(
-                    checkout=checkout,
-                    fint_params_path=fint_params_path,
-                    build_dir=checkout.root_dir.joinpath("out", target_arch),
-                    clean_check=False,
-                )
-
-                with api.step.nest("check binary sizes") as presentation:
-                    presentation.logs["binary sizes JSON output"] = api.json.dumps(
-                        build_result.binary_sizes, indent=2
+        if props.cas_corpus:
+            # Fetch existing corpus instead of building them.
+            api.cas_util.download(digest=props.cas_corpus, output_dir=corpus_dir)
+            pass
+        else:
+            for target_arch, fint_params_path in props.fint_params_paths.items():
+                with api.step.nest(target_arch):
+                    fint_params = api.file.read_text(
+                        "read fint params",
+                        checkout.root_dir / fint_params_path,
+                        test_data='field: "value"',
+                    )
+                    fint_params += 'gn_args: "clang_embed_bitcode = true"\n'
+                    fint_params += 'gn_args: "clang_ml_inliner = false"\n'
+                    api.file.write_text(
+                        "write fint params",
+                        checkout.root_dir / fint_params_path,
+                        fint_params,
                     )
 
-                # ...and extract IR from the generated object files.
-                with api.context(
-                    env={"PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"}
-                ):
-                    api.step(
-                        "extract_ir",
-                        [
-                            "vpython3",
-                            llvm_src_dir
-                            / "llvm"
-                            / "utils"
-                            / "mlgo-utils"
-                            / "mlgo"
-                            / "corpus"
-                            / "extract_ir.py",
-                            "--cmd_filter=^-O2|-Os|-Oz$",
-                            f"--input={build_result.compdb_path}",
-                            "--input_type=json",
-                            f"--llvm_objcopy_path={build_result.tool('llvm-objcopy')}",
-                            f"--output_dir={corpus_dir / target_arch}",
-                        ],
+                    # Build Fuchsia for each target architecture...
+                    build_result = api.build.with_options(
+                        checkout=checkout,
+                        fint_params_path=fint_params_path,
+                        build_dir=checkout.root_dir.joinpath("out", target_arch),
+                        clean_check=False,
                     )
 
-        # Combine IR from both builds into a single training corpus.
-        with api.context(
-            env={"PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"}
-        ):
-            api.step(
-                "combine training corpus",
-                [
-                    "vpython3",
-                    llvm_src_dir
-                    / "llvm"
-                    / "utils"
-                    / "mlgo-utils"
-                    / "mlgo"
-                    / "corpus"
-                    / "combine_training_corpus.py",
-                    f"--root_dir={corpus_dir}",
-                ],
-            )
+                    with api.step.nest("check binary sizes") as presentation:
+                        presentation.logs["binary sizes JSON output"] = api.json.dumps(
+                            build_result.binary_sizes, indent=2
+                        )
 
-        # Upload the corpus to CAS.
-        api.cas_util.upload(corpus_dir, step_name="archive corpus")
+                    # ...and extract IR from the generated object files.
+                    with api.context(
+                        env={
+                            "PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"
+                        }
+                    ):
+                        api.step(
+                            "extract_ir",
+                            [
+                                "vpython3",
+                                llvm_src_dir
+                                / "llvm"
+                                / "utils"
+                                / "mlgo-utils"
+                                / "mlgo"
+                                / "corpus"
+                                / "extract_ir.py",
+                                "--cmd_filter=^-O2|-Os|-Oz$",
+                                f"--input={build_result.compdb_path}",
+                                "--input_type=json",
+                                f"--llvm_objcopy_path={build_result.tool('llvm-objcopy')}",
+                                f"--output_dir={corpus_dir / target_arch}",
+                            ],
+                        )
+
+            # Combine IR from both builds into a single training corpus.
+            with api.context(
+                env={"PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"}
+            ):
+                api.step(
+                    "combine training corpus",
+                    [
+                        "vpython3",
+                        llvm_src_dir
+                        / "llvm"
+                        / "utils"
+                        / "mlgo-utils"
+                        / "mlgo"
+                        / "corpus"
+                        / "combine_training_corpus.py",
+                        f"--root_dir={corpus_dir}",
+                    ],
+                )
+
+            # Upload the corpus to CAS.
+            api.cas_util.upload(corpus_dir, step_name="archive corpus")
 
     with api.step.nest("trace"):
         vocab_dir = api.path.start_dir / "vocab"
@@ -542,31 +549,32 @@ def RunSteps(api, props):
             step_name="archive performance report",
         )
 
-        # Evaluate trained policy on Fuchsia.
-        _, clang_dir = build_llvm(
-            use_existing_llvm_checkout=llvm_src_dir, with_aot_inliner=True
-        )
+        if not props.skip_evaluation:
+            # Evaluate trained policy on Fuchsia.
+            _, clang_dir = build_llvm(
+                use_existing_llvm_checkout=llvm_src_dir, with_aot_inliner=True
+            )
 
-        # Use the just built Clang toolchain to build Fuchsia.
-        checkout.clang_toolchain_dir = clang_dir
+            # Use the just built Clang toolchain to build Fuchsia.
+            checkout.clang_toolchain_dir = clang_dir
 
-        with api.step.nest("fuchsia"):
-            corpus_dir = api.path.start_dir / "corpus"
+            with api.step.nest("fuchsia"):
+                corpus_dir = api.path.start_dir / "corpus"
 
-            for target_arch, fint_params_path in props.fint_params_paths.items():
-                with api.step.nest(target_arch):
-                    # Build Fuchsia for each target architecture...
-                    build_result = api.build.with_options(
-                        checkout=checkout,
-                        fint_params_path=fint_params_path,
-                        build_dir=checkout.root_dir.joinpath("out", target_arch),
-                        clean_check=False,
-                    )
-
-                    with api.step.nest("check binary sizes") as presentation:
-                        presentation.logs["binary sizes JSON output"] = api.json.dumps(
-                            build_result.binary_sizes, indent=2
+                for target_arch, fint_params_path in props.fint_params_paths.items():
+                    with api.step.nest(target_arch):
+                        # Build Fuchsia for each target architecture...
+                        build_result = api.build.with_options(
+                            checkout=checkout,
+                            fint_params_path=fint_params_path,
+                            build_dir=checkout.root_dir.joinpath("out", target_arch),
+                            clean_check=False,
                         )
+
+                        with api.step.nest("check binary sizes") as presentation:
+                            presentation.logs["binary sizes JSON output"] = (
+                                api.json.dumps(build_result.binary_sizes, indent=2)
+                            )
 
 
 def docker_run(api, pyscript, args=None, env=None, **kwargs):
@@ -605,6 +613,18 @@ def GenTests(api):
                 "arm64": "specs/clang-ml-training-arm64.fint.textproto",
                 "x64": "specs/clang-ml-training-x64.fint.textproto",
             },
+        )
+    )
+    yield (
+        api.buildbucket_util.test("with_existing_corpus", bucket="prod")
+        + api.properties(
+            manifest="fuchsia",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            fint_params_paths={
+                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                "x64": "specs/clang-ml-training-x64.fint.textproto",
+            },
+            cas_corpus="a" * 40,
         )
     )
     yield (
