@@ -32,6 +32,11 @@ DEPS = [
 
 
 def RunSteps(api: recipe_api.RecipeApi, props: InputProperties):
+    try:
+        raise api.bisector.wrap_exception(api.step.StepFailure("foo"))
+    except api.step.StepFailure:
+        pass
+
     api.step.empty(api.bisector.summary("build passed."))
     return api.bisector(props.bisector_options)
 

@@ -173,14 +173,14 @@ def RunSteps(api, props):
             and api.buildbucket_util.is_tryjob
             and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
         ):
-            summary_markdown = (
+            exc.reason = (
                 "This builder does not rebase on top of HEAD, which may have caused "
                 + "the following build failure. If it looks unrelated to your CL, "
                 + "try rebasing the CL and relaunching the builder.\n\n"
                 + exc.reason
             )
-            raise api.step.StepFailure(api.bisector.summary(summary_markdown))
-        raise api.bisector.summary(exc)
+            raise exc
+        raise api.bisector.wrap_exception(exc)
 
     if props.perfcompare:
         with api.step.nest("build without CL"):

@@ -424,14 +424,13 @@ def build_and_run_tests_impl(
                 and api.buildbucket_util.is_tryjob
                 and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
             ):
-                summary_markdown = (
-                    exc.reason
-                    + "\n\nThis builder does not rebase on top of HEAD, which may or may not have "
+                exc.reason += (
+                    "\n\nThis builder does not rebase on top of HEAD, which may or may not have "
                     + "caused the above failure(s). Please look though the logs for the real error "
                     + "and if it looks unrelated to your CL, try rebasing and relaunching the builder."
                 )
-                raise api.step.StepFailure(summary_markdown)
-            raise api.step.StepFailure(api.bisector.summary(exc.reason))
+                raise exc
+            raise api.bisector.wrap_exception(exc)
 
         if props.perfcompare and not use_local_build:
             with api.step.nest("test without CL"):

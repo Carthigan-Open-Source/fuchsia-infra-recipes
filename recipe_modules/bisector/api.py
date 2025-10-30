@@ -640,7 +640,22 @@ class BisectorApi(recipe_api.RecipeApi):
                     status=common_pb.SUCCESS,
                 )
 
-    def summary(self, message):
+    def summary(self, message: str) -> str:
+        """Add bisector info to the given message.
+
+        This is intended to be called prior to passing an error message into a
+        build's summary_markdown. If the current build was launched by the
+        bisector, the summary_markdown will then have an extra paragraph added
+        indicating that it was launched by the bisector.
+
+        This helps people understand the ordering of builds on builder pages;
+        the ordering is by build start time, which people normally assume
+        (correctly) to be correspond to commit timestamp ordering. But the build
+        ordering differs from commit timestamp ordering when bisector builds are
+        launched on older commits, so adding some info to the summary is useful
+        to tell people that those builds are out of commit order.
+        """
+        assert isinstance(message, str), f"wrong type: {type(message)}"
         if self.enabled:
             if message:
                 message += "\n\n"
@@ -649,3 +664,8 @@ class BisectorApi(recipe_api.RecipeApi):
                 + "**This build was launched by the bisector on an older commit.**"
             )
         return message
+
+    def wrap_exception(self, exc: recipe_api.StepFailure) -> recipe_api.StepFailure:
+        """Append a bisector summary to the end of an exception's text."""
+        exc.reason = self.summary(exc.reason)
+        return exc
