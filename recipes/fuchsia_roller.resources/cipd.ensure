@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/multi-repo-roll-resolver/${platform} git_revision:62f89b020fccaf6e2104b624eba3f9b732b1dccd
+fuchsia/infra/multi-repo-roll-resolver/${platform} git_revision:119e7048bd07c6ba19eb117988f2d43d75c0a07c
