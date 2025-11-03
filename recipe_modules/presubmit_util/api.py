@@ -143,6 +143,8 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ), "Either both change_number and patchset_number must be supplied, or neither."
 
         change_num = None
+        patchset_num = None
+        buildbucket_ids = None
 
         if downstream_project.update_script:
             assert (
@@ -200,30 +202,29 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
                     details = change.get_details("get change details")
                     change_num = details["_number"]
+                    patchset_num = details["current_revision_number"]
                     presentation.links["gerrit_link"] = self._change_url(
                         downstream_project, change_num
                     )
-                    return change_num, None
-
-        # Optionally create a CL.
-        # In certain cases need not edit any files to meaningfully
-        # presubmit, such as when only setting gclient_variables
-        # alongside presubmit selecting specific tryjobs is sufficient.
-        # For these cases we need not create a CL.
-        patchset_num = None
-        if file_edits and downstream_project.gerrit_host:
-            change_info = self._create_cl(
-                downstream_project,
-                subject=cl_subject,
-                file_edits=file_edits,
-            )
-            change_num = change_info["number"]
-            patchset_num = change_info["revisions"][change_info["current_revision"]][
-                "number"
-            ]
-        if downstream_project.change_number:
-            change_num = downstream_project.change_number
-            patchset_num = downstream_project.patchset_number
+        else:
+            # Optionally create a CL.
+            # In certain cases need not edit any files to meaningfully
+            # presubmit, such as when only setting gclient_variables
+            # alongside presubmit selecting specific tryjobs is sufficient.
+            # For these cases we need not create a CL.
+            if file_edits and downstream_project.gerrit_host:
+                change_info = self._create_cl(
+                    downstream_project,
+                    subject=cl_subject,
+                    file_edits=file_edits,
+                )
+                change_num = change_info["number"]
+                patchset_num = change_info["revisions"][
+                    change_info["current_revision"]
+                ]["number"]
+            if downstream_project.change_number:
+                change_num = downstream_project.change_number
+                patchset_num = downstream_project.patchset_number
 
         # Trigger downstream builders.
         if downstream_project.tryjobs:
@@ -231,7 +232,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             properties = {}
             if gclient_variables:
                 properties["gclient_variables"] = gclient_variables
-            return change_num, self._trigger_tryjobs(
+            buildbucket_ids = self._trigger_tryjobs(
                 downstream_project,
                 change_num=change_num,
                 patchset_num=patchset_num,
@@ -241,12 +242,19 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         # If specific tryjobs are not listed, it's sufficient to trigger presubmit
         # and wait for presubmit to finish rather than waiting on the individual
         # builders.
-        self._trigger_presubmit(
-            downstream_project,
-            change_num=change_num,
-            labels={downstream_project.presubmit_trigger_label or "Commit-Queue": 1},
-        )
-        return change_num, None
+        #
+        # If an update_script was supplied, we set a label above and do not need
+        # to do that here.
+        elif not downstream_project.update_script:
+            self._trigger_presubmit(
+                downstream_project,
+                change_num=change_num,
+                labels={
+                    downstream_project.presubmit_trigger_label or "Commit-Queue": 1
+                },
+            )
+
+        return change_num, buildbucket_ids
 
     def _collect_downstream_presubmit(
         self,
