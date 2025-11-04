@@ -102,11 +102,14 @@ def RunSteps(api, props):
     if (
         child_build_id
         or not props.skip_building_fuchsia_on_cq_retry
-        # If the build was launched with custom properties, it is probably
-        # because it was launched manually using `bb add`. In that case, the
-        # person who launched it probably expects it to do a full build and
-        # test.
-        or not has_unmodified_request_properties(api.buildbucket.build)
+        # If the build was launched with custom properties and was not launched
+        # with led, it is probably because it was launched manually using
+        # `bb add`. In that case, the person who launched it probably expects it
+        # to do a full build and test.
+        or (
+            not has_unmodified_request_properties(api.buildbucket.build)
+            and not api.buildbucket.build.infra.HasField("led")
+        )
     ):
         return build_and_run_tests(api, spec, props, child_build_id)
 
