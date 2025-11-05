@@ -826,7 +826,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"input\": {\"ref\": \"releases/compat/26\", \"revision\": \"abcdef\"}, \"project_id\": \"foo\"}",
+      "{\"input\": {\"ref\": \"compat/26\", \"revision\": \"abcdef\"}, \"project_id\": \"foo\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -841,7 +841,7 @@
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"ref\": \"releases/compat/26\",@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"ref\": \"compat/26\",@@@",
       "@@@STEP_LOG_LINE@json.input@    \"revision\": \"abcdef\"@@@",
       "@@@STEP_LOG_LINE@json.input@  },@@@",
       "@@@STEP_LOG_LINE@json.input@  \"project_id\": \"foo\"@@@",

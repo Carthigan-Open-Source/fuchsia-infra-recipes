@@ -731,7 +731,7 @@
   },
   {
     "cmd": [],
-    "name": "initialize project branches.foo.(dry run) would create branch releases/compat/26 in foo",
+    "name": "initialize project branches.foo.(dry run) would create branch compat/26 in foo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

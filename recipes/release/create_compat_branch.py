@@ -9,7 +9,7 @@ It reads the file at the triggering commit to determine the complete set
 of API levels currently in the "supported" phase.
 
 It then queries the remote repository for all existing branches matching the
-pattern "releases/compat/<api_level>".
+pattern "compat/<api_level>".
 
 Finally, it creates calculates the difference and creates any missing
 compatibility branches in the integration repository and all sub-projects
@@ -136,7 +136,7 @@ def RunSteps(api, props):
             api.context(cwd=integration_root),
         ):
             for level in sorted(missing_levels):
-                branch_name = f"releases/compat/{level}"
+                branch_name = f"compat/{level}"
                 for project in props.projects_to_initialize:
                     with api.step.nest(project):
                         project_info_list = api.jiri.project(
@@ -184,7 +184,7 @@ def get_supported_api_levels(history: dict) -> set[int]:
 
 def get_existing_compat_levels(ls_remote_output: str) -> set[int]:
     """Parses the output of `git ls-remote` to find compat branch levels."""
-    pattern = re.compile(r"refs/heads/releases/compat/(\d+)$")
+    pattern = re.compile(r"refs/heads/compat/(\d+)$")
     matches = (pattern.search(line) for line in ls_remote_output.strip().split("\n"))
     return {int(m.group(1)) for m in matches if m}
 
@@ -212,8 +212,7 @@ def GenTests(api):
     def mock_ls_remote(api, existing_levels):
         """Helper to generate mock output for `git ls-remote`."""
         output = "\n".join(
-            f"sha1-for-{lvl}\trefs/heads/releases/compat/{lvl}"
-            for lvl in existing_levels
+            f"sha1-for-{lvl}\trefs/heads/compat/{lvl}" for lvl in existing_levels
         )
         return api.step_data(
             "get existing compat branches.ls-remote for existing branches",
