@@ -18,14 +18,15 @@ from pathlib import Path
 
 DEFAULT_TOOLS = [
     "cargo",
-    "rustfmt",
     "cargo-fmt",
     "cargo-miri",
     "clippy",
-    "src",
     "llvm-tools",
-    "rustdoc",
+    "rust-analyzer",
     "rust-analyzer-proc-macro-srv",
+    "rustdoc",
+    "rustfmt",
+    "src",
 ]
 
 FUCHSIA_TRIPLE_TO_GN_ARCH = {
