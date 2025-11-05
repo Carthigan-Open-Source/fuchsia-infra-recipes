@@ -8,7 +8,7 @@
   },
   {
     "failure": {
-      "humanReason": "The build was cancelled\n"
+      "humanReason": "Infra Failure: Step('wrapped step') (canceled) (retcode: None)"
     },
     "name": "$result"
   }

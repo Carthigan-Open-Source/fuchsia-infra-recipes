@@ -61,6 +61,12 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         try:
             yield
         except self.m.step.StepFailure as exc:
+            if self.m.runtime.in_global_shutdown:
+                # The build was cancelled, likely manually or by CQ. This is
+                # probably an expected result so we don't need to try to
+                # correlate it, plus the recipe engine doesn't allow running
+                # more steps after a cancellation anyway.
+                raise
             if self.m.buildbucket_util.is_tryjob and ci_base_commit:
                 with self.m.step.nest("check for correlated failures") as presentation:
                     self._check_try(
