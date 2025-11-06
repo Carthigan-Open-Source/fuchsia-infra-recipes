@@ -22,6 +22,7 @@ DEFAULT_TOOLS = [
     "cargo-miri",
     "clippy",
     "llvm-tools",
+    "miri",
     "rust-analyzer",
     "rust-analyzer-proc-macro-srv",
     "rustdoc",
@@ -292,6 +293,12 @@ def generate_env(args):
 
     # Tell bootstrap binary not to link to system libs.
     env["LZMA_API_STATIC"] = 1
+
+    # FIXME(https://github.com/llvm/llvm-project/pull/66698): `miri` depends on `libffi`, which uses
+    # `$CC --print-prog-name=ld` to find the linker. We don't have `ld` in our environment, so it
+    # causes miri to fail. Explicitly pass in our linker with `LD`, but we should be able to remove
+    # it once that PR lands and it is rolled into the LLVM we're using to compile Rust.
+    env["LD"] = clang_tool(args, "ld.lld", mode="env", triple=args.host)
 
     # Configure Fuchsia targets.
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_GN_ARCH.items()):
