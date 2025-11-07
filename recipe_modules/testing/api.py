@@ -515,6 +515,19 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.testing_requests.TEST_TASK_OUTPUT_FILE: "-swarming-output",
         }
 
+        def get_log_to_process(log_path):
+            self._api.path.mock_add_paths(log_path)
+            log_basename = self._api.path.basename(log_path)
+            return _LogToProcess(
+                name=log_basename,
+                path=log_path,
+                data=self._api.file.read_text(
+                    f"read {log_basename}",
+                    log_path,
+                    test_data="extra log contents",
+                ),
+            )
+
         for log_dir, flag_name in (
             (self._api.testing_requests.SYSLOG_DIR, "-syslog"),
             (self._api.testing_requests.SERIAL_LOG_DIR, "-serial-log"),
@@ -522,20 +535,9 @@ class Task(swarming_retry_api.TriggeredTask):
             for log_name, log_path in result.outputs.items():
                 if self._api.path.isdir(log_path) or not log_name.startswith(log_dir):
                     continue
-                self._api.path.mock_add_paths(log_path)
                 log_basename = self._api.path.basename(log_path)
                 logs_to_tefmo_flags[log_basename] = flag_name
-                to_process.append(
-                    _LogToProcess(
-                        name=log_basename,
-                        path=log_path,
-                        data=self._api.file.read_text(
-                            f"read {log_basename}",
-                            log_path,
-                            test_data="extra log contents",
-                        ),
-                    )
-                )
+                to_process.append(get_log_to_process(log_path))
 
         # Tasks that do not run against a fuchsia target will always have the OS
         # in the name.
@@ -545,7 +547,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
         targets_linux = "linux" in result.name.lower()
 
-        for log in to_process:
+        def process_log(log):
             # Some non-Fuchsia should already be symbolized, and attempting to use
             # the symbolizer may fail, if e.g. it was built on Mac and this is
             # running on Linux. For linux and Fuchsia symbolizing should not fail.
@@ -562,6 +564,8 @@ class Task(swarming_retry_api.TriggeredTask):
 
             attempt.logs[log.name] = log.data
 
+        for log in to_process:
+            process_log(log)
             if tefmocheck_flag_name := logs_to_tefmo_flags.get(log.name):
                 tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
 
@@ -661,6 +665,19 @@ class Task(swarming_retry_api.TriggeredTask):
                         self._api.path.basename(output_file)
                         in test_results.logs_to_present
                     ):
+                        if (
+                            self._api.path.basename(output_file)
+                            != self._api.testing_requests.TEST_TASK_OUTPUT_FILE
+                        ):
+                            # Symbolize logs to present except for the test task
+                            # output file since that comes from the task output
+                            # file for the entire task which was already
+                            # symbolized along with other invocation-level logs.
+                            process_log(
+                                get_log_to_process(
+                                    test_results.results_dir / output_file
+                                )
+                            )
                         # Proactively read the log so that we can use an empty step
                         # that doesn't have "execution details" or "stdout" logs to
                         # present the failed test more clearly.

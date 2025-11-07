@@ -152,6 +152,7 @@ def GenTests(api):
         # TODO(olivernewman): switch to summary.json for clarity.
         api.testing_requests.TEST_RESULTS_DIR_NAME + "/path/to/output_file.txt",
         "benchmark.catapult_json",
+        "stdout-and-stderr.txt",
     ]
 
     def test_task_data(*shard_names, **kwargs):
