@@ -857,6 +857,7 @@ class TestingApi(recipe_api.RecipeApi):
         runs_per_shard: int = 1,
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = True,
+        shards_to_rerun=None,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -874,6 +875,9 @@ class TestingApi(recipe_api.RecipeApi):
                 failures. If false, retry whole tasks on tefmocheck failures
                 but not on regular test failures.
             abort_early_if_failed (bool): Abort early if affected shards fail.
+            shards_to_rerun (list[str]): a list of shards to rerun that failed
+                in a previous build on the same patchset. A non empty list will
+                also mean skipping running shard not included in this list.
 
         Returns:
             A list of swarming_retry.Tasks representing the completed test
@@ -888,21 +892,27 @@ class TestingApi(recipe_api.RecipeApi):
 
         tasks = []
         for task_request in orchestration_inputs.task_requests:
-            tasks.append(
-                Task(
-                    request=task_request,
-                    api=self.m,
-                    orchestration_inputs=orchestration_inputs,
-                    debug_symbol_url=debug_symbol_url,
-                    retry_task_on_test_failure=retry_task_on_test_failure,
-                    abort_early_if_failed=(
-                        abort_early_if_failed
-                        and task_request.name.startswith("affected:")
-                    ),
-                    upload_to_catapult=upload_to_catapult,
-                    gcs_bucket=gcs_bucket,
+            # If shards to rerun are provided, only run those shards.
+            # If no shards to rerun are provided, then run all the shards.
+            if (
+                not shards_to_rerun
+                or task_request.name.split("|")[0].strip() in shards_to_rerun
+            ):
+                tasks.append(
+                    Task(
+                        request=task_request,
+                        api=self.m,
+                        orchestration_inputs=orchestration_inputs,
+                        debug_symbol_url=debug_symbol_url,
+                        retry_task_on_test_failure=retry_task_on_test_failure,
+                        abort_early_if_failed=(
+                            abort_early_if_failed
+                            and task_request.name.startswith("affected:")
+                        ),
+                        upload_to_catapult=upload_to_catapult,
+                        gcs_bucket=gcs_bucket,
+                    )
                 )
-            )
 
         tasks = self.m.swarming_retry.run_tasks(
             tasks=tasks,

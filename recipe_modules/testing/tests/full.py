@@ -37,6 +37,12 @@ PROPERTIES = {
         help="Passed through to spec field Fuchsia.test.max_attempts",
         default=1,
     ),
+    "shards_to_rerun": Property(
+        kind=list,
+        # kind=list[str],
+        help="A list of test shard names representing the subset of test shards that should be reran",
+        default=[],
+    ),
 }
 
 
@@ -45,6 +51,7 @@ def RunSteps(
     gcs_bucket,
     upload_to_catapult,
     max_attempts,
+    shards_to_rerun,
 ):
     remote = "https://fuchsia.googlesource.com/integration"
     source_info = [
@@ -122,6 +129,7 @@ def RunSteps(
         retry_task_on_test_failure=False,
         gcs_bucket=gcs_bucket,
         upload_to_catapult=upload_to_catapult,
+        shards_to_rerun=shards_to_rerun,
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
@@ -172,6 +180,37 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("test_with_no_shards") + api.testsharder.execute(
         "load test shards", shards=[]
+    )
+
+    yield (
+        api.buildbucket_util.test("test_skipping_previously_passed_test_shards")
+        + api.properties(shards_to_rerun=["fuchsia-0000"])
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000", dimensions=dict(device_type="QEMU")
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-skipped-0001",
+                    dimensions=dict(device_type="QEMU"),
+                    summary={"tests": [{"name": "test1", "result": "SKIP"}]},
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ]
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+        )
     )
 
     yield (
