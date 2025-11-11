@@ -66,6 +66,7 @@ thin-lto = {llvm_thinlto}
 ninja = true
 libzstd=true
 targets = "AArch64;ARM;RISCV;WebAssembly;X86"
+experimental-targets = ""
 {cmake_settings}
 use-libcxx = true
 # TODO(https://github.com/rust-lang/rust/issues/94983)
