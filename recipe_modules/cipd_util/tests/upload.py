@@ -13,7 +13,9 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/scheduler",
 ]
+
 PROPERTIES = {
     "fail_if_exists": Property(
         kind=bool,
@@ -50,6 +52,11 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("basic")
+        # Ensure that refs get set when triggered via LUCI Scheduler. The vast
+        # majority of builds that upload to CIPD will be triggered by
+        # luci-scheduler, but for simplicity we only set this test data on one
+        # test case.
+        + api.scheduler(invocation_id=123456)
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)

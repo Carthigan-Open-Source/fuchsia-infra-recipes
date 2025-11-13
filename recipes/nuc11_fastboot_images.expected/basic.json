@@ -2803,12 +2803,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/fuchsia_internal/images/nuc11/gpt.bin.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:abc123",
       "-metadata",
@@ -2888,12 +2894,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (2).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/fuchsia_internal/images/nuc11/bootx64_glb.efi.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:abc123",
       "-metadata",

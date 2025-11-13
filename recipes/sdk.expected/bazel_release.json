@@ -1517,12 +1517,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload bazel SDK.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/fuchsia-bazel-rules.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-tag",
@@ -1649,12 +1655,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload rules_fuchsia.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/development.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-tag",

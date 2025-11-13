@@ -4980,12 +4980,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "Upload merged profile metadata.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/profile.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -5866,12 +5872,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/target_fuchsia.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",
@@ -6022,12 +6034,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (2).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_3/target_aarch64-unknown-linux-gnu.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",
@@ -6178,12 +6196,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (3).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_4/target_riscv32imc-unknown-none-elf.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",
@@ -6334,12 +6358,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (4).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_5/target_thumbv7m-none-eabi.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",
@@ -6490,12 +6520,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (5).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_6/target_wasm32-unknown-unknown.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",
@@ -6646,12 +6682,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (6).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_7/target_x86_64-unknown-linux-gnu.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",
@@ -6802,12 +6844,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (7).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_8/rust.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revisions:deadbeef,",
       "-tag",

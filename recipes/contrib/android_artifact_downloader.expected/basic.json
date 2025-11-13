@@ -1289,12 +1289,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload packages to cipd.path/to/pkg.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/to.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "bid:1@1234567",
       "-metadata",
@@ -1416,12 +1422,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload packages to cipd.path/to/pkg2.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/to.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "bid:1@1234567",
       "-metadata",

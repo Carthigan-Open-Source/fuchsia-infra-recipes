@@ -13266,12 +13266,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/ffmpeg.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -13387,12 +13393,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd (2).non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/ffmpeg.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",

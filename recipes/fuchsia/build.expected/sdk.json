@@ -5058,12 +5058,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/assembly-inputs.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -5257,12 +5263,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish platform artifacts to CIPD.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/platform.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -5656,12 +5668,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish board to CIPD: foo.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_3/boards.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -5931,12 +5949,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product to CIPD: foo.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_4/products.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -6206,12 +6230,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish board input bundle sets to CIPD: foo.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_5/board_input_bundles.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -6481,12 +6511,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish product input bundles to CIPD: foo.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_6/product_input_bundles.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -6782,12 +6818,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "publish assembly artifacts.publish partitions to CIPD: foo.cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@foo@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_7/partitions.pkg",
-      "-ref",
-      "foo",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",

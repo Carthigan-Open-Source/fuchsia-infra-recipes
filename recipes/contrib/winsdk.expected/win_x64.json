@@ -306,12 +306,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd.bat",
       "pkg-register",
       "[CLEANUP]\\cipd-util-build_tmp_1\\test.pkg",
-      "-ref",
-      "latest",
       "-tag",
       "lock_hash:3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73",
       "-metadata",

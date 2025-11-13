@@ -4225,14 +4225,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload cts artifacts to cipd.non-scheduler build, not updating refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@canary, latest@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/cts.pkg",
-      "-ref",
-      "canary",
-      "-ref",
-      "latest",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-metadata",
