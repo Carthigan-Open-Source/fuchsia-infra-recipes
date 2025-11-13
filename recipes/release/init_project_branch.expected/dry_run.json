@@ -494,11 +494,13 @@
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/project/foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"abc123\"@@@",
       "@@@STEP_LOG_LINE@json.output@  },@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"bar\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/project/bar\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"abc123\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -508,14 +510,14 @@
   },
   {
     "cmd": [],
-    "name": "initialize branches.(dry run) would create branch releases/f2 in foo",
+    "name": "initialize branches.(dry run) would create branch releases/f2 in project/foo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "initialize branches.(dry run) would create branch releases/f2 in bar",
+    "name": "initialize branches.(dry run) would create branch releases/f2 in project/bar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -72,12 +72,17 @@ def RunSteps(api, props):
                 {
                     "name": project,
                     "revision": "abc123",
+                    "remote": f"https://fuchsia.googlesource.com/project/{project}",
                     "gerrithost": "https://fuchsia-review.googlesource.com",
                 }
                 for project in props.projects
             ],
         ).json.output:
-            project_name = project_info["name"]
+            # Get gerrit project name from the remote because the jiri project
+            # name may not be the same.
+            project_name = urlparse(
+                api.sso.sso_to_https(project_info["remote"])
+            ).path.lstrip("/")
             step_name = f"create branch {props.target_branch} in {project_name}"
             if props.dryrun:
                 api.step.empty(f"(dry run) would {step_name}")
