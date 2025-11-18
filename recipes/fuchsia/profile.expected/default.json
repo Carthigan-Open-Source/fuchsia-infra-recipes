@@ -2294,18 +2294,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "merge profile data and upload to CAS and CIPD.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/profile.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:abc123",
       "-metadata",

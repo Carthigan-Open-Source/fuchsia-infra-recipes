@@ -70,12 +70,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 or files to upload. Defaults to [pkg_root].
             repository: The git repository where code for the package lives.
             install_mode: The install mode for the package.
-            refs: Refs to set on the package. Ignored if the build was not
-                launched by luci-scheduler, as that likely indicates it was
-                launched manually to generate a package for a specific revision,
-                but not necessarily the latest revision, so no refs should be
-                updated to ensure rollers don't attempt to roll packages
-                uploaded by manually triggered builds.
+            refs: Refs to set on the package.
             metadata: Metadata to add to the package.
             add_version_file (bool): Include a .cipd_version file in the package.
             name: Logical name of the package. Defaults to second-to-last
@@ -163,16 +158,6 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     else:
                         key, value = metadatum
                         final_metadata.append(self.m.cipd.Metadata(key, value))
-
-            # Don't set any refs if the build wasn't triggered by
-            # luci-scheduler. Generally the only reason to bypass LUCI Scheduler
-            # is to trigger on a specific older commit, in which case no refs
-            # should be updated to avoid causing rollers to roll backwards to
-            # the old commit.
-            if refs and not self.m.scheduler.invocation_id:
-                step = self.m.step.empty("non-scheduler build, not updating refs")
-                step.presentation.step_text = ", ".join(refs)
-                refs = []
 
             cipd_pin = self.m.cipd.register(
                 package_name=pkg_name,

@@ -12904,18 +12904,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/model.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -13329,18 +13323,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate.linux-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/inlining.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -13750,18 +13738,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate.linux-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_3/inlining.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -14171,18 +14153,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate.mac-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_4/inlining.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -14592,18 +14568,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate.mac-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_5/inlining.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -15013,18 +14983,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate.windows-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_6/inlining.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
@@ -15434,18 +15398,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate.windows-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_7/inlining.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",

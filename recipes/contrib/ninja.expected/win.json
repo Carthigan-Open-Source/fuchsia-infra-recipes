@@ -2890,18 +2890,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd.bat",
       "pkg-register",
       "[CLEANUP]\\cipd-util-build_tmp_1\\ninja.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",

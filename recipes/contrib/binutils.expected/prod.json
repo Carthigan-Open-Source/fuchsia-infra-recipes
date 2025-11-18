@@ -2824,18 +2824,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/binutils-gdb.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
       "-metadata",

@@ -4143,18 +4143,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/sysroot.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-metadata",

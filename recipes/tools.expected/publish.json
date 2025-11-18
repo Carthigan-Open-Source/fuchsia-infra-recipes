@@ -1528,18 +1528,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/gndoc.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -1716,18 +1710,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/gndoc.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -1902,18 +1890,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_3/gndoc.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -2088,18 +2070,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_4/gndoc.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -2274,18 +2250,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_5/gndoc.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -2466,18 +2436,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_6/symbolizer.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -2654,18 +2618,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_7/symbolizer.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -2840,18 +2798,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_8/symbolizer.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -3026,18 +2978,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_9/symbolizer.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",

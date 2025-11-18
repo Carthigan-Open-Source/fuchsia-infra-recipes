@@ -100,18 +100,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "linux-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/vulkansdk.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "version:1.1.92.1",
       "-metadata",
@@ -234,18 +228,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "mac-amd64.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/vulkansdk.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "version:1.1.92.1",
       "-metadata",

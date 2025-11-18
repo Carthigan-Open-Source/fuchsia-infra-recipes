@@ -2390,18 +2390,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd.non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -3076,18 +3070,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (2).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_2/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -3762,18 +3750,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (3).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_3/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -4448,18 +4430,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (4).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_4/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -5134,18 +5110,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (5).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_5/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -6056,18 +6026,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (6).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_6/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -8340,18 +8304,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (7).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_7/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -10624,18 +10582,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (8).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_8/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -11311,18 +11263,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (9).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_9/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
@@ -11998,18 +11944,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build runtimes.cipd (10).non-scheduler build, not updating refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@latest@@@"
-    ]
-  },
-  {
     "cmd": [
       "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_10/target.pkg",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
