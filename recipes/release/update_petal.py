@@ -33,6 +33,7 @@ DEPS = [
     "fuchsia/release",
     "fuchsia/sso",
     "recipe_engine/context",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -112,10 +113,13 @@ def RunSteps(api, props):
         # Skip for faster checkout.
         fetch_packages=False,
     )
-    integration_root = checkout.project_path(props.project)
+    if not props.roll_project:
+        props.roll_project = props.project
+    roll_repo_info = checkout.project(props.roll_project)
+    roll_repo_root = api.path.abs_to_path(roll_repo_info["path"])
     # If updating a project, move its pin in integration to `revision`.
     if props.target_project:
-        with api.step.nest("update project"), api.context(cwd=integration_root):
+        with api.step.nest("update project"), api.context(cwd=roll_repo_root):
             # The target manifest can be directed by a property. If the target
             # manifest is not specified, use a Jiri project query to identify
             # the target manifest.
@@ -143,7 +147,7 @@ def RunSteps(api, props):
     # If updating package(s), move their pins in integration to `version` and
     # update lockfiles.
     else:
-        with api.step.nest("update packages"), api.context(cwd=integration_root):
+        with api.step.nest("update packages"), api.context(cwd=roll_repo_root):
             package_names = sorted(set(props.packages))
             packages = api.jiri.package(packages=package_names)
             for package in packages:
@@ -179,14 +183,14 @@ def RunSteps(api, props):
     )
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(
-            remote=props.remote,
+            remote=roll_repo_info["remote"],
             upstream_ref=props.target_branch,
             reviewer_emails=[props.reviewer],
             # Never attempt to submit the CL since it will require additional
             # approvals.
             dry_run=True,
         ),
-        repo_dir=integration_root,
+        repo_dir=roll_repo_root,
         commit_message=commit_message,
     )
     return api.auto_roller.raw_result(change)
