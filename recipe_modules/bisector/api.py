@@ -147,6 +147,7 @@ class BisectorApi(recipe_api.RecipeApi):
         max_age_days: int,
         num_builds: int,
         build_output_properties: dict[str, dict[str, Any]],
+        failed_builds_threshold: int,
     ) -> None:
         result = ProcessBuilderResult()
 
@@ -275,12 +276,15 @@ class BisectorApi(recipe_api.RecipeApi):
 
         oldest_failure: AgeCommit | None = None
         newest_passing: AgeCommit | None = None
+        num_failed_builds = 0
         for i, commit in enumerate(repos[remote]):
             if commit in passes:
                 newest_passing = AgeCommit(i, commit)
                 break
             if commit in failures:
-                oldest_failure = AgeCommit(i, commit)
+                num_failed_builds += 1
+                if num_failed_builds >= failed_builds_threshold:
+                    oldest_failure = AgeCommit(i, commit)
 
         def _vars(obj):
             if hasattr(obj, "__dict__"):
@@ -484,6 +488,7 @@ class BisectorApi(recipe_api.RecipeApi):
                                 max_age_days=opts.max_age_days,
                                 num_builds=opts.num_builds,
                                 build_output_properties=build_output_properties,
+                                failed_builds_threshold=opts.failed_builds_threshold,
                             )
                             if deferred_result.is_ok():
                                 result = deferred_result.result()

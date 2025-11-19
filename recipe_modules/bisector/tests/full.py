@@ -393,6 +393,41 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test("less_than_failed_builds_threshold")
+        + properties(failed_builds_threshold=3)
+        + mock_buildbucket_config(
+            bucket_config(
+                "abc.ci",
+                builder_config("foo"),
+                builder_config("bar"),
+            ),
+        )
+        + including_bucket("abc.ci")
+        + including_builder("abc.ci", 2)
+        + build_status(
+            "failure",
+            "failure",
+            "failure",
+            "passed",
+            prefix="abc.ci.foo",
+            spacing=5,
+        )
+        + build_status(
+            "failure",
+            "failure",
+            "passed",
+            prefix="abc.ci.bar",
+            spacing=10,
+        )
+        + assert_picked("abc.ci.foo", 12)
+        + assert_scheduling("abc.ci.foo")
+        + assert_no_need_to_bisect("abc.ci.bar")
+        + assert_launching(1)
+        + assert_buildbucket_scheduled()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
         test("recent_passes_gaps")
         + mock_buildbucket_config(
             bucket_config(

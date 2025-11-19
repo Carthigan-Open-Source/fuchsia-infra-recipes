@@ -32,10 +32,12 @@ class BisectorTestApi(recipe_test_api.RecipeTestApi):
         dry_run: bool = False,
         max_triggered_builds: int = 0,
         consoles=(),
+        failed_builds_threshold=0,
     ):
         opts = Options(
             dry_run=dry_run,
             max_triggered_builds=max_triggered_builds,
+            failed_builds_threshold=failed_builds_threshold,
         )
         opts.included_buckets.extend(included_buckets)
         opts.excluded_buckets.extend(excluded_buckets)

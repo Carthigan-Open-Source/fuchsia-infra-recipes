@@ -30,4 +30,9 @@ message Options {
   // Consoles to look for builders to bisect. Does NOT use glob-style matching.
   // The console names must be exact matches.
   repeated string consoles = 7;
+
+  // The number of failed builds to trigger a bisection. 0 (the default) and 1
+  // are effectively the same, only requiring one failed build, but a value of 2
+  // or more will require that many consecutive failures before bisecting.
+  int32 failed_builds_threshold = 8;
 }
