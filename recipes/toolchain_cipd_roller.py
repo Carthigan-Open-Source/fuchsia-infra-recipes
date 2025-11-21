@@ -170,6 +170,31 @@ def RunSteps(api, props):
         title_version=candidate_rust_version,
     )
 
+    def check_and_update_ref(api, p, version, refs):
+        instance = api.cipd.describe(p, version)
+        already_set_refs = []
+        for entry in instance.refs:
+            if entry.ref in refs:
+                api.step.empty(f"already set ref {entry.ref}")
+                already_set_refs.append(entry.ref)
+        if len(already_set_refs) == len(refs):
+            api.step.empty("All refs were already set.")
+            return
+        api.cipd.set_ref(package_name=p, version=version, refs=refs)
+
+    # Update the refs if they are present
+    if props.cipd_refs_to_set:
+        # TODO(fxbug.dev/462540873): Document the different CIPD refs used for toolchain rolls
+        with api.step.nest("Set nightly refs"):
+            for p in clang_packages:
+                check_and_update_ref(
+                    api, p, candidate_llvm_version, props.cipd_refs_to_set
+                )
+            for p in rust_packages:
+                check_and_update_ref(
+                    api, p, candidate_rust_version, props.cipd_refs_to_set
+                )
+
     # Land the changes.
     change = api.auto_roller.attempt_roll(
         props.roll_options,
@@ -270,6 +295,7 @@ def GenTests(api):
                 roller_owners=["nobody@google.com", "noreply@google.com"],
             ),
             "allowed_package_uploaders": [],
+            "cipd_refs_to_set": ["nightly"],
         }
         props.update(kwargs)
         return api.properties(**props)
@@ -296,6 +322,16 @@ def GenTests(api):
     def resolved_tags(tags):
         return api.step_data("resolve common tags", api.json.output(tags))
 
+    def cipd_describe(package: str, version, ref: str):
+        return api.step_data(
+            f"Set nightly refs.cipd describe {package}",
+            api.cipd.example_describe(
+                package,
+                version,
+                test_data_refs=(ref,),
+            ),
+        )
+
     yield (
         api.buildbucket_util.test(
             "default_with_multipliers", builder="toolchain-roller"
@@ -308,6 +344,30 @@ def GenTests(api):
                 "git_revision:" + "a" * 40 + "," + "b" * 40,
                 "git_revision:" + "c" * 40 + "," + "d" * 40,
             ]
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "default_with_refs_already_set", builder="toolchain-roller"
+        )
+        + properties()
+        + resolved_tags(
+            [
+                "git_revisions:" + "a" * 40 + "," + "b" * 40,
+                "git_revisions:" + "c" * 40 + "," + "d" * 40,
+            ]
+        )
+        + cipd_describe(
+            package="fuchsia/third_party/rust/host/linux-amd64",
+            version="git_revisions:" + "a" * 40 + "," + "b" * 40,
+            ref="nightly",
+        )
+        + cipd_describe(
+            package="fuchsia/third_party/clang/linux-amd64",
+            version="git_revision:" + "b" * 40,
+            ref="nightly",
         )
         + api.auto_roller.success()
     )

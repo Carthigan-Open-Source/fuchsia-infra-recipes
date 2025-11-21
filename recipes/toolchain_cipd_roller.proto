@@ -55,4 +55,8 @@ message InputProperties {
 
   // Resolve mode to use when resolving multiple packages.
   ResolveMode resolve_mode = 9;
+
+  // Refs to tag the when packages roll is sent for dry run.
+  // Packages will be tagged regardless of the dry run result.
+  repeated string cipd_refs_to_set = 10;
 }
