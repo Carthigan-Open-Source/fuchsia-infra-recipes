@@ -26,6 +26,10 @@ class Shard:
     # The name of the shard.
     name = attr.ib(type=str)
 
+    # Whether this shard can be skipped. If this shard has tests that should be
+    # run, this will be false.
+    skippable = attr.ib(type=bool)
+
     # A sequence of dicts representing tests.
     tests = attr.ib(converter=tuple)
 
@@ -97,6 +101,7 @@ class Shard:
 
         return cls(
             name=jsond["name"],
+            skippable=jsond["skippable"],
             tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
             host_cpu=jsond["host_cpu"],
@@ -140,10 +145,8 @@ class Shard:
 
     @property
     def should_skip(self):
-        """Returns true if this shard contains a summary and should be skipped."""
-        if not self.summary.get("tests"):
-            return False
-        return True
+        """Returns true if this shard is determined to be skippable by testsharder."""
+        return self.skippable
 
 
 @attr.s(frozen=True)

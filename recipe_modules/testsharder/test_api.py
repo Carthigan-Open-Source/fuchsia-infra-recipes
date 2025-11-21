@@ -15,6 +15,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         # The actual shard test schema has more fields than just "name", but
         # recipes don't care about any of those fields, so we just use the bare
         # minimum necessary to be somewhat realistic.
+        kwargs.setdefault("skippable", False)
         kwargs["tests"] = [{"name": test_name} for test_name in tests]
         kwargs.setdefault("timeout_secs", 30 * 60)
         kwargs.setdefault("host_cpu", "x64")
@@ -48,6 +49,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             env["netboot"] = True
         return {
             "name": shard.name,
+            "skippable": shard.skippable,
             "tests": shard.tests,
             "environment": env,
             "deps": shard.deps + ("linux_x64/botanist", "linux_x64/ssh"),

@@ -64,6 +64,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
 def should_skip_unittests():
     shard1 = Shard(
         name="should not skip",
+        skippable=False,
         tests=["test1"],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",
@@ -72,13 +73,17 @@ def should_skip_unittests():
 
     shard2 = Shard(
         name="should skip",
+        skippable=True,
         tests=["test1"],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",
         summary={
-            "tests": {
-                "test1": "PASSED",
-            }
+            "tests": [
+                {
+                    "name": "test1",
+                    "result": "SKIP",
+                }
+            ],
         },
     )
     assert shard2.should_skip

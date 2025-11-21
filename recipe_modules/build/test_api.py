@@ -55,13 +55,20 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             shards.append(
                 self.m.testsharder.shard(
                     name="unaffected:NUC",
+                    skippable=True,
                     tests=["test1", "test2"],
                     dimensions=dict(device_type="NUC"),
                     summary={
-                        "tests": {
-                            "test1": "PASSED",
-                            "test2": "PASSED",
-                        }
+                        "tests": [
+                            {
+                                "name": "test1",
+                                "result": "SKIP",
+                            },
+                            {
+                                "name": "test2",
+                                "result": "SKIP",
+                            },
+                        ],
                     },
                 )
             )

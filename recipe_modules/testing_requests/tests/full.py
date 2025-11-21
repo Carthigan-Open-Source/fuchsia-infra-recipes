@@ -172,6 +172,7 @@ def RunSteps(
     shards = (
         api.testsharder.Shard(
             "NAME",
+            skippable=False,
             tests=[
                 {
                     "name": "TEST",
@@ -213,6 +214,7 @@ def RunSteps(
         ),
         api.testsharder.Shard(
             "NAME2",
+            skippable=False,
             tests=[
                 {
                     "name": "TEST2",
