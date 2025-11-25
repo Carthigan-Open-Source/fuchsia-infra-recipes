@@ -324,7 +324,7 @@ def RunSteps(
         # TODO(phosek): consider moving these to a cache file
         platform_options = []
         if api.platform.is_mac:
-            platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
+            platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"])
             platform_options.extend(
                 [
                     f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
@@ -333,8 +333,8 @@ def RunSteps(
             )
             arguments.update(
                 {
-                    "cflags": "-mmacosx-version-min=10.13",
-                    "cxxflags": "-mmacosx-version-min=10.13",
+                    "cflags": "-mmacosx-version-min=11.0",
+                    "cxxflags": "-mmacosx-version-min=11.0",
                     "ldflags": "-nostdlib++ "
                     + str(api.path.start_dir.joinpath("cipd", "lib", "libc++.a")),
                 }
