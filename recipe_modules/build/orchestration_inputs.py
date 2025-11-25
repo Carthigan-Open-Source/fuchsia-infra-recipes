@@ -133,7 +133,7 @@ class TestOrchestrationInputs:
                 name=shard.name,
                 env_name=f"{shard.device_type or shard.os}-{build_results.set_metadata.target_arch}",
                 from_fuchsia=shard.targets_fuchsia,
-                summary=shard.summary,
+                summary=shard.summary_if_skipped,
             )
             for shard in shards
             if shard.should_skip

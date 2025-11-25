@@ -279,7 +279,7 @@
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2|ci/builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:Linux-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:0cf8ce5210b66e16a95ad08e577446200c953ce406a0bd44343cbee2d98fee40\"@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:173c7b4dd8fb48aaca915bc9d83410bf8b3be7b8655854477154405229901459\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
       "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
       "@@@STEP_LOG_LINE@requests@      {@@@",

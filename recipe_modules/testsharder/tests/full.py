@@ -77,7 +77,7 @@ def should_skip_unittests():
         tests=["test1"],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",
-        summary={
+        summary_if_skipped={
             "tests": [
                 {
                     "name": "test1",

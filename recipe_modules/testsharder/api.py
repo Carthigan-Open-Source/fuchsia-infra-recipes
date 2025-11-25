@@ -59,9 +59,8 @@ class Shard:
     # Whether the test is a boot test.
     is_boot_test = attr.ib(type=bool, default=False)
 
-    # A summary containing the test results of this shard. This is only
-    # populated if all the contained tests were skipped.
-    summary = attr.ib(factory=dict)
+    # A summary containing the test results of this shard.
+    summary_if_skipped = attr.ib(factory=dict)
 
     # The CIPD packages to install on the Swarming task that runs this shard.
     cipd_packages = attr.ib(factory=tuple, converter=tuple)
@@ -110,7 +109,7 @@ class Shard:
             timeout_secs=jsond.get("timeout_secs", 0),
             expects_ssh=jsond.get("expects_ssh", False),
             is_boot_test=jsond.get("is_boot_test", False),
-            summary=jsond.get("summary", {}),
+            summary_if_skipped=jsond.get("summary_if_skipped", {}),
             cipd_packages=jsond.get("cipd_packages", ()),
             bot_dimensions=jsond.get("bot_dimensions", {}),
             experiment_specs=jsond.get("experiment_specs", ()),

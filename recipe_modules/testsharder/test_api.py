@@ -54,7 +54,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "environment": env,
             "deps": shard.deps + ("linux_x64/botanist", "linux_x64/ssh"),
             "timeout_secs": shard.timeout_secs,
-            "summary": shard.summary,
+            "summary_if_skipped": shard.summary_if_skipped,
             "expects_ssh": shard.expects_ssh,
             "is_boot_test": shard.is_boot_test,
             "cipd_packages": [

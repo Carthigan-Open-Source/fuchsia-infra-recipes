@@ -194,7 +194,7 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="fuchsia-skipped-0001",
                     dimensions=dict(device_type="QEMU"),
-                    summary={"tests": [{"name": "test1", "result": "SKIP"}]},
+                    summary_if_skipped={"tests": [{"name": "test1", "result": "SKIP"}]},
                 ),
             ],
         )
@@ -228,13 +228,13 @@ def GenTests(api):
                     name="fuchsia-skipped-0001",
                     skippable=True,
                     dimensions=dict(device_type="QEMU"),
-                    summary={"tests": [{"name": "test1", "result": "SKIP"}]},
+                    summary_if_skipped={"tests": [{"name": "test1", "result": "SKIP"}]},
                 ),
                 api.testsharder.shard(
                     name="fuchsia-skipped-0002",
                     skippable=True,
                     dimensions=dict(device_type="NUC"),
-                    summary={"tests": [{"name": "test2", "result": "SKIP"}]},
+                    summary_if_skipped={"tests": [{"name": "test2", "result": "SKIP"}]},
                 ),
             ],
         )

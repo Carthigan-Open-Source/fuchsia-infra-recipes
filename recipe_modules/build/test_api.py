@@ -58,7 +58,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     skippable=True,
                     tests=["test1", "test2"],
                     dimensions=dict(device_type="NUC"),
-                    summary={
+                    summary_if_skipped={
                         "tests": [
                             {
                                 "name": "test1",
