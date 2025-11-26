@@ -206,6 +206,15 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "link",
+    "~followup_annotations": [
+      "@@@STEP_LINK@12345@https://fuchsia-review.googlesource.com/c/12345@@@",
+      "@@@STEP_LINK@12345-2@https://fuchsia-review.googlesource.com/c/12345/2@@@",
+      "@@@STEP_LINK@other-12345@https://other-review.googlesource.com/c/12345@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "change-detail",

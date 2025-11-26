@@ -59,6 +59,24 @@ class GerritApi(recipe_api.RecipeApi):
         )
         return url, ref
 
+    def change_link(
+        self,
+        number: int | str,
+        patchset: int | None = None,
+        *,
+        host: str | None = None,
+    ):
+        if not host:
+            assert self.host
+            host = self.host
+        host = self.normalize_host(host)
+
+        patchset_part = ""
+        if patchset:
+            patchset_part = f"/{patchset}"
+
+        return f"https://{host}/c/{number}{patchset_part}"
+
     @property
     def _gerrit_path(self) -> recipe_api.Path:
         return self.m.cipd_ensure(

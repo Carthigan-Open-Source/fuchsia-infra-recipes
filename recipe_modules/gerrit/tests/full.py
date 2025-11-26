@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/gerrit",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
+    "recipe_engine/step",
 ]
 
 
@@ -42,6 +43,11 @@ def RunSteps(api):
         query_params=["CURRENT_REVISION", "DOWNLOAD_COMMANDS"],
         max_attempts=3,
     )
+
+    pres = api.step.empty("link").presentation
+    pres.links["12345"] = api.gerrit.change_link(12345)
+    pres.links["12345-2"] = api.gerrit.change_link(12345, 2)
+    pres.links["other-12345"] = api.gerrit.change_link(12345, host="other")
 
     # Test with alternate Change-Id formats.
     api.gerrit.change_details("get details", "Iabcedef", host="fuchsia")
