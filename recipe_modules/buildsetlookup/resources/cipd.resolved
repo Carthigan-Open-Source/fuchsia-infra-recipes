@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/buildsetlookup/linux-amd64
-	git_revision:6c1aba977be6e58e18c8b0d2bd64b3e51ae5e3f9
-	6-66BHOEp_FVTJLPcMXNkLVKDqME9IOPMjelB1Dsi_oC
+	git_revision:9661b1b724319f73581d919e5ecb8c6de4f9e68b
+	UtcOxceMtoK3cd9ihA1ni9ELORyVYBRNlcqSaHpFQKAC
 
 fuchsia/infra/buildsetlookup/mac-amd64
-	git_revision:6c1aba977be6e58e18c8b0d2bd64b3e51ae5e3f9
-	_qAT3cAIlV0GfkazglVv_X2ImwCYfD7I8pw97W-XiigC
+	git_revision:9661b1b724319f73581d919e5ecb8c6de4f9e68b
+	HWuueMse2PfxKCSJnsIM-50suGprwyhTyRCZtdJrvOwC
 
 fuchsia/infra/buildsetlookup/mac-arm64
-	git_revision:6c1aba977be6e58e18c8b0d2bd64b3e51ae5e3f9
-	EJJXFoz-VKJy1qzTmfI0YviRNhAPve0TwAhiN-7dyA8C
+	git_revision:9661b1b724319f73581d919e5ecb8c6de4f9e68b
+	hmWNnfNU9qrqw5fV4nqCyrkohWfUlDWIMnZkouCtKbYC
