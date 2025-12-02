@@ -12,12 +12,15 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
 
+from RECIPE_MODULES.fuchsia.testsharder.api import Shard
+
 # The path to the generated sources dir within a CAS archive.
 GENERATED_SOURCES_DIR = "generated_sources"
 # The path to the serialized task requests a CAS archive.
 TASK_REQUESTS_JSON = "task_requests.json"
 # The path to skipped test shards withing a CAS archive.
 SKIPPED_SHARDS_JSON = "skipped_shards.json"
+SHARDS_JSON = "shards.json"
 
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
@@ -94,6 +97,7 @@ class TestOrchestrationInputs:
     ctf_fidl_method_summary_root = attr.ib(type=Path)
     # A list of SkippedShards.
     skipped_shards = attr.ib(type=list)
+    shards = attr.ib(type=list)
 
     # Tools that will be copied to the orchestrator via CAS.
     # These should really all be linux_x64=True, but on Mac builders we don't have
@@ -145,6 +149,7 @@ class TestOrchestrationInputs:
             ),
             task_requests=task_requests,
             skipped_shards=skipped_shards,
+            shards=shards,
             fint_set_metadata=build_results.set_metadata,
             generated_sources_root=build_results.checkout.root_dir,
             triage_sources=build_results.triage_sources,
@@ -190,6 +195,15 @@ class TestOrchestrationInputs:
             kwargs["skipped_shards"] = [
                 SkippedShard.from_jsonish(s) for s in skipped_shards_json
             ]
+
+            shards_json = (
+                api.file.read_json(
+                    "load shards",
+                    download_dir / SHARDS_JSON,
+                )
+                or []
+            )
+            kwargs["shards"] = [Shard.from_jsonish(s) for s in shards_json]
 
             task_requests_json = (
                 api.file.read_json(
@@ -311,6 +325,12 @@ class TestOrchestrationInputs:
             f"write {SKIPPED_SHARDS_JSON}",
             data=[s.to_jsonish() for s in self.skipped_shards],
             dest=root / SKIPPED_SHARDS_JSON,
+            indent=2,
+        )
+        self._api.file.write_json(
+            f"write {SHARDS_JSON}",
+            data=[s.to_jsonish() for s in self.shards],
+            dest=root / SHARDS_JSON,
             indent=2,
         )
 

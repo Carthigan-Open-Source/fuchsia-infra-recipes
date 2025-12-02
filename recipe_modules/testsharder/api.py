@@ -122,6 +122,17 @@ class Shard:
             build_metadata=jsond.get("build_metadata", {}),
         )
 
+    def to_jsonish(self):
+        """Generates a JSON-compatible dictionary from this Shard."""
+        result = attr.asdict(self)
+        result["environment"] = {
+            "dimensions": self.dimensions,
+            "service_account": self.service_account,
+        }
+        result.pop("_dimensions", None)
+        result.pop("service_account", None)
+        return result
+
     @property
     def dimensions(self):
         """The Swarming dimensions (dict[str]str) specified by the shard."""

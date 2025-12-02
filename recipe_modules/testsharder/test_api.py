@@ -47,33 +47,26 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             env["service_account"] = shard.service_account
         if not shard.expects_ssh:
             env["netboot"] = True
-        return {
-            "name": shard.name,
-            "skippable": shard.skippable,
-            "tests": shard.tests,
-            "environment": env,
-            "deps": shard.deps + ("linux_x64/botanist", "linux_x64/ssh"),
-            "timeout_secs": shard.timeout_secs,
-            "summary_if_skipped": shard.summary_if_skipped,
-            "expects_ssh": shard.expects_ssh,
-            "is_boot_test": shard.is_boot_test,
-            "cipd_packages": [
-                {
-                    "name": "emu_package",
-                    "version": "emu_version",
-                    "subdir": "emu/bin",
-                },
-                {
-                    "name": "edk2_package",
-                    "version": "edk2_version",
-                    "subdir": "edk2",
-                },
-            ],
-            "bot_dimensions": {"pool": "fuchsia.tests"},
-            "base_command": ["./linux_x64/botanist", "-level", "debug", "run"],
-            "relative_cwd": "out/not-default",
-            "tests_json": shard.name + "_tests.json",
-            "botanist_config": "botanist.config.json",
-            "host_cpu": shard.host_cpu,
-            "env_prefixes": {"PATH": ["out/not-default/linux_x64"]},
-        }
+        shard_dict = shard.to_jsonish()
+        shard_dict["environment"] = env
+
+        shard_dict["deps"] = shard.deps + ("linux_x64/botanist", "linux_x64/ssh")
+        shard_dict["cipd_packages"] = [
+            {
+                "name": "emu_package",
+                "version": "emu_version",
+                "subdir": "emu/bin",
+            },
+            {
+                "name": "edk2_package",
+                "version": "edk2_version",
+                "subdir": "edk2",
+            },
+        ]
+        shard_dict["bot_dimensions"] = {"pool": "fuchsia.tests"}
+        shard_dict["base_command"] = ["./linux_x64/botanist", "-level", "debug", "run"]
+        shard_dict["relative_cwd"] = "out/not-default"
+        shard_dict["tests_json"] = shard.name + "_tests.json"
+        shard_dict["botanist_config"] = "botanist.config.json"
+        shard_dict["env_prefixes"] = {"PATH": ["out/not-default/linux_x64"]}
+        return shard_dict
