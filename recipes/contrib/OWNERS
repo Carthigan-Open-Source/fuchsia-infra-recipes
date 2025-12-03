@@ -23,3 +23,5 @@ per-file tensorflow.**        = file:/TOOLCHAIN_OWNERS
 per-file toolchain_trigger.** = file:/TOOLCHAIN_OWNERS
 per-file rust_stage0_trigger.** = file:/TOOLCHAIN_OWNERS
 per-file rust_llvm_trigger.** = file:/TOOLCHAIN_OWNERS
+# All salt-related recipes are owned by the infra foundation team.
+per-file salt_**              = felizardo@google.com,rahulbn@google.com
