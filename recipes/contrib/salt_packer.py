@@ -53,6 +53,8 @@ def RunSteps(api, props):
         "PACKER_LOG": "1",
         # Disable color in logging.
         "PACKER_NO_COLOR": "1",
+        # Point Packer to the shared directory where Salt pre-installed the plugins.
+        "PACKER_CONFIG_DIR": "/opt/packer_config",
     }
 
     with api.context(env=env, cwd=salt_path):

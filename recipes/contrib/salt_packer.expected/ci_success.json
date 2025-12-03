@@ -913,6 +913,7 @@
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "env": {
       "CHECKPOINT_DISABLE": "1",
+      "PACKER_CONFIG_DIR": "/opt/packer_config",
       "PACKER_LOG": "1",
       "PACKER_NO_COLOR": "1"
     },
@@ -956,6 +957,7 @@
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "env": {
       "CHECKPOINT_DISABLE": "1",
+      "PACKER_CONFIG_DIR": "/opt/packer_config",
       "PACKER_LOG": "1",
       "PACKER_NO_COLOR": "1"
     },
