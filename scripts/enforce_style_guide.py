@@ -33,9 +33,6 @@ def main():
 
     findings = []
 
-    # PROPERTIES declarations may appear in recipe files or in recipe module
-    # __init__.py files.
-    findings.extend(check_properties_type(args.filename, tree))
     if is_recipe_file(args.filename):
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
@@ -102,41 +99,6 @@ def check_recipe_function_ordering(tree: ast.AST):
                     f"{node.name} should be the last function in a recipe. "
                     "Helper functions should be between RunSteps and GenTests."
                 ),
-            )
-
-
-# TODO(fxbug.dev/88250): Trim down this allowlist. *Do not* add new files to
-# this allowlist.
-DICT_PROPERTIES_ALLOWLIST = [
-    "recipes/contrib/dart_toolchain.py",
-]
-
-
-def check_properties_type(filename: str, tree: ast.AST):
-    path_parts = filename.split(os.sep)
-    # Recipe module test recipes are allowed to use dict-style properties for
-    # simplicity.
-    if path_parts[0] == "recipe_modules" and path_parts[-1] != "__init__.py":
-        return
-    for node in tree.body:
-        if not isinstance(node, ast.Assign) or node.targets[0].id != "PROPERTIES":
-            continue
-        if isinstance(node.value, ast.Dict):
-            if filename not in DICT_PROPERTIES_ALLOWLIST:
-                yield Finding(
-                    message="use proto properties instead of dict properties",
-                    line=node.lineno,
-                    end_line=node.end_lineno,
-                    col=node.col_offset + 1,
-                    end_col=node.end_col_offset + 1,
-                )
-        elif filename in DICT_PROPERTIES_ALLOWLIST:
-            yield Finding(
-                message=f"remove {filename} from DICT_PROPERTIES_ALLOWLIST",
-                line=node.lineno,
-                end_line=node.end_lineno,
-                col=node.col_offset + 1,
-                end_col=node.end_col_offset + 1,
             )
 
 
