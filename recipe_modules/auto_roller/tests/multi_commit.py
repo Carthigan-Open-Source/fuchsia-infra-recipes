@@ -7,9 +7,7 @@ from __future__ import annotations
 
 import functools
 
-from PB.recipe_modules.fuchsia.auto_roller.tests.multi_commit import (
-    MultiCommitInputProperties,
-)
+from PB.recipe_modules.fuchsia.auto_roller.tests.multi_commit import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -19,7 +17,7 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-PROPERTIES = MultiCommitInputProperties
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

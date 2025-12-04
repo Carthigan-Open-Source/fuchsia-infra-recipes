@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.fuchsia.auto_roller.tests;
+package recipe_modules.fuchsia.auto_roller.tests.full;
 
 import "recipe_modules/fuchsia/auto_roller/options.proto";
 

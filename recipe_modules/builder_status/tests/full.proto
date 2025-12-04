@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 syntax = "proto3";
 
-package recipe_modules.fuchsia.builder_status.tests;
+package recipe_modules.fuchsia.builder_status.tests.full;
 
 message InputProperties {
   bool include_incomplete = 1;

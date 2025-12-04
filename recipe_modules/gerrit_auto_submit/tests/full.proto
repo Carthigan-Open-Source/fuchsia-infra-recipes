@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 syntax = "proto3";
 
-package recipe_modules.fuchsia.gerrit_auto_submit.tests;
+package recipe_modules.fuchsia.gerrit_auto_submit.tests.full;
 
 import "recipe_modules/fuchsia/gerrit_auto_submit/options.proto";
 

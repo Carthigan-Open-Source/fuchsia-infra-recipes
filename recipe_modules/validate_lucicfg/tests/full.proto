@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.fuchsia.validate_lucicfg.tests;
+package recipe_modules.fuchsia.validate_lucicfg.tests.full;
 
 import "recipe_modules/fuchsia/validate_lucicfg/options.proto";
 
