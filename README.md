@@ -44,27 +44,22 @@ in your PATH.
 
 ## Code formatting
 
-We format python code using [Black](https://github.com/psf/black), an
-open-source Python autoformatter. It should be in your PATH if you followed the
-instructions for
-[setting up your environment](#getting-the-code-and-setting-up-your-environment).
+We format python code using [Ruff](https://docs.astral.sh/ruff/), an open-source
+Python autoformatter. After committing recipe changes, you can format the files
+in your commit by running `shac fmt` in your project root.
 
-After committing recipe changes, you can format the files in your commit by
-running `black .` in your project root.
-
-Many editors also have a setting to run Black automatically whenever you save a
+Many editors also have a setting to run Ruff automatically whenever you save a
 Python file (or on a keyboard shortcut). For VS Code, add the following to your
-workspace `settings.json` to make your editor compatible with Black and turn on
+workspace `settings.json` to make your editor compatible with Ruff and turn on
 auto-formatting on save:
 
 ```js
 {
-    "python.formatting.provider": "black",
-    "python.formatting.blackPath": "<absolute path to the black executable>",
-    "[python]": {
-        "editor.formatOnSave": true,
-        "editor.rulers": [88], // Black enforces a line length of 88 characters.
-    },
-    ...
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.rulers": [88] // Ruff enforces a line length of 88 characters.
+  },
+  ...
 }
 ```
