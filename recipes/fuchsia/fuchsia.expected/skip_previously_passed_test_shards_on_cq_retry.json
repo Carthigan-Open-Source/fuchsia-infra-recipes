@@ -1788,6 +1788,10 @@
   },
   {
     "cmd": [],
+    "name": "record failed_shard_names"
+  },
+  {
+    "cmd": [],
     "name": "report swarming task ids",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"610\"]@@@"

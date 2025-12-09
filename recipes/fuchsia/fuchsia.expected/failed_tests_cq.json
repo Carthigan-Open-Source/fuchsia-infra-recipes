@@ -1997,6 +1997,13 @@
   },
   {
     "cmd": [],
+    "name": "record failed_shard_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_shard_names@[\"QEMU\"]@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "report swarming task ids",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"610\"]@@@"

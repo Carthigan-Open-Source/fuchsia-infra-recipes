@@ -2696,6 +2696,10 @@
   },
   {
     "cmd": [],
+    "name": "record failed_shard_names"
+  },
+  {
+    "cmd": [],
     "name": "report swarming task ids",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900100\", \"9900101\"]@@@"
@@ -4171,6 +4175,13 @@
   {
     "cmd": [],
     "name": "test without CL.all tasks passed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test without CL.record failed_shard_names",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

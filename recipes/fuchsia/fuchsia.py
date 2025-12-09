@@ -713,6 +713,13 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         ),
         shards_to_rerun=previous_failed_test_shards,
     )
+    with api.step.nest("record failed_shard_names") as presentation:
+        failed_tasks = [task for task in testing_tasks if task.failed]
+        if failed_tasks:
+            # consumed by CQ retries
+            presentation.properties["failed_shard_names"] = [
+                task.name for task in failed_tasks
+            ]
 
     successful_results = skipped_results.copy()
     task_ids = []

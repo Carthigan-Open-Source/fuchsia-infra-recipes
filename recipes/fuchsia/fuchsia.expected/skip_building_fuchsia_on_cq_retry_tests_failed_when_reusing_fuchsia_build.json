@@ -1331,6 +1331,13 @@
   },
   {
     "cmd": [],
+    "name": "build and run tests with latest source code.record failed_shard_names",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build and run tests with latest source code.report swarming task ids",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
