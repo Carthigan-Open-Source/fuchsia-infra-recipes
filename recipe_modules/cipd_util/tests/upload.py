@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.cipd_util.tests.upload import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -14,16 +14,16 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/properties",
 ]
-PROPERTIES = {
-    "fail_if_exists": Property(
-        kind=bool,
-        help="Whether to fail on existing packages.",
-        default=False,
-    ),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    bool fail_if_exists = 1;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, fail_if_exists=False):
+def RunSteps(api, props):
     assert api.cipd_util.platform_name == "linux-amd64"
     source_dir = api.path.start_dir
     upload_paths = [
@@ -37,7 +37,7 @@ def RunSteps(api, fail_if_exists=False):
         search_tag={"git_revision": "abc1234", "rust_revision": "1" * 40},
         repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
-        fail_if_exists=fail_if_exists,
+        fail_if_exists=props.fail_if_exists,
         tags={"key": "value"},
     )
     api.cipd_util.hardlink_tree(source_dir)

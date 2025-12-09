@@ -4,10 +4,10 @@
 
 from __future__ import annotations
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from google.protobuf import json_format
 
 from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
+from PB.recipe_modules.fuchsia.presubmit_util.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -18,51 +18,40 @@ DEPS = [
 ]
 
 
-PROPERTIES = {
-    "downstream_projects": Property(
-        kind=List(DownstreamProject),
-        help="Downstream presubmits to trigger.",
-    ),
-    "use_file_edits": Property(
-        kind=bool,
-        default=False,
-        help="Whether to add file_edits.",
-    ),
-    "use_gclient_override": Property(
-        kind=bool,
-        default=False,
-        help="Whether to use gclient override.",
-    ),
-    "use_package_overrides": Property(
-        kind=bool,
-        default=False,
-        help="Whether to use package overrides.",
-    ),
+INLINE_PROPERTIES_PROTO = """
+import "recipe_modules/fuchsia/presubmit_util/options.proto";
+
+message InputProperties {
+    repeated recipe_modules.fuchsia.presubmit_util.DownstreamProject downstream_projects = 1;
+    bool use_file_edits = 2;
+    bool use_gclient_override = 3;
+    bool use_package_overrides = 4;
 }
+"""
+
+PROPERTIES = InputProperties
 
 TIMEOUT_SECS = 30 * 60
 
 
-def RunSteps(
-    api,
-    downstream_projects,
-    use_file_edits,
-    use_gclient_override,
-    use_package_overrides,
-):
+def RunSteps(api, props):
     api.presubmit_util.orchestrate(
         options=Options(
-            downstream_projects=downstream_projects,
+            downstream_projects=props.downstream_projects,
             timeout_secs=TIMEOUT_SECS,
         ),
         cl_subject="[infra] Very good code",
         file_edits=(
             [("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")]
-            if use_file_edits
+            if props.use_file_edits
             else []
         ),
-        package_overrides={"package": "abcdef"} if use_package_overrides else None,
-        gclient_variables={"override": "foobar"} if use_gclient_override else None,
+        package_overrides={"package": "abcdef"}
+        if props.use_package_overrides
+        else None,
+        gclient_variables={"override": "foobar"}
+        if props.use_gclient_override
+        else None,
     )
 
 
@@ -79,17 +68,20 @@ def GenTests(api):
         change_number=None,
         patchset_number=None,
     ):
-        return DownstreamProject(
-            name=name,
-            gerrit_host=gerrit_host,
-            gerrit_project=gerrit_project,
-            ref=ref,
-            tryjobs=tryjobs or [],
-            tryjobs_gerrit_host=tryjobs_gerrit_host,
-            presubmit_status_gerrit_label=presubmit_status_gerrit_label,
-            update_script=update_script,
-            change_number=change_number,
-            patchset_number=patchset_number,
+        return json_format.MessageToDict(
+            DownstreamProject(
+                name=name,
+                gerrit_host=gerrit_host,
+                gerrit_project=gerrit_project,
+                ref=ref,
+                tryjobs=tryjobs or [],
+                tryjobs_gerrit_host=tryjobs_gerrit_host,
+                presubmit_status_gerrit_label=presubmit_status_gerrit_label,
+                update_script=update_script,
+                change_number=change_number,
+                patchset_number=patchset_number,
+            ),
+            preserving_proto_field_name=True,
         )
 
     create_cl_test_data = api.presubmit_util.create_cl("foo_external_presubmit")

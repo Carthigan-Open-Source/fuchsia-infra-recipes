@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.release.tests.module import InputProperties
 
 DEPS = [
     "fuchsia/release",
@@ -15,98 +15,107 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "ref": Property(kind=str, help="Git ref to search release versions on."),
-    "date": Property(kind=str, help="Release date as YYYYMMDD."),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    // Git ref to search release versions on.
+    string ref = 1;
+
+    // Release date as YYYYMMDD.
+    string date = 2;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, ref, date):
+def RunSteps(api, props):
     repo_path = api.path.start_dir
-    if not api.release.ref_to_release_version(ref=ref, repo_path=repo_path):
+    if not api.release.ref_to_release_version(ref=props.ref, repo_path=repo_path):
         raise api.step.StepFailure("not a release version")
     api.release.get_branches(repo_path=repo_path)
     with api.step.nest("parent step") as presentation:
         m = api.release.get_major_number(repo_path=repo_path)
         api.release.write_major_number(m + 1, repo_path=repo_path)
-        api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
+        api.release.ref_to_release_version(ref=props.ref, repo_path=repo_path)
         release_branches = api.release.get_branches(repo_path=repo_path)
         presentation.properties["release_branches"] = release_branches
         api.release.set_output_properties(
             presentation,
-            ref,
+            props.ref,
             api.release.ReleaseVersion.from_string("0.20191019.1.2"),
             "https://fuchsia.googlesource.com/integration",
         )
     api.release.get_initial_release_version(
-        date=date,
+        date=props.date,
         candidate_version_increment=1,
         release_version_initialization=100,
         repo_path=repo_path,
     )
     api.release.get_initial_release_version(
-        date=date,
+        date=props.date,
         candidate_version_increment=0,
         release_version_initialization=0,
         repo_path=repo_path,
     )
     api.release.get_next_release_version(
-        ref=ref,
-        date=date,
+        ref=props.ref,
+        date=props.date,
         repo_path=repo_path,
         release_version_initialization=100,
         candidate_version_increment=1,
     )
     api.release.get_next_release_version(
-        ref=ref,
-        date=date,
+        ref=props.ref,
+        date=props.date,
         repo_path=repo_path,
         release_version_initialization=100,
         candidate_version_increment=0,
     )
     api.release.get_next_release_version(
-        ref=ref,
-        date=date,
+        ref=props.ref,
+        date=props.date,
         repo_path=repo_path,
         release_version_initialization=0,
         candidate_version_increment=100,
     )
 
     api.release.get_next_candidate_version(
-        ref=ref,
+        ref=props.ref,
         candidate_version_increment=0,
         repo_path=repo_path,
     )
     api.release.get_next_candidate_version(
-        ref=ref,
+        ref=props.ref,
         candidate_version_increment=1,
         repo_path=repo_path,
     )
 
     api.release.get_next_candidate_version(
-        ref=ref,
+        ref=props.ref,
         candidate_version_increment=100,
         repo_path=repo_path,
     )
     api.release.get_next_candidate_version(
-        ref=ref,
+        ref=props.ref,
         candidate_version_increment=0,
         add_track=True,
         repo_path=repo_path,
     )
     api.release.get_next_candidate_version(
-        ref=ref,
+        ref=props.ref,
         candidate_version_increment=1,
         add_track=True,
         repo_path=repo_path,
     )
     api.release.get_next_candidate_version(
-        ref=ref,
+        ref=props.ref,
         candidate_version_increment=100,
         add_track=True,
         repo_path=repo_path,
     )
-    api.release.get_release_versions(ref=ref, date=date, repo_path=repo_path)
+    api.release.get_release_versions(
+        ref=props.ref, date=props.date, repo_path=repo_path
+    )
     api.release.get_next_candidate_version(
         ref="not_a_tag",
         candidate_version_increment=0,
@@ -125,10 +134,10 @@ def RunSteps(api, ref, date):
     api.release.get_current_release_version(repo_path=repo_path)
     api.release.lookup_builds(
         builders=["a/b/c", "d/e/f"],
-        revision=ref,
+        revision=props.ref,
         remote="https://fuchsia.googlesource.com/integration",
     )
-    api.release.shorten_revision(revision=ref)
+    api.release.shorten_revision(revision=props.ref)
     assert api.release.validate_branch("releases/abc")
     assert not api.release.validate_branch("releases/abc/def")
     assert api.release.get_milestone_from_branch("releases/f12", "f") == 12

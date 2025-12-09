@@ -5,7 +5,10 @@
 from __future__ import annotations
 
 from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
+
+from PB.recipe_modules.fuchsia.cipd_util.tests.service_account import (
+    ServiceAccountInputProperties,
+)
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -16,19 +19,24 @@ DEPS = [
 
 _PACKAGE = "fuchsia/test/package"
 
-PROPERTIES = {
-    "allowed_uploader": Property(kind=str, default=None),
-    "package": Property(kind=str, default=_PACKAGE),
+INLINE_PROPERTIES_PROTO = """
+message ServiceAccountInputProperties {
+    string allowed_uploader = 1;
+    string package = 2;
 }
+"""
+
+PROPERTIES = ServiceAccountInputProperties
 
 _AUTHORIZED_UPLOADER = "service@fuchsia-infra.iam.gserviceaccount.com"
 
 
-def RunSteps(api, allowed_uploader, package):
+def RunSteps(api, props):
+    package = props.package or _PACKAGE
     api.cipd_util.check_uploader(
         [package],
         "version_sa_authorized",
-        [allowed_uploader] if allowed_uploader else [],
+        [props.allowed_uploader] if props.allowed_uploader else [],
     )
 
 

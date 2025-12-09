@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.git.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/git",
@@ -18,45 +18,48 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-PROPERTIES = {
-    "path": Property(
-        kind=str, help="Directory to clone into, relative to start_dir", default=None
-    ),
-    "branch": Property(kind=str, help="Git branch", default=None),
-    "revision": Property(kind=str, help="Revision", default=None),
-    "snap_ref": Property(kind=str, help="Commit hash ref to snap to", default=None),
-    "snap_path": Property(
-        kind=str,
-        help="Directory to checkout snap in, relative to start_dir",
-        default=None,
-    ),
-    "call_initialize": Property(kind=bool, default=False),
-    "test_trace": Property(kind=bool, default=False),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    // Directory to clone into, relative to start_dir.
+    string path = 1;
+
+    // Git branch.
+    string branch = 2;
+
+    // Revision.
+    string revision = 3;
+
+    // Commit hash ref to snap to.
+    string snap_ref = 4;
+
+    // Directory to checkout snap in, relative to start_dir.
+    string snap_path = 5;
+
+    bool call_initialize = 6;
+
+    bool test_trace = 7;
 }
+"""
+
+PROPERTIES = InputProperties
 
 URL = "https://fuchsia.googlesource.com/fuchsia"
 
 
 def RunSteps(
     api,
-    path,
-    branch,
-    revision,
-    snap_ref,
-    snap_path,
-    call_initialize,
-    test_trace,
+    props,
 ):
-    if test_trace:
+    if props.test_trace:
         api.git("status", "status", trace=True)
         return
 
-    if call_initialize:
+    if props.call_initialize:
         api.git.initialize()
         api.git.initialize()
         return
 
-    absolute_path = api.path.start_dir / path if path else None
+    absolute_path = api.path.start_dir / props.path if props.path else None
 
     root_dir = absolute_path or api.path.start_dir / "fuchsia"
 
@@ -66,7 +69,7 @@ def RunSteps(
         api.git.init(bare=True)
         api.git.fetch(
             URL,
-            refspec=revision,
+            refspec=props.revision,
             recurse_submodules=True,
             prune=True,
             tags=True,
@@ -289,13 +292,13 @@ def RunSteps(
         )
     )
 
-    if snap_ref:
+    if props.snap_ref:
         # Snap branch to snap ref.
         api.git.snap_branch(
-            snap_ref=snap_ref,
-            branch=branch,
+            snap_ref=props.snap_ref,
+            branch=props.branch,
             message="example snap",
-            path=api.path.start_dir / snap_path if snap_path else None,
+            path=api.path.start_dir / props.snap_path if props.snap_path else None,
             push=True,
         )
 

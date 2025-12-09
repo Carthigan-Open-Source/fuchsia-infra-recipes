@@ -5,7 +5,8 @@
 from __future__ import annotations
 
 from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
+
+from PB.recipe_modules.fuchsia.release.tests.release_version import InputProperties
 
 from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
 
@@ -14,18 +15,32 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-PROPERTIES = {
-    "major": Property(kind=int, help="Major number."),
-    "date": Property(kind=str, help="Date as YYYYMMDD."),
-    "release": Property(kind=int, help="Release number."),
-    "candidate": Property(kind=int, help="Candidate number."),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    // Major number.
+    int32 major = 1;
+
+    // Date as YYYYMMDD.
+    string date = 2;
+
+    // Release number.
+    int32 release = 3;
+
+    // Candidate number.
+    int32 candidate = 4;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, major, date, release, candidate):
+def RunSteps(api, props):
     del api
     version_a = ReleaseVersion(
-        major=major, date=date, release=release, candidate=candidate
+        major=props.major,
+        date=props.date,
+        release=props.release,
+        candidate=props.candidate,
     )
     version_string = str(version_a)
     version_b = ReleaseVersion.from_string(version_string)

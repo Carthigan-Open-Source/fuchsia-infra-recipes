@@ -6,20 +6,24 @@ from __future__ import annotations
 
 from google.protobuf import json_format, struct_pb2
 
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.fxt.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/fxt",
     "recipe_engine/properties",
 ]
 
-PROPERTIES = {
-    "sdk_mode": Property(default=False),
-    "piper_presubmit": Property(default=False),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    bool sdk_mode = 1;
+    bool piper_presubmit = 2;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, sdk_mode, piper_presubmit):
+def RunSteps(api, props):
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",
@@ -32,8 +36,8 @@ def RunSteps(api, sdk_mode, piper_presubmit):
             guitar_config=json_format.ParseDict(
                 {"projectfoo": "bar"}, struct_pb2.Struct()
             ),
-            sdk_mode=sdk_mode,
-            piper_presubmit=piper_presubmit,
+            sdk_mode=props.sdk_mode,
+            piper_presubmit=props.piper_presubmit,
         ),
         guitar_test_filter_exprs=["deps(//baz)"],
     )

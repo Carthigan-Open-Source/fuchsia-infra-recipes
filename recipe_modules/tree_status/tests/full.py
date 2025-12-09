@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.tree_status.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/tree_status",
@@ -13,17 +13,21 @@ DEPS = [
 
 TREE_NAME = "fuchsia"
 
-PROPERTIES = {
-    "check_for_collisions": Property(default=False),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    bool check_for_collisions = 1;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, check_for_collisions):
+def RunSteps(api, props):
     status = api.tree_status.get(tree_name=TREE_NAME)
     status.open  # noqa: B018
 
     last_status = None
-    if check_for_collisions:
+    if props.check_for_collisions:
         last_status = status
 
     api.tree_status.update(
