@@ -21,16 +21,6 @@ DEPS = [
     "recipe_engine/proto",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-import "recipe_modules/fuchsia/gerrit_dependency_satisfy/options.proto";
-
-message InputProperties {
-  recipe_modules.fuchsia.gerrit_dependency_satisfy.Options gerrit_dependency_satisfy_options = 1;
-
-  bool dry_run = 2;
-}
-"""
-
 PROPERTIES = InputProperties
 
 

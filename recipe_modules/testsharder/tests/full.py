@@ -4,7 +4,8 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.fuchsia.testsharder.tests.full import InputProperties
+from recipe_engine.config import List
+from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard, TestModifier
 
@@ -16,23 +17,21 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    repeated string multiplied_tests = 1;
-    repeated string disabled_device_types = 2;
+PROPERTIES = {
+    "multiplied_tests": Property(kind=List(str), help="tests to multiply", default=()),
+    "disabled_device_types": Property(
+        kind=List(str), help="The device types to not return shards for", default=()
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api, multiplied_tests, disabled_device_types):
     multiplier_unittests(api)
     should_skip_unittests()
     run_all_tests_unittests(api)
 
-    modifiers = [TestModifier(name=t) for t in props.multiplied_tests]
-    modifiers.extend(api.testsharder.affected_test_modifiers(props.multiplied_tests, 2))
+    modifiers = [TestModifier(name=t) for t in multiplied_tests]
+    modifiers.extend(api.testsharder.affected_test_modifiers(multiplied_tests, 2))
 
     # Run the testsharder.
     shards = api.testsharder.execute(
@@ -47,7 +46,7 @@ def RunSteps(api, props):
         affected_tests=["foo", "bar"],
         affected_tests_max_attempts=1,
         affected_only=True,
-        disabled_device_types=props.disabled_device_types,
+        disabled_device_types=disabled_device_types,
         skip_unaffected_tests=True,
     )
 
@@ -56,8 +55,8 @@ def RunSteps(api, props):
         api.step.empty(str(shard.device_type))
         shard.os  # noqa: B018
         shard.targets_fuchsia  # noqa: B018
-        if props.disabled_device_types:
-            assert shard.device_type not in props.disabled_device_types, (
+        if disabled_device_types:
+            assert shard.device_type not in disabled_device_types, (
                 f"shard has OS: {shard.os} and device_type: {shard.device_type}"
             )
 

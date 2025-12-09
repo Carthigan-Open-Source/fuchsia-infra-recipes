@@ -22,14 +22,6 @@ DEPS = [
     "recipe_engine/raw_io",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-import "recipe_modules/fuchsia/validate_lucicfg/options.proto";
-
-message InputProperties {
-  recipe_modules.fuchsia.validate_lucicfg.Options validate_lucicfg_options = 1;
-}
-"""
-
 PROPERTIES = InputProperties
 _REMOTE = "https://fuchsia.googlesource.com/infra/config"
 

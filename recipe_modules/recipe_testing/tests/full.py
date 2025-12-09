@@ -21,15 +21,6 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-import "recipe_modules/fuchsia/recipe_testing/options.proto";
-
-message InputProperties {
-  // Checkout module options.
-  recipe_modules.fuchsia.recipe_testing.Options recipe_testing_options = 1;
-}
-"""
-
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 

@@ -6,8 +6,8 @@
 from __future__ import annotations
 
 from recipe_engine.post_process import DropExpectation
+from recipe_engine.recipe_api import Property
 
-from PB.recipe_modules.fuchsia.build.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
@@ -28,53 +28,63 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    // GCS bucket for uploading checkout, build, and test results.
-    string gcs_bucket = 1;
-
-    // Whether the triggering commit is a release version.
-    bool is_release_version = 2;
-
-    // Whether to extract the test input artifacts.
-    bool extract_artifacts = 3;
-
-    // sdk_id to set in GN.
-    string sdk_id = 4;
-
-    // Whether to build incrementally.
-    bool incremental = 5;
-
-    // CI bucket to use for size diff.
-    string size_diff_ci_bucket = 6;
-
-    // Product bundle to run tests against instead of default product.board.
-    string product_bundle_override = 7;
+PROPERTIES = {
+    "gcs_bucket": Property(
+        kind=str,
+        help="GCS bucket for uploading checkout, build, and test results",
+        default="###fuchsia-build###",
+    ),
+    "is_release_version": Property(
+        kind=bool,
+        help="Whether the triggering commit is a release version.",
+        default=False,
+    ),
+    "extract_artifacts": Property(
+        kind=bool, help="Whether to extract the test input artifacts", default=False
+    ),
+    "sdk_id": Property(kind=str, help="sdk_id to set in GN", default="sdk-id"),
+    "incremental": Property(
+        kind=bool, help="Whether to build incrementally", default=False
+    ),
+    "size_diff_ci_bucket": Property(
+        kind=str,
+        help="CI bucket to use for size diff.",
+        default=None,
+    ),
+    "product_bundle_override": Property(
+        kind=str,
+        help="Product bundle to run tests against instead of default product.board.",
+        default=None,
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
-    gcs_bucket = props.gcs_bucket or "###fuchsia-build###"
-    sdk_id = props.sdk_id or "sdk-id"
+def RunSteps(
+    api,
+    gcs_bucket,
+    is_release_version,
+    extract_artifacts,
+    sdk_id,
+    incremental,
+    size_diff_ci_bucket,
+    product_bundle_override,
+):
     remote = "https://fuchsia.googlesource.com/integration"
 
     checkout = api.checkout.fuchsia_with_options(
         manifest="flower",
         remote=remote,
-        is_release_version=props.is_release_version,
+        is_release_version=is_release_version,
     )
 
     build_results = api.build.with_options(
         checkout,
         fint_params_path="infra/specs/fint-params.textproto",
-        incremental=props.incremental,
+        incremental=incremental,
         sdk_id=sdk_id,
         artifact_gcs_bucket=gcs_bucket,
         upload_namespace="namespace",
-        product_bundle_override=props.product_bundle_override,
+        product_bundle_override=product_bundle_override,
         testsharder_params_path="infra/specs/params.textproto",
         skip_build_if_no_tests=True,
     )
@@ -111,18 +121,18 @@ def RunSteps(api, props):
 
     build_results.report_binary_sizes()
     build_results.check_size_budgets()
-    if props.size_diff_ci_bucket:
+    if size_diff_ci_bucket:
         build_results.check_size_creep(
             "https://fuchsia.googlesource.com/integration",
             "basecommit",
-            props.size_diff_ci_bucket,
+            size_diff_ci_bucket,
             gerrit_changes=api.buildbucket.build.input.gerrit_changes,
             size_creep_label="Size-Review",
         )
         build_results.diff_product_size(
             "https://fuchsia.googlesource.com/integration",
             "basecommit",
-            props.size_diff_ci_bucket,
+            size_diff_ci_bucket,
         )
     build_results.report_zbi_size()
 
@@ -135,7 +145,7 @@ def RunSteps(api, props):
         params_file=checkout.root_dir / "params-file",
     )
 
-    if props.extract_artifacts:
+    if extract_artifacts:
         # Extract and manipulate a TestOrchestrationInputs object for test coverage.
         # artifacts has to be configured before calling task_requests().
         api.artifacts.gcs_bucket = gcs_bucket

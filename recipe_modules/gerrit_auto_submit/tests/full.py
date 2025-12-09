@@ -21,16 +21,6 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-import "recipe_modules/fuchsia/gerrit_auto_submit/options.proto";
-
-message InputProperties {
-  recipe_modules.fuchsia.gerrit_auto_submit.Options gerrit_auto_submit_options = 1;
-
-  bool dry_run = 2;
-}
-"""
-
 PROPERTIES = InputProperties
 
 

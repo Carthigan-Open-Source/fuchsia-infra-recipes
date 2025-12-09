@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.fuchsia.symbolize.tests.full import InputProperties
+from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.symbolize.api import SYMBOLIZER_TIMEOUT_SECS
 
@@ -14,28 +14,25 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    // Passed through symbolizer.__call__().
-    repeated string build_id_dirs = 1;
-
-    // Passed through symbolizer.__call__().
-    string debug_symbol_url = 2;
+PROPERTIES = {
+    "build_id_dirs": Property(
+        kind=list, help="Passed through symbolizer.__call__().", default=()
+    ),
+    "debug_symbol_url": Property(
+        kind=str, help="Passed through symbolizer.__call__().", default=None
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api, build_id_dirs, debug_symbol_url):
     # Need to nest because symbolize requires a parent step. (The parent
     # step does not need to be read in but is required nonetheless.)
     with api.step.nest("nest") as presentation:
         presentation.logs["symbolized log"] = api.symbolize(
             symbolizer_tool="symbolizer-tool",
             data="blah\nblah\n",
-            build_id_dirs=props.build_id_dirs,
-            debug_symbol_url=props.debug_symbol_url,
+            build_id_dirs=build_id_dirs,
+            debug_symbol_url=debug_symbol_url,
             json_output="path/to/symbolizer-output.json",
         )
 

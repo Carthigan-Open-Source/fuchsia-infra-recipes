@@ -4,10 +4,11 @@
 
 from __future__ import annotations
 
+from recipe_engine.recipe_api import Property
+
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
-from PB.recipe_modules.fuchsia.testing.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
@@ -24,27 +25,34 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    // GCS bucket for uploading checkout, build, and test results.
-    string gcs_bucket = 1;
-
-    bool upload_to_catapult = 2;
-
-    // Passed through to spec field Fuchsia.test.max_attempts.
-    int32 max_attempts = 3;
-
-    // A list of test shard names representing the subset of test shards that should be reran.
-    repeated string shards_to_rerun = 4;
+PROPERTIES = {
+    "gcs_bucket": Property(
+        kind=str,
+        help="GCS bucket for uploading checkout, build, and test results",
+        default="fuchsia_infra",
+    ),
+    "upload_to_catapult": Property(kind=bool, default=False),
+    "max_attempts": Property(
+        kind=int,
+        help="Passed through to spec field Fuchsia.test.max_attempts",
+        default=1,
+    ),
+    "shards_to_rerun": Property(
+        kind=list,
+        # kind=list[str],
+        help="A list of test shard names representing the subset of test shards that should be reran",
+        default=[],
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
-    props.gcs_bucket = props.gcs_bucket or "fuchsia_infra"
-    props.max_attempts = props.max_attempts or 1
+def RunSteps(
+    api,
+    gcs_bucket,
+    upload_to_catapult,
+    max_attempts,
+    shards_to_rerun,
+):
     remote = "https://fuchsia.googlesource.com/integration"
     source_info = [
         {
@@ -91,10 +99,11 @@ def RunSteps(api, props):
     test_spec = Fuchsia.Test(
         pool="fuchsia.tests",
         default_service_account="default_service_account",
-        max_attempts=props.max_attempts,
+        max_attempts=max_attempts,
         swarming_grace_period_secs=30,
         botanist_grace_period_secs=60,
     )
+    spec = Fuchsia(test=test_spec)
 
     shards = api.testsharder.execute(
         "load test shards",
@@ -105,7 +114,7 @@ def RunSteps(api, props):
     )
     shards_to_run = [s for s in shards if not s.should_skip]
     task_requests = api.testing_requests.task_requests(
-        shards_to_run, build_results, api.buildbucket.build, test_spec
+        shards_to_run, build_results, api.buildbucket.build, spec.test
     )
 
     orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
@@ -116,11 +125,11 @@ def RunSteps(api, props):
     testing_tasks = api.testing.run_test_tasks(
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
-        max_attempts=props.max_attempts,
+        max_attempts=spec.test.max_attempts,
         retry_task_on_test_failure=False,
-        gcs_bucket=props.gcs_bucket,
-        upload_to_catapult=props.upload_to_catapult,
-        shards_to_rerun=props.shards_to_rerun,
+        gcs_bucket=gcs_bucket,
+        upload_to_catapult=upload_to_catapult,
+        shards_to_rerun=shards_to_rerun,
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
@@ -259,7 +268,9 @@ def GenTests(api):
     # fuchsia-0003 has tests that fail the first time but pass the second time.
     yield (
         api.buildbucket_util.test("mixed_failure", status="FAILURE")
-        + api.properties(max_attempts=2)
+        + api.properties(
+            max_attempts=0,  # 0 means default
+        )
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -491,7 +502,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "failed_affected_tests_aborts_early", status="FAILURE"
         )
-        + api.properties(max_attempts=2)
+        + api.properties(max_attempts=0)  # 0 means default
         + api.testsharder.execute(
             "load test shards",
             shards=[

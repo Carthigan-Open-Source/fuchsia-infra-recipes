@@ -4,8 +4,10 @@
 
 from __future__ import annotations
 
+from recipe_engine.config import List
+from recipe_engine.recipe_api import Property
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipe_modules.fuchsia.subbuild.tests.full import InputProperties
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -17,31 +19,32 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    // The names of the builders to launch.
-    repeated string builder_names = 1;
-
-    // The extra properties to launch the subbuilds with.
-    map<string, string> extra_properties = 2;
-
-    // The experiments to enable on the subbuilds.
-    repeated string experiments = 3;
+PROPERTIES = {
+    "builder_names": Property(
+        kind=List(str), help="The names of the builders to launch"
+    ),
+    "extra_properties": Property(
+        kind=dict,
+        help="The extra properties to launch the subbuilds with",
+        default=None,
+    ),
+    "experiments": Property(
+        kind=list,
+        help="The experiments to enable on the subbuilds",
+        default=None,
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api, builder_names, extra_properties, experiments):
     with api.step.nest("launch builds") as presentation:
         builds = api.subbuild.launch(
-            props.builder_names,
+            builder_names,
             presentation,
-            extra_properties=props.extra_properties,
-            experiments=props.experiments,
+            extra_properties=extra_properties,
+            experiments=experiments,
         )
-    with api.step.nest("collect builds", status="last") as presentation:
+    with api.step.nest("collect builds", status="last"):
         builds = api.subbuild.collect([build.build_id for build in builds.values()])
         for build in builds.values():
             if build.build_proto.status != common_pb2.SUCCESS:

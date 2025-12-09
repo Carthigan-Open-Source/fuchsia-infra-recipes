@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import textwrap
 
-from PB.recipe_modules.fuchsia.tricium_analyze.tests.full import InputProperties
+from recipe_engine.config import List
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build",
@@ -22,16 +23,15 @@ DEPS = [
     "recipe_engine/raw_io",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    repeated string enabled_analyzers = 1;
+PROPERTIES = {
+    "enabled_analyzers": Property(kind=List(str), help="Enabled analyzers", default=()),
+    "suggest_fx": Property(
+        kind=bool, help="Value for api.tricium_analyze.suggest_fx", default=True
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api, enabled_analyzers, suggest_fx):
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
         path=api.path.start_dir / "checkout",
@@ -48,7 +48,7 @@ def RunSteps(api, props):
     api.tricium_analyze.go = api.path.start_dir / "go"
     api.tricium_analyze.gofmt = api.path.start_dir / "gofmt"
 
-    api.tricium_analyze.suggest_fx = True
+    api.tricium_analyze.suggest_fx = suggest_fx
     api.tricium_analyze.checkout = checkout
 
     api.tricium_analyze.check_commit_message()
@@ -67,7 +67,7 @@ def RunSteps(api, props):
         # Re-analyzing another C++ file shouldn't re-run the analysis.
         api.tricium_analyze(
             filenames,
-            enabled_analyzers=props.enabled_analyzers,
+            enabled_analyzers=enabled_analyzers,
             enabled_luci_analyzers=["Spellchecker"],
         )
 

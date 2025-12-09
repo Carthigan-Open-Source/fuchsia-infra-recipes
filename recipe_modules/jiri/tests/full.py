@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.fuchsia.jiri.tests.full import InputProperties
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/jiri",
@@ -15,17 +15,17 @@ DEPS = [
     "recipe_engine/raw_io",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    // Whether to override the imported manifest with commit's given revision.
-    bool override = 1;
+PROPERTIES = {
+    "override": Property(
+        kind=bool,
+        help="Whether to override the imported manifest with "
+        + "commit's given revision.",
+        default=False,
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api, override):
     # Setup jiri root.
     api.jiri.init(
         "dir",
@@ -55,7 +55,7 @@ def RunSteps(api, props):
         overwrite=True,
     )
 
-    if props.override:
+    if override:
         api.jiri.override(
             project="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",

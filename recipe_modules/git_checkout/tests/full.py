@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.fuchsia.git_checkout.tests.full import InputProperties
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -17,21 +17,16 @@ DEPS = [
 
 REMOTE = "https://foo.googlesource.com/foo"
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    bool ignore_build_input = 1;
-    bool no_packfiles = 2;
+PROPERTIES = {
+    "ignore_build_input": Property(default=False),
+    "use_packfiles": Property(default=True),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
-    use_packfiles = not props.no_packfiles
+def RunSteps(api, ignore_build_input, use_packfiles):
     api.git_checkout(
         REMOTE,
-        ignore_build_input=props.ignore_build_input,
+        ignore_build_input=ignore_build_input,
         use_packfiles=use_packfiles,
         recursive=True,
         submodules=True,
@@ -44,7 +39,7 @@ def RunSteps(api, props):
 
     api.git_checkout(
         REMOTE,
-        ignore_build_input=props.ignore_build_input,
+        ignore_build_input=ignore_build_input,
         use_packfiles=use_packfiles,
         recursive=True,
         submodules=True,
@@ -79,5 +74,5 @@ submodule.src/doc/reference.shallow=true
     )
     yield api.buildbucket_util.test("ci", git_repo=REMOTE) + gitmodule_test_data
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
-    yield api.test("no_build_input") + api.properties(no_packfiles=True)
+    yield api.test("no_build_input") + api.properties(use_packfiles=False)
     yield api.test("ignore_build_input") + api.properties(ignore_build_input=True)

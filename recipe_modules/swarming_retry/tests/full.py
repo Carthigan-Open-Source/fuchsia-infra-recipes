@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.fuchsia.swarming_retry.tests.full import InputProperties
+from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
@@ -15,18 +15,36 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    bool full = 1;
-    int32 run_count = 2;
-    string task_type = 3;
-    int32 max_attempts = 4;
-    int32 last_task_max_attempts = 5;
-    bool abort_early = 6;
+PROPERTIES = {
+    "full": Property(
+        kind=bool,
+        default=False,
+        help="Whether to run six tasks or just one.",
+    ),
+    "run_count": Property(
+        kind=int,
+        default=1,
+        help="Number of successful runs we want for each task.",
+    ),
+    "task_type": Property(
+        kind=str,
+        default="test",
+        help='Type of tasks to create. Options: "test", "internal_failure", '
+        '"raising", "led", "led_build", "triggered".',
+    ),
+    "max_attempts": Property(kind=int, default=2, help="Overall max attempts."),
+    "last_task_max_attempts": Property(
+        kind=int,
+        default=None,
+        help="Override the overall max attempts by setting on "
+        "Task.max_attempts. Only set on last task.",
+    ),
+    "abort_early": Property(
+        kind=bool,
+        default=False,
+        help="Whether to run a task that will fail and abort early",
+    ),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
 class Task(swarming_retry_api.Task):
@@ -104,11 +122,15 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
         super().__init__(request, api, **kwargs)
 
 
-def RunSteps(api, props):
-    task_type = props.task_type or "test"
-    max_attempts = props.max_attempts or 2
-    run_count = props.run_count or 1
-
+def RunSteps(
+    api,
+    full,
+    task_type,
+    max_attempts,
+    last_task_max_attempts,
+    run_count,
+    abort_early,
+):
     task_types = {
         "test": Task,
         "flake_task": FlakeTask,
@@ -120,7 +142,7 @@ def RunSteps(api, props):
 
     _create_task = task_types[task_type]
 
-    if props.full:
+    if full:
         tasks = [
             _create_task(api=api, name="pass", initial_task_id=100),
             _create_task(api=api, name="flake", initial_task_id=200),
@@ -133,7 +155,7 @@ def RunSteps(api, props):
     else:
         tasks = [_create_task(api=api, name="task", initial_task_id=100)]
 
-    if props.abort_early:
+    if abort_early:
         tasks.append(
             _create_task(
                 api=api,
@@ -143,8 +165,8 @@ def RunSteps(api, props):
             )
         )
 
-    if props.last_task_max_attempts:
-        tasks[-1].max_attempts = props.last_task_max_attempts
+    if last_task_max_attempts:
+        tasks[-1].max_attempts = last_task_max_attempts
 
     api.swarming_retry.run_and_present_tasks(
         tasks, max_attempts=max_attempts, run_count=run_count

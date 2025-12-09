@@ -19,12 +19,6 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-  bool include_incomplete = 1;
-}
-"""
-
 PROPERTIES = InputProperties
 
 

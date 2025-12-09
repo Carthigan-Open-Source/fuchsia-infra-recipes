@@ -4,7 +4,8 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.fuchsia.sso.tests.full import InputProperties
+from recipe_engine.config import List
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/sso",
@@ -13,18 +14,14 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-INLINE_PROPERTIES_PROTO = """
-message InputProperties {
-    // Extra hosts are separate from hosts because hosts gets processed during
-    // initialize() which can't fail in tests.
-    repeated string extra_hosts = 1;
+PROPERTIES = {
+    # Extra hosts are separate from hosts because hosts gets processed during
+    # initialize() which can't fail in tests.
+    "extra_hosts": Property(kind=List(str), default=()),
 }
-"""
-
-PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api, extra_hosts):
     with api.step.nest("steps"):
         api.sso.initialize()
         api.sso.configure_insteadof("fuchsia")
@@ -40,7 +37,7 @@ def RunSteps(api, props):
         sso_to_https(api, "https://fuchsia/fuchsia")
 
         with api.defer.context() as defer:
-            for host in props.extra_hosts:
+            for host in extra_hosts:
                 defer(api.sso.configure_insteadof, host)
 
 
