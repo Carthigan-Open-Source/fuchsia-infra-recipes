@@ -133,7 +133,7 @@ def RunSteps(
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
-        orchestration_inputs.skipped_shards
+        orchestration_inputs.shards
     )
 
     final_results = [
@@ -189,7 +189,8 @@ def GenTests(api):
             "load test shards",
             shards=[
                 api.testsharder.shard(
-                    name="fuchsia-0000", dimensions=dict(device_type="QEMU")
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
                 ),
                 api.testsharder.shard(
                     name="fuchsia-skipped-0001",
@@ -219,7 +220,8 @@ def GenTests(api):
             "load test shards",
             shards=[
                 api.testsharder.shard(
-                    name="fuchsia-0000", dimensions=dict(device_type="QEMU")
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
                 ),
                 api.testsharder.shard(
                     name="fuchsia-0001", dimensions=dict(device_type="NUC")
@@ -275,21 +277,30 @@ def GenTests(api):
             "load test shards",
             shards=[
                 api.testsharder.shard(
-                    name="fuchsia-0000", dimensions=dict(device_type="QEMU")
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
                 ),
                 api.testsharder.shard(
-                    name="fuchsia-0001", dimensions=dict(device_type="NUC")
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="NUC"),
+                    env_name="NUC-x64",
                 ),
                 api.testsharder.shard(
-                    name="fuchsia-0002", dimensions=dict(device_type="QEMU")
+                    name="fuchsia-0002",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
                 ),
                 api.testsharder.shard(
-                    name="fuchsia-0003", dimensions=dict(device_type="NUC")
+                    name="fuchsia-0003",
+                    dimensions=dict(device_type="NUC"),
+                    env_name="NUC-x64",
                 ),
                 api.testsharder.shard(
                     name="fuchsia-0004",
                     dimensions=dict(device_type="NUC"),
                     is_boot_test=True,
+                    env_name="NUC-x64",
                 ),
             ],
         )
@@ -431,6 +442,7 @@ def GenTests(api):
                     tests=multiplied_tests,
                     # For coverage of non-fuchsia specific code paths.
                     dimensions=dict(os="Linux"),
+                    env_name="Linux-x64",
                 ),
             ],
         )
@@ -446,6 +458,7 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="fuchsia-0000",
                     dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
                 ),
             ],
         )
@@ -478,6 +491,7 @@ def GenTests(api):
                     name="fuchsia-0000",
                     tests=tests,
                     dimensions=dict(os="Fuchsia", device_type="QEMU"),
+                    env_name="QEMU-x64",
                 ),
             ],
         )
@@ -509,18 +523,22 @@ def GenTests(api):
                 api.testsharder.shard(
                     name="affected:fuchsia-0000",
                     dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
                 ),
                 api.testsharder.shard(
                     name="fuchsia-0001",
                     dimensions=dict(device_type="NUC"),
+                    env_name="NUC-x64",
                 ),
                 api.testsharder.shard(
                     name="affected:fuchsia-0002",
                     dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
                 ),
                 api.testsharder.shard(
                     name="fuchsia-0003",
                     dimensions=dict(device_type="NUC"),
+                    env_name="NUC-x64",
                 ),
             ],
         )
@@ -627,8 +645,9 @@ def GenTests(api):
             shards=[
                 api.testsharder.shard(
                     name="fuchsia-0000",
-                    dimensions=dict(devive_type="NUC"),
+                    dimensions=dict(device_type="NUC"),
                     tests=tests,
+                    env_name="QEMU-x64",
                 ),
             ],
         )
@@ -658,8 +677,9 @@ def GenTests(api):
             shards=[
                 api.testsharder.shard(
                     name="fuchsia-0000",
-                    dimensions=dict(devive_type="QEMU"),
+                    dimensions=dict(device_type="QEMU"),
                     tests=multiplied_tests,
+                    env_name="QEMU-x64",
                 ),
             ],
         )

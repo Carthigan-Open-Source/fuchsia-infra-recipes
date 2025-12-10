@@ -30,6 +30,9 @@ class Shard:
     # run, this will be false.
     skippable = attr.ib(type=bool)
 
+    # The device type (or os for host tests) and target CPU architecture.
+    env_name = attr.ib(type=str)
+
     # A sequence of dicts representing tests.
     tests = attr.ib(converter=tuple)
 
@@ -101,6 +104,7 @@ class Shard:
         return cls(
             name=jsond["name"],
             skippable=jsond["skippable"],
+            env_name=jsond["env_name"],
             tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
             host_cpu=jsond["host_cpu"],

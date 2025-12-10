@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
     "fuchsia/testing_requests",
+    "fuchsia/testsharder",
     "fuchsia/utils",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",

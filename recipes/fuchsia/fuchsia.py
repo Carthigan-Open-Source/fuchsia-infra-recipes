@@ -53,6 +53,9 @@ from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildInputPro
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
+from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
+from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
@@ -85,6 +88,8 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+FAILED_SHARDS_PROPERTY = "failed_shard_names"
 
 
 def RunSteps(api, props):
@@ -679,14 +684,38 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     if should_skip_passed_test_shards:
         previous_build = get_reusable_previous_build_on_same_patchset(api)
         if previous_build:
-            shards_to_rerun = get_shards_to_rerun(api, previous_build)
+            shards_to_rerun = get_shards_to_rerun(previous_build)
             previous_failed_test_shards.extend(shards_to_rerun)
 
-    skipped_results = api.testing.test_results_from_skipped_shards(
-        orchestration_inputs.skipped_shards
+    skipped_results = get_skipped_results(
+        api, orchestration_inputs, previous_failed_test_shards
     )
     if skipped_results:
-        with api.step.nest("upload skipped test results"):
+        with api.step.nest("upload skipped test results") as presentation:
+            # TODO(b/450062147): Remove orchestration_inputs.skipped_shards read and subsequent validation once a day or two of data is gathered
+            old_skipped_shard_names = [
+                shard.name for shard in orchestration_inputs.skipped_shards
+            ]
+            skipped_results_uploaded_to_resultdb_correctly = len(
+                orchestration_inputs.skipped_shards
+            ) == len(
+                [
+                    result
+                    for result in skipped_results
+                    if result.shard_name in old_skipped_shard_names
+                ]
+            )
+            if skipped_results_uploaded_to_resultdb_correctly:
+                presentation.properties[
+                    "skipped_results_uploaded_to_resultdb_correctly"
+                ] = "true"
+            else:  # pragma: no cover - This should never happen
+                presentation.properties[
+                    "skipped_results_uploaded_to_resultdb_correctly"
+                ] = "false"
+            assert skipped_results_uploaded_to_resultdb_correctly, (
+                "skipped results are not being computed correctly"
+            )
             for result in skipped_results:
                 result.upload_to_resultdb(
                     orchestration_inputs, step_name=result.shard_name
@@ -717,7 +746,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         failed_tasks = [task for task in testing_tasks if task.failed]
         if failed_tasks:
             # consumed by CQ retries
-            presentation.properties["failed_shard_names"] = [
+            presentation.properties[FAILED_SHARDS_PROPERTY] = [
                 task.name for task in failed_tasks
             ]
 
@@ -740,14 +769,25 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     return successful_results
 
 
-def get_shards_to_rerun(api, build: build_pb2.Build) -> list[str]:
-    step_names = [step.name for step in build.steps]
-    failed_test_shards = [
-        name.removeprefix("failures|")
-        for name in step_names
-        if name.startswith("failures") and name.count("|") == 1
-    ]
-    return failed_test_shards
+def get_shards_to_rerun(build: build_pb2.Build) -> list[str]:
+    if FAILED_SHARDS_PROPERTY not in build.output.properties:
+        return []
+    return build.output.properties[FAILED_SHARDS_PROPERTY]
+
+
+def get_skipped_results(
+    api, orchestration_inputs: TestOrchestrationInputs, shards_to_rerun: list[str]
+) -> list[FuchsiaTestResults]:
+    return api.testing.test_results_from_skipped_shards(
+        [
+            shard
+            for shard in orchestration_inputs.shards
+            if (
+                shard.skippable
+                or (shards_to_rerun and shard.name not in shards_to_rerun)
+            )
+        ]
+    )
 
 
 def collect_test_orchestration_inputs(api, build_proto, without_cl):
@@ -1161,6 +1201,9 @@ def GenTests(api):
     previous_build_with_failed_tests.output.properties["child_build_id"] = str(
         previous_child_build.id
     )
+    previous_build_with_failed_tests.output.properties[FAILED_SHARDS_PROPERTY] = [
+        "QEMU"
+    ]
     previous_build_with_failed_tests.steps.add().MergeFrom(
         json_format.ParseDict(
             {
@@ -1205,6 +1248,7 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")
+        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1249,6 +1293,7 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")
+        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1260,6 +1305,7 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")
+        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1284,6 +1330,24 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test("there_are_no_shards_to_skip", tryjob=True)
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build.id),
+        )
+        + api.buildbucket.simulated_get(
+            previous_child_build,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build],
+        )
+        + test_step_data()
+    )
+
+    yield (
         api.buildbucket_util.test("successful_build_and_test")
         + properties(
             artifact_gcs_bucket="gcs-bucket",
@@ -1294,6 +1358,7 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_skipped_shards(nesting="build")
+        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 

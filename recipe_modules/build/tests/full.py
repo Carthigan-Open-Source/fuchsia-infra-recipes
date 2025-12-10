@@ -293,6 +293,7 @@ def GenTests(api):
         + api.properties(extract_artifacts=True)
         + api.build.create_shards(with_skipped=True)
         + api.build.load_skipped_shards()
+        + api.build.load_shards()
     )
 
     yield (

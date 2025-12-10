@@ -13,6 +13,7 @@ from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
+from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 # Name of the file produced by a testing task that contains results and outputs
@@ -84,20 +85,20 @@ class FuchsiaTestResults:
     _TEST_RESULT_INFRA_FAIL = "INFRA_FAIL"
 
     @classmethod
-    def from_skipped_shard(cls, api, shard):
+    def from_skipped_shard(cls, api, shard: Shard):
         """Generate a FuchsiaTestResults from a skipped test shard.
 
         Args:
             api (RecipeApi): The api to use for accessing recipe modules from this
                 object.
-            shard (orchestration_inputs.SkippedShard): The test shard to generate results for.
+            shard (testsharder.Shard): The test shard to generate results for.
 
         Returns:
             A FuchsiaTestResults object containing the results of the shard if
             the shard contains a summary, None if it does not.
         """
         return cls(
-            from_fuchsia=shard.from_fuchsia,
+            from_fuchsia=shard.targets_fuchsia,
             results_dir="",
             task_output_dir="",
             task_output_link="",
@@ -109,7 +110,7 @@ class FuchsiaTestResults:
             shard_name=shard.name,
             api=api,
             skipped=True,
-            summary=shard.summary,
+            summary=shard.summary_if_skipped,
             resultdb_artifacts=[],
         )
 

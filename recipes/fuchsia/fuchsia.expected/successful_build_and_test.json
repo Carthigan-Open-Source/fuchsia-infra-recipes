@@ -613,7 +613,43 @@
     "name": "build.download test orchestration inputs.load shards",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@shards.json@\"\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@[@@@",
+      "@@@STEP_LOG_LINE@shards.json@  {@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"env_name\": \"NUC-x64\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"environment\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"device_type\": \"NUC\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    },@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"host_cpu\": \"NUC\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"name\": \"unaffected:NUC\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"skippable\": true,@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"summary_if_skipped\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@        {@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@        },@@@",
+      "@@@STEP_LOG_LINE@shards.json@        {@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"name\": \"test2\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@        }@@@",
+      "@@@STEP_LOG_LINE@shards.json@      ]@@@",
+      "@@@STEP_LOG_LINE@shards.json@    },@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"targets_fuchsia\": true,@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      },@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"test2\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    ]@@@",
+      "@@@STEP_LOG_LINE@shards.json@  }@@@",
+      "@@@STEP_LOG_LINE@shards.json@]@@@",
       "@@@STEP_LOG_END@shards.json@@@"
     ]
   },
@@ -837,7 +873,10 @@
   },
   {
     "cmd": [],
-    "name": "upload skipped test results"
+    "name": "upload skipped test results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@skipped_results_uploaded_to_resultdb_correctly@\"true\"@@@"
+    ]
   },
   {
     "cmd": [

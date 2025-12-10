@@ -4802,6 +4802,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"linux_x64/ssh\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"enabled_experiments\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"env_name\": \"QEMU-x64\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"env_prefixes\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"PATH\": [@@@",
       "@@@STEP_LOG_LINE@json.output@        \"out/not-default/linux_x64\"@@@",

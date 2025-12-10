@@ -327,6 +327,7 @@ class TestOrchestrationInputs:
             dest=root / SKIPPED_SHARDS_JSON,
             indent=2,
         )
+
         self._api.file.write_json(
             f"write {SHARDS_JSON}",
             data=[s.to_jsonish() for s in self.shards],

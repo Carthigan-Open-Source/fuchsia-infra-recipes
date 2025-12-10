@@ -19,6 +19,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         kwargs["tests"] = [{"name": test_name} for test_name in tests]
         kwargs.setdefault("timeout_secs", 30 * 60)
         kwargs.setdefault("host_cpu", "x64")
+        kwargs.setdefault("env_name", "QEMU-x64")
         netboot = kwargs.pop("netboot", False)
         kwargs["expects_ssh"] = not netboot
         return Shard(**kwargs)

@@ -65,6 +65,7 @@ def should_skip_unittests():
     shard1 = Shard(
         name="should not skip",
         skippable=False,
+        env_name="fuchsia-x64",
         tests=["test1"],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",
@@ -74,6 +75,7 @@ def should_skip_unittests():
     shard2 = Shard(
         name="should skip",
         skippable=True,
+        env_name="fuchsia-x64",
         tests=["test1"],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",

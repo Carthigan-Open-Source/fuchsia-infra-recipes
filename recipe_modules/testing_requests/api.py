@@ -510,9 +510,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
 
     def _test_task_tags(self, buildbucket_build, build_results, shard):
-        env_name = (
-            f"{shard.device_type or shard.os}-{build_results.set_metadata.target_arch}"
-        )
         tags = {
             "board": (
                 build_results.set_metadata.board
@@ -532,7 +529,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             ).hexdigest(),
             # Consumed by google3 results uploader, and by the orchestrator
             # when uploading to resultdb.
-            self.TEST_ENVIRONMENT_TAG_NAME: env_name,
+            self.TEST_ENVIRONMENT_TAG_NAME: shard.env_name,
             "variants": build_results.set_metadata.variants,
             "is_boot_test": "true" if shard.is_boot_test else "false",
         }

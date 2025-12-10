@@ -173,6 +173,7 @@ def RunSteps(
         api.testsharder.Shard(
             "NAME",
             skippable=False,
+            env_name=f"{device_type}-x64",
             tests=[
                 {
                     "name": "TEST",
@@ -215,6 +216,7 @@ def RunSteps(
         api.testsharder.Shard(
             "NAME2",
             skippable=False,
+            env_name="Linux-x64",
             tests=[
                 {
                     "name": "TEST2",

@@ -133,3 +133,45 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 ]
             ),
         )
+
+    def load_shards(self, nesting=None):
+        prefix = f"{nesting}." if nesting else ""
+        return self.step_data(
+            prefix + "download test orchestration inputs.load shards",
+            self.m.file.read_json(
+                [
+                    {
+                        "name": "unaffected:NUC",
+                        "skippable": True,
+                        "env_name": "NUC-x64",
+                        "environment": {
+                            "dimensions": {"device_type": "NUC", "cpu": "x64"}
+                        },
+                        "targets_fuchsia": True,
+                        "host_cpu": "NUC",
+                        "summary_if_skipped": {
+                            "tests": [
+                                {
+                                    "name": "test1",
+                                    "result": "SKIP",
+                                },
+                                {
+                                    "name": "test2",
+                                    "result": "SKIP",
+                                },
+                            ],
+                        },
+                        "tests": [
+                            {
+                                "name": "test1",
+                                "result": "SKIP",
+                            },
+                            {
+                                "name": "test2",
+                                "result": "SKIP",
+                            },
+                        ],
+                    }
+                ]
+            ),
+        )
