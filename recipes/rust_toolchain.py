@@ -894,9 +894,10 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
     host_manifests = [
         "manifest-cargo",
         "manifest-clippy-preview",
+        "manifest-miri-preview",
+        "manifest-rust-src",
         "manifest-rustc",
         "manifest-rustfmt-preview",
-        "manifest-rust-src",
     ]
     extra_files = [pkg_dir.joinpath("bin", exe("llvm-profdata", api))]
     version_name = "rust"

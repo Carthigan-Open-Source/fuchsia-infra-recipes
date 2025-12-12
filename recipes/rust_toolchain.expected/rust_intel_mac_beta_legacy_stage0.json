@@ -4992,7 +4992,7 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
-      "manifest-cargo,manifest-clippy-preview,manifest-rustc,manifest-rustfmt-preview,manifest-rust-src",
+      "manifest-cargo,manifest-clippy-preview,manifest-miri-preview,manifest-rust-src,manifest-rustc,manifest-rustfmt-preview",
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
