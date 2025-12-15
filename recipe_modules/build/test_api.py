@@ -107,33 +107,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**final_kwargs)),
         )
 
-    def load_skipped_shards(self, nesting=None):
-        prefix = f"{nesting}." if nesting else ""
-        return self.step_data(
-            prefix + "download test orchestration inputs.load skipped shards",
-            self.m.file.read_json(
-                [
-                    {
-                        "name": "unaffected:NUC",
-                        "env_name": "NUC-x64",
-                        "from_fuchsia": True,
-                        "summary": {
-                            "tests": [
-                                {
-                                    "name": "test1",
-                                    "result": "SKIP",
-                                },
-                                {
-                                    "name": "test2",
-                                    "result": "SKIP",
-                                },
-                            ],
-                        },
-                    }
-                ]
-            ),
-        )
-
     def load_shards(self, nesting=None):
         prefix = f"{nesting}." if nesting else ""
         return self.step_data(

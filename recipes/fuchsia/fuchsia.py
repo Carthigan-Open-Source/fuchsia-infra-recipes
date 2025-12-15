@@ -126,6 +126,7 @@ def RunSteps(api, props):
         run_tests_on_previous_child_build_in_subbuild,
         api,
         id_of_child_build_to_reuse,
+        props.skip_test_shards_on_cq_retry,
     )
     build_fuchsia_future = api.futures.spawn(
         build_and_run_tests,
@@ -259,14 +260,20 @@ def has_unmodified_request_properties(build: build_pb2.Build):
     return True
 
 
-def run_tests_on_previous_child_build_in_subbuild(api, child_build_id):
+def run_tests_on_previous_child_build_in_subbuild(
+    api, child_build_id: int, skip_test_shards_on_cq_retry: bool
+):
     with api.step.nest("run tests reusing previous child build") as presentation:
         builder_name = api.buildbucket.build.builder.builder
         builds = api.subbuild.launch(
             [builder_name],
             presentation,
             extra_properties=json_format.MessageToDict(
-                InputProperties(child_build_id=str(child_build_id)),
+                InputProperties(
+                    child_build_id=str(child_build_id),
+                    skip_building_fuchsia_on_cq_retry=True,
+                    skip_test_shards_on_cq_retry=skip_test_shards_on_cq_retry,
+                ),
                 preserving_proto_field_name=True,
             ),
             experiments=api.buildbucket.build.input.experiments,
@@ -692,30 +699,6 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     )
     if skipped_results:
         with api.step.nest("upload skipped test results") as presentation:
-            # TODO(b/450062147): Remove orchestration_inputs.skipped_shards read and subsequent validation once a day or two of data is gathered
-            old_skipped_shard_names = [
-                shard.name for shard in orchestration_inputs.skipped_shards
-            ]
-            skipped_results_uploaded_to_resultdb_correctly = len(
-                orchestration_inputs.skipped_shards
-            ) == len(
-                [
-                    result
-                    for result in skipped_results
-                    if result.shard_name in old_skipped_shard_names
-                ]
-            )
-            if skipped_results_uploaded_to_resultdb_correctly:
-                presentation.properties[
-                    "skipped_results_uploaded_to_resultdb_correctly"
-                ] = "true"
-            else:  # pragma: no cover - This should never happen
-                presentation.properties[
-                    "skipped_results_uploaded_to_resultdb_correctly"
-                ] = "false"
-            assert skipped_results_uploaded_to_resultdb_correctly, (
-                "skipped results are not being computed correctly"
-            )
             for result in skipped_results:
                 result.upload_to_resultdb(
                     orchestration_inputs, step_name=result.shard_name
@@ -749,6 +732,19 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             presentation.properties[FAILED_SHARDS_PROPERTY] = [
                 task.name for task in failed_tasks
             ]
+        if len(previous_failed_test_shards) > 0:
+            presentation.properties[
+                "number_of_additional_skipped_test_shards_on_cq_retry"
+            ] = len(
+                [
+                    shard
+                    for shard in orchestration_inputs.shards
+                    if (
+                        not shard.skippable
+                        and (shard.name not in previous_failed_test_shards)
+                    )
+                ]
+            )
 
     successful_results = skipped_results.copy()
     task_ids = []
@@ -1247,7 +1243,6 @@ def GenTests(api):
             step_name="check if building fuchsia can be skipped.buildbucket.get",
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_skipped_shards(nesting="build")
         + api.build.load_shards(nesting="build")
         + test_step_data()
     )
@@ -1292,7 +1287,6 @@ def GenTests(api):
             step_name="check if building fuchsia can be skipped.buildbucket.search",
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_skipped_shards(nesting="build")
         + api.build.load_shards(nesting="build")
         + test_step_data()
     )
@@ -1304,7 +1298,6 @@ def GenTests(api):
             skip_building_fuchsia_on_cq_retry=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_skipped_shards(nesting="build")
         + api.build.load_shards(nesting="build")
         + test_step_data()
     )
@@ -1357,7 +1350,6 @@ def GenTests(api):
             },
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_skipped_shards(nesting="build")
         + api.build.load_shards(nesting="build")
         + test_step_data()
     )

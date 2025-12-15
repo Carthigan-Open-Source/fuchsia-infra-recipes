@@ -5439,37 +5439,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[]",
-      "[CLEANUP]/test_orchestration_inputs_tmp_1/skipped_shards.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "integration:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload test orchestration inputs.write skipped_shards.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@skipped_shards.json@[]@@@",
-      "@@@STEP_LOG_END@skipped_shards.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[\n  {\n    \"base_command\": [\n      \"./linux_x64/botanist\",\n      \"-level\",\n      \"debug\",\n      \"run\"\n    ],\n    \"bot_dimensions\": {\n      \"pool\": \"fuchsia.tests\"\n    },\n    \"botanist_config\": \"botanist.config.json\",\n    \"build_metadata\": {},\n    \"cipd_packages\": [\n      {\n        \"name\": \"emu_package\",\n        \"subdir\": \"emu/bin\",\n        \"version\": \"emu_version\"\n      },\n      {\n        \"name\": \"edk2_package\",\n        \"subdir\": \"edk2\",\n        \"version\": \"edk2_version\"\n      }\n    ],\n    \"deps\": [\n      \"linux_x64/botanist\",\n      \"linux_x64/ssh\"\n    ],\n    \"enabled_experiments\": [],\n    \"env_name\": \"QEMU-x64\",\n    \"env_prefixes\": {\n      \"PATH\": [\n        \"out/not-default/linux_x64\"\n      ]\n    },\n    \"environment\": {\n      \"dimensions\": {\n        \"device_type\": \"Khadas Vim2 Max\"\n      },\n      \"service_account\": \"\"\n    },\n    \"expects_ssh\": true,\n    \"experiment_specs\": [],\n    \"host_cpu\": \"x64\",\n    \"is_boot_test\": false,\n    \"name\": \"Vim2\",\n    \"relative_cwd\": \"out/not-default\",\n    \"skippable\": false,\n    \"summary_if_skipped\": {},\n    \"tests\": [\n      {\n        \"name\": \"test\"\n      }\n    ],\n    \"tests_json\": \"Vim2_tests.json\",\n    \"timeout_secs\": 1800\n  },\n  {\n    \"base_command\": [\n      \"./linux_x64/botanist\",\n      \"-level\",\n      \"debug\",\n      \"run\"\n    ],\n    \"bot_dimensions\": {\n      \"pool\": \"fuchsia.tests\"\n    },\n    \"botanist_config\": \"botanist.config.json\",\n    \"build_metadata\": {},\n    \"cipd_packages\": [\n      {\n        \"name\": \"emu_package\",\n        \"subdir\": \"emu/bin\",\n        \"version\": \"emu_version\"\n      },\n      {\n        \"name\": \"edk2_package\",\n        \"subdir\": \"edk2\",\n        \"version\": \"edk2_version\"\n      }\n    ],\n    \"deps\": [\n      \"linux_x64/botanist\",\n      \"linux_x64/ssh\"\n    ],\n    \"enabled_experiments\": [],\n    \"env_name\": \"QEMU-x64\",\n    \"env_prefixes\": {\n      \"PATH\": [\n        \"out/not-default/linux_x64\"\n      ]\n    },\n    \"environment\": {\n      \"dimensions\": {\n        \"device_type\": \"Khadas Vim2 Max\"\n      },\n      \"service_account\": \"\"\n    },\n    \"expects_ssh\": true,\n    \"experiment_specs\": [],\n    \"host_cpu\": \"x64\",\n    \"is_boot_test\": false,\n    \"name\": \"multiplied:Vim2-test\",\n    \"relative_cwd\": \"out/not-default\",\n    \"skippable\": false,\n    \"summary_if_skipped\": {},\n    \"tests\": [\n      {\n        \"name\": \"test\"\n      },\n      {\n        \"name\": \"test\"\n      }\n    ],\n    \"tests_json\": \"multiplied:Vim2-test_tests.json\",\n    \"timeout_secs\": 1800\n  }\n]",
       "[CLEANUP]/test_orchestration_inputs_tmp_1/shards.json"
     ],

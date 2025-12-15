@@ -18,8 +18,7 @@ from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 GENERATED_SOURCES_DIR = "generated_sources"
 # The path to the serialized task requests a CAS archive.
 TASK_REQUESTS_JSON = "task_requests.json"
-# The path to skipped test shards withing a CAS archive.
-SKIPPED_SHARDS_JSON = "skipped_shards.json"
+# The path to test shards within a CAS archive.
 SHARDS_JSON = "shards.json"
 
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
@@ -48,37 +47,6 @@ def tool_attrib(tool, linux_x64=False, **kwargs):
 
 
 @attr.s
-class SkippedShard:
-    """Represents a skipped Fuchsia test shard.
-
-    Attributes:
-        name (str): The name of the shard.
-        env_name (str): The test environment the shard would have run on.
-        from_fuchsia (bool): Whether the shard would have run on Fuchsia.
-        summary (dict): A test summary containin the results of the shard.
-    """
-
-    name = attr.ib(type=str)
-    env_name = attr.ib(type=str)
-    from_fuchsia = attr.ib(type=bool)
-    summary = attr.ib(type=dict)
-
-    @classmethod
-    def from_jsonish(cls, jsond):
-        """Creates a SkippedShard from a JSON-compatible dictionary."""
-        return cls(
-            name=jsond["name"],
-            env_name=jsond["env_name"],
-            from_fuchsia=jsond["from_fuchsia"],
-            summary=jsond["summary"],
-        )
-
-    def to_jsonish(self):
-        """Generates a JSON-compatible dictionary from this SkippedShard."""
-        return attr.asdict(self)
-
-
-@attr.s
 class TestOrchestrationInputs:
     """Data used to orchestrate testing."""
 
@@ -95,8 +63,6 @@ class TestOrchestrationInputs:
     triage_sources_root = attr.ib(type=Path)
     ctf_fidl_method_summary = attr.ib(type=list)
     ctf_fidl_method_summary_root = attr.ib(type=Path)
-    # A list of SkippedShards.
-    skipped_shards = attr.ib(type=list)
     shards = attr.ib(type=list)
 
     # Tools that will be copied to the orchestrator via CAS.
@@ -132,23 +98,12 @@ class TestOrchestrationInputs:
         shards,
         include_generated_sources=False,
     ):
-        skipped_shards = [
-            SkippedShard(
-                name=shard.name,
-                env_name=f"{shard.device_type or shard.os}-{build_results.set_metadata.target_arch}",
-                from_fuchsia=shard.targets_fuchsia,
-                summary=shard.summary_if_skipped,
-            )
-            for shard in shards
-            if shard.should_skip
-        ]
         kwargs = dict(
             api=api,
             generated_sources=(
                 build_results.generated_sources if include_generated_sources else []
             ),
             task_requests=task_requests,
-            skipped_shards=skipped_shards,
             shards=shards,
             fint_set_metadata=build_results.set_metadata,
             generated_sources_root=build_results.checkout.root_dir,
@@ -184,17 +139,6 @@ class TestOrchestrationInputs:
                 digest=digest,
                 output_dir=download_dir,
             )
-
-            skipped_shards_json = (
-                api.file.read_json(
-                    "load skipped shards",
-                    download_dir / SKIPPED_SHARDS_JSON,
-                )
-                or []
-            )
-            kwargs["skipped_shards"] = [
-                SkippedShard.from_jsonish(s) for s in skipped_shards_json
-            ]
 
             shards_json = (
                 api.file.read_json(
@@ -320,13 +264,6 @@ class TestOrchestrationInputs:
                     linkname=root / path,
                     target=complete_path,
                 )
-
-        self._api.file.write_json(
-            f"write {SKIPPED_SHARDS_JSON}",
-            data=[s.to_jsonish() for s in self.skipped_shards],
-            dest=root / SKIPPED_SHARDS_JSON,
-            indent=2,
-        )
 
         self._api.file.write_json(
             f"write {SHARDS_JSON}",
