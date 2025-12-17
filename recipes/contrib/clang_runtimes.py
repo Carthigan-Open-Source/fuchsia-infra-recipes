@@ -252,7 +252,7 @@ endif()""",
                     )
                     extra_options.append("-DCMAKE_SYSTEM_PROCESSOR=arm")
                 elif runtime_triple == "riscv32-unknown-elf":
-                    compiler_flags = "--target=riscv32-unknown-elf -march=rv32imc_zicsr_zifencei -mabi=ilp32 -Wno-atomic-alignment"
+                    compiler_flags = "--target=riscv32-unknown-elf -march=rv32imc_zicsr_zifencei -mabi=ilp32 -Wno-atomic-alignment -D_LIBCPP_PRINT=1"
                     extra_options.append("-DCMAKE_SYSTEM_PROCESSOR=RISCV")
 
                 arguments.update(
