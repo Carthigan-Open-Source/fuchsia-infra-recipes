@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.autocorrelator.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/autocorrelator",
@@ -14,19 +14,24 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "step_status": Property(kind=str, help="Status of the wrapped step", default=None),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    // Status of the wrapped step.
+    string step_status = 1;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, step_status):
+def RunSteps(api, props):
     with api.autocorrelator.context(
         ci_base_commit="foo",
         ignore_failed_build=True,
         ignore_skipped_build=True,
         ignore_skipped_tests=True,
     ):
-        api.step.empty("wrapped step", status=step_status or api.step.FAILURE)
+        api.step.empty("wrapped step", status=props.step_status or api.step.FAILURE)
 
 
 def GenTests(api):

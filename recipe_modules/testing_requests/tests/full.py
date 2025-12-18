@@ -4,11 +4,10 @@
 
 from __future__ import annotations
 
-from recipe_engine.recipe_api import Property
-
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
+from PB.recipe_modules.fuchsia.testing_requests.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
@@ -29,81 +28,72 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = {
-    "build_artifact_hash": Property(
-        kind=str, help="Hash for which build artifact may be downloaded", default="abc"
-    ),
-    "device_type": Property(
-        kind=str,
-        help="Passed through to spec field Fuchsia.Test.device_type",
-        default="QEMU",
-    ),
-    "pave": Property(
-        kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
-    ),
-    "pool": Property(
-        kind=str,
-        help="Passed through to spec field Fuchsia.Test.pool",
-        default="fuchsia.tests",
-    ),
-    "product": Property(
-        kind=str,
-        help="The product configuration of the build",
-        default="products/foo.gni",
-    ),
-    "target_arch": Property(kind=str, help="target CPU for build", default="x64"),
-    "task_timeout_secs": Property(
-        kind=int,
-        help="Passed through to spec field Fuchsia.Test.timeout_secs",
-        default=0,
-    ),
-    "test_on_gce": Property(kind=bool, help="Whether to run GCE shards", default=False),
-    "variants": Property(kind=list, help="GN variants", default=[]),
-    "zircon_args": Property(
-        kind=list, help="kernel command-line arguments", default=[]
-    ),
-    "experiments": Property(kind=list, help="experiments to enable", default=[]),
-    "use_cas": Property(
-        kind=bool,
-        help="Whether to enable using CAS delivery of images and blobs",
-        default=False,
-    ),
-    "use_product_bundle": Property(
-        kind=bool, help="Whether to use a product bundle from the shard", default=False
-    ),
-    "use_tcg": Property(
-        kind=bool, help="Whether to use TCG (as opposed to KVM)", default=False
-    ),
-    "remote": Property(
-        kind=str,
-        help="Which integration remote (Git URL) to use",
-        default="sso://turquoise-internal/integration",
-    ),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    // Hash for which build artifact may be downloaded.
+    string build_artifact_hash = 1;
+
+    // Passed through to spec field Fuchsia.Test.device_type.
+    string device_type = 2;
+
+    // Inverted and passed through to spec field Fuchsia.Test.pave.
+    bool no_pave = 3;
+
+    // Passed through to spec field Fuchsia.Test.pool.
+    string pool = 4;
+
+    // The product configuration of the build.
+    string product = 5;
+
+    // target CPU for build.
+    string target_arch = 6;
+
+    // Passed through to spec field Fuchsia.Test.timeout_secs.
+    int32 task_timeout_secs = 7;
+
+    // Whether to run GCE shards.
+    bool test_on_gce = 8;
+
+    // GN variants.
+    repeated string variants = 9;
+
+    // kernel command-line arguments.
+    repeated string zircon_args = 10;
+
+    // experiments to enable.
+    repeated string experiments = 11;
+
+    // Whether to enable using CAS delivery of images and blobs.
+    bool use_cas = 12;
+
+    // Whether to use a product bundle from the shard.
+    bool use_product_bundle = 13;
+
+    // Whether to use TCG (as opposed to KVM).
+    bool use_tcg = 14;
+
+    // Which integration remote (Git URL) to use.
+    string remote = 15;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(
-    api,
-    device_type,
-    pave,
-    target_arch,
-    task_timeout_secs,
-    test_on_gce,
-    variants,
-    zircon_args,
-    pool,
-    product,
-    experiments,
-    use_cas,
-    use_product_bundle,
-    use_tcg,
-    remote,
-):
+def RunSteps(api, props):
+    props.build_artifact_hash = props.build_artifact_hash or "abc"
+    props.device_type = props.device_type or "QEMU"
+    props.pool = props.pool or "fuchsia.tests"
+    props.product = props.product or "products/foo.gni"
+    props.target_arch = props.target_arch or "x64"
+    props.remote = props.remote or "sso://turquoise-internal/integration"
+
+    pave = not props.no_pave
     unit_tests(api)
     source_info = [
         {
             "name": "integration",
-            "remote": remote,
+            "remote": props.remote,
             "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
             "relativePath": "integration",
         },
@@ -118,16 +108,16 @@ def RunSteps(
         release_branch=None,
         release_version="0.20200531.0.1",
         source_info=source_info,
-        remote=remote,
+        remote=props.remote,
     )
     build_dir = checkout_root.joinpath("out", "not-default")
     gn_results = api.build.gn_results(
         build_dir,
         fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts(
             metadata=dict(
-                variants=variants,
-                product=product,
-                target_arch=target_arch,
+                variants=props.variants,
+                product=props.product,
+                target_arch=props.target_arch,
                 board="boards/bar.gni",
                 compilation_mode="release",
             )
@@ -152,28 +142,28 @@ def RunSteps(
     api.artifacts.namespace = str(api.buildbucket.build.id)
 
     test_spec = Fuchsia.Test(
-        pool=pool,
+        pool=props.pool,
         swarming_grace_period_secs=30,
         botanist_grace_period_secs=60,
         default_service_account="default_service_account",
         targets_serial=True,
-        zircon_args=zircon_args,
+        zircon_args=props.zircon_args,
         gce_mediator=Fuchsia.Test.GCEMediator(
             endpoint="gcem-endpoint",
             cloud_project="gcem-cloud-project",
             machine_shape="n2-standard-4",
         ),
-        test_on_gce=test_on_gce,
-        use_cas=use_cas,
+        test_on_gce=props.test_on_gce,
+        use_cas=props.use_cas,
         enable_sandboxing=True,
-        use_tcg=use_tcg,
+        use_tcg=props.use_tcg,
     )
 
     shards = (
         api.testsharder.Shard(
             "NAME",
             skippable=False,
-            env_name=f"{device_type}-x64",
+            env_name=f"{props.device_type}-x64",
             tests=[
                 {
                     "name": "TEST",
@@ -183,11 +173,11 @@ def RunSteps(
                 }
             ],
             deps=["path/to/a/dep"],
-            dimensions={"device_type": device_type},
+            dimensions={"device_type": props.device_type},
             expects_ssh=pave,
             service_account="foo@bar.com",
-            timeout_secs=task_timeout_secs or 1800,
-            is_boot_test=use_product_bundle,
+            timeout_secs=props.task_timeout_secs or 1800,
+            is_boot_test=props.use_product_bundle,
             cipd_packages=[
                 {
                     "name": "emu_package",
@@ -200,17 +190,19 @@ def RunSteps(
                     "subdir": "edk2",
                 },
             ],
-            bot_dimensions={"pool": pool},
-            experiment_specs=experiments,
-            enabled_experiments=experiments,
+            bot_dimensions={"pool": props.pool},
+            experiment_specs=props.experiments,
+            enabled_experiments=props.experiments,
             relative_cwd="out/not-default",
             tests_json="NAME_tests.json",
             base_command=["./linux_x64/botanist", "run"],
             host_cpu="x64"
-            if use_tcg or not api.emu.is_emulator_type(device_type)
-            else target_arch,
+            if props.use_tcg or not api.emu.is_emulator_type(props.device_type)
+            else props.target_arch,
             botanist_config=(
-                "./NAME.botanist.json" if api.emu.is_emulator_type(device_type) else ""
+                "./NAME.botanist.json"
+                if api.emu.is_emulator_type(props.device_type)
+                else ""
             ),
         ),
         api.testsharder.Shard(
@@ -229,10 +221,10 @@ def RunSteps(
             dimensions={"os": "Linux"},
             expects_ssh=pave,
             service_account="foo@bar.com",
-            timeout_secs=task_timeout_secs or 1800,
-            bot_dimensions={"pool": pool},
-            experiment_specs=experiments,
-            enabled_experiments=experiments,
+            timeout_secs=props.task_timeout_secs or 1800,
+            bot_dimensions={"pool": props.pool},
+            experiment_specs=props.experiments,
+            enabled_experiments=props.experiments,
             relative_cwd="out/not-default",
             tests_json="NAME2_tests.json",
             base_command=["./linux_x64/botanist", "run"],
@@ -322,7 +314,7 @@ def GenTests(api):
     yield api.buildbucket_util.test("not_emu_netboot") + api.properties(
         device_type="DEVICE TYPE",
         product="products/bringup.gni",
-        pave=False,
+        no_pave=True,
         variants=["host-asan", "asan"],
     )
 

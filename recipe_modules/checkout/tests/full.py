@@ -8,10 +8,9 @@ from google.protobuf import json_format as jsonpb
 from google.protobuf import struct_pb2
 
 from recipe_engine import post_process
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_modules.fuchsia.checkout.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
@@ -28,82 +27,62 @@ DEPS = [
     "recipe_engine/raw_io",
 ]
 
-PROPERTIES = {
-    "project": Property(
-        kind=str,
-        help="The name of the project",
-        default="integration",
-    ),
-    "remote": Property(
-        kind=str,
-        help="The remote URL of the manifest repo",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "manifest": Property(
-        kind=str,
-        help="The name of the manifest to import from the integration repo",
-        default="minimal",
-    ),
-    "is_release_version": Property(
-        kind=bool, help="Whether or not checkout is a release version", default=False
-    ),
-    "attributes": Property(
-        kind=List(str),
-        help="Attributes corresponding to optional packages or projects to checkout",
-        default=(),
-    ),
-    "use_incremental_cache": Property(
-        kind=bool,
-        help="Whether to restore an old checkout from the cache",
-        default=False,
-    ),
-    "allow_skipping_patch": Property(
-        kind=bool,
-        help="Whether to allow skipping the patch if the project doesn't exist",
-        default=False,
-    ),
-    "base_manifest_revision": Property(
-        kind=str,
-        help="The manifest revision to set in the input properties",
-        default=None,
-    ),
-    "do_not_rebase_patch": Property(
-        kind=bool,
-        help="Whether to rebase patch o top of HEAD",
-        default=False,
-    ),
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    // The name of the project.
+    string project = 1;
+
+    // The remote URL of the manifest repo.
+    string remote = 2;
+
+    // The name of the manifest to import from the integration repo.
+    string manifest = 3;
+
+    // Whether or not checkout is a release version.
+    bool is_release_version = 4;
+
+    // Attributes corresponding to optional packages or projects to checkout.
+    repeated string attributes = 5;
+
+    // Whether to restore an old checkout from the cache.
+    bool use_incremental_cache = 6;
+
+    // Whether to allow skipping the patch if the project doesn't exist.
+    bool allow_skipping_patch = 7;
+
+    // The manifest revision to set in the input properties.
+    string base_manifest_revision = 8;
+
+    // Whether to rebase patch on top of HEAD.
+    bool do_not_rebase_patch = 9;
 }
+"""
+
+PROPERTIES = InputProperties
 
 
-def RunSteps(
-    api,
-    project,
-    remote,
-    manifest,
-    is_release_version,
-    attributes,
-    use_incremental_cache,
-    allow_skipping_patch,
-    base_manifest_revision,
-    do_not_rebase_patch,
-):
-    if base_manifest_revision:
+def RunSteps(api, props):
+    project = props.project or "integration"
+    remote = props.remote or "https://fuchsia.googlesource.com/integration"
+    manifest = props.manifest or "minimal"
+
+    if props.base_manifest_revision:
         api.buildbucket.build.input.properties["base_manifest_revision"] = (
-            base_manifest_revision
+            props.base_manifest_revision
         )
 
     checkout_spec = Fuchsia.Checkout(
         project=project,
         remote=remote,
         manifest=manifest,
-        is_release_version=is_release_version,
-        attributes=attributes,
-        allow_skipping_patch=allow_skipping_patch,
-        do_not_rebase_patch=do_not_rebase_patch,
+        is_release_version=props.is_release_version,
+        attributes=props.attributes,
+        allow_skipping_patch=props.allow_skipping_patch,
+        do_not_rebase_patch=props.do_not_rebase_patch,
     )
     checkout = api.checkout.from_spec(
         checkout_spec,
-        use_incremental_cache=use_incremental_cache,
+        use_incremental_cache=props.use_incremental_cache,
     )
     unit_tests(checkout)
     assert checkout.root_dir

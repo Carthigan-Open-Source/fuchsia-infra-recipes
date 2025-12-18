@@ -26,6 +26,18 @@ DEPS = [
     "recipe_engine/time",
 ]
 
+INLINE_PROPERTIES_PROTO = """
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Remote repository.
+  string remote = 1;
+
+  // Options for creating and landing roll CLs.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 2;
+}
+"""
+
 PROPERTIES = InputProperties
 
 
