@@ -1034,6 +1034,14 @@
   },
   {
     "cmd": [],
+    "name": "generate commit message",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@candidate_llvm_version@\"git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"@@@",
+      "@@@SET_BUILD_PROPERTY@candidate_rust_version@\"git_revisions:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "Set nightly refs"
   },
   {

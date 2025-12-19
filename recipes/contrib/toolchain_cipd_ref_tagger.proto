@@ -1,0 +1,28 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.toolchain_cipd_ref_tagger;
+
+import "google/protobuf/struct.proto";
+
+message InputProperties {
+  string roller_name = 1;
+
+  string roller_bucket = 2;
+
+  string output_property_name = 3;
+
+  repeated string packages = 4;
+
+  // Ref to set on the CIPD packages.
+  repeated string refs = 5;
+
+  // Whether to execute this method in dry_run mode.
+  // When dry_run is enabled, the builder will attempt
+  // reading the CIPD revision from the roller but will not
+  // tag the refs.
+  bool dry_run = 6;
+}

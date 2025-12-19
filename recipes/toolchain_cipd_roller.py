@@ -161,14 +161,16 @@ def RunSteps(api, props):
                 output=lock,
                 manifests=[manifest],
             )
-
-    message = api.roll_commit_message.multi_packages(
-        changed_packages=changed_packages,
-        multiply="",
-        dry_run=props.roll_options.dry_run,
-        title_packages="toolchain",
-        title_version=candidate_rust_version,
-    )
+    with api.step.nest("generate commit message") as pres:
+        message = api.roll_commit_message.multi_packages(
+            changed_packages=changed_packages,
+            multiply="",
+            dry_run=props.roll_options.dry_run,
+            title_packages="toolchain",
+            title_version=candidate_rust_version,
+        )
+        pres.properties["candidate_llvm_version"] = candidate_llvm_version
+        pres.properties["candidate_rust_version"] = candidate_rust_version
 
     def check_and_update_ref(api, p, version, refs):
         instance = api.cipd.describe(p, version)
