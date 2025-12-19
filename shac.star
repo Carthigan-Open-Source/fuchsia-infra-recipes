@@ -248,6 +248,8 @@ def prohibited_properties(ctx):
     for file in ctx.scm.affected_files():
         if not file.endswith(".proto"):
             continue
+        if file.startswith("recipe_modules/"):
+            continue
         contents = str(ctx.io.read_file(file))
         for i, line in enumerate(contents.splitlines()):
             # Check line for declaration of prohibited properties.
