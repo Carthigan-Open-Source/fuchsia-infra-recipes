@@ -1323,6 +1323,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record CQ retry metrics"
+  },
+  {
     "name": "$result",
     "summaryMarkdown": "0 tests passed."
   }

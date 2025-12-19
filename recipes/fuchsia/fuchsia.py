@@ -90,6 +90,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 FAILED_SHARDS_PROPERTY = "failed_shard_names"
+REUSED_SHARD_COUNT_PROPERTY = "reused_shard_count"
 
 
 def RunSteps(api, props):
@@ -141,6 +142,11 @@ def RunSteps(api, props):
     ):
         if future == reused_child_build_future:
             output_build, all_tests_passed = reused_child_build_future.result()
+            with api.step.nest("record CQ retry metrics") as presentation:
+                if REUSED_SHARD_COUNT_PROPERTY in output_build.output.properties.keys():
+                    presentation.properties[REUSED_SHARD_COUNT_PROPERTY] = (
+                        output_build.output.properties[REUSED_SHARD_COUNT_PROPERTY]
+                    )
             if all_tests_passed:
                 build_fuchsia_future.cancel()
                 with api.step.nest("all tests passed") as presentation:
@@ -732,18 +738,17 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             presentation.properties[FAILED_SHARDS_PROPERTY] = [
                 task.name for task in failed_tasks
             ]
-        if len(previous_failed_test_shards) > 0:
-            presentation.properties[
-                "number_of_additional_skipped_test_shards_on_cq_retry"
-            ] = len(
-                [
-                    shard
-                    for shard in orchestration_inputs.shards
-                    if (
-                        not shard.skippable
-                        and (shard.name not in previous_failed_test_shards)
-                    )
-                ]
+        if previous_failed_test_shards:
+            passed_shards_skipped = [
+                task_request
+                for task_request in orchestration_inputs.task_requests
+                if (
+                    api.testing.shard_name_from_task(task_request.name).strip()
+                    not in previous_failed_test_shards
+                )
+            ]
+            presentation.properties[REUSED_SHARD_COUNT_PROPERTY] = len(
+                passed_shards_skipped
             )
 
     successful_results = skipped_results.copy()
@@ -927,9 +932,12 @@ def GenTests(api):
         )
 
     def test_step_data(
-        id="610", failure=False, skip_download_step=False, step_name_prefix=""
+        id="610",
+        failure=False,
+        skip_download_step=False,
+        step_name_prefix="",
+        shard_name="QEMU",
     ):
-        shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
         step_data = api.testing.task_retry_step_data(
             [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)],
@@ -1079,6 +1087,14 @@ def GenTests(api):
         status="SUCCESS",
     )
 
+    subbuild_that_skips_passed_test_shards = api.subbuild.try_build_message(
+        builder="builder",
+        status="SUCCESS",
+        output_props={
+            REUSED_SHARD_COUNT_PROPERTY: 3,
+        },
+    )
+
     subbuild_that_runs_tests_on_reused_fuchsia_build_with_failed_tests = (
         api.subbuild.try_build_message(
             builder="builder",
@@ -1209,6 +1225,58 @@ def GenTests(api):
         )
     )
 
+    # Simulate a parent build that triggers a subbuild where previous build artifacts
+    # are reused and previously passed test shards are skipped. Test that metrics for
+    # CQ retries are recorded correctly.
+    yield (
+        api.buildbucket_util.test(
+            "skip_previously_passed_test_shards_on_cq_retry_parent_build", tryjob=True
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_that_skips_passed_test_shards],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+    )
+
+    # Simulate a subbuild reusing previous build artifacts and skipping previously passed test shards.
+    # Test that previously passed test shards are skipped correctly.
+    yield (
+        api.buildbucket_util.test(
+            "skip_previously_passed_test_shards_on_cq_retry_on_subbuild", tryjob=True
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build.id),
+        )
+        + api.buildbucket.simulated_get(
+            previous_child_build,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+        )
+        + test_step_data()
+        + api.testing.task_requests_step_data(
+            [
+                api.testing.task_request_jsonish(name="QEMU"),
+                api.testing.task_request_jsonish(name="AEMU"),
+            ],
+            "build.download test orchestration inputs.load task requests",
+        )
+    )
+
     yield (
         api.buildbucket_util.test("skip_building_fuchsia_on_cq_retry", tryjob=True)
         + properties(
@@ -1299,26 +1367,6 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_shards(nesting="build")
-        + test_step_data()
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "skip_previously_passed_test_shards_on_cq_retry", tryjob=True
-        )
-        + properties(
-            artifact_gcs_bucket="gcs-bucket",
-            skip_building_fuchsia_on_cq_retry=True,
-            skip_test_shards_on_cq_retry=True,
-            child_build_id=str(previous_child_build.id),
-        )
-        + api.buildbucket.simulated_get(
-            previous_child_build,
-            step_name="build.buildbucket.get",
-        )
-        + api.buildbucket.simulated_search_results(
-            [previous_build_with_failed_tests],
-        )
         + test_step_data()
     )
 
