@@ -1724,72 +1724,6 @@
     ]
   },
   {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "board:boards/x64.gni",
-      "-var",
-      "bucket:ci",
-      "-var",
-      "build_type:",
-      "-var",
-      "builder:builder",
-      "-var",
-      "product:products/core.gni",
-      "-var",
-      "test_environment:QEMU-x64",
-      "-new",
-      "-realm",
-      "fuchsia:ci",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/resultdb",
-      "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
-      "--output",
-      "[CLEANUP]/650_tmp_2/test_results",
-      "--tag",
-      "shard_name:fuchsia-0000",
-      "--tag",
-      "swarming_task_id:650",
-      "--tag",
-      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=650",
-      "--tag",
-      "swarming_bot_id:vm-123",
-      "--tag",
-      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
-      "--tag",
-      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
-      "--invocation-artifact",
-      "infra_and_test_std_and_klog.txt",
-      "--invocation-artifact",
-      "syslog.txt",
-      "--invocation-artifact",
-      "serial_log.txt",
-      "--invocation-artifact",
-      "triage_output"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0000.upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
@@ -1942,6 +1876,74 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LINK@fuchsia-0000/650/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/650/snapshot.zip@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:boards/x64.gni",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "build_type:",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:products/core.gni",
+      "-var",
+      "test_environment:QEMU-x64",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
+      "--output",
+      "[CLEANUP]/650_tmp_2/test_results",
+      "--tag",
+      "shard_name:fuchsia-0000",
+      "--tag",
+      "swarming_task_id:650",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=650",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--tag",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/650/snapshot.zip",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "syslog.txt",
+      "--invocation-artifact",
+      "serial_log.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

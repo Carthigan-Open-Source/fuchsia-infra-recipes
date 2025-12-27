@@ -328,6 +328,10 @@ class FuchsiaTestResults:
                 tags["cas_outputs"] = self.task_output_link
             if self.controller_logs_link:
                 tags["controller_logs"] = self.controller_logs_link
+            if self.snapshot_url:
+                tags["fsv_snapshot"] = (
+                    f"http://go/fsv?from={self._api.url.quote(self.snapshot_url)}"
+                )
 
         cmd = [oi.resultdb, "--summary", self._api.json.input(self.summary)]
         if self.results_dir:
@@ -692,14 +696,14 @@ class Task(swarming_retry_api.TriggeredTask):
         if triage_step:
             attempt.logs["triage_output"] = triage_step.stdout.splitlines()
 
+        # Upload the snapshot for integration with fsv.
+        if test_results.results_dir and self._gcs_bucket:
+            test_results.upload_snapshot(self._gcs_bucket)
+
         test_results.upload_to_resultdb(self._orchestration_inputs)
 
         if self._upload_to_catapult and test_results.results_dir:
             self._api.catapult.upload_test_outputs(test_results.results_dir)
-
-        # Upload the snapshot for integration with fsv.
-        if test_results.results_dir and self._gcs_bucket:
-            test_results.upload_snapshot(self._gcs_bucket)
 
     def present_attempt(self, _, attempt, category=None):
         """Present an Attempt when summarizing results at the end of the run.

@@ -1623,70 +1623,6 @@
     ]
   },
   {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "board:board.gni",
-      "-var",
-      "bucket:try",
-      "-var",
-      "build_type:debug",
-      "-var",
-      "builder:builder",
-      "-var",
-      "product:product.gni",
-      "-var",
-      "test_environment:env-name",
-      "-new",
-      "-realm",
-      "fuchsia:try",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
-      "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
-      "--output",
-      "[CLEANUP]/610_tmp_2/test_results",
-      "--tag",
-      "shard_name:QEMU",
-      "--tag",
-      "swarming_task_id:610",
-      "--tag",
-      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=610",
-      "--tag",
-      "swarming_bot_id:vm-123",
-      "--tag",
-      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
-      "--tag",
-      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
-      "--tag",
-      "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
-      "--invocation-artifact",
-      "infra_and_test_std_and_klog.txt",
-      "--invocation-artifact",
-      "triage_output"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.QEMU.upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.process results.QEMU.ensure infra/3pp/tools/gsutil",
     "~followup_annotations": [
@@ -1839,6 +1775,72 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LINK@QEMU/610/snapshot.zip@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/610/snapshot.zip@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:board.gni",
+      "-var",
+      "bucket:try",
+      "-var",
+      "build_type:debug",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:product.gni",
+      "-var",
+      "test_environment:env-name",
+      "-new",
+      "-realm",
+      "fuchsia:try",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
+      "--summary",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "--output",
+      "[CLEANUP]/610_tmp_2/test_results",
+      "--tag",
+      "shard_name:QEMU",
+      "--tag",
+      "swarming_task_id:610",
+      "--tag",
+      "swarming_task_url:https://example.swarmingserver.appspot.com/task?id=610",
+      "--tag",
+      "swarming_bot_id:vm-123",
+      "--tag",
+      "swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag",
+      "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
+      "--tag",
+      "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
+      "--tag",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/610/snapshot.zip",
+      "--invocation-artifact",
+      "infra_and_test_std_and_klog.txt",
+      "--invocation-artifact",
+      "triage_output"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.QEMU.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
