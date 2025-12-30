@@ -54,7 +54,9 @@ def RunSteps(api, props):
     )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=props.fint_params_path
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
+        timeout_secs=props.build_timeout_secs or 90 * 60,
     )
 
     docs_dir = checkout.root_dir / "firebase"
