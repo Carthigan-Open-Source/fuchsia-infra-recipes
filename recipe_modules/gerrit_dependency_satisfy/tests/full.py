@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from google.protobuf import timestamp_pb2
 
+from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.go.chromium.org.luci.cv.api.v0 import service_runs as service_runs_pb
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options as gds_options
@@ -62,6 +64,9 @@ def GenTests(api):
         gerrit_host,
         change_id,
         parent_change_id,
+        patchset=2,
+        previous_run_patchset=None,
+        previous_run_outdated=False,
         cv_runs_succeed=True,
         has_runs=True,
         dep_host="fuchsia",
@@ -70,7 +75,7 @@ def GenTests(api):
             runs = [
                 run_pb.Run(
                     id="projects/prj/runs/3",
-                    cls=[run_pb.GerritChange(patchset=2)],
+                    cls=[run_pb.GerritChange(patchset=patchset)],
                     status=(
                         run_pb.Run.SUCCEEDED if cv_runs_succeed else run_pb.Run.FAILED
                     ),
@@ -79,11 +84,35 @@ def GenTests(api):
                     ),  # 2099-05-25 02:30:17+00:00
                 )
             ]
+            if previous_run_patchset:
+                runs.append(
+                    run_pb.Run(
+                        id="projects/prj/runs/4",
+                        cls=[run_pb.GerritChange(patchset=previous_run_patchset)],
+                        status=(
+                            run_pb.Run.SUCCEEDED
+                            if cv_runs_succeed
+                            else run_pb.Run.FAILED
+                        ),
+                        start_time=timestamp_pb2.Timestamp(
+                            seconds=0 if previous_run_outdated else 4063228217
+                        ),
+                    )
+                )
         else:
             runs = []
         return api.step_data(
             f"{gerrit_host}.change {parent_change_id}.fetch CV status for {dep_host}-review.googlesource.com/{change_id}.request page 1",
             stdout=api.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
+        )
+
+    def set_cq_plus_one(
+        gerrit_host, parent_change_id, set_cq_plus_one=True, iteration=0
+    ):
+        suffix = f" ({iteration})" if iteration else ""
+        must_run = post_process.MustRun if set_cq_plus_one else post_process.DoesNotRun
+        return api.post_process(
+            must_run, f"{gerrit_host}.change {parent_change_id}.set CQ +1{suffix}"
         )
 
     def change_query_test_data(
@@ -416,10 +445,75 @@ def GenTests(api):
             depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
         )
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965", patchset=1)
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            cv_runs_succeed=False,
+            previous_run_patchset=1,
+            dep_host="other",
+        )
+        + set_cq_plus_one("other", "myProject~3965")
+        + set_cq_plus_one("other", "myProject~3965", iteration=2)
+    )
+
+    yield (
+        api.test("test_atomic_changes_processing_outdated_cv")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
         + fetch_cv_run_test_data("other", "13532", "myProject~3965")
         + fetch_cv_run_test_data(
-            "other", "3965", "myProject~3965", cv_runs_succeed=False, dep_host="other"
+            "other",
+            "3965",
+            "myProject~3965",
+            cv_runs_succeed=False,
+            previous_run_patchset=2,
+            previous_run_outdated=True,
+            dep_host="other",
         )
+        + set_cq_plus_one("other", "myProject~3965")
+        + set_cq_plus_one("other", "myProject~3965", iteration=2, set_cq_plus_one=False)
+    )
+
+    yield (
+        api.test("test_atomic_changes_retry_cv_only_once")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "13532",
+            "myProject~3965",
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            cv_runs_succeed=False,
+            previous_run_patchset=2,
+            dep_host="other",
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
     )
 
     yield (

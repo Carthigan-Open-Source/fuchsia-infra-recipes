@@ -339,7 +339,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
             if (
                 run_patchset != patchset
-                or run_status != run_pb.Run.SUCCEEDED
                 or run_age > datetime.timedelta(hours=23)
                 # Ignore on-upload runs, since they only run a small subset of
                 # builders.
@@ -347,6 +346,25 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             ):
                 # If there is no CV running, trigger a new CQ
                 if run_status != run_pb.Run.RUNNING:
+                    self._set_cq_plus_one(change, dry_run)
+                all_dry_runs_succeeded = False
+                continue
+            elif run_status != run_pb.Run.SUCCEEDED:
+                # If there is a valid CV run on the latest patchset but it
+                # failed, only retry once in the last 24 hours.
+                if (
+                    run_status != run_pb.Run.RUNNING
+                    and len(
+                        [
+                            run
+                            for run in cv_runs
+                            if run.cls[0].patchset == patchset
+                            and self.m.time.utcnow() - run.start_time.ToDatetime()
+                            < datetime.timedelta(hours=24)
+                        ]
+                    )
+                    <= 1
+                ):
                     self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
