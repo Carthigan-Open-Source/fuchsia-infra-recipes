@@ -56,7 +56,7 @@ def RunSteps(api, props):
     if not props.remote:
         props.remote = DEFAULT_RUST_REPO
     if not props.revision:
-        props.revision = "master"
+        props.revision = "main"
     if not props.bucket:
         props.bucket = api.buildbucket.build.builder.bucket
     if not props.timeout_secs:
@@ -308,7 +308,7 @@ def find_already_built(api, revision, bucket, builders):
 
 
 def GenTests(api):
-    def stage0_file_data(stage0_rev="master", revision="1dea1", prefix=""):
+    def stage0_file_data(stage0_rev="main", revision="1dea1", prefix=""):
         return api.step_data(
             f"{prefix}read stage0 revision from {stage0_rev}.parse commit_hash from manifest",
             stdout=api.json.output(
@@ -340,13 +340,13 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default")
         + default_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
     )
     yield (
         api.buildbucket_util.test("default_missing_stage0_cipd")
         + default_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
         + cipd_search_data(
             "linux",
@@ -387,7 +387,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_retry")
         + default_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
         + mock_failure_schedule_data
         + mock_failure_collect_data
@@ -422,14 +422,14 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_already_scheduled")
         + default_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
         + mock_search_data
     )
     yield (
         api.buildbucket_util.test("default_already_scheduled_failed")
         + default_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
         + mock_search_data_failed
     )
@@ -437,7 +437,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("shadow")
         + shadow_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
     )
 
@@ -448,7 +448,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("regular_cipd")
         + regular_mode_stop_if_in_cipd_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + stage0_file_data("1dea1", "1dea2")
         + cipd_search_data(
             "linux",
@@ -473,7 +473,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("bootstrap_mode_file")
         + bootstrap_mode_from_file_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + cipd_search_data(
             "linux",
             "amd64",
@@ -510,7 +510,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("bootstrap_mode_file_failed", status="FAILURE")
         + bootstrap_mode_from_file_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + cipd_search_data(
             "linux",
             "amd64",
@@ -694,7 +694,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("bootstrap_mode_chain")
         + bootstrap_mode_chain_properties
-        + stage0_file_data("master", "1dea1")
+        + stage0_file_data("main", "1dea1")
         + cipd_search_data(
             "linux",
             "amd64",

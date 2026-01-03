@@ -1,18 +1,18 @@
 [
   {
     "cmd": [],
-    "name": "read stage0 revision from master"
+    "name": "read stage0 revision from main"
   },
   {
     "cmd": [],
-    "name": "read stage0 revision from master.ensure infra/tools/luci/gitiles/${platform}",
+    "name": "read stage0 revision from main.ensure infra/tools/luci/gitiles/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "read stage0 revision from master.ensure infra/tools/luci/gitiles/${platform}.get packages",
+    "name": "read stage0 revision from main.ensure infra/tools/luci/gitiles/${platform}.get packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -41,7 +41,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read stage0 revision from master.ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
+    "name": "read stage0 revision from main.ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gitiles/${platform} version:pinned-version@@@",
@@ -50,7 +50,7 @@
   },
   {
     "cmd": [],
-    "name": "read stage0 revision from master.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
+    "name": "read stage0 revision from main.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -80,7 +80,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read stage0 revision from master.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
+    "name": "read stage0 revision from main.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -111,7 +111,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read stage0 revision from master.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
+    "name": "read stage0 revision from main.ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -132,7 +132,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "download-file",
       "https://rust.googlesource.com/rust-lang/rust",
-      "master",
+      "main",
       "src/stage0"
     ],
     "infra_step": true,
@@ -148,7 +148,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read stage0 revision from master.fetch stage0 file from master",
+    "name": "read stage0 revision from main.fetch stage0 file from main",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -156,7 +156,7 @@
   },
   {
     "cmd": [],
-    "name": "read stage0 revision from master.present",
+    "name": "read stage0 revision from main.present",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@compiler_date=01-01-1970@@@",
@@ -188,7 +188,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read stage0 revision from master.download corresponding rust manifest",
+    "name": "read stage0 revision from main.download corresponding rust manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -210,7 +210,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read stage0 revision from master.parse commit_hash from manifest",
+    "name": "read stage0 revision from main.parse commit_hash from manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
