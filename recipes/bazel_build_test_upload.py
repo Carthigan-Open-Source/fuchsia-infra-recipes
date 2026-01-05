@@ -146,7 +146,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
                 *props.build_options,
                 props.build_target,
                 "--starlark:expr",
-                "(providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo') or providers(target).get('@@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo')).manifest.path",
+                "providers(target)['OutputGroupInfo'].builder_manifest.to_list()[0].path",
                 "--output",
                 "starlark",
             ],
