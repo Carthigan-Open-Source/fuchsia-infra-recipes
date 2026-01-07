@@ -165,15 +165,12 @@ def RunSteps(api, props):
         # For now only C/C++ code is instrumented in the fuchsia profile variant.
         # When Rust profiling is enabled the data should be merged separately with the
         # corresponding Rust llvm-profdata tool.
-
-        # TODO(fxbug.dev/396436342): Switch to --failure-mode=any
-        # when the issue with corrupted profiles are fixed.
         cmd = [
             gn_results.tool("llvm-profdata"),
             "merge",
             "-o",
             profile_path,
-            "--failure-mode=all",
+            "--failure-mode=any",
         ]
         cmd.extend(profile_file_list)
         api.step("llvm-profdata merge", cmd)
