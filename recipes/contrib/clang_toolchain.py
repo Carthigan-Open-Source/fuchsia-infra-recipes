@@ -834,12 +834,7 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            # TODO(fxbug.dev/337333427): Remove this workaround in libcxx tests once sys_info.zdump.pass.cpp is no longer flaky
-            filter_out_regexps = [
-                "std/time/time.zone/time.zone.timezone/time.zone.members/sys_info.zdump.pass.cpp",
-                # TODO(fxbug.dev/346349065): Remove this workaround in libcxx tests once underlying issue was fixed.
-                "std/time/time.zone/time.zone.timezone/time.zone.members/get_info.local_time.pass.cpp",
-            ]
+            filter_out_regexps = []
             # TODO(fxbug.dev/360376573): Remove this workaround once these tests were corrected in the
             # upstream.
             if api.platform.is_win:
