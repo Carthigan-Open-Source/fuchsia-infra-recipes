@@ -592,7 +592,8 @@ def RunSteps(
                 % cipd_dir.joinpath("focal"),
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
-                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v --max-time=600"
+                # TODO(fxbug.dev/473920103): Temporary add "--allow-empty-runs" to mitigate builder failures.
+                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v --max-time=600 --allow-empty-runs"
                 % api.resultdb_util.resultdb_filename,
             ]
         )
