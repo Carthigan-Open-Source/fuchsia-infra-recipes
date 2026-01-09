@@ -314,6 +314,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                         host=gerrit_host,
                         test_data=self.m.json.test_api.output({"_number": 12345}),
                         ok_ret=(0, 1),
+                        max_attempts=2,
                     )
                     if step.retcode == 0:
                         change = step.json.output
