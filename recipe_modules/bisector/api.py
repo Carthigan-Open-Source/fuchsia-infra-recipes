@@ -144,6 +144,7 @@ class BisectorApi(recipe_api.RecipeApi):
         bucket_name: str,
         builder: bb_pb.BuilderConfig,
         repos: dict[Remote, tuple[str, ...]],
+        attempts: dict[Remote, int],
         max_age_days: int,
         num_builds: int,
         build_output_properties: dict[str, dict[str, Any]],
@@ -255,7 +256,12 @@ class BisectorApi(recipe_api.RecipeApi):
             try:
                 log = gitiles_log()
             except self.m.step.StepFailure:  # pragma: no cover
-                self.m.time.sleep(2 * 60.0)
+                # After failing to retrieve this repository a few times, stop
+                # adding the delay. It's not likely to help anything.
+                attempts.setdefault(remote, 0)
+                attempts[remote] += 1
+                if attempts[remote] < 5:
+                    self.m.time.sleep(2 * 60.0)
                 log = gitiles_log()
 
             repos[remote] = [x["id"] for x in log]
@@ -457,6 +463,7 @@ class BisectorApi(recipe_api.RecipeApi):
         builds_to_launch: list[tuple[str, str]] = []
 
         repos: dict[Remote, tuple[str, ...]] = {}
+        attempts: dict[Remote, int] = {}
 
         build_output_properties = {}
 
@@ -485,6 +492,7 @@ class BisectorApi(recipe_api.RecipeApi):
                                 bucket_name=bucket_name,
                                 builder=builder,
                                 repos=repos,
+                                attempts=attempts,
                                 max_age_days=opts.max_age_days,
                                 num_builds=opts.num_builds,
                                 build_output_properties=build_output_properties,
