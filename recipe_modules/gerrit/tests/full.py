@@ -18,6 +18,11 @@ def RunSteps(api):
         api.gerrit.resolve_change(gerrit_changes[0])
 
     assert (
+        api.gerrit.host_basename("https://fuchsia-review.googlesource.com/fuchsia")
+        == "fuchsia"
+    )
+
+    assert (
         api.gerrit.host_from_remote_url("fuchsia.googlesource.com/foo")
         == "fuchsia-review.googlesource.com"
     )

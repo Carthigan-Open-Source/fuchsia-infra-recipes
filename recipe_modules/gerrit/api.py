@@ -22,6 +22,7 @@ class GerritApi(recipe_api.RecipeApi):
         return (
             host.rstrip("/")
             .removeprefix("https://")
+            .split("/")[0]
             .removesuffix(".googlesource.com")
             .removesuffix("-review")
         )
