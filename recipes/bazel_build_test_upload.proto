@@ -14,38 +14,41 @@ message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
 
+  // Optionally specify the root directory of the bazel project as a subdir of the checkout dir.
+  string project_dir = 2;
+
   // Options to pass to `bazel build`.
-  repeated string build_options = 2;
+  repeated string build_options = 3;
 
   // A single build target to pass to `bazel build` which uses the
   // fuchsia_builder_group() rule from fuchsia-infra-bazel-rules.git.
-  string build_target = 3;
+  string build_target = 4;
 
   // Name of the Swarming pool in which to schedule testing tasks.
   // If omitted, testing will be skipped for this repository.
-  string testing_pool = 4;
+  string testing_pool = 5;
 
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 5;
+  string gcs_bucket = 6;
 
   // Whether to sign artifacts.
-  bool sign_artifacts = 6;
+  bool sign_artifacts = 7;
 
   // FXT presubmit options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 7;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 8;
 
   // External presubmit options.
-  recipe_modules.fuchsia.presubmit_util.Options external_presubmit_options = 8;
+  recipe_modules.fuchsia.presubmit_util.Options external_presubmit_options = 9;
 
   // Upload options for MOS-TUF.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 9;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 10;
 
   // A default service account to attach to test tasks; used for shards that
   // do not specify one themselves.
-  string default_service_account = 10;
+  string default_service_account = 11;
 
   // Whether to upload artifacts to CIPD.
-  bool upload_to_cipd = 11;
+  bool upload_to_cipd = 12;
 }
 
 // Represents a collection of test and upload requests expected to be produced

@@ -107,16 +107,19 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     # do not have gcc on our bots so this will fail.
     env["BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN"] = "1"
 
+    project_dir = (
+        checkout_dir.joinpath(props.project_dir) if props.project_dir else checkout_dir
+    )
     build_dir = api.path.mkdtemp("build")
     output_user_root_dir = build_dir / "user_root"
-    with api.context(cwd=checkout_dir, env=env):
+    with api.context(cwd=project_dir, env=env):
         # Invoke well-known bootstrapping script which should install a pinned
         # version of Bazel from CIPD at tools/bazel.
         api.step(
             "bootstrap bazel",
-            [checkout_dir.joinpath("scripts", "bootstrap.sh")],
+            [project_dir.joinpath("scripts", "bootstrap.sh")],
         )
-        bazel_path = checkout_dir.joinpath("tools", "bazel")
+        bazel_path = project_dir.joinpath("tools", "bazel")
         # TODO(fxbug.dev/112403): Explicitly fetch dependencies first rather
         # than implicitly depending on `bazel build` to fetch dependencies.
         # Then, run `bazel build` in a sandbox.
@@ -156,7 +159,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
             ),
         )
         query_step.presentation.logs["stdout"] = query_step.stdout
-        builder_manifest_path = checkout_dir.joinpath(query_step.stdout.strip())
+        builder_manifest_path = project_dir.joinpath(query_step.stdout.strip())
         builder_manifest = api.file.read_proto(
             "read builder manifest",
             builder_manifest_path,
@@ -167,7 +170,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         if builder_manifest.testing_manifest and props.testing_pool:
             testing_manifest = api.file.read_proto(
                 f"read test manifest {builder_manifest.testing_manifest}",
-                checkout_dir / builder_manifest.testing_manifest,
+                project_dir / builder_manifest.testing_manifest,
                 TestManifest,
                 codec=api.proto.JSONPB,
             )
@@ -183,7 +186,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         gcs_manifests = [
             api.file.read_json(
                 f"read gcs manifest {gcs_manifest_path}",
-                checkout_dir / gcs_manifest_path,
+                project_dir / gcs_manifest_path,
             )
             for gcs_manifest_path in builder_manifest.gcs_manifests
         ]
@@ -201,7 +204,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
         cipd_manifests = [
             api.file.read_proto(
                 f"read cipd manifest {cipd_manifest_path}",
-                checkout_dir / cipd_manifest_path,
+                project_dir / cipd_manifest_path,
                 CIPDUploadManifest,
                 codec=api.proto.JSONPB,
             )
@@ -493,5 +496,45 @@ def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
         )
         + api.swarming_retry.collect_data(
             [api.swarming_retry.failed_task(name="group1", task_id=0)]
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("project_subdirectory", git_repo=default_remote)
+        + properties(
+            project_dir="a_subdir",
+            testing_pool="testpool",
+        )
+        + api.step_data(
+            "read builder manifest",
+            api.file.read_proto(
+                BuilderManifest(
+                    testing_manifest="test_manifest.json",
+                    cipd_manifests=["cipd_manifest.json"],
+                ),
+            ),
+        )
+        + api.step_data(
+            "read test manifest test_manifest.json",
+            api.file.read_proto(
+                TestManifest(
+                    root_dir="[START_DIR]/foo",
+                    test_groups=[
+                        TestManifest.TestGroup(
+                            name="group1",
+                            command=["run-tests", "--verbose"],
+                            exec_dir="path/to/exec/dir",
+                            scheduling_dimensions=[("foo", "bar")],
+                            # The first file should be ignored since its entire
+                            # directory is included.
+                            runfiles=["some/runtime/dep", "some/runtime"],
+                        )
+                    ],
+                )
+            ),
+        )
+        + api.step_data(
+            "read cipd manifest cipd_manifest.json",
+            cipd_manifest_data(),
         )
     )
