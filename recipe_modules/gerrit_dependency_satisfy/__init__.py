@@ -8,6 +8,7 @@ from .api import GerritDependencySatisfyApi as API
 
 DEPS = [
     "fuchsia/gerrit",
+    "fuchsia/gerrit_auto_submit",
     "fuchsia/git",
     "fuchsia/utils",
     "recipe_engine/change_verifier",

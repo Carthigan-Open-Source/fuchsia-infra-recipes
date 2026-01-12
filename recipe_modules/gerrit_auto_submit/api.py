@@ -221,7 +221,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self.m.step.empty("last attempt too recent, do not submit")
         return False
 
-    def _attempt_conflict_resolution(
+    def attempt_conflict_resolution(
         self,
         revision: str,
         change: Change,
@@ -250,6 +250,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 host=gerrit_host,
                 max_attempts=3,
                 timeout=GERRIT_TIMEOUT,
+                test_data=self.m.json.test_api.output({"mergeable": True}),
             ).json.output
         except self.m.step.StepFailure:  # pragma: no cover
             # If this query fails we shouldn't fail the entire
@@ -373,7 +374,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     presentation.step_text = "waiting for next retry"
                     continue
 
-                if not self._attempt_conflict_resolution(
+                if not self.attempt_conflict_resolution(
                     current_rev, change, gerrit_host, dry_run
                 ):
                     # If automatic merge conflict resolution fails, that means

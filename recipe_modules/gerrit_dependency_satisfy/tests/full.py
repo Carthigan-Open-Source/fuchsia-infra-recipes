@@ -208,6 +208,12 @@ def GenTests(api):
             ),
         )
 
+    def mergeable_test_data(change_id, mergeable, gerrit_host=None, iteration=None):
+        return api.override_step_data(
+            f"{get_step_prefix(gerrit_host, iteration)}.change {change_id}.get mergeable",
+            api.json.output({"mergeable": mergeable}),
+        )
+
     def get_dependency_status_test_data(
         gerrit_host,
         change_id,
@@ -562,6 +568,24 @@ def GenTests(api):
         + changes_submitted_together_test_data(
             "myProject~3965", gerrit_host="other", other_change_count=1
         )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+    )
+
+    yield (
+        api.test("test_atomic_changes_processing_with_merge_conflict")
+        + api.properties(dry_run=True)
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + mergeable_test_data("myProject~3965", mergeable=False, gerrit_host="other")
         + get_dependency_status_test_data(
             "other",
             "I12345",
