@@ -205,8 +205,11 @@ def RunSteps(api, props):
                 cipd_ref=cipd_ref,
                 without_cl=True,
             )
+
+    status = common_pb2.SUCCESS
     return RawResult(
-        summary_markdown=api.bisector.summary(""), status=common_pb2.SUCCESS
+        summary_markdown=api.bisector.summary("", status=status),
+        status=status,
     )
 
 

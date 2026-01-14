@@ -509,8 +509,12 @@ def build_and_run_tests_impl(
         )
 
     if spec.build.run_tests:
-        message = api.bisector.summary(api.testing.passed_test_msg(results_with_cl))
-        return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
+        status = common_pb2.SUCCESS
+        message = api.bisector.summary(
+            api.testing.passed_test_msg(results_with_cl),
+            status=status,
+        )
+        return RawResult(summary_markdown=message, status=status)
 
 
 def run_build_steps(

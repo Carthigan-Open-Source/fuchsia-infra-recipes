@@ -10,16 +10,34 @@ from collections.abc import Sequence
 from recipe_engine import recipe_test_api
 
 from PB.recipe_modules.fuchsia.bisector.options import Options
-from PB.recipe_modules.fuchsia.bisector.properties import InputProperties
+from PB.recipe_modules.fuchsia.bisector.properties import Commit, InputProperties
 
 
 class BisectorTestApi(recipe_test_api.RecipeTestApi):
     """Test API for bisector."""
 
-    def in_bisection(self, value: bool = True):
-        return self.m.properties(
-            **{"$fuchsia/bisector": InputProperties(enabled=value)},
+    def in_bisection(
+        self,
+        value: bool = True,
+        *,
+        passing_blamelist: Sequence[str] = (),
+        failing_blamelist: Sequence[str] = (),
+        remote: str = "https://pigweed.googlesource.com/pigweed/pigweed",
+    ):
+        def commit(shorthash: str):
+            fullhash = (shorthash * 40)[0:40]
+
+            return Commit(
+                hash=fullhash, author=f"user{shorthash}", first_line=f"add {shorthash}"
+            )
+
+        props = InputProperties(
+            enabled=value,
+            passing_blamelist=[commit(x) for x in passing_blamelist],
+            failing_blamelist=[commit(x) for x in failing_blamelist],
+            remote=remote,
         )
+        return self.m.properties(**{"$fuchsia/bisector": props})
 
     def not_in_bisection(self):
         return self.in_bisection(False)  # pragma: no cover

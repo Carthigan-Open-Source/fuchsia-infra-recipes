@@ -2020,6 +2020,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "2 tests passed, 2 tests skipped.\n\n**This build was launched by the bisector on an older commit.**"
+    "summaryMarkdown": "2 tests passed, 2 tests skipped.\n\n**This build was launched by the bisector on an older commit.**\n"
   }
 ]

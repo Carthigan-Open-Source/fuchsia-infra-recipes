@@ -5,7 +5,26 @@ syntax = "proto3";
 
 package recipe_modules.fuchsia.bisector;
 
+message Commit {
+  string hash = 1;
+  string author = 2;
+  string first_line = 3;
+}
+
 message InputProperties {
   // Set to true to expose to recipes that they are being launched by this module.
   bool enabled = 1;
+
+  // Full details about the commit the bisector is using to trigger the build.
+  string remote = 2;
+  string branch = 3;
+  string commit = 4;
+
+  // If this bisector-triggered build fails, then one of these commits is likely
+  // responsible for the failure. Should be a full URL.
+  repeated Commit failing_blamelist = 5;
+
+  // If this bisector-triggered build passes, then one of these commits is likely
+  // responsible for the original failure. Should be a full URL.
+  repeated Commit passing_blamelist = 6;
 }

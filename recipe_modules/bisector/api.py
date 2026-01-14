@@ -82,6 +82,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb
 from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.bisector import properties as properties_pb2
 from PB.recipe_modules.fuchsia.bisector.options import Options as BisectorOptions
+from PB.recipe_modules.fuchsia.bisector.properties import Commit, InputProperties
 
 
 @dataclasses.dataclass(frozen=True)
@@ -96,7 +97,8 @@ class Trigger:
     builder: str
     remote: str
     ref: str
-    commit: str
+    commit: Commit
+    bisector_properties: InputProperties
 
 
 @dataclasses.dataclass
@@ -108,17 +110,27 @@ class ProcessBuilderResult:
 @dataclasses.dataclass
 class AgeCommit:
     age: int
-    commit: str
+    commit: Commit
+
+    def vars(self) -> dict:
+        return {
+            "age": self.age,
+            "commit": jsonpb.MessageToDict(self.commit),
+        }
 
 
 class BisectorApi(recipe_api.RecipeApi):
-    enabled: bool
+    props: InputProperties
 
     def __init__(
         self, props: properties_pb2.InputProperties, *args: Any, **kwargs: Any
     ) -> None:
         super().__init__(*args, **kwargs)
-        self.enabled = props.enabled
+        self._props = props
+
+    @property
+    def enabled(self):
+        return self._props.enabled
 
     def include_bucket(self, props: BisectorOptions, bucket: str) -> bool:
         if (
@@ -264,7 +276,17 @@ class BisectorApi(recipe_api.RecipeApi):
                     self.m.time.sleep(2 * 60.0)
                 log = gitiles_log()
 
-            repos[remote] = [x["id"] for x in log]
+            repos[remote] = [
+                Commit(
+                    hash=x["id"],
+                    author=x.get("author", {}).get("email", "author@example.com"),
+                    first_line=x.get(
+                        "message",
+                        "unspecified-commit-message",
+                    ).split("\n")[0],
+                )
+                for x in log
+            ]
 
         statuses: dict[str, list[common_pb.Status]] = {}
         for build in status.builds:
@@ -284,32 +306,27 @@ class BisectorApi(recipe_api.RecipeApi):
         newest_passing: AgeCommit | None = None
         num_failed_builds = 0
         for i, commit in enumerate(repos[remote]):
-            if commit in passes:
+            if commit.hash in passes:
                 newest_passing = AgeCommit(i, commit)
                 break
-            if commit in failures:
+            if commit.hash in failures:
                 num_failed_builds += 1
                 if num_failed_builds >= failed_builds_threshold:
                     oldest_failure = AgeCommit(i, commit)
-
-        def _vars(obj):
-            if hasattr(obj, "__dict__"):
-                return vars(obj)
-            return obj
 
         if oldest_failure is None or newest_passing is None:
             pres = self.m.step.empty("no need to bisect").presentation
             pres.step_summary_text = repr(
                 dict(
-                    oldest_failure=_vars(oldest_failure),
-                    newest_passing=_vars(newest_passing),
+                    oldest_failure=oldest_failure.vars() if oldest_failure else None,
+                    newest_passing=newest_passing.vars() if newest_passing else None,
                 )
             )
             return result
 
         build_props = {
-            "newest_passing": _vars(newest_passing),
-            "oldest_failure": _vars(oldest_failure),
+            "newest_passing": newest_passing.vars() if newest_passing else None,
+            "oldest_failure": oldest_failure.vars() if oldest_failure else None,
             "attributed": False,
             "scheduling": False,
             "remote": remote.url,
@@ -318,20 +335,64 @@ class BisectorApi(recipe_api.RecipeApi):
         build_output_properties.setdefault(bucket_name, {})
         build_output_properties[bucket_name][builder.name] = build_props
 
-        i = oldest_failure.age + (newest_passing.age - oldest_failure.age) // 2
-        if i in (newest_passing.age, oldest_failure.age):
+        self.m.step.empty("newest passing").presentation.step_summary_text = repr(
+            newest_passing,
+        )
+        self.m.step.empty("oldest failing").presentation.step_summary_text = repr(
+            oldest_failure,
+        )
+
+        picked = oldest_failure.age + (newest_passing.age - oldest_failure.age) // 2
+        if picked in (newest_passing.age, oldest_failure.age):
             self.m.step.empty("already attributed")
             build_props["attributed"] = True
             pres = self.m.step.empty("props").presentation
             pres.properties["builders"] = build_output_properties
             return result
 
+        def commit_link(commit: Commit):
+            key = (
+                f"{commit.hash[0:7]} {commit.author.split('@')[0]} {commit.first_line}"
+            )
+            value = f"{remote.url}/+/{commit.hash}"
+            return {key: value}
+
         with self.m.step.nest("picked") as pres:
-            commit = repos[remote][i]
-            self.m.step.empty(str(i))
-            pres.logs[commit[0:7]] = f"{remote.url}/+/{commit}"
-            self.m.step.empty(commit)
-            build_props["picked"] = _vars(AgeCommit(i, commit))
+            commit = repos[remote][picked]
+            self.m.step.empty(str(picked))
+            pres.links.update(commit_link(commit))
+            build_props["picked"] = AgeCommit(picked, commit).vars()
+
+        failing_blamelist = [
+            repos[remote][i] for i in range(newest_passing.age - 1, picked - 1, -1)
+        ]
+        pres = self.m.step.empty("failing blamelist").presentation
+        pres.step_summary_text = (
+            "If this bisector-triggered build fails, then one of the commits below is "
+            "likely responsible for the failure."
+        )
+        for blame in failing_blamelist:
+            pres.links.update(commit_link(blame))
+
+        passing_blamelist = [
+            repos[remote][i] for i in range(picked - 1, oldest_failure.age - 1, -1)
+        ]
+        pres = self.m.step.empty("passing blamelist").presentation
+        pres.step_summary_text = (
+            "If this bisector-triggered build passes, then one of the commits below is "
+            "likely responsible for the failure."
+        )
+        for blame in passing_blamelist:
+            pres.links.update(commit_link(blame))
+
+        module_props = properties_pb2.InputProperties(
+            enabled=True,
+            remote=remote.url,
+            branch=remote.branch,
+            commit=commit.hash,
+            failing_blamelist=failing_blamelist,
+            passing_blamelist=passing_blamelist,
+        )
 
         build_props["already_scheduled"] = False
         for build in status.builds:
@@ -342,7 +403,7 @@ class BisectorApi(recipe_api.RecipeApi):
                     common_pb.STARTED,
                 )
                 and build.input.gitiles_commit
-                and build.input.gitiles_commit.id == commit
+                and build.input.gitiles_commit.id == commit.hash
             ):
                 self.m.step.empty("already scheduled")
                 build_props["already_scheduled"] = True
@@ -358,6 +419,7 @@ class BisectorApi(recipe_api.RecipeApi):
                 remote=remote.url,
                 ref=remote.branch,
                 commit=commit,
+                bisector_properties=module_props,
             )
         )
         build_props["scheduling"] = True
@@ -534,18 +596,14 @@ class BisectorApi(recipe_api.RecipeApi):
                             project=self.m.gerrit.project_from_remote_url(
                                 trigger.remote,
                             ),
-                            id=trigger.commit,
+                            id=trigger.commit.hash,
                             ref=f"refs/heads/{trigger.ref}",
                         ),
                         properties={
                             "$fuchsia/bisector": jsonpb.MessageToDict(
-                                properties_pb2.InputProperties(
-                                    # Signal to the launched build that it's being
-                                    # launched by this module.
-                                    enabled=True,
-                                ),
+                                trigger.bisector_properties,
                                 preserving_proto_field_name=True,
-                            )
+                            ),
                         },
                         tags=[
                             common_pb.StringPair(
@@ -653,7 +711,11 @@ class BisectorApi(recipe_api.RecipeApi):
                     status=common_pb.SUCCESS,
                 )
 
-    def summary(self, message: str) -> str:
+    def summary(
+        self,
+        message: str,
+        status: common_pb.Status = common_pb.SUCCESS,
+    ) -> str:
         """Add bisector info to the given message.
 
         This is intended to be called prior to passing an error message into a
@@ -669,16 +731,44 @@ class BisectorApi(recipe_api.RecipeApi):
         to tell people that those builds are out of commit order.
         """
         assert isinstance(message, str), f"wrong type: {type(message)}"
-        if self.enabled:
-            if message:
-                message += "\n\n"
+        if not self.enabled:
+            return message
+
+        result: list[str] = []
+        if message:
+            result.append(message)
+            result.append("")
+
+        result.append("**This build was launched by the bisector on an older commit.**")
+
+        def format_commit(commit: Commit) -> str:
             return (
-                message
-                + "**This build was launched by the bisector on an older commit.**"
+                f"[{commit.hash[0:7]}]({self._props.remote}/+/{commit.hash}) "
+                f"{commit.author.split('@')[0]} {commit.first_line}"
             )
-        return message
+
+        result.append("")
+        if status == common_pb.SUCCESS:
+            if len(self._props.passing_blamelist) == 1:
+                result.append("The commit responsible for the failure appears to be:")
+            elif len(self._props.passing_blamelist) > 1:
+                result.append("The commit responsible for the failure is likely among:")
+            for blame in self._props.passing_blamelist:
+                result.append(f"* {format_commit(blame)}")
+
+        else:
+            if len(self._props.failing_blamelist) == 1:
+                result.append("The commit responsible for the failure appears to be:")
+            elif len(self._props.failing_blamelist) > 1:
+                result.append("The commit responsible for the failure is likely among:")
+            for blame in self._props.failing_blamelist:
+                result.append(f"* {format_commit(blame)}")
+
+        return "\n".join(result)
 
     def wrap_exception(self, exc: recipe_api.StepFailure) -> recipe_api.StepFailure:
         """Append a bisector summary to the end of an exception's text."""
-        exc.reason = self.summary(exc.reason)
+        # FAILURE may not be the correct status but all that matters is that it's not
+        # SUCCESS.
+        exc.reason = self.summary(exc.reason, status=common_pb.FAILURE)
         return exc

@@ -27,17 +27,10 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/luci_config",
     "recipe_engine/properties",
-    "recipe_engine/step",
 ]
 
 
 def RunSteps(api: recipe_api.RecipeApi, props: InputProperties):
-    try:
-        raise api.bisector.wrap_exception(api.step.StepFailure("foo"))
-    except api.step.StepFailure:
-        pass
-
-    api.step.empty(api.bisector.summary("build passed."))
     return api.bisector(props.bisector_options)
 
 
@@ -243,11 +236,6 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
         return (
             api.properties(bisector_options=api.bisector.options(**kwargs))
             + api.bisector.in_bisection()
-            + api.post_check(
-                post_process.MustRun,
-                "build passed.\n\n**This build was launched by the bisector on an older "
-                "commit.**",
-            )
         )
 
     yield (
