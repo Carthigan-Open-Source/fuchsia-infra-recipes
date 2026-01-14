@@ -151,7 +151,7 @@ def RunSteps(api, props):
                 build_fuchsia_future.cancel()
                 with api.step.nest("all tests passed") as presentation:
                     presentation.properties["all_tests_passed_on_reused_subbuild"] = (
-                        "true"
+                        True
                     )
                 build_url = f"https://ci.chromium.org/b/{output_build.id}"
                 return RawResult(
@@ -197,7 +197,7 @@ def get_reusable_child_build_id(api) -> int | None:
             or potential_child_build_to_reuse.status != common_pb2.Status.SUCCESS
         ):
             return None
-        presentation.properties["reused_subbuild"] = "true"
+        presentation.properties["reused_subbuild"] = True
         presentation.properties["retried_build_id"] = str(previous_build.id)
         return id_of_potential_child_build_to_reuse
 

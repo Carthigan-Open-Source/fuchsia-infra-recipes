@@ -79,7 +79,7 @@
     "name": "check if building fuchsia can be skipped",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@retried_build_id@\"8945511751514863182\"@@@",
-      "@@@SET_BUILD_PROPERTY@reused_subbuild@\"true\"@@@"
+      "@@@SET_BUILD_PROPERTY@reused_subbuild@true@@@"
     ]
   },
   {
