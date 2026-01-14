@@ -1398,7 +1398,7 @@
       "git",
       "rev-list",
       "--count",
-      "HEAD"
+      "abc123"
     ],
     "cwd": "[CACHE]/incremental/integration",
     "env": {

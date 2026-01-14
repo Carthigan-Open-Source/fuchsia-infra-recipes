@@ -312,7 +312,7 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
     def _integration_revision_count(self):
         with self._api.context(cwd=self._root_dir / "integration"):
             return self._api.git.rev_list_count(
-                "HEAD",
+                self.integration_revision,
                 step_name="get integration revision count",
                 test_data="1",
             )
@@ -366,10 +366,9 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
                 subpath=self._api.path.basename(self.snapshot_file),
                 namespace=namespace,
             )
-            with self._api.context(cwd=self._root_dir / "integration"):
-                presentation.properties[REVISION_COUNT_PROPERTY] = (
-                    self._integration_revision_count
-                )
+            presentation.properties[REVISION_COUNT_PROPERTY] = (
+                self._integration_revision_count
+            )
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 

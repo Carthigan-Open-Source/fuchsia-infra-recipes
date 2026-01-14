@@ -958,7 +958,7 @@
       "git",
       "rev-list",
       "--count",
-      "HEAD"
+      ""
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "env": {
