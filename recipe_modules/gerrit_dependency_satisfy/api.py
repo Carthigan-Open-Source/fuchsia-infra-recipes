@@ -144,8 +144,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 "-label:Dependencies-Satisfied+1",
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to
-                # ensure that we can pick up CLs whose CLs took a long time to
-                # submit.
+                # ensure that we can pick up CLs whose dependencies took a long
+                # time to submit.
                 "-age:30d",
             ]
         )
@@ -258,6 +258,16 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         for change in atomic_set:
             details = change.details
             gerrit_host = change.host
+
+            # We filter out WIP changes when searching for eligible changes, but
+            # not when gathering atomic dependencies, so check for WIP deps
+            # here.
+            #
+            # Note that the `work_in_progress` field is omitted from responses
+            # for non-WIP changes.
+            if details.get("work_in_progress"):
+                self.m.step.empty("work in progress")
+                return False
 
             # Check submission requirements are satisfied except Dependencies-Satisfied. The name of
             # the requirements needs to be kept in sync with submit-requirement entry in Gerrit

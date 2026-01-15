@@ -223,6 +223,7 @@ def GenTests(api):
         iteration=None,
         auto_submit=True,
         depends_on=(),
+        work_in_progress=False,
         submit_requirements_satisfied=True,
         num_changes=1,
     ):
@@ -249,6 +250,11 @@ def GenTests(api):
             if auto_submit
             else {"Fuchsia-Auto-Submit": {}}
         )
+
+        wip_kwargs = {}
+        if work_in_progress:
+            # `work_in_progress` is only set if True.
+            wip_kwargs["work_in_progress"] = True
 
         changes = [
             {
@@ -288,6 +294,7 @@ def GenTests(api):
                     },
                 ],
                 "labels": auto_submit_label,
+                **wip_kwargs,
             }
         ] * num_changes
 
@@ -556,6 +563,23 @@ def GenTests(api):
             depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
             submitted=False,
             submit_requirements_satisfied=False,
+        )
+    )
+
+    yield (
+        api.test("test_atomic_changes_processing_wip")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            work_in_progress=True,
         )
     )
 
