@@ -1666,7 +1666,7 @@
       "cp",
       "-n",
       "[CLEANUP]/610_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1684,7 +1684,7 @@
     "name": "launch/collect.0.process results.fuchsia-0000.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0000/610/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
+      "@@@STEP_LINK@fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip@@@"
     ]
   },
   {
@@ -1727,7 +1727,7 @@
       "--tag",
       "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -1828,7 +1828,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip@@@"
     ]
   },
   {

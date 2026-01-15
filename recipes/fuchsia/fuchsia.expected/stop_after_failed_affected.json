@@ -1669,7 +1669,7 @@
       "cp",
       "-n",
       "[CLEANUP]/500_tmp_2/test_results/snapshot.zip",
-      "gs://gcs-bucket/builds/8945511751514863184/affected:Shard1/500/snapshot.zip"
+      "gs://gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/500/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1687,7 +1687,7 @@
     "name": "launch/collect.0.process results.affected:Shard1.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@affected:Shard1/500/snapshot.zip@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/affected%3AShard1/500/snapshot.zip@@@"
+      "@@@STEP_LINK@d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/500/snapshot.zip@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/500/snapshot.zip@@@"
     ]
   },
   {
@@ -2639,7 +2639,7 @@
       "cp",
       "-n",
       "[CLEANUP]/501_tmp_2/test_results/snapshot.zip",
-      "gs://gcs-bucket/builds/8945511751514863184/affected:Shard1/501/snapshot.zip"
+      "gs://gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/501/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2657,7 +2657,7 @@
     "name": "launch/collect.1.process results.affected:Shard1.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@affected:Shard1/501/snapshot.zip@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/affected%3AShard1/501/snapshot.zip@@@"
+      "@@@STEP_LINK@d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/501/snapshot.zip@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/501/snapshot.zip@@@"
     ]
   },
   {
@@ -2700,7 +2700,7 @@
       "--tag",
       "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/affected%253AShard1/501/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/501/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -2852,7 +2852,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=500@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/affected%253AShard1/500/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/500/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2914,7 +2914,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=501@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/affected%253AShard1/501/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/d95c915e934eae69bd82a9bb897e59ee576c48300c2cd19e521172c408ca5916/501/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

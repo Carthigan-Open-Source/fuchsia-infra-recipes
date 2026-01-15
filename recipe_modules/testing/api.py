@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import collections
+import hashlib
 
 import attr
 
@@ -354,10 +355,13 @@ class FuchsiaTestResults:
         self._api.path.mock_add_paths(snapshot_path)
         if not self._api.path.exists(snapshot_path):  # pragma: no cover
             return
+        # Hash the shard name to reduce the length of long shard names. The max
+        # size for the snapshot link is 256 bytes.
+        hashed_shard_name = hashlib.sha256(self.shard_name.encode()).hexdigest()
         snapshot_gcs_path = "/".join(
             [
                 # Namespace to avoid collision across shards and attempts.
-                self.shard_name,
+                hashed_shard_name,
                 self.swarming_task_id,
                 self._api.testing_requests.SNAPSHOT_NAME,
             ]

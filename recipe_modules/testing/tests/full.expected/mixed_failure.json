@@ -3148,7 +3148,7 @@
       "cp",
       "-n",
       "[CLEANUP]/610_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3166,7 +3166,7 @@
     "name": "launch/collect.0.process results.fuchsia-0000.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0000/610/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
+      "@@@STEP_LINK@fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip@@@"
     ]
   },
   {
@@ -3209,7 +3209,7 @@
       "--tag",
       "cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -3948,7 +3948,7 @@
       "cp",
       "-n",
       "[CLEANUP]/710_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/710/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3966,7 +3966,7 @@
     "name": "launch/collect.0.process results.fuchsia-0001.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0001/710/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip@@@"
+      "@@@STEP_LINK@7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/710/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/710/snapshot.zip@@@"
     ]
   },
   {
@@ -4011,7 +4011,7 @@
       "--tag",
       "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/710/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -4330,7 +4330,7 @@
       "cp",
       "-n",
       "[CLEANUP]/810_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4348,7 +4348,7 @@
     "name": "launch/collect.0.process results.fuchsia-0002.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0002/810/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip@@@"
+      "@@@STEP_LINK@59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@@@"
     ]
   },
   {
@@ -5062,7 +5062,7 @@
       "cp",
       "-n",
       "[CLEANUP]/910_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/910/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5080,7 +5080,7 @@
     "name": "launch/collect.0.process results.fuchsia-0003.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0003/910/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@"
+      "@@@STEP_LINK@1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/910/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/910/snapshot.zip@@@"
     ]
   },
   {
@@ -5125,7 +5125,7 @@
       "--tag",
       "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/910/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -5864,7 +5864,7 @@
       "cp",
       "-n",
       "[CLEANUP]/1010_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1010/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5882,7 +5882,7 @@
     "name": "launch/collect.0.process results.fuchsia-0004.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0004/1010/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@"
+      "@@@STEP_LINK@e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1010/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1010/snapshot.zip@@@"
     ]
   },
   {
@@ -5927,7 +5927,7 @@
       "--tag",
       "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1010/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -7866,7 +7866,7 @@
       "cp",
       "-n",
       "[CLEANUP]/711_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/711/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7884,7 +7884,7 @@
     "name": "launch/collect.1.process results.fuchsia-0001.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0001/711/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip@@@"
+      "@@@STEP_LINK@7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/711/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/711/snapshot.zip@@@"
     ]
   },
   {
@@ -7929,7 +7929,7 @@
       "--tag",
       "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/711/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -8248,7 +8248,7 @@
       "cp",
       "-n",
       "[CLEANUP]/811_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/811/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -8266,7 +8266,7 @@
     "name": "launch/collect.1.process results.fuchsia-0002.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0002/811/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip@@@"
+      "@@@STEP_LINK@59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/811/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/811/snapshot.zip@@@"
     ]
   },
   {
@@ -8804,7 +8804,7 @@
       "cp",
       "-n",
       "[CLEANUP]/911_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/911/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -8822,7 +8822,7 @@
     "name": "launch/collect.1.process results.fuchsia-0003.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0003/911/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
+      "@@@STEP_LINK@1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/911/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/911/snapshot.zip@@@"
     ]
   },
   {
@@ -8867,7 +8867,7 @@
       "--tag",
       "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/911/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -9430,7 +9430,7 @@
       "cp",
       "-n",
       "[CLEANUP]/1011_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip"
+      "gs://fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1011/snapshot.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -9448,7 +9448,7 @@
     "name": "launch/collect.1.process results.fuchsia-0004.upload snapshot.zip to GCS",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@fuchsia-0004/1011/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
+      "@@@STEP_LINK@e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1011/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1011/snapshot.zip@@@"
     ]
   },
   {
@@ -9493,7 +9493,7 @@
       "--tag",
       "controller_logs:http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z",
       "--tag",
-      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip",
+      "fsv_snapshot:http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1011/snapshot.zip",
       "--invocation-artifact",
       "infra_and_test_std_and_klog.txt",
       "--invocation-artifact",
@@ -9640,7 +9640,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fd647427bb919414e3aeda105e6a2d0d63415eb9a4286edc720eaf6ab57087f6/610/snapshot.zip@@@"
     ]
   },
   {
@@ -9712,7 +9712,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/910/snapshot.zip@@@"
     ]
   },
   {
@@ -9793,7 +9793,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/911/snapshot.zip@@@"
     ]
   },
   {
@@ -9865,7 +9865,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1010/snapshot.zip@@@"
     ]
   },
   {
@@ -9946,7 +9946,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1011/snapshot.zip@@@"
     ]
   },
   {
@@ -10025,7 +10025,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/910/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -10109,7 +10109,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/1ca445a0f468d880d90234054ef62af174375e644efa668c2f4ac6d6f3da3df2/911/snapshot.zip@@@"
     ]
   },
   {
@@ -10181,7 +10181,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1010/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1010/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -10265,7 +10265,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0004/1011/snapshot.zip@@@"
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/e7163ae2ab1391b4c635232a5f3d594871302947346d1c43fc4a01ced7ef7b30/1011/snapshot.zip@@@"
     ]
   },
   {
@@ -10346,7 +10346,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/710/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -10431,7 +10431,7 @@
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@controller logs@http://go/fxif-klog/prod/abcd/2025-04-23T19:13:55.431522Z/2025-04-23T20:01:13.072079Z@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/7b26f9c0388b61432b33fc7c1147df8034c9b0af5cfea852804a5e37ebf989af/711/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -10487,7 +10487,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/810/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -10515,7 +10515,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
-      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811/snapshot.zip@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https%3A//storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/811/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
