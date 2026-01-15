@@ -369,7 +369,7 @@ class BisectorApi(recipe_api.RecipeApi):
         pres = self.m.step.empty("failing blamelist").presentation
         pres.step_summary_text = (
             "If this bisector-triggered build fails, then one of the commits below is "
-            "likely responsible for the failure."
+            "likely responsible for the original failure."
         )
         for blame in failing_blamelist:
             pres.links.update(commit_link(blame))
@@ -380,7 +380,7 @@ class BisectorApi(recipe_api.RecipeApi):
         pres = self.m.step.empty("passing blamelist").presentation
         pres.step_summary_text = (
             "If this bisector-triggered build passes, then one of the commits below is "
-            "likely responsible for the failure."
+            "likely responsible for the original failure."
         )
         for blame in passing_blamelist:
             pres.links.update(commit_link(blame))
@@ -750,17 +750,25 @@ class BisectorApi(recipe_api.RecipeApi):
         result.append("")
         if status == common_pb.SUCCESS:
             if len(self._props.passing_blamelist) == 1:
-                result.append("The commit responsible for the failure appears to be:")
+                result.append(
+                    "The commit responsible for the original failure appears to be:"
+                )
             elif len(self._props.passing_blamelist) > 1:
-                result.append("The commit responsible for the failure is likely among:")
+                result.append(
+                    "The commit responsible for the original failure is likely among:"
+                )
             for blame in self._props.passing_blamelist:
                 result.append(f"* {format_commit(blame)}")
 
         else:
             if len(self._props.failing_blamelist) == 1:
-                result.append("The commit responsible for the failure appears to be:")
+                result.append(
+                    "The commit responsible for the original failure appears to be:"
+                )
             elif len(self._props.failing_blamelist) > 1:
-                result.append("The commit responsible for the failure is likely among:")
+                result.append(
+                    "The commit responsible for the original failure is likely among:"
+                )
             for blame in self._props.failing_blamelist:
                 result.append(f"* {format_commit(blame)}")
 
