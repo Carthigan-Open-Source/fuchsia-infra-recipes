@@ -311,6 +311,7 @@ def generate_env(args):
             if gn_arch == "riscv64" or gn_arch == "arm64"
             else ""
         )
+        fixed_x18 = "-Zfixed-x18" if gn_arch == "arm64" else ""
 
         env["AR_%s" % triple_lower] = clang_tool(
             args, "llvm-ar", mode="env", triple=triple_lower
@@ -349,6 +350,8 @@ def generate_env(args):
                 "-Cforce-unwind-tables=yes",
                 # we need to enable SCS if we're on an arch that supports it.
                 shadow_stack_flag,
+                # Aarch64 also needs to set fixed-x18 for SCS.
+                fixed_x18,
             ]
         )
 
