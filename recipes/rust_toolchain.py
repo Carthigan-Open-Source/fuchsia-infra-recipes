@@ -1218,7 +1218,7 @@ def run_tests(
 
         # Getting target rustc flags...
         target_env = f"CARGO_TARGET_{target.upper().replace('-', '_')}_RUSTFLAGS"
-        env_target_flags = env[target_env].split(" ")
+        env_target_flags = env[target_env].strip().split(" ")
 
         target_flags = ["-Zpanic-abort-tests"]
         for env_target_flag in env_target_flags:
