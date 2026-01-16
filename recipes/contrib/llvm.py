@@ -137,6 +137,12 @@ DEFAULT_COMPONENTS = [
     "LLVMX86Info",
 ]
 
+FUCHSIA_COMPONENTS_DROP_LIST = [
+    "LLVMDebugInfoDWARFLowLevel",
+    "LLVMFrontendAtomic",
+    "LLVMFrontendDirective",
+]
+
 PROPERTIES = InputProperties
 
 FUCHSIA_REPO = "fuchsia.googlesource.com"
@@ -149,6 +155,17 @@ FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
 def RunSteps(api, props):
     props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"
+
+    host_platform = api.platform_util.host
+    target_platform = api.platform_util.platform(
+        props.platform or host_platform.platform
+    )
+
+    if target_platform.is_fuchsia:
+        for item in FUCHSIA_COMPONENTS_DROP_LIST:
+            if item in DEFAULT_COMPONENTS:
+                DEFAULT_COMPONENTS.remove(item)
+
     if not props.components:
         props.components.extend(DEFAULT_COMPONENTS)
 
@@ -163,9 +180,6 @@ def RunSteps(api, props):
         remote_build_context = contextlib.nullcontext()
 
     host_platform = api.platform_util.host
-    target_platform = api.platform_util.platform(
-        props.platform or host_platform.platform
-    )
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
