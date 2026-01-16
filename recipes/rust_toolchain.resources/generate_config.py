@@ -306,12 +306,6 @@ def generate_env(args):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         clang_target = target.replace("riscv64gc", "riscv64")
-        shadow_stack_flag = (
-            "-Zsanitizer=shadow-call-stack"
-            if gn_arch == "riscv64" or gn_arch == "arm64"
-            else ""
-        )
-        fixed_x18 = "-Zfixed-x18" if gn_arch == "arm64" else ""
 
         env["AR_%s" % triple_lower] = clang_tool(
             args, "llvm-ar", mode="env", triple=triple_lower
@@ -340,20 +334,26 @@ def generate_env(args):
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(
             args, "llvm-ar", mode="env", triple=triple_lower
         )
-        env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            [
-                "-Clink-arg=--sysroot=%s"
-                % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
-                "-Lnative=%s/lib" % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
-                "-Lnative=%s" % path.join(args.sdk_dir, "arch", gn_arch, "lib"),
-                "-Cpanic=abort",
-                "-Cforce-unwind-tables=yes",
-                # we need to enable SCS if we're on an arch that supports it.
-                shadow_stack_flag,
-                # Aarch64 also needs to set fixed-x18 for SCS.
-                fixed_x18,
-            ]
-        )
+
+        # Some arguments may not be need, which will break the command line
+        # if they are empty strings. So make the args list and append as needed.
+        args_list = [
+            "-Clink-arg=--sysroot=%s"
+            % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
+            "-Lnative=%s/lib" % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
+            "-Lnative=%s" % path.join(args.sdk_dir, "arch", gn_arch, "lib"),
+            "-Cpanic=abort",
+            "-Cforce-unwind-tables=yes",
+        ]
+
+        # We need to enable SCS if we're on an arch that supports it.
+        if gn_arch == "riscv64" or gn_arch == "arm64":
+            args_list.append("-Zsanitizer=shadow-call-stack")
+        # Aarch64 also needs to set fixed-x18 for SCS.
+        if gn_arch == "arm64":
+            args_list.append("-Zfixed-x18")
+
+        env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(args_list)
 
     target_sysroots = {
         "aarch64-unknown-linux-gnu": args.linux_arm64_sysroot or args.linux_sysroot,
