@@ -87,6 +87,8 @@ def GenTests(api):
         )
     )
 
+    yield test("many") + api.gitiles.log("log foobar", "A", add_change_id=True, n=150)
+
     # If the currently pinned revision and HEAD are not equal, but the gitiles
     # log between them is empty, that probably means that the currently pinned
     # revision is actually *ahead* of HEAD, according to `gitiles log`. This

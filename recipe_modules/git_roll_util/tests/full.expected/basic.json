@@ -404,7 +404,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers for foobar.change details for 3e30158",
+    "name": "get gerrit change numbers for foobar.change details for 3e30158:https://foobaz.googlesource.com/test_repo/+/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -443,7 +443,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers for foobar.change details for 3380b83",
+    "name": "get gerrit change numbers for foobar.change details for 3380b83:https://foobaz.googlesource.com/test_repo/+/3380b83c11e029b7291c83c44e7b1ce09d465fd1",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -482,7 +482,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers for foobar.change details for 363caa9",
+    "name": "get gerrit change numbers for foobar.change details for 363caa9:https://foobaz.googlesource.com/test_repo/+/363caa907186de786cb5292cd1ab7245da954815",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

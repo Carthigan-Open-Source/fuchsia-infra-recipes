@@ -82,9 +82,10 @@ FILTER_TAGS = [
 
 @dataclasses.dataclass
 class Commit:
+    _api: recipe_api.RecipeApi
     hash: str
     message: str
-    gerrit_host: str | None = None  # E.g., "fuchsia".
+    gerrit_host: str | None = None
     project: str | None = None
     number: int | None = None
     author: git_api.Account | None = None
@@ -97,11 +98,21 @@ class Commit:
         return f"https://{self.gerrit_host}{project_part}{self.number}"
 
     @property
+    def gitiles_url(self) -> str | None:
+        if not self.gerrit_host or not self.project:
+            return None  # pragma: no cover
+        gerrit_name = self._api.gerrit.host_basename(self.gerrit_host)
+        project = self.project.lstrip("/")
+        return f"https://{gerrit_name}.googlesource.com/{project}/+/{self.hash}"
+
+    @property
     def label(self) -> str:
-        """Short version of the hash, maybe with the change URL."""
+        """Short version of the hash, maybe with a URL."""
         if url := self.gerrit_url:
             return f"{self.hash[:7]}:{url}"
-        return self.hash[:7]
+        if url := self.gitiles_url:
+            return f"{self.hash[:7]}:{url}"
+        return self.hash[:7]  # pragma: no cover
 
     @property
     def first_line(self) -> str:
@@ -297,31 +308,41 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             found_change_number = False
             for i, commit in enumerate(log):
                 cmt = Commit(
+                    _api=self.m,
                     hash=commit["id"],
                     message=commit["message"],
                     author=commit["author"],
+                    project=urlparse(repo_url).path,
+                    gerrit_host=gerrit_host,
                 )
                 roll.commits.append(cmt)
 
-                # Stop attempting to get a change number if we've seen 10 commits
-                # and none of them had change numbers. In that case, we're probably
-                # rolling a repository that doesn't use Gerrit.
-                if gerrit_host and (i < 10 or found_change_number):
-                    cmt.gerrit_host = gerrit_host
-                    step = self.m.gerrit.change_details(
-                        f"change details for {cmt.label}",
-                        commit["id"],
-                        host=gerrit_host,
-                        test_data=self.m.json.test_api.output({"_number": 12345}),
-                        ok_ret=(0, 1),
-                        max_attempts=2,
-                    )
-                    if step.retcode == 0:
-                        change = step.json.output
-                        # url.path contains a leading '/'.
-                        cmt.project = urlparse(repo_url).path
-                        cmt.number = change["_number"]
-                        found_change_number = True
+                if not gerrit_host:
+                    pass  # pragma: no cover
+
+                # If there are more than 100 commits to be rolled then link to gitiles
+                # instead of to gerrit so we don't need to look up change numbers. (The
+                # gitiles link is the fallback so there's no need for gitiles-specific
+                # code here.)
+                elif len(log) < 100:
+                    # Stop attempting to get a change number if we've seen 10 commits
+                    # and none of them had change numbers. In that case, we're probably
+                    # rolling a repository that doesn't use Gerrit.
+                    if i < 10 or found_change_number:
+                        cmt.gerrit_host = gerrit_host
+                        step = self.m.gerrit.change_details(
+                            f"change details for {cmt.label}",
+                            commit["id"],
+                            host=gerrit_host,
+                            test_data=self.m.json.test_api.output({"_number": 12345}),
+                            ok_ret=(0, 1),
+                            max_attempts=2,
+                        )
+                        if step.retcode == 0:
+                            change = step.json.output
+                            cmt.project = urlparse(repo_url).path
+                            cmt.number = change["_number"]
+                            found_change_number = True
 
                 commit_lines.append(cmt.oneline())
 

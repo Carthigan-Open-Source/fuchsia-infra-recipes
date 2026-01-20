@@ -348,7 +348,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get gerrit change numbers for foobar.change details for 3e30158",
+    "name": "get gerrit change numbers for foobar.change details for 3e30158:https://foobaz.googlesource.com/test_repo/+/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
