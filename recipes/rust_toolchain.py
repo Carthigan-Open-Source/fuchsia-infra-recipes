@@ -674,10 +674,12 @@ def pgo_optimize_rustc(
                     f"-Lnative={pgo_dirs.sdk_dir}/arch/{gn_arch}/sysroot/lib",
                     f"-Lnative={pgo_dirs.sdk_dir}/arch/{gn_arch}/lib",
                     "-Cpanic=abort",
-                    "-Zsanitizer=shadow-call-stack"
-                    if gn_arch == "riscv64" or gn_arch == "arm64"
-                    else "",
                 ]
+                # Ensure we pass the right ABI flags to `rustc` for SCS.
+                if gn_arch == "riscv64" or gn_arch == "arm64":
+                    fuchsia_link_flags.append("-Zsanitizer=shadow-call-stack")
+                if gn_arch == "arm64":
+                    fuchsia_link_flags.append("-Zfixed-x18")
                 profile_env["RUSTFLAGS"] = " ".join(fuchsia_link_flags)
 
                 profile_rustc(
