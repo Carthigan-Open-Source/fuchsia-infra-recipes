@@ -191,6 +191,11 @@ def RunSteps(api, props):
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
 
+    if target_platform.is_fuchsia:
+        sdk_version = get_fuchsia_sdk_version_from_cipd(
+            api, "fuchsia/sdk/core/linux-amd64", "latest"
+        )
+
     staging_dir = api.path.start_dir / "staging"
     pkg_dir = staging_dir / "root"
     api.file.ensure_directory("create pkg root dir", pkg_dir)
@@ -443,13 +448,44 @@ def RunSteps(api, props):
     api.cas_util.upload(pkg_dir)
 
     if props.upload_package:
-        api.cipd_util.upload_package(
-            f"fuchsia/third_party/llvm/{target_platform.platform}",
-            pkg_dir,
-            search_tag={"git_revision": revision},
-            repository=props.remote,
-            metadata=[("version", llvm_version)],
-        )
+        if target_platform.is_fuchsia:
+            # When building LLVM library for Fuchsia, instead of just
+            # tagging the LLVM CIPD package with LLVM revision, we add
+            # an additional SDK version string at the back of the LLVM
+            # revision string. The version string came from the "version:nnn"
+            # tag from the Fuchsia SDK CIPD package, which is corresponds to a
+            # release/nnn tag in (public) fuchsia integration.git (and thus
+            # is equivalent to recording the git_revision tag from the SDK
+            # package, which is the commit ID for that tag). This version
+            # string is technically less secure than a git commit hash or
+            # CIPD instance ID because they can be changed. However, this
+            # solution have better readability.
+            api.cipd_util.upload_package(
+                f"fuchsia/third_party/llvm/{target_platform.platform}",
+                pkg_dir,
+                search_tag={"git_revision": f"{revision},{sdk_version}"},
+                repository=props.remote,
+                metadata=[
+                    ("version", llvm_version),
+                    ("fuchsia_sdk_version", sdk_version),
+                ],
+            )
+        else:
+            api.cipd_util.upload_package(
+                f"fuchsia/third_party/llvm/{target_platform.platform}",
+                pkg_dir,
+                search_tag={"git_revision": revision},
+                repository=props.remote,
+                metadata=[("version", llvm_version)],
+            )
+
+
+def get_fuchsia_sdk_version_from_cipd(api, sdk_pkg, sdk_ref):
+    instance = api.cipd.describe(sdk_pkg, sdk_ref)
+    for entry in instance.tags:
+        if entry.tag.startswith("version:"):
+            return entry.tag[len("version:") :]
+    raise api.step.InfraFailure("Fuchsia SDK version not found")  # pragma: no cover
 
 
 @contextlib.contextmanager
@@ -567,6 +603,17 @@ def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()
 
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
+
+    def cipd_describe(package: str, version, tag: str):
+        return api.step_data(
+            f"cipd describe {package}",
+            api.cipd.example_describe(
+                package,
+                version,
+                test_data_tags=(tag,),
+            ),
+        )
+
     for platform in PLATFORMS:
         host_os = "mac" if platform.startswith("mac") else "linux"
         if platform.startswith("fuchsia"):
@@ -587,6 +634,11 @@ def GenTests(api):
                     "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
                 )
                 + api.step_data("run unit tests", retcode=1)
+                + cipd_describe(
+                    package="fuchsia/sdk/core/linux-amd64",
+                    version="git_revisions:" + "a" * 40,
+                    tag="version:30.0",
+                )
             )
         else:
             yield (
