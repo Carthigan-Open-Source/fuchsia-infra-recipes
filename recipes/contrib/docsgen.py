@@ -32,10 +32,13 @@ def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
+        use_incremental_cache=props.incremental_build,
     )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=props.fint_params_path
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
+        incremental=props.incremental_build,
     )
 
     with api.step.nest("checkout reference-docs"):
