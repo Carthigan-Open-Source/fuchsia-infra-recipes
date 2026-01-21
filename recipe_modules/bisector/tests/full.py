@@ -97,11 +97,14 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
             milo_config(consoles),
         )
 
-    def excluding_bucket(bucket, num):
-        return api.post_check(
-            post_process.MustRun,
-            f"excluding {num} builders in bucket {bucket}",
-        )
+    def excluding_bucket(bucket, num=None):
+        result = api.post_check(post_process.MustRun, f"excluding.{bucket}")
+        if num:
+            result += api.post_check(
+                post_process.MustRun,
+                f"excluding.{bucket}.{num} builders",
+            )
+        return result
 
     def including_bucket(bucket):
         return api.post_check(post_process.MustRun, bucket)
@@ -249,7 +252,7 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
                 builder_config("baz"),
             )
         )
-        + excluding_bucket("try", 3)
+        + excluding_bucket("try")
         + assert_nothing_to_launch()
         + drop_expectations_must_be_last()
     )

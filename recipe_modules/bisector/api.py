@@ -63,6 +63,7 @@ Assumptions and Limitations:
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import datetime
 import fnmatch
@@ -472,18 +473,25 @@ class BisectorApi(recipe_api.RecipeApi):
         bb_cfg: bb_pb.BuildbucketCfg,
     ) -> dict[str, list[tuple[str, bb_pb.BuilderConfig]]]:
         builder_groups = {}
-        for bucket in bb_cfg.buckets:
-            if not self.include_bucket(opts, bucket.name):
-                if bucket.swarming.builders:
-                    self.m.step(
-                        f"excluding {len(bucket.swarming.builders)} "
-                        f"builders in bucket {bucket.name}",
-                        None,
-                    )
-                continue
-            builder_groups[bucket.name] = [
-                (bucket.name, builder) for builder in bucket.swarming.builders
-            ]
+        excluding = False
+        with contextlib.ExitStack() as stack:
+            for bucket in bb_cfg.buckets:
+                if not self.include_bucket(opts, bucket.name):
+                    if bucket.swarming.builders:
+                        if not excluding:
+                            excluding = True
+                            stack.enter_context(self.m.step.nest("excluding"))
+
+                        with self.m.step.nest(bucket.name):
+                            self.m.step.empty(
+                                f"{len(bucket.swarming.builders)} builders",
+                            )
+
+                else:
+                    builder_groups[bucket.name] = [
+                        (bucket.name, builder) for builder in bucket.swarming.builders
+                    ]
+
         return builder_groups
 
     def __call__(self, opts: BisectorOptions):
