@@ -4,7 +4,7 @@
     "name": "checkout sso://foo/other-integration",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"man\", \"manifest_project\": \"other-integration\", \"manifest_remote\": \"sso://foo/other-integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"attributes\": [], \"base_manifest_revision\": \"h3ll0\", \"manifest\": \"man\", \"manifest_project\": \"other-integration\", \"manifest_remote\": \"sso://foo/other-integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -356,7 +356,7 @@
     "name": "checkout sso://foo/integration",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"man\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://foo/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"attributes\": [], \"base_manifest_revision\": \"h3ll0\", \"manifest\": \"man\", \"manifest_project\": \"integration\", \"manifest_remote\": \"sso://foo/integration\", \"patches\": []}@@@"
     ]
   },
   {

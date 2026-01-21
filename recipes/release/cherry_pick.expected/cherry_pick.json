@@ -38,7 +38,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"bar-manifest\", \"manifest_project\": \"bar-integration\", \"manifest_remote\": \"sso://fuchsia/bar-integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"attributes\": [], \"base_manifest_revision\": \"h3ll0\", \"manifest\": \"bar-manifest\", \"manifest_project\": \"bar-integration\", \"manifest_remote\": \"sso://fuchsia/bar-integration\", \"patches\": []}@@@"
     ]
   },
   {

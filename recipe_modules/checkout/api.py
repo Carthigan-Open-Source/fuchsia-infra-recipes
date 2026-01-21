@@ -941,6 +941,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             "manifest_project": project,
             "manifest_remote": remote,
             "manifest": manifest,
+            "attributes": list(attributes),
             "base_manifest_revision": base_manifest_revision,
             "patches": patches,
         }
