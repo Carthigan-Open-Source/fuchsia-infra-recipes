@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import dataclasses
+import datetime
 import re
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -309,6 +310,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             self.m.step.empty(pluralize("commit", len(log)))
 
             found_change_number = False
+            failures = 0
             for i, commit in enumerate(log):
                 cmt = Commit(
                     _api=self.m,
@@ -324,28 +326,35 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                     pass  # pragma: no cover
 
                 # If there are more than 100 commits to be rolled then link to gitiles
-                # instead of to gerrit so we don't need to look up change numbers. (The
-                # gitiles link is the fallback so there's no need for gitiles-specific
-                # code here.)
-                elif len(log) < 100:
+                # instead of to gerrit so we don't need to look up change numbers. Also do
+                # this if there have been more than five failures to retrieve metadata
+                # about Gerrit changes. (The gitiles link is the fallback so there's no
+                # need for gitiles-specific code here.)
+                elif len(log) < 100 and failures < 5:
                     # Stop attempting to get a change number if we've seen 10 commits
                     # and none of them had change numbers. In that case, we're probably
                     # rolling a repository that doesn't use Gerrit.
                     if i < 10 or found_change_number:
-                        cmt.gerrit_host = gerrit_host
-                        step = self.m.gerrit.change_details(
-                            f"change details for {cmt.label}",
-                            commit["id"],
-                            host=gerrit_host,
-                            test_data=self.m.json.test_api.output({"_number": 12345}),
-                            ok_ret=(0, 1),
-                            max_attempts=2,
-                        )
-                        if step.retcode == 0:
-                            change = step.json.output
-                            cmt.project = urlparse(repo_url).path
-                            cmt.number = change["_number"]
-                            found_change_number = True
+                        try:
+                            with self.m.time.timeout(datetime.timedelta(seconds=20)):
+                                step = self.m.gerrit.change_details(
+                                    f"change details for {cmt.label}",
+                                    commit["id"],
+                                    host=gerrit_host,
+                                    test_data=self.m.json.test_api.output(
+                                        {"_number": 12345}
+                                    ),
+                                    ok_ret=(0, 1),
+                                    max_attempts=2,
+                                )
+                                if step.retcode == 0:
+                                    change = step.json.output
+                                    cmt.project = urlparse(repo_url).path
+                                    cmt.number = change["_number"]
+                                    found_change_number = True
+
+                        except self.m.step.StepFailure:  # pragma: no cover
+                            failures += 1
 
                 commit_lines.append(cmt.oneline())
 
