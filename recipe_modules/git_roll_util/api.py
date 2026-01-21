@@ -14,6 +14,7 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.git import api as git_api
 from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break
@@ -304,6 +305,8 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
             new_pres = self.m.step.empty("new revision").presentation
             new_pres.step_summary_text = roll.new_revision
+
+            self.m.step.empty(pluralize("commit", len(log)))
 
             found_change_number = False
             for i, commit in enumerate(log):

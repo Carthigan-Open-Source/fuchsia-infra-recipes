@@ -1222,6 +1222,13 @@
   },
   {
     "cmd": [],
+    "name": "get gerrit change numbers for foo/bar.3 commits",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "get gerrit change numbers for foo/bar.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

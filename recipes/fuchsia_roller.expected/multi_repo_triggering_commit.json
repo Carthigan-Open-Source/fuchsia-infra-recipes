@@ -882,6 +882,13 @@
   },
   {
     "cmd": [],
+    "name": "get gerrit change numbers for foo.1 commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "get gerrit change numbers for foo.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1061,6 +1068,13 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@1cdae70e35c82b8964d4f6b4390c2228f4d8eef6@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get gerrit change numbers for bar.1 commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -202,6 +202,13 @@
   },
   {
     "cmd": [],
+    "name": "get gerrit change numbers for foobar.1 commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "get gerrit change numbers for foobar.ensure infra/tools/luci/gerrit/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

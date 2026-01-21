@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/roll_commit_message",
     "fuchsia/sso",
+    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/step",
