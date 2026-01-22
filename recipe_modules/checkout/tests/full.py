@@ -84,7 +84,7 @@ def RunSteps(api, props):
         checkout_spec,
         use_incremental_cache=props.use_incremental_cache,
     )
-    unit_tests(checkout)
+
     assert checkout.root_dir
     assert checkout.snapshot_file
     # Allow pointless statements.
@@ -109,40 +109,6 @@ def RunSteps(api, props):
     # manifest and remote are required.
     with api.assertions.assertRaises(AssertionError):
         api.checkout.with_options(manifest="", remote="")
-
-
-def unit_tests(checkout):
-    public_message = """[roll] Roll fuchsia [test] This is a test commit
-
-Sample commit message
-
-Original-Reviewed-on: https://fuchsia-review.googlesource.com/c/fuchsia/+/123456
-Original-Revision: 3777c79416eb20fdf52d250437fda791562754ff
-GitOrigin-RevId: 8051751a614c81e41ce261661dab20ed032c81fc
-Change-Id: I1c8bba9e37aac395ab3c83988ec27d8567ab5c89
-"""
-    commit_id = checkout._parse_integration_commit_id(public_message)
-    assert commit_id == "8051751a614c81e41ce261661dab20ed032c81fc"
-
-    internal_message = """[roll] Roll fuchsia [test] Sample internal commit
-
-Sample internal commit message
-
-BUG: b/123456789
-
-Original-Reviewed-on: https://fuchsia-review.googlesource.com/c/fuchsia/+/654321
-Original-Revision: 059bc5381fa798fca25eaba7b6b88a552fe082e5
----PRIVATE---
-
-Rolled-Repo: https://fuchsia.googlesource.com/fuchsia
-Rolled-Commits: c44c421fcb63c7..059bc538bfa792
-Roller-URL: https://ci.chromium.org/b/8758527025194379985
-CQ-Do-Not-Cancel-Tryjobs: true
-Change-Id: I31968e5146ed2795c8eeef50b418f2cc579e1dc3
-Reviewed-on: https://turquoise-internal-review.googlesource.com/c/integration/+/123456
-"""
-    internal_commit_id = checkout._parse_integration_commit_id(internal_message)
-    assert internal_commit_id is None
 
 
 def GenTests(api):

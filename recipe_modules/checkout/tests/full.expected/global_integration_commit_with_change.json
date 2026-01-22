@@ -1335,7 +1335,7 @@
     "cmd": [
       "git",
       "show",
-      "HEAD",
+      "base-revision",
       "--format=%B",
       "--no-patch"
     ],

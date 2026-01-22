@@ -1034,7 +1034,7 @@
     "cmd": [
       "git",
       "show",
-      "HEAD",
+      "abc123",
       "--format=%B",
       "--no-patch"
     ],

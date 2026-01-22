@@ -1301,7 +1301,7 @@
     "cmd": [
       "git",
       "show",
-      "HEAD",
+      "",
       "--format=%B",
       "--no-patch"
     ],
